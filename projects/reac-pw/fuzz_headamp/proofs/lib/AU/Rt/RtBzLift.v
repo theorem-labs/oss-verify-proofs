@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtBzLift.v; module paths changed to reac-pw/fuzz_headamp; 0 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/RtBzLift.v of this library by derive_y.py b7b132fb12a7: module paths lib.A -> lib.AU, the image module Asan -> AsanUbsan and Img0 -> Img0U, addresses moved from fuzz_headamp's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/RtBzLift.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* omx-clap-core/fuzz_manifest's runtime contracts in the donor's form, the generic half.
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:214): the register map is moved with
@@ -40,7 +41,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.RegisterBridge.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
@@ -50,7 +51,7 @@ Module LE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

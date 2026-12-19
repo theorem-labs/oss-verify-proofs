@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 3124 of its 3235 lines of code are new or changed and 900 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F4.v, with its module names, addresses and numbers changed; 1179 of its 1302 lines of code are new or changed and 3112 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F11 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A), plan-asan 2 row F11: 0x8206c-0x820f4, which
    ends in `jal reac_identity_ingest@0x820f4`, with the out-of-line slow paths 0x82098-0x820a0 (error call
    0x82c94), 0x829b4-0x829bc (error call 0x82cc8) and 0x829c0-0x829c8 (error call 0x82ccc), none of them reached.
@@ -50,8 +51,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -256,7 +257,7 @@ Qed.
 (* From here on `getr` is A.Reusable.YK11.getr, the one SlotInv's `rg` and Contract's `aspZ` unfold to (Lib's
    PropExec.getr, which the imports above make the short name, has the same body but is a different constant,
    so `rewrite` with an `rg` fact would not find it). *)
-Local Abbreviation getr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr (only parsing).
+Local Abbreviation getr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr (only parsing).
 
 (* mkR_of regs is definitionally the explicit 31-slot register map. *)
 Lemma f11_mkR_expand : forall regs, Regs6ss.mkR_of regs =
@@ -406,7 +407,7 @@ Qed.
    name at every site (a Theorem Labs lane's rule for generated laws until N+1). Each law is split by decompose and each fact
    is found by its type, not by its position: a conjunct appended at any level is one more unused hypothesis. *)
 Section S_laws.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 
 Lemma f11_blocks : forall Bs AH own lo hi, AC.a_laws Bs AH own lo hi ->
   forall H mem md p n, AH H mem md -> In (p, n) H ->
@@ -435,7 +436,7 @@ Qed.
 End S_laws.
 
 Section S.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState} {LS : lib_shape} {rc : RunCeil}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState} {LS : lib_shape} {rc : RunCeil}.
 Variable B : malloc_syms.
 Variable APIf : forall rc : RunCeil, AC.AsanAllocAPI AC.ASYMS AsanRTInv.RT.
 Context {SH : sink_head} {SK : sink_syms}.

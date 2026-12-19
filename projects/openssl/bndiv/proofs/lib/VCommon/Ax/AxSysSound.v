@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (adv_effect, R_sys_post and R_reg_sys state the syscall post-state's cleared reservation, None and RNone; set_tid_address's new sys_rob premise via rob_sys_96). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -10,9 +11,9 @@ From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord FastWordSem ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxVal AxBytes AxMem AxZZ AxState AxEntryRel AxSys AxOcc AxFresh AsanWAcc AsanWLazy AxSysNode.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxModelRel.
 Import ListNotations.

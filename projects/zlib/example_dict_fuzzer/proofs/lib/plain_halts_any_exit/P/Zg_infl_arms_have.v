@@ -8,7 +8,8 @@ From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Requ
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_iface Zg_infl_iface Zg_infl_t_iface Zg_infl_arms
   Zg_infl_a_lit Zg_infl_a_term Zg_infl_a_type Zg_infl_a_dict Zg_infl_a_dictid Zg_infl_a_head
   Zg_infl_a_match Zg_infl_a_distext Zg_infl_a_dist Zg_infl_a_lenext Zg_infl_a_len Zg_infl_a_lenfast Zg_infl_a_table Zg_infl_a_lenlens Zg_infl_a_codelens Zg_infl_a_check Zg_infl_a_stored Zg_infl_a_copy.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface InflateState InflateArms Inflate.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface InflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateArms Inflate.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

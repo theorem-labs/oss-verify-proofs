@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_defl_blocks2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and addresses changed; 119 of its 173 lines of code are new or changed and 81 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/GzDA/DA_Run4.v of this fuzz target, with its module paths changed. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -101,8 +103,8 @@ Proof.
     1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
     name_mem mA.
     lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-    lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-    lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+    lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+      ReturnFrame.read_block H; destruct H as [DRA DOA] end.
     zstep. apply AFTER.
     split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
   -
@@ -119,8 +121,8 @@ Proof.
       1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
       name_mem mA.
       lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-      lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-      lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+      lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+        ReturnFrame.read_block H; destruct H as [DRA DOA] end.
       zstep. apply AFTER.
       split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
     + zs. zstep. if_cases KS2; zify_cond KS2; rewrite ?signed_wz in KS2 by lia.
@@ -144,8 +146,8 @@ Proof.
           1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
           name_mem mA.
           lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-          lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-          lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+          lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+            ReturnFrame.read_block H; destruct H as [DRA DOA] end.
           apply AFTER.
           split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
         --
@@ -162,8 +164,8 @@ Proof.
           1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
           name_mem mA.
           lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-          lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-          lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+          lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+            ReturnFrame.read_block H; destruct H as [DRA DOA] end.
           apply AFTER.
           split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
       * (* Z_HUFFMAN_ONLY: deflate_huff *)
@@ -178,8 +180,8 @@ Proof.
         1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
         name_mem mA.
         lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-        lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-        lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+        lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+          ReturnFrame.read_block H; destruct H as [DRA DOA] end.
         zstep. apply AFTER.
         split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
 Qed.

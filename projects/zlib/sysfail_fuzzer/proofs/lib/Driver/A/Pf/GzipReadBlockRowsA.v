@@ -9,11 +9,12 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzRdArmsS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA SASpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStackDepthsSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseDepthA DriverStackOperationA DriverScopedOperationA DriverRegistryA DriverReadRegistryA PinnedGzipCloseA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipReadSharedServiceA GzipReadOuterSiteA GzipReadSiteA
   GzipReadOperationA GzipReadWrongModeA GzipReadFileLoopCasesA SA_A39_model GzipReadStaticCallA
   GzipFreadBufferedSiteA GzipFreadSiteA GzipFreadOperationA GzipFreadDriverA GzipFreadRequestsA
   GzipGetcRegistrationA GzipGetcInvokeA GzipGetcCallerA GzipGetcOperationA GzipReadCallFrameA
-  GzipUngetcSiteA GzipUngetcInitializedA GzipGetsCasesA DirectOperationA.
+  GzipUngetcInitializedA GzipGetsCasesA DirectOperationA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverGzipFrames DriverRemaining OperationRegistry.
 Local Open Scope Z_scope.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverReadSharedA.

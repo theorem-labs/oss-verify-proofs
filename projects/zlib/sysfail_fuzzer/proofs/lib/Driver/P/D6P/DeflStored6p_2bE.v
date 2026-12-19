@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -24,6 +25,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Input.
 Unset Lia Cache. Unset Nia Cache.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
 
@@ -285,10 +287,10 @@ Local Ltac zs_cell Zs lem C := pose proof (lem DPSImg.psegsS _ _ _ _ _ Zs) as C.
 
  
 Definition rb_nP (X : deflate_state) (len : Z) : Z :=
-  if len <? cs_avail_in (ds_strm X) then len else cs_avail_in (ds_strm X).
+  DeflateTransfer.Input.count X len.
 
 Definition rb_io (st : cstrm) (len : Z) : cstrm :=
-  cset_total_in (cset_next_in st (cs_next_in st + len)) (wrap64 (cs_total_in st + len)).
+  DeflateTransfer.Input.advance st len.
 
 Lemma ss_ss : forall X a b, set_strm (set_strm X a) b = set_strm X b.
 Proof using . intros [] a b. reflexivity. Qed.

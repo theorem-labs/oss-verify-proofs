@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch) to libreac/fuzz_boxreg: module paths changed, no other change. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_mem_bz.v, with its module paths and module names changed; 204 of its 281 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/asan_memcpy.v: ported from proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/asan_memcpy.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/asan_memcpy.v modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.reac_pw.fuzz_segconf Require Import lib.MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0 AsanRT AsanRTFacts BzBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import asan_memcpy_c.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec.StrFun.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcpy_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcpy.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcpy_same.
@@ -25,7 +26,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec.StrFun.
+Module SF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec.StrFun.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcpy_c.
 Module MCp := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcpy.
 Module MCs := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcpy_same.

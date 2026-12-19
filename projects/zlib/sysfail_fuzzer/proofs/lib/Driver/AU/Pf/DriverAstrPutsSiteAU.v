@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WriteCombined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require PutsCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPuts Require Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SAU_A44_write_pre.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require PutsDriverBridgeAU PutsDriverAU PutsDriverWalkAU PutsStringAU CharSlotAU
   DriverAstrPutsReportAU DriverAstrRepAU SAU_A53_sites.
@@ -44,7 +47,8 @@ Proof.
   assert (space:d_alloc_n d+32<2^31).
   { destruct arm as ((_ & ticks & _) & _). pose proof (ArmKitPA.mf_alloc_nA _ _ _ mf);unfold ARM_TICKS_MAX in ticks;lia. }
   pose proof (PutsDriverBridgeAU.run resv F FB R d s m c sv i e g p a cs id base tail lib ret (w44 (ac_sp F)) (w44 (ac_s1 F))
-    (w44 FB) (w44 (shadow_of FB)) (w44 FB) (w44 (FB+144)) (w44 p) (w44 a) s8 s9 s10 (w44 (V_A F)) compress initialize
+    (w44 FB) (w44 (shadow_of FB)) (w44 FB) (w44 (FB+144)) (w44 p) (w44 a) s8 s9 s10 (w44 (V_A F))
+    (GzipPuts.Combined.lift resv (PutsCallAU.call resv (WriteCombined.verified resv compress initialize)))
     t0 t1 t2 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 fr fc (conj ok (conj stack (conj blk (conj len res)))) fp frame fake strong src inv
     steps prior space address addr ltac:(rewrite address;exact cell) chars nul ltac:(lia) kr flags ltac:(vm_compute;reflexivity)) as run.
   eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplAKit.implMDA_mono;[exact run|].

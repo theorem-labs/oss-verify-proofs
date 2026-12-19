@@ -5,13 +5,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/U/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 348 of its 410 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/U/Prog/Seg/V01B.v, with its module paths and module names changed; 161 of its 211 lines of code are new or changed and 360 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/TwFrame1.v: ported from proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/TwFrame1.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/TwFrame1.v modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrStr StrBytes TwoWay TwSearch.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch.
 Import ListNotations.
 Open Scope Z_scope.
 

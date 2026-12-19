@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 2962 of its 3089 lines of code are new or changed and 884 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F36.v, with its module names and numbers changed; 315 of its 421 lines of code are new or changed and 2983 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F38 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x82940-0x82960, the frame-loop LATCH
    (plan-asan section 2 row F38; no call, no store; ubsan twin C06).
    rule 24: no function proved.
@@ -47,8 +48,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -62,7 +63,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot T
 Import ListNotations.
 (* The plain lib/Prog files also load lib/Reusable/YK11, so the short name YK11 is the plain one here; the slot's
    cuts are stated with the image-A one, which this alias names. *)
-Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Import AYK.
 Open Scope Z_scope.
 
@@ -70,7 +71,7 @@ Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
 Module LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
 Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
-Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 
 (* ===================== model facts of turn j (as in Seg/F32.v) ===================== *)
 

@@ -2,8 +2,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import HaltsAllowed.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-  YK11 YK15 YO0i YO0f YM02 YO05 YO09 YO06 YM05 YO0d_mf YO06_mf.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+  U.Reusable.YK11 U.Reusable.YK15 A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YM02 U.Reusable.YO05 U.Reusable.YO09 U.Reusable.YO06 U.Reusable.YM05 U.Reusable.YO0d_mf U.Reusable.YO06_mf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import TraceHalting ZTraceSpec.
 Import ListNotations.
 Open Scope Z_scope.

@@ -4,6 +4,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACbk.v:76-79; projects/cgif/cgif_file_fuzzer/proofs/lib/A/AChd.v:200-203, 358-361,
    386-392, 532-535, for libreac/fuzz_identity's ASan build (lib/A). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_family_stem.v, with its module paths and module names changed; 203 of its 230 lines of code are new or changed and 245 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, 0x86140), the segment S_MF_HDRB (HFIND 0x865c0 ->
    TAIL 0x86820): its first piece, the m_find call from the cut HFIND to the cut MFB_RFIND 0x865cc (mf_hdrb_2.v).
    A walk lane of the image-B m_file-family owner's G2B (a piece agent). proves no function (kind: segment lemma of m_file's
@@ -47,8 +48,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16 YM05
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal SegSyms SegList SegAddr SegPa SegPaLib PaCall PaDenot.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaCall B.Prog.PaDenot.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaNoChain PaArt PaFx SegPgBase SegBase SegObj SegGlob SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegInstB.

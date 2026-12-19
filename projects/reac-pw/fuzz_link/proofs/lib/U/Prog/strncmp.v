@@ -1,11 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/R_memchr.v, with its module paths and addresses changed; 99 of its 159 lines of code are new or changed and 417 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import A.Spec.StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require TacDiet2.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.TacDiet2.diet_transport_chunks segs m a bs.

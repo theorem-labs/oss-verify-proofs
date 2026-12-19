@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.3 (2026-12-19)
+
+- No statement changes. The binary pins stay the same.
+- zlib now has 215 proofs on its 14 fuzz targets. All 209 proofs of 2026.12.2 stay.
+- zlib `minigzip_fuzzer`: its first proofs, of `plain_halts`, `plain_halts_any_exit`, `ubsan_halts`, `ubsan_halts_any_exit` and `ubsan_agrees`. The check command on its page now checks the proofs too.
+- zlib `example_dict_fuzzer`: a new proof of `asan_ubsan_halts`. Its halting statement is now proved for each of its four builds.
+- zlib: each of the 14 fuzz targets has shared contracts in `proofs/lib/Contracts/`. A contract states what a zlib function returns and which memory it can change, one time for the plain, UBSan, ASan and ASan+UBSan builds. The contracts cover the checksum, compression and stream functions, and in `sysfail_fuzzer` also the gzip file, inflate, deflate and allocator functions. The proofs now use them, and about 17,000 proof files that are no longer needed are removed.
+- New tests in [`tests/zlib/`](tests/zlib/) check the shared contracts: the copies of a shared file agree across fuzz targets, a proof library uses proofs of one build only where allowed, and calls to the Adler-32, compression and deflate contracts compile for all four builds. Run `tests/zlib/check.sh` in the `sysfail_fuzzer` checker image, after the proof library build.
+- In 48 fuzz targets of 15 projects (cjson, fast_float, jsoncons, libdiginet, libreac, msgpack-c, omx-clap-core, openssl, pupnp, reac-pw, reac-repacer, simdjson, skcms, speex and zstd), the statement libraries keep one copy of each proof file they can share. Files that used a removed copy now load the kept copy. No proof step changes.
+- Build records no longer give file counts in their licence text, because each new proof made such a count wrong. Requirement 6 of [Adding a proof](docs/adding-a-proof.md) now says so.
+- `oft release-tree` does not publish the process records under a fuzz target's `proofs/provenance/` (work assignments, readings, rulings) that `PROVENANCE_INTERNAL` in [release_tree.py](tools/oft/release_tree.py) lists. Requirement 6 of [Adding a proof](docs/adding-a-proof.md) says to list such a folder there.
+- A check that stops with a trap and prints no text can now be recorded as `live: code`, when a branch from the check's lines to a trap instruction is found in the build's code. Only a release pull request records it. `oft lines` writes the line fact this reads (`lines/<build>.tsv`), and the statements part of `oft check` checks each such check against it. The [checks table](analyses/harness-checks/README.md) shows `code` for such a check. `oft lint` refuses `live: true` for a trap check whose lines call a trap macro that prints no text. No fuzz target uses `live: code` yet. See [A check](docs/facts.md#a-check).
+- A fuzz target's check key reads its `Statements.v` by its Rocq code, so a change to comments or layout alone starts no new check. The key also leaves out the index of the build record's evidence (`provenance/evidence/MANIFEST` and `MANIFEST.md`), as it already left out the licence evidence ([checking.md](docs/checking.md)).
+- `oft lint` refuses a `.gitattributes` file whose name differs only in letter case, such as `.GitAttributes`, also at the top of the tree. A case-insensitive checkout (macOS, Windows) reads it as `.gitattributes`.
+- The automated review of outside pull requests and new issues is now one GitHub Agentic Workflows workflow, [`.github/workflows/review.md`](.github/workflows/review.md), compiled to `review.lock.yml`. Its rules are in [`.github/review/`](.github/review/review.md). `issue-reply.yml` posts a reply to a new issue only after a person approves its text. `lint` fails when `review.lock.yml` differs from what the pinned gh-aw compiles. `review.yml`, its screen and rescreen workflows, `docs/review.md`, `docs/automated-review.md` and `docs/review-answer.md` are removed.
+- New page: [Normal-form keys](docs/normal-form-keys.md), a design and its theory for CI cache keys that depend on each input's normal form for the step that reads it, not on all its bytes. Nothing on the page is built yet.
+- The full rehearsal of `tools/oft/ci/pr-steps.sh` now sets up sparse-checkout state, so the workflow steps that add files to a sparse checkout also run there.
+
 ## 2026.12.2 (2026-12-13)
 
 - zlib `sysfail_fuzzer`: new proofs of `plain_halts`, `plain_halts_any_exit` and `plain_halts_counting`. Each zlib fuzz target with proofs now has a proved halting statement for each of its four builds.

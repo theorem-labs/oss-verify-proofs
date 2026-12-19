@@ -2,6 +2,8 @@
 (* w5-carry r2 (unit-d): P/Zg_dinit_ifaceG.v, source md5                                  *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac Image ITree Nodes MonadX.
@@ -70,7 +72,7 @@ Definition deflateInit_postG (lv : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells psegs m' S) CB
        end.
 
 Definition deflateInit_stmtG (lv : Z) : Prop :=

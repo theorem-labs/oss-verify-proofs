@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS MState.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface D_defs D_kit R_sizeclass R_cache_defs R_prim_defs
-  R_thread R_m2s R_leaves R_poison R_setshadow R_glue_defs R_sec_defs R_depot_defs R_fs_defs R_tlsgetaddr R_intalloc R_asan_defs
-  RT_state RT_rep RT_frame RT_trans RT_facts0 RT_sep RT_freelift RT_geo0 RT_fkit RT_freeA RT_malart RT_maltail RT_malcore_p RT_sys_stmt
-  RT_vis RT_malsec_state RT_malsec_front RT_malsec_front2 RT_malsec_rev RT_malsec_B RT_malsec_T RT_malsec_wf.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface A.D_defs A.D_kit B.R_sizeclass A.R_cache_defs A.R_prim_defs
+  A.R_thread A.R_m2s A.R_leaves A.R_poison A.R_setshadow A.R_glue_defs A.R_sec_defs A.R_depot_defs A.R_fs_defs A.R_tlsgetaddr A.R_intalloc A.R_asan_defs
+  A.RT_state A.RT_rep A.RT_frame A.RT_trans A.RT_facts0 A.RT_sep A.RT_freelift A.RT_geo0 A.RT_fkit A.RT_freeA A.RT_malart A.RT_maltail A.RT_malcore_p A.RT_sys_stmt
+  A.RT_vis A.RT_malsec_state A.RT_malsec_front A.RT_malsec_front2 A.RT_malsec_rev A.RT_malsec_B A.RT_malsec_T A.RT_malsec_wf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

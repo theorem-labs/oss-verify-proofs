@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateReset Require ResetUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -44,7 +45,6 @@ Open Scope Z_scope.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DP.Tr2.Sites Require Import LibRepInf_r2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require LibRepDef2SU_proof inflateReset_sitePSU_proof inflateReset2_sitePSU_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require ZtTfpSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiReset2UClosedE.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require Import AsmBindU ClosedArmsU005.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require AsmArmsU_15 ClosedArmsU003 ClosedArmsU016 AsmGzCloseU.
 
@@ -86,12 +86,12 @@ Qed.
 Lemma ireset_U : @AsmArmsU_15.P_15_inflateReset_sitePSU rc.
 Proof.
   eapply inflateReset_sitePSU_proof.inflateReset_sitePSU_proof with (srep_inf := SINF) (trep := TREP) (tfp := TFP) (hfp := ZtTfpSU.hfp);
-    first [exact ClosedArmsU016.islot_U | low_rep rc | exact ZiReset2UClosedE.zi_resetHU_e].
+    first [exact ClosedArmsU016.islot_U | low_rep rc | exact ResetUbsan.reset].
 Qed.
 Lemma ireset2_U : @AsmArmsU_15.P_15_inflateReset2_sitePSU rc.
 Proof.
   eapply inflateReset2_sitePSU_proof.inflateReset2_sitePSU_proof with (srep_inf := SINF) (trep := TREP) (tfp := TFP) (hfp := ZtTfpSU.hfp);
-    first [exact ClosedArmsU016.islot_U | low_rep rc | exact ZiReset2UClosedE.zi_reset2U_e].
+    first [exact ClosedArmsU016.islot_U | low_rep rc | exact ResetUbsan.reset2].
 Qed.
 Definition closed_arm_15_U := @AsmArmsU_15.arm_15_U rc inf_hn_set_U AsmGzCloseU.kill_U ClosedArmsU003.want_inf_U ireset_U ireset2_U.
 End Arms.

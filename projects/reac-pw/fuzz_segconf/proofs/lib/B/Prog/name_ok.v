@@ -60,6 +60,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/mix_call.v, with its module paths, module names and numbers changed; 698 of its 886 lines of code are new or changed and 1051 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/name_ok_s1.v, with its module paths and module names changed; 116 of its 205 lines of code are new or changed and 797 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The image-B port of lib/A/Prog/name_ok.v, part 2: the ASan+UBSan walk
    of name_ok on fuzz_segconf image B (fuzz_segconf.asan-ubsan, entry BASE + AF_name_ok = 0x8a408): `name_ok_walk`
    proves name_ok_contract (lib/B/Prog/name_ok_c.v, image B's copy of the FINAL contract text) at image B's numbers, over
@@ -87,14 +88,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegSyms SegList SegPa SegPgBase SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaDenot PaSB PaArt SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel SegBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec isalnum_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtSeg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import name_ok_lem name_ok_c name_ok_s1.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.name_ok_lem B.Prog.name_ok_c B.Prog.name_ok_s1.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegInstB.
 
 Import ListNotations.

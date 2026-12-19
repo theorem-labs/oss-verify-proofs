@@ -8,7 +8,7 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Impo
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_checksum_fuzzer_repro.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_checksum_fuzzer_repro.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import StartupTac ArgvEnv RefLayout S0StartupDefs S0_code_15000_16000 S0_code_1d000_1d640.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
 Unset Lia Cache.

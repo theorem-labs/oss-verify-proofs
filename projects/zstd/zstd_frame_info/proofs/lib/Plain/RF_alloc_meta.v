@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rauxv_ok_magree re-proved for the new rauxv_ok, whose auxv list comes from the launch's auxv entries, with a length set by the CONFIG_RSEQ flag). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require KStep.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require Import F_am_A F_am_K F_am_K2 F_am_C F_am_D F_am_E F_am_F F_am_G F_am_H F_am_P F_alloc_meta.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B2 RMallocKit_B3 RF_mm_syscalls RMallocKit_A2 RF_ntf_A.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RF_am_A RF_am_K RF_am_K2 RF_am_C RF_am_D RF_am_E RF_am_F RF_am_G RF_am_H RF_am_P.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.

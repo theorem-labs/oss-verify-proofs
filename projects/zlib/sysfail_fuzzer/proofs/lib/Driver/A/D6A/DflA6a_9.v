@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DflA6a_9 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/Defl6_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate block interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -1025,9 +1027,10 @@ Proof.
   pose proof (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.RunConst.ATOP_lo rc) as ALo9.
   assert (HW3' : rng RNG (shadow_of (SP - Kc)) (Z.of_nat (nshz (SP - Kc) Kc)))
     by (apply (shrng_sub9 RNG (sp - K) K); [exact HW3 | lia | lia | lia | lia]).
-  destruct (LZ RNG L st LB m S p zp X flush ra' SP regs SMALLOC FREL HAc HFc HSAFE HTT HRO HSW HHEAP HAFR P4
-              ltac:(lia) ltac:(lia) HLAF' HLIVE' HRWS HW2' HW3' HW4 HW5 P10 P11 P2 P1)
-    as (R & m' & Hms & HZ' & HAF' & A10 & A2 & Hfr & Hag & Hrod & HROM' & Hgr & Hk & HHEAP' & HKO).
+  destruct (DeflateBlock.Spec.invoke (LZ RNG L st LB m S p zp X flush ra' SP regs SMALLOC FREL HAc HFc HSAFE HTT HRO HSW HHEAP HAFR P4
+              ltac:(lia) ltac:(lia) HLAF' HLIVE' HRWS HW2' HW3' HW4 HW5 P10 P11 P2 P1))
+    as (R & m' & Hms & HZ' & HAF' & A10 & A2 & Hfr & BlockFrame & Hrod & HROM' & Hgr & Hk & HHEAP' & HKO).
+  pose proof (DeflateBlock.Spec.outside BlockFrame) as Hag.
   pose proof Hk as (_ & _ & _ & _ & _ & _ & _ & _ & Kout & Kao & _).
   assert (Ho : 0 <= Z.of_nat (length (cs_out_rev (ds_strm (fst (f X flush))))) <= OLEN0 + AV0) by lia.
   destruct (di_fakeA L LB Kc m1 m m' X (fst (f X flush)) HFK HDI HK0 HKc HZ' Hrod HROM' Hgr Hk Hag)

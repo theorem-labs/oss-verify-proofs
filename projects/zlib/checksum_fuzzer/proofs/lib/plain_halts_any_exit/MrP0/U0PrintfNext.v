@@ -7,10 +7,10 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import
-  WsegFast PropExec CatExec CatSim SeqExec StoreOk Frame StreamSim SymExec SymExec2 SymExec2Sound SymRun SymDrive
-  RefMemcpyLib AgentLib.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import WsegFast PropExec CatExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StoreOk Frame StreamSim SymExec SymExec2 SymExec2Sound SymRun SymDrive RefMemcpyLib AgentLib.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SymAux RefPrintfLib LibTail.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require U0PrintfBufBase Spec.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.MrP0 Require Import U0SoDefs.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,8 +11,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import ExecF ITreeA StepF.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import ASecFacts BImg AProto ABase ABytes AQConst AKitQ AMalloc_iface ADepot_iface ARep ARepQ ARepQP ALayout AHeapP ARepKit ARepFrame
-     AKit AKit2 AModelFacts F_aalloc_s F_aalloc1 F_aunwind F_afree_iseg F_afree_null F_afree_arep.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.ASecFacts BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AQConst BothW.AKitQ BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame
+     BothW.AKit BothW.AKit2 AsanW.AModelFacts BothW.F_aalloc_s BothW.F_aalloc1 BothW.F_aunwind BothW.F_afree_iseg BothW.F_afree_null BothW.F_afree_arep.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

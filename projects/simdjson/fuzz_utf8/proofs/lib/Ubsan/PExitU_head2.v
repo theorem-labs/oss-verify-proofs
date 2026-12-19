@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: copied from simdjson/fuzz_minifyimpl's proofs/lib/Ubsan/PExitU_head2.v: module paths and target names, 77 image addresses, initial cell values read from the image for simdjson/fuzz_utf8's ubsan binary; the client vector's address (exit_head2_spec's premises at the vector and at the atexit argument cell 0x10dbf0, and the start of the proof's vector write window) is utf8's PVEC 0xeb808 (PU_iface.v; the harness passes it to __cxa_atexit at 0x3bde4, addi s3,s4,0x28), not the relocated 0xeb7e8, which is utf8's guard. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Malloc Require Import MallocBlocks 
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RMallocRep RMallocTree RMalloc_iface ROpNew_iface.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require RMalloc_ifaceP.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import Prelim Malloc Monad Stdio Driver HarnessU PState ProgP.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Plain.RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
 Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.

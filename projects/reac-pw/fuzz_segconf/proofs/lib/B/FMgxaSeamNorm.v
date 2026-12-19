@@ -62,8 +62,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v RT_IImgA FMgxa_bridge FMgxaSeamBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtPFShared.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxaSeamCall FMgxaSeamGuard.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtPFPf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxaSeamPf FMgxaSeamNormG.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Rt.RtPFPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.FMgxaSeamPf A.FMgxaSeamNormG.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtPFupoison.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -93,10 +93,10 @@ Module AF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module GC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GV := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module NG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamNormG.
-Module SPF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt.RtPFPf.
+Module NG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxaSeamNormG.
+Module SPF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Rt.RtPFPf.
 Module SSH := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt.RtPFShared.
-Module GPF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamPf.
+Module GPF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxaSeamPf.
 
 #[local] Existing Instance A_img.
 

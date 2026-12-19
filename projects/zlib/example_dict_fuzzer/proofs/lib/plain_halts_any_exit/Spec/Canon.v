@@ -5,7 +5,10 @@
 From Stdlib Require Import ZArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim ZApi ZHarness ZInst ZApiD ZHarnessD ZInstD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApiD ZHarnessD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInstD.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

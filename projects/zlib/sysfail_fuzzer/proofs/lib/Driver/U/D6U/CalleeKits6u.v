@@ -2,13 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate CalleeKits6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/CalleeKits6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12: apply the shared Adler-32 frame rule to preserve memory outside the stack. *)
+(* Modified by Theorem Labs, 2026-12: use the shared null checksum contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require NullUbsan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
  
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import CatExec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import CatSim. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import SeqExec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import StoreOk. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import Hoare. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import Frame. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import RefMemcpyLib. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import FuzzMem. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6MemcpyBase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6Memcpy. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6AdlerBase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6AdlerIface. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6Adler.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import CatExec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import CatSim. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import SeqExec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import StoreOk. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import Hoare. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import Frame. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import RefMemcpyLib. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import FuzzMem. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6MemcpyBase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6Memcpy. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6AdlerBase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import U6AdlerIface. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Adler Require Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.cks Require Import CkTables CkModel CkMathAdler.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel MemFill.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface ZChecksum ZChkAdl AdlerModel.
@@ -95,11 +98,11 @@ Proof.
   destruct (rdn_bytes_at USEGS mem (length d) P ltac:(lia) ltac:(lia) Hrd1) as (bs' & Hbs' & Hmap').
   unfold zw, s6u_segs, DUSImg.psegsUS in Hrd. rewrite Hrd in Hbs'. injection Hbs' as <-.
    
-  destruct (u6_adler32 regs mem s6u_rom ra usp adler P len len H1 Hret H2 H10 H11 H12
+  destruct (Contracts.Adler.Ubsan.call regs mem s6u_rom ra usp adler P len len H1 Hret H2 H10 H11 H12
               ltac:(lia) ltac:(apply Z.mod_small; lia) Ha HP ltac:(lia) ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia])
               Hbelow (ROM6u_img_ok _ HROM) Hrd1)
-    as (r & m' & Hms & Hv & Hk & Hfm).
+    as (r & m' & Hms & Hv & Hk & Hfm & Unchanged).
   exists r, m'. split; [|split; [|split; [|split; [|split]]]].
   - replace (zw A6U_ADLER32) with ((waddr! AddrUS.f_adler32) : word) by (apply bv_eq; reflexivity). exact Hms.
   - rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz r 10 eq_refl), Hv. subst len. rewrite Nat2Z.id, <- Hmap'.
@@ -107,8 +110,7 @@ Proof.
     rewrite (adler_models_agree adler P d) by first [assumption | lia]. reflexivity.
   - rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz r 2 eq_refl), <- H2. apply Hk. cbn. tauto.
   - apply (frame_of_keeps callee_saved c_clob regs r Hk). vm_compute. reflexivity.
-  - intros x Hx. apply (proj1 Hfm). cbn [outside]. split; [|exact I].
-    unfold in_rng. change (Z_to_bv 64 (usp - 128)) with (zw (usp - 128)). rewrite u_zw_small by lia. cbn in Hx. lia.
+  - intros x Hx. apply Unchanged. cbn in Hx |- *. lia.
   - exact (proj2 Hfm).
 Qed.
 
@@ -120,7 +122,7 @@ Proof.
   unfold ADLER_FR6U in *.
   rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 1 eq_refl) in H1. rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 2 eq_refl) in H2.
   rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 11 eq_refl) in H11. rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 12 eq_refl) in H12.
-  destruct (u6_adler32_null regs mem s6u_rom ra usp H1 Hret H2 H11 H12 ltac:(lia)
+  destruct (Contracts.Checksum.NullUbsan.adler32_null regs mem s6u_rom ra usp H1 Hret H2 H11 H12 ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia]))
     as (r & m' & Hms & Hv & Hk & Hfm).
   exists r, m'. split; [|split; [|split; [|split; [|split]]]].

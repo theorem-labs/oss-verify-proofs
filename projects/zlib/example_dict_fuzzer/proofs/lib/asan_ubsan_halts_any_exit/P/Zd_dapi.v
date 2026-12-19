@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac Image Arr ITree Nodes MonadX.
@@ -70,6 +73,7 @@ Section DINIT.
     split; [exact LPE|]. split; [exact HA0|]. split; [exact PUB|].
     rewrite dd_init_eq. unfold dsd_tin, dsd_tout. change (DSD the_zapiD) with dstream. rewrite (dzD_init_scalars p Hp).
     split; [reflexivity|]. split; [reflexivity|].
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
     rewrite RD. set (L0 := dinit2_L S As Aw Ap Ah Ab (dwbits p) (dmem p)) in *.
     replace S with (dl_S L0) by reflexivity.
     exact (zr_dD_init m' L0 r G p Hp DQ DCL).

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From stdpp Require Import gmap.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Seg Require Import SegExplore Seg
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Plain Require Import PIosRegs PIosKit PIosKitA.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegN Require Import AHMB.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegP2 Require Import S2Entry.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegP2B Require Import APS2_iface A2Lib PA2_kz PA2_exit PA2_xlib PA2_surv PA2_xd0 PA2_xdpr PA2_winN PA2_xdg.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import SegP2B.APS2_iface SegP2B.A2Lib SegP2B.PA2_kz SegP2B.PA2_exit SegP2B.PA2_xlib SegP2A.PA2_surv SegP2A.PA2_xd0 SegP2B.PA2_xdpr SegP2B.PA2_winN SegP2B.PA2_xdg.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegP2B Require PA2_t0c.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegB2D Require B2D_defs.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegB2N Require B2N_defs.

@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -8,11 +11,22 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZInstL ZTargetL Target Driver Prog.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget ZApiL ZHarnessL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ZInstL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTargetL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Driver Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.P Require Import Startup_glue Z_kit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Exit Printf_lib Printf_stdio_iface Zlib_iface Zl_iface Driver_iface Drv_kit Zh_kit Z_dview Z_drep Z_dkit Printf_pieces Z_zrd Z_trees_iface Z_dend Z_dinit_kit Zl_dinit9_model Zl_dreset9 Z_dendk Zl_dinit9_pieces Zg_defl_pathi Zl_dparams_pathi Zl_zrd Z_ukit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface DeflateState Deflate RefDeflateInitLib RefDeflSafeI5b HarnessSmall HarnessLarge ZApiInst ZApiInstL ZApiOk DeflateTaintRel ZTaint ZTaintL BoundPat ZPat FillWinModel DeflateSafe.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface DeflateState Deflate RefDeflateInitLib.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefDeflSafeI5b HarnessSmall HarnessLarge ZApiInst ZApiInstL ZApiOk.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZTaint ZTaintL BoundPat ZPat.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import FillWinModel DeflateSafe.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -288,6 +302,7 @@ Section DINIT_TAIL.
     destruct dz9_init_scalars as (Em & Edt & Ead & Et1 & Et2).
     unfold dsl_tin, dsl_tout. cbn [dl_init9 the_zapiL ZApiInstL.zinstL]. rewrite Et1, Et2.
     split; [exact ZP|]. split; [reflexivity|]. split; [reflexivity|].
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
     rewrite RD.
     change (zr_dL m' (dl_S (U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) (zd_blocks (ps, pw, pp, ph, pb) (U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) zdl_init9).
     apply (zr_dL_intro m' _ (dinit9_of (G5 jks jkw jkp jkh jkb)) _ zdl_init9).

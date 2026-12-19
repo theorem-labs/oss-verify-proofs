@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require KeepDefsSAU SAU_fr_RK.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrCloseInputAU DriverAstrCloseReportAU DriverAstrCloseRunAU DriverAstrFinishAU DriverAstrOperationsAU DriverAstrRealHandleAU DriverAstrRealStartAU DriverAstrRepAU.
 From Stdlib Require Import ZArith NArith List Lia.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzCloseArmS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require U_u8.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A28_proof SA_A29_proof SA_A37_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A28_proof SA_A29_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg SAUSpFrame LayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA A_minvA DriverCloseSiteA DriverDispatchA DriverOperationsA DriverRuntimeKitA.
@@ -74,7 +75,7 @@ Section Close.
   - destruct HIT as (SL & EE & HK & HPN & HPV & POS & PS).
     pose proof MC as (la & lb & er & _ & _ & _ & _ & _ & _ & LR & _).
     destruct (GzEntA.gz_entA lr hp DriverAstrRepAU.kinds m d (pws c) la lb i e LR DI SL EE HK HPN) as ((g & HG) & HN).
-    assert (SRC:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.SA_A37_proof.src37 d2 c2 i e g pv) by (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.SA_A37_proof.src37;split;[lia|];split;[exact SL|];split;[exact HN|];split;[exact HK|];split;[exact HG|];split;[exact (eq_sym EE)|exact PS]).
+    assert (SRC:ShadowGzipHandle.source d2 c2 i e g pv) by (unfold ShadowGzipHandle.source;split;[lia|];split;[exact SL|];split;[exact HN|];split;[exact HK|];split;[exact HG|];split;[exact (eq_sym EE)|exact PS]).
     assert (RT:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit m2).
     { eapply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverDispatchA.exit_kit_keep _ _ m m2 EK PR);destruct MC2 as (la2 & lb2 & er2 & X);unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_minvA.MemInvAo in *;tauto. }
     assert (VN:(v<3)%N) by (unfold v;apply N.mod_lt;discriminate).

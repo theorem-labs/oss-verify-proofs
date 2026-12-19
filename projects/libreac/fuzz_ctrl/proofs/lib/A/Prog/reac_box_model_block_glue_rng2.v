@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_model_block (0x85b44) on fuzz_ctrl's ASan build, image A: the RANGE obligations RP RPs RO ROs RN RNs RJ13s
    RJ14s of the glue proof of pb_reac_box_model_block (in a Theorem Labs lane's goal list tmb-goals.md rows 9-16 (a working note, not in this delivery)), as standalone
    lemmas.  Each one is a premise of reac_box_model_block_glue.BmbGlue.bmb_body that `eassumption` does not close at
@@ -68,7 +69,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Img0 A.AsanRT A.ProgBridge
   A.ProgWorldVisFrame A.ProgWorldVisWin A.ProgWorldVisHeap A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
   A.Prog.reac_box_model_block_c A.Prog.reac_box_model_block_cF A.Prog.rng_asan A.Prog.reac_box_model_block_base
-  A.Prog.asan_memsetF A.Prog.ImgBounds A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi
+  A.Prog.asan_memsetF B.Prog.ImgBounds A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi
   A.Prog.reac_box_model_block_epiF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_box_model_block_glue.
 

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhKCAThm.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhKCBThm.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhAll.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCAThm.AsanPhKCA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCBThm.AsanPhKCB OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhAll.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcHA AcFam.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcHA AACB.AcFam.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanBodyT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanBodyCertThm.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanBodyIfOk AsanBodyCertThm AsanTopF.

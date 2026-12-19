@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names and addresses changed; 1348 of its 1450 lines of code are new or changed and 1100 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/A1.v, with its module paths and module names changed; 631 of its 720 lines of code are new or changed and 1361 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fs.asan's strlen interceptor (PC_strlen 0x42654), its runtime contract in S0's ARU form: astrlen_realizesU.
    rule 24: no function proved. This file composes existing pieces:
    - the Bz body walk: a working branch lib/A/Bz/A/I_strlen.v istrlen_spec (from
@@ -43,16 +44,16 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.RegisterBridge.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Img0.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSsl.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Mem.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Frame.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Frame.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.MState.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Tac.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.StoreFast.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.P.Str_tac.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Tac.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.StoreFast.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.P.Str_tac.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.D_kit.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.I_consts.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.I_qck.
@@ -81,13 +82,13 @@ Module L6 := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Regs6ss.
 Module LR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.RegisterBridge.
 Module I0 := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Img0.
 Module SL := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSsl.
-Module BE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Frame.
-Module BMS := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.MState.
+Module BE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.
+Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Mem.
+Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Frame.
+Module BMS := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.MState.
 Module BI := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Cells.
-Module BSt := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
+Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Cells.
+Module BSt := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
 Module BD := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.D_kit.
 Module BK := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.I_qck.
@@ -211,13 +212,13 @@ Qed.
 
 (* ---- the trampoline and the interceptor walk, in the Bz tree's words ---- *)
 Module W.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Tac.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Tac.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Exec.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.MState.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.StoreFast.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.P.Str_tac.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.MState.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.StoreFast.
+Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.P.Str_tac.
 
 (* __wrap_strlen 0x42654: `j 0x426e4` *)
 Lemma tramp_strlen : forall (Q : machine_state -> Prop) R F fc m,

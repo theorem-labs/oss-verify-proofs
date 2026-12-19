@@ -1,4 +1,4 @@
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.reac_pw.fuzz_segconf.images Require Import AsanUbsan.

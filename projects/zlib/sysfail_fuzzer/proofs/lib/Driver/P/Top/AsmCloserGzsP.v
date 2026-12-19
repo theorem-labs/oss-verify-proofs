@@ -12,7 +12,7 @@ Proof.
   exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.gzgets_siteP_top.gzgets_siteP_proof_given rc
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRocDS.GZFETCH_DEPTH_P
     (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzFetchInstP.gz_fetch_instP rc
-    (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzLookInstP.look_inst_P rc)
+    (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzLookInstP.look_inst_P_contract rc)
     (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzReadClose2P.dout_hyp_P rc)
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.F_tramp_sys_read.tramp_sys_read_spec)
     ltac:(split; apply Z.leb_le; vm_compute; reflexivity)

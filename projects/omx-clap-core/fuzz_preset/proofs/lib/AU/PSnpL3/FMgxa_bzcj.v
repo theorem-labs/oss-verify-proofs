@@ -16,20 +16,21 @@
    No address numerals. *)
 (* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; the image-generic lemmas of proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v (ms_cj_bz .. mem_inv_bz_cj, shad_eq .. chk_ok_of_pf_rng), module path fuzz_reply -> fuzz_manifest, the Local lemmas made global, FRbz_str's Z_to_le_bytes_roundtrip / word_of_mem / ro_C8_of_vis copied in from lib/A/FMbz_str.v:99-152 (proofs unchanged) so the closure has no Reusable file, split out of RT_gxa_strnlen.v so the memcpy and memset contracts can import them; proofs unchanged. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib Require Import Mem Bytes Cells Step.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Common.PropExec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.MState.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Frame.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Lib.Mem A.PSnpBz.Lib.Bytes A.PSnpBz.Lib.Cells A.PSnpBz.Lib.Step.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Lib.Tac AU.PSnpBz.Lib.ImageA A.PSnpBz.Lib.SysStep.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Lib.StoreFast.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.P.Str_tac A.PSnpBz.P.Startup_glue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.A.Shadow AU.PSnpBz.A.R_small AU.PSnpBz.A.R_m2s AU.PSnpBz.A.R_thread AU.PSnpBz.A.I_consts AU.PSnpBz.A.I_qck.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Common.PropExec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.MState.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.PropExec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Exec.
@@ -41,11 +42,11 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.I.IImgB.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.MState.
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Frame.
+Module BzP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Common.PropExec.
+Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.MState.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
 Module CJP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.PropExec.
 Module CJS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
 Module CJE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Exec.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrStoredApi6aE to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrApi6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -59,10 +60,9 @@ Definition tr_stored_block_run6aF : Prop :=
     rng RNG S dsl_SIZE -> rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) ->
     rng RNG (p_pending_buf p) PBL -> win_shad_rng RNG (p_pending_buf p) PBL ->
     (stored_len <> 0 -> rng RNG bufp stored_len /\ win_shad_rng RNG bufp stored_len) ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_STORED_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (tr_stored_block ds buf stored_len last)
-      /\ stk_shz0 s6a_segs m' (sp - SB_FRAME6a) AM_STK
-      /\ (forall r : reg, reg_in r SB_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_STORED_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (tr_stored_block ds buf stored_len last)
+      (Tree.Result.stack (Some (fun m' => stk_shz0 s6a_segs m' (sp - SB_FRAME6a) AM_STK)) regs SB_CLOB6a).
 
 End FXG.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_pj_string.v, with its module names changed; 1107 of its 1191 lines of code are new or changed and 1517 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_caw_emit.v, with its numbers changed; 794 of its 888 lines of code are new or changed and 1097 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The ACCEPT and the remaining REFUSAL arms of the tail of the inlined expected_body of check_as_written
    (fs.asan A_check_as_written 0x81590), machine code 0x81724 .. 0x817dc / 0x8197c, C source fuzz_state.c:96:
 
@@ -70,9 +71,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YI16 YK06 YM05 YG0q.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import
-AB1v AF0l AB1w FSupoison FSupoisonU FSH_YC20 FSH_Gen FSH_Base FSH_Rt FSW_K FSW_caw_defs FSW_caw_model
-FSW_caw_tail FSW_caw_emit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import
+A.AB1v A.AF0l A.AB1w A.FSupoison A.FSupoisonU A.FSH_YC20 A.FSH_Gen A.FSH_Base A.FSH_Rt A.FSW_K A.FSW_caw_defs B.FSW_caw_model
+A.FSW_caw_tail A.FSW_caw_emit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

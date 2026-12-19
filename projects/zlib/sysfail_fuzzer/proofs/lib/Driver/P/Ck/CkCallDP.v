@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require CombinePlain NullPlain WidePlain.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -121,7 +122,7 @@ Proof.
   intros F fc CK ra usp a adr len lo bs m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros BY LEN ADR1 AB RA ST GT LO U64 BELOW MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 a) (Z_to_bv 64 adr) (Z_to_bv 64 len) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_adler32_z CK R0 m (seg_rom psegsS) ra usp a adr len
+  pose proof (Contracts.Checksum.WidePlain.adler32_z_from CK R0 m (seg_rom psegsS) ra usp a adr len
                 eq_refl RET eq_refl eq_refl eq_refl eq_refl RA ADR1 ltac:(lia) AB ltac:(lia)) as Y.
   specialize (Y ltac:(apply (store_ok_of_stk m lo usp (usp - 32) 32%nat ST); lia) BELOW (img_okDP_of_mem_inv m MI)).
   specialize (Y ltac:(intros i Hi; apply (payload_rdn m adr bs BY); lia)).
@@ -156,7 +157,7 @@ Proof.
   intros F fc CK ra usp a adr len v lo bs m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros BY LEN ADR1 AB XA V64 VMOD ST GT LO U64 BELOW MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 a) (Z_to_bv 64 adr) (Z_to_bv 64 v) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_adler32 CK R0 m (seg_rom psegsS) ra usp a adr v len
+  pose proof (Contracts.Checksum.WidePlain.adler32_from CK R0 m (seg_rom psegsS) ra usp a adr v len
                 eq_refl RET eq_refl eq_refl eq_refl eq_refl V64 VMOD XA ADR1 AB ltac:(lia)) as Y.
   specialize (Y ltac:(apply (store_ok_of_stk m lo usp (usp - 32) 32%nat ST); lia) BELOW (img_okDP_of_mem_inv m MI)).
   specialize (Y ltac:(intros i Hi; apply (payload_rdn m adr bs BY); lia)).
@@ -187,7 +188,7 @@ Proof.
   intros F fc CK ra usp c adr len lo bs m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros BY LEN ADR1 AB XA ST GT LO U64 BELOW MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 c) (Z_to_bv 64 adr) (Z_to_bv 64 len) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32_z CK R0 m (seg_rom psegsS) ra usp c adr len
+  pose proof (Contracts.Checksum.WidePlain.crc32_z_from CK R0 m (seg_rom psegsS) ra usp c adr len
                 eq_refl RET eq_refl eq_refl eq_refl eq_refl XA ADR1 ltac:(lia) AB ltac:(lia)) as Y.
   specialize (Y ltac:(apply (store_ok_of_stk m lo usp (usp - 80) 80%nat ST); lia) (fun Hl => or_introl (BELOW Hl)) (img_okDP_of_mem_inv m MI)).
   specialize (Y ltac:(intros i Hi; apply (payload_rdn m adr bs BY); lia)).
@@ -219,7 +220,7 @@ Proof.
   intros F fc CK ra usp c adr len v lo bs m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros BY LEN ADR1 AB XA V64 VMOD ST GT LO U64 BELOW MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 c) (Z_to_bv 64 adr) (Z_to_bv 64 v) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32 CK R0 m (seg_rom psegsS) ra usp c adr v len
+  pose proof (Contracts.Checksum.WidePlain.crc32_from CK R0 m (seg_rom psegsS) ra usp c adr v len
                 eq_refl RET eq_refl eq_refl eq_refl eq_refl V64 VMOD XA ADR1 AB ltac:(lia)) as Y.
   specialize (Y ltac:(apply (store_ok_of_stk m lo usp (usp - 80) 80%nat ST); lia) (fun Hl => or_introl (BELOW Hl)) (img_okDP_of_mem_inv m MI)).
   specialize (Y ltac:(intros i Hi; apply (payload_rdn m adr bs BY); lia)).
@@ -249,7 +250,7 @@ Proof.
   intros F fc CK ra usp lo m gp tp t0 t1 t2 s0 s1 a0w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros ST GT LO U64 MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 a0w (Z_to_bv 64 0) (Z_to_bv 64 0) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_adler32_z_null CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl eq_refl ltac:(lia)
+  pose proof (Contracts.Checksum.NullPlain.adler32_z_null_from CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl eq_refl ltac:(lia)
                 ltac:(apply (store_ok_of_stk m lo usp (usp - 32) 32%nat ST); lia)) as Y.
   destruct Y as (R' & m' & RUN & G10 & KCS & FM).
   assert (EPC : Z_to_bv 64 DP_ADLER32_Z = (((waddr! AddrPS.f_adler32_z))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
@@ -276,7 +277,7 @@ Proof.
   intros F fc CK ra usp lo m gp tp t0 t1 t2 s0 s1 a0w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros ST GT LO U64 MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 a0w (Z_to_bv 64 0) (Z_to_bv 64 0) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_adler32_null CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl eq_refl ltac:(lia)
+  pose proof (Contracts.Checksum.NullPlain.adler32_null_from CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl eq_refl ltac:(lia)
                 ltac:(apply (store_ok_of_stk m lo usp (usp - 32) 32%nat ST); lia)) as Y.
   destruct Y as (R' & m' & RUN & G10 & KCS & FM).
   assert (EPC : Z_to_bv 64 DP_ADLER32 = (((waddr! AddrPS.f_adler32))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
@@ -303,7 +304,7 @@ Proof.
   intros F fc CK ra usp lo m gp tp t0 t1 t2 s0 s1 a0w a2w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros ST GT LO U64 MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 a0w (Z_to_bv 64 0) a2w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32_z_null CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl ltac:(lia)
+  pose proof (Contracts.Checksum.NullPlain.crc32_z_null_from CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl ltac:(lia)
                 ltac:(apply (store_ok_of_stk m lo usp (usp - 80) 80%nat ST); lia)) as Y.
   destruct Y as (R' & m' & RUN & G10 & KCS & FM).
   assert (EPC : Z_to_bv 64 DP_CRC32_Z = (((waddr! AddrPS.f_crc32_z))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
@@ -330,7 +331,7 @@ Proof.
   intros F fc CK ra usp lo m gp tp t0 t1 t2 s0 s1 a0w a2w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros ST GT LO U64 MI RET.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 a0w (Z_to_bv 64 0) a2w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32_null CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl ltac:(lia)
+  pose proof (Contracts.Checksum.NullPlain.crc32_null_from CK R0 m (seg_rom psegsS) ra usp eq_refl RET eq_refl eq_refl ltac:(lia)
                 ltac:(apply (store_ok_of_stk m lo usp (usp - 80) 80%nat ST); lia)) as Y.
   destruct Y as (R' & m' & RUN & G10 & KCS & FM).
   assert (EPC : Z_to_bv 64 DP_CRC32 = (((waddr! AddrPS.f_crc32))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
@@ -357,7 +358,7 @@ Proof.
   intros F fc CK ra usp crc1 crc2 len2 lo m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros H0 H1 H2 MI RET U64 ST GT LOU.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 crc1) (Z_to_bv 64 crc2) (Z_to_bv 64 len2) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32_combine CK R0 m (seg_rom psegsS) ra crc1 crc2 len2 eq_refl RET eq_refl eq_refl eq_refl H0 H1 H2 (img_okDP_of_mem_inv m MI)) as Y.
+  pose proof (Contracts.Checksum.CombinePlain.crc32_combine CK R0 m (seg_rom psegsS) ra crc1 crc2 len2 eq_refl RET eq_refl eq_refl eq_refl H0 H1 H2 (img_okDP_of_mem_inv m MI)) as Y.
   destruct Y as (R' & RUN & G10 & KCS).
   assert (EPC : Z_to_bv 64 DP_CRC32_COMBINE = (((waddr! AddrPS.f_crc32_combine))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
   eapply (evt_of_msteps_mkR psegsS _ R0 F _ _ fc m m (seg_rom psegsS) R'); [apply rfull_mkR| exact RUN|].
@@ -380,7 +381,7 @@ Proof.
   intros F fc CK ra usp len2 lo m gp tp t0 t1 t2 s0 s1 a1w a2w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros H0 MI RET U64 ST GT LOU.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 len2) a1w a2w a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32_combine_gen CK R0 m (seg_rom psegsS) ra len2 eq_refl RET eq_refl H0 (img_okDP_of_mem_inv m MI)) as Y.
+  pose proof (Contracts.Checksum.CombinePlain.crc32_combine_gen CK R0 m (seg_rom psegsS) ra len2 eq_refl RET eq_refl H0 (img_okDP_of_mem_inv m MI)) as Y.
   destruct Y as (R' & RUN & G10 & KCS).
   assert (EPC : Z_to_bv 64 DP_CRC32_COMBINE_GEN = (((waddr! AddrPS.f_crc32_combine_gen))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
   eapply (evt_of_msteps_mkR psegsS _ R0 F _ _ fc m m (seg_rom psegsS) R'); [apply rfull_mkR| exact RUN|].
@@ -403,7 +404,7 @@ Proof.
   intros F fc CK ra usp crc1 crc2 op lo m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros H0 H1 H2 H3 MI RET U64 ST GT LOU.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 crc1) (Z_to_bv 64 crc2) (Z_to_bv 64 op) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_crc32_combine_op CK R0 m (seg_rom psegsS) ra crc1 crc2 op eq_refl RET eq_refl eq_refl eq_refl H0 H1 H2 H3) as Y.
+  pose proof (Contracts.Checksum.CombinePlain.crc32_combine_op CK R0 m (seg_rom psegsS) ra crc1 crc2 op eq_refl RET eq_refl eq_refl eq_refl H0 H1 H2 H3) as Y.
   destruct Y as (R' & RUN & G10 & KCS).
   assert (EPC : Z_to_bv 64 DP_CRC32_COMBINE_OP = (((waddr! AddrPS.f_crc32_combine_op))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
   eapply (evt_of_msteps_mkR psegsS _ R0 F _ _ fc m m (seg_rom psegsS) R'); [apply rfull_mkR| exact RUN|].
@@ -426,7 +427,7 @@ Proof.
   intros F fc CK ra usp a1 a2 len2 lo m gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6.
   intros H0 H1 H2 MI RET U64 ST GT LOU.
   set (R0 := mkR ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 a1) (Z_to_bv 64 a2) (Z_to_bv 64 len2) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6).
-  pose proof (ck_adler32_combine CK R0 m (seg_rom psegsS) ra a1 a2 len2 eq_refl RET eq_refl eq_refl eq_refl H0 H1 H2 (img_okDP_of_mem_inv m MI)) as Y.
+  pose proof (Contracts.Checksum.CombinePlain.adler32_combine CK R0 m (seg_rom psegsS) ra a1 a2 len2 eq_refl RET eq_refl eq_refl eq_refl H0 H1 H2 (img_okDP_of_mem_inv m MI)) as Y.
   destruct Y as (R' & RUN & G10 & KCS).
   assert (EPC : Z_to_bv 64 DP_ADLER32_COMBINE = (((waddr! AddrPS.f_adler32_combine))%bv : word)) by (apply bv_eq; reflexivity). rewrite EPC.
   eapply (evt_of_msteps_mkR psegsS _ R0 F _ _ fc m m (seg_rom psegsS) R'); [apply rfull_mkR| exact RUN|].

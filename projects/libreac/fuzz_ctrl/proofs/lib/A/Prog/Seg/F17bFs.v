@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/F12.v, with its module paths, module names and addresses changed; 1175 of its 1288 lines of code are new or changed and 1596 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/F17b.v, with its module paths, module names, addresses and numbers changed; 1262 of its 1375 lines of code are new or changed and 1175 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -57,11 +58,11 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
@@ -69,7 +70,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memcpy_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot F18.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Tac_f17b Tac_fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcFragLib.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require PropExec.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.PropExec.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F17 F17F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memcpy_cF asan_memcpyF rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
@@ -86,21 +87,21 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memcpy_c_on asan
 Import ListNotations.
 (* ctrl's unit copy of YK11 (getr, seg_rom), by its full path: the core's copy lib/Reusable/YK11 is in this file's
    closure too, so the short name would be ambiguous (porter 04:24Z / 04:33Z). *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module LF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
-Module UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
+Module UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
 Module RF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcFrag.
 Module RM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcModel.
 Module ACPY := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memcpy_c.
 Module ACPF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memcpy_cF.
 Module RA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.
 Module MNF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormF.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 (* Tac_f17b.v states f17_mc over lib/Lib/PropExec.v's seg_rom (it imports no YK11); f17_mc_F keeps that text. *)
 Module LPX := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
 (* Twin-module gate (a Theorem Labs lane's ctrlgate DUP, a Theorem Labs lane 07:01Z): every short name that a twin family defines is cited
@@ -109,12 +110,12 @@ Module LPX := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
    Section Src: the UL engine's Mem / Frame / Exec names). *)
 Module LMe := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Module XF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
-Module AK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
-Module AM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YM05.
+Module AK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
+Module AM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YM05.
 Module AO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YO0d.
-Module UM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
-Module UF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.
-Module BzMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.MState.
+Module UM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
+Module UF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.
+Module BzMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.MState.
 Module SRO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
 Module SRT := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOnT.
 Module ACPYO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memcpy_c_on.
@@ -124,7 +125,7 @@ Module PF.
 Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
 Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.
 (* After StepF: getr / seg_rom are ctrl's unit YK11's again (F10F.v's order). *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 (* ---- Footprint helpers. ---- *)
@@ -1192,7 +1193,7 @@ End PF.
    lemmas of F17.v (fra_spill, f17_blk_out, f17_cp_fra, ent_store1, fra_store1, to_exit_823e8) take their section
    arguments B APIf ra (empty FF) explicitly here; nothing else in the script changes. ---- *)
 Section Src.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState} {LS : lib_shape} {rc : AM.RunCeil}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState} {LS : lib_shape} {rc : AM.RunCeil}.
 Variable B : AO.malloc_syms.
 Variable APIf : forall rc : AM.RunCeil, AC.AsanAllocAPI AC.ASYMS AsanRTInv.RT.
 Context {SH : sink_head} {SK : sink_syms}.

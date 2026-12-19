@@ -229,15 +229,3 @@ Section ZcIEnd.
     apply KP; [exact Ha| exact HC| lia].
   Qed.
 End ZcIEnd.
-
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzipInitLayoutA.
-
-Theorem release {rc : runConstT} resv :
-  UncompressEndStmtA.inflateEnd_hkA AInstanceFSA.AI_SA resv ZcHkStmtA.HKA_ZC req_zc.
-Proof. apply inflateEnd_zcA. exact GzipInitLayoutA.errno. Qed.
-
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zc Require CompressInitA.
-Theorem release_preserving_shadow {rc : runConstT} entry resv :
-  UncompressEndStmtA.inflateEnd_hkA (CompressInitA.allocator entry) resv ZcHkStmtA.HKA_ZC req_zc.
-Proof. apply inflateEnd_zcA. exact GzipInitLayoutA.errno. Qed.

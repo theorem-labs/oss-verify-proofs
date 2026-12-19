@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YEvtSRr.v, with its module paths changed; 13 of its 48 lines of code are new or changed and 87 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v, AF0x->YF0x. *)
 (* The generic half of the bridge between a body walk written over the machine state alone
    (lib/A/Bz: `evt asegs Q ms`, that is "some step chain from ms reaches a state in Q") and the
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import
 YK11 YK04 YK0i YK14 YK1b YK1a YK18 YP09 YP02 YG0n YG00 YG0a YG01 YG0f YG0d YA0n YM05.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YB1v.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import ImageA.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Exec Mem Frame.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.Lib.Exec A.Bz.Lib.Mem A.Bz.Lib.Frame.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require Import FMbz_str.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

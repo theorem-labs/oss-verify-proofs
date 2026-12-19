@@ -40,6 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_kknock.v, with its module paths and module names changed; 30 of its 64 lines of code are new or changed and 508 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/mf_krole.v, with its module paths and module names changed; 67 of its 105 lines of code are new or changed and 26 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, twin 80e82127e8ca; entry BASE + AF_m_file = 0x86140,
    3,608 bytes, class-1 side-stack frame): the image-B walk of m_file, assembled from its 13 segment lemmas by
    lib/B/Prog/m_file_m.v's m_file_contract_of_parts (no instruction is executed here). Owner: the image-B m_file-family owner (group G2B).
@@ -72,7 +73,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtString RtSeg RtPFSeg RtPFCmd RtAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import MemchrDef.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegAddr SegGlob SegPa SegPaLib PaLibF SegObj.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegGlob B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaLibF B.Prog.SegObj.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegInstB SegRecBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import m_file_c m_file_m.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import

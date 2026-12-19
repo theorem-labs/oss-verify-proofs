@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the TASK_SIZE gates and the CONFIG_RSEQ flag). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -11,9 +12,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import AxAcct.
-From OSSVerify.Proofs.openssl.bignum.lib.VCommon Require Import
-  PropExec SimInv ExitSim CatSim CatExec SeqExec StreamExec FileSim ShapeAlg ShapeAlgCfg Nodes AgentLib AgentNodes
-  Hoare StoreOk LibWritev NodesCfg LibWritevCfg FastWord FastWordSem.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import
+  VCommon.PropExec AS.SimInv VCommon.ExitSim VCommon.CatSim VCommon.CatExec VCommon.SeqExec VCommon.StreamExec VCommon.FileSim VCommon.ShapeAlg VCommon.ShapeAlgCfg VCommon.Nodes VCommon.AgentLib VCommon.AgentNodes
+  VCommon.Hoare VCommon.StoreOk VCommon.LibWritev VCommon.NodesCfg VCommon.LibWritevCfg VCommon.FastWord VCommon.FastWordSem.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.BootWitness Require Import BootDefs BootStep.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Cli Require Import CliSpecG.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import ExTrie.

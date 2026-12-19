@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up over the run's entry stack). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import ExTrie ExBytes.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.Ax.ExTrie VCommon.Ax.ExBytes.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLazy AxLin AxVal AxBytes AxMem AxState AxEntryRel AxSys.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

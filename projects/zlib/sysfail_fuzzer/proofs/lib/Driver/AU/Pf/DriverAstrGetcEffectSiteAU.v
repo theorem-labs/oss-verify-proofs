@@ -1,5 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGetcCallerAU DriverAstrGetcFiledAU DriverAstrGetcIdleAU DriverAstrGetcPublicSiteAU DriverAstrGetcSiteAU DriverAstrRepAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Results.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadM GzRdSFuel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrGetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGetcCallerAU DriverAstrGetcFiledAU DriverAstrGetcIdleAU DriverAstrGetcPublicSiteAU DriverAstrRepAU.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP.
@@ -16,7 +20,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AIns
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require FrameOccA RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA ArmFrameEntSA LibRepA DriverRuntimeKitA GzRhinvCAU LibLawsStateA LibRepAP LblNoDupA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipLocaleAU GzArmCallSAU GzipRestoreAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Notation AI := AInstanceFSAU.AI_SA.
@@ -37,8 +41,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdOpsM GzBoundS GzBoundS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZliftSKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrGetcSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGetcCallerAU DriverAstrGetcIdleAU GzipGetcMacroAU
-  GzipGetcMacroPostAU GzipGetcRepresentationAU DriverAstrGetcSiteAU GzWriteIdlePfAU.
+  GzipGetcMacroPostAU GzipGetcRepresentationAU GzWriteIdlePfAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 Local Notation impl := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplA.implMDA.
@@ -80,7 +85,7 @@ Local Notation after := (DriverAstrGetcSiteAU.after F FB R d m sv idx (DslState.
 Hypotheses (ok:actx_okA F) (stack:ac_sp F=ac_s1 F+SAU_DS_FRAME) (block:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024))
   (len:length sv=13%nat) (fp:fpA F R) (mem:MemInvAc lr hp AI (arm_ctxA F FB) R d s m c)
   (frame:exists lo mid,dframeA F FB lo mid sv m) (fake:dfkA FB m) (inv:dinv d) (cursor:d_pc d<=d_fe d)
-  (room:d_alloc_n d+ARM_TICKS_MAX<2^31) (frm:frm0 fc) (src:SA_A37_proof.src37 d c idx e g p) (choice:0<=bit<2).
+  (room:d_alloc_n d+ARM_TICKS_MAX<2^31) (frm:frm0 fc) (src:ShadowGzipHandle.source d c idx e g p) (choice:0<=bit<2).
 Definition returned la lib (r:((Z*gzst)*DS)) sx Rx ms :=
   let '((val,g'),dx):=r in
   exists i0 i1 i2 y1 y2 y3 y4 y5 y6 y7 i3 i4 i5 i6 fr' fc' mm lib',
@@ -164,8 +169,8 @@ Proof.
   intros read fits reserved kit steps run [cap absent] mode again empty normal fresh.
   destruct (DriverAstrGetcCallerAU.source F FB R d s m c idx e g p mem inv src) as (la & lib & opened & hand).
   assert (equivalent:DriverAstrGetcSiteAU.read resv (Z.to_N bit) g=DriverAstrGetcSiteAU.read resv 1 g).
-  { unfold DriverAstrGetcSiteAU.read. cbn [N.eqb]. destruct (N.eqb_spec (Z.to_N bit) 0);[|reflexivity].
-    unfold GzRdOpsM.gzgetc_macro_m. now rewrite empty,Z.eqb_refl. }
+  { unfold DriverAstrGetcSiteAU.read. f_equal. apply (GzipGetc.Results.select_empty g (Z.to_N bit)
+      GzReadM.GZ_RD_FUEL (GzRdSFuel.GZ_RD_SFUEL g)). intro zero. exact empty. }
   rewrite equivalent. eapply (join la lib);try eassumption.
   destruct (prepare la lib opened reserved kit) as (pre & free & pinned).
   destruct (environment la lib opened steps run cap absent) as [bounded dpre].
@@ -198,8 +203,8 @@ Proof.
   intros read fits reserved kit steps run [cap absent] mode again empty conditions.
   destruct (DriverAstrGetcCallerAU.source F FB R d s m c idx e g p mem inv src) as (la & lib & opened & hand).
   assert (equivalent:DriverAstrGetcSiteAU.read resv (Z.to_N bit) g=DriverAstrGetcSiteAU.read resv 1 g).
-  { unfold DriverAstrGetcSiteAU.read. cbn [N.eqb]. destruct (N.eqb_spec (Z.to_N bit) 0);[|reflexivity].
-    unfold GzRdOpsM.gzgetc_macro_m. now rewrite empty,Z.eqb_refl. }
+  { unfold DriverAstrGetcSiteAU.read. f_equal. apply (GzipGetc.Results.select_empty g (Z.to_N bit)
+      GzReadM.GZ_RD_FUEL (GzRdSFuel.GZ_RD_SFUEL g)). intro zero. exact empty. }
   rewrite equivalent. eapply (join la lib);try eassumption.
   destruct (prepare la lib opened reserved kit) as (pre & free & pinned).
   destruct (environment la lib opened steps run cap absent) as [bounded dpre].

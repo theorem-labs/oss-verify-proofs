@@ -13,7 +13,7 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -31,15 +31,15 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import TgtO_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import StartupTac ArgvEnv RefLayout DrawDefs. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import U7Img U7StartupDefs U7_code_14708_15000 U7_code_19000_1a000 U7_code_1a000_1b000 U7_code_21000_21d00.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import LiaFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import StartupTac ArgvEnv RefLayout DrawDefs. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import U7Img U7StartupDefs U7_code_14708_15000 U7_code_19000_1a000 U7_code_1a000_1b000 U7_code_21000_21d00.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 #[local] Existing Instance PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require L10Walk.
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require L10Walk.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step.
 (* [comment removed for export] *)
 
 Abbreviation SEGS := TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments.
@@ -194,7 +194,7 @@ Section P6.
       ld_step F_1a424 D_1a424 (word_to_le_bytes 8 (Z_to_bv 64 105752)) (Z_to_bv 64 105752) ltac:(rewrite rdn_cmem_win by region_side; rd_hit8) ltac:(apply bytes_le_to_Z_8).  (* [comment removed for export] *)
       sv F_1a428 D_1a428 (Z_to_bv 64 (bv_unsigned sp0 - 416)).  (* [comment removed for export] *)
       stepret F_1a42c D_1a42c (0x19d18 : word) ltac:(pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -242,7 +242,7 @@ Section P6.
       ld_step F_1a424 D_1a424 (word_to_le_bytes 8 (Z_to_bv 64 105752)) (Z_to_bv 64 105752) ltac:(rewrite rdn_cmem_win by region_side; rd_hit8) ltac:(apply bytes_le_to_Z_8).  (* [comment removed for export] *)
       sv F_1a428 D_1a428 (Z_to_bv 64 (bv_unsigned sp0 - 416)).  (* [comment removed for export] *)
       stepret F_1a42c D_1a42c (0x19d18 : word) ltac:(pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -318,7 +318,7 @@ Section P6.
       ld_step F_19d68 D_19d68 (word_to_le_bytes 8 (Z_to_bv 64 0)) (Z_to_bv 64 0) ltac:(rewrite rdn_cmem_win by region_side; rd_hit8) ltac:(apply bytes_le_to_Z_8).  (* [comment removed for export] *)
       sv F_19d6c D_19d6c (sp0).  (* [comment removed for export] *)
       stepret F_19d70 D_19d70 (0x19ed8 : word) ltac:(pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -349,7 +349,7 @@ Section P6.
       ld_step F_19d68 D_19d68 (word_to_le_bytes 8 (Z_to_bv 64 0)) (Z_to_bv 64 0) ltac:(rewrite rdn_cmem_win by region_side; rd_hit8) ltac:(apply bytes_le_to_Z_8).  (* [comment removed for export] *)
       sv F_19d6c D_19d6c (sp0).  (* [comment removed for export] *)
       stepret F_19d70 D_19d70 (0x19ed8 : word) ltac:(pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -430,7 +430,7 @@ Section P6.
       stepb_ft F_19cec D_19cec ltac:(pin; cond_compute).  (* [comment removed for export] *)
       ld_step F_19cf0 D_19cf0 (word_to_le_bytes 8 (Z_to_bv 64 83960)) (Z_to_bv 64 83960) ltac:(rd_img img_22d00_8) ltac:(apply bytes_le_to_Z_8).  (* [comment removed for export] *)
       stepjr F_19cf4 D_19cf4 (0x147f8 : word) ltac:(gres; pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -462,7 +462,7 @@ Section P6.
       stepb_ft F_19cec D_19cec ltac:(pin; cond_compute).  (* [comment removed for export] *)
       ld_step F_19cf0 D_19cf0 (word_to_le_bytes 8 (Z_to_bv 64 83960)) (Z_to_bv 64 83960) ltac:(rd_img img_22d00_8) ltac:(apply bytes_le_to_Z_8).  (* [comment removed for export] *)
       stepjr F_19cf4 D_19cf4 (0x147f8 : word) ltac:(gres; pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -548,7 +548,7 @@ Section P6.
       sv F_19dac D_19dac (Z_to_bv 64 (bv_unsigned sp0 + 8)).  (* [comment removed for export] *)
       sv F_19db0 D_19db0 (Z_to_bv 64 (bv_unsigned sp0 + 16 + 8 * Z.of_nat (length av))).  (* [comment removed for export] *)
       stepjr F_19db4 D_19db4 (0x148fc : word) ltac:(gres; pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -585,7 +585,7 @@ Section P6.
       sv F_19dac D_19dac (Z_to_bv 64 (bv_unsigned sp0 + 8)).  (* [comment removed for export] *)
       sv F_19db0 D_19db0 (Z_to_bv 64 (bv_unsigned sp0 + 16 + 8 * Z.of_nat (length av))).  (* [comment removed for export] *)
       stepjr F_19db4 D_19db4 (0x148fc : word) ltac:(gres; pin; first [reflexivity | bveq]).  (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -595,4 +595,4 @@ End P6.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
 (* [comment removed for export] *)
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step_kit.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step_kit.

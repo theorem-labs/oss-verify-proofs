@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Use the common fast path and table result. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Stream Require Decode.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -176,7 +178,10 @@ Section S.
          end.
     intros ms' PO.
     destruct PO as (cin' & cout' & hold' & bits' & mode' & fo' & zmsg' & t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m'
-                    & EQ & MUc & WMc & MIc & STKc & CI' & CO' & BI' & HO' & BL' & W1' & W2' & MD' & STRM' & SSC' & OUT' & FOR').
+                    & EQ & MUc & WMc & MIc & STKc & Returned).
+    apply Decode.receive in Returned.
+    destruct Returned as ((CI' & CO' & BI' & HO' & BL' & W1' & W2' & MD' & _) &
+                           STRM' & SSC' & OUT' & FOR').
     subst ms'. rewrite ?(unsigned_lit SPA) in MUc, STKc by (clear - LAYF; pose proof atop_range; lia).
     Local Ltac dj LAYF TLAY DLAY := unfold ifast_W, IFAST_STACK; cbn [disjoint_from]; clear - LAYF TLAY DLAY; pose proof atop_range; lia.
     pose proof (rw_cells_transport asegs _ _ _ _ _ FRM MUc WMc ltac:(match goal with |- context [Z.of_nat (cells_size ?l)] => change (Z.of_nat (cells_size l)) with 536 end; dj LAYF TLAY DLAY)) as FRM'.

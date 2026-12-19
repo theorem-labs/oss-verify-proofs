@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Slide Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -22,7 +23,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 #[local] Abbreviation mem := (word -> option byte).
 Definition slidA (ws v : Z) : Z := if ws <=? v then v - ws else 0.
 Lemma slidA_range : forall ws v, 1 <= ws -> 0 <= v < 2^16 -> 0 <= slidA ws v < 2^16.
-Proof. intros ws v Hw Hv. unfold slidA. destruct (Z.leb_spec ws v); lia. Qed.
+Proof. exact Slide.Spec.bounded. Qed.
 Lemma slide_wordA : forall v ws, 0 <= v < 2^16 -> 1 <= ws <= 2^15 ->
   Z.land (Z.land (Z.b2z (v <? ws) + -1) 18446744073709551615) (Z.land (v + - ws) 18446744073709551615) = slidA ws v.
 Proof.
@@ -60,31 +61,6 @@ Proof.
   intros m a v A n C W H1 H2 H3. pose proof W as (WB0 & WB1 & _).
   split; [apply (CellBridge.cell_ro_cells_C2 psegsAUS m a v C); lia|].
   cbn [cells_size csize]. apply (wr_at_subP m A n); first [exact W | lia].
-Qed.
-Lemma slide_cells_stepA : forall (m m' : mem) P hs n ws (f : Z -> Z),
-  MemRel.cells psegsAUS m P 2 2 hs (fun i => if i <? n then f i else slidA ws (f i)) ->
-  munch [(P + 2 * (n - 1), P + 2 * (n - 1) + 2)] m m' -> 1 <= n <= hs -> 0 <= P -> P + 2 * hs <= 2^64 ->
-  MemRel.cell psegsAUS m' (P + 2 * (n - 1)) 2 (slidA ws (f (n - 1))) ->
-  MemRel.cells psegsAUS m' P 2 2 hs (fun i => if i <? n - 1 then f i else slidA ws (f i)).
-Proof.
-  intros m m' P hs n ws f C MU Hn HP HPH C1 i Hi.
-  destruct (Z.eq_dec i (n - 1)) as [->|Ni].
-  - rewrite (proj2 (Z.ltb_ge (n - 1) (n - 1)) ltac:(lia)). exact C1.
-  - replace (if i <? n - 1 then f i else slidA ws (f i)) with (if i <? n then f i else slidA ws (f i))
-      by (destruct (Z.ltb_spec i n), (Z.ltb_spec i (n - 1)); first [reflexivity | lia]).
-    eapply ZdLiftKitA.cell_munchA; [apply (C i Hi) | exact MU | cbn [disjoint_from]; split; [lia | exact I] | lia
-                                    | cbn; lia].
-Qed.
-Lemma slide_cells_allA : forall (m : mem) P hs ws (f : Z -> Z),
-  MemRel.cells psegsAUS m P 2 2 hs (fun i => if i <? 0 then f i else slidA ws (f i)) ->
-  MemRel.cells psegsAUS m P 2 2 hs (fun i => slidA ws (f i)).
-Proof.
-  intros m P hs ws f C i Hi. specialize (C i Hi). cbv beta in C. rewrite (proj2 (Z.ltb_ge i 0) ltac:(lia)) in C. exact C.
-Qed.
-Lemma slide_cells_noneA : forall (m : mem) P hs ws (f : Z -> Z),
-  MemRel.cells psegsAUS m P 2 2 hs f -> MemRel.cells psegsAUS m P 2 2 hs (fun i => if i <? hs then f i else slidA ws (f i)).
-Proof.
-  intros m P hs ws f C i Hi. cbv beta. rewrite (proj2 (Z.ltb_lt i hs) ltac:(lia)). exact (C i Hi).
 Qed.
 Lemma cells2_munchA : forall W (m m' : mem) P n (f : Z -> Z), MemRel.cells psegsAUS m P 2 2 n f -> munch W m m' ->
   0 <= P -> P + 2 * n <= 2^64 -> (forall i, 0 <= i < n -> disjoint_from W (P + 2 * i) 2) ->
@@ -152,13 +128,13 @@ Proof.
   match goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mx _) => rename mx into m2 end.
   pose proof (slidA_range ws (fh (n - 1)) ltac:(lia) FRn) as SR1.
   assert (C' : MemRel.cells psegsAUS m2 ph 2 2 hs (fun i => if i <? n - 1 then fh i else slidA ws (fh i))).
-  { subst pa. eapply slide_cells_stepA; [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cellA; eassumption]. }
+  { subst pa. eapply (Slide.Spec.step psegsAUS); [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cellA; eassumption]. }
   subst pa.
   destruct (Z.eq_dec n 1) as [E1|N1].
   - replace (n - 1) with 0 in * by lia.
     rewrite ZdParamsA2.eqb_lit_eqA. cbn [negb].
     zstep.
-    eapply KX; [eassumption | eassumption | eassumption | apply slide_cells_allA; exact C'].
+    eapply KX; [eassumption | eassumption | eassumption | apply (Slide.Spec.finish psegsAUS); exact C'].
   - rewrite (ZdParamsA1.eqb_lit_neqA (n - 1) 0) by lia. cbn [negb].
     replace (ph + 2 * (n - 1) + -2) with (ph + 2 * (n - 1 - 1)) by lia.
     eapply (IH (Z.to_nat (n - 1)) ltac:(lia) RNG Q m0 m2 F fc x1 x2 x3 x4 _ _ x7 x8 x9 x18 x19 x20 x21 x22
@@ -220,13 +196,13 @@ Proof.
   match goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mx _) => rename mx into m2 end.
   pose proof (slidA_range ws (fp (n - 1)) ltac:(lia) FRn) as SR1.
   assert (C' : MemRel.cells psegsAUS m2 pp 2 2 ws (fun i => if i <? n - 1 then fp i else slidA ws (fp i))).
-  { subst pa. eapply slide_cells_stepA; [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cellA; eassumption]. }
+  { subst pa. eapply (Slide.Spec.step psegsAUS); [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cellA; eassumption]. }
   subst pa.
   destruct (Z.eq_dec n 1) as [E1|N1].
   - replace (n - 1) with 0 in * by lia.
     rewrite ZdParamsA2.eqb_lit_eqA. cbn [negb].
     zstep.
-    eapply KX; [eassumption | eassumption | eassumption | apply slide_cells_allA; exact C'].
+    eapply KX; [eassumption | eassumption | eassumption | apply (Slide.Spec.finish psegsAUS); exact C'].
   - rewrite (ZdParamsA1.eqb_lit_neqA (n - 1) 0) by lia. cbn [negb].
     replace (pp + 2 * (n - 1) + -2) with (pp + 2 * (n - 1 - 1)) by lia.
     eapply (IH (Z.to_nat (n - 1)) ltac:(lia) RNG Q m0 m2 F fc x1 x2 x3 x4 _ _ x7 x8 x9 x18 x19 x20 x21 x22
@@ -241,12 +217,7 @@ Definition slide_postA (F : bvmap 5 word) (fc : bv 32)
     ms' = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.MState.MS (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.mkR ra (Z_to_bv 64 sp) gp tp t0' t1' t2 s0 s1 a0' a1' a2' a3' a4' a5' a6' a7'
                   s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.MState.ret_pc ra) fc None m' (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.PropExec.seg_rom OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS)
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.munch [(ph, ph + 2 * hs); (pp, pp + 2 * ws); (sp - 16, sp); (s + 5960, s + 5964)] m m'
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.wmono OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m m' /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m'
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.stk OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m' lo sp
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cells OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m' ph 2 2 hs (fun i => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd.ZdParamsA7.slidA ws (fh i))
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cells OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m' pp 2 2 ws (fun i => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd.ZdParamsA7.slidA ws (fp i))
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m' (s + 5960) [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Cells.C4 (Z_to_bv 64 1)].
+    /\ Slide.Spec.post DAUSImg.psegsAUS (Some (lo, sp)) s ws hs ph pp fh fp m m' Frame.munch.
 Section Walk.
 Context {rc : runConstT}.
 Local Ltac sh_atx E X B a k :=
@@ -386,7 +357,7 @@ Proof.
   eapply (ash_loop1 (Z.to_nat hs) RNG _ m0 m0 F fc ra (Z_to_bv 64 (sp + -16)) gp tp _ _ t2 s0 s1
             s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 s ws hs ph hs SVH NH fh eq_refl ltac:(lia) HSR ltac:(lia)
             PH0 PH8 ltac:(lia) RH RHS ESVH HNH DJH SZH0 HFR MI (munch_refl _ m0) (wmono_refl psegsAUS m0) HW0
-            (slide_cells_noneA m0 ph hs ws fh HC0)).
+            ((Slide.Spec.start psegsAUS) m0 ph hs ws fh HC0)).
   intros m1 b0 b1' b1 b4 b5 b6 b7 MI1 MU1 WM1 HC1.
   unhide DJSH. unhide SHD. unhide DJPH. unhide HPD. unhide HSTK.
   pose proof (u8ro_transport psegsAUS _ m0 m1 SVS _ SZS0 MU1
@@ -422,7 +393,7 @@ Proof.
   eapply (ash_loop2 (Z.to_nat ws) RNG _ m1 m1 F fc ra (Z_to_bv 64 (sp + -16)) gp tp _ _ t2 s0 s1
             s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 s ws pp ws SVP NP fp eq_refl ltac:(lia) ltac:(lia)
             PP0 PP8 ltac:(lia) RP RPS ESVP HNP DJP SZP1 PFR MI1 (munch_refl _ m1) (wmono_refl psegsAUS m1) PW1
-            (slide_cells_noneA m1 pp ws ws fp PC1)).
+            ((Slide.Spec.start psegsAUS) m1 pp ws ws fp PC1)).
   intros m2 c0 c0' c1 c4 c5 c6 c7 MI2 MU2 WM2 PC2.
   unhide PSTK. unhide SPD. unhide DJSP. unhide CSL1.
   pose proof (rw_cells_transport psegsAUS _ m1 m2 _ _ FR MU2 WM2

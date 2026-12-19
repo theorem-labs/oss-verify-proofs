@@ -3,12 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run Fs.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import PropExec FastWord ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.ct.lib Require Import VCommon.PropExec Common.FastWord VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Cli Require Import CliSpecG.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLazy AxLin AxVal AxMem AxMemC AxZZ AxState AxStep AxSys AxJoinSound AxSum AxTabs.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxModelRel AxSumLibc AxSumStr AxSumMem AxSumAmc AxSumRip2 AxSumBig AxSumD.

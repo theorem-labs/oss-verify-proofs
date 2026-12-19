@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: written for simdjson/fuzz_utf8's ubsan binary from simdjson/fuzz_minifyimpl's proofs/lib/Ubsan/UM_fuzzF.v (whose LPS 727298f3 port takes the auxv premise apart in its new shape and derives the 54-word auxv bound from its length in either CONFIG_RSEQ layout): this harness's first call through its two certificates, its two client_img cells, its statics and 112-byte frame, with the join taken as fuzz_join_stmt. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_utf8's UBSan LLVMFuzzerTestOneInput, first call (the static vector not built yet): the entry to operator
    new (PM_fz1Cert), operator new (opnew_stmt), its return to the join point (PM_fz2Cert), then the join
    (fuzz_join_stmt). *)
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import RMallocRep RMa
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require RMalloc_ifaceP.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import Prelim Monad Stdio Malloc PState HarnessU ProgP.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Plain Require Import PM_fzkit.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Ubsan Require Import PAtexit_cells RunDraw PU_iface PM_kit PM_iface PM_fz1Cert PM_fz2Cert.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Ubsan.PAtexit_cells Plain.RunDraw Ubsan.PU_iface Ubsan.PM_kit Ubsan.PM_iface Ubsan.PM_fz1Cert Ubsan.PM_fz2Cert.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

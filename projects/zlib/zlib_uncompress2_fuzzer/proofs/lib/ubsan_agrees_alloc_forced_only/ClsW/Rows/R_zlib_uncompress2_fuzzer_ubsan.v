@@ -15,15 +15,15 @@ From Stdlib Require Import ZArith QArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence FinInput Classifier Measure.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.ClsAccept.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.RowsCommon.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Rows.RowsCommon.
 
 (** ** The image equalities (one per world module) *)
 
@@ -34,41 +34,41 @@ Lemma clb_is_cls_image : (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkI
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma src_brk : LinuxProcessSemantics.EquivalenceDefinition.Equivalence.image_brk_satisfiable
-  (LinuxProcessSemantics.LinuxProcessSem.MemImageType.img_segments (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)) = true.
+  (LinuxProcessSemantics.LinuxProcessSem.MemImageType.img_segments (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma tgt_brk : LinuxProcessSemantics.EquivalenceDefinition.Equivalence.image_brk_satisfiable
-  (LinuxProcessSemantics.LinuxProcessSem.MemImageType.img_segments (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs)) = true.
+  (LinuxProcessSemantics.LinuxProcessSem.MemImageType.img_segments (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (** ** accepts_all of both classifier modules *)
 
-Lemma cla_accepts_all : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.accepts_all (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
+Lemma cla_accepts_all : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.accepts_all (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
 Proof. rewrite cla_is_cls_image. exact OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.ClsAccept.cls_accepts_all. Qed.
 
-Lemma clb_accepts_all : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.accepts_all (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
+Lemma clb_accepts_all : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.accepts_all (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
 Proof. rewrite clb_is_cls_image. exact OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.ClsAccept.cls_accepts_all. Qed.
 
 (** ** The six rows *)
 
 Lemma ca_total : LinuxProcessSemantics.EquivalenceDefinition.Classifier.classifier_total_T_fo (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
-Proof. exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.total_of_accepts_all _ cla_accepts_all). Qed.
+Proof. exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.total_of_accepts_all _ cla_accepts_all). Qed.
 
 Lemma cb_total : LinuxProcessSemantics.EquivalenceDefinition.Classifier.classifier_total_T_fo (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
-Proof. exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.total_of_accepts_all _ clb_accepts_all). Qed.
+Proof. exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.total_of_accepts_all _ clb_accepts_all). Qed.
 
-Lemma bound_good : forall b : Q, Qle_bool 0 (b * OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M) = true ->
-  LinuxProcessSemantics.EquivalenceDefinition.Measure.weight_bound_T_fo (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.phdrs) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.w OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M b.
+Lemma bound_good : forall b : Q, Qle_bool 0 (b * OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M) = true ->
+  LinuxProcessSemantics.EquivalenceDefinition.Measure.weight_bound_T_fo (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.phdrs) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.w OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M b.
 Proof.
   intros b Hb.
-  exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.RowsCommon.weight_bound_of_accepts_all _ _ _ _ cla_accepts_all
+  exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Rows.RowsCommon.weight_bound_of_accepts_all _ _ _ _ cla_accepts_all
            (Qle_bool_imp_le _ _ Hb)).
 Qed.
 
-Lemma bound_diff : forall b : Q, Qle_bool 0 (b * OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M) = true ->
-  LinuxProcessSemantics.EquivalenceDefinition.Measure.weight_bound_T_fo (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.phdrs) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.w OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M b.
+Lemma bound_diff : forall b : Q, Qle_bool 0 (b * OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M) = true ->
+  LinuxProcessSemantics.EquivalenceDefinition.Measure.weight_bound_T_fo (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.init_pc OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.phdrs) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.w OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.W_aefw2_zlib_zlib_uncompress2_fuzzer.M b.
 Proof.
   intros b Hb.
-  exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.RowsCommon.weight_bound_of_accepts_all _ _ _ _ clb_accepts_all
+  exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Rows.RowsCommon.weight_bound_of_accepts_all _ _ _ _ clb_accepts_all
            (Qle_bool_imp_le _ _ Hb)).
 Qed.

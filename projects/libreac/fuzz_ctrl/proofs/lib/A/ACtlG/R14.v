@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R10A.v, with its numbers changed; 2171 of its 2324 lines of code are new or changed and 2224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R10.v; 643 of its 727 lines of code are new or changed and 2240 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R14.v -- GLUE for stage seg_R14 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v (at head lib/A/ACtl.v:692) (an earlier version, blob c4edf0be7fe, not in this delivery), a Theorem Labs lane's route (C) walk shell (from a working branch)).
    Written by a Theorem Labs lane (claimed in FREE-PIECES.md (a working note, not in this delivery));
@@ -102,7 +103,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK1b YI16 YM05 YO09 YI04 YI00 YO0f.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YA0i YA0n YA0nR YK04 YK0s YP09 YG00 YG01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG0f YG0n YG0d YG0v YC5d YCbq YE01 APostBase.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v ACfn AE2k AF0m Img0 AsanRT AsanRTFacts ACtlK.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACtlCut ACtlCutP ProgBridge KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldCtlRt ProgWorld_Fs.
@@ -142,7 +143,7 @@ Lemma r14g_call_pre_Fs :
 Proof.
   intros RNG ra0 sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m.
   (* the two YK11 copies' seg_rom have the same body (glue-pattern.md section 6); R14F steps over ctrl's *)
-  change (lib.Reusable.YK11.seg_rom A.Img0.rsegs) with (A.Reusable.YK11.seg_rom A.Img0.rsegs).
+  change (lib.Reusable.YK11.seg_rom A.Img0.rsegs) with (B.Reusable.YK11.seg_rom A.Img0.rsegs).
   lib.Lib.StepF.step. (* 81830 mv a0,s8 *)
   lib.Lib.StepF.step. (* 81834 mv a1,s2 *)
   lib.Lib.StepF.step. (* 81838 jal 84498 <reac_box_catalogue_match> *)
@@ -522,7 +523,7 @@ Proof.
             (A.ProgBridge.RNG_W (lib.Reusable.YA0n.w_H W3))).
   { apply A.ProgBridge.fevt_of_evtF.
     eapply r14g_head_to_call.
-    change (lib.Reusable.YK11.seg_rom A.Img0.rsegs) with (A.Reusable.YK11.seg_rom A.Img0.rsegs).
+    change (lib.Reusable.YK11.seg_rom A.Img0.rsegs) with (B.Reusable.YK11.seg_rom A.Img0.rsegs).
     apply (A.Prog.Seg.R14F.r14_head_F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ phi
              (skipn 18 (A.Prog.SlotModel.rt_g (A.ACtlCut.c_in cx) 0)) i);
       [exact R10 | exact R11 | exact R12 | exact R13 | exact R26 | exact Hi | exact HBLlen | exact HBL

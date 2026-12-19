@@ -3,13 +3,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
 
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface InflateState InflateArms Inflate InflateFast.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_irep.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import RT_iface Zlib_iface ZA_kit Z_zriA Z_infl_ifaceA Z_itabA Z_iimgA
-  Z_infl_defsA Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_adler32A Zg_inffastA Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_haveA Zg_inflate_topA Zg_updwA3 Zg_infl_arms_codeA Zg_infl_a_copyA Zg_infl_a_codelensA.
+  Z_infl_defsA Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_inffastA Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_haveA Zg_inflate_topA Zg_updwA3 Zg_infl_arms_codeA Zg_infl_a_copyA Zg_infl_a_codelensA.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
 Ltac2 kr_t_Zg_zlib_infl_closedA () := "C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_codeA:aG_LEN__okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_codeA9aG_LEN_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_codeA<aG_LENEXT_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_codeA:aG_DIST_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_codeA=aG_DISTEXT_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_codeA;aG_MATCH_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BBZg_infl_arms_haveA:arms_okG_0K47Corelib7Numbers7BinNums1Z01C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1B8RT_ifaceArc_stack_malloc_0C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1B?Zg_inflate_topA>inflate_proofGc99OSSVerify6Proofs4zlibDexample_small_fuzzer3libIasan_ubsan_halts_any_exit1BDZg_zlib_infl_closedA?arms_okG_closed".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -24,7 +25,7 @@ Let AF : art_facts RT := rc_facts RT RC.
 
 Let INFFAST : inflate_fast_specA RT := inflate_fast_proofA RT AF.
 
-Let ADLER32 : adler32_specA := adler32_gA.
+Let ADLER32 : adler32_specA := Combined.adler32_gA.
 
 Let CPCORE : copy_coreG RT 0 := copy_coreG_ok RT AF (rc_asan_memcpy RT RC) 0.
 

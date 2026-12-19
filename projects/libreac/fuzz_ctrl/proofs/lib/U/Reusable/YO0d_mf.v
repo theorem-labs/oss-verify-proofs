@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK15 YM06 YM02 YO0i YO0f YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import U.Reusable.YK15 U.Reusable.YM06 U.Reusable.YM02 A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable.R Require Import Cfg.
 Import ListNotations.
 Local Open Scope Z_scope.

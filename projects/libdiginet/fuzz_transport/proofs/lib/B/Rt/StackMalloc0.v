@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from proofs/libreac/fuzz_ctrl/lib/A/Rt/StackMalloc0.v to libreac/fuzz_ctrl's ASan+UBSan build (v1.9.0, <work>/cold/bin/libreac-v190/asan-ubsan/fuzz_ctrl), as relocated lib/A/Rt/StackMalloc6.v to lib/B/Rt/StackMalloc6.v: module paths lib.A.Rt -> lib.B.Rt and the core modules from lib/Reusable's image-B twins (AB1v AE34 AF0l AF0m AF0x AE2y -> YB1v YE34 YF0l YF0m YF0x YE2y). The image addresses are in StackMalloc0Tbl.v. No proof step changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated to libdiginet/fuzz_transport's asan-ubsan image by this unit's provenance/evidence/class0 run (alreloc with the resolve lines of smcmp.py); CtrlTSyms becomes TransportSyms. The donor's image-B core modules YB1v YE2y YE34 YF0l YF0m YF0x are Required from this unit's lib/B (class0/bpaths.py). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1v YE34 Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN32 YG0q.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Rt Require Import StackMalloc0Tbl.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Rt Require Import StackMallocRawDef.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Rt Require Import StackRawKept.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Rt.StackRawKept.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

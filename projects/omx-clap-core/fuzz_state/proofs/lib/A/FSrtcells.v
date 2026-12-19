@@ -14,10 +14,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.R_m2s.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSbz_str.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSstrlen.
@@ -37,8 +37,8 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 Module BI := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
-Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Cells.
-Module BSt := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Step.
+Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Cells.
+Module BSt := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Step.
 Module BR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.R_m2s.
 Module FSS := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSbz_str.
 Module FSL := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSstrlen.

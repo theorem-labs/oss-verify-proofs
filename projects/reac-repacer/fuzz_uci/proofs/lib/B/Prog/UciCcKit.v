@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: the donors are proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v (sm_effect_journal, sm_call) and .../LLVMFuzzerTestOneInput_seg_exit_tail.v (t_flag_store_pi): module paths, listing symbol type and this image's own numbers changed, the fake-frame class is 1 (128 bytes) instead of 0, the hypotheses model_laws and api_env are dropped and the two frame-list facts they gave are computed from lib/Reusable/YG00.v's own stack_malloc and stack_free_state, and the four-byte shadow-check lemma, the region helpers and the stack-shadow helpers are new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcKit.v, with its module paths and module names changed; 7 of its 529 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The image-B twin of this unit's lib/A/Prog/UciCcKit.v, for fuzz_uci.asan-ubsan's check_clamp: the B core's YCbq / YC5d / YB1v / YImgTop and the listing modules of lib/B/Prog, the lemmas and their proofs unchanged. *)
 (* UciCcKit: four pieces the walk of check_clamp uses.
    1. ucc_sm_path / ucc_sf_frames: the frame list and the untouched fields of the allocator state after
@@ -37,7 +38,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YImgTop.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable PaSym PaStep PaRun PaShadow.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPList UciPAddr UciPPa UciPImg UciPPaLib.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa B.Prog.UciPImg B.Prog.UciPPaLib.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -37,16 +37,16 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0s YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.  (* image-specific: lib.AU (gate 6o) *)
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.  (* image-specific: lib.AU (gate 6o) *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s YG0q.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList ScenePa.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase SceneRo SceneFrame YC1h YC85.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame AU.Prog.YC1h AU.Prog.YC85.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock RcModel RcParse.
 (* reac_ctrl_parse (a Theorem Labs lane, TPARSE_STK = 8352) and reac_ctrl_checksum_verify (a Theorem Labs lane,

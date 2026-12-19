@@ -7,9 +7,10 @@ From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep SFModel Arr ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import F_malloc_free F_malloc_fast F_malloc_enframe MallocBlocks MallocFacts_B.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad Prog.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocKit_B MallocKit_B2 MallocModel_B F_ntf_B F_ntf_C.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocKit_B3 F_ntf_F F_ntf_H F_ntf.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocFacts_Bpres.
@@ -20,9 +21,9 @@ Import ITree.Exc.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Malloc Require Import CeilWin.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Ltac std_lia__ := lia.
@@ -58,7 +59,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   rewrite (OK rid r q h Hr Hk Hq M8 Hc).
   pose proof MR as (WF & _). pose proof WF as (Hres & WR & DJ & WA & WG).
   destruct (WR rid r Hr) as (RB0 & RBAL & RL0 & RBC & RF). pose proof (rreserved_disjoint _ _ RF) as (D1 & D2 & D3 & D4).
-  unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in *; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+  unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in *; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
   symmetry. apply (PE (r_base r + q)); [lia|].
   intros [[A|[A|A]]|[A|A]].
   - lia.
@@ -90,13 +91,13 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). intros ER ES EG H. ea
 Lemma rfree_fp_lt st mw lo (sp : Z) a : rmrep st mw -> alloc_ceiling <= lo -> lo <= sp -> rfree_fp st lo sp a -> a < sp.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   intros MR LO LS H. pose proof MR as (WF & _). pose proof WF as (_ & WR & _ & _ & _).
-  unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in *; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+  unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in *; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
   destruct H as [[A|[A|A]]|[A|A]].
   - lia.
   - unfold RCTX in A. lia.
-  - destruct A as (rid & r & Hr & _ & Hin). destruct (WR rid r Hr) as (_ & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia.
-  - destruct A as (b & gh & Hb & Hin). destruct (rgroup_conc st b gh WF Hb) as (rb & Hrb & Cb & _ & _ & Sb1 & _ & _ & RC). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia.
-  - destruct A as (rid & r & v & Hr & _ & Hin & _). destruct (WR rid r Hr) as (_ & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia.
+  - destruct A as (rid & r & Hr & _ & Hin). destruct (WR rid r Hr) as (_ & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia.
+  - destruct A as (b & gh & Hb & Hin). destruct (rgroup_conc st b gh WF Hb) as (rb & Hrb & Cb & _ & _ & Sb1 & _ & _ & RC). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia.
+  - destruct A as (rid & r & v & Hr & _ & Hin & _). destruct (WR rid r Hr) as (_ & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia.
 Qed.
 
 Lemma rknown_byte st m (q : aptr) r v :
@@ -393,7 +394,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
         fold stG in MR4.
 
         pose proof (bv_unsigned_in_range _ sp) as SPR'.
-        assert (SPU : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -96)) = bv_unsigned sp - 96) by (unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in LO; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; rewrite unsigned_lit; lia).
+        assert (SPU : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -96)) = bv_unsigned sp - 96) by (unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in LO; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; rewrite unsigned_lit; lia).
         rewrite V31. replace (conc stU g1) with (conc stG g1) by reflexivity.
         eapply (IH R _ bail s Q (Z_to_bv 64 0x21090) (Z_to_bv 64 (bv_unsigned sp + -96)) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ m4 stG g1 b1 i1 (m_sizeclass (get_meta_rec stX g) + 1) (g :: Zs)).
         + exact KIG.
@@ -518,10 +519,10 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
         { destruct PRE as [MU0|PE0]; [eapply rpres_except_trans; [eapply rpres_except_entry; eauto| exact PE3]| eapply rpres_except_trans; [exact PE0| exact PE3]]. }
 
         assert (HA3 : if an then bv_unsigned (pw st (active st sc)) = conc stm g else bv_unsigned (pw st (active st sc)) <> conc stm g).
-        { pose proof (rmeta_slot_bounds st m g MR MSL) as (B0 & B1 & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in B1; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+        { pose proof (rmeta_slot_bounds st m g MR MSL) as (B0 & B1 & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in B1; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
           rewrite (conc_sbl _ _ g SBLm). subst an. destruct (active st sc) as [h|] eqn:Hh; cbn [optr_eqb].
           - destruct (aptr_eqb_spec' h g); [subst; unfold pw, wz; cbn [oconc]; rewrite unsigned_lit by lia; reflexivity|].
-            pose proof (proj1 (proj2 (kinv_active _ _ _ _ _ KI Hh))) as MSh. pose proof (rmeta_slot_bounds st m h MR MSh) as (C0 & C1 & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in C1; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+            pose proof (proj1 (proj2 (kinv_active _ _ _ _ _ KI Hh))) as MSh. pose proof (rmeta_slot_bounds st m h MR MSh) as (C0 & C1 & _). unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in C1; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
             unfold pw, wz; cbn [oconc]. rewrite unsigned_lit by lia. intros E. apply n. apply (rconc_meta_inj st m g h MR MSL MSh). exact E.
           - unfold pw, wz; cbn [oconc]. rewrite unsigned_lit by lia. lia. }
         assert (PDQ : forall (avz : an = true -> forall a, active st1 sc = Some a -> m_avail (get_meta_rec st1 a) = 0),

@@ -4,6 +4,8 @@
    the map hidden: [arm_of_HA_A] opens the arm's invariant at a map at the entry, runs the arm at that map and closes the
    post with the same map. The site facts at a fixed map are one lemma each; [MUT27_I] is the arm the top spine takes;
    [AU_A27_row] is the arm's row in the budget form. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Combined.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith NArith List.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA Require Import ModelA.
@@ -209,8 +211,8 @@ Section MutI.
           | solve [let m := fresh in let MI := fresh in let G := fresh in intros m MI G;
                    exact (GlobInstA.ibtab_globA m MI (GlobShzTopA.gs_tabTopA m G))]
           | solve [repeat split; first [ exact AdlA_closed.adler32_z_A | exact AdlA_closed.adler32_z_null_A
-              | exact AdlA_closed.adler32_A | exact AdlA_closed.adler32_null_A | exact AdlA_closed.adler32_combine_A
-              | exact CrcA_z.crc32_z_proofA | exact CrcA_z.crc32_z_null_proofA | exact CrcA_z.crc32_proofA
+              | exact Contracts.Adler.Combined.adler32_A | exact AdlA_closed.adler32_null_A | exact AdlA_closed.adler32_combine_A
+              | exact Contracts.Crc.Combined.crc32_z_A | exact CrcA_z.crc32_z_null_proofA | exact Contracts.Crc.Combined.crc32_A
               | exact CrcA_z.crc32_null_proofA | exact CrcA_comb.crc32_combine_proofA
               | exact CrcA_gen.crc32_combine_gen_proofA | exact CrcA_cop.crc32_combine_op_proofA ] ]
           | solve [intros ? ? ? ? ? ? ? ? ? ? ? _; eapply LibRepAP.lrx_vmA; eauto;

@@ -308,10 +308,21 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_g : adler32_stmt.
+Local Lemma adler32_native : adler32_stmt.
 Proof.
   unfold adler32_stmt. intros until d. intros HA HB HBL HL BY MI STK LO SP63 SEP.
   unfold Z_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_g; eassumption.
 Qed.
+
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Adler Require Entry.
+
+Definition adler32_abi : @Checksum.Event.layout word :=
+  ltac:(Checksum.Entry.ordinary_layout psegs 32 Z_ADLER32 msteps stk bytes_at mem_inv adler32_postS).
+
+Theorem adler32_verified : Adler.Spec.contract (Checksum.Event.image adler32_abi).
+Proof. Adler.Entry.lift_ordinary adler32_native. Qed.
+
+Lemma adler32_g : adler32_stmt.
+Proof. Adler.Entry.lower_ordinary adler32_abi adler32_verified. Qed.
 

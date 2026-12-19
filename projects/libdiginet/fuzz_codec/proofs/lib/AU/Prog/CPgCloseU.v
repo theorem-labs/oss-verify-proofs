@@ -10,6 +10,7 @@
    released cgif_file_fuzzer program part). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_knock/lib/A/APgLib.v, with its module paths and module names changed; 246 of its 308 lines of code are new or changed and 245 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The program side of fuzz_codec's image-B closing (fuzz_codec.asan-ubsan), the twin of lib/A/Prog/CPgClose.v: the
    entry function's contract codec_lib_contract_x (lib/A/Prog/CPgMainC.v, image-independent) at the start-up record
    TfibB (lib/AU/YD2l.v), ameter_triv, the sink tfib_K (lib/AU/YE2k.v) and the read window CB_RLO .. CB_RHI, from the
@@ -40,7 +41,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG05 YG0
 From OSSVerify.libdiginet.fuzz_codec.images Require AsanUbsan.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import AWalkFw0 YCeh YCfm YF0m YD2l.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require YImgTopU YCbqU YE2k YD1u YCfn YE2q YE2r YE2s YF0s APgImg APgImgLink CodecStartupClose.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Rt Require StrcmpDef StackMalloc0 StackMalloc3 Strcmp SetShadow.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A.Prog Require Import CodecCJ CPgBase CPgMainC.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Prog Require Import

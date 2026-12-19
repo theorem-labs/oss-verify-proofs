@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1a.v at , lines 6-7, 9-10, 14-14, 30-30, 32-32, 34-34, 36-43, 45-45, 57-57, 59-61, 63-63, 65-67, 69-69, 71-73, 75-75, 77-81, 83-83, 85-91, 93-93, 95-100, 119-119, 121-135, 137-137, 141-141, 143-185, 187-187, 189-283, 285-285, 287-322, 324-324, 326-331, 333-333, 335-340, 342-342, 344-351, 353-382, 386-386, 388-402, 404-404, 406-420, 422-422, 424-435, 437-437, 461-489, 491-504, 506-506, 508-542, 544-544, 546-549, 551-551, 553-556, 558-558, 560-565, 567-567, 569-575, 577-577, 640-645, 715-919, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1a.v (theorem-labs/oss-verify-proofs@c5665593c2d8 holds it); adapted. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

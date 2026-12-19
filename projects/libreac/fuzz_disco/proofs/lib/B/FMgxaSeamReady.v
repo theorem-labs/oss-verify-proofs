@@ -7,6 +7,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 8 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; its relocation table is not kept); by hand (numerals.py HAND, reason in its BY_HAND row in provenance/evidence/g9-gxa/g9tool/numerals.py): 0x20d00 -> 0x20f98; GXA symbol keys kept (0x1029e); names: record RT_IImgA -> A_img RecAsanVfB.N_img_asan_ubsan_vf; A-core -> Y-core (lib.Reusable): AB1v->YB1v, AF0m->YF0m, AF0x->YF0x; hand checks: FMgxa_mem STOP: names differ: fm FMgxa_mem.copy_ready/set_ready = disco lib/<img>/RT_gxa_calls_mem.copy_ready/set_ready; fm memcpy_stack_contract_A/memset_stack_contract_A (at A_img) = disco lib/<img>/RT_gxa_calls_mem_vf.memcpy_stack_contract_Avf/_Avf (Y: _Bvf); map each use by hand. *)
 (* Modified by Theorem Labs, 2026-10: hand check of the STOP module FMgxa_mem (G9 row P7-Y-ready-FMgxaSeamReady): fm's FMgxa_mem.copy_ready / set_ready are disco lib/B/RT_gxa_calls_mem.v copy_ready / set_ready (same text; set_ready guarded by 0 <= n as fm, a working branch), so the Require and the alias FMM name lib.B.RT_gxa_calls_mem; the comment address of sym 0x1029e is disco's 0x10b7c (lib/B/FMgxaSeamShadow.v sym_musl_prefix). word_vis reads the world field w_H8 of lib/Reusable/YA0n.v (G9 P1, a working branch). Evidence: g9-notes/P7-Y-ready-FMgxaSeamReady.md (a working branch). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* READINESS OF THE THREE INTERCEPTORS FROM LOCAL SHADOW FACTS, for the GXA seam at musl vfprintf
    (FMgxaSeam.v READY, :317-328).
 
@@ -94,17 +95,17 @@ Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GX.G_printf_core_common.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.G_printf_core_common.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.G_vfprintf_snf.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.AsanFacts.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.CopyCall.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.SetCall.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.StrnlenCall.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_qck.
@@ -112,7 +113,7 @@ Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_memcpyw.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Spec.StrFun.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.FMgxaSeamNormG.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.FMgxaSeamNorm.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.RT_gxa_bridge_seam.
@@ -128,7 +129,7 @@ Module GAF := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.AsanFacts.
 Module GCC := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.CopyCall.
 Module GSC := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.SetCall.
 Module GNC := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.StrnlenCall.
-Module BSh := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.Shadow.
+Module BSh := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_qck.
@@ -144,17 +145,17 @@ Module BC := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.RT_gxa_bridge_seam.
 Module FMM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.RT_gxa_calls_mem.
 Module RSN := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.RT_gxa_strnlen.
 Module SG := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.FMgxaSeamGuard.
-Module BSF := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Spec.StrFun.
 Module MN := OSSVerify.Proofs.libreac.fuzz_disco.lib.MemNorm.
 Module CJF := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Frame.
 Module GXI := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GCA := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GV := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module BzPE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
+Module BzPE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
 Module BzI := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Module BzCl := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Step.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Module BzCl := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Step.
 (* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:101) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 

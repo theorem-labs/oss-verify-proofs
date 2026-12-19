@@ -36,6 +36,7 @@
    slot 106, the byte q + k a one-byte region on slot 530, the call through aj_strlen_atS with the call site
    pin_strlen_site_main), pm_S2 is their composition. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -52,8 +53,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec PPgWrap.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgMainCall PPgMainRt PPgMainSt.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrlenDef WrapRo.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.PPgMainCall AU.PPgMainRt AU.PPgMainSt.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrlenDef A.Rt.WrapRo.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Prog Require Import PinBlkTail.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

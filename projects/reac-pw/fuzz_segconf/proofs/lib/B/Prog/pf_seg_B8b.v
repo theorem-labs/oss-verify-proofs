@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 527 of its 576 lines of code are new or changed and 404 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a11b_x2.v, with its module paths and module names changed; 19 of its 40 lines of code are new or changed and 555 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): segment B8b of
    reac_segconf_parse_file's walk, the theorem S_B8b_holds : S_B8b B of lib/B/Prog/pf_pieces.v (the image-B piece statements),
    composed from its four sub-walks. The B8b segment lane of the image-B G3 walk owner, 2026-10-30.
@@ -74,8 +75,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK14
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i YG00 YG0a YG01 YG0v YI16 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtFormat.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegAddr SegPa
-  SegObj SegGlob SegPgBase SegABase refuse_c reac_segconf_parse_file_c SegInstB pf_pieces.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa
+  B.Prog.SegObj B.Prog.SegGlob B.Prog.SegPgBase B.Prog.SegABase B.Prog.refuse_c B.Prog.reac_segconf_parse_file_c B.Prog.SegInstB B.Prog.pf_pieces.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import pf_seg_B8b_d pf_seg_B8b_p pf_seg_B8b_j
   pf_seg_B8b_n pf_seg_B8b_f.
 Import ListNotations.

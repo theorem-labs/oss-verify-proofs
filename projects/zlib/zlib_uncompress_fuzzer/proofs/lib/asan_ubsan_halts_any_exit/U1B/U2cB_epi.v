@@ -1,21 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh): the view's text
-   (1.3.1 combined, moved), the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_epi
-   moved to the combined image by tools/g2b.py; conflicts resolved by hand (marked [U14B]). *)
+(* [U14B] the 1.4 uncompress chain.  This text merges the 1.3.1 combined text, over the 1.3.1 ASan twin, with the 1.4 ASan twin U1A/U2cA_epi
+   moved to the combined image; conflicts resolved by hand (marked [U14B]). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Arr Bytes ZBridge Tac InitMem SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import SysStep.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit I_asan_memset.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AShadow U2AKit U2ABlob UwAKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AObj.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import U2BObj U2BClient U2BCall U2BGlue U2BIface U2BIfaceS U2cB_pre U2BKit_p04.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Common Require Import RunDraw StrFun.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U1B Require Import U2BObj.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import U2BClient U2BCall U2BGlue U2BIface U2BIfaceS U2cB_pre U2BKit_p04.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw StrFun.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -56,7 +57,7 @@ Section S.
         FR (Z_to_bv 64 pc) fc None mm (seg_rom bsegs)).
 
   (* 1.4 return-code select at 0x8cfb8 (after inflateEnd): err, len + avail_in in s11.
-     [U14B] A2: in the COMBINED 1.4 image err is in s6 (0x8cf78 mv s6,a0; 0x8cfbc beq s6,a1); the ASan image has it in s5 *)
+     [U14B] in the COMBINED 1.4 image err is in s6 (0x8cf78 mv s6,a0; 0x8cfbc beq s6,a1); the ASan image has it in s5 *)
   Lemma uc_sel : forall (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 v2 v3 v4 v5 v10 v11 x28 x29 x30 x31 : word) m (rcw : word),
     evtF bsegs RNG (fun ms' => exists (av y11 : word),
         ms' = BODY 0x8cd38 x1 x5 x6 x7 av y11 x12 x13 x14 x15 x16 x17 v2 v3 v4 v5 rcw v10 v11 x28 x29 x30 x31 m)
@@ -77,7 +78,7 @@ Section S.
 
   Lemma uc_epi : forall (x1 x5 x6 x7 av x11 x12 x13 x14 x15 x16 x17 v3 v4 v5 v6 v10 v11 x28 x29 x30 x31 : word) m (j8 j16 : list byte),
     stk bsegs m lo SPA -> stk bsegs m (SPA + 56) (SP + -104) -> mem_inv bsegs m ->
-    rw_cells bsegs m SPA (UFRA sp SL Fu j8 j16) ->   (* [U14B] A2: the combined 1.4 UFRA (U2cB_pre) *)
+    rw_cells bsegs m SPA (UFRA sp SL Fu j8 j16) ->   (* [U14B] the combined 1.4 UFRA (U2cB_pre) *)
     rw_cells bsegs m (SP + -104) (UFRB ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11) ->
     rw_cells bsegs m Fu UFHD ->
     rw_cells bsegs m (Fu + 248) [C8 (Z_to_bv 64 FLG)] ->

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Sync Require SyncUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -58,7 +59,6 @@ Local Ltac zlen := cbv beta delta [ZIface.zlength Prelim.zlength] in *.
 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require Import inflateSync_siteSU_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RF_free_spec LibRepP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiSyncUE.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require Import AsmBindU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require ClosedArmsU21.
 Section SyncSite.
@@ -72,7 +72,7 @@ Section SyncSite.
   #[local] Abbreviation LR_HP_NZ := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.LibRepP.lr_hp_nz_ok.
   #[local] Abbreviation SREP_INF_CUR := ISyncSrepSU.srep_inf_cur_SU.
   #[local] Abbreviation SREP_INF_TIN := ISyncSrepSU.srep_inf_tin_SU.
-  #[local] Abbreviation ZSYNC := (@ZiSyncUE.zi_sync_U_eW_ok rc OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_free_spec.rfree_spec_proof).
+  #[local] Abbreviation ZSYNC := (@SyncUbsan.sync rc OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_free_spec.rfree_spec_proof).
   Local Lemma LR_ZTINV : LR_ZTINV_lawSU LIBU.
   Proof. eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.LibRepP.lr_ztinv_ok; repkit. Qed.
   Local Lemma LR_ZSTRM : LR_ZSTRM_lawSU LIBU.

@@ -24,7 +24,7 @@
    it re-runs the check, which must entail it; a wrong state can only make a certificate
    red. *)
 From Stdlib Require Import ZArith NArith List Bool.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA01 YA0c.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA01 B.YA0c.
 Import ListNotations. Import AX2. Import APG.
 Open Scope Z_scope.
 

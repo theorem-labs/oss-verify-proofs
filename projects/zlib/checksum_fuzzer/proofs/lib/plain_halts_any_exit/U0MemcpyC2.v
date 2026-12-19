@@ -8,12 +8,14 @@ From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec CatSim SeqExec StepTac Hoare StoreOk WalkTac MmapSim RefMemcpyLib U0MemcpyBase U0MemcpyMIS.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require SeqExec StepTac Hoare StoreOk WalkTac MmapSim RefMemcpyLib U0MemcpyBase U0MemcpyMIS.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require LiaFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 #[local] Existing Instance PropExec.fx0.
-Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.CatSim OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.StepTac OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Hoare OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.WalkTac OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.MmapSim OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.RefMemcpyLib OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0MemcpyBase OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0MemcpyMIS.U0MemcpyAL OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0MemcpyMIS.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.StepTac OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Hoare OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.WalkTac OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.MmapSim OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.RefMemcpyLib OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0MemcpyBase OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0MemcpyMIS.U0MemcpyAL OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0MemcpyMIS.
 Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.LiaFast.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import U0_code_1c000_1d000 U0_code_1d000_1d8c4.
 Import ListNotations.

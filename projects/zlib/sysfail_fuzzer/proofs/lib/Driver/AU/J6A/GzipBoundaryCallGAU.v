@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Call.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipInflateSource.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require GzipTableInputAU.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -17,8 +19,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_updwinStmtS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AUB21 Require Import Ck6aStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AUB21 Require Import Ck6aStmtF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.CkP Require Import RegsFull.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.CkP Require BridgeKit.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6B. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6C. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6BA Require Import IbCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6BA Require Import IbLib6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6B. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6C. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6BA Require Import IbCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6BA Require Import IbLib6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryCtxAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryStateAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_En1a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryEntryMemoryAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_Lv5a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_Lv7a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryLvR3aAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryLvR4aAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryLvR5aAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryLvR6aAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryLvR7aAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryLvR8aAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryCallAAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryCallBAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryCallDAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_CallE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryCallFAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import GzipBoundaryUwFAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require GzipBoundaryTablesAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require GzipBoundaryLoopAU.
 Import ListNotations.
@@ -68,7 +69,7 @@ Section CallG.
     | SLeave =>
         let r := w_r w in
         (mkW (if needvA v (w_s w) r
-              then OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc (slA w) (ic_outbuf (clA w)) (ir_put r) (ir_out r - ir_left r) else slA w)
+              then WindowUpdate.Core.uwc (slA w) (ic_outbuf (clA w)) (ir_put r) (ir_out r - ir_left r) else slA w)
              (clA w) r, retvA v r)
     end.
 
@@ -218,7 +219,7 @@ Section CallG.
                          (zw ZP) (zw flush) y20 (zw (ir_have r1)) y22 y23 (zw (shadow_of NF)) y25
                          (zw (ir_ret r1)) (zw NF) t3 t4 t5 t6)
                     fp_regs (ret_pc (zw lv5_RU)) fp_csr None m' s6a_rom
-            /\ LMEMA v (mkW (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc sl (ic_outbuf cl) (ir_put r1) copy) cl (irset_ret r1 rt)) m'
+            /\ LMEMA v (mkW (WindowUpdate.Core.uwc sl (ic_outbuf cl) (ir_put r1) copy) cl (irset_ret r1 rt)) m'
             /\ agree_out (stk_out CSP IA_CSTK ++ [(S + 68, 28); (WB, WN)]) M4 m'
             /\ (forall x, M4 x <> None -> m' x <> None)).
         assert (E : evtF s6a_segs RNG Pk
@@ -230,7 +231,8 @@ Section CallG.
                     (zw sp) (zw FA) y13 y14 y15 y16 y17 (zw ZP) (zw flush) y20 (zw (ir_have r1)) y22 y23
                     (zw (shadow_of NF)) y25 (zw (ir_ret r1)) (zw NF)
                     y28 y29 y30 y31 C FP HM4 W0 W1 W2 W3 W4 W5 W6 W7 W8 W9 W10 W11 W12 W13 _).
-          intros m' t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 HLM AGU GRU.
+          intros m' t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 Updated.
+          destruct (WindowUpdate.Call.read Updated) as (HLM & AGU & GRU).
           exists m', t0, t1, t2, a1, a2, a3, a4, a5, a6, a7, t3, t4, t5, t6.
           split; [reflexivity|]. split; [exact HLM|]. split; [exact AGU | exact GRU]. }
         eapply evtF_cut.
@@ -256,7 +258,7 @@ Section CallG.
         assert (FKF' : fkfA v m' flagp).
         { split; [intros x Hx; exact (GRU x (WN4 x Hx))|]. split; [exact C56'|]. intros x Hx. exact (GRU x (WF4 x Hx)). }
          
-        destruct (uw_ret_okA v C RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc sl (ic_outbuf cl) (ir_put r1) copy) cl r1 rt
+        destruct (uw_ret_okA v C RNG (WindowUpdate.Core.uwc sl (ic_outbuf cl) (ir_put r1) copy) cl r1 rt
                     (mkR (zw lv5_RU) (zw CSP) y3 y4 t0 t1 t2 (zw sp) (zw FA) (zw 0) a1 a2 a3 a4 a5 a6 a7
                          (zw ZP) (zw flush) y20 (zw (ir_have r1)) y22 y23 (zw (shadow_of NF)) y25
                          (zw (ir_ret r1)) (zw NF) t3 t4 t5 t6)

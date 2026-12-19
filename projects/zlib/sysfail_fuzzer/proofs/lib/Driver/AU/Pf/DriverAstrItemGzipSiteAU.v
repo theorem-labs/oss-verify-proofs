@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFwrite Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGzipAU DriverAstrSerializationFrameAU DriverAstrWriteCallAU DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipDriverInputAU.
@@ -61,11 +62,9 @@ Section Call.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzRhinvCAU.gz_rhinvCA.
   Local Notation Kit := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit.
   Local Notation depth := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.ItemEntryAU.depth.
-  Variable compress : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.PinnedGzipCloseAU.compress RESV.
-  Variable initialize : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.PinnedGzipCloseAU.initialize RESV.
+  Variable service : GzipFwrite.Spec.contract (GzipFwrite.Combined.image RESV).
   Local Notation block_law := DriverAstrWriteLawsAU.blocks.
   Local Notation slot_law := DriverAstrWriteLawsAU.slot.
-  Variable errors:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.GzipErrorResultAU.either_allocation RESV.
   Definition ghcount (g:g44) bs size ni (ov:bool) :=
     ZHooksS.zliftS (amallocD RESV) afreeD ZHooksD.G0
       (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.ItemDriverModelAU.ghitem g bs (if ov then 4294967297 else size) (if ov then 4294967296 else ni)).
@@ -122,7 +121,7 @@ Section Call.
     pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzSlotLeafSA.gzrepA_boundsA gd gi _ _ _ _ REP) as (_ & _ & RG).
     set (ret := w44 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.ItemInputPostsAU.wrote45).
     pose proof write_scio_range44 as (BP & BE & BH).
-    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.ItemWriteCallAU.call RESV compress initialize errors ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2
+    pose proof (GzipFwrite.Combined.lower RESV service ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2
       (w44 (ac_sp F)) (w44 (ac_s1 F)) (w44 AddrAUS.d_sc_io) (w44 sz) (w44 na) (w44 pv) a4 a5 a6 a7
       (w44 FB) (w44 (shadow_of FB)) (w44 FB) (w44 (FB+176)) (w44 ni) (w44 pv) (w44 (Z.b2z ov)) (w44 size) s10 (w44 (V_A F)) t3 t4 t5 t6
       FR fc m (ac_L F) R s d (ac_lb F++LA) LBL (ac_fk(arm_ctxA F FB)) pv g AddrAUS.d_sc_io sz na bs (ac_lo F) (ac_ab F)

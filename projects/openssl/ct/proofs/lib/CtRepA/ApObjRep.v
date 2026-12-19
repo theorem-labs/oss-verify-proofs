@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Mem Frame Cells Step.
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Prog ApObjTab ApObj.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require ApObjRep.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import ApRepDefs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Results.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadM GzRdSFuel.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP.
@@ -15,7 +18,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AIns
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require FrameOccA RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA ArmFrameEntSA LibRepA DriverRuntimeKitA GzRhinvCAU LibLawsStateA LibRepAP LblNoDupA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipLocaleAU GzArmCallSAU GzipRestoreAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 Import ListNotations.
 Local Open Scope Z_scope.
 Module C := GzCallInstSAU.
@@ -50,8 +53,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdOpsM GzBoundS GzBoundS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZliftSKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require GzipGetcSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipGetcCallerAU GzipGetcIdleAU GzipGetcMacroAU
-  GzipGetcMacroPostAU GzipGetcRepresentationAU GzipGetcSiteAU GzWriteIdlePfAU.
+  GzipGetcMacroPostAU GzipGetcRepresentationAU GzWriteIdlePfAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 Module Site := GzipGetcSiteAU.
@@ -96,7 +100,7 @@ Local Notation after := (Site.after F FB R d m sv idx (DslState.h_n e) p bit).
 Hypotheses (ok:actx_okA F) (stack:ac_sp F=ac_s1 F+SAU_DS_FRAME) (block:B.ablk FB (FB+1024))
   (len:length sv=13%nat) (fp:fpA F R) (mem:MemInvAc lr hp AI (arm_ctxA F FB) R d s m c)
   (frame:exists lo mid,dframeA F FB lo mid sv m) (fake:dfkA FB m) (inv:dinv d) (cursor:d_pc d<=d_fe d)
-  (room:d_alloc_n d+ARM_TICKS_MAX<2^31) (frm:frm0 fc) (src:SA_A37_proof.src37 d c idx e g p) (choice:0<=bit<2).
+  (room:d_alloc_n d+ARM_TICKS_MAX<2^31) (frm:frm0 fc) (src:ShadowGzipHandle.source d c idx e g p) (choice:0<=bit<2).
 Definition returned la lib (r:((Z*gzst)*DS)) sx Rx ms :=
   let '((val,g'),dx):=r in
   exists i0 i1 i2 y1 y2 y3 y4 y5 y6 y7 i3 i4 i5 i6 fr' fc' mm lib',
@@ -180,8 +184,8 @@ Proof.
   intros read fits reserved kit steps run [cap absent] mode again empty normal fresh.
   destruct (GzipGetcCallerAU.source F FB R d s m c idx e g p mem inv src) as (la & lib & opened & hand).
   assert (equivalent:Site.read resv (Z.to_N bit) g=Site.read resv 1 g).
-  { unfold Site.read. cbn [N.eqb]. destruct (N.eqb_spec (Z.to_N bit) 0);[|reflexivity].
-    unfold GzRdOpsM.gzgetc_macro_m. now rewrite empty,Z.eqb_refl. }
+  { unfold Site.read. f_equal. apply (GzipGetc.Results.select_empty g (Z.to_N bit)
+      GzReadM.GZ_RD_FUEL (GzRdSFuel.GZ_RD_SFUEL g)). intro zero. exact empty. }
   rewrite equivalent. eapply (join la lib);try eassumption.
   destruct (prepare la lib opened reserved kit) as (pre & free & pinned).
   destruct (environment la lib opened steps run cap absent) as [bounded dpre].
@@ -214,8 +218,8 @@ Proof.
   intros read fits reserved kit steps run [cap absent] mode again empty conditions.
   destruct (GzipGetcCallerAU.source F FB R d s m c idx e g p mem inv src) as (la & lib & opened & hand).
   assert (equivalent:Site.read resv (Z.to_N bit) g=Site.read resv 1 g).
-  { unfold Site.read. cbn [N.eqb]. destruct (N.eqb_spec (Z.to_N bit) 0);[|reflexivity].
-    unfold GzRdOpsM.gzgetc_macro_m. now rewrite empty,Z.eqb_refl. }
+  { unfold Site.read. f_equal. apply (GzipGetc.Results.select_empty g (Z.to_N bit)
+      GzReadM.GZ_RD_FUEL (GzRdSFuel.GZ_RD_SFUEL g)). intro zero. exact empty. }
   rewrite equivalent. eapply (join la lib);try eassumption.
   destruct (prepare la lib opened reserved kit) as (pre & free & pinned).
   destruct (environment la lib opened steps run cap absent) as [bounded dpre].

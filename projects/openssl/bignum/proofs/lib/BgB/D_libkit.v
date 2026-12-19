@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.AS Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.openssl.bignum.lib.Lib Require Import PropExec MState Mem Frame Cells Step Arr Exec RzCPS. 
 From OSSVerify.Proofs.openssl.bignum.lib.Spec Require Import Prelim Canon Stdio.
 From OSSVerify.Proofs.openssl.bignum.lib.A Require Import Shadow.
-From OSSVerify.Proofs.openssl.bignum.lib.B Require Import SegRw.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import A.SegRw.
 From OSSVerify.Proofs.openssl.bignum.lib.BgB Require Import Layout RT_iface D_iface D_defs D_kit D_libiface D_clx.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

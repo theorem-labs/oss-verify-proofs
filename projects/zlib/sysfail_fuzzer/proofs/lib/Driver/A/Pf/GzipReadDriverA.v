@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipWriterCompressionA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require PinnedGzipCloseA GzipInitializeA GzipInitNativeA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzipInitializeA GzipInitNativeA.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Frame Nodes Walk.
@@ -207,7 +208,7 @@ Proof.
       (Z_to_bv 64 SA_A39_walk.SA39_RET_KEEP) t0 t1 t2 (Z_to_bv 64 (ac_sp F)) (Z_to_bv 64 (ac_s1 F))
       (Z_to_bv 64 0) a4 a5 a6 a7 (Z_to_bv 64 FB) (Z_to_bv 64 (ShadowA.shadow_of FB)) (Z_to_bv 64 (V_A F))
       (Z_to_bv 64 (zlength bytes)) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 fr fc
-      (PinnedGzipCloseA.close resv (GzipWriterCompressionA.remaining resv)
+      (CloseAsan.close resv (GzipWriterCompressionA.remaining resv)
         (GzipInitializeA.initialize resv (GzipInitNativeA.initialize resv))));
       first [eassumption|left;reflexivity|change (zlength bytes<=32769);lia|vm_compute;reflexivity]. }
   intros [u dx] sx Rx ms (grow & ra & i0 & i1 & i2 & value & y1 & y2 & y3 & y4 & y5 & y6 & y7 & i3 & i4 & i5 & i6

@@ -5,6 +5,7 @@
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YCcc.v:33-37 [Apache-2.0 OR MIT], for libreac/fuzz_identity's asan-ubsan build
    (lib/B). The [Apache-2.0 OR MIT] text is used under Apache-2.0. The same text also appears in
    projects/cgif/cgif_file_fuzzer/proofs/lib/YC86.v:38-42 [Apache-2.0 OR MIT]. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment D5 of LLVMFuzzerTestOneInput's ASan+UBSan walk (fuzz_identity.asan-ubsan, BASE + 0x730 .. BASE + 0xe24,
    0x80ea4 .. 0x81598): the firmware case of the record switch, seg_D5 of lib/B/Prog/LLVMFuzzerTestOneInput_inv.v.
 
@@ -64,7 +65,7 @@ IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBFrame IdentBCJ IdentBProgSig YC
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require check_str reac_identity_fw_str.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec reac_identity_fw_str_c.
 Import ListNotations.
 (* reac_box_name_seg_*.v set lia's euclidean-division flag to false for every file that loads reac_box_name

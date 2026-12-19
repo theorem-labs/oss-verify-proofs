@@ -3,9 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation FinFun.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import STree Malloc KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2 MI_Cnt
-  LB_Tables LB_Inv LB_Sum LB_Bound LB_WNtf LB_QM.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2 MI_Cnt LB_Tables LB_Inv LB_Sum LB_Bound LB_WNtf LB_QM.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

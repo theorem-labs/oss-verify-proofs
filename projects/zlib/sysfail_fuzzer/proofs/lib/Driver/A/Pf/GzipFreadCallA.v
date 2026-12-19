@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFread Require EntryAsan.
 From Stdlib Require Import List ZArith Lia Strings.String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Walk RunConst MState PropExec ZBridge Image Mem Cells.
@@ -22,7 +24,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS GzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Step.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipFreadModel.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsGen.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -49,22 +51,9 @@ Variables (F:actxA) (FB:Z) (sv:list word) (idx:N) (n p:Z) (overflow:bool) (size 
 Local Notation pres := (presFA AI (arm_ctxA F FB) (winArmSA F FB)).
 Local Notation shown n := (if overflow then 0 else n).
 
-Definition buffer m result bytes := overflow=false -> 0<result ->
-  let bs:=firstn (Z.to_nat (result*size)) bytes in
-  zlength bs=result*size /\ 0<=zlength bs<=32768 /\ Forall (fun x=>0<=x<256) bs /\ bytes_at image m buf (to_bytes bs).
-Definition spills m :=
-  (overflow=false -> rw_cells image m (ac_s1 F+80) [C8 (wz items)]) /\
-  (overflow=false -> rw_cells image m (ac_s1 F+72) [C8 (wz size)]) /\
-  rw_cells image m (ac_s1 F+80) [C8 (wz (shown items))].
-Definition returned R (d:DS) m (x:(Z*list Z*gzst)*DS) s' R' ms :=
-  let '(result,bytes,g',dr):=x in let filed:=SA_A37_proof.hs37 idx n g' dr in
-  exists k c' m' fc fr (ra a1 a2 a3 a4 a5 a6 a7 rresult rerr t0 t1 t2 t3 t4 t5 t6:word),
-    ms=MS (arm_regsSA F FB (wz (FB+256)) ra (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz result) a1 a2 a3 a4 a5 a6 a7
-      (wz p) (wz (Z.b2z overflow)) (wz (shown size)) rresult rerr (wz items) t3 t4 t5 t6) fr (pc 0x4afc) fc None m' (seg_rom image) /\
-    frm0 fc /\ 0<=result<2^64 /\ FP.fpk (ac_L F) R R' /\ fpA F R' /\ MemInvAc lr hp AI (arm_ctxA F FB) R' filed s' m' c' /\
-    (exists lo mid,dframeA F FB lo mid sv m') /\ dfkA FB m' /\ pres m m' /\ ArmKitPA.mfSA k d filed /\ 0<=k<=62 /\ dinv filed /\
-    DslState.h_p (DslBytes.nthN idx (d_h filed) DslState.h_empty)=Some (ZO_gz g') /\ DslBytes.nthN idx (pws c') 0=p /\
-    spills m' /\ buffer m' result bytes.
+Definition buffer := EntryAsan.buffer overflow size.
+Definition spills := EntryAsan.spills F overflow size items.
+Definition returned := EntryAsan.returned F FB sv idx n p overflow size items.
 Definition body g :=
   bindD (GzipFreadModel.read resv size items g) (fun '(result,bytes,g')=>
     bindD (ZArmsGen.hstore idx K_GZ (ZO_gz g') n) (fun _=>Output.output overflow size items result (gz_err g') (GzqS.gzeof_m g') bytes)).
@@ -82,7 +71,7 @@ Proof.
   intros [[[result bytes] g'] dr] s' R' ms (k & c' & m' & fy & fr' & ra & b1 & b2 & b3 & b4 & b5 & b6 & b7 &
     zresult & zerr & y0 & y1 & y2 & y3 & y4 & y5 & y6 & -> & frm & result_range & grew' & fp' & mem' & frame' & fake' &
     kept' & ticks & budget & inv' & selected & pointed & (items_saved & size_saved & note_saved) & data).
-  set (filed:=SA_A37_proof.hs37 idx n g' dr) in *.
+  set (filed:=ShadowGzipHandle.store idx n g' dr) in *.
   assert (effects:ArmKitPA.mfSA k d0 filed).
   { change k with (0+k). eapply ArmKitPA.mf_transA;eassumption || lia. }
   eapply (Continuation.from_fread F FB R0 d0 m0 sv R' filed s' m' c' k g' idx p overflow size items result bytes

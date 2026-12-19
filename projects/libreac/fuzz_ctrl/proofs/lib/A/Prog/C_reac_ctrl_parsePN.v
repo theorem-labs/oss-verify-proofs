@@ -19,9 +19,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame Cells Step PropExec MState ExecF RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AsanRT MemNorm MemNormTr ShadowRwOn.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds asan_stack_malloc_c RcAsanFP
-  reac_ctrl_parse_c reac_ctrl_parseF bcmp_wrap_c memcmp_c asan_memset_cF_on asan_memcpy_cF_on bcmp_wrap_c_on
-  kind_of_link1F reac_ctrl_parseF_rpost C_reac_ctrl_parseVT C_reac_ctrl_parsePP.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP
+  A.Prog.reac_ctrl_parse_c A.Prog.reac_ctrl_parseF A.Prog.bcmp_wrap_c A.Prog.memcmp_c A.Prog.asan_memset_cF_on A.Prog.asan_memcpy_cF_on A.Prog.bcmp_wrap_c_on
+  A.Prog.kind_of_link1F A.Prog.reac_ctrl_parseF_rpost A.Prog.C_reac_ctrl_parseVT A.Prog.C_reac_ctrl_parsePP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcParse.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11.
 Import ListNotations.
@@ -40,7 +40,7 @@ Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module MN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 Module MNT := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormTr.
 Module SRO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.
 Module PC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_parse_c.

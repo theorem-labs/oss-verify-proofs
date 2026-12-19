@@ -3,6 +3,7 @@
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/rp_uci_int_cgW.v, with its module paths, module names and addresses changed; 12 of its 425 lines of code are new or changed and 6 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* rp_uci_int_cgW: the proof of lib/B/Prog/rp_uci_int_cg.v's frozen uci_rp_uci_int_holds_stmt (image B,
    fuzz_uci.asan-ubsan), for every float state, run ceiling and record B. The walk is the cgif-form walk of
    libreac/fuzz_decode's released lib/A/Prog/crtA_walk.v and lib/B/Prog/crtB_walk.v,
@@ -32,8 +33,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG00 YG0
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI5b YI5c YK1b YP09.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Img0 AsanCells.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import ConstsViewDef MemchrDef.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr UciCg rp_uci_int_cg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Rt.ConstsViewDef A.Rt.MemchrDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciCg B.Prog.rp_uci_int_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require LeafCgKit LeafCgFacts LeafCgGlue.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cgW_runs.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel StrFun.

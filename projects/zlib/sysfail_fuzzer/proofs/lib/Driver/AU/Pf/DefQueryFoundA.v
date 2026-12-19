@@ -1,11 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import QueryContextA SA_A11_walk_1.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require QueryWalkA QueryPostA DeflatePrimeBodyA PrimeSlotA DefQueryScopeA DefQueryPendingA DefQueryBoundA DefQueryStageA SA_A11_walk_2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_zallocA ASpPresSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ASegKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AFpZone.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require A_dbStmt.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sites Require compressBound_siteSA_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A11_lib.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Deflate DeflateApi2 ZIface DeflateState.
@@ -48,7 +48,7 @@ Proof.
  { eapply (DefQueryBoundA.call resv F FB R d s m1 c sv (wz n) (wz pend) (wz bits) i n z ds slen SA11_RET_BOUND);
     first [assumption|lia|vm_compute;intuition congruence]. }
  intros ms2 (br & fc2 & m2 & (r2 & k5 & k6 & k7 & k11 & k12 & k13 & k14 & k15 & k16 & k17 & k28 & k29 & k30 & k31 & fr2 & ->) & f2 & frame2 & pr2).
- unfold arm_regsSAU. eapply SA_A11_walk_2.sa11_s4. eapply compressBound_siteSA_proof.compressBound_siteSA;[exact sl|].
+ unfold arm_regsSAU. eapply SA_A11_walk_2.sa11_s4. eapply Combined.compress_bound;[exact sl|].
  intros v11 v12 v13. rewrite (ret_pc_even SA11_RET_CB) by (vm_compute;intuition congruence). apply ExecF.evtF_done.
  eapply (DefQueryStageA.stage resv F FB R0 d0 m0 sv R d s m2 c (wz n) wb slen bound cb pend bits prc);
    first [assumption|idtac].

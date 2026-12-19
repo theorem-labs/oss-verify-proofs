@@ -1,10 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Params Require ParametersCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import DeflateResetContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DeflateParamsBufferA DeflateParamsCallStackA
   DeflateParamsTablesA DeflateParamsModelA DeflateParamsStreamA DeflateDictionaryCallPreA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require ArmFrameEntSA LibRepA LibRepAP ShadowKitA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require DeflateParamsCalleeA ZdStmtA ZdRepA ZdDeflRepA ZdParamsStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdStmtA ZdRepA ZdDeflRepA ZdParamsStmtA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AMalloc_iface AFake_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require DeflPremA FrameA GlobRelroA GlobShzA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require BlkDef.
@@ -86,7 +87,7 @@ Proof.
   pose proof (@ATOP_hi rc) as atop_hi. pose proof (@ATOP_lo rc) as atop_lo.
   assert (sp64:0<=sp<2^64) by (unfold ARM_STACK_A in *;lia).
   eapply ExecF.evtF_mono.
-  - eapply (DeflateParamsCalleeA.deflate_params RNG L HA LA (d_t d) m AL (psa_m s) LB FR fc) with
+  - eapply (ParametersCombined.lower RNG L HA LA (d_t d) m AL (psa_m s) LB FR fc) with
          (lo:=ac_lo F) (pv:=pv) (level:=lvl) (strategy:=strat) (outp:=so) (out_cap:=oc) (z:=z) (ds:=ds) (junk:=junk).
     + exact native.
     + exact table.

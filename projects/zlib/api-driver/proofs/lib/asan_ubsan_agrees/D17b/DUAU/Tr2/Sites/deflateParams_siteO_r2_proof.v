@@ -22,6 +22,7 @@
    statement's oc bound); 24 / 32 = z_stream next_out / avail_out (AU AddrAUo.o_z_stream__next_out 0x18,
    o_z_stream__avail_out 0x20; next_in 0x0 / avail_in 0x8 as the cells here; the statement's zs_curwA by name); 16 (the
    slot bound and the arena header), 31 / 64 (2^31, 2^64), 256 (a byte), 32 (bv 32 of fc): model / layout values. *)
+(* Modified by Theorem Labs, 2026-12. Normalize the shared output count before splitting the buffer. *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -422,10 +423,10 @@ Section Par4A.
       by exact (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sites.deflateTune_siteA_r2_proof.wd_aef_cells_munch _ m m' d AEF MU WM WIMG).
     assert (JO' : exists jo : list byte, rw_cells psegs m' (A2 + 16) [CB (Z.to_nat oc) jo]).
     { exists (to_bytes (zr_output zr) ++ junk').
+      unfold ZIface.zlength in OLEN, OUT'.
       pose proof OUT' as [[OW _] _]. cbn in OW.
       eapply ZtRepLawsA.rw_cells_resplitA; [exact OUT'| | |].
-      - (*      the length facts only (OW, OLEN, OCR); `intuition lia` over the whole context took 15 s u *)
-        cbn. unfold to_bytes in OW |- *. rewrite List.length_app. clear - OW OLEN OCR. intuition lia.
+      - cbn. unfold to_bytes in OW |- *. rewrite List.length_app. clear - OW OLEN OCR. intuition lia.
       - cbn [cells_bytes cbytes]. rewrite !app_nil_r. reflexivity.
       - cbn [cells_size csize]. unfold to_bytes in OW |- *. rewrite ?List.length_map. clear - OW OLEN OCR.
         intuition lia. }

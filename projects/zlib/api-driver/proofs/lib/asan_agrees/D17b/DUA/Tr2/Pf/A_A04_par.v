@@ -19,6 +19,7 @@
    zs_cursors_of4p) taken from the LIBRARY text Tr2/Sp/A4_parLA (        ); the walk re-pointed to Tr2/Pf/A_A04_walk and
    A4_curA to Tr2/Pf/A_A04_cur; par4A's statement fixes only ra, sp, a0 = s, a1 = level, a2 = strategy, so the r2
    register file needs no restatement. The 11-15 header follows. *)
+(* Modified by Theorem Labs, 2026-12. Normalize the shared output count before splitting the buffer. *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import AddrEval.
@@ -393,10 +394,10 @@ Section Par4A.
       by exact (A_wisiteA.aef_cells_munchW _ m m' d AEF MU WM WIMG).
     assert (JO' : exists jo : list byte, rw_cells psegs m' (A2 + 16) [CB (Z.to_nat oc) jo]).
     { exists (to_bytes (zr_output zr) ++ junk').
+      unfold ZIface.zlength in OLEN, OUT'.
       pose proof OUT' as [[OW _] _]. cbn in OW.
       eapply ZtRepLawsA.rw_cells_resplitA; [exact OUT'| | |].
-      - (*      the length facts only (OW, OLEN, OCR); `intuition lia` over the whole context took 15 s u *)
-        cbn. unfold to_bytes in OW |- *. rewrite List.length_app. clear - OW OLEN OCR. intuition lia.
+      - cbn. unfold to_bytes in OW |- *. rewrite List.length_app. clear - OW OLEN OCR. intuition lia.
       - cbn [cells_bytes cbytes]. rewrite !app_nil_r. reflexivity.
       - cbn [cells_size csize]. unfold to_bytes in OW |- *. rewrite ?List.length_map. clear - OW OLEN OCR.
         intuition lia. }

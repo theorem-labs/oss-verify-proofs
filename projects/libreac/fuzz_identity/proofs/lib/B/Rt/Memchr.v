@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Rt/Memchr.v for the asan-ubsan image of libreac/fuzz_disco: lib/A's AB1v, AE34, AF0l, AF0m, AF0x, AB1w, AE39, AE20, AE2y, AE3a, AE6y replaced by their lib/Reusable twins YB1v, YE34, YF0l, YF0m, YF0x, YB1w, YE39, YE20, YE2y, YE3a, YE6y, the musl walk and the not-found check by lib/Y/Rt MemchrMusl and MemchrChk, the image's addresses named, and the constants window by lib/Y/Rt/McUnowned.v's MC_CONSTS_LO and MC_CONSTS_HI. *)
 (* Modified by Theorem Labs, 2026-10-29: for a Theorem Labs lane's acceptance (a working branch), the record class is TfibSyms, not IdentTfibSyms, and the core modules are Required by full path at the applied B core's names: lib/B/A<x>.v -> lib/ReusableB/Y<x>.v (AB1v AB1w AE20 AE2y AE34 AE39 AE3a AE6y AF0l AF0m AF0x -> YB1v YB1w YE20 YE2y YE34 YE39 YE3a YE6y YF0l YF0m YF0x, qualified names included), lib/Reusable/YA0m, YE08, YE21. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -38,7 +39,7 @@ Require Import
 Require Import
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YE3a
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YE6y.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import MemchrDef WrapRo WrapRoM.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.MemchrDef A.Rt.WrapRo B.Rt.WrapRoM.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import MemchrMusl.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require MemchrChk.
 Import ListNotations.

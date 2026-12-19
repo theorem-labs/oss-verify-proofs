@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved clause of [ARTM_A] admits the launch's vDSO tail, at most two reserved entries kept apart from every mapping; helper lemmas [artm_rf_apart], [artm_res_free_in_maps], [artm_res_cons] and [artm_res_incl] added); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Permutation.
@@ -11,8 +12,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Mem Frame Cells Step Arr ImageA RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require NodesA_madv.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface R_sizeclass R_cache_defs R_prim_defs R_thread R_m2s
-  R_poison R_leaves R_glue_defs R_sec_defs R_depot_defs R_fs_defs R_tlsgetaddr R_intalloc RT_state TopA_iodefs.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface B.R_sizeclass A.R_cache_defs A.R_prim_defs A.R_thread A.R_m2s
+  A.R_poison A.R_leaves A.R_glue_defs A.R_sec_defs A.R_depot_defs A.R_fs_defs A.R_tlsgetaddr A.R_intalloc A.RT_state A.TopA_iodefs.
 From OSSVerify.Proofs.openssl.bndiv.lib.A Require Export LibSh.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

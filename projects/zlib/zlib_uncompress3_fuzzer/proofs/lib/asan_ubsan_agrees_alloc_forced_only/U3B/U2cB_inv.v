@@ -1,28 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
+(* [U14B-unc2] carried to unc2's combined image: ours = the unc text (U1B, built at unc c31)
+   moved (the measured unc -> unc2 combined image map), base = the unc ASan twin moved the same
+   way, theirs = the unc2 ASan twin moved.
    Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh): the view's text
-   (1.3.1 combined, moved), the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_inv
-   moved to the combined image by tools/g2b.py; conflicts resolved by hand (marked [U14B]). *)
-(* [U14B-unc3] A1 2026-11-12: carried to unc3's combined image by tools/merge3_u3.sh: ours = A2's unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved by tools/t23.py (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved by tools/g2b_e.py u2 and t23, theirs = unc3 ASan twin moved by tools/g2b_e.py u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
+(* [U14B] the 1.4 uncompress chain.  This text merges the 1.3.1 combined text, over the 1.3.1 ASan twin, with the 1.4 ASan twin U1A/U2cA_inv
+   moved to the combined image; conflicts resolved by hand (marked [U14B]). *)
+(* [U14B-unc3] carried to unc3's combined image: ours = the unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved u2 and t23, theirs = unc3 ASan twin moved u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells AProto ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2cA_glue.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2cA_glue.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BClient U2BIface U2BGlue U2BIfaceS InfBBase InfBIface U2cB_pre.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -129,7 +129,7 @@ Proof.
       [ intros a Ha; rewrite <- (Z_to_bv_bv_unsigned a); apply R; rewrite length_le8 in Ha; unfold ARELRO_LO, ARELRO_HI; lia
       | vm_compute; reflexivity | lia | rewrite length_le8; lia ]
       | cbn; split; exact I | reflexivity | reflexivity].
-  - (* [U14B] A2: 1.4: the second conjunct of u2_img is True (no image word holds zcalloc / zcfree; U2BIface, c2) *) exact I.
+  - (* [U14B] 1.4: the second conjunct of u2_img is True (no image word holds zcalloc / zcfree; U2BIface, c2) *) exact I.
 Qed.
 
 Lemma shadow_bytes_magree : forall P m m' s1 s2 f,
@@ -164,8 +164,8 @@ Definition uc_keep (a : Z) : Prop :=
   \/ a = Z.shiftr DL 3 + 2147450880 \/ a = Z.shiftr SL 3 + 2147450880.
 
 Definition uc_frame (j8 j16 : list byte) (n0 dl : Z) (trc : list Z) (m : amem) : Prop :=
-     (* [U14B] A2: the combined 1.4 UFRA names destLen (through sp) and sourceLen (slot 16 holds its shadow address) *)
-     (* [U14B-unc3] A1: unc3 binder dl with A2's UFRA arguments *)
+     (* [U14B] the combined 1.4 UFRA names destLen (through sp) and sourceLen (slot 16 holds its shadow address) *)
+     (* [U14B-unc3] unc3 binder dl with the UFRA arguments *)
      rw_cells bsegs m SPA (UFRA sp SL Fu j8 j16)
   /\ rw_cells bsegs m (SP + -104) (UFRB ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11)
   /\ stk bsegs m (SPA + 56) (SP + -104)

@@ -15,6 +15,7 @@
    strlen wrapper's text is lib/AU/Rt/StrlenDef.v's, and the instance is at image B's read-only window
    [0x97c20, 0x99e68) (lib/AU/PPgLib.v RO_LO / RO_HI: .data.rel.ro start .. .got end, section headers) and table
    PIN_CAT = 0x98000 (lib/AU/PPgSat.v). The theorem names and statements are the A file's at image B's numbers. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_pin_parse of reac-pw/fuzz_pin, image B (fuzz_pin.asan-ubsan, 0x80ba4): the contract tpin_parse_specX
    (lib/A/PPgCSpec.v) proved, by the walk's six segments composed:
      0x80ba4 -> 0x80cac (PPgParse0.v pp_seg0), 0x80cac -> 0x80cd0 | 0x80e98 (PPgParse1.v pp_seg1),
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCeh.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgWrap PPgCSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgParseCx.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrlenDef.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrlenDef.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require PPgParse0 PPgParse1 PPgParse2 PPgParse2L PPgParse3 PPgParse4.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgSat.
 Import ListNotations.

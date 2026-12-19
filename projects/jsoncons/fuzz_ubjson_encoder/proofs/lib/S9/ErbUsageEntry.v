@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the SIGPIPE disposition as a launch variable; the new launch (process input, auxv, group id, exec file name); the CONFIG_RSEQ flag; the channel-reader premise of writev; the string read-ahead slack of 9; start-up certificates and hand-off states computed in the build; the reserved-range ledger; addresses and numbers; unused lemmas removed; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0UsageEntry.v, 44 lines within its lines 14-440. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -9,14 +10,14 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec ShapeAlg SpinAlg CatExec CatSim StoreOk AgentLib AxSymExec3K AxSymExec3SoundK AsanPlanCoreK AsanPlanK AsanPlanSoundK AsanInitK
-  Eb0DefsK Eb0PlanImagesK Eb0StartupK HandoffBridgeK HandoffBInvK HandoffRolesK Eb0HandoffK Eb0CertK_202 Eb0HandoffInstK Eb0DrvEntryK Eb0UsageEntryK Eb0StartupFinalK.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcctShape SymExec2 SymExec2Sound SymRun SymDrive SymDriveX HeapIface HeapIfaceA HeapIfaceAEx HeapIfaceANull IcptIfaceAB0 LibIface LibIfaceAB
-  ArtRuns ArtBridge EbrInv EbrFsInv ErbArtHandoffK ErbArtHandoffInstK ErbStkShK DrvKitA As0DrvKitA Eb0DrvEntry Eb0DrvEntryInst Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvStdio Eb0DrvA
-  ErbDrvE ErbMainPhaseA ErbDrvMain ErbDiagArmRefuse.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ShapeLaws Spec BigintSpec.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import HeapIfaceAEx HeapIfaceAExIB0 StrictOfB StrictOfBIB0.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.ShapeAlg S8.SpinAlg S8.CatExec S8.CatSim S8.StoreOk S8.AgentLib S8.AxSymExec3K S8.AxSymExec3SoundK S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanSoundK S8.AsanInitK
+  S9.Eb0DefsK S9.Eb0PlanImagesK S9.Eb0StartupK S8.HandoffBridgeK S8.HandoffBInvK S8.HandoffRolesK S9.Eb0HandoffK S9.Eb0CertK_202 S9.Eb0HandoffInstK S9.Eb0DrvEntryK S9.Eb0UsageEntryK S9.Eb0StartupFinalK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcctShape S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S8.HeapIfaceANull S9.IcptIfaceAB0 S8.LibIface S8.LibIfaceAB
+  S8.ArtRuns S8.ArtBridge S9.EbrInv S9.EbrFsInv S9.ErbArtHandoffK S9.ErbArtHandoffInstK S9.ErbStkShK S8.DrvKitA S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0DrvEntryInst S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvStdio S9.Eb0DrvA
+  S9.ErbDrvE S9.ErbMainPhaseA S9.ErbDrvMain S9.ErbDiagArmRefuse.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ShapeLaws S8.Spec S8.BigintSpec.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.HeapIfaceAEx S9.HeapIfaceAExIB0 S8.StrictOfB S9.StrictOfBIB0.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia1.
 Import ListNotations.

@@ -116,7 +116,7 @@ Proof.
       [| eapply (ustatics_agree sp D F1 n payload [] PLEN N26' ltac:(cbn; lia)); [| exact (conj VSH (conj TSH (conj OBB (conj SHOB PBY))))]].
     - intros a Ha U. apply PRES; [exact Ha|]. apply (uset_client AI sp LB D F1 n payload [] PAY N26' OBC VCL TABC1 TABC2 ltac:(cbn; lia)); [auto| exact U].
     - eapply magree_mono; [exact AG1|]. intros a U. cbn [outside].
-      pose proof (uset_below AI L RNG sp m s LB D F1 n payload [] AH PAY N26' ltac:(cbn; lia) a U). repeat split; try exact I; lia. }
+      pose proof (uset_below AI L RNG m s LB D n AH PAY a U). repeat split; try exact I; lia. }
   pose proof US2 as (_ & _ & _ & _ & PBY2).
   assert (PFX : forall mm, AHEAP AI L RNG (aps_m s) (FB1 F1 :: LB) mm -> unpoisoned mm D (D + n)).
   { intros mm AHm. destruct PAY1 as [(pd & PDI & NPOS)|(N0' & DE)].
@@ -179,9 +179,9 @@ Proof.
   assert (US3 : ustatics D payload m3).
   { eapply (ustatics_agree sp D F1 n payload [] PLEN N26' ltac:(cbn; lia)); [| exact US2].
     eapply magree_mono; [exact AG3|]. intros a U. cbn [outside].
-    pose proof (uset_below AI L RNG sp m s LB D F1 n payload [] AH PAY N26' ltac:(cbn; lia) a U).
+    pose proof (uset_below AI L RNG m s LB D n AH PAY a U).
     pose proof (uset_outside_fake AI L sp LB D F1 n payload [] PAY D16 N26' ltac:(cbn; lia) RNG _ (FB1 F1 :: LB) m2 1 F1 128 a AH2 SUB2 FIN2 FBK U).
-    pose proof (uset_outside_fsh sp LB D F1 n payload [] LBH PAY N26' ltac:(cbn; lia) F1 128 a FBK F8 ltac:(lia) ltac:(reflexivity) U) as X. change (128 / 8) with 16 in X.
+    pose proof (uset_outside_fsh LB D n LBH PAY F1 128 a FBK F8 ltac:(lia) ltac:(reflexivity) U) as X. change (128 / 8) with 16 in X.
     fold SHF in X. repeat split; try exact I; lia. }
   pose proof US3 as (VSH3 & TSH3 & OBB3 & SHOB3 & PBY3).
   (* uncompress2's destLen (&got = SPA - 32) and sourceLen (SPA - 40) are both on uncompress's stack
@@ -299,7 +299,7 @@ Proof.
   assert (OUT : forall a, aclient_addr CI LB (bv_unsigned sp) a ->
                   ~ (lo <= a < bv_unsigned sp) /\ ~ (F1 <= a < F1 + 128) /\ ~ (SHF <= a < SHF + 16) /\ a <> FLG /\ 32768 <= a).
   { intros a HC.
-    split; [exact (client_outside_stk AI L RNG sp m s LB D F1 n payload [] AH N26' ltac:(cbn; lia) a lo ltac:(lia) HC)|].
+    split; [exact (client_outside_stk AI L RNG sp m s LB AH a lo ltac:(lia) HC)|].
     split; [exact (client_outside_blk AI L RNG _ (FB1 F1 :: LB) LB m2 (FB1 F1) (bv_unsigned sp) a AH2 FIN2 FNI SUB2 FBK TSP HC)|].
     split; [exact (client_outside_fsh AI L RNG _ (FB1 F1 :: LB) LB m2 1 F1 128 (bv_unsigned sp) a AH2 FIN2 FNI SUB2 LBH FBK F8 eq_refl ltac:(lia) TSP HC)|].
     split; [exact (client_outside_flag AI L RNG' _ (FB1 F1 :: LB) LB m4 FLG (bv_unsigned sp) a AH4 SUB2 GB GBL GCI TSP HC)|].

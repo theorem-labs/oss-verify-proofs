@@ -6,6 +6,7 @@
    listing, paj_run_tok steps, cl_callS for the program callee and the 04 rules for the runtime entries. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/rec_clear.v, with its module paths and module names changed; 181 of its 246 lines of code are new or changed and 1144 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The image-B port of lib/A/Prog/reac_segconf_init.v: RELOCATION. Image B's
    9 words are image A's but word 6, the pc-relative `jal` to the checked memset (A b14ce0ef at 0x87a68 to 0x55d7c,
    B fe1cd0ef at 0x87e28 to 0x55e08); the listing names that call PCall SS___asan_memset in both images.
@@ -46,8 +47,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d Y
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal PaCall PaDenot SegSyms SegList SegPa SegPaLib.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.PaCall B.Prog.PaDenot B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import reac_segconf_init_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegInstB.

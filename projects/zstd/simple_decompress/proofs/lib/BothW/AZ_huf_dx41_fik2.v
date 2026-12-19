@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,7 +9,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import Tac Arr Bytes ZBridge.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import ExecF Shadow.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import KXExec KXSound KXFull KXBridge KXTac KXGo KXTree KXAuto KXMem KXMem2 KXPost KXGoF KXLean.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg AZ_huf_iface AZ_huf_lbkit.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.AZ_huf_iface AsanT.AZ_huf_lbkit.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

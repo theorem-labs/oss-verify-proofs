@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.ZC Require MallocWfRepr MallocWf
 From OSSVerify.Proofs.fast_float.from_chars.lib.ZC Require MallocWfRepr.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocModel OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocInv OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocLemmasBase OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocLemmasRing OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocWfInv OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocWfFrame OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocWfRingOps OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocWfRings OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocWfSurgery OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfRepr OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMain OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfRepr.MallocWfSlot.
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import MngShape MngGeoX MngLt AxMng MngRepr MngHeap MngImage MngSurgery MngCtx MngExc MngNtfPre MngNtfC MngWb MngGM AXG_ntfm AXG_ntfg.
-From OSSVerify.Proofs.fast_float.from_chars.lib.MAXU Require Import AxBits AxMalloc MngZ MngNtfM MngNtfS AXG_nQ AXG_nD AXG_tam AXG_as1 AXG_as2 AXG_as3 AXG_as4 AXG_as5 AXG_as6 AxTry.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import MAXU.AxBits MAXU.AxMalloc MAXU.MngZ MAXU.MngNtfM MAXU.MngNtfS MAXU.AXG_nQ MAXU.AXG_nD MAX.AXG_tam MAXU.AXG_as1 MAXU.AXG_as2 MAXU.AXG_as3 MAXU.AXG_as4 MAXU.AXG_as5 MAXU.AXG_as6 MAXU.AxTry.
 Import ListNotations AX2 AX2S.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.

@@ -3,11 +3,12 @@
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_large_fuzzer. *)
 (* reloc_lits: moved to the unpatched link *)
 
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Adler Require ShortSourceAsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Z_infl_defs Z_infl_defs2 Zg_infl_defs Z_infl_pure Z_infl_pure2 Z_infl_pure3 Z_adler32 Zh_kit.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Z_infl_defs Z_infl_defs2 Zg_infl_defs Z_infl_pure Z_infl_pure2 Z_infl_pure3 Zh_kit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface AdlerModel InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateA_HDR RefInflateA_HEAD DeflateLz RefInflateSafeH.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -151,7 +152,7 @@ Proof.
     + replace (15 <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
       zs. rewrite ?Pwb. do 2 zs. br_false. zs. br_true. zs. br_true.
       do 8 zs.
-      call (adler32_null_spec).
+      call (ShortSourceAsan.adler32_null_spec).
       1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ eassumption. }
       do 5 zs. zs. br_cases K3.
       *

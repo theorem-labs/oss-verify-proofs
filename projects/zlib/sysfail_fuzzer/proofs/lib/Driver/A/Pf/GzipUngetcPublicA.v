@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipUngetc Require Asan.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
@@ -57,7 +58,7 @@ Proof.
     ok stack block fp mem len frame fake inv [room table] bits reserved gp0 tp0 form cap gzip [kit _].
   assert (arm:Driver.on_input resv d).
   { apply (Driver.on_selected resv (fun _ _=>True) d).
-    - unfold Driver.call_from.
+    - apply GzipUngetc.Asan.verify.
       intros ctx fb range dx target same_table sx mx c saved idx e g p ch
         v0 v1 v2 y2 y3 y4 y5 y6 y7 r8 r9 r10 r11 v3 v4 v5 v6 frx fcx
         okx stackx blockx lenx fpx memx framex fakex invx cursor budget formx width src steps prior capped absent reservedx runtime _.
@@ -88,7 +89,7 @@ Proof.
     ok stack block fp mem len frame fake inv [room table] bits reserved gp0 tp0 form cap gzip [kit _].
   assert (arm:Driver.on_input resv d).
   { apply (Driver.on_selected resv (fun _ _=>True) d).
-    - unfold Driver.call_from.
+    - apply GzipUngetc.Asan.verify.
       intros ctx fb range dx target same_table sx mx c saved idx e g p ch
         v0 v1 v2 y2 y3 y4 y5 y6 y7 r8 r9 r10 r11 v3 v4 v5 v6 frx fcx
         okx stackx blockx lenx fpx memx framex fakex invx cursor budget formx width src steps prior capped absent reservedx runtime _.

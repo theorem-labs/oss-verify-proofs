@@ -2,11 +2,11 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-  YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i YK0o YK0s YK0h YK14 YK1b YK1a YK1i YK0n YP0n YP0m YP02 YN3f
-  YO0p YO0l YO0n YO0k YO0o YL01 YL00
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33
-  DriverSlots DriverPack YL0i_cfw.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+  U.Reusable.YK15 U.Reusable.YM06 U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO03 A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0x U.Reusable.YK0i U.Reusable.YK0o U.Reusable.YK0s U.Reusable.YK0h U.Reusable.YK14 U.Reusable.YK1b U.Reusable.YK1a U.Reusable.YK1i U.Reusable.YK0n U.Reusable.YP0n U.Reusable.YP0m U.Reusable.YP02 U.Reusable.YN3f
+  U.Reusable.YO0p U.Reusable.YO0l U.Reusable.YO0n U.Reusable.YO0k U.Reusable.YO0o U.Reusable.YL01 U.Reusable.YL00
+  U.Reusable.YK11 U.Reusable.YM05 U.Reusable.YM02 A.Reusable.YO0i U.Reusable.YO0d U.Reusable.YO05 U.Reusable.YO06 U.Reusable.YO09 U.Reusable.YP09 U.Reusable.YH00 U.Reusable.YH02 U.Reusable.YI06 U.Reusable.YI14 U.Reusable.YI16 U.Reusable.YI5b U.Reusable.YI5c U.Reusable.YL0g U.Reusable.YL0i U.Reusable.YL0k U.Reusable.YL0s U.Reusable.YN03 U.Reusable.YN2b U.Reusable.YN33
+  U.Reusable.DriverSlots U.Reusable.DriverPack U.Reusable.YL0i_cfw.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import
   ZTraceSpec ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotKept SlotTopR AllocPack SlotPack FrameSlotP
   OutForm FrameSlotO SlotAgree AgreeZlib AllocPackGSF.

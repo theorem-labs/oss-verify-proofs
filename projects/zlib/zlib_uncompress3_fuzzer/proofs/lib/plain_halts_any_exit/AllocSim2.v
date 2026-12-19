@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/AllocSim2.v at fb0c460ce74d *)
 (** * Common.AllocSim2 — mixed-allocator equivalence glue.
 
     TRUST BOUNDARY: shared proof library, not the trusted specification.
@@ -17,7 +20,10 @@
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run OmniRun.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import SimInv ExitSim PropExec CatSim CatExec AllocSim MmapSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only Require Import SimInv ExitSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import CatExec AllocSim MmapSim.
 
 Import ListNotations.
 Open Scope bv_scope.

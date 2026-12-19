@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
@@ -12,8 +13,8 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_kit.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpFacts.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

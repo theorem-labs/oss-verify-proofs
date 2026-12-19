@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/ASlot_W1.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -11,6 +12,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Req
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Malloc Require Import MallocRep F_malloc_free F_malloc_fast F_malloc_enframe MallocTree MallocKit_A MallocFacts_A.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ASlot_W1 () := "I47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Malloc7CeilWinAceil_window_holdsC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Malloc7CeilWin;ceil_windowI47Corelib4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive03C56Stdlib6ZArith6BinInt1Z2ltK47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive01C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Malloc8ASlot_W1<WithCeiling0:span_fn_ok".
 Open Scope Z_scope.
 
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Ceiling.
@@ -132,5 +135,6 @@ Qed.
 
 Lemma span_exit_ok sc cnt : 1 <= sc < 48 -> 2 <= cnt <= 33 ->
   span_exit 300 (16 + size_class sc * 16 * cnt) (size_class sc * 16) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). intros Hsc Hc. exact (span_fn_ok sc cnt Hsc Hc). Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_ASlot_W1 ()) [] "p%1p'2g0000S10Q10g000Np,4CE__O1g0025p,4CE__O1g003VS11g0041S12g004MS13g004kS14O1f2O2g005Pf2Q13g005lS15Q15Q15Q15g006QS16Q14O1O1O1O1O1O1O2O2Q11Q12Q13Q15Q14O1O1f2O2Q12f2Q13Q16Q15Q15Q15Q15Q14O1O1O1O1O1O1O2O2g0076f4f3f1f0O4i202HcpB0120i213HscpB0121i22<CEIL_RANGE__pB2122i233cntpB0123i242scpB0124o").
+Qed.
 End WithCeiling0.

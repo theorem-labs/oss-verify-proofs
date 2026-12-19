@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseCombined.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA.
@@ -6,7 +7,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ArmStmtSAU LibRe
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Seg Require TeardownBodiesAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA LawsGlueAU DriverRuntimeKitA DriverDispatchA
-  DriverCloseDepthA PinnedGzipCloseAU GzipInitializeAU GzipInitNativeA.
+  DriverCloseDepthA GzipInitializeAU GzipInitNativeA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require AsanCalleeF6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU DriverAstrCallsAU DriverAstrKillAU DriverAstrCloseSiteAU
   CoreCallsAU GzipWriterCompressionAU TeardownProofAU.
@@ -32,7 +33,7 @@ Proof.
   split; [eapply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibRepA.ll_clearA _ _ laws);eassumption|exact buffer].
 Qed.
 
-Definition close := PinnedGzipCloseAU.close resv (GzipWriterCompressionAU.remaining resv)
+Definition close := CloseCombined.close resv (GzipWriterCompressionAU.remaining resv)
   (GzipInitializeAU.initialize resv (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzipInitNativeA.initialize resv)).
 
 Local Ltac discharge :=

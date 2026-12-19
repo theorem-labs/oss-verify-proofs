@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFread Require Asan.
 From Stdlib Require Import List ZArith Lia Strings.String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Walk RunConst MState PropExec ZBridge Image Mem Cells SysStep.
@@ -134,6 +135,7 @@ Theorem remaining_scoped scope (other:Public.callee_when resv
 Proof.
   apply Op.for_handles_read. eapply Public.site_when.
     { intros F FB d m mx g keep shadow [run tag]. split;[eapply Op.read_runtime_kept;eassumption|exact tag]. }
+    apply GzipFread.Asan.lift.
     intros F FB R d s m c sv idx e g p ov size items a4 a5 a6 a7 rr re t0 t1 t2 t3 t4 t5 t6 fr fc
       ok sp block fp length_sv mem real fake inv src frm (runtime & covered) shape spills.
     destruct (Z.eq_dec (gz_mode g) GZ_READ) as [read|wrong];[|eapply GzipFreadWrongModeA.read;eassumption].

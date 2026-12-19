@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
                                                   
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require ClientFrame Spatial.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Frame ImageA.
@@ -58,13 +59,16 @@ Definition genvA (c : gclA) (s : GSt) (m : mem) (O : list (gptr * Z)) (sp tp : w
   /\ Forall (fun fk => img_out (frame_iv fk)) (clA_frames c)
   /\ L_libA.LIB_A m.
 
-Definition keptA (c : gclA) (sp a : Z) : Prop :=
-  sp <= a \/ client_static a \/ in_live (clA_live c) a \/ in_fframe (clA_frames c) a
-  \/ (exists f k, In (f, k) (clA_frames c) /\ 0 <= f /\ shad f <= a < shad (f + fs_size k)).
+Definition client_memory (c : gclA) : ClientFrame.interpretation :=
+  ClientFrame.Build_interpretation
+    (fun a => client_static a \/ in_live (clA_live c) a \/ in_fframe (clA_frames c) a
+      \/ (exists f k, In (f, k) (clA_frames c) /\ 0 <= f /\ shad f <= a < shad (f + fs_size k)))
+    outside (fun m x => wview bsegs m x <> None).
+
+Definition keptA (c : gclA) := ClientFrame.kept (client_memory c).
 
 Definition gframeA (c : gclA) (s s' : GSt) (m m' : mem) (sp : word) (X : list (Z * Z)) : Prop :=
-  (forall a, 0 <= a < 2 ^ 64 -> keptA c (bv_unsigned sp) a -> outside X a ->
-     m' (wa a) = m (wa a) /\ (wview bsegs m (wa a) <> None -> wview bsegs m' (wa a) <> None))
+  ClientFrame.contract (client_memory c) sp X m m'
   /\ ps_so (gs_p s') = ps_so (gs_p s) /\ ps_fa (gs_p s') = ps_fa (gs_p s)
   /\ ghost_keep s s'.
 
@@ -131,6 +135,10 @@ Lemma lib_rangeA : forall x, in_ranges D_libiface.LIB_FP x -> 0x10000 <= x < SEG
 Proof. intros x Hx. pose proof (client_static_range x (lib_staticA x Hx)). unfold SEGTOP_A. lia. Qed.
 
 
+Definition runtime_cells : Spatial.assertion :=
+  Spatial.Build_assertion (fun x => in_ranges D_libiface.LIB_FP (bv_unsigned x)) L_libA.LIB_A
+    (fun m n same cells => L_libA.LIB_A_loc m n cells same).
+
 (** [LIB_A] across a write that misses the lib's cells. *)
 Lemma lib_munchA : forall (m m' : mem) W, L_libA.LIB_A m -> munch W m m' ->
   (forall x, in_ranges D_libiface.LIB_FP x -> outside W x) -> L_libA.LIB_A m'.
@@ -195,10 +203,9 @@ Qed.
 Lemma lib_frameA : forall c s s' (m m' : mem) sp X, L_libA.LIB_A m -> gframeA c s s' m m' sp X ->
   (forall x, in_ranges D_libiface.LIB_FP x -> outside X x) -> L_libA.LIB_A m'.
 Proof.
-  intros c s s' m m' sp X LB (F & _) HX. apply (L_libA.LIB_A_loc m m' LB). intros a Ha.
-  pose proof (bv_unsigned_in_range 64 a) as R. unfold bv_modulus in R. cbn in R.
-  destruct (F (bv_unsigned a) ltac:(lia) (or_intror (or_introl (lib_staticA _ Ha))) (HX _ Ha)) as [E _].
-  rewrite wa_unsigned_idA in E. exact E.
+  intros c s s' m m' sp X LB [F _] HX.
+  apply (ClientFrame.frame_rule _ _ _ _ _ runtime_cells F); [|exact LB].
+  intros a Ha. split; [right; left; exact (lib_staticA _ Ha)|exact (HX _ Ha)].
 Qed.
 
 (** [genvA] at a new memory: the free stack, the memory invariant and the lib's cells there. *)
@@ -256,32 +263,27 @@ Qed.
 
 Lemma gA_frame_refl : law_frame_refl gframeA.
 Proof.
-  intros c s m sp X. split; [intros a _ _ _; split; [reflexivity | exact (fun H => H)]|].
-  split; [reflexivity|]. split; [reflexivity | apply ghost_keep_refl].
+  intros c s m sp X. split; [apply ClientFrame.refl|].
+  split; [reflexivity|]. split; [reflexivity| apply ghost_keep_refl].
 Qed.
 
 Lemma gA_frame_trans : law_frame_trans gframeA.
 Proof.
   intros c s1 s2 s3 m1 m2 m3 sp X (F1 & S1 & A1 & G1) (F2 & S2 & A2 & G2).
-  split; [| split; [congruence | split; [congruence | eapply ghost_keep_trans; eassumption]]].
-  intros a Ha Hk Ho. destruct (F1 a Ha Hk Ho) as [E1 W1]. destruct (F2 a Ha Hk Ho) as [E2 W2].
-  split; [congruence | auto].
+  split; [exact (ClientFrame.trans _ _ _ _ _ _ F1 F2)|].
+  split; [congruence| split; [congruence| eapply ghost_keep_trans; eassumption]].
 Qed.
 
 Lemma gA_frame_mono : law_frame_mono gframeA.
 Proof.
-  intros c s s' m m' sp sp' X X' (F & S & A & G) Hsp HX.
-  split; [| exact (conj S (conj A G))].
-  intros a Ha Hk Ho. apply F; [exact Ha | | apply HX; exact Ho].
-  destruct Hk as [H|H]; [left; lia | right; exact H].
+  intros c s s' m m' sp sp' X X' [F Rest] Stack Out.
+  exact (conj (ClientFrame.weaken _ _ _ _ _ _ _ F Stack Out) Rest).
 Qed.
 
 Lemma gA_frame_above : law_frame_above gframeA.
 Proof.
-  intros c s s' m m' sp X x (F & _) Hsp Ho.
-  pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
-  destruct (F (bv_unsigned x) ltac:(lia) ltac:(left; exact Hsp) Ho) as [E _].
-  rewrite wa_unsigned_idA in E. exact E.
+  intros c s s' m m' sp X x [F _] Above Out.
+  exact (ClientFrame.byte_kept _ _ _ _ _ x F (or_introl Above) Out).
 Qed.
 
 (** [law_frame_local]: writes in the free stack from [lo'] at or above an env's [lo] keep the caller's bytes. *)
@@ -310,10 +312,8 @@ Proof. intros c s s' m m' sp X E n _ H. exact H. Qed.
 
 Lemma gA_client_keep : law_client_keep gframeA gclientA.
 Proof.
-  intros c s s' m m' sp X E n x (F & _) Hc Hx Ho.
-  pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
-  destruct (F (bv_unsigned x) ltac:(lia) (gclientA_kept c s sp E n _ Hc Hx) Ho) as [Ex _].
-  rewrite wa_unsigned_idA in Ex. exact Ex.
+  intros c s s' m m' sp X E n x [F _] Hc Hx Ho.
+  exact (ClientFrame.byte_kept _ _ _ _ _ x F (gclientA_kept c s sp E n _ Hc Hx) Ho).
 Qed.
 
 Lemma gA_client_stack : law_client_stack genvA gclientA.
@@ -638,12 +638,9 @@ Lemma gA_frame_shadow : forall c s s' m m' sp X f k (x : word), gframeA c s s' m
   In (f, k) (clA_frames c) -> 0 <= f -> shad f <= bv_unsigned x < shad (f + fs_size k) ->
   outside X (bv_unsigned x) -> m' x = m x.
 Proof.
-  intros c s s' m m' sp X f k x (F & _) Hin Hf Hx Ho.
-  pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
-  assert (Hk : keptA c (bv_unsigned sp) (bv_unsigned x))
-    by (right; right; right; right; exists f, k; split; [exact Hin | split; [exact Hf | exact Hx]]).
-  destruct (F (bv_unsigned x) ltac:(lia) Hk Ho) as [E _].
-  rewrite wa_unsigned_idA in E. exact E.
+  intros c s s' m m' sp X f k x [F _] Hin Hf Hx Ho.
+  refine (ClientFrame.byte_kept _ _ _ _ _ x F _ Ho).
+  right; right; right; right; exists f, k. exact (conj Hin (conj Hf Hx)).
 Qed.
 
 (* ------------------------------------------------------------------------- *)

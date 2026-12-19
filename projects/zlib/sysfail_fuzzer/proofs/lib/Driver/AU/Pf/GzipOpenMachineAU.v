@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require OpenCombined.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Arr FP Walk Cells Frame Mem Step ZBridge.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AMalloc_if
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA A_minvA DriverRuntimeKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require RtCellsHeapA ImplA ImplAKit.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipOpenNativeAU GzipDescriptorNativeAU GzipOpenDriverAU GzipOpenEffectsAU
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipOpenDriverAU GzipOpenEffectsAU
   GzipOpenLengthAU GzipOpenStringAU MessageStringAU.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -109,7 +110,7 @@ Proof.
   destruct (di_ids _ di) as [ids nd].
   eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplAKit.implMDA_mono.
   - eapply (Effects.pathname resv d R s raw _ path mode);first [eassumption|lia|idtac].
-    eapply (GzipOpenNativeAU.pathname resv depth 2 (ac_L F) R m s d lb lbl fk (ac_lo F) (ac_ab F) path mode pid base capacity SAU_DS_FKC FB 1024).
+    eapply (OpenCombined.pathname resv depth 2 (ac_L F) R m s d lb lbl fk (ac_lo F) (ac_ab F) path mode pid base capacity SAU_DS_FKC FB 1024).
     all: rewrite ?mw,?pw;first [eassumption|solve [left;reflexivity]|solve [Z.div_mod_to_equations;lia]|idtac].
     + unfold B.AIMG_HI in lower;lia.
     + unfold B.AIMG_HI in low;lia.
@@ -142,7 +143,7 @@ Proof.
   assert (mw:bv_unsigned (wz a)=a) by (apply unsigned_lit;unfold B.AIMG_HI in low;lia).
   eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplAKit.implMDA_mono.
   - eapply (Effects.descriptor resv d R s raw _ fd mode);first [eassumption|lia|idtac].
-    eapply (GzipDescriptorNativeAU.descriptor resv depth 3 (ac_L F) R m s d lb lbl fk (ac_lo F) (ac_ab F) fd mode
+    eapply (OpenCombined.descriptor resv depth 3 (ac_L F) R m s d lb lbl fk (ac_lo F) (ac_ab F) fd mode
       ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 fdw (wz a) fr fc SAU_DS_FKC FB 1024).
     all: rewrite ?mw;first [eassumption|solve [left;reflexivity]|solve [Z.div_mod_to_equations;lia]|unfold B.AIMG_HI in low;lia].
   - intros [r dx] sx Rx ms [native effects]. eapply close;[exact floor|exact cap|exact native|exact effects|intros;exact I].

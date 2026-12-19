@@ -22,14 +22,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0d YA0n.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YF0m.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require
 AsanFacts CopyCall SetCall StrnlenCall G_printf_core_common G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import RT_IImgA FMgxaSeamDef FMgxaSeamGuard.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxaSeamNorm FMgxaSeamPf FMgxaSeam FMgxaSeamFm FMgxa_mem RT_gxa_strnlen.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require B.FMgxaSeamNorm A.FMgxaSeamPf B.FMgxaSeam B.FMgxaSeamFm B.FMgxa_mem B.RT_gxa_strnlen.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtPFH.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtWH8.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMsnprintfImg.

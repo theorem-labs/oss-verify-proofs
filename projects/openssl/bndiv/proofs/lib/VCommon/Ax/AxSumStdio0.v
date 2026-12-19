@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (find_entry now also gives the rseq flag of the auxv layout, with AUX_OFF's sign; the zero-total writev's new sys_rob premise via RomWritev.writev_rob_zero; imports AsanWEb, AsanWEbLoad and RomWritev; placeholder comment lines removed). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -11,12 +12,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import
-  PropExec SimInv ExitSim CatSim CatExec SeqExec StreamExec FileSim ShapeAlg ShapeAlgCfg Nodes AgentLib AgentNodes
-  Hoare StoreOk LibWritev NodesCfg LibWritevCfg FastWord FastWordSem.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import
+  VCommon.PropExec VCommon.SimInv VCommon.ExitSim VCommon.CatSim VCommon.CatExec VCommon.SeqExec VCommon.StreamExec VCommon.FileSim VCommon.ShapeAlg VCommon.ShapeAlgCfg VCommon.Nodes VCommon.AgentLib VCommon.AgentNodes
+  VCommon.Hoare VCommon.StoreOk VCommon.LibWritev VCommon.NodesCfg VCommon.LibWritevCfg Common.FastWord Common.FastWordSem.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Cli Require Import CliSpecG.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
 (* `AsanWEb AsanWEbLoad` ADDED, same reason as AxSumRip2's and AxSumAmc's: the sign
    block below is this file's first use of AUX_OFF and the names do not travel
    through AxSumStr's Require on the next line.  Import closure only. *)

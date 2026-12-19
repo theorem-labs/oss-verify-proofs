@@ -2,6 +2,7 @@
 
 (** * W5V.U.Zg_slow_fillG — U G copy of                      at every deflateInit2 geometry (                  ,                     mmap-port's porter rules + the U kit map; statement pins dropped).  NEW. *)
 (* gp-strip (                  ): live W5V/U/Zg_slow_fill.v md5                                 , record proofs -> DEV STUB (record-base) *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -104,8 +105,8 @@ Proof using All.
     1:{ rewrite ESP. exact STK. } 1:{ rewrite ESP. unfold Z_FILLWIN_STACKG, Z_FILLWIN_STACK. lia. } 1:{ rewrite ESP. pose proof (unbox _ SP16). Z.div_mod_to_equations. lia. }
     1:{ unfold dlay_belowG. repeat split; lia. } 1:{ exact IO. } 1:{ apply FWOK. lia. } 1:{ exact AIN. } 1:{ exact BS. } 1:{ reflexivity. }
     name_mem mA. rewrite ESP in PC.
-    lazymatch goal with H : DREPG _ _ (fill_window X) |- _ => rename H into DR1 end.
-    lazymatch goal with H : dszG (fill_window X) _ _ _ |- _ => rename H into SZ1 end.
+    lazymatch goal with H : ReturnFrame.window _ (Some _) (fill_window X) |- _ =>
+      destruct H as [DR1 [SZ1 ?]] end.
     assert (SI1 : SINVG L WS HS LB flush rest0 lo r fj me (fill_window X) mA).
     { split; [exact DR1|]. split; [exact SZ1|]. split; [unfold dout, outv; rewrite EO; exact DOUT|]. split; [rewrite EO; exact ROOM|].
       split; [exact FR|]. split; [exact PC|]. split; [exact MU|]. split; [exact WM| eassumption]. }

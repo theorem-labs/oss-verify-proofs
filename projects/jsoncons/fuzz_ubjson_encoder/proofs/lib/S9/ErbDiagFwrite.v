@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the channel-reader premise of writev; addresses and numbers; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DiagFwrite.v, 12 lines within its lines 72-446. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -8,10 +9,10 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk StreamSim ShapeAlg ShapeLaws SpinAlg Hoare AgentLib Spec AsanAcctShape SymExec2 SymExec2Sound SymRun SymDrive SymDriveX
-  HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 DrvKitA DrvNodesLazyK As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvPiece Eb0DiagLoopK Eb0DrvStdio ErbDrvPrintfK ErbDrvPrintf1 ErbDrvExit.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require L5Defs L5KnA L5Core ArtMem EbrFsInv.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.StreamSim S8.ShapeAlg S8.ShapeLaws S8.SpinAlg S8.Hoare S8.AgentLib S8.Spec S8.AsanAcctShape S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX
+  S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.DrvKitA S8.DrvNodesLazyK S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvPiece S9.Eb0DiagLoopK S9.Eb0DrvStdio S9.ErbDrvPrintfK S9.ErbDrvPrintf1 S9.ErbDrvExit.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require S8.L5Defs S8.L5KnA S8.L5Core S8.ArtMem S9.EbrFsInv.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import Eb0DrvP_dpM1_preS9 Eb0DrvP_dpM1dS9 Eb0DrvP_dpM2_preS9 Eb0DrvP_dpM2dS9.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

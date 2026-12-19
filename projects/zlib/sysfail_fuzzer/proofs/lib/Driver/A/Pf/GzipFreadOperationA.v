@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk RunConst PropExec MState.
@@ -67,7 +68,7 @@ Definition live_when (domain:actxA->DS->(word->option byte)->gzst->Prop) : Prop 
   0<=byte<256 -> 0<=count0<65536 -> 0<=p<2^64 -> FP.fpk (ac_L F) R0 Rx -> fpA F Rx ->
   MemInvAc LR HP AI (arm_ctxA F FB) Rx dx s mx cx -> (exists lo mid,dframeA F FB lo mid sv mx) -> dfkA FB mx ->
   presFA AI (arm_ctxA F FB) (winArmSA F FB) m0 mx -> ArmKitPA.mfSA 0 d0 dx -> dinv dx -> frm0 fc ->
-  d_pc d0<=d_fe d0 -> d_out_bytes d0+239*64<2^63 -> SA_A37_proof.src37 dx cx idx e g p -> domain F dx mx g ->
+  d_pc d0<=d_fe d0 -> d_out_bytes d0+239*64<2^63 -> ShadowGzipHandle.source dx cx idx e g p -> domain F dx mx g ->
   let count:=count0 in
   impl Rx (Call.body resv idx (DslState.h_n e) overflow (width overflow (Z.to_N (byte mod 17)))
     (item_count overflow (Z.to_N (byte mod 17)) (Z.to_N (count mod 4097))) g dx) s (Finish.post F FB R0 d0 m0 sv)

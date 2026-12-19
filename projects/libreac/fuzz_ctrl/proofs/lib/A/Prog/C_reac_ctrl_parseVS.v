@@ -18,8 +18,8 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorld ProgWorld_Fs Pro
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldVisWin ProgWorldVisFrame ProgWorldVisHeap.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldCtlRtC ProgWorldRtC ACtlRtC ACtlK ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldTlsApart ProgWorldTlsOwned ProgWorldBlkApart.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds rng_asan asan_stack_malloc_c RcAsanFP
-  RcAsanFPLib asan_stack_malloc_c_on sh_word_on reac_ctrl_parse_c reac_ctrl_parseF bcmp_wrap_c memcmp_c CtrlBase CtrlRo.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP
+  A.Prog.RcAsanFPLib A.Prog.asan_stack_malloc_c_on A.Prog.sh_word_on A.Prog.reac_ctrl_parse_c A.Prog.reac_ctrl_parseF A.Prog.bcmp_wrap_c A.Prog.memcmp_c A.Prog.CtrlBase A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK04 YA0n YM05 YI16 YG0f YG0d YCbq YP09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG00 YG01 YG0n YG0v YE01 YG0a YG0s YG0q.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YConstIn.
@@ -52,7 +52,7 @@ Module PWBA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldBlkApart.
 Module ARC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlRtC.
 Module AK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlK.
 Module SRO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module RA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.

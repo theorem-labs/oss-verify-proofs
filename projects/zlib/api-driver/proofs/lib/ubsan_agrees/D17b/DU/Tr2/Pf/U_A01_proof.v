@@ -27,6 +27,8 @@
    SPF+504, statics in s8, rc in s10, op index in s5, the dlen word at SPF+264) and the out-of-line dsl_flag / dsl_u8
    calls of the UBSan build (11-15 UBSan arm 1: D17b/DU/Sp/A1_head, A1_mid statements).
    Symbol plus offset only. Every lemma is closed by Qed; nothing is assumed. *)
+(* Modified by Theorem Labs, 2026-12. Share the output cells and reported lengths. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Output.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU Require AddrU.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Lib Require Import AddrEval.
@@ -1284,10 +1286,12 @@ Section U_A01_core.
             all: match goal with |- ?G => idtac "ZSIDE-LEFT:" G end. }
           cbv beta. intros [[rcv out] dlen'] d6 st6 ms6 PO. cbv beta iota in PO. unfold zc_post in PO.
           destruct PO as (w0 & w1 & w2 & y1 & y2 & y3 & y4 & y5' & y6' & y7' & w3 & w4 & w5 & w6 & FR6 & fc6 & m6 & errv6 & junk6 & -> & FC6
-                          & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6 & OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & SLR).
+                          & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6 & Answer).
+          apply Output.receive in Answer.
+          destruct Answer as (OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+          cbn [Output.length_fact] in EDL6.
+          fold (zlength out) in OL, EDL6.
           rewrite ?unsigned_lit in ST6, PR6 by (clear - CE AL ALO AAB AB47; lia).
-          assert (DLR6 : 0 <= dlen' <= dl).
-          { rewrite EDL6. pose proof (zlength_nonneg' out) as ZN. clear - OL ZN. zlen. lia. }
           (* ---- the D-state after the call: the tick counter only ---- *)
           pose proof (sd_alloc_n_same d5 (d_alloc_n d6)) as X6. rewrite <- ED6 in X6.
           destruct X6 as (E6ar & E6h & E6t & E6bl & E6pg & E6cf & E6pc & E6fe & E6ob & E6te & E6ow & E6sc & E6lv & _).
@@ -1997,10 +2001,12 @@ Section U_A01_core.
             all: match goal with |- ?G => idtac "ZSIDE-LEFT:" G end. }
           cbv beta. intros [[rcv out] dlen'] d6 st6 ms6 PO. cbv beta iota in PO. unfold zc_post in PO.
           destruct PO as (w0 & w1 & w2 & y1 & y2 & y3 & y4 & y5' & y6' & y7' & w3 & w4 & w5 & w6 & FR6 & fc6 & m6 & errv6 & junk6 & -> & FC6
-                          & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6 & OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & SLR).
+                          & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6 & Answer).
+          apply Output.receive in Answer.
+          destruct Answer as (OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+          cbn [Output.length_fact] in EDL6.
+          fold (zlength out) in OL, EDL6.
           rewrite ?unsigned_lit in ST6, PR6 by (clear - CE AL ALO AAB AB47; lia).
-          assert (DLR6 : 0 <= dlen' <= dl).
-          { rewrite EDL6. pose proof (zlength_nonneg' out) as ZN. clear - OL ZN. zlen. lia. }
           (* ---- the D-state after the call: the tick counter only ---- *)
           pose proof (sd_alloc_n_same d5 (d_alloc_n d6)) as X6. rewrite <- ED6 in X6.
           destruct X6 as (E6ar & E6h & E6t & E6bl & E6pg & E6cf & E6pc & E6fe & E6ob & E6te & E6ow & E6sc & E6lv & _).

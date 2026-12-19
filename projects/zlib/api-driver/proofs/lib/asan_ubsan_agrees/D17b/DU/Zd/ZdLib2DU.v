@@ -43,17 +43,17 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DU.Zd Require Z
 Open Scope Z_scope.
 
 (** the run instance:        's DeflInst6x (all five strategies) at ROM6u *)
-Definition DRG6x : forall fx : PropExec.FPState, @Defl6xApi.deflate_run6ug fx CalleeKits6u.ROM6u DeflInst6x.SAFEG6x :=
+Definition DRG6x : forall fx : asan_ubsan_agrees.PropExec.FPState, @Defl6xApi.deflate_run6ug fx CalleeKits6u.ROM6u DeflInst6x.SAFEG6x :=
   fun fx => @DeflInst6x.deflate_run6ug_U6 fx ZdDeflGzU.deflate_core_g_null.
 
 (** w-r4: a deflate_run6ug run is a deflate_run6uge run (two more premises), and two uge runs give one for either SAFE *)
-Lemma ug_uge : forall (fx : PropExec.FPState) ROM S, @Defl6xApi.deflate_run6ug fx ROM S -> @DeflEarly6u.deflate_run6uge fx ROM S.
+Lemma ug_uge : forall (fx : asan_ubsan_agrees.PropExec.FPState) ROM S, @Defl6xApi.deflate_run6ug fx ROM S -> @DeflEarly6u.deflate_run6uge fx ROM S.
 Proof.
   intros fx ROM S H mem S0 p zp ds flush ra sp regs gzh E N C ZH IC DP IN _ _ RET ZR RO HD HS R10 R11 R2 R1.
   exact (H mem S0 p zp ds flush ra sp regs gzh E N C ZH IC DP IN RET ZR RO HD HS R10 R11 R2 R1).
 Qed.
 
-Lemma uge_or : forall (fx : PropExec.FPState) ROM S1 S2,
+Lemma uge_or : forall (fx : asan_ubsan_agrees.PropExec.FPState) ROM S1 S2,
   @DeflEarly6u.deflate_run6uge fx ROM S1 -> @DeflEarly6u.deflate_run6uge fx ROM S2 ->
   @DeflEarly6u.deflate_run6uge fx ROM (fun gzh ds f => S1 gzh ds f \/ S2 gzh ds f).
 Proof.
@@ -66,7 +66,7 @@ Qed.
 Definition SAFEU (gzh : gz_header) (ds : deflate_state) (f : Z) : Prop :=
   DeflInst6x.SAFEG6x gzh ds f \/ DeflEarly6u.SAFEE gzh ds f.
 
-Definition DRGU : forall fx : PropExec.FPState, @DeflEarly6u.deflate_run6uge fx CalleeKits6u.ROM6u SAFEU :=
+Definition DRGU : forall fx : asan_ubsan_agrees.PropExec.FPState, @DeflEarly6u.deflate_run6uge fx CalleeKits6u.ROM6u SAFEU :=
   fun fx => uge_or fx CalleeKits6u.ROM6u _ _ (ug_uge fx _ _ (DRG6x fx)) (@DeflEarly6u.deflate_run6uge_U6 fx).
 
 (** ZdDeflTopU's DFACTS premise, word for word, at a given SAFEG *)

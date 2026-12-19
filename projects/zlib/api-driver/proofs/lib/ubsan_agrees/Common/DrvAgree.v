@@ -1,4 +1,6 @@
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Apply the client frame to byte arrays and write permissions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Client Protected Permission.
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -46,25 +48,30 @@ Definition magree (P : Z -> Prop) (m m' : word -> option byte) : Prop :=
     m' (wa a) = m (wa a) /\ (wview segs m (wa a) <> None -> wview segs m' (wa a) <> None).
 
 Lemma magree_refl : forall P m, magree P m m.
-Proof. intros P m a _ _. auto. Qed.
+Proof.
+  intros P m. exact (Client.refl (Client.Build_interpretation P (fun m x => wview segs m x <> None)) m).
+Qed.
 Lemma magree_trans : forall P m1 m2 m3, magree P m1 m2 -> magree P m2 m3 -> magree P m1 m3.
-Proof. intros P m1 m2 m3 H1 H2 a Ha HP. destruct (H1 a Ha HP) as [E1 W1]. destruct (H2 a Ha HP) as [E2 W2]. split; [congruence|auto]. Qed.
+Proof.
+  intros P m n p. exact (Client.trans (Client.Build_interpretation P (fun m x => wview segs m x <> None)) m n p).
+Qed.
 (* [comment removed for export] *)
 
 Lemma bytes_at_magree : forall P m m' A bs,
   magree P m m' -> bytes_at segs m A bs -> (forall a, A <= a < A + Z.of_nat (length bs) -> P a) ->
   bytes_at segs m' A bs.
 Proof.
-  intros P m m' A bs HP (H0 & H1 & HB) HR. split; [exact H0|]. split; [exact H1|].
-  intros i Hi. rewrite <- (HB i Hi). unfold mrd.
-  destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(apply HR; lia)) as [E _]. rewrite E. reflexivity.
+  intros P m m' A bs HP H Range.
+  exact (Client.retain (Client.Build_interpretation P (fun m x => wview segs m x <> None))
+    m m' (Protected.contents (seg_rom segs) A bs) HP (fun x => Range (bv_unsigned x)) H).
 Qed.
 
 Lemma wr_at_magree : forall P m m' A n,
   magree P m m' -> wr_at segs m A n -> (forall a, A <= a < A + n -> P a) -> wr_at segs m' A n.
 Proof.
-  intros P m m' A n HP (H0 & H1 & HW) HR. split; [exact H0|]. split; [exact H1|].
-  intros i Hi. destruct (HP (A + i) ltac:(lia) ltac:(apply HR; lia)) as [_ W]. apply W. apply HW. exact Hi.
+  intros P m m' A n HP H Range.
+  exact (Client.retain (Client.Build_interpretation P (fun m x => wview segs m x <> None))
+    m m' (Permission.writable segs A n) HP (fun x => Range (bv_unsigned x)) H).
 Qed.
 
 Lemma rw_cells_magree : forall P m m' A cs,

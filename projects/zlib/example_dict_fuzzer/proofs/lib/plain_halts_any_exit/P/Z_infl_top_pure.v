@@ -3,7 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate HarnessSmall RefInflateRel RefUpdWin1 RefInflate_runA InflateCall.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateArms Inflate HarnessSmall RefInflateRel RefUpdWin1 RefInflate_runA InflateCall.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

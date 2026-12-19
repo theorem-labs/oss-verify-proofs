@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Link the scalar compressBound contract. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Length Size.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -19,24 +21,20 @@ Local Transparent the_zapi.
 
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 
+Local Definition bound_image :=
+  Size.load (Z_to_bv 64 Z_COMPRESSBOUND) ret_pc (seg_rom psegs)
+    (mem_inv psegs) mkR MS (evt psegs) (evt_mono psegs).
+
+Lemma bound_link : Size.contract bound_image.
+Proof. Size.prove bound_image ltac:(do 11 zstep; apply evt_done). Qed.
+
 Theorem compressBound_proof : compressBound_stmt.
 Proof.
-  unfold compressBound_stmt. intros until n. intros Hn -> MI. unfold Z_COMPRESSBOUND, MallocRep.wz.
-  do 11 zstep.
-  apply evt_done. unfold compressBound_post. do 15 eexists. split; [reflexivity|].
-  intros Hb. cbn [z_bound the_zapi zinst]. unfold compressBound_m, sat_bound64, MallocRep.wz.
-  (* 1.4: sltu / neg / or answer -1 on a wrapped sum; under n < 2^30 the sum does not wrap *)
-  assert (SB : n <= n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 < 18446744073709551616).
-  { rewrite !Z.shiftr_div_pow2 by lia. cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. lia. }
-  change 18446744073709551615 with (Z.ones 64). rewrite !Z.land_ones by lia.
-  rewrite (Z.mod_small (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13)) by (cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]; lia).
-  replace (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 <? n) with false by (symmetry; apply Z.ltb_ge; lia).
-  change (0 + - Z.b2z false) with 0. rewrite Z.mod_0_l by (cbn; lia). rewrite Z.lor_0_l.
-  rewrite wrap64_id.
-  2:{ rewrite !Z.shiftr_div_pow2 by lia. unfold ZH_MAX in Hb. cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. lia. }
-  assert (S12 : 0 <= n ≫ 12) by (apply Z.shiftr_nonneg; lia).
-  assert (S14 : 0 <= n ≫ 14) by (apply Z.shiftr_nonneg; lia).
-  assert (S25 : 0 <= n ≫ 25) by (apply Z.shiftr_nonneg; lia).
-  match goal with |- context [if ?a <? ?b then _ else _] => destruct (Z.ltb_spec a b) end; [exfalso; lia | f_equal; lia].
+  unfold compressBound_stmt. intros until n. intros Hn -> MI.
+  refine (Size.project bound_image bound_link
+    (Size.pack m F fc ra sp gp tp t0 t1 t2 s0 s1
+       a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+    n (fun a => 1 <= n <= ZH_MAX -> a = Z_to_bv 64 (z_bound the_zapi n)) Hn MI _).
+  intro. f_equal. symmetry. first [exact (Length.saturated n 18446744073709551615 Hn) | exact (Length.wrapped n Hn)].
 Qed.
 End WithCeiling0.

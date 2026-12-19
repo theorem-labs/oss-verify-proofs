@@ -2,7 +2,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK1j YO0d YP09 YL0g.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK1j A.Reusable.YO0d B.Reusable.YP09 A.Reusable.YL0g.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

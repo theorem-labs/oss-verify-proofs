@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -85,7 +86,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AFpZoneSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CloseReturnA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require CloseSelection.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 Section After.
   Context {rc:runConstT}.
   Local Notation lr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA.
@@ -93,7 +94,7 @@ Section After.
   Local Notation AI := AInstanceFSA.AI_SA.
   Local Notation emptyrep := (fun (_:mem) (_:DS) (_:list Z) (_ _:list ablk3)=>True).
   Lemma selected F RNG d s m c i e g p :
-    MemInvAc lr hp AI F RNG d s m c -> SA_A37_proof.src37 d c i e g p ->
+    MemInvAc lr hp AI F RNG d s m c -> ShadowGzipHandle.source d c i e g p ->
     CloseSelection.selected c i (h_n e) p /\
     ((GzStateS.gz_mode g=GzStateS.GZ_READ /\ h_n e=DslZlibS.GZ_R) \/ (GzStateS.gz_mode g=GzStateS.GZ_WRITE /\ h_n e=DslZlibS.GZ_W)).
   Proof.

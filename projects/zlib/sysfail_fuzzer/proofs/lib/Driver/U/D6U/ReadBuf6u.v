@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate ReadBuf6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/FillWin6uD.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -23,6 +24,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Crc6u.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Input.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 Unset Lia Cache. Unset Nia Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.    
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
@@ -36,7 +39,7 @@ Definition rbC : cfg :=
 
  
 Definition rb_n (X : deflate_state) (size : Z) : Z :=
-  if size <? cs_avail_in (ds_strm X) then size else cs_avail_in (ds_strm X).
+  DeflateTransfer.Input.count X size.
 
 Section Walk.
 Variable ROM : (word -> option byte) -> Prop.
@@ -471,7 +474,7 @@ Lemma ss_ss : forall X a b, set_strm (set_strm X a) b = set_strm X b.
 Proof. intros [] a b. reflexivity. Qed.
 
 Definition rb_io (st : cstrm) (len : Z) : cstrm :=
-  cset_total_in (cset_next_in st (cs_next_in st + len)) (wrap64 (cs_total_in st + len)).
+  DeflateTransfer.Input.advance st len.
 
 Lemma rb_d : forall regs m1 m X buf len,
   DI m1 m X -> RBREGS regs buf len -> getr regs 18 = zw len -> 0 < len < 2 ^ 31 -> 0 <= buf < 2 ^ 63 ->
@@ -800,10 +803,7 @@ Qed.
 
 
 Definition rbx_cs (st : cstrm) (wrap n : Z) : cstrm :=
-  let bytes := arr_slice (cs_input st) (cs_next_in st) n in
-  let st1 := cset_avail_in st (cs_avail_in st - n) in
-  rb_io (if wrap =? 1 then cset_adler st1 (adler32_upd (cs_adler st1) bytes)
-         else if wrap =? 2 then cset_adler st1 (crc32_upd (cs_adler st1) bytes) else st1) n.
+  DeflateTransfer.Input.consume rb_io st wrap n.
 
 Lemma call_rbo : forall regs m1 m X size (ra' : word),
   DI m1 m X -> ret_ok ra' -> getr regs 1 = ra' -> getr regs 2 = zw SP -> getr regs 10 = zw strm ->
@@ -823,10 +823,8 @@ Lemma call_rbo : forall regs m1 m X size (ra' : word),
     /\ (forall r : reg, reg_in r RB_CLOB6u = false -> getr R r = getr regs r)
     /\ (n = 0 -> DI m1 M X)
     /\ (n <> 0 -> exists M0,
-          DI M0 M (set_strm X (rbx_cs (ds_strm X) (ds_wrap X) n))
-          /\ agree_out (DeflKit6u.GDo S p zp ds sp K FR (cs_emit (ds_strm X) bytes)) m1 M0
-          /\ cells s6u_segs M (OUTB + olen) 1 1 n
-               (fun i => bnth (fbytes (arr_get (cs_input (ds_strm X))) (cs_next_in (ds_strm X)) (Z.to_nat n)) (Z.to_nat i))).
+          DeflateTransfer.Input.copied s6u_segs DI (DeflKit6u.GDo S p zp ds sp K FR) rbx_cs
+            X (cs_input (ds_strm X)) (OUTB + olen) m1 M n bytes M0).
 Proof.
   intros regs m1 m X size ra' HDI Hret P1 P2 P10 P11 P12 Hsize Hai Hnao Hao1 Hni Hnl Hw Hcan Had Hti Hib n olen bytes.
   pose proof HDI as (HB & HR & HS3). pose proof HR as (Cw & Cp & Ch & Zs & Zi & Zo & (HRC & HRD & HAG & MF & HGR) & HC).
@@ -967,14 +965,7 @@ Lemma read_buf_win_eq : forall X off size,
    else set_strm (set_window X (arr_upd (ds_window X) off (arr_slice (cs_input (ds_strm X)) (cs_next_in (ds_strm X)) (rb_n X size))))
           (rbx_cs (ds_strm X) (ds_wrap X) (rb_n X size)),
    rb_n X size).
-Proof.
-  intros X off size Hw. unfold read_buf, rb_n, rbx_cs, rb_io. cbv zeta.
-  destruct (Z.ltb_spec size (cs_avail_in (ds_strm X))); destruct (_ =? 0) eqn:E; [rewrite Z.eqb_eq in E; rewrite E; reflexivity | |
-    rewrite Z.eqb_eq in E; rewrite E; reflexivity |];
-    (destruct (Z.eqb_spec (ds_wrap X) 1) as [W1|W1];
-     [ dsred; rewrite W1; reflexivity
-     | dsred; destruct (Z.eqb_spec (ds_wrap X) 1); [lia|]; destruct (Z.eqb_spec (ds_wrap X) 2); reflexivity ]).
-Qed.
+Proof. intros X off size _. exact (DeflateTransfer.Input.into_window X off size (rb_n X size) eq_refl). Qed.
 
 Lemma sws_sw : forall X a w b, set_strm (set_window (set_strm X a) w) b = set_strm (set_window X w) b.
 Proof. intros [] a w b. reflexivity. Qed.
@@ -987,13 +978,13 @@ Lemma call_rbw : forall regs m1 m X off size (ra' : word),
   0 <= ds_wrap X <= 2 -> (ds_wrap X = 1 -> adler_canon (cs_adler (ds_strm X))) -> 0 <= cs_adler (ds_strm X) < 2 ^ 64 ->
   0 <= cs_total_in (ds_strm X) < 2 ^ 64 ->
   (forall j, 0 <= j < arr_len (cs_input (ds_strm X)) -> 0 <= arr_get (cs_input (ds_strm X)) j < 256) ->
-  exists R M,
-    msteps s6u_segs (mkst regs ((waddr! AddrUS.f_read_buf) : word) m s6u_rom) (mkst R ra' M s6u_rom)
-    /\ DI m1 M (fst (read_buf X (RB_window off) size)) /\ getr R 10 = zw (snd (read_buf X (RB_window off) size))
-    /\ getr R 2 = zw SP /\ getr R 1 = ra'
+  DeflateTransfer.Input.window (fun R M => msteps s6u_segs (mkst regs ((waddr! AddrUS.f_read_buf) : word) m s6u_rom) (mkst R ra' M s6u_rom))
+    (DI m1) X off size None (fun R M =>
+    getr R 2 = zw SP /\ getr R 1 = ra'
     /\ getr R 8 = getr regs 8 /\ getr R 9 = getr regs 9 /\ getr R 18 = getr regs 18 /\ getr R 19 = getr regs 19
-    /\ (forall r : reg, reg_in r RB_CLOB6u = false -> getr R r = getr regs r).
+    /\ (forall r : reg, reg_in r RB_CLOB6u = false -> getr R r = getr regs r)).
 Proof.
+  cbv beta iota zeta delta [DeflateTransfer.Input.window Tree.Result.post].
   intros regs m1 m X off size ra' HDI Hret P1 P2 P10 P11 P12 Hsize Hai Hoff Hon Hni Hnl Hw Hcan Had Hti Hib.
   rewrite (read_buf_win_eq X off size Hw). cbn [fst snd].
   set (n := rb_n X size) in *.

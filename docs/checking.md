@@ -185,7 +185,7 @@ which it compiles with `rocq compile` and not through `oft check`
 | workflow | when | what |
 |---|---|---|
 | [release-check](../.github/workflows/release-check.yml) | each push to `main`, and on request | what the push changes. `oft plan` checks each part of each harness (its statements and proofs, its counterexamples, its findings) whose content key ([tools/oft/keys.py](../tools/oft/keys.py)), the hash of what that part's check reads, differs from its key at the commit before the push; every part when the push changes what no key holds (`toolchain/`, the checker (every file of `tools/` but those `keys.NOT_THE_CHECKER` names), `tools/oft/keys.py`, `.github/actions/`, a `.gitattributes`, or a path git quotes), or when the checker's id cannot be computed; no part when pr.yml's merge queue already checked every commit of the push with the tools it has. Every committed proof and finding on request. In the internal repository a planned unit of the plan's `cluster` (`pack.cluster_units`, as for `pr` below) gets no check job, since GitHub would cancel the job before the unit's check ends: the `release-check` job takes, unit by unit, the marker that a `--commit <sha>` run of the stream's queue check posts on the commit, by each part's key and the commit's own `keys.checker` (`plan.vm_evidence_units`), with no rule on the paths the push changes. Without that marker it fails, naming the unit and the commands that give it one: the queue check with `--commit <sha>`, then `gh run rerun <run id> --failed`, which runs the `release-check` job alone again. That command checks only a commit whose `tools/` tree a commit of `main` has held, since it runs the commit's own tools, so for any other commit (a run on request on a branch that changes `tools/`) the line names the route that remains: the merge group of the open pull request whose head the commit is, for one into `main`, and for one into another base the build-cluster run its tester submits, which is the verdict there. A commit that touches `release.yaml`, `toolchain/`, `theories/` or `tools/oft/model.yaml`, or a project's or a harness's `semantics` or `images` ([its own model](#a-project-or-a-harness-at-its-own-model)), also passes the LPS pin check (the `lps_pin` job, pr.yml's step for step): the status of main says what the status of a pull request says, since a commit reaches main without a pull request run too. `oft check`, in the checker image; the badge on the README shows its result |
-| [pr](../.github/workflows/pr.yml) | each pull request, each merge queue group, and each push to `main` | `oft lint`, `oft generate --check`, and `oft check` on each part of each harness that the change affects. The tests of `tools/oft`, the controls in `tests/` and the job `made_from` are slow jobs. A pull request of the internal repository, into any base, is a fast filter: it starts no slow job. A merge queue group, a push to `main` that no merge queue run checked, and a pull request of theorem-labs/oss-verify-proofs run each slow job whole. A change that touches `release.yaml`, `toolchain/`, `theories/` or `tools/oft/model.yaml`, or a project's or a harness's `semantics` or `images` ([its own model](#a-project-or-a-harness-at-its-own-model)), also passes the LPS pin check (the `lps_pin` job), which holds the model's two pins to one hash — `release.yaml`'s `semantics.commit`, cut to `toolchain/lps-core.paths` and hashed as the image build hashes it, is `toolchain/checker.Dockerfile`'s `LPS_TREE_SHA256` —, verifies that the checker and runner images `images.checker` and `images.runner` name carry the attestation images.yml made on `main`, holds an image the change repins to the change's own build definition (below), and, when `theories/` changes or the checker image moves, compiles the change's `theories/` in that image; it waits for the plan alone, so a draft runs it too, and `required` fails such a change when the job did not pass. The job `made_from` checks the made-from records (the made-from check under "Licences" in [adding-a-proof.md](adding-a-proof.md#requirements)). With base tools that have content keys, a part is checked when its key differs from its key at the base; the key holds the statements the run checks, the change's proofs, counterexamples and findings (each harness's `proofs/`, `counterexamples/` and `findings/` folders), and the base's tools, which the check jobs run, so a change to the tools or the workflows checks no part here. A pull request that is not a release is checked on the base's facts and tools with its harnesses' `proofs/` and `counterexamples/` folders, whose generated files, `dune-project` among them, the base's tools render again. A merge queue group runs no check job when five things hold: every path of its diff from the group's base is a file of a unit's own `proofs/` folder in either layout, which only that unit's build reads and whose id that unit's build key holds, `CHANGELOG.md`, a file of `tools/` that `keys.not_the_checker` names, a file of `dev/enroll/` (the enrollment scripts), of `dev/licence/` (the shared licence-record generator), of `dev/gateway-model/` (the model gateway's formal model), of `dev/evals/` (the tools that run the evals) or of `dev/stream/` (the stream's operational tools), or the gateway model's workflow `.github/workflows/gateway-model.yml` or the paired run's workflow `.github/workflows/paired-run.yml`, which no check opens, or the shared Rocq build service's release-test workflow `.github/workflows/rocq-release.yml`, which `oft check` does not open, or a fuzz target's or a project's generated `README.md`, which no key holds; the `keys.checker` of the tree the group checks is its base's, since a change is not judged by its own checker, and a change that moves it keeps the route of a deferred check in `tools/oft/migration-pin.yaml`; every pull request of the group carries the `<!-- vm-evidence head=<its head> mode=... -->` comment of OSS Verify's queue check for its own head now, edited by nobody but the app; every part the plan marks for checking is of a kind an evidence line can record (`plan.HANDLED_PARTS`: a unit's `build` and its `counterexamples`) and its content key here, by the base's tools, equals the key that comment recorded for that part at its check of record (`<!-- vm-evidence-key unit=<name> key=<64 hex> -->`, the name being the unit alone for its build and `<unit>:<part>` for any other part, `plan.evidence_unit`), so nothing that part's check reads — its proofs folder included — moved between the two trees; and every comment names the checker its check of record ran under on its own line (`<!-- vm-evidence-checker id=<64 hex> -->`), the `keys.checker` of the tree this run checks, since a key says nothing about the tools that computed it. The equal keys, not the paths, are what makes the skip safe. Then `required` passes naming each comment. A planned part of a kind no evidence line records, `findings` today, leaves the group its checks, and so does a planned part with no line of its own, and a comment with no checker line, with more than one, or with another checker's id. A key that differs from the one the group's last entry recorded leaves it nothing: the plan job fails, naming that pull request, the unit and the two keys, so the queue takes that entry out instead of holding every entry behind it for a check of a tree its owner never measured, and its owner measures it again at its new head and queues it again. A failing group takes out the entry its branch names and no other, so an earlier entry's key that differs leaves this group its checks and is taken out by the group that entry's own branch names. A pull request's own run that is not a draft runs no check job by the same five rules, with the pull request as the one entry: its own comments for the head its merge commit merges, and the plan's keys over that merge commit; a key that differs there leaves it its checks, and the run does not fail, since no queue entry is there to take out. When the markers do not stand, the run checks every planned unit, except a unit no hosted job can check in the time it may run, which the plan names in its `cluster` (`pack.cluster_units`): one whose check in the hosted sweep took more than `pack.HOSTED_CAP`, 240 minutes, finished or cut, and one with no finished hosted reading whose longest build-cluster check on 16 CPUs or more in `tools/oft/templates/cluster-times.tsv`, projected to the runner's 16, took more. A merge queue group whose plan holds such a unit then fails in minutes, before any check job starts, naming the unit, why the markers do not stand and the unit's route: the command that checks it on the build cluster, the stream's queue check of pull request `<n>`, and then a new enqueue, or, for a change no marker can cover (one that changes a path a check reads, or that moves `keys.checker`), a deferred check in `tools/oft/migration-pin.yaml`. The run of a pull request into a `main` that merges through a merge queue leaves such a unit to the group, with the label `check` or without it, and `required` names it, with that route, on a line of its own: `checks skipped: <unit> is checked on the build cluster before the merge queue (<route>)`. The queue check checks such units on the build cluster and posts the marker as the app, through the secrets broker. A merger runs it from its issue pod, under the merger's rules in `legion/instructions/ossv.md`, which the line of such a unit names. Into a base other than `main`, and on theorem-labs/oss-verify-proofs, no merge queue checks the change after the run, so every unit stays with the run's check jobs |
+| [pr](../.github/workflows/pr.yml) | each pull request, each merge queue group, and each push to `main` | `oft lint`, `oft generate --check`, and `oft check` on each part of each harness that the change affects. The tests of `tools/oft`, the controls in `tests/` and the job `made_from` are slow jobs. A pull request of the internal repository, into any base, is a fast filter: it starts no slow job. A merge queue group, a push to `main` that no merge queue run checked, and a pull request of theorem-labs/oss-verify-proofs run each slow job whole. A change that touches `release.yaml`, `toolchain/`, `theories/` or `tools/oft/model.yaml`, or a project's or a harness's `semantics` or `images` ([its own model](#a-project-or-a-harness-at-its-own-model)), also passes the LPS pin check (the `lps_pin` job), which holds the model's two pins to one hash — `release.yaml`'s `semantics.commit`, cut to `toolchain/lps-core.paths` and hashed as the image build hashes it, is `toolchain/checker.Dockerfile`'s `LPS_TREE_SHA256` —, verifies that the checker and runner images `images.checker` and `images.runner` name carry the attestation images.yml made on `main`, holds an image the change repins to the change's own build definition (below), and, when `theories/` changes or the checker image moves, compiles the change's `theories/` in that image; it waits for the plan alone, so a draft runs it too, and `required` fails such a change when the job did not pass. The job `made_from` checks the made-from records (the made-from check under "Licences" in [adding-a-proof.md](adding-a-proof.md#requirements)). With base tools that have content keys, a part is checked when its key differs from its key at the base; the key holds the statements the run checks, the change's proofs, counterexamples and findings (each harness's `proofs/`, `counterexamples/` and `findings/` folders), and the base's tools, which the check jobs run, so a change to the tools or the workflows checks no part here. A pull request that is not a release is checked on the base's facts and tools with its harnesses' `proofs/` and `counterexamples/` folders, whose generated files, `dune-project` among them, the base's tools render again. A merge queue group runs no check job when five things hold: every path of its diff from the group's base is a file of a unit's own `proofs/` folder in either layout, which only that unit's build reads and whose id that unit's build key holds, `CHANGELOG.md`, a file of `tools/` that `keys.not_the_checker` names, a file of `dev/enroll/` (the enrollment scripts), of `dev/licence/` (the shared licence-record generator), of `dev/gateway-model/` (the model gateway's formal model), of `dev/evals/` (the tools that run the evals) or of `dev/stream/` (the stream's operational tools), or the gateway model's workflow `.github/workflows/gateway-model.yml` or the paired run's workflow `.github/workflows/paired-run.yml`, which no check opens, or the shared Rocq build service's release-test workflow `.github/workflows/rocq-release.yml`, which `oft check` does not open, or a fuzz target's or a project's generated `README.md`, which no key holds; the `keys.checker` of the tree the group checks is its base's, since a change is not judged by its own checker, and a change that moves it keeps the route of a deferred check in `tools/oft/migration-pin.yaml`; every pull request of the group carries the `<!-- vm-evidence head=<its head> mode=... -->` comment of OSS Verify's queue check for its own head now, edited by nobody but the app; every part the plan marks for checking is of a kind an evidence line can record (`plan.HANDLED_PARTS`: a unit's `build` and its `counterexamples`) and its content key here, by the base's tools, equals the key that comment recorded for that part at its check of record (`<!-- vm-evidence-key unit=<name> key=<64 hex> -->`, the name being the unit alone for its build and `<unit>:<part>` for any other part, `plan.evidence_unit`), so nothing that part's check reads — its proofs folder included — moved between the two trees; and every comment names the checker its check of record ran under on its own line (`<!-- vm-evidence-checker id=<64 hex> -->`), the `keys.checker` of the tree this run checks, since a key says nothing about the tools that computed it. The equal keys, not the paths, are what makes the skip safe. Then `required` passes naming each comment. A planned part of a kind no evidence line records, `findings` today, leaves the group its checks, and so does a planned part with no line of its own, and a comment with no checker line, with more than one, or with another checker's id. A key that differs from the one the group's last entry recorded leaves it nothing: the plan job fails, naming that pull request, the unit and the two keys, so the queue takes that entry out instead of holding every entry behind it for a check of a tree its owner never measured, and its owner measures it again at its new head and queues it again. A failing group takes out the entry its branch names and no other, so an earlier entry's key that differs leaves this group its checks and is taken out by the group that entry's own branch names. A pull request's own run that is not a draft runs no check job by the same five rules, with the pull request as the one entry: its own comments for the head its merge commit merges, and the plan's keys over that merge commit; a key that differs there leaves it its checks, and the run does not fail, since no queue entry is there to take out. When the markers do not stand, the run checks every planned unit, except a unit no hosted job can check in the time it may run, which the plan names in its `cluster` (`pack.cluster_units`): one whose check in the hosted sweep took more than `pack.HOSTED_CAP`, 240 minutes, finished or cut, and one with no finished hosted reading whose longest build-cluster check on 16 CPUs or more in `tools/oft/templates/cluster-times.tsv`, projected to the runner's 16, took more. A merge queue group whose plan holds such a unit then fails in minutes, before any check job starts, naming the unit, why the markers do not stand and the unit's route: the command that checks it on the build cluster, the stream's queue check of pull request `<n>`, and then a new enqueue, or, for a change no marker can cover (one that changes a path a check reads, or that moves `keys.checker`), a deferred check in `tools/oft/migration-pin.yaml`. The run of a pull request into a `main` that merges through a merge queue leaves such a unit to the group, with the label `check` or without it, and `required` names it, with that route, on a line of its own: `checks skipped: <unit> is checked on the build cluster before the merge queue (<route>)`. The queue check checks such units on the build cluster and posts the marker as the app, through the secrets broker. A merger runs it from its issue pod, under the merger's rules in `.legion/roles/merger.md`, which the line of such a unit names. Into a base other than `main`, and on theorem-labs/oss-verify-proofs, no merge queue checks the change after the run, so every unit stays with the run's check jobs |
 | [weekly](../.github/workflows/weekly.yml) | every Monday at 03:17 UTC, after a release that attaches files, and on request | A scheduled run, or a run on request with no unit list, checks every statement and every proof, with no cache. After a release, the release workflow runs it on the fuzz targets of the projects whose files that release attached. Every run compares ELF snapshots made on two kinds of machine, and downloads and hashes every release asset that the facts pin by SHA-256. |
 
 Every `oft check` first loads the facts of the whole tree and checks the rules
@@ -221,14 +221,19 @@ container's `/work` is a view that holds the paths of the part's content key
 ([tools/oft/unitpaths.py](../tools/oft/unitpaths.py)) and the harness's
 binaries, each mounted read-only, and no other file of the tree. So a proof
 cannot read another harness's files. A change that the key does not see also
-cannot change the result. Nothing that one check compiles is shared with
-another: dune's cache is off, and the view's directory is removed after each
-check.
+cannot change the result. The exception is the unit's own `Statements.v`:
+outside the byte-read shapes listed in [keys.py](../tools/oft/keys.py), the key
+reads its Rocq code, not the comments or layout that remain in the view,
+because no keyed check's verdict depends on them. Nothing that one check
+compiles is shared with another: dune's cache is off, and the view's directory
+is removed after each check.
 
-Two parts of a harness's build record are in neither its key nor its view: its
-prose, `provenance/PROVENANCE.md`, and its licence evidence,
-`provenance/evidence/licence/`. No rule a check runs and no build opens
-either, so a change to them leaves every recorded pass standing
+Three parts of a harness's build record are in neither its key nor its view:
+its prose, `provenance/PROVENANCE.md`; its licence evidence,
+`provenance/evidence/licence/`; and the index of its evidence directory,
+`provenance/evidence/MANIFEST` and `MANIFEST.md`, which a licence-only change
+rewrites where a script writes the index. No rule a check runs and no build
+opens any of them, so a change to them leaves every recorded pass standing
 ([tools/oft/unitpaths.py](../tools/oft/unitpaths.py) `PROOFS_DROP`). The
 record itself, `provenance/PROVENANCE.yaml`, which the rules read, is keyed as
 before, and so are its build recipe, its port copy, its licence texts and its
@@ -451,6 +456,17 @@ passed required and main-gate with nothing having compiled it (run 42509915684, 
 finding, Dispatch issue OSSV-440).  So this job runs on a draft too, and `required` fails when the plan says
 it runs and it did not pass.
 
+### pr.yml: lint's last step
+
+The comment on the last step of the `lint` job of `.github/workflows/pr.yml`,
+"generated files equal their rendering", moved here word for word without its
+`# ` marks, so that the file stays under the 490,000 bytes that
+`workflow-size` allows. A `# why:` line there names this section.
+
+The change's own code runs last: the generator, for a maintainer's change to tools/ (the tools' tests run in the
+tests, whole_tree_lint and enroll_publish_tests jobs), and the head's lint-render.sh where the base's copy holds
+no pin.  Either runs as this job's user in this workspace, so it could rewrite base/; no step after it reads base/.
+
 ### unread_tables
 
 The job runs the numeral-table ratchet of `dev/stream/bin/` and its baseline
@@ -624,7 +640,11 @@ in that image and the plugin builds against its Rocq. The public repository
 has no `dev/stream/`, so a repin there does not run it. `required` needs it.
 `required` fails where the job was wanted (`stream_tools` is `true`, or
 `checker_repin` is `true` on the internal repository) and did not pass, and
-where it was not wanted and the job ran.
+where it was not wanted and the job ran. A second step runs, in the same image,
+the Rocq cases of `tools/oft/tests/test_lint.py` and of
+`dev/stream/bin/test_ossv_check_pod.py`, and the two Rocq cases of
+`dev/stream/tests/test_search_rows_identity.py`, which an issue pod of OSS
+Verify skips (Dispatch issue OSSV-1314).
 
 On a merge queue group, each route leg of the check (`check_route`, in the
 internal repository) also holds each unit that its Job checked and passed,
@@ -650,11 +670,15 @@ The `# why: docs/checking.md#<anchor>` links in both workflow files point
 here. The `search_rows_rocq` link also covers its subsections.
 Each section starts with the text of the comments that were in `pr.yml`,
 without their `# ` marks. That text is word for word, except in
-"search_rows_rocq: the job", "search_rows_rocq: when the job runs" and "search
-rows: required". The first lines of the first and the last now also say that
-the job runs when the change moves the checker image, and those of the first
-two that it waits for the plan alone (Dispatch issue OSSV-1118, R1). A comment
-that was at the end of a line comes after the key of that line.
+"search_rows_rocq: the job", "search_rows_rocq: when the job runs",
+"search_rows_rocq: the checkout" and "search rows: required". The first lines
+of the first and the last now also say that the job runs when the change moves
+the checker image, and those of the first two that it waits for the plan alone
+(Dispatch issue OSSV-1118, R1). The first line of the checkout's section now
+also names `tools/oft/`. No comment of `pr.yml` was the text of
+"search_rows_rocq: the tools' dependencies" or of "search_rows_rocq: the Rocq
+cases". A comment that was at the end of a line comes after the key of that
+line.
 
 #### search_rows_rocq: the job
 
@@ -692,7 +716,7 @@ Disk: the checker image beside a checkout, as in the controls job, which says wh
 
 #### search_rows_rocq: the checkout
 
-dev/stream/ alone, one commit: all that the tests read
+dev/stream/ and tools/oft/, one commit: all that the tests read
 
 `persist-credentials: false`: the change's code runs here, and this job fetches nothing more
 
@@ -703,6 +727,14 @@ One commit is what actions/checkout fetches when no `fetch-depth` is given.
 uv pinned as in stream_tools' install step; the dev group less ruff from dev/stream/uv.lock (--locked), as
 pure-Python wheels for the image's python3 (3.12), on a PYTHONPATH the container reads.
 
+#### search_rows_rocq: the tools' dependencies
+
+The lint test of `tools/oft/` imports PyYAML and idna, which the checker image
+lacks. This step installs `tools/oft/requirements.txt`, pinned and hashed, as
+wheels for the image's python3 (3.12), into a folder of its own. Only the
+lint test's run puts that folder on the container's `PYTHONPATH`. The other
+tests of the job still run on the standard library and pytest alone.
+
 #### search_rows_rocq: the test
 
 The tests build the plugin and the planted unit in a temporary directory and write nothing under dev/stream/:
@@ -711,6 +743,36 @@ the tree and pytest mount read-only, scratch and HOME are the image's /tmp, and 
 The container starts in `/work/dev/stream`, so the paths of the three test
 files are relative to that folder. The runner's bash expands
 `tests/test_search_rows_{compiled,check_unit,verify}.py` to the three paths.
+
+#### search_rows_rocq: the Rocq cases
+
+The step runs the cases that compile Rocq and that ran only in issue pods:
+the compile of the module-type variants in `tools/oft/tests/test_lint.py`, and
+the four Rocq classes of `dev/stream/bin/test_ossv_check_pod.py` (Scan's
+`test_spans_match_rocq_time`, Loop, Goals and ServeRocq), and the two Rocq
+cases of `dev/stream/tests/test_search_rows_identity.py`
+(`test_the_compiled_rows_are_the_same_bytes_under_the_file_before_its_move`,
+with both of its parameter sets, and
+`test_planted_two_blocks_that_import_one_notation_two_ways_fail_the_old_dump_and_dump_on_retry`). An issue pod of OSS
+Verify refuses each Rocq compile, so there these cases skip and give the
+reason. Here `OSSV_ROCQ_REQUIRED=1` makes them fail when a tool that they need
+is missing or refused.
+
+The step names each case by its pytest node id, not by `-k`. A node id that
+names no case makes pytest exit 4, so a renamed case fails the step. `-k Loop`
+and `-k Goals` would also take LoopParts, LoopFake and GoalsParts, which run
+anywhere.
+
+The lint test runs from `tools/`, where its package `oft` is. The warm check's
+test runs from `dev/stream/`, so pytest reads that folder's `pyproject.toml`
+and `conftest.py`, as in the other jobs that run it. The step runs both, and
+fails when either fails. As in the step before it, the tree and pytest mount
+read-only, scratch and HOME are the image's /tmp, and there is no network.
+
+The step runs whenever the job runs: in each merge queue group, where
+`stream_tools` is `true`, and on a pull request that moves the checker image.
+So the merge queue group of a change to `tools/oft/lint.py`, to the warm
+check's tool or to their tests runs these cases.
 
 #### search rows: required
 

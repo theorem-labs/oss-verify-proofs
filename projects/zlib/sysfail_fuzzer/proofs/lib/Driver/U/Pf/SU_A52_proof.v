@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -29,7 +30,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RMalloc_ifaceP Gz
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzqStmtSU GzHandleSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU HStoreKitSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require HStoreKitSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require F_printf_iface Pf_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Startup_kit.      
@@ -202,7 +203,7 @@ Section Arm52SU.
         destruct ((GzStateS.gz_mode g =? GzStateS.GZ_READ) || (GzStateS.gz_mode g =? GzStateS.GZ_WRITE)); cbn [negb]; [|reflexivity].
         rewrite <- (Z_to_bv_mod64 (SysState.s64 _)), <- (Z_to_bv_mod64 (GzStateS.gz_pos g + _)). rewrite s64_mod64U. reflexivity. }
        
-      eapply (GzqLeafPfU.gztell_stmtSU_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g)
+      eapply (InspectUbsan.tell _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g)
                 (GzStateS.gz_skip g) m2 FR fc); [exact MEMI2| right; split; [exact GC|]; split; [unfold GzHandleSU.gz_ptrU; exact PTR| exact OFF]|].
       intros z11 z12 z13. rewrite EV.
       rewrite (ret_pc_even S52U_RET_TELL) by (unfold S52U_RET_TELL; cbn; lia).

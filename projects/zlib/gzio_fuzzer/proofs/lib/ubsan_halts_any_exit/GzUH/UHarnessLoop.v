@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Reader.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -144,7 +145,7 @@ Ltac cst := apply Z.leb_le; vm_compute; reflexivity.
 Lemma lh_disp : forall A (P : M St A) (s : St) Q (m : mem) (dp b cs : Z) (d' : list Z)
     (ra sp gp tp t0 t1 t2 s0v s1v a0 a1 a2 a3 a4 a5 a6 a7 s2v s4v s5v s8v s9v s10v s11v t3 t4 t5 t6 : word)
     (F : bvmap 5 word) (fc : bv 32),
-  mem_inv usegs m -> bytes_at usegs m dp (gz_bytes (b :: d')) -> 0 <= b < 256 -> b mod 26 = cs ->
+  mem_inv usegs m -> bytes_at usegs m dp [Z_to_bv 8 b] -> 0 <= b < 256 -> b mod 26 = cs ->
   0 < dp -> dp + zlen (b :: d') <= 2 ^ 48 ->
   (forall a0' a1' a2' : word,
      implM usegs P s Q
@@ -157,7 +158,7 @@ Lemma lh_disp : forall A (P : M St A) (s : St) Q (m : mem) (dp b cs : Z) (d' : l
         F (wz loop_head) fc None m (seg_rom usegs)).
 Proof.
   intros until fc. intros MI DATA BR Hcs DPOS DLEN K.
-  pose proof (u8ro_read usegs _ dp (gz_bytes (b :: d')) 0 (Z_to_bv 8 b) _ DATA eq_refl ltac:(lia) eq_refl) as RD0.
+  pose proof (u8ro_read usegs _ dp [Z_to_bv 8 b] 0 (Z_to_bv 8 b) _ DATA eq_refl ltac:(lia) eq_refl) as RD0.
   assert (ZL0 : 0 <= zlen d') by (unfold zlen; lia). pose proof (zlen_cons b d') as ZLc.
   unfold loop_head, TABLE.
   eapply implM_evt; [| intros ms' HP; exact HP].
@@ -193,11 +194,12 @@ Proof.
   pose proof LAWS as (L_mi & L_stk & _).
   pose proof (L_mi _ _ _ _ _ _ _ ENV) as MI.
   pose proof (stk_lo_nonneg _ _ _ _ (L_stk _ _ _ _ _ _ _ ENV)) as LO0.
-  pose proof (Forall_inv DRNG) as BR. cbv beta in BR.
-  eapply lh_disp; [exact MI | exact DATA | exact BR | reflexivity | exact DPOS | lia | ].
+  destruct (Command.Reader.plain CASES (seg_rom usegs) m dp b d' DATA DRNG)
+    as (Selected & BR & BY).
+  eapply (lh_disp _ _ _ _ _ dp b _ d'); [exact MI | exact BY | exact BR | reflexivity | exact DPOS | lia | ].
   intros a0' a1' a2'.
   rewrite ops_k0_cons. cbn [run_ops_p].
-  eapply igb; [eapply (CASES (b mod 26) ltac:(lia) 0%nat); [lia | reflexivity | exact HW | exact FRM | exact ROOM] |].
+  eapply igb; [eapply (Selected 0%nat); [lia | reflexivity | exact HW | exact FRM | exact ROOM] |].
   intros [f' stop] s' ms' J. cbv beta iota.
   destruct J as (file' & ra' & t0' & t1' & t2' & a0'' & a1'' & a2'' & a3' & a4' & a5' & a6' & a7' & s2' & s3' & s4'
                  & s5' & s6' & s7' & s8' & s9' & s10' & s11' & t3' & t4' & t5' & t6' & F' & fc' & m' & HW' & FRM' & ROOM'
@@ -235,11 +237,12 @@ Proof.
   pose proof LAWS as (L_mi & L_stk & _).
   pose proof (L_mi _ _ _ _ _ _ _ ENV) as MI.
   pose proof (stk_lo_nonneg _ _ _ _ (L_stk _ _ _ _ _ _ _ ENV)) as LO0.
-  pose proof (Forall_inv DRNG) as BR. cbv beta in BR.
-  eapply lh_disp; [exact MI | exact DATA | exact BR | reflexivity | exact DPOS | lia | ].
+  destruct (Command.Reader.plain CASES (seg_rom usegs) m dp b d' DATA DRNG)
+    as (Selected & BR & BY).
+  eapply (lh_disp _ _ _ _ _ dp b _ d'); [exact MI | exact BY | exact BR | reflexivity | exact DPOS | lia | ].
   intros a0' a1' a2'.
   change (ops_k 1 (b :: d')) with (ops_of (b :: d')). rewrite ops_of_cons. cbn [run_ops_p].
-  eapply igb; [eapply (CASES (b mod 26) ltac:(lia) 1%nat);
+  eapply igb; [eapply (Selected 1%nat);
                  [lia | reflexivity | exact HW | exact FRM | exact (croom_of_hroom _ _ ROOM ltac:(lia))] |].
   intros [f' stop] s' ms' J. cbv beta iota.
   destruct J as (file' & ra' & t0' & t1' & t2' & a0'' & a1'' & a2'' & a3' & a4' & a5' & a6' & a7' & s2' & s3' & s4'

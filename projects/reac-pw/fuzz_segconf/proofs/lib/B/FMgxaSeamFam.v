@@ -47,8 +47,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require Import Printf_mo
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import RT_IImgA.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

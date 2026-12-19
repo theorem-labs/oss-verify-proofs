@@ -52,8 +52,8 @@ Fixpoint image_bytes (A : Z) (n : nat) : option (list byte) :=
 
 End WithSegs.
 
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_compress_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Import Tgt_compress_fuzzer_ubsan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Definition psegs : list Segment := Src_zlib_compress_fuzzer_repro.M.loaded_segments.

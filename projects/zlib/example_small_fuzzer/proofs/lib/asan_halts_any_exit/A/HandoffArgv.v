@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the section takes the run's whole launch input; argv's strings are read from the top of the start block, just under the stack's end, instead of right after the auxv; hs_argv_ok looks for the argv words at addresses that move with the auxv's CONFIG_RSEQ-dependent size; the proofs follow bzip2_compress_target's port of this file; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/A/HandoffArgv.v, 160 lines within its lines 17-398. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/simdjson/fuzz_dump/proofs/lib/A/HandoffArgv.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 149 of its 359 lines of code are new or changed and 142 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.AS Requi
   AsanPlanCore AsanPlan AsanPlanSound CatExec FileSim RefLayout AsanInit AgentLib StepTac.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Frame Mem Arr RzCPS ImageA.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import RT_iface D_defs HandoffKit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_HandoffArgv () := "I47Corelib4Init9Datatypes4bool00I47Corelib4Init5Logic3and00I47Corelib4Init5Logic2eq00C:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit2AS8AsanPlan2AP<expr_vars_ltC:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit2AS8AsanPlan2AP3NX0C:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit2AS8AsanPlan2AP6e_str0C:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit2AS8AsanPlan2AP6rseq_zK47Corelib4Init9Datatypes4bool01C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A;HandoffArgv7ev_onlyK47Corelib4Init5Logic3and01K47Corelib4Init5Logic2eq01K47Corelib4Init9Datatypes4bool02".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import AX2. Import AX2S. Import AP.
@@ -48,7 +51,8 @@ Lemma e_sp0_vars : expr_vars_lt NX0 e_sp0 = true /\ ev_only e_sp0 = true.
 Proof. split; reflexivity. Qed.
 
 Lemma e_str0_vars : forall b : bool, expr_vars_lt NX0 (e_str0 (rseq_z b)) = true /\ ev_only (e_str0 (rseq_z b)) = true.
-Proof. intros []; split; reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_HandoffArgv ()) [] "p%1p'2g0000S10Q10g000Pg000kS11Q10g001ES12g002fS13g004>S14g005YS15f0O1O1S16O2g0074S17O3Q11Q10g007TS18Q16O1Q17O3O2f0g008oS19Q11Q10Q12Q13Q14Q15Q17O1O1S1:O2Q17O3Q11Q10Q18Q1:O1Q17O3g009JQ10Q17O2S1;Q1;O4Q19Q11Q10Q12Q13Q14Q15g009dO1O1S1<O2Q17O3Q11Q10Q18Q1<O1Q17O3Q1;Q1;O4i201bn0112000020000pB0120o").
+Qed.
 Lemma e_str1_vars : forall b : bool, expr_vars_lt NX0 (e_str1 (rseq_z b)) = true /\ ev_only (e_str1 (rseq_z b)) = true.
 Proof. intros []; split; reflexivity. Qed.
 Lemma e_argv1w_vars : forall b : bool, expr_vars_lt NX0 (e_argv1w (rseq_z b)) = true /\ ev_only (e_argv1w (rseq_z b)) = true.

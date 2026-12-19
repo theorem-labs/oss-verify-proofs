@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBound Require Spec Combined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Operation Leaf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Stream Require Backend.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
 
 
@@ -25,6 +28,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require A_drkStmtS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdRepLawsA ZdStmtA A_dbStmt A_dbF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdLiftKitA.    
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdLiftKit2A.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require StepF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd Require ZdRawU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdTwinU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd Require ZdModelU.
  
 Import ListNotations.
@@ -310,9 +314,9 @@ Proof.
 Qed.
 
  
-Theorem deflateBound_okA : A_dbStmt.deflateBound_stmtA.
+Theorem bound_z_body : Combined.native_at AddrAUS.f_deflateBound_z.
 Proof.
-  unfold A_dbStmt.deflateBound_stmtA.
+  unfold Combined.native_at.
   intros RNG L HA LA t m F fc ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     lo pv slen z ds SR TR HN (MI & RTC & ST & SPL & LIH & LHM & SP47 & SP16 & SSH & RA2 & FRM) SAP FPA LAS LAA SLR.
   unfold A_dbStmt.BOUND_STACK_A in SPL, SSH, FPA.
@@ -445,7 +449,7 @@ Proof.
     rewrite (proj2 (Z.eqb_neq gh 0)) by lia. rewrite (proj2 (Z.eqb_neq _ 0) G0). reflexivity. }
    
   match goal with |- evtF _ _ ?Q0 _ => set (QQ := Q0) end.
-  rewrite ESP. change (Z_to_bv 64 A_dbStmt.A_DEFLATEBOUND) with (Z_to_bv 64 A_dbF.A_DB).
+  rewrite ESP. change (Z_to_bv 64 AddrAUS.f_deflateBound_z) with (Z_to_bv 64 A_dbF.A_DB).
   apply (A_dbF.adb_walkA RNG F fc spz lo pv S slen QQ m (ZRepA.hka_za ZRepA.HKA_FA) (ZRepA.hka_zf ZRepA.HKA_FA)
            (ds_status ds2) (ds_wrap ds2) (ds_strstart ds2) gh (ds_w_bits ds2) (ds_hash_bits ds2) (ds_level ds2)
            ex xl nm cm hc nbs cbs ra gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
@@ -468,5 +472,23 @@ Proof.
            ltac:(intros x Hx; cbn [outside]; clear - Hx LHM SPL; unfold SHB, HIGHMEM_LO in *; repeat split; try exact I; lia)
            SSH MU).
 Qed.
+
+Theorem bound_z : DeflateBound.Spec.contract (Combined.wide).
+Proof. apply Combined.lift_at. exact bound_z_body. Qed.
+
+Theorem bound_tail : DeflateBound.Spec.contract (Combined.wide) ->
+    DeflateBound.Spec.contract (Combined.image).
+Proof.
+  intros Callee s frame V Apart Own.
+  specialize (Callee s frame V Apart Own).
+  destruct V as (_ & _ & _ & [MI _] & _ & [RIMG _] & _).
+  cbv beta iota zeta delta [Operation.run Combined.image Combined.image_at Backend.bind
+    Combined.backend Backend.run Backend.start1 Backend.registers_at Backend.stream_at Backend.rom
+    Leaf.at_args A_dbStmt.A_DEFLATEBOUND].
+  StepF.zstep. exact Callee.
+Qed.
+
+Theorem deflateBound_okA : A_dbStmt.deflateBound_stmtA.
+Proof. exact (Combined.lower (bound_tail bound_z)). Qed.
 
 End DbA.

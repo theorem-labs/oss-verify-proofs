@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require NullAsan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -30,7 +31,7 @@ Proof.
   destruct (rt_of_shbase mem SB) as [GOT SHB].
   pose proof (stk_of_mapped mem (usp - 160) 160 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 160 + 160) with usp in ST by lia.
-  pose proof (AdlA_closed.adler32_null_A RNG
+  pose proof (Contracts.Checksum.NullAsan.adler32_null RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)
@@ -55,7 +56,7 @@ Proof.
   assert (SP : bv_unsigned (reg_get regs 2) = usp) by (rewrite H2; apply Mem.wa_unsigned; lia).
   pose proof (stk_of_mapped mem (usp - 144) 144 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 144 + 144) with usp in ST by lia.
-  pose proof (CrcA_z.crc32_null_proofA RNG
+  pose proof (Contracts.Checksum.NullAsan.crc32_null RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

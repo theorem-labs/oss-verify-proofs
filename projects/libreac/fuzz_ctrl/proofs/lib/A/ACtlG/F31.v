@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_catalogue_match_lib.v, with its module paths and module names changed; 717 of its 758 lines of code are new or changed and 110 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F31.v, with its module paths and module names changed; 494 of its 571 lines of code are new or changed and 681 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F31.v -- GLUE for stage seg_F31 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    Hypothesis seg_F31).  Written by a Theorem Labs lane; single writer.  rule 24: no function proved (stage
    glue of a walk; the released-proof position of LLVMFuzzerTestOneInput was settled for this unit: At (2026-10-31), no released proof of it outside this unit).
@@ -69,9 +70,9 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v AE2k AF0m Img0 AsanRT
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACfn ACtlK ACtlCut ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ShadowRwOnT ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorld ProgWorldVisWin ProgWorldVisFrame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds rng_asan SlotModel.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Mem Frame PropExec RngBytes.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcClassify RcParse RcIdentModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require bcmp_wrap_c_on bcmp_wrap_on sh_word_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F31 F31F.
@@ -193,7 +194,7 @@ Proof.
   intros W mem x z Hx Hv.
   pose proof (A.ProgBridge.img_vis_W W) as (_ & _ & Hvis).
   assert (Hh : CA0n.w_H W (Z_to_bv 64 x) = false)
-    by (apply Hvis; unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia).
+    by (apply Hvis; unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia).
   unfold CG0n.aview, CP09.mbyte, CK04.mrestrict in Hv. rewrite Hh in Hv.
   unfold MEM.mrd, MEM.wa.
   destruct (mem (Z_to_bv 64 x)) as [b|] eqn:Em.
@@ -479,7 +480,7 @@ Proof using LAWS TFIB_SYMS.
   assert (HLs : MEM.bytes_at rsegs mem3 (fr + 448 + 4) lsc).
   { rewrite <- Esrc. change (fr + 448 + 4) with (fr + 448 + Z.of_nat 4).
     apply SG.f31_ba_sub; [exact HtB | rewrite SG.f31_B_length; lia]. }
-  destruct (A.Spec.StrFun.memcmp_model_total lsc (SM.OUR (ACtlCut.c_in cx)) 6 ltac:(cbn; lia)
+  destruct (B.Spec.StrFun.memcmp_model_total lsc (SM.OUR (ACtlCut.c_in cx)) 6 ltac:(cbn; lia)
               ltac:(rewrite SM.OUR_length; lia)) as (v & Hv).
   destruct (SG.f31_mm_spec 6 lsc (SM.OUR (ACtlCut.c_in cx)) v eq_refl (SM.OUR_length _) Hv) as [Hiff Hvr].
   (* G2: the visible state. *)

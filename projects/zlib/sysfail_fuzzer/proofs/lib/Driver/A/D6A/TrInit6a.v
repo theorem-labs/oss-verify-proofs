@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -224,7 +225,7 @@ Proof.
     | intros x Hx; repeat apply wbytes_grows; exact Hx ].
   lazymatch goal with H1 : fields s6a_segs ?M S dsl_layout ?vs |- BR _ _ _ _ _ _ _ _ _ ?M2 ?s1 =>
     assert (Ev : vs = dsR_vals6a s1 p S)
-      by (destruct d as [[[[[d1 d2] d3] d4] d5] d6]; unfold dvals6a, dsl_vals; cbn [list_upd]; dsred; reflexivity);
+      by (destruct d as [[[[[d1 d2] d3] d4] d5] d6]; unfold dvals6a, Tree.Result.initial_values, dsl_vals; cbn [list_upd]; dsred; reflexivity);
     rewrite Ev in H1
   end.
   unfold BR. split; [eassumption|].

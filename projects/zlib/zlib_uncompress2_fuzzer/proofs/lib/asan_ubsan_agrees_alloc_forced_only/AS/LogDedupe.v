@@ -5,7 +5,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import PropExec CatExec MemSplit AxSymExec3 AxSymExec3Sound AsanPlanCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec MemSplit AxSymExec3 AxSymExec3Sound.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlanCore.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import AX2S. Import APC.

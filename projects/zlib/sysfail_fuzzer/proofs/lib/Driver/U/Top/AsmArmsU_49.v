@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFlush Require Spec Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -147,8 +148,6 @@ Local Ltac p3leafS := first [ p3law | assumption | p3arith ].
 
 Definition P_49_HC {rc : runConstT} (Tc : Z) : Prop :=
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr.GzZrC0fU.ZCOMPU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzWriteDSU.GZCOMP_DEPTH_U Tc.
-Definition P_49_HI {rc : runConstT} (Ti : Z) : Prop :=
-  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr.GzZrC0fU.ZINITU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzWriteDSU.GZINIT_DEPTH_U Ti.
 Definition P_49_BK49S {rc : runConstT} : Prop :=
   BudLift.bud_keep ZS KD KI KG SD SI SG SF (fun _ => True) 49%N.
 Definition P_49_BKK49S {rc : runConstT} : Prop :=
@@ -164,11 +163,7 @@ Definition P_49_ZERO_B {rc : runConstT} : Prop :=
 
 Section DraftInputs.
   Context {rc : runConstT}.
-  Variables Tc Ti : Z.
-  Hypothesis HTc : 0 <= Tc <= 8.
-  Hypothesis HTi : 0 <= Ti <= 16.
-  Hypothesis H_HC : P_49_HC Tc.
-  Hypothesis H_HI : P_49_HI Ti.
+  Hypothesis service : GzipFlush.Spec.contract (GzipFlush.Ubsan.image GzFlushStackU.GZFLUSH_DEPTH_U).
   Hypothesis H_BK49S : P_49_BK49S.
   Hypothesis H_BKK49S : P_49_BKK49S.
   Hypothesis H_HGET0 : P_49_HGET0.
@@ -192,7 +187,7 @@ Section DraftInputs.
     - exact H_HGET0.
     - exact H_NOTE.
     - exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzFlushStackU.gzflush_depth_le_arm_U.
-    - exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzFlushStackU.gzflush_atKU_depthU Tc Ti H_HC H_HI HTc HTi).
+    - exact (GzipFlush.Ubsan.lower _ service).
     - exact H_COMP_B.
     - exact H_ZERO_B.
   Qed.

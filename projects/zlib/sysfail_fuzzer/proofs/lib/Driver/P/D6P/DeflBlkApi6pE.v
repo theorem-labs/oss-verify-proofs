@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -65,18 +66,11 @@ Definition lz_contract6pE (ROM : (word -> option byte) -> Prop) (entry K : Z)
          (flush : Z) (ra : word) (sp : Z) (regs : bvmap 5 word),
     ZRH6pE K mem S sp p zp ds -> ret_ok ra -> ZR6p mem S p zp ds -> ROM mem -> SAFE ds flush ->
     0 <= flush <= 5 ->
-    getr regs 10 = zw S -> getr regs 11 = zw flush -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw entry) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ ZR6p m' S p zp (fst (f ds flush))
-      /\ getr R 10 = zw (bs_code (snd (f ds flush)))
-      /\ getr R 2 = zw sp
-      /\ (forall r : reg, reg_in r LZ_CLOB = false -> getr R r = getr regs r)
-      /\ agree_out (ZRFo K S sp p zp ds (Z.of_nat (length (cs_out_rev (ds_strm (fst (f ds flush))))))) mem m'
-      /\ rod6p m'
-      /\ ROM m'
-      /\ (forall x, mem x <> None -> m' x <> None)
-      /\ lzk ds (fst (f ds flush)).
+    DeflateBlock.Spec.enter regs S flush sp ra
+      (DeflateBlock.Spec.post None
+        (fun R m' => msteps DPSImg.psegsS (mkst regs (zw entry) mem s6p_rom) (mkst R ra m' s6p_rom))
+        (fun m' => ZR6p m' S p zp) (ZRFo K S sp p zp ds)
+        rod6p ROM ds (f ds flush) regs sp mem agree_out).
 
  
 Definition deflate_slow_run6pE (ROM : (word -> option byte) -> Prop) (SAFE : deflate_state -> Z -> Prop) : Prop :=

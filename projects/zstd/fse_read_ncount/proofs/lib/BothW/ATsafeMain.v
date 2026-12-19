@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the main entry's recorded facts read as the main entry keeps them: BPKN). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs Run.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import AcctCore Exec
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.AS Require Import BackingAlgebra MainExport MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import Prelim Monad STree Stdio Harness Adapter Driver ProgA
 AsanCtrl AsanCtrlProps SizeHist AsanEmbed AsanProgDeps AsanInv AsanTotal AsanOK RSimProg AsanHandoffBoth Prog.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import BImg AProto ATsafeCore ATsafeEv ATsafeAlloc ATsafeOps ATsafeProg.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import BothW.BImg BothW.AProto BothW.ATsafeCore AsanW.ATsafeEv BothW.ATsafeAlloc BothW.ATsafeOps BothW.ATsafeProg.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import ITree.Exc.

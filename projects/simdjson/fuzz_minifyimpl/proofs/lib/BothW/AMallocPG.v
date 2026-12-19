@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,9 +11,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.LibA Require Import ExecF ITreeA StepF SysStepF.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import BImg AProto ABase ABytes ASecFacts AMalloc_iface ADepot_iface ARep ALayout AHeapP ARepKit ARepFrame ARepExt ARepExt2
-     AKit AKit2 AModelFacts APrimFacts F_apoison F_aalloc1 F_aalloc2 F_aalloc F_amalloc_icpt F_amalloc_pre F_aalloc2g F_aalloc3g F_amalloc_tailg F_amalloc_arep
-     ARepStore ARepStoreG ARefill_iface ARefillP ACallocG.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.ASecFacts BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame BothW.ARepExt BothW.ARepExt2
+     BothW.AKit BothW.AKit2 AsanW.AModelFacts AsanW.APrimFacts BothW.F_apoison BothW.F_aalloc1 BothW.F_aalloc2 BothW.F_aalloc BothW.F_amalloc_icpt BothW.F_amalloc_pre BothW.F_aalloc2g BothW.F_aalloc3g BothW.F_amalloc_tailg BothW.F_amalloc_arep
+     BothW.ARepStore BothW.ARepStoreG BothW.ARefill_iface BothW.ARefillP BothW.ACallocG.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Common Require Import RunDraw.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import LiaTier0U.

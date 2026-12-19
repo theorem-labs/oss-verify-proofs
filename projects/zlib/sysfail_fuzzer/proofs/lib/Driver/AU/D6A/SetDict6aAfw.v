@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -73,11 +75,12 @@ Proof using HFW HF HD2 PV2 ROM_local HUB HSHW HAM AMEMCPY AMEMSET HUBT HINP RBUF
   pose proof HRI as (Hz & Hag & Hgr & Hrom).
   pose proof HC as (Cwl & Cpl & Chl & Cin & Cwr & Cws & Chs).
   assert (HLFs : FillWin6aA.LF S sp p s = LFW) by (unfold FillWin6aA.LF; rewrite Cws, Chs; reflexivity).
-  destruct (FillWinF6aG.fill_window_correctA m S sp p zp s ra regs ROM RNG Hret HFWs (FWF_of s HC)
+  destruct (DeflateWindow.Spec.invoke (FillWinF6aG.fill_window_correctA m S sp p zp s ra regs ROM RNG Hret HFWs (FWF_of s HC)
               HD2 PV2 Hrom ROM_local HUB
               (SHW_of m s HRI HC) (FWAM_of s HC) AMEMCPY AMEMSET HUBT
-              ltac:(rewrite Cin; exact HINP) RBUF ltac:(rewrite HLFs; exact HLFimg) H1 H2 H10 HBS)
-    as (R & m' & Hms & A2 & Hfr & Hz' & HW' & HK' & HB' & Hag' & Hgr' & Hrom').
+              ltac:(rewrite Cin; exact HINP) RBUF ltac:(rewrite HLFs; exact HLFimg) H1 H2 H10 HBS))
+    as (R & m' & Hms & A2 & Hfr & Hz' & HW' & HK' & HB' & Outside' & Hgr' & Hrom').
+  pose proof (DeflateBlock.Spec.outside Outside') as Hag'.
   rewrite HLFs in Hag'.
   exists R, m'. split; [exact Hms|]. split; [exact A2|]. split; [exact Hfr|].
   split.

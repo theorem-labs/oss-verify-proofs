@@ -23,7 +23,7 @@ Open Scope Z_scope.
 Definition SAFEP3 (gzh : gz_header) (ds : deflate_state) (f : Z) : Prop :=
   (ZdLib2DP.SAFEP gzh ds f \/ DeflRank6p.SAFER gzh ds f) \/ DeflFront6p.SAFEF gzh ds f.
 
-Definition DRGP3 : forall fx : PropExec.FPState, @DeflEarly6p.deflate_run6pge fx CalleeKits6p.ROM6p SAFEP3 :=
+Definition DRGP3 : forall fx : asan_ubsan_agrees.PropExec.FPState, @DeflEarly6p.deflate_run6pge fx CalleeKits6p.ROM6p SAFEP3 :=
   fun fx => ZdLib2DP.pge_or fx CalleeKits6p.ROM6p _ _
               (ZdLib2DP.pge_or fx CalleeKits6p.ROM6p _ _ (ZdLib2DP.DRGP fx) (@DeflRank6p.deflate_run6pge_rank_P6 fx))
               (@DeflFront6p.deflate_run6pge_front_P6 fx).
@@ -40,7 +40,7 @@ Hypothesis GSN_PP : ZdParamsP.gsn_stmtP.   (* r17g: the guard's fact (       's 
 (** DC14-P: the six lifts' side goals (the row, the RDI rows, the checksum library), one field at a time *)
 Local Ltac lift_sideP row :=
   first [ exact row | exact RDIS
-        | intros F fc; exact (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Ck.CkLibP.ck_libP (fx := PropExec.mkFP F fc))
+        | intros F fc; exact (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Ck.CkLibP.ck_libP (fx := asan_ubsan_agrees.PropExec.mkFP F fc))
         | idtac ].
 
 Theorem zd_lib3DP_of : @ZdStmt2DP.zd_lib2DP rc ZdRepP.srep_def ZtRepP.trep.

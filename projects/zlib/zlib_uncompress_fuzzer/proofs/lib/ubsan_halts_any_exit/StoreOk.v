@@ -51,7 +51,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 (* [Footprint] for the [region]/[covers] vocabulary the buffer lemmas at
    the bottom re-use, so a binary's arena is named ONCE and both its
    stores and its read buffers are discharged against the same region. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import PropExec CatExec StepTac StreamSim AllocSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only Require Import Footprint.
 Import ListNotations.
 Local Open Scope Z_scope.
 

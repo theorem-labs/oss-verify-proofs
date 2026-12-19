@@ -1,5 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Read.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import PropExec MState Mem Cells Step Frame Exec ITree Nodes ImageA.
@@ -61,9 +63,7 @@ Definition gzread_stmtA : Prop :=
     (fun c s m sp a0 a1 a2 _ _ _ _ _ => atf f file s m a0 /\ a1 = wz Bf /\ a2 = wz len /\ rd_buf c s m sp Bf len
                                         /\ rd_ok f s /\ buf_homeA c sp Bf len /\ errno_cellA m)
     (fun _ _ _ _ => [(Bf, len)])
-    (fun r s' m' a0' => rapi f len file (fst r) s' m' a0' /\ rd_ok (fst (fst r)) s'
-                        /\ bytes_at asegs m' Bf (gz_bytes (snd r)) /\ rd_arr m' Bf len /\ pot_keep f (fst (fst r))
-                        /\ errno_cellA m').
+    (Read.bulk rapi rd_ok (Read.Tracked pot_keep errno_cellA) f len file (seg_rom asegs) asegs Bf).
 
 (** gzfread(buf, size, nitems, file): [GzReadContracts.gzfread_stmt]'s text; the caller's buffer
     [(Bf, size * nitems)]; errno (1.4). *)
@@ -75,9 +75,7 @@ Definition gzfread_stmtA : Prop :=
                                          /\ rd_buf c s m sp Bf (size * nitems) /\ rd_ok f s
                                          /\ buf_homeA c sp Bf (size * nitems) /\ errno_cellA m)
     (fun _ _ _ _ => [(Bf, size * nitems)])
-    (fun r s' m' a0' => rapi f (size * nitems) file (fst r) s' m' a0' /\ rd_ok (fst (fst r)) s'
-                        /\ bytes_at asegs m' Bf (gz_bytes (snd r)) /\ rd_arr m' Bf (size * nitems)
-                        /\ pot_keep f (fst (fst r)) /\ errno_cellA m').
+    (Read.bulk rapi rd_ok (Read.Tracked pot_keep errno_cellA) f (size * nitems) file (seg_rom asegs) asegs Bf).
 
 (** gzungetc(c, file): [GzReadContracts.gzungetc_stmt]'s text; no caller buffer; errno (1.4: its gz_skip reaches
     gz_fetch). *)
@@ -87,7 +85,7 @@ Definition gzungetc_stmtA : Prop :=
   gzc FGzungetc f (gzungetc gops gfuel c f) ERRNO_IV fst
     (fun _ s m _ a0 a1 _ _ _ _ _ _ => a0 = gzw c /\ atf f file s m a1 /\ rd_ok f s /\ errno_cellA m)
     (fun _ _ _ _ => [])
-    (fun r s' m' a0' => rapi f 0 file r s' m' a0' /\ rd_ok (fst r) s' /\ pot_keep f (fst r) /\ errno_cellA m').
+    (Read.scalar rapi rd_ok (Read.Tracked pot_keep errno_cellA) f 0 file).
 
 (** gzgets(file, buf, len): [GzReadContracts.gzgets_stmt]'s text; the caller's buffer [(Bf, max len 0)]; errno
     (1.4). *)
@@ -101,11 +99,8 @@ Definition gzgets_stmtA : Prop :=
     (fun _ _ _ _ => [(Bf, Z.max len 0)])
     (fun r s' m' a0' => match fst r with Some _ => gzh s' m' file (fst r) | None => True end
                         /\ gz_step f (fst r) (Z.max len 0) /\ api_ok (fst r) /\ rd_ok (fst r) s'
-                        /\ match snd r with
-                           | None => a0' = wz 0
-                           | Some bs => a0' = wz Bf /\ bytes_at asegs m' Bf (gz_bytes (bs ++ [0]))
-                           end
-                        /\ rd_arr m' Bf (Z.max len 0) /\ pot_keep f (fst r) /\ errno_cellA m').
+                        /\ Read.line (seg_rom asegs) Bf (snd r) m' a0'
+                        /\ Read.finish (Read.Tracked pot_keep errno_cellA) f (fst r) m' (rd_arr m' Bf (Z.max len 0))).
 
 (** gzgetc / gzgetc_: [GzReadContracts.gzgetc_at_stmt]'s text; errno (1.4). *)
 Definition gzgetc_at_stmtA (fn : gz_fn) : Prop :=
@@ -114,7 +109,7 @@ Definition gzgetc_at_stmtA (fn : gz_fn) : Prop :=
   gzc fn f (gzgetc gops gfuel f) ERRNO_IV fst
     (fun _ s m _ a0 _ _ _ _ _ _ _ => atf f file s m a0 /\ rd_ok f s /\ errno_cellA m)
     (fun _ _ _ _ => [])
-    (fun r s' m' a0' => rapi f 1 file r s' m' a0' /\ rd_ok (fst r) s' /\ pot_keep f (fst r) /\ errno_cellA m').
+    (Read.scalar rapi rd_ok (Read.Tracked pot_keep errno_cellA) f 1 file).
 
 Definition gzgetc_stmtA : Prop := gzgetc_at_stmtA FGzgetc.
 Definition gzgetc__stmtA : Prop := gzgetc_at_stmtA FGzgetc_.
@@ -141,7 +136,7 @@ Definition gzdirect_stmtA : Prop :=
   gzc FGzdirect f (gzdirect gops gfuel f) ERRNO_IV fst
     (fun _ s m _ a0 _ _ _ _ _ _ _ => atf f file s m a0 /\ rd_ok f s /\ errno_cellA m)
     (fun _ _ _ _ => [])
-    (fun r s' m' a0' => rapi f 0 file r s' m' a0' /\ rd_ok (fst r) s' /\ pot_keep f (fst r) /\ errno_cellA m').
+    (Read.scalar rapi rd_ok (Read.Tracked pot_keep errno_cellA) f 0 file).
 
 Local Notation rd_pos := (GzReadContracts.rd_pos asegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks rd_eof).
 

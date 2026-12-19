@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require Import MallocKit_B
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require Import MallocFacts_Bpres.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B2 RMallocKit_B3.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RF_get_meta RF_ntf_A RF_ntf_C RF_ntf_D RF_ntf_E RF_ntf_F RF_ntf_G RF_ntf_H.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

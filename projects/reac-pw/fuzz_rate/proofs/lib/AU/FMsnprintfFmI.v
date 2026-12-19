@@ -23,7 +23,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMH_Base FMsnprint
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts SnShared SnSx.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnFF SnFF.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require RT_pf_sh RT_pf_shU FMsnprintfMs32.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMgxaSeamPf FMgxaSeam FMsnprintfFm FMsnprintfCr FMsnprintfSeamI.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.FMgxaSeamPf AU.FMgxaSeam AU.FMsnprintfFm AU.FMsnprintfCr AU.FMsnprintfSeamI.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA Require G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require Import RecAsanVfBR.

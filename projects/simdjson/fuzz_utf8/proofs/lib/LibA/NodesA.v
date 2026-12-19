@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the brk budget charges brk_grow_bytes, the mmap safety facts carry the placement-decline guard, the channel-reader flag is read from minv, the fd-entry case splits cover the new kinds, munmap (215) takes the injected-family route, the syscall frame facts also fix vm_mmap_base, and every node proves RomBase.sys_rob (nodesA_rob: write, writev, openat and the terminal ioctl from the reads their facts make succeed, the other calls as calls that read no memory); taken in part from projects/simdjson/fuzz_minifyimpl/proofs/lib/LibA/NodesA.v, 42 lines within its lines 14-1418. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState Mem Exec ITree Nodes.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import Cfg.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase RomWrite RomWritev.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase AS.RomWrite AS.RomWritev.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

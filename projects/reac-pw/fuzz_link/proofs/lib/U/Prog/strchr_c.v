@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/R_strchr.v, with its module paths and module names changed; 5 of its 33 lines of code are new or changed and 407 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Spec Require Import StrFun StrFun2.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import A.Spec.StrFun U.Spec.StrFun2.
 Import ListNotations.
 Open Scope bv_scope.
 

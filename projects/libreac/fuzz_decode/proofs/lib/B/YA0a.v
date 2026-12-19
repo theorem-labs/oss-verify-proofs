@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0a.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as this unit's lib/Reusable/YA0a.v is, with the image-B module paths (changed Mr_grows_Hv, bsb, STR0, len_av, len_ev, len_s0 and 11 more; added argv, envp, execfn, rseq, top, length_bsb_sum and 5 more); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK00 YK0s YK12 YK04 YK05.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0c YK0e YK0f.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YA0c YA0e.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0b. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0b. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YA03.
 Unset Lia Cache. Unset Nia Cache.
 Local Instance asanreflect_fx : YK11.FPState := YK11.fx0.

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 (* [comment removed for export] *)
@@ -13,8 +14,8 @@ From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim STree Malloc Monad Prog LibProg ProgG CtSizes CtWire CtTime CtModel BnBase BnModel BnTree ApBase ApState ApLogic ApErr PrintfModel PrintfModelX.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Printf_pieces Printf_piecesx Printf_apfmt Printf_ctfmt Printf_sn.
 From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import Layout RT_iface RT_client_kit D_defs D_cs I_lkit FX_lib F_pop_arg F_printf_iface I_vsnstmt R_unwind_chain.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnMem BnTacX.
 From OSSVerify.Proofs.openssl.ct.lib.BnAsan Require Import AsKit AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import RT_iface2 LibKitA ARun BnHeapA BnRepDefs BnRepA ImplA ImplAX BnIfaceA AsStruct RtCallA UnwindA UnwindX EdgesA W_cryptoA.
@@ -29,7 +30,7 @@ From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeDefs.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeA Require Import TimeDefsA TimeKitA W_time_leavesA W_snprintfA W_time_from_tmA W_gentime_adjA W_time_to_tm_frontA W_gentime_set_stringA W_time_printA.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnA Require Import PrnFmtA W_bio_hex_stringA PrnSctFmtA PrnSctKitA PrnStmtA.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import MagicDiv W_sct_print_B1 PrnLeaf.
-From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeFmtPure.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtTimeU.TimeFmtPure.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeA Require Import BTacX.                (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac alia := unfold BnHeapA.ACEIL, SEGTOP_A, SHHI, SHLO, STACK_WIN, USTACK_TOP in *; lia.

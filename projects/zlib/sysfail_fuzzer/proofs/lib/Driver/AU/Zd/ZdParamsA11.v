@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Slide Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Intervals.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -151,7 +153,9 @@ Proof.
              ltac:(clear - HSTK; lia) ltac:(clear - PSTK; lia) SZS SZH SZP
              HC ltac:(intros i Hi; apply RH; rewrite LH; exact Hi) WRH
              PC ltac:(intros i Hi; apply RP; rewrite LP; exact Hi) WRP CSL). }
-  intros ms1 (c0 & c1 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & m1 & E1 & MU1 & WM1 & MI1 & ST1 & HC1 & PC1 & CS1).
+  intros ms1 (c0 & c1 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & m1 & E1 & Returned).
+  destruct (Slide.Spec.invoke Returned) as (FrameSlide & WM1 & MI1 & ST1 & HC1 & PC1 & CS1).
+  pose proof (Intervals.read FrameSlide) as MU1. cbv beta iota zeta delta [Slide.Spec.writes] in MU1.
   subst ms1.
   rewrite (ret_pc_even (AddrAUS.f_deflateParams + 0x278)) by (clear; lia).
   zstep.

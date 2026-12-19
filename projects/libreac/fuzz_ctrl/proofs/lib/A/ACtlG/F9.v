@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F12.v, with its module paths and module names changed; 1464 of its 1519 lines of code are new or changed and 790 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F9.v -- GLUE for stage seg_F9 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:768).
    Written by a Theorem Labs lane; single writer.  rule 24: no function proved (kind:
    segment lemma of a walk).  Pattern: glue-pattern.md (a working note, not in this delivery).
@@ -990,8 +991,8 @@ Proof.
   split.
   { apply A.ProgBridge.rng_of_visible.
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W3));
-      unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO,
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI; lia. }
+      unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO,
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI; lia. }
   split.
   { apply (A.ACtlG.KitMem.kitmem_rng_frame_sh B LAWS ly3 S3 W3 mem3 md3 6 (ACtlCut.c_fpos cx));
       [exact HAR | exact Hin6 | rewrite Efr3; unfold ACtlCutP.Sfr; lia
@@ -1448,7 +1449,7 @@ Proof.
     rewrite EYS in Hv. replace (ACtlCutP.Sfr fr + (x - ACtlCutP.Sfr fr)) with x in Hv by ring. exact Hv. }
   assert (VKN : forall x, KNA.KIND_NAME <= x < KNA.KIND_NAME + 112 -> Reusable.YA0n.w_H W3 (Z_to_bv 64 x) = false).
   { intros x Hx. destruct (A.ProgBridge.img_vis_W W3) as (_ & _ & Hv). apply Hv.
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, KNA.KIND_NAME in *. lia. }
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, KNA.KIND_NAME in *. lia. }
   (* the frame bytes are off the image (AR's client-image law) *)
   assert (FOFF : forall x, fr <= x < fr + 4096 -> ~ Reusable.YG0d.in_img segs x).
   { intros x Hx. refine (proj2 (Reusable.YG0d.al_client_img _ _ LAWS ly3 S3 W3 mem3 md3 x HAR3 _)).
@@ -1570,11 +1571,11 @@ Proof.
       apply (KEEP a b Ha).
       + unfold KNA.KIND_NAME in Hk. lia.
       + intros HC. apply (FOFF a ltac:(lia)). apply A.ACtlG.KitMem.kitmem_in_img.
-        unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, KNA.KIND_NAME in *. lia.
+        unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, KNA.KIND_NAME in *. lia.
       + apply VKN. exact Hk.
       + refine (K3 a _ _ _).
         * apply A.ACtlG.KitMem.kitmem_in_img.
-          unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, KNA.KIND_NAME in *. lia.
+          unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, KNA.KIND_NAME in *. lia.
         * rewrite (A.AF0m.ts_owned B TFIB_SYMS). exact (f9x_kn_unowned a Hk).
         * rewrite (A.AF0m.ts_errno B TFIB_SYMS). unfold A.AF0m.TFIB_ERRNO, KNA.KIND_NAME in *. lia.
       + exact Hb.

@@ -16,8 +16,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase MemImageType StackLayout State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import
   Equivalence MustExit FinInput Classifier Measure.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.OSSV Require Import Images Shapes ClassifierShapes.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls Require Import AcceptAllGeneric.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.OSSV Require Import Images Shapes ClassifierShapes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls Require Import AcceptAllGeneric.
 Import ListNotations.
 
 Lemma ef_no_all_errors : forall env X lim en inp,

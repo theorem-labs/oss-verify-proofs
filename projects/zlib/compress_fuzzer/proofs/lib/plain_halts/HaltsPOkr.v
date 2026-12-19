@@ -8,12 +8,13 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Image Stage.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Image.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Stage.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require ModelInv.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Zlib_closed Impl_closed.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require HaltsFO FO.NoCkStandIn.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts Require Import ExitsIn HaltsOkr.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

@@ -2,13 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.zspec.zmodel Require Import
-  ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflSlowModel DeflateInvKeep DeflateInv DeflInvCore DeflInvMain
-  BoundArith BoundInv BoundCore BoundCall HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallBound HarnessFlush HarnessFlushFacts.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.D6S Require Import DeflSlow6_1 DeflSlow6_M DeflSlow6_Bridge Defl6_M DeflInst6 TFlush_M.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflSlowModel DeflateInvKeep DeflateInv DeflInvCore DeflInvMain BoundArith BoundInv BoundCore BoundCall HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallBound HarnessFlush HarnessFlushFacts.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6S Require Import DeflSlow6_1 DeflSlow6_M DeflSlow6_Bridge.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.D6S Require Import Defl6_M DeflInst6 TFlush_M.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.D6U Require Import Defl6u_5 DeflInst6u.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan Require Import ExFlushIface.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.zspec Require Import FlushStages FlushM BoundFlush FlushBound.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExFlushIface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec Require Import FlushStages FlushM BoundFlush FlushBound.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

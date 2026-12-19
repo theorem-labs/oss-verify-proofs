@@ -4,13 +4,14 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Arr Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import U2BObj AdlUBIface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.CkUB Require CkBImg CkBShadow CkBIface AdlB_wrap AdlB_z.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.CkUB Require CkBImg CkBShadow CkBIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Adler Require Combined.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -19,7 +20,7 @@ Section CANSEC1. Context {rc : runConstT}.
 
 Theorem adler32_U : adler32_stmtU.
 Proof.
-  pose proof (AdlB_wrap.adler32_proofA AdlB_z.adler32_z_proofA) as H. unfold CkBIface.adler32_stmtA in H.
+  pose proof Combined.adler32_A as H. unfold CkBIface.adler32_stmtA in H.
   unfold adler32_stmtU. intros until bs. intros MI ST LOS KH GOT SHB A0 AR A1 A1R AL A2 VR VM BUF BR UNP RA RSH RI RSTK.
   eapply evtF_mono.
   - eapply (H RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m lo adler A v bs);
@@ -31,7 +32,7 @@ Qed.
 
 Theorem adler32_null_U : adler32_null_stmtU.
 Proof.
-  pose proof (AdlB_wrap.adler32_null_proofA AdlB_z.adler32_z_null_proofA) as H. unfold CkBIface.adler32_null_stmtA in H.
+  pose proof Combined.adler32_null_A as H. unfold CkBIface.adler32_null_stmtA in H.
   unfold adler32_null_stmtU. intros until lo. intros MI ST LOS KH GOT SHB A1 A2 RI RSTK.
   eapply evtF_mono.
   - eapply (H RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m lo); try eassumption.

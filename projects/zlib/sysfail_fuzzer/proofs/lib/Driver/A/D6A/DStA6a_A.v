@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DStA6a_A to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/Defl6_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -19,6 +20,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a
 Import ListNotations.
 Local Open Scope Z_scope.
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Input.
 Unset Lia Cache. Unset Nia Cache.
 Local Ltac symex_read_hook ::= sh_rd.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import RefDeflStored2 RefDeflStored3 ZChkAdl AdlerModel.
@@ -367,13 +369,10 @@ Local Abbreviation SPLA_top := (DStA6a_4.SPLA_top S ds flush sp).
 Local Abbreviation FRMSA_top := (DStA6a_4.FRMSA_top sp).
 
 Definition rb_ioA (st : cstrm) (len : Z) : cstrm :=
-  cset_total_in (cset_next_in st (cs_next_in st + len)) (wrap64 (cs_total_in st + len)).
+  DeflateTransfer.Input.advance st len.
 
 Definition rbx_csA (st : cstrm) (wrap n : Z) : cstrm :=
-  let bytes := arr_slice (cs_input st) (cs_next_in st) n in
-  let st1 := cset_avail_in st (cs_avail_in st - n) in
-  rb_ioA (if wrap =? 1 then cset_adler st1 (adler32_upd (cs_adler st1) bytes)
-          else if wrap =? 2 then cset_adler st1 (crc32_upd (cs_adler st1) bytes) else st1) n.
+  DeflateTransfer.Input.consume rb_ioA st wrap n.
 
 Lemma ss_ssA : forall X a b, set_strm (set_strm X a) b = set_strm X b.
 Proof. intros [] a b. reflexivity. Qed.
@@ -383,16 +382,7 @@ Lemma rbpost_eqA : forall s n, 0 <= ds_wrap s <= 2 -> 0 < n <= cs_avail_in (ds_s
   rbpost s n = set_strm X5 (cset_total_out (cset_avail_out (cs_emit (ds_strm X5) (arr_slice (cs_input (ds_strm s)) (cs_next_in (ds_strm s)) n))
                                              (cs_avail_out (ds_strm X5) - n))
                                            (wrap64 (cs_total_out (ds_strm X5) + n))).
-Proof.
-  intros s n Hw Hn X5. subst X5. unfold rbpost, read_buf, rbx_csA, rb_ioA. cbv zeta.
-  replace (if n <? cs_avail_in (ds_strm s) then n else cs_avail_in (ds_strm s)) with n
-    by (destruct (Z.ltb_spec n (cs_avail_in (ds_strm s))); lia).
-  replace (n =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
-  destruct (Z.eqb_spec (ds_wrap s) 1) as [W1|W1].
-  - rewrite !ss_ssA. first [reflexivity | f_equal; destruct (ds_strm s); reflexivity].
-  - destruct (Z.eqb_spec (ds_wrap s) 2) as [W2|W2];
-      rewrite !ss_ssA; first [reflexivity | f_equal; destruct (ds_strm s); reflexivity].
-Qed.
+Proof. intros s n _ H. exact (DeflateTransfer.Input.stored s n H). Qed.
 
 Lemma AF_strm_agree : forall m m', AF m -> agree_out [(strm, 112)] m m' -> AF m'.
 Proof.
@@ -552,7 +542,7 @@ Proof.
 Qed.
 
 Lemma rbx_cs_outA : forall st w n, cs_out_rev (rbx_csA st w n) = cs_out_rev st.
-Proof. intros st w n. unfold rbx_csA, rb_ioA. cbv zeta. destruct (w =? 1); [| destruct (w =? 2)]; reflexivity. Qed.
+Proof. intros st w n. exact (proj2 (proj2 (DeflateTransfer.Input.outputs st w n))). Qed.
 
 Lemma rb_olenA : forall Y len, 0 <= ds_wrap Y <= 2 -> 0 < len <= cs_avail_in (ds_strm Y) ->
   Z.of_nat (length (cs_out_rev (ds_strm (rbpost Y len)))) = Z.of_nat (length (cs_out_rev (ds_strm Y))) + len.

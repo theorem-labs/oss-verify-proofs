@@ -19,7 +19,9 @@
 (* [comment removed for export] *)
 (* reloc_lits: moved to the unpatched link *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Window.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -416,14 +418,17 @@ Section C2.
       pose proof (zdc_rc rest (c2_ds zc x) (N - tout) Z_FINISH) as RCR. cbn [dc_deflate zc ZApiInstC.zinstC] in ED. rewrite ED in RCR. cbn [snd] in RCR. unfold cint in RCR.
 
       set (x' := c2_next x N ds' consumed bs) in *.
-      pose proof (agree_on_of_munch _ _ _ MU' WM') as AG'.
       assert (BS0 : 0 <= zlength bs) by (unfold zlength; lia).
-      assert (OUTw : forall a, SS + ZS_SIZEOF <= a \/ (C <= a < C + tout) \/ (NI <= a < NI + n) ->
-                outside ([(lo, SS); (SS, SS + ZS_SIZEOF); (C + tout, C + tout + zlength bs)] ++ map (fun b => (blk_addr b, blk_addr b + blk_size b)) LBz) a).
-      { intros a Ha. apply outside_app. split.
-        - cbn [outside]. unfold ZS_SIZEOF in *. clear - Ha LOSP LOC RSP CC C0 BSR BS0 TOUT0 NEQ SRR NF1 NF2 SUM AOUT0 LEFT0. lia.
-        - apply outside_blocks. intros b Hb. pose proof (LBZC b Hb) as X1. pose proof (LBZS b Hb) as X2. destruct (LBZR b Hb) as (_ & _ & _ & BC & _).
-          clear - Ha X1 X2 BC LOC LOSP RSP TOUT0 BS0 BSR NF2 SUM AOUT0 LEFT0. unfold ZS_SIZEOF in Ha. lia. }
+      assert (AG' : agree_on (fun a => SS + ZS_SIZEOF <= a \/ C <= a < C + tout) m1 m').
+      { Window.keep (Window.handoff blk_addr blk_size LBz lo SS ZS_SIZEOF C N tout (zlength bs) m1 m')
+          (wview usegs) unsigned_lit WM' MU' outside_app outside_blocks.
+        - clear - LOSP. lia.
+        - unfold ZS_SIZEOF. lia.
+        - clear - LOC CC. lia.
+        - exact BS0.
+        - clear - BSR'. lia.
+        - intros b Hb. destruct (LBZR b Hb) as (_ & _ & _ & BC & _). clear - BC LOC. lia.
+        - exact LBZC. }
       assert (CINV' : CINV m' x' (k + 1)).
       { unfold CINV. subst x'. unfold c2_next. cbn [c2_rest c2_ain c2_aout c2_orev c2_ds c2_left c2_slen].
         unfold c2_next in TOUT'. fold tout. rewrite TOUT'.
@@ -434,12 +439,12 @@ Section C2.
                  rewrite TOUT' in PUB'. replace (C + (tout + zlength bs)) with (C + tout + zlength bs) in PUB' by lia. exact PUB'. }
         split; [exact ZR'|].
         split. { rewrite rev_append_rev', rev_app_distr, rev_involutive, <- app_assoc, to_bytes_app. apply (proj2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.U.Z_dview.u8arr_app _ _ _ _)). split.
-                 - eapply u8arr_agree; [exact AG'| exact OPRE1|]. intros a Ha. rewrite to_bytes_len, length_rev in Ha. apply OUTw. lia.
+                 - eapply u8arr_agree; [exact AG'| exact OPRE1|]. intros a Ha. rewrite to_bytes_len, length_rev in Ha. right. lia.
                  - rewrite to_bytes_len, length_rev, LOREV, length_app, length_rev.
                    rewrite (zstore0_app bs) in OUT' by (rewrite length_skipn; unfold zlength in *; lia). rewrite skipn_skipn in OUT'.
                    replace (length (c2_orev zc x) + length bs)%nat with (length bs + length (c2_orev zc x))%nat by lia. exact OUT'. }
-        split; [unfold FRHI in *; eapply rw_cells_agree; [exact AG'| exact FRH1| intros a Ha; cbn in Ha; apply OUTw; unfold ZS_SIZEOF; lia]|].
-        split; [eapply rw_cells_agree; [exact AG'| exact PLC1| intros a Ha; cbn in Ha; apply OUTw; unfold ZS_SIZEOF; lia]|].
+        split; [unfold FRHI in *; eapply rw_cells_agree; [exact AG'| exact FRH1| intros a Ha; cbn in Ha; left; unfold ZS_SIZEOF; lia]|].
+        split; [eapply rw_cells_agree; [exact AG'| exact PLC1| intros a Ha; cbn in Ha; left; unfold ZS_SIZEOF; lia]|].
         split; [eapply munch_trans; [exact MU1| eapply munch_weaken; [| exact MU']; apply fp_call; lia]|].
         split; [eapply wmono_trans; [exact WM1| exact WM']|]. split; [exact MI'|]. split; [exact ST'|].
         split; [lia|]. split; [unfold c2_tin; cbn [c2_ds]; unfold dsc_tin in TIN'; fold (c2_tin x) in TIN'; lia|].
@@ -639,13 +644,14 @@ Section C2.
       pose proof (munch_refl ([] : list (Z * Z)) m2) as MU. pose proof (wmono_refl usegs m2) as WM.
       zstep.
       eapply c2_epilogue; [exact STR2| exact FRH2| exact ST2| exact MI2|]. intros. unfold rcompress2_postR.
+    cbv beta iota zeta delta [Codec.packed Codec.destination].
       do 15 eexists. exists F2, fc2, m2. split; [reflexivity|].
       split.
       { unfold lx_post_env. split; [exists errv2; eapply lx_env_sp; [exact ENV2| assumption| exact SPB]|]. split; [exact FRM2|].
         split; [| split; [exact ESO2| exact EFA2]].
         eapply lx_pres_trans; [exact PRES1|]. eapply lx_pres_sub; [exact LXP2| apply client_inner]. }
       split; [reflexivity|]. split; [cbn [fst snd]; rewrite zstore_nil; exact CARR2|]. cbn [fst snd].
-      split; [reflexivity|]. split; [change (zlength (@nil Z)) with 0; lia|]. split; [constructor|].
+      split; [reflexivity|]. split; [change (Z.of_nat (length (@nil Z))) with 0; lia|]. split; [constructor|].
       split; [exact PLC2|]. left. reflexivity. }
 
     destruct PO as (As & Aw & Ap & Ah & Ab & ((errv2 & ENV2) & FRM2 & LXP2 & ESO2 & EFA2) & -> & PUB2 & TI0 & TO0 & ZR2).
@@ -774,6 +780,7 @@ Section C2.
     pose proof (munch_refl ([] : list (Z * Z)) m6) as MU6. pose proof (wmono_refl usegs m6) as WM6.
     zstep. zstep. zstep. zstep.
     eapply c2_epilogue; [exact STR6| exact FRH6| exact ST6| exact MI6|]. intros. unfold rcompress2_postR.
+    cbv beta iota zeta delta [Codec.packed Codec.destination].
     lazymatch goal with |- context [mkR ra sp gp tp _ _ _ S0 S1 ?av _ _ _ _ _ _ _ S2] =>
       do 15 eexists; exists F3, fc3, m6;
       split; [reflexivity|];
@@ -790,7 +797,7 @@ Section C2.
         * apply W0_image; [exact LBZR| exact Ha].
       + eapply lx_pres_of_munch; [exact MU5| exact WM5|]. intros a [HX _]. cbn [outside]. split; [| exact I].
         assert (~ (PL <= a < PL + 8)) by (intros Hp; apply HX; cbn [rin_ivs fst snd]; right; left; exact Hp). lia.
-    - cbn [fst snd]. split; [exact OUT6|]. split; [lia|]. split; [lia|]. split; [rewrite <- EOUT; apply Forall_rev; exact ORF4|].
+    - cbn [fst snd]. split; [exact OUT6|]. fold (zlength out). split; [lia|]. split; [lia|]. split; [rewrite <- EOUT; apply Forall_rev; exact ORF4|].
       (* 1.4 stores next_out - dest (1.3.1: total_out); its value is C + tout - C *)
       split.
       { lazymatch type of PLC6 with rw_cells _ _ _ [C8 ?v] =>
@@ -901,6 +908,7 @@ Section C2W.
         | unfold ZC_WRAP_STACK, Z_INFLATE_STACK, RMALLOC_STACK; lia | clear - SP16 RSP; Z.div_mod_to_equations; lia | exact FRM
         | reflexivity | first [reflexivity | f_equal; rewrite ?E32; lia] | reflexivity | reflexivity | reflexivity ]. }
     cbv beta. intros r s' ms' PO. unfold rcompress2_postR in PO.
+    cbv beta iota zeta delta [Codec.packed Codec.destination] in PO.
     destruct PO as (x0 & x1 & x2 & e0 & e1 & e2 & e3 & e4 & e5 & e6 & e7 & x3 & x4 & x5 & x6 & F' & fc' & m' & -> & LPE & HA0 & UC' & LEN' & LEN2 & FA' & PLC' & RCR').
     replace (ret_pc (Z_to_bv 64 (symaddr (Symbols.Ubsan.s_compress2 + 0x2c)%Z))) with (Z_to_bv 64 (symaddr (Symbols.Ubsan.s_compress2 + 0x2c)%Z)) by (symmetry; rpc).
     destruct LPE as ((errv' & ENV') & FRM' & PRES' & ESO' & EFA').
@@ -944,6 +952,7 @@ Section C2W.
     release_frame FR2 ST' (bv_unsigned sp).
     zstep.
     apply evt_done. unfold rcompress2_postR.
+    cbv beta iota zeta delta [Codec.packed Codec.destination].
     do 15 eexists. exists F', fc', m2. split; [reflexivity|].
     split.
     { unfold lx_post_env. split; [exists errv'; eapply lx_env_sp; [exact ENV2| exact ST'| exact SPB]|].

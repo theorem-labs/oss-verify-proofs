@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof GzUngetcFrameA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzUngetcFrameA.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval MState Walk FP RunConst ZBridge Frame Cells.
@@ -22,7 +23,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA Query
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import CoreCallsAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A42_walk GzRdOpsNrLeafPfAU GzipUngetcRoomReturnAU DriverAstrCallsAU BufferContractAU GzipFreadInertAU DriverAstrUngetcSiteAU
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrUngetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A42_walk GzRdOpsNrLeafPfAU GzipUngetcRoomReturnAU DriverAstrCallsAU BufferContractAU GzipFreadInertAU
   GzipGetcCallerAU GzipUngetcRoomWalkAU DriverAstrUngetcRoomModelAU.
 Import ListNotations. Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
@@ -43,7 +45,7 @@ Proof.
 Qed.
 
 Lemma read_fields F FB R d s m c idx e g p :
-  MemInvAc OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LibRepFullA.librepFullA hp AI (arm_ctxA F FB) R d s m c -> dinv d -> SA_A37_proof.src37 d c idx e g p ->
+  MemInvAc OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LibRepFullA.librepFullA hp AI (arm_ctxA F FB) R d s m c -> dinv d -> ShadowGzipHandle.source d c idx e g p ->
   gz_mode g=GZ_READ ->
   rw_cells psegsAUS m (p+24) [C4 (wz GZ_READ)] /\ rw_cells psegsAUS m (p+72) [C4 (wz (gz_how g))] /\
   rw_cells psegsAUS m p [C4 (wz (gz_have g))] /\ rw_cells psegsAUS m (p+120) [C4 (wz (gz_err g))] /\
@@ -72,7 +74,7 @@ Proof.
 Qed.
 
 Local Lemma fields F FB R d s m c idx e g p :
-  MemInvAc OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LibRepFullA.librepFullA hp AI (arm_ctxA F FB) R d s m c -> dinv d -> SA_A37_proof.src37 d c idx e g p ->
+  MemInvAc OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LibRepFullA.librepFullA hp AI (arm_ctxA F FB) R d s m c -> dinv d -> ShadowGzipHandle.source d c idx e g p ->
   GzipUngetcNoRoom.positioned g ->
   rw_cells psegsAUS m (p+24) [C4 (wz GZ_READ)] /\ rw_cells psegsAUS m (p+72) [C4 (wz (gz_how g))] /\
   rw_cells psegsAUS m p [C4 (wz (gz_have g))] /\ rw_cells psegsAUS m (p+120) [C4 (wz (gz_err g))] /\
@@ -97,7 +99,7 @@ Qed.
 
 Local Lemma reject F FB R d s m c sv idx e g p ch low
     (i0 t1 t2 v0 v1 v2 v3 v4 v5 v6 v7 u0 u1 u2 u3 u4 u5 s8 s9 s10 t3 t4 t5 t6:word) fr fc :
-  GzipUngetcNoRoom.positioned g -> GzipUngetcNoRoom.unchanged ch g -> SA_A37_proof.src37 d c idx e g p ->
+  GzipUngetcNoRoom.positioned g -> GzipUngetcNoRoom.unchanged ch g -> ShadowGzipHandle.source d c idx e g p ->
   dinv d -> d_pc d<=d_fe d -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> fpA F R ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> frm0 fc -> 0<=ac_s1 F<2^64 ->
   mem_inv psegsAUS m -> stk psegsAUS m (ac_lo F) (ac_s1 F + -64) ->
@@ -137,7 +139,7 @@ Definition entered_call (cases:Z->gzst->Prop) := forall F FB R (d:dstate AsanCtr
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) ->
   length sv=13%nat -> fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d ->
-  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> -1<=ch<=256 -> SA_A37_proof.src37 d c idx e g p ->
+  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> -1<=ch<=256 -> ShadowGzipHandle.source d c idx e g p ->
   1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g ->
   SysState.sysm_file_size (zt_sys (d_t d))<=SysState.FILE_MAX ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
@@ -159,7 +161,7 @@ Definition prepared_call (cases:Z->gzst->Prop) := forall F FB R (d:dstate AsanCt
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) ->
   length sv=13%nat -> fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d ->
-  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> -1<=ch<=256 -> SA_A37_proof.src37 d c idx e g p ->
+  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> -1<=ch<=256 -> ShadowGzipHandle.source d c idx e g p ->
   1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g ->
   SysState.sysm_file_size (zt_sys (d_t d))<=SysState.FILE_MAX ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->

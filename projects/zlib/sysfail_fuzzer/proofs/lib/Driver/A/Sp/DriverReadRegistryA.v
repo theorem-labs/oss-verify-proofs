@@ -4,9 +4,10 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverRemaining.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStackDepthsSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipReadSiteA GzipReadBufferedSiteA GzipFreadDriverA GzipFreadOperationA GzipFreadRequestsA GzipFreadBufferedSiteA
   GzipGetcRegistrationA GzipGetcInvokeA
-  GzipUngetcSiteA GzipUngetcInitializedA GzipGetsCasesA GzipReadOperationA DirectOperationA.
+  GzipUngetcInitializedA GzipGetsCasesA GzipReadOperationA DirectOperationA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseDepthA DriverStackOperationA DriverRegistryA PinnedGzipCloseA.
 Import ListNotations.
 Local Notation serviced := [39;40;41;42;43;55]%N.

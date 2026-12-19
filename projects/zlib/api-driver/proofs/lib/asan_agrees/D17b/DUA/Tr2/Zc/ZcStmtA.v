@@ -51,6 +51,8 @@
    no fake input) and dst in a heap block of LB or a live fake frame of FK. inflate's image premise stays the
    Section variable INF_IMG: inflate's frame rule keeps client addresses only, so the tables' shadow is carried the
    arms' way, a glob_shzA-like predicate kept when CI's shadow is kept (GS_FRAME's shape); the arms pass theirs. *)
+(* Modified by Theorem Labs, 2026-12. Share the output cells and reported lengths. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Output.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface DeflateState InflateState Deflate InflateHead.
@@ -206,11 +208,10 @@ Section ZcStmtA.
               (bv_unsigned sp) a -> ~ zcXA dst dcap dlc slc a ->
             m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None))
       (* the result: C's int return, *destLen = the bytes written, *sourceLen consumed *)
-      /\ zlength out <= dcap /\ Forall (fun b => 0 <= b < 256) out
-      /\ rw_cells psegs m' dst [CB (length out) (Stdio.to_bytes out); CB (Z.to_nat (dcap - zlength out)) junk']
-      /\ rw_cells psegs m' dlc [C8 (wz dlen')]
-      /\ (slc <> 0 -> rw_cells psegs m' slc [C8 (wz slen')])
-      /\ -2^31 <= rcv < 2^31 /\ dlen' = zlength out /\ 0 <= slen' < 2^64.
+      /\ Output.result (Output.cells (seg_rom psegs) psegs
+           cells_wf cells_bytes cells_size)
+           CB C8 Output.Encode dst dcap dlc slc m' out junk' rcv dlen' slen'
+           None.
 
   (** zlib 1.4 (model move M3; the A twin of ZcStmtDU.zc_postu, from               's draft r1): the return shape of
       uncompress2 / uncompress. uncompress2_z returns at once when inflateInit fails (no output, the destLen copy
@@ -238,11 +239,10 @@ Section ZcStmtA.
             OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.AMalloc_iface.aclient_addr CI (map to_ablock (LB ++ LBL) ++ FK)
               (bv_unsigned sp) a -> ~ zcXA dst dcap dlc slc a ->
             m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None))
-      /\ zlength out <= dcap /\ Forall (fun b => 0 <= b < 256) out
-      /\ rw_cells psegs m' dst [CB (length out) (Stdio.to_bytes out); CB (Z.to_nat (dcap - zlength out)) junk']
-      /\ rw_cells psegs m' dlc [C8 (wz dlen')]
-      /\ (slc <> 0 -> rw_cells psegs m' slc [C8 (wz slen')])
-      /\ -2^31 <= rcv < 2^31 /\ (rcv = 0 -> dlen' = zlength out) /\ 0 <= dlen' <= dcap /\ 0 <= slen' < 2^64.
+      /\ Output.result (Output.cells (seg_rom psegs) psegs
+           cells_wf cells_bytes cells_size)
+           CB C8 Output.Decode dst dcap dlc slc m' out junk' rcv dlen' slen'
+           None.
 
   (** the compress side's buffers (compress2_stmtP's r2 / r5 lines): the source from src - 1 and the destination from
       dst - 1 client and apart, the length cell apart from both, all above the image, with their shadow facts *)

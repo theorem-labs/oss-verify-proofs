@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12: use the common buffer contract at the size_t entry. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binding Width.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Uncompress Require Link Plain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require LiaFastL.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
@@ -832,6 +835,31 @@ Section Main.
 
   
 
+  Definition inner_link :
+    Contracts.Uncompress.Link.binding (Contracts.Uncompress.Plain.effects_at Width.SizeT) (Contracts.Uncompress.Plain.image_at Width.SizeT).
+  Proof.
+    refine (Binding.bind (Contracts.Uncompress.Plain.realize_at Width.SizeT) (Contracts.Uncompress.Plain.from_machine Width.SizeT _)).
+    intros s Pre. destruct s as [mo d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src slc dlen inb junk errv].
+    cbn [Contracts.Uncompress.Plain.native_pre_at] in Pre.
+    destruct Pre as (H0 & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12 & H13 & H14 & H15 & H16 & H17 & H18 & H19 & H20 & H21 & H22 & H23 & H24 & H25 & H26 & H27 & H28 & H32 & H33 & H34 & H36 & H37 & H38 & H42 & H43 & H44 & H45 & H47 & H48 & H49 & H51 & Extra).
+    destruct slc as [slc|]; [|contradiction].
+    destruct Extra as (H29 & H30 & H31 & H35 & H39 & H40 & H41 & H46 & H50).
+    exact (uncompress2z_proof d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src slc dlen inb junk errv H0 H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12 H13 H14 H15 H16 H17 H18 H19 H20 H21 H22 H23 H24 H25 H26 H27 H28 H29 H30 H31 H32 H33 H34 H35 H36 H37 H38 H39 H40 H41 H42 H43 H44 H45 H46 H47 H48 H49 H50 H51).
+  Defined.
+
+  Lemma inner_call : uncompress2z_stmtP.
+  Proof.
+    intros d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src slc dlen inb junk errv. intros.
+    refine (Contracts.Uncompress.Plain.lower_at Width.SizeT (Binding.callbacks inner_link)
+      (Contracts.Uncompress.Plain.mk_call Binding.witness
+        d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src (Some slc) dlen inb junk errv) _).
+    cbn [Contracts.Uncompress.Plain.native_pre_at]. Binding.discharge.
+  Qed.
+
   Theorem uncompress2_proof : ZcStmtDP.uncompress2_stmtP.
   Proof using DINF STUCK CARI UIINF TOTI U2DT CARINIT UIINIT SRWR INFINIT INFEND.    
     unfold ZcStmtDP.uncompress2_stmtP, ZcStmtDP.P_UNCOMPRESS2.
@@ -889,7 +917,7 @@ Section Main.
     match type of FS1 with rw_cells _ _ ?A _ => replace A with (bv_unsigned sp + -24) in FS1 by (cbn; lia) end.
      
     assert (USP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -48)) = bv_unsigned sp + -48) by (apply unsigned_lit; lia).
-    pose proof (uncompress2z_proof d st LB m1 (Z_to_bv 64 (addr! (AddrPS.f_uncompress2 + 0x34))) (Z_to_bv 64 (bv_unsigned sp + -48)) gp tp
+    pose proof (inner_call d st LB m1 (Z_to_bv 64 (addr! (AddrPS.f_uncompress2 + 0x34))) (Z_to_bv 64 (bv_unsigned sp + -48)) gp tp
                   t0 t1 t2 (Z_to_bv 64 slc) (Z_to_bv 64 dlc) a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
                   lo ab dst (bv_unsigned sp + -32) src (bv_unsigned sp + -40) dlen inb junk errv) as INNER.
     rewrite !USP in INNER.
@@ -1045,7 +1073,7 @@ Section Main.
     match type of FS1 with rw_cells _ _ ?A _ => replace A with (bv_unsigned sp + -16) in FS1 by (cbn; lia) end.
      
     assert (USP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -32)) = bv_unsigned sp + -32) by (apply unsigned_lit; lia).
-    pose proof (uncompress2z_proof d st LB m1 (Z_to_bv 64 (addr! (AddrPS.f_uncompress + 0x28))) (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp
+    pose proof (inner_call d st LB m1 (Z_to_bv 64 (addr! (AddrPS.f_uncompress + 0x28))) (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp
                   t0 t1 t2 (Z_to_bv 64 dlc) s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
                   lo ab dst (bv_unsigned sp + -24) src (bv_unsigned sp + -32) dlen inb junk errv) as INNER.
     rewrite !USP in INNER.

@@ -1,4 +1,4 @@
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.libreac.fuzz_disco.images Require Import AsanUbsan.

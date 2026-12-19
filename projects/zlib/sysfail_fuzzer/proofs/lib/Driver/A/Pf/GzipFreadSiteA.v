@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Mem Walk Cells SysStep RunConst.
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LibRep
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetcIdleA GzipGetcReadTraceA GzipFreadReplayA GzipRestoreA GzSlotUpdatesA
-  SA_A37_proof GzipFreadDriverA GzipFreadInvokeA GzipFreadBufferedSiteA GzipGetcEffectSiteA GzipFreadSpillA GzipGetcCallerA WriterHandleA.
+  GzipFreadDriverA GzipFreadInvokeA GzipFreadBufferedSiteA GzipGetcEffectSiteA GzipFreadSpillA GzipGetcCallerA WriterHandleA.
 Import ListNotations. Local Open Scope Z_scope.
 Module Zd := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.
 Module Zi := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.
@@ -168,8 +169,8 @@ Proof.
       run (proj1 updated) keep (fun a h=>h) ltac:(lia) window ltac:(lia) ltac:(lia)
       (GzipGetcIdleA.basic_post _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ post)) as (fp' & mem' & frame' & fake' & saved & valid & inv').
     assert (dh:d_h dx=d_h d) by (rewrite exit;reflexivity).
-    assert (same:SA_A37_proof.hs37 idx (DslState.h_n e) gx dx=GzSlotUpdatesA.store dx idx gx)
-      by (unfold SA_A37_proof.hs37,GzSlotUpdatesA.store,ZliftSRefileA.gz_refile_h;rewrite dh,selected;reflexivity).
+    assert (same:ShadowGzipHandle.store idx (DslState.h_n e) gx dx=GzSlotUpdatesA.store dx idx gx)
+      by (unfold ShadowGzipHandle.store,GzSlotUpdatesA.store,ZliftSRefileA.gz_refile_h;rewrite dh,selected;reflexivity).
     rewrite <-same in mem',valid.
     assert (spill:forall a off,0<=off<=80 -> rw_cells image m (ac_s1 F+off) [C8 a] -> rw_cells image mm (ac_s1 F+off) [C8 a]).
     { intros a off ofs old. destruct (GzipFreadSpillA.bounds F R off ok stack fp ofs) as (wordsp & _ & _ & hi).

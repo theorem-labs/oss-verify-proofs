@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -11,8 +12,8 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import MM_syscalls StrFun.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import SysStepF.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg AProto ABase ABytes AKit AKit2 AKitQ AModelFacts APrimFacts ASecFacts ASecSlog RT_stubs ARep ARepKit
-     F_memset F_apoison F_apoison0 F_aalloc3 F_acache3 F_ammap F_ammapz.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AKit BothW.AKit2 BothW.AKitQ AsanW.AModelFacts AsanW.APrimFacts BothW.ASecFacts BothW.ASecSlog BothW.RT_stubs BothW.ARep BothW.ARepKit
+     BothW.F_memset BothW.F_apoison BothW.F_apoison0 BothW.F_aalloc3 BothW.F_acache3 BothW.F_ammap BothW.F_ammapz.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

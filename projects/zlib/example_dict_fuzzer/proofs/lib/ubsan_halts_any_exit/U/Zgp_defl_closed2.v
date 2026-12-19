@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefDeflSafeFB.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflSafeFB.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Zp_drep Zp_trees_iface Zp_defl_iface Zp_tr_fbubsan Zp_trees_closed
      Zg_adler32_iface Zgp_defl_iface Zg_fast_fe Zgp_defl_iface2 Zgp_fw Zgp_slow Zgp_fast Zgp_defl2.

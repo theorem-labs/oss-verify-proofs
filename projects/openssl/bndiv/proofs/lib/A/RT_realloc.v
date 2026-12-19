@@ -1,19 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS MState.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import ShapeAlg AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface D_defs D_kit R_sizeclass R_cache_defs R_prim_defs
-  R_glue_defs R_thread R_m2s R_poison R_leaves R_setshadow R_sec_defs R_depot_defs R_fs_defs R_unwind_defs R_asan_defs R_allocate1 R_tlsgetaddr
-  R_quar_defs R_qput R_qenqueue R_asan_malloc R_asan_free R_asan_realloc R_prim_kit
-  R_intalloc I_lkit RT_state RT_rep RT_frame RT_trans RT_facts0 RT_sep RT_facts RT_artfacts RT_malpre RT_malstate RT_maltail RT_freelift RT_malloc
-  RT_geo0 RT_fkit RT_freestate RT_freeA RT_freeA2 RT_freestmt RT_freeC RT_freeD RT_freeF RT_freeG RT_freeE RT_freeH RT_freeI RT_freeJ RT_freeK RT_freeL RT_freeM RT_freeN
-  RT_freeS RT_freeT RT_freeU RT_freeV RT_freeW RT_freeX RT_freeY RT_freeZ
-  RT_refillstmt RT_sys_stmt RT_reatail RT_reacore_stmt RT_reacore_m RT_reafront R_unwind_chain RT_sites
-  RT_refreekA RT_refreekC RT_refreekD RT_refreekL RT_refreekH RT_refreeG RT_refreeA2 RT_refreeV RT_refreeW RT_refreeX RT_refreeH RT_refreeY.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface A.D_defs A.D_kit B.R_sizeclass A.R_cache_defs A.R_prim_defs
+  A.R_glue_defs A.R_thread A.R_m2s A.R_poison A.R_leaves A.R_setshadow A.R_sec_defs A.R_depot_defs A.R_fs_defs A.R_unwind_defs A.R_asan_defs A.R_allocate1 A.R_tlsgetaddr
+  A.R_quar_defs A.R_qput A.R_qenqueue A.R_asan_malloc A.R_asan_free A.R_asan_realloc A.R_prim_kit
+  A.R_intalloc A.I_lkit A.RT_state A.RT_rep A.RT_frame A.RT_trans A.RT_facts0 A.RT_sep A.RT_facts A.RT_artfacts A.RT_malpre A.RT_malstate A.RT_maltail A.RT_freelift A.RT_malloc
+  A.RT_geo0 A.RT_fkit A.RT_freestate A.RT_freeA A.RT_freeA2 A.RT_freestmt A.RT_freeC A.RT_freeD A.RT_freeF A.RT_freeG A.RT_freeE A.RT_freeH A.RT_freeI A.RT_freeJ A.RT_freeK A.RT_freeL A.RT_freeM A.RT_freeN
+  A.RT_freeS A.RT_freeT A.RT_freeU A.RT_freeV A.RT_freeW A.RT_freeX A.RT_freeY A.RT_freeZ
+  A.RT_refillstmt A.RT_sys_stmt A.RT_reatail A.RT_reacore_stmt A.RT_reacore_m A.RT_reafront A.R_unwind_chain A.RT_sites
+  A.RT_refreekA A.RT_refreekC A.RT_refreekD A.RT_refreekL A.RT_refreekH A.RT_refreeG A.RT_refreeA2 A.RT_refreeV A.RT_refreeW A.RT_refreeX A.RT_refreeH A.RT_refreeY.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 

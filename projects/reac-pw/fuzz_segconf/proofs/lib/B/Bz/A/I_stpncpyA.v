@@ -3,7 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v, with its module paths, module names and addresses changed; 616 of its 693 lines of code are new or changed and 435 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 (* The walk of musl's strncpy (0x9b4fc) and __stpncpy (0x9b524) of reac-pw/fuzz_segconf's ASan+UBSan image B, whose padding
    runs through the memset trampoline 0x55964 into the memset wrapper 0x56048 (I_imemset.v imemset_spec).  It proves
    I_ncpyspec.v's strncpyA_stmt, which states the source as ncpy_src: either the string, its NUL and the slack to the
@@ -19,11 +20,11 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA SysStep StoreFast Bytes.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.P Require Import Str_tac.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import Shadow R_small R_m2s I_consts I_qck D_kit
-  F_memset I_memsetw I_imemset I_ncpyspec.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep A.Bz.Lib.StoreFast A.Bz.Lib.Bytes.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.P.Str_tac.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.D_kit
+  B.Bz.A.F_memset B.Bz.A.I_memsetw B.Bz.A.I_imemset B.Bz.A.I_ncpyspec.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

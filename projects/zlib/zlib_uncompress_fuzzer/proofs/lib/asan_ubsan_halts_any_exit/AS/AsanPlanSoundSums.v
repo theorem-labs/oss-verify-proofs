@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* AS/AsanPlanSoundSums = our text + 's own edits to theories/Common/AsanPlanSoundSums.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Sound gains VSEGS + VSEGS_nx after SEGS; srealizes / cfg over SEGS ++ VSEGS; call_core moves the specs' msteps to the run's ROM (apsx_msteps_set_rom) and passes the tail *)
+(* split: Section Sound gains VSEGS + VSEGS_nx after SEGS; srealizes / cfg over SEGS ++ VSEGS; call_core moves the specs' msteps to the run's ROM (apsx_msteps_set_rom) and passes the tail *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -10,9 +10,10 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg AgentLib
-  AsanAcct AsanAcctShape SpinAlg Hoare.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import CatExec CatSim SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import StoreOk ShapeAlg AgentLib AsanAcct AsanAcctShape SpinAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import Hoare.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import AsanPopFree.
 Unset Lia Cache.

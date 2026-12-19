@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Private Segment.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image Arr Frame Mem MState.
@@ -30,7 +33,8 @@ Section CLOSE.
   Proof.
     intros R RD. unfold deflate_stmtC. intros until B.
     intros ZP ZR PB PF PNI PNI2 CO CL CNO CNO2 HIL HAO T1 T2 T3 T4 HFL SEPO SEPI CIMG SBO SBI SIO ZLS SIF STK CEIL GLO LOSP SP16 SPB B63 MI -> ->.
-    rewrite RD in ZR. unfold deflate_postC. rewrite RD.
+    rewrite RD in ZR. unfold deflate_postC. cbv beta iota delta [Segment.push Spatial.holds Private.direct Private.shadow].
+      rewrite RD.
     unfold dsc_tin, dsc_tout in *. cbn [dc_deflate the_zapiC ZApiInstC.zinstC] in *.
     unfold Prelim.zlength, ZIface.zlength in *.
     destruct ZR as (L & sa & b & ELB & ES & DQ & DR & PT & DCL & ZOK). subst LBz.

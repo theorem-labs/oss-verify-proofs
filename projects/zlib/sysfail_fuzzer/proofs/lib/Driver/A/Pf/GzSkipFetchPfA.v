@@ -12,7 +12,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzState
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZlibS ZHooksS StrError GzErrorS GzReadM GzReadFuel
   GzReadRun GzReadRunL GzBoundS GzReadSkipNx GzRunFacts GzReadRunPd GzReadLfrS GzEAKeepLoad GzReadSzPf GzReadFuelSPf
   GzReadFetchPos LibBlkMapA LibBlkMapKeepA GzStateBlkA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadPW2 GzReadSkipW GzReadLoopD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadPW2 GzReadSkipW.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzUngetcInvP GzUngetcSkipS GzUngetcSkipFetchP GzLiftSeqP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
@@ -199,7 +200,7 @@ Section SkipFetchPfA.
       { apply GzRunFacts.gz_runL_ret; [lia | lia |]. split; [exact I1 | split; [apply Permutation_refl | reflexivity]]. }
       destruct (gz_skip g1 =? 0).
       { apply GzRunFacts.gz_runL_ret; [lia | lia |]. split; [exact I1 | split; [apply Permutation_refl | reflexivity]]. }
-      eapply GzRunFacts.gz_runL_weaken; [| | | exact (GzReadLoopD.gz_skip_loop_runL (@GzReadFuel.rd_look strerr)
+      eapply GzRunFacts.gz_runL_weaken; [| | | exact (GzReadLoopDS.gz_skip_loop_runL (@GzReadFuel.rd_look strerr)
                                                    (@GzReadFuel.rd_decomp strerr f) f GzReadRunL.gz_psiL GzReadSkipW.INVW
                                                    (GzReadSkipW.fetch_inst GzReadRunPd.gz_fetch_runPdL f)
                                                    GzReadSkipW.INVW_msgok GzReadSkipW.INVW_path GzReadSkipW.INVW_skip_have

@@ -1,12 +1,14 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Combined.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverGzipFrames.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStackDepthsSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverCloseDepthA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrScopedOperationAU DriverAstrGetcSiteAU DriverAstrGetcOperationAU DriverAstrGetcRegistrationAU
-  GzipGetcSiteAU GzipGetcInvokeAU GzipGetcRegistrationAU GzipReadBufferCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrGetcSiteAU GzipGetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrScopedOperationAU DriverAstrGetcOperationAU DriverAstrGetcRegistrationAU
+  GzipGetcInvokeAU GzipGetcRegistrationAU GzipReadBufferCallAU.
 Local Open Scope Z_scope.
 
 Definition table hs : DriverGzipFrames.slots hs -> GzipGetcRegistrationAU.slots hs.
@@ -38,7 +40,8 @@ Proof.
   intros F FB R d s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7
     s6 s7 s8 s9 t3 t4 t5 t6 fr fc m ok top block fp mem len (frame & _ & _) fake inv
     (room & table) bits reserved gp0 tp0 form cap (gzip & absent) kit.
-  eapply (DriverAstrGetcOperationAU.getc_with_scope resv scope read);try eassumption.
+  eapply (DriverAstrGetcOperationAU.getc_with_scope resv scope
+    (GzipGetc.Combined.lift resv scope GzipGetc.Combined.Stored read));try eassumption.
   split;[exact gzip|]. split;[exact (conj (cap ltac:(lia)) absent)|exact table].
 Qed.
 Theorem from_buffer depth

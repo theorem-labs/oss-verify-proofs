@@ -4,6 +4,7 @@
    GzBH.HarnessDefsP, GzBInst.GzEnvB) and ONE numeral pair: CLIENT_STATIC's last row, which holds musl's errno, is
    (0x604410, 0x6066b8) in B/RT_iface (the ASan image's was (0x601b50, 0x603df8)) *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require ClientFrame.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Frame ITree Nodes RzCPS ImageA.
@@ -31,11 +32,9 @@ Proof.
   intros c s s' m m' sp X f k x Hfr Hin Hf [Hx|Hx] Ho;
     [| exact (gA_frame_shadow c s s' m m' sp X f k x Hfr Hin Hf Hx Ho)].
   destruct Hfr as (F & _).
-  pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
   assert (Hk : keptA c (bv_unsigned sp) (bv_unsigned x))
     by (right; right; right; left; exists f, k; split; [exact Hin | exact Hx]).
-  destruct (F (bv_unsigned x) ltac:(lia) Hk Ho) as [E _].
-  rewrite wa_unsigned_idA in E. exact E.
+  exact (ClientFrame.byte_kept _ _ _ _ _ x F Hk Ho).
 Qed.
 
 (** HarnessDefsP's nine [cl_push] laws, in their order. *)

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMbz_clean.v, through reac-pw/fuzz_pin's lib/A/Rt/FMbz_clean.v, unchanged apart from names and this unit's image and values. A lib/A/Bz body walk run on the CLEANED store, carried back to the real one.
    Every Bz walk takes `Mem.mem_inv asegs m` (A/Bz/Lib/Mem.v:97-103): the store holds no byte at a read-only image
    address and none at or above 2^47.  AR does not say that of the real store (it reads memory only through `aview`).
@@ -29,14 +30,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require Import StrncmpFmh.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require FMbz_str.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Common.PropExec.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_qck.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Img0U.
@@ -46,14 +47,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
+Module BPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.Shadow.
+Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
+Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_qck.
 Module LEX := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
 

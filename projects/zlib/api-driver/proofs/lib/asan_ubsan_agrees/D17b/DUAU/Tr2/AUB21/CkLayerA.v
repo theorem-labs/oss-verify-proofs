@@ -39,7 +39,7 @@ Module OP := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.
 (* D6U's buffer fact (an rdn read) is the kit's Lib.Mem.bytes_at *)
 Lemma bytes_at_of_rdn : forall m (d : list byte) (P : Z),
   0 <= P -> P + Z.of_nat (length d) <= 2 ^ 64 ->
-  OP.rdn s6a_segs m (zw P) (length d) = Some d -> Mem.bytes_at AsanW.AImg.asegs m P d.
+  OP.rdn s6a_segs m (zw P) (length d) = Some d -> asan_ubsan_agrees.Lib.Mem.bytes_at AsanW.AImg.asegs m P d.
 Proof.
   intros m d. induction d as [|b d IH]; intros P H0 H1 H.
   - split; [lia|]. split; [cbn [length]; lia|]. intros i Hi. cbn [length] in Hi. lia.
@@ -48,7 +48,7 @@ Proof.
       [|discriminate].
     destruct (OP.rdn s6a_segs m (zw P + 1) (length d)) as [rest|] eqn:E2; [|discriminate].
     injection H as Hb Hd. subst b' rest.
-    assert (S1 : (zw P + 1)%bv = zw (P + 1)) by (unfold zw; apply Mem.wa_succ).
+    assert (S1 : (zw P + 1)%bv = zw (P + 1)) by (unfold zw; apply asan_ubsan_agrees.Lib.Mem.wa_succ).
     rewrite S1 in E2. cbn [length] in H1.
     pose proof (IH (P + 1) ltac:(lia) ltac:(lia) E2) as (_ & _ & IHb).
     split; [lia|]. split; [cbn [length]; lia|].
@@ -71,18 +71,18 @@ Qed.
 
 (* a mapped frame (D6U) is a kit stack range *)
 Lemma stk_of_mapped : forall m lo n, 0 <= lo -> lo + n <= 2 ^ 64 -> mapped m lo n ->
-  Frame.stk AsanW.AImg.asegs m lo (lo + n).
+  asan_ubsan_agrees.Lib.Frame.stk AsanW.AImg.asegs m lo (lo + n).
 Proof.
   intros m lo n H0 H1 HM. split; [lia|]. split; [lia|]. intros a Ha.
-  assert (M : m (Mem.wa a) <> None) by (apply HM; rewrite Mem.wa_unsigned by lia; lia).
+  assert (M : m (asan_ubsan_agrees.Lib.Mem.wa a) <> None) by (apply HM; rewrite asan_ubsan_agrees.Lib.Mem.wa_unsigned by lia; lia).
   split.
-  - unfold wview. destruct (m (Mem.wa a)); [discriminate | contradiction].
-  - unfold Mem.mrd. destruct (m (Mem.wa a)) as [b|]; [exists b; reflexivity | contradiction].
+  - unfold wview. destruct (m (asan_ubsan_agrees.Lib.Mem.wa a)); [discriminate | contradiction].
+  - unfold asan_ubsan_agrees.Lib.Mem.mrd. destruct (m (asan_ubsan_agrees.Lib.Mem.wa a)) as [b|]; [exists b; reflexivity | contradiction].
 Qed.
 
 (* ShadowA's shz (the buffer's shadow, a partial last granule allowed) is the kit's per-granule unpoisoned *)
 Lemma unpoisoned_of_shz : forall m P len,
-  0 <= P -> 1 <= len -> P + len <= 2 ^ 63 -> shz s6a_segs m P len -> Shadow.unpoisoned m P (P + len).
+  0 <= P -> 1 <= len -> P + len <= 2 ^ 63 -> shz s6a_segs m P len -> asan_ubsan_agrees.LibA.Shadow.unpoisoned m P (P + len).
 Proof.
   intros m P len HP Hl HT [r [Hr Hu]].
   destruct Hu as (_ & _ & Hu).
@@ -98,27 +98,27 @@ Proof.
   assert (Hil : (Z.to_nat i < length (shz_bytes P len r))%nat).
   { unfold shz_bytes. rewrite length_app, repeat_length. cbn [length]. lia. }
   specialize (Hu (Z.to_nat i) Hil).
-  assert (EA : shadow_of P + Z.of_nat (Z.to_nat i) = AsanEmbed.ASHOFF + G).
-  { unfold shadow_of, SHB, AsanEmbed.ASHOFF. rewrite Z2Nat.id by lia. rewrite Z.shiftr_div_pow2 by lia.
+  assert (EA : shadow_of P + Z.of_nat (Z.to_nat i) = asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF + G).
+  { unfold shadow_of, SHB, asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF. rewrite Z2Nat.id by lia. rewrite Z.shiftr_div_pow2 by lia.
     change (2 ^ 3) with 8. subst i. lia. }
   rewrite EA in Hu. change s6a_segs with AsanW.AImg.asegs in Hu.
-  rewrite (Shadow.mrd_no_image AsanW.AImg.asegs m AddrAU.img_hi (2 ^ 64) (AsanEmbed.ASHOFF + G)) in Hu.
+  rewrite (asan_ubsan_agrees.LibA.Shadow.mrd_no_image AsanW.AImg.asegs m AddrAU.img_hi (2 ^ 64) (asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF + G)) in Hu.
   2: { apply CkAShadow.no_image_asan. lia. }
-  2: { unfold AsanEmbed.ASHOFF. split; [lia|]. Z.div_mod_to_equations. lia. }
+  2: { unfold asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF. split; [lia|]. Z.div_mod_to_equations. lia. }
   2: lia.
   2: lia.
   unfold shz_bytes in Hu.
   destruct (Nat.lt_ge_cases (Z.to_nat i) (Nat.pred (nshz P len))) as [Hlt|Hge].
   - rewrite nth_error_app1 in Hu by (rewrite repeat_length; exact Hlt).
     rewrite nth_error_repeat in Hu by exact Hlt.
-    exists (Z_to_bv 8 0). split; [exact Hu | left; apply Shadow.sval_zero].
+    exists (Z_to_bv 8 0). split; [exact Hu | left; apply asan_ubsan_agrees.LibA.Shadow.sval_zero].
   - rewrite nth_error_app2 in Hu by (rewrite repeat_length; exact Hge).
     rewrite repeat_length in Hu.
     assert (E : (Z.to_nat i - Nat.pred (nshz P len) = 0)%nat) by lia.
     rewrite E in Hu. cbn [nth_error] in Hu.
     exists (Z_to_bv 8 r). split; [exact Hu|].
-    destruct Hr as [-> | (R1 & R2)]; [left; apply Shadow.sval_zero|].
-    right. rewrite Shadow.sval_lit by lia.
+    destruct Hr as [-> | (R1 & R2)]; [left; apply asan_ubsan_agrees.LibA.Shadow.sval_zero|].
+    right. rewrite asan_ubsan_agrees.LibA.Shadow.sval_lit by lia.
     (* G is the range's last granule *)
     assert (HG : G = (P + len - 1) / 8) by (subst i; lia).
     split; [|lia]. rewrite HG. Z.div_mod_to_equations. lia.
@@ -135,24 +135,24 @@ Proof.
   apply CkBridgeC.ck_buf_any; rewrite ?LM; [lia | lia | | apply bZ_bytes | ].
   - rewrite zb_bZ. apply bytes_at_of_rdn; [lia | lia | exact Hrd].
   - destruct (Z.eq_dec (Z.of_nat (length d)) 0) as [E|E].
-    + rewrite E, Z.add_0_r. apply Shadow.unpoisoned_nil. lia.
+    + rewrite E, Z.add_0_r. apply asan_ubsan_agrees.LibA.Shadow.unpoisoned_nil. lia.
     + apply unpoisoned_of_shz; [lia | lia | lia | apply Hsz; lia].
 Qed.
 
 (* the crc tables' zero shadow (ShadowA's shz0) is the kit's ck_sh *)
 Lemma shadow_bytes_of_shz0 : forall m T n k,
   0 <= T -> T < 2 ^ 63 -> nshz T n = k -> shz0 s6a_segs m T n ->
-  Shadow.shadow_bytes m (AsanEmbed.shad T) (AsanEmbed.shad T + Z.of_nat k) (fun _ => 0).
+  asan_ubsan_agrees.LibA.Shadow.shadow_bytes m (asan_ubsan_agrees.Spec.AsanEmbed.shad T) (asan_ubsan_agrees.Spec.AsanEmbed.shad T + Z.of_nat k) (fun _ => 0).
 Proof.
-  intros m T n k H0 H1 E H. unfold shz0, Arr.u8ro in H. rewrite E in H.
+  intros m T n k H0 H1 E H. unfold shz0, asan_ubsan_agrees.Lib.Arr.u8ro in H. rewrite E in H.
   change s6a_segs with AsanW.AImg.asegs in H.
-  assert (ES : shadow_of T = AsanEmbed.shad T)
-    by (unfold shadow_of, AsanEmbed.shad, SHB, AsanEmbed.ASHOFF; lia).
+  assert (ES : shadow_of T = asan_ubsan_agrees.Spec.AsanEmbed.shad T)
+    by (unfold shadow_of, asan_ubsan_agrees.Spec.AsanEmbed.shad, SHB, asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF; lia).
   rewrite ES in H.
-  pose proof (Shadow.shadow_bytes_of_bytes_at AsanW.AImg.asegs m (AsanEmbed.shad T) (repeat (Z_to_bv 8 0) k)
+  pose proof (asan_ubsan_agrees.LibA.Shadow.shadow_bytes_of_bytes_at AsanW.AImg.asegs m (asan_ubsan_agrees.Spec.AsanEmbed.shad T) (repeat (Z_to_bv 8 0) k)
                 (fun _ => 0) H) as SB.
   rewrite repeat_length in SB. apply SB.
-  - apply CkAShadow.no_image_asan. unfold AsanEmbed.shad, AsanEmbed.ASHOFF.
+  - apply CkAShadow.no_image_asan. unfold asan_ubsan_agrees.Spec.AsanEmbed.shad, asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF.
     rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8. Z.div_mod_to_equations. lia.
   - intros i Hi. apply nth_error_repeat. exact Hi.
 Qed.
@@ -175,50 +175,50 @@ Proof. intros m [G S]. split; [exact G | exact S]. Qed.
 (* the kit's frame facts give D6U's agree_out / growth over StackA's stk_out, and stk_shz0 holds again *)
 Lemma post6a : forall (m m' : word -> option byte) (usp FR : Z),
   HIGHMEM_LO + FR <= usp -> usp <= 2 ^ 47 -> 0 < FR <= 4096 ->
-  Frame.munch [(usp - FR, usp)] m m' -> Frame.stk AsanW.AImg.asegs m' (usp - FR) usp ->
+  asan_ubsan_agrees.Lib.Frame.munch [(usp - FR, usp)] m m' -> asan_ubsan_agrees.Lib.Frame.stk AsanW.AImg.asegs m' (usp - FR) usp ->
   stk_shz0 s6a_segs m usp FR ->
   agree_out (stk_out usp FR) m m' /\ (forall x, m x <> None -> m' x <> None) /\ stk_shz0 s6a_segs m' usp FR.
 Proof.
   intros m m' usp FR H1 H2 H3 MU ST SZ. pose proof H1 as H1'. unfold HIGHMEM_LO in H1'.
   split; [|split].
-  - intros x Hx. apply MU. cbn [Frame.outside]. split; [|exact I].
+  - intros x Hx. apply MU. cbn [asan_ubsan_agrees.Lib.Frame.outside]. split; [|exact I].
     intro Hin. apply Hx. cbn [stk_out in_franges]. left. lia.
   - intros x Hx. pose proof (bv_unsigned_in_range 64 x) as BX. change (bv_modulus 64) with (2 ^ 64) in BX.
     destruct (Z.lt_ge_cases (bv_unsigned x) (usp - FR)) as [Lo|Hi];
       [|destruct (Z.lt_ge_cases (bv_unsigned x) usp) as [In|Up]].
-    + rewrite MU; [exact Hx|]. cbn [Frame.outside]. split; [lia | exact I].
+    + rewrite MU; [exact Hx|]. cbn [asan_ubsan_agrees.Lib.Frame.outside]. split; [lia | exact I].
     + destruct ST as (_ & _ & S). destruct (S (bv_unsigned x) ltac:(lia)) as [_ (b & Hb)].
-      rewrite (Shadow.mrd_no_image AsanW.AImg.asegs m' AddrAU.img_hi (2 ^ 64) (bv_unsigned x)) in Hb.
+      rewrite (asan_ubsan_agrees.LibA.Shadow.mrd_no_image AsanW.AImg.asegs m' AddrAU.img_hi (2 ^ 64) (bv_unsigned x)) in Hb.
       2: { apply CkAShadow.no_image_asan. lia. }
       2: lia.
       2: lia.
       2: lia.
-      unfold Mem.wa in Hb. rewrite stdpp.bitvector.definitions.Z_to_bv_bv_unsigned in Hb. congruence.
-    + rewrite MU; [exact Hx|]. cbn [Frame.outside]. split; [lia | exact I].
-  - unfold stk_shz0, shz0, Arr.u8ro in *. eapply Frame.bytes_at_transport; [exact SZ | exact MU |].
-    cbn [Frame.disjoint_from]. split; [|exact I]. left. rewrite repeat_length.
+      unfold asan_ubsan_agrees.Lib.Mem.wa in Hb. rewrite stdpp.bitvector.definitions.Z_to_bv_bv_unsigned in Hb. congruence.
+    + rewrite MU; [exact Hx|]. cbn [asan_ubsan_agrees.Lib.Frame.outside]. split; [lia | exact I].
+  - unfold stk_shz0, shz0, asan_ubsan_agrees.Lib.Arr.u8ro in *. eapply asan_ubsan_agrees.Lib.Frame.bytes_at_transport; [exact SZ | exact MU |].
+    cbn [asan_ubsan_agrees.Lib.Frame.disjoint_from]. split; [|exact I]. left. rewrite repeat_length.
     unfold nshz, shadow_of, SHB. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
     rewrite Z2Nat.id by (Z.div_mod_to_equations; lia). Z.div_mod_to_equations. lia.
 Qed.
 
 (* the kit's result register and callee-saved registers give D6U's register post *)
 Lemma regs6a : forall (regs r : bvmap 5 word) (usp res : Z),
-  reg_get regs 2 = zw usp -> OP.getr r 10 = Z_to_bv 64 res -> RefMemcpyLib.keeps_cs regs r ->
+  reg_get regs 2 = zw usp -> OP.getr r 10 = Z_to_bv 64 res -> asan_ubsan_agrees.RefMemcpyLib.keeps_cs regs r ->
   reg_get r 10 = zw res /\ reg_get r 2 = zw usp
   /\ (forall k : reg, reg_in k ck_clob6a = false -> OP.getr r k = OP.getr regs k).
 Proof.
   intros regs r usp res H2 R10 K. split; [|split].
   - rewrite getr_nz0 in R10 by reflexivity. exact R10.
-  - pose proof (K 2%bv ltac:(cbn [RefMemcpyLib.callee_saved In]; right; left; reflexivity)) as K2. rewrite !getr_nz0 in K2 by reflexivity. rewrite K2. exact H2.
-  - apply (CalleeKits6_free.frame_of_keeps RefMemcpyLib.callee_saved ck_clob6a regs r K). vm_compute. reflexivity.
+  - pose proof (K 2%bv ltac:(cbn [asan_ubsan_agrees.RefMemcpyLib.callee_saved In]; right; left; reflexivity)) as K2. rewrite !getr_nz0 in K2 by reflexivity. rewrite K2. exact H2.
+  - apply (CalleeKits6_free.frame_of_keeps asan_ubsan_agrees.RefMemcpyLib.callee_saved ck_clob6a regs r K). vm_compute. reflexivity.
 Qed.
 
 (** ** The model values *)
 
-Lemma adler_ok_of_canon : forall a, AdlerModel.adler_canon a -> CkMathAdler.adler_ok a.
+Lemma adler_ok_of_canon : forall a, asan_ubsan_agrees.ZlibSpec.zmodel.AdlerModel.adler_canon a -> asan_ubsan_agrees.cks.CkMathAdler.adler_ok a.
 Proof.
-  intros a (H0 & Hl & Hh). unfold CkMathAdler.adler_ok, CkModel.lo16, CkModel.hi16, CkModel.BASE.
-  unfold AdlerModel.lo16, AdlerModel.hi16, ZChecksum.ABASE in *.
+  intros a (H0 & Hl & Hh). unfold asan_ubsan_agrees.cks.CkMathAdler.adler_ok, asan_ubsan_agrees.cks.CkModel.lo16, asan_ubsan_agrees.cks.CkModel.hi16, asan_ubsan_agrees.cks.CkModel.BASE.
+  unfold asan_ubsan_agrees.ZlibSpec.zmodel.AdlerModel.lo16, asan_ubsan_agrees.ZlibSpec.zmodel.AdlerModel.hi16, asan_ubsan_agrees.ZlibSpec.zmodel.ZChecksum.ABASE in *.
   change 65535 with (Z.ones 16). rewrite !Z.land_ones by lia. rewrite Z.shiftr_div_pow2 by lia.
-  rewrite <- AdlerModel.mod32_div16 by lia. lia.
+  rewrite <- asan_ubsan_agrees.ZlibSpec.zmodel.AdlerModel.mod32_div16 by lia. lia.
 Qed.

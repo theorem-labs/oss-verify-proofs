@@ -53,7 +53,7 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require Import STree AsanCtrl.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require AsanCtrlProps.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import ClassConsDef.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.ClassConsDef.
 Import ListNotations.
 Local Open Scope Z_scope.
 

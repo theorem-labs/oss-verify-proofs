@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Defl6w_2 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/Defl6u_4.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -23,6 +24,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Import Segs6u
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Output.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 Unset Lia Cache. Unset Nia Cache.
 
  
@@ -73,15 +76,12 @@ Qed.
  
 
 Lemma psm_st_put : forall X c1 c2, Defl6u_3.psm_st X c1 c2 = put_byte (put_byte X c1) c2.
-Proof.
-  intros X c1 c2. unfold Defl6u_3.psm_st, put_byte. cbv zeta. dsred.
-  replace (ds_pending X + 1 + 1) with (ds_pending X + 2) by lia. destruct X. reflexivity.
-Qed.
+Proof. exact DeflateTransfer.Output.put. Qed.
 
 Lemma psm_keeps : forall X c1 c2,
   ds_strm (Defl6u_3.psm_st X c1 c2) = ds_strm X /\ ds_pending (Defl6u_3.psm_st X c1 c2) = ds_pending X + 2
   /\ ds_strstart (Defl6u_3.psm_st X c1 c2) = ds_strstart X.
-Proof. intros X c1 c2. unfold Defl6u_3.psm_st. cbv zeta. dsred. repeat split; first [reflexivity | lia]. Qed.
+Proof. exact DeflateTransfer.Output.stable. Qed.
 
  
 Lemma hdr_stg_m0 : forall X, ds_strstart X = 0 ->

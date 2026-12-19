@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (section hypothesis Hnk, that no segment is kernel-mapped, is passed to each sound lemma of asum_sound that needs it, since segments_reserved now filters seg_kernel_map). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run Fs.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Cli Require Import CliSpecG.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxVal AxMem AxZZ AxState AxSys AxJoinSound AxSum AxTabs.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxModelRel AxSumLibc AxSumStr AxSumMem AxSumStdio AxSumStdio0 AxSumAmc AxSumRip2 AxSumChr AxSumBig AxSumBigMs AxSumMzero AxSumMfill AxSumHole.

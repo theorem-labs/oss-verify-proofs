@@ -1,16 +1,31 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inftrees InflateFast InflateArms Inflate HarnessSmall ZApiInst ZApiInstL.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefZApi RefInflateRel RefInflateSafeD RefInflateSafeS2 RefInflateEqS RefInflateEqB RefInflateEqU
-  InflateCall ZTaintI DeflateSafe DeflateTaintTop ZApiOk.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr Ceiling.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import Inftrees.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import InflateFast.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import InflateArms Inflate HarnessSmall ZApiInst ZApiInstL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefZApi RefInflateRel RefInflateSafeD RefInflateSafeS2 RefInflateEqS RefInflateEqB RefInflateEqU InflateCall ZTaintI.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateSafe.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import DeflateTaintTop ZApiOk.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMalloc_iface RMalloc_ifaceP RF_free_spec.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZInstL ZTargetL Target Prog.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget ZApiL ZHarnessL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ZInstL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTargetL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Zlib_iface Z_irep Zg_zlib_iface Zl_iend Zl_iface.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -118,7 +133,7 @@ Section Bridge.
     destruct r as [p|]; [| exact PO].
     destruct PO as (As & LPE & A0 & PUB & ZR). exists As. split; [exact LPE|]. split; [exact A0|].
     split; [rewrite (proj1 (zo_iinitL _ the_zapiL_ok)), (proj2 (zo_iinitL _ the_zapiL_ok)); exact PUB|].
-    rewrite ERL. exact ZR.
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow]. rewrite ERL. exact ZR.
   Qed.
 
   Lemma inflateEnd_L : inflateEnd_stmtX Rs -> inflateEnd_stmtL RL.
@@ -168,10 +183,10 @@ Section Bridge.
     exists u0, u1, u2, b0, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F', fc', m', p1', p2', Aw', ni', (cl - zs_total_in (iz_z is) - consumed).
     split; [exact EMS|]. split; [exact LPE|]. split; [exact AWE|]. split; [exact A0|].
     split; [unfold zlength; unfold ZIface.zlength in BSR; lia|].
-    split; [exact PUB'|].
+    split; [rewrite Z.add_0_r in PUB'; exact PUB'|].
     split. { intros E. destruct (OKE E) as (C1 & C2). rewrite C2, wrap64_id by lia. split; [| lia]. rewrite (NIE E), C2, wrap64_id by lia. reflexivity. }
     split. { intros E. rewrite (TOE E). unfold zlength. unfold ZIface.zlength in BSR |- *. apply wrap64_id. lia. }
-    split; [rewrite ERL; exact ZR'| exact UARR'].
+    split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ERL; exact ZR'| exact UARR'].
   Qed.
 End Bridge.
 

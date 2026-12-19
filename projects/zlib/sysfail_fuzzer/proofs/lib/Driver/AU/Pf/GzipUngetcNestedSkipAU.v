@@ -25,7 +25,8 @@ Local Notation ret := (wz SAU_A42_walk.SA42_RET_UNG).
 Local Notation hp := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibRepA.hpA.
 From Stdlib Require Import Sorting.Permutation.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzUngetcRunS GzBoundS GzRdSFuel GzReadM GzRunFacts GzStateBlkA LibBlkMapA ZHooksS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadSkipW GzReadLoopD GzRdOpsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadSkipW GzRdOpsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_prefix.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzCallAU GzReadSAUW2 GzReadSAUW2C GzWriteSAU GzRepsCAU GzDpostMonoAU.

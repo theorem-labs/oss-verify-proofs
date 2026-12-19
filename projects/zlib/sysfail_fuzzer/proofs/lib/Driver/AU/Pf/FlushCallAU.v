@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require FlushBodyAU FlushSpecAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require FlushSpecAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require FlushBodyAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipRuntimePinAU GzipPrintShadowAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipMemErrorAU GzRhinvCAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintShadowAU GzipErrorResultAU PublicWriteSentinelAU GzErrLitPfAU WriterBindingAU WriterBufferedAU PublicWriteActiveAU PublicWriteZeroAU PublicWriteModeAU GzWriteIdlePf2AU GzErrorCaseStmtSAU.

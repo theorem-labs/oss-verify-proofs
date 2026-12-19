@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require ClosePlain.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require MallocBlocks.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PSpPres ZtRepP
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require LibRepCurDef_r2 LibRepCurDef_r2_proof SnprintfDynSL_proof
   strlen_spec_r2_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzDirectPfP Gz_writeProofP GzLookInstP Gz_initProofSP GzCompAtCPg
-  GzErrorSpecDP GzZeroDBridgeP GzCompAtPBind GzCompBodyTopP GzDinitBridgeSP GzCloseRInstP_d1 GzCloseLeafP GzReadClose3P
+  GzErrorSpecDP GzZeroDBridgeP GzCompAtPBind GzCompBodyTopP GzDinitBridgeSP GzCloseLeafP GzReadClose3P
   GzUngetcTopC GzPutsFwConcP.
 Open Scope Z_scope.
 
@@ -95,20 +96,7 @@ Proof.
   all: closers.
 Qed.
 
-Lemma cl_gzclose_r : forall (rc : runConstT),
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_r_spec_s_stmt OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.DPSImg.psegsS
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.AddrPS.d_fabsent OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.AddrPS.f_gzclose_r
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMalloc_iface.RHEAP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.PSpPres.rpres
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.LibBlkMap.lbl_rel
-      (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.SchedRepS.sched_repS OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslZlibS.zt
-         OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslZlibS.zobj)
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.SchedRepS.sched_fpS OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMallocTree.rauxv_ok
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMallocRep.RATP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.ArmStmtS.prelro_cells0
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.LibBlkMap.bmap DR IR RH.
-Proof.
-  intros rc.
-  exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseRInstP_d1.gzclose_r_inst_d1 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.F_tramp_sys_close.tramp_sys_close_spec).
-Qed.
+Definition cl_gzclose_r := @ClosePlain.reader.
 
 Lemma cl_gzclose_r_mis : forall (rc : runConstT),
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_r_mis_spec_s_stmt OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.DPSImg.psegsS

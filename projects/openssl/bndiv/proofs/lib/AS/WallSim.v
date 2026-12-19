@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (write's new `access_okb` premise; wall run lemmas over the run's segment list `run_segments` and the vDSO-carrying initial model; the `in_channel_reader` premise on the strong-equivalence lemmas; bullet comments added). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
-From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import SimInv ExitSim CatSim PropExec SeqExec CatExec.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.SimInv AS.ExitSim AS.CatSim AS.PropExec AS.SeqExec AS.CatExec.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

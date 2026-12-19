@@ -3,6 +3,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream result. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Segment Private.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -114,10 +116,12 @@ Definition inflate_cpsG : Prop :=
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (U + no, U + no + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
 
-         /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (U + no + zlength bs) ao' (i_total_out za is') p1' p2')
-         /\ (rc = Z_OK -> ni' = C + i_total_in za is')
-         /\ zr_iA R m' S (i_chunks w' As) is'
-         /\ bytes_at asegs m' U (to_bytes (zstore uc no bs))) cf
+         /\ Segment.pull
+              (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+              (Private.shadow in_live (zr_iA R) (zr_iA_frame R) S (i_chunks w' As) is') m'
+              C ni' ai' U no (zlength bs) ao' (i_total_in za is') (i_total_out za is') rc Z_OK
+              (fun xs => bytes_at asegs m' U (to_bytes xs))
+              zstore uc bs) cf
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ rt_live RT Σ' = i_chunks w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - (if wants then mcost (z_wsize za) else 0) - ZA_INFLATE_COSTG ain aout <= rt_credit RT Σ').

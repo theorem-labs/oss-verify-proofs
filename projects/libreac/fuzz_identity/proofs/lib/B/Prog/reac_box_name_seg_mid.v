@@ -5,6 +5,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/YC1f.v:361-366 [Apache-2.0 OR MIT];
    projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:707-710, 1570-1572 [Apache-2.0 OR MIT], for libreac/fuzz_identity's
    asan-ubsan build (lib/B). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_name (fuzz_identity.asan-ubsan 0x82d74, AF_reac_box_name = 0x2600): two segments of its program
    walk, stated between the cut points of lib/B/Prog/reac_box_name_inv.v:
      rbn_seg_c1_c2  C1 0x83000 (+0x28c) -> C2 0x83088 (+0x314), i = 0: the two sb_dec calls that fill wb with
@@ -37,7 +38,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import IdentBase IdentRo YC4b YC81.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBProgSig IdentBCJ IdentBFrame YC1g YC1h YC45 YC85.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef SetShadowDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef A.Rt.SetShadowDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import sb_ch sb_dec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import reac_box_name_sbm reac_box_name_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require Import disco_box_name_model.

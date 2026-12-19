@@ -1,10 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DeflateBlockModel DriverGzipFrames.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverScopedDispatchA DriverScopedOperationA DeflateBlockOperationA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DeflateParamsModelA.
  
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverRegistryA DriverStackDispatchA DriverSlotsA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseSiteA PinnedGzipCloseA GzipInitializeA GzipInitNativeA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseSiteA GzipInitializeA GzipInitNativeA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipWriterCompressionA TeardownProofA.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
@@ -47,8 +48,8 @@ Section Driver.
   #[local] Abbreviation sg := ZSerS.ser_gzS.
   #[local] Abbreviation sf := ZSerS.ser_fdS.
 
-  Let compress : PinnedGzipCloseA.compress resv := GzipWriterCompressionA.remaining resv.
-  Let gzip_close := PinnedGzipCloseA.close resv compress (GzipInitializeA.initialize resv (GzipInitNativeA.initialize resv)).
+  Let compress : CloseAsan.compress resv := GzipWriterCompressionA.remaining resv.
+  Let gzip_close := CloseAsan.close resv compress (GzipInitializeA.initialize resv (GzipInitNativeA.initialize resv)).
   Variable remaining : DriverRegistryA.remaining resv compress (GzipInitializeA.initialize resv (GzipInitNativeA.initialize resv)).
   Let arms := DriverRegistryA.complete resv compress (GzipInitializeA.initialize resv (GzipInitNativeA.initialize resv)) remaining.
   Let object : DriverCompareA.check resv 6 := NativeSerializationA.object resv.

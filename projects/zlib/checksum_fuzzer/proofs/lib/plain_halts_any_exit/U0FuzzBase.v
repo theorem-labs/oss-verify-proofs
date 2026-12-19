@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: proof script changed to cut its build time; the statements are unchanged. *)
 
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require RunHit.  (* the run's first match *)
@@ -8,12 +9,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
-  FuzzLib FuzzZ.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac FuzzLib FuzzZ.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.cks Require Import CkTables.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -95,6 +96,14 @@ Lemma rdn_ro_rom {RCa1 : RunCtx}  : rdn (LinuxProcessSemantics.LinuxProcessSem.R
 Proof. vm_compute. reflexivity. Qed.
 
 
+(* The read-only block once, as a literal list: the table checks below read it about 1300 times, and the vm
+   recomputed it through the segment list at every read. *)
+Local Definition ro_bytes_v : list byte :=
+  ltac:(let v := eval vm_compute in (fun R : RunCtx => @ro_bytes R) in
+        lazymatch v with fun _ => ?l => exact l end).
+Local Lemma ro_bytes_eq {RCa1 : RunCtx} : ro_bytes = ro_bytes_v.
+Proof. vm_compute. reflexivity. Qed.
+
 Lemma rdn_ro {RCa1 : RunCtx}  : forall m, img_ok m -> rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 RO_LO) RO_N = Some ro_bytes.
 Proof.
   intros m Hm. rewrite (rdn_img (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m RO_LO RO_N RO_LO RO_HI Hm).
@@ -159,7 +168,7 @@ Definition x2n_ok {RCa1 : RunCtx}  (i : Z) : bool := (bytes_le_to_Z (x2n_bs i) =
 Lemma ctab_bs_val {RCa1 : RunCtx}  : forall i, 0 <= i < 256 -> bytes_le_to_Z (ctab_bs i) = ctab i.
 Proof.
   intros i Hi. apply Z.eqb_eq. apply (zallN_spec 256%N ctab_ok); [|exact Hi].
-  vm_compute. reflexivity.
+  unfold ctab_ok, ctab_bs. generalize (@ro_bytes_eq RCa1). generalize (@ro_bytes RCa1). intros lro Ero. subst lro. vm_compute. reflexivity.
 Qed.
 
 Lemma btab_bs_val {RCa1 : RunCtx}  : forall k i, 0 <= k < 4 -> 0 <= i < 256 -> bytes_le_to_Z (btab_bs k i) = btab k i.
@@ -167,16 +176,16 @@ Proof.
   intros k i Hk Hi.
   assert (E : k = 0 \/ k = 1 \/ k = 2 \/ k = 3) by lia.
   destruct E as [-> | [-> | [-> | ->]]]; apply Z.eqb_eq.
-  - apply (zallN_spec 256%N (btab_ok 0)); [vm_compute; reflexivity | exact Hi].
-  - apply (zallN_spec 256%N (btab_ok 1)); [vm_compute; reflexivity | exact Hi].
-  - apply (zallN_spec 256%N (btab_ok 2)); [vm_compute; reflexivity | exact Hi].
-  - apply (zallN_spec 256%N (btab_ok 3)); [vm_compute; reflexivity | exact Hi].
+  - apply (zallN_spec 256%N (btab_ok 0)); [unfold btab_ok, btab_bs; generalize (@ro_bytes_eq RCa1); generalize (@ro_bytes RCa1); intros lro Ero; subst lro; vm_compute; reflexivity | exact Hi].
+  - apply (zallN_spec 256%N (btab_ok 1)); [unfold btab_ok, btab_bs; generalize (@ro_bytes_eq RCa1); generalize (@ro_bytes RCa1); intros lro Ero; subst lro; vm_compute; reflexivity | exact Hi].
+  - apply (zallN_spec 256%N (btab_ok 2)); [unfold btab_ok, btab_bs; generalize (@ro_bytes_eq RCa1); generalize (@ro_bytes RCa1); intros lro Ero; subst lro; vm_compute; reflexivity | exact Hi].
+  - apply (zallN_spec 256%N (btab_ok 3)); [unfold btab_ok, btab_bs; generalize (@ro_bytes_eq RCa1); generalize (@ro_bytes RCa1); intros lro Ero; subst lro; vm_compute; reflexivity | exact Hi].
 Qed.
 
 Lemma x2n_bs_val {RCa1 : RunCtx}  : forall i, 0 <= i < 32 -> bytes_le_to_Z (x2n_bs i) = x2n i.
 Proof.
   intros i Hi. apply Z.eqb_eq. apply (zallN_spec 32%N x2n_ok); [|exact Hi].
-  vm_compute. reflexivity.
+  unfold x2n_ok, x2n_bs. generalize (@ro_bytes_eq RCa1). generalize (@ro_bytes RCa1). intros lro Ero. subst lro. vm_compute. reflexivity.
 Qed.
 
 Lemma amag_bs_val {RCa1 : RunCtx}  : bytes_le_to_Z amag_bs = AMAGIC.

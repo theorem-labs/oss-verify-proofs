@@ -246,6 +246,8 @@ Proof.
   destruct HP as [(_ & [HAt|(q & Hq & _)])|(q & Hq & _)]; congruence.
 Qed.
 
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipCompress Require Spec Plain.
+
 Section GzCompAtCPglue.
   Context {rc : runConstT}.
   Variables (D T Di Ti Db Tb : Z).
@@ -254,8 +256,9 @@ Section GzCompAtCPglue.
   Hypothesis HB : 0 <= Di /\ Di + 96 <= D /\ 0 <= Db /\ Db <= D /\ 0 <= Ti /\ Ti <= T /\ 0 <= Tb /\ 7 + Tb <= T.
 
    
-  Theorem zcomp_at5_c_general : GzCompAtCP.zcomp_at5_c D T.
+  Theorem compress_link : GzipCompress.Spec.contract (GzipCompress.Plain.image D T).
   Proof using HB HBODYC HINIT.
+    apply (GzipCompress.Plain.lift D T). change (GzCompAtCP.zcomp_at5_c D T).
     destruct HB as (HDi0 & HDi & HDb0 & HDb & HTi0 & HTi & HTb0 & HTb).
     intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m st d LB LBL
       p g flush ext lo B Ha0 Ha1 HFL HW HE1 HAt0 HE2 PRE.
@@ -477,6 +480,11 @@ Section GzCompAtCPglue.
       exact (HBODYC ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 ra t0 t1 t2 a1 a0' a1 a2 a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 t3 t4 t5 t6 F fc m m' j st d LB LBL p g flush ext lo B
                Ha1 HFL HW Hsn HE1 (HAt0 Hsn) HE2 PREb MU WM MI' ST' FR).
+  Qed.
+
+  Theorem zcomp_at5_c_general : GzCompAtCP.zcomp_at5_c D T.
+  Proof using HB HBODYC HINIT.
+    exact (GzipCompress.Plain.lower D T compress_link).
   Qed.
 End GzCompAtCPglue.
 

@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Ubsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Spec Ubsan.
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
@@ -12,17 +14,13 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require AsmArmsU_44 C
 Section Write.
 Context {rc : runConstT}.
 
-Definition write_U_stmt : Prop :=
-  @GzWriteSUc.gz_write_stmtU rc GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU
-    GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_bmapU GzCallConcU.gzc_sched_repU
-    GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU
-    GzCallConcU.gzc_prelro0U GzCallConcU.gzc_rclientU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC.
+Definition write_U_stmt : Prop := @GzipWrite.Ubsan.native rc.
 
-Lemma gzwrite_U (write : write_U_stmt) : AsmArmsU_44.P_44_GZWRITE.
+Lemma gzwrite_U (write : GzipWrite.Spec.contract GzipWrite.Ubsan.image) : AsmArmsU_44.P_44_GZWRITE.
 Proof.
   eapply GzwriteProofSU.gzwrite_proofU with (str_out := fun _ _ => True)
     (GZERROR_STACK_S := GzWriteDSU.GZERROR_DEPTH_U).
-  all: first [ exact write | exact GzCallConcU.gzc_rheap_frameU | exact GzCallConcU.gzc_rheap_belowU
+  all: first [ exact (GzipWrite.Ubsan.lower write) | exact GzCallConcU.gzc_rheap_frameU | exact GzCallConcU.gzc_rheap_belowU
   | exact GzCallConcU.gzc_rauxv_frameU | exact GzCallConcU.gzc_sched_frameU
   | exact GzCallConcU.gzc_sched_belowU | exact GzCallConcU.gzc_rpres_stkU
   | exact GzCallConcU.gzc_rpres_weakenU | exact LibBlkMap.bmap_In
@@ -41,5 +39,5 @@ Proof.
       (fun _ _ => True) GzWriteDSU.GZERROR_DEPTH_U ltac:(apply Z.leb_le; vm_compute; reflexivity)) ].
 Qed.
 
-Definition arm_44_U write := ClosedArmsU40.arm_44_U (gzwrite_U write).
+Definition arm_44_U write := ClosedArmsU40.arm_44_U (GzipPublic.Ubsan.lift (gzwrite_U write)).
 End Write.

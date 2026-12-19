@@ -4,6 +4,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/YN13.v:121-125; projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC1n.v:201-203, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_D1.v, with its addresses and numbers changed; 351 of its 444 lines of code are new or changed and 5972 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* g_stores of seg_G (LLVMFuzzerTestOneInput_seg_G_hand2_stmt.v, g_stores_stmt): the four stores at
    0x81928..0x81934 (+0x11b4 .. +0x11c4). Three byte stores of zero through x23 = shadow_addr (SFa g pos) at
    offsets 58, 62 and 63 (the shadow cell of `f` at SF+464 and the two of `ef` at SF+496), and one 8-byte store
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 buf_of check_str reac_identity_fw_str reac_identity_reac_ver_str.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require reac_identity_fw_str_c reac_identity_reac_ver_str_c.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import LLVMFuzzerTestOneInput_seg_G_hand2_stmt.

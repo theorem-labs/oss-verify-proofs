@@ -2,11 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/ClsW/Lib/Frame.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 11 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
+(* Modified by Theorem Labs, 2026-12. Derive memory transport from the shared frame rule. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Protected.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import PropExec MState Mem Cells Exec Step.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Frame () := "I47Corelib4Init9Datatypes4list00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Frame3ivlC47Corelib4Init9Datatypes8list_indI47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Frame=disjoint_fromI47Corelib4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leC56Stdlib6ZArith6BinInt1Z2ltC56Stdlib6ZArith6BinInt1Z3addC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Frame7outsideI47Corelib4Init5Logic4True00K47Corelib4Init5Logic4True01K47Corelib4Init9Datatypes4list01I47Corelib4Init9Datatypes4prod00K47Corelib4Init9Datatypes4list02I47Corelib4Init5Logic2or00C47Corelib4Init5Logic3notK47Corelib4Init5Logic3and01I46Stdlib9micromega:ZMicromega;ZArithProof00K46Stdlib9micromega:ZMicromega;ZArithProof02K46Stdlib9micromega=RingMicromega5Psatz06K46Stdlib9micromega=RingMicromega5Psatz02K47Corelib4Init9Datatypes3nat02K47Corelib4Init9Datatypes3nat01K46Stdlib9micromega:ZMicromega;ZArithProof01K46Stdlib9micromega6VarMap1t03K46Stdlib9micromega6VarMap1t02K46Stdlib9micromega6VarMap1t01I46Stdlib9micromega6VarMap1t00K46Stdlib9micromega5Tauto8GFormula08I46Stdlib9micromega=RingMicromega7Formula00C46Stdlib9micromega5Tauto5eKindI47Corelib4Init9Datatypes4unit00K46Stdlib9micromega5Tauto4kind01K46Stdlib9micromega5Tauto8GFormula05K46Stdlib9micromega5Tauto8GFormula04K46Stdlib9micromega=RingMicromega7Formula01K46Stdlib9micromega7EnvRing5PExpr02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03K46Stdlib9micromega=RingMicromega3Op203K47Corelib4Init9Datatypes4unit01K46Stdlib9micromega=RingMicromega3Op205K46Stdlib9micromega7EnvRing5PExpr03K47Corelib7Numbers7BinNums8positive01K47Corelib4Init9Datatypes6option02K46Stdlib9micromega5Tauto8GFormula06K46Stdlib9micromega5Tauto8GFormula07C46Stdlib9micromega5Tauto8BFormulaC46Stdlib9micromega:ZMicromegaCZTautoChecker_soundK47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01I47Corelib4Init5Logic2eq00C46Stdlib9micromega:ZMicromega=ZTautoCheckerC46Stdlib9micromega6VarMap4findK47Corelib7Numbers7BinNums1Z01I47Corelib4Init5Logic5False00K47Corelib4Init9Datatypes4prod01".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -47,8 +52,7 @@ Qed.
 
 Lemma disjoint_outside : forall W a n x, disjoint_from W a n -> (a <= x < a + n)%Z -> outside W x.
 Proof.
-  induction W as [|[lo hi] W IH]; cbn; intros a n x Hd Hx; [exact I|].
-  destruct Hd as [H1 H2]. split; [lia|]. eauto.
+  ltac2:(KReplay.run1 (kr_t_Frame ()) [] "p%1p'2g0000S10g000PS11O1g001dQ11Q10Q11O1g002FS12Q12Q12g002dS13f3f2f1O3g004BS14g004]S15f3f1O2S16g0059S17f1g005US18f3f2O2O2O2S19g0062S1:f5f2O2pB1000pB1000i201xpB1120i211npB1121i221apB1122S1;i231WpB0123Q12Q12Q12g007JQ19g007fi242HxpB0124i252HdpB0125pB0120pB0121pB0122Q12Q12Q12Q13g008BS1<Q11O1f2f1O3Q19Q1:Q1<Q11O1f2O2pB1000pB1000pB1120pB1121pB1122eQ11g008bQ12Q12Q10Q11O1Q1;Q12Q12Q12Q13g009BS1=Q11f5f4O3f2f1O3Q19Q1:Q1=Q11f7f6O3f2O2pB1000pB1000pB1120pB1121pB1122pB1000i261lpB1126f0Q12Q12Q10Q11O1Q1;Q12Q12Q12Q14g009bS1>Q15Q18f2f1O2f6O2Q15f5f2O2O2Q13f4f2f1O3O2Q19Q14Q1>Q15Q18f4f3O2f8O2Q15f7f4O2O2Q13f6f4f3O3Q14g00:<S1?Q14Q15f9f3O2Q17f3f8O2O2O1Q1:f7f3O2O2f1Q1>Q15Q18f6f5O2f:O2Q15f9f6O2O2Q13f9f7f6O3g00:UQ1?Q14Q15f<f6O2Q17f6f;O2O2O1Q1:f:f6O2Q12Q12Q12Q12Q12Q1=g00;0S1@g00;\S1Ag00<HS1BQ12g00=1S1CQ12g00=ZS1DQ1DQ1Dg00>9S1EO1O1S1FO1S1GO2Q1BQ12Q1CQ12Q1FO2S1HQ1CQ12Q1DQ1EO1O2O3O3g00>XS1IO2Q1=Q1@Q1AQ1BQ12Q1CQ12Q1DQ1GO1O2Q1BQ12Q1HQ1CQ12Q1EO2O3O3Q1IO2Q1<Q1@O1O3O3Q10Q1@O1g00?DS1JQ12Q1JQ12g00?bS1KQ12f4O2f2g00@@S1LQ12O1O4f1Q1JQ12Q1KQ12f5O2f3Q1LQ12O1O4O4g00@^Q12O1g00A<S1Mg00A`S1NQ12O1g00BKS1Og00BjS1PQ1Pg00CJS1Qg00CjS1RQ1NQ12O1Q1OQ1PQ1PQ1Qg00DNS1SQ1NQ12O1Q1OQ1PQ1PQ1Qg00E2S1TQ12g00E]S1UQ12g00F@S1VQ1Vg00FeS1WO1O1O2S1Xg00GJS1YQ1UQ12Q1VQ1WO1O2S1ZO4g00H1S1[O7Q1SQ1NQ12O1Q1OQ1PQ1PQ1QQ1TQ12Q1Zg00HQS1\g00I8Q12Q1XQ1UQ12g00I[S1]Q1VQ1WO1O1O2O3S1^O4Q1[O7O7g00J@S1_Q1PO1Q1MQ1NQ12O1Q1OQ1PQ1PQ1Qg00JbQ1NQ12O1Q1OQ1PQ1PQ1QQ1SQ1NQ12O1Q1OQ1PQ1PQ1QQ1TQ12Q1^Q1YQ1UQ12Q1WO2S1`O4Q1[O7Q1SQ1NQ12O1Q1OQ1PQ1PQ1QQ1TQ12Q1UQ12Q1]Q1WO1O2S1aQ1YQ1XO4Q1[O7O7Q1_Q1PO1g00KFQ1NQ12O1Q1OQ1PQ1PQ1QQ1RQ1NQ12O1Q1OQ1PQ1PQ1QQ1SQ1NQ12O1Q1OQ1PQ1PQ1QQ1TQ12Q1`Q1YQ1ZO4Q1[O7Q1SQ1NQ12O1Q1OQ1PQ1PQ1QQ1TQ12Q1ZQ1\Q1aO4Q1[O7O7O6O8O8g00KjQ1NQ12O1Q1QO2g00LLf0f2g00M>g00MXS1bg00N8S1cO2g00NXQ1bg00O2f0f2O2Q1cO3dg00O^Q12g00P=f1O3O4i274__ffpB2127i288__varmappB2128i295__witpB2129i2:4__x1pB012:i2;4__x2pB012;i2<4__x3pB012<i2=4__x4pB012=i2>4__x5pB012>Q12Q12Q12Q12Q12Q14Q16Q17f1Q18f3f4O2O2O2Q1>Q15Q18f4f5O2f1O2Q15f3f4O2O2Q14Q15f2f3O2Q17f3f4O2O2g00P[pB1000pB1000pB1000pB112:pB112;pB112<pB112=pB112>f0f8f9f<f7f=f5f2O7i2?7__arithpB212?f9f8f7f6f0f4O5O4i2@2H2pB012@i2A2H1pB012Af1f0O2n2001000000121000000pB0124pB0125pB0120pB0121pB0122Q12Q12Q12Q13Q1=Q11g00Q8S1dQ12Q12f6f5O4f4O3f2f1O3Q19Q1:Q1=Q11Q1dQ12Q12f8f7O4f6O3f2O2pB1000pB1000pB1120pB1121pB1122ei2B2IHpB012BpB0123i2C2hipB012Ci2D2lopB012Df1f0O2i2E1pi2F1zn200112E01012112F12FpB0122f0O5pB0123o").
 Qed.
 
 Section WithSegs.
@@ -64,23 +68,19 @@ Lemma wmono_refl : forall m, wmono m m. Proof. intros m x H; exact H. Qed.
 Lemma wmono_trans : forall m1 m2 m3, wmono m1 m2 -> wmono m2 m3 -> wmono m1 m3.
 Proof. intros m1 m2 m3 H1 H2 x Hx. apply H2, H1, Hx. Qed.
 Lemma munch_trans : forall W m1 m2 m3, munch W m1 m2 -> munch W m2 m3 -> munch W m1 m3.
-Proof. intros W m1 m2 m3 H1 H2 x Hx. rewrite (H2 x Hx). apply H1, Hx. Qed.
+Proof. intros W. exact (Protected.chain (outside W)). Qed.
 
 Definition sub_fp (W W' : list ivl) : Prop := forall x, outside W' x -> outside W x.
 Lemma munch_weaken : forall W W' m m', sub_fp W W' -> munch W m m' -> munch W' m m'.
-Proof. intros W W' m m' Hs H x Hx. apply H, Hs, Hx. Qed.
+Proof. intros W W'. exact (Protected.restrict (outside W) (outside W')). Qed.
 
 Lemma munch_write : forall W m0 m a bs,
   munch W m0 m -> (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z ->
   inside W a (Z.of_nat (length bs)) ->
   munch W m0 (write_to_mem m (wa a) bs).
-Proof.
-  intros W m0 m a bs H Ha Hl Hin x Hx. rewrite write_to_mem_spec by lia.
-  pose proof (bv_unsigned_in_range 64 x).
-  destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + Z.of_nat (length bs))); cbn [andb];
-    try (apply H; exact Hx).
-  exfalso. eapply (inside_not_outside W a _ (bv_unsigned x) Hin); [lia| exact Hx].
-Qed.
+Proof. intros W m0 m a bs H Ha Hl Hin.
+  exact (Protected.store (outside W) m0 m a bs H (fun x => inside_not_outside W a _ x Hin)
+    (fun x => write_to_mem_spec bs m a x Ha Hl)). Qed.
 
 Lemma wmono_write : forall m0 m a bs, wmono m0 m -> wmono m0 (write_to_mem m a bs).
 Proof. intros m0 m a bs H x Hx. apply wview_write_mono. apply H, Hx. Qed.
@@ -88,12 +88,9 @@ Proof. intros m0 m a bs H x Hx. apply wview_write_mono. apply H, Hx. Qed.
 Lemma bytes_at_transport : forall W m m' A bs,
   bytes_at segs m A bs -> munch W m m' -> disjoint_from W A (Z.of_nat (length bs)) ->
   bytes_at segs m' A bs.
-Proof.
-  intros W m m' A bs (Ha & Hl & H) Hm Hd. split; [lia|]. split; [lia|].
-  intros i Hi. unfold mrd. rewrite Hm.
-  - apply H. exact Hi.
-  - eapply disjoint_outside; [exact Hd|]. rewrite wa_unsigned by lia. lia.
-Qed.
+Proof. intros W m m' A bs Bytes H D.
+  exact (Protected.transport (seg_rom segs) (outside W) m m' A bs Bytes H
+    (fun x => disjoint_outside W A _ x D)). Qed.
 
 Lemma wr_at_transport : forall m m' A n, wr_at segs m A n -> wmono m m' -> wr_at segs m' A n.
 Proof. intros m m' A n (Ha & Hn & H) Hw. split; [lia|]. split; [lia|]. intros i Hi. apply Hw, H, Hi. Qed.
@@ -122,34 +119,17 @@ Definition stk (m : word -> option byte) (lo hi : Z) : Prop :=
   forall a, (lo <= a < hi)%Z -> wview segs m (wa a) <> None /\ exists b, mrd segs m (wa a) = Some b.
 
 Lemma stk_split : forall m lo mid hi, stk m lo hi -> (lo <= mid <= hi)%Z -> stk m lo mid /\ stk m mid hi.
-Proof. intros m lo mid hi (H1 & H2 & H) Hm. split; (split; [lia|]; split; [lia|]); intros a Ha; apply H; lia. Qed.
+Proof. exact (Protected.split_stack (seg_rom segs) (fun m x => wview segs m x <> None)). Qed.
 
 Lemma stk_merge : forall m lo mid hi, stk m lo mid -> stk m mid hi -> (lo <= mid <= hi)%Z -> stk m lo hi.
-Proof.
-  intros m lo mid hi (A1 & A2 & A) (B1 & B2 & B) Hm. split; [lia|]. split; [lia|].
-  intros a Ha. destruct (Z.ltb_spec0 a mid); [apply A | apply B]; lia.
-Qed.
+Proof. exact (Protected.join_stack (seg_rom segs) (fun m x => wview segs m x <> None)). Qed.
 
 Lemma stk_empty : forall m lo, (0 <= lo <= 2^64)%Z -> stk m lo lo.
 Proof. intros. split; [lia|]. split; [lia|]. intros a Ha. lia. Qed.
 
 Lemma stk_bytes : forall m lo hi, stk m lo hi -> (lo <= hi)%Z ->
   exists bs, length bs = Z.to_nat (hi - lo) /\ bytes_at segs m lo bs.
-Proof.
-  intros m lo hi (H1 & H2 & H) Hle.
-  set (n := Z.to_nat (hi - lo)).
-  assert (G : forall k, (k <= n)%nat -> exists bs, length bs = k /\ forall i, (i < k)%nat -> mrd segs m (wa (lo + Z.of_nat i)) = nth_error bs i).
-  { induction k as [|k IH]; intros Hk.
-    - exists []. split; [reflexivity|]. intros i Hi; lia.
-    - destruct (IH ltac:(lia)) as (bs & Hlen & Hbs).
-      destruct (H (lo + Z.of_nat k)%Z ltac:(lia)) as [_ (b & Hb)].
-      exists (bs ++ [b]). split. { rewrite app_length; cbn; lia. }
-      intros i Hi. destruct (Nat.eqb_spec i k).
-      + subst i. rewrite nth_error_app2 by lia. rewrite Hlen, Nat.sub_diag. exact Hb.
-      + rewrite nth_error_app1 by lia. apply Hbs. lia. }
-  destruct (G n ltac:(lia)) as (bs & Hlen & Hbs). exists bs. split; [exact Hlen|].
-  split; [lia|]. split; [lia|]. intros i Hi. apply Hbs. lia.
-Qed.
+Proof. exact (Protected.bytes (seg_rom segs) (fun m x => wview segs m x <> None)). Qed.
 
 Lemma stk_carve : forall m lo hi (n : nat),
   stk m lo hi -> (lo <= hi - Z.of_nat n)%Z ->
@@ -188,26 +168,15 @@ Qed.
 
 Lemma stk_write : forall m lo hi a bs,
   stk m lo hi -> (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z -> stk (write_to_mem m (wa a) bs) lo hi.
-Proof.
-  intros m lo hi a bs (H1 & H2 & H) Ha Hl. split; [lia|]. split; [lia|]. intros x Hx.
-  destruct (H x Hx) as [Hw (b & Hb)]. split.
-  - apply wview_write_mono. exact Hw.
-  - unfold mrd. rewrite write_to_mem_spec by lia. rewrite wa_unsigned by lia.
-    destruct (Z.leb_spec0 a x); destruct (Z.ltb_spec0 x (a + Z.of_nat (length bs))); cbn [andb]; try (eexists; exact Hb).
-    destruct (nth_error bs (Z.to_nat (x - a))) eqn:E; [eexists; reflexivity|]. apply nth_error_None in E. lia.
-Qed.
+Proof. intros m lo hi a bs Stack Lo Hi.
+  exact (Protected.write (seg_rom segs) (fun m x => wview segs m x <> None) m lo hi a bs Stack Lo Hi
+    (wview_write_mono segs m (wa a) bs) (fun x => write_to_mem_spec bs m a x Lo Hi)). Qed.
 
 Lemma stk_transport : forall W m m' lo hi,
   stk m lo hi -> munch W m m' -> wmono m m' ->
   (forall x, (lo <= x < hi)%Z -> outside W x \/ exists b, m' (wa x) = Some b) ->
   stk m' lo hi.
-Proof.
-  intros W m m' lo hi (H1 & H2 & H) Hm Hw Hcase. split; [lia|]. split; [lia|].
-  intros a Ha. destruct (H a Ha) as [Hwa (b & Hb)]. split; [apply Hw; exact Hwa|].
-  destruct (Hcase a Ha) as [Ho | (b' & Hb')].
-  - exists b. unfold mrd in *. rewrite Hm; [exact Hb|]. rewrite wa_unsigned by lia. exact Ho.
-  - exists b'. unfold mrd. rewrite Hb'. reflexivity.
-Qed.
+Proof. intros W. exact (Protected.carry (seg_rom segs) (fun m x => wview segs m x <> None) (outside W)). Qed.
 
 Lemma stk_transport_disjoint : forall W m m' lo hi,
   stk m lo hi -> munch W m m' -> wmono m m' -> disjoint_from W lo (hi - lo) -> stk m' lo hi.

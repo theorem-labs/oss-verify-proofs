@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzOpenPathS.
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -44,30 +45,17 @@ Section GzOpenWrapU.
 
    
   Definition gzopen_spec_sU_stmt : Prop :=
-    forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
-           (F : bvmap 5 word) (fc : bv 32) (m : mem) (st : PState) (d : DS) (LB LBL : list block)
-           (path mode : list Z) (lo B : Z),
-      GzOpenS.cstr psegsUS str_out m (bv_unsigned a0) path -> 0 < bv_unsigned a0 ->
-      GzOpenS.kept SYS_B sched_fp rclientS (LB ++ LBL) sp tp (bv_unsigned a0) path ->
-      GzOpenSB.path_slackB psegsUS SYS_B sched_fp rclientS (LB ++ LBL) sp tp (bv_unsigned a0) path ->
-      Z.of_nat (length path) <= GzPathS.GZ_PATH_MAX ->
-      GzOpenS.cstr psegsUS str_out m (bv_unsigned a1) mode -> 0 < bv_unsigned a1 ->
-      GzOpenS.kept SYS_B sched_fp rclientS (LB ++ LBL) sp tp (bv_unsigned a1) mode ->
-      @GzOpenS.cpre rc psegsUS SYS_B RHEAP lbl_relS sched_rep rauxv_okS RATPS prelro0S GZOPEN_STACK_S GzOpenS.GZOPEN_TICKS
-        m st d LB LBL ra sp tp fc lo B ->
-      implM psegsUS (GzOpenS.gz_open_z path (-1) mode d) st
-        (GzOpenSU.gz_open_postU psegsUS SYS_B RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS bmapS gz_defrep gz_infrep
-           ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc LB LBL lo B m d)
-        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-            F (Z_to_bv 64 AddrUS.f_gzopen) fc None m (seg_rom psegsUS)).
+    @GzOpenPathS.statement rc psegsUS AddrUS.f_gzopen SYS_B RHEAP lbl_relS sched_rep sched_fp
+      rauxv_okS str_out RATPS prelro0S rclientS GZOPEN_STACK_S
+      (GzOpenSU.gz_open_postU psegsUS SYS_B RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS
+        bmapS gz_defrep gz_infrep).
 
-   
   Theorem gzopen_of_gz_openU :
     @GzOpenSUB.gz_open_spec_sU_stmtB rc psegsUS SYS_B RHEAP rpresS lbl_relS sched_rep sched_fp rauxv_okS str_out RATPS prelro0S
       rclientS AddrUS.f_gz_open bmapS gz_defrep gz_infrep GZOPEN_STACK_S ->
     gzopen_spec_sU_stmt.
   Proof.
-    intros H. unfold gzopen_spec_sU_stmt.
+    intros H. unfold gzopen_spec_sU_stmt, GzOpenPathS.statement.
     intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
            F fc m st d LB LBL path mode lo B C0 P0 K0 PS PL C1 P1 K1 CP.
     eapply (implM_evt psegsUS _ _ _

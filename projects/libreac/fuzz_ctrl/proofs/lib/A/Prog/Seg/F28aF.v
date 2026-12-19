@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module names, addresses and numbers changed; 343 of its 388 lines of code are new or changed and 351 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F28a.v, with its module paths and module names changed; 186 of its 257 lines of code are new or changed and 317 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -26,11 +27,11 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
@@ -48,7 +49,7 @@ Open Scope Z_scope.
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
 Module F28LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
-Module F28UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
+Module F28UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
 Module LPE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
 
 (* The UL engine's evt from the lib.Lib one: both are msteps of `ms_svc_pending ms = None /\ step = MachineOk ms'`
@@ -239,8 +240,8 @@ Lemma f28_body_of_F :
     ov_read_bytes rsegs m (Z_to_bv 64 A) 1 = Some [c] ->
     F28UE.evt rsegs
       (fun ms' => exists t0' t1' : word,
-         ms' = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS
-                 (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra sp gp tp t0' t1' t2 s0 s1
+         ms' = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS
+                 (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra sp gp tp t0' t1' t2 s0 s1
                    (Z_to_bv 64 (A + 1))
                        (Z_to_bv 64 (x1 + if RcLeaf.is_out (bv_unsigned c) then 1 else 0))
                        (Z_to_bv 64 (x2 + if RcLeaf.is_in (bv_unsigned c) then 1 else 0))
@@ -249,12 +250,12 @@ Lemma f28_body_of_F :
                        (Z_to_bv 64 (b7_f f (bv_unsigned c))) (Z_to_bv 64 (b7_f f (bv_unsigned c)))
                        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                   F (Z_to_bv 64 0x826c0) fc None m
-                    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs))
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS
-         (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5
+                    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs))
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS
+         (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5
             a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 0x8265c) fc None m
-            (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs)).
+            (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m A N x1 x2 x3 f c E0 E4 E5 E1 E2 E3 E6 E26 Hf Had Hrd.
@@ -275,8 +276,8 @@ Lemma f28_turn_of_F :
     ov_read_bytes rsegs m (Z_to_bv 64 A) 1 = Some [nth (8 + i) bs (Z_to_bv 8 0)] ->
     F28UE.evt rsegs
       (fun ms' => exists t0' t1' : word,
-         ms' = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS
-                 (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra sp gp tp t0' t1' t2 s0 s1
+         ms' = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS
+                 (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra sp gp tp t0' t1' t2 s0 s1
                    (Z_to_bv 64 (A + 1))
                        (Z_to_bv 64 (RcLeaf.cnt RcLeaf.is_out bs (S i)))
                        (Z_to_bv 64 (RcLeaf.cnt RcLeaf.is_in bs (S i)))
@@ -285,12 +286,12 @@ Lemma f28_turn_of_F :
                        (Z_to_bv 64 (RcPorts.pu_first bs (S i))) (Z_to_bv 64 (RcPorts.pu_first bs (S i)))
                        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                   F (Z_to_bv 64 0x826c0) fc None m
-                    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs))
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS
-         (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5
+                    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs))
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS
+         (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5
             a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 0x8265c) fc None m
-            (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs)).
+            (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m bs i A N E0 E4 E5 E1 E2 E3 E6 E26 Had Hrd.

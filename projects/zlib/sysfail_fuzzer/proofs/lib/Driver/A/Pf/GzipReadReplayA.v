@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReader Require Results.
 From Stdlib Require Import ZArith List Lia Permutation.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Export SA_A44_write_model.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetcReplayA GzipGetcReadTraceA GzipGetcInvokeA.
@@ -20,8 +21,7 @@ Local Open Scope Z_scope.
 Local Notation handle := (GzWriteSA.gz_ahandleA GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA GzRhinvCA.gz_rhinvCA).
 Local Notation impl := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA.
 Local Notation fuel := GzReadM.GZ_RD_FUEL.
-Definition model len g := fun hk:ZHooksS.gzhooks ZHooksS.zgS=>GzReadM.gzread_m StrError.strerror_m (@GzErrorS.gz_error_h)
-  (@GzReadFuel.rd_look StrError.strerror_m) (@GzReadFuel.rd_decomp StrError.strerror_m fuel) hk fuel (GzRdSFuel.GZ_RD_SFUEL g) fuel len g.
+Definition model len g := GzipReader.Results.public len g fuel (GzRdSFuel.GZ_RD_SFUEL g).
 
 Section Replay.
 Context {rc:runConstT} (resv:list (Z*Z)).

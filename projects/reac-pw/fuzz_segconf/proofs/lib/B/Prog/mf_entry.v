@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_s1.v, with its module paths, module names and numbers changed; 492 of its 627 lines of code are new or changed and 392 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/mf_entry_1.v, with its module paths and module names changed; 14 of its 52 lines of code are new or changed and 589 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin sha256 c3796c0b38f3666f32a3ecff43c9fdb55ead356833af6013a07c404bd0254509,
    unstripped twin 80e82127e8ca; 0x86140, 3,608 bytes): the segment S_MF_ENTRY of its walk, `S_MF_ENTRY_ok`, against the
    fixed cut statements of lib/B/Prog/m_file_m.v (S_MF_ENTRY B = (forall n, MF_HEAD_F B n) -> MF_EXIT_F B ->
@@ -78,7 +79,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaLibF SegObj SegPgBase SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import m_file_c m_file_m.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import mf_entry_d mf_entry_1 mf_entry_2.

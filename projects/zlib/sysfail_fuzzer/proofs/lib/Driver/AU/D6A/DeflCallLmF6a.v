@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require DAUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -115,7 +117,7 @@ Proof using fx ROM mem S p zp ds flush ra sp K FR RNG HA HKF HFR0 LMR HF.
   pose proof (zrh_PV _ _ _ _ _ _ _ HL) as HPV2.
   apartF 0%nat 1%nat A01. apartF 0%nat 2%nat A02. apartF 0%nat 3%nat A03. apartF 1%nat 2%nat A12. apartF 1%nat 3%nat A13.
   destruct (BoundInv.longest_match_shape X cur) as [ms Ems].
-  destruct (LMR RNG m S SP p X ra' regs cur Hret Hsc
+  destruct (DeflateWindow.Spec.find (LMR RNG m S SP p X ra' regs cur Hret Hsc
               ltac:(unfold ds6a_windowA; exact Cw) ltac:(unfold ds6a_prevA; exact Cp)
               ltac:(rewrite Lw; exact Hwb) ltac:(rewrite Lp; exact Hpb)
               ltac:(cbv [ds6a_SIZE]; lia_min)
@@ -136,8 +138,9 @@ Proof using fx ROM mem S p zp ds flush ra sp K FR RNG HA HKF HFR0 LMR HF.
               ltac:(rewrite Lw; exact FW)
               ltac:(rewrite Lw; exact (wsr_shzK RNG W (2 * ws) ltac:(lia) ltac:(lia) FWw))
               ltac:(rewrite Lp; exact FP)
-              ltac:(rewrite Lp; exact (wsr_shzK RNG PV (2 * ws) ltac:(lia) ltac:(lia) FPw)))
-    as (R & m' & Hms & R10 & Hfr & Hsc' & Hag & HGR').
+              ltac:(rewrite Lp; exact (wsr_shzK RNG PV (2 * ws) ltac:(lia) ltac:(lia) FPw))))
+    as (R & m' & Hms & R10 & Hfr & Hsc' & Outside & HGR').
+  pose proof (DeflateBlock.Spec.outside Outside) as Hag.
   replace (zw LmatchApi6a.A6A_LONGEST_MATCH) with ((waddr! AddrAUS.f_longest_match) : word) in Hms
     by (apply bv_eq; reflexivity).
   unfold LmatchApi6a.LM_FRAME6a in Hag.

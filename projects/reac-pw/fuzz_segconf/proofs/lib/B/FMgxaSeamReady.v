@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the note on w_H8 now cites fuzz_manifest's Reusable/YA0n.v and FMgxaSeamReady.v at a fuzz_manifest commit, says that this unit's world record (lib/B/YA0n.v) has the field too and that RtWH8.v's wh8_core discharges it, and names lib/B/Rt/RtWH8.v, where it said that the core did not have the field yet and named lib/A/Rt/RtWH8.v; point 6 calls w_H8 the world field of lib/B/YA0n.v, where it called it fuzz_manifest's; the READINESS comment cites chk_ok in lib/B/Bz/A/I_qck.v, which this file loads, where it cited lib/A/Bz/A/I_qck.v; and the comment on prefix_hull gives this image's sym 0x1029e = 0x10b77 and first zero-shadow range [0x10000, 0x20ff8), where it gave 0x10b4c and [0x10000, 0x210e0); the Copied from line above, which describes the file relocated for plugin-hostd/fuzz_command.asan, is that line of fuzz_command's lib/B/FMgxaSeamReady.v except that it ends on `TfibSyms -> SegBSyms` where fuzz_command's ends on `TfibSyms -> CmdBSyms`; and the comments on seam_ready_holds put READY at this unit's three predicates (copy_ready and set_ready of lib/B/FMgxa_mem.v, strn_ready of lib/B/RT_gxa_strnlen.v), where they said fm's. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* 2026-10-29: the world field w_H8 (fuzz_manifest's Reusable/YA0n.v:25 at a working-branch commit; this unit's
    world record has it too, lib/B/YA0n.v) is the Prop class RtWH8.WH8 (lib/B/Rt/RtWH8.v), taken as `Context {H8 : RtWH8.WH8}`
    in Section C and used at its one place (word_vis, fm :1091 at that commit); RtWH8.v's Instance wh8_core discharges it. *)
@@ -103,17 +104,17 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_printf_core_common.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_vfprintf_snf.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.CopyCall.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.SetCall.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.StrnlenCall.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_qck.
@@ -121,8 +122,8 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memcpyw.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec.StrFun.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamNormG.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxaSeamNormG.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamNorm.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxa_bzcj.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxa_mem.
@@ -137,7 +138,7 @@ Module GAF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module GCC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.CopyCall.
 Module GSC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.SetCall.
 Module GNC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.StrnlenCall.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.Shadow.
+Module BSh := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_qck.
@@ -146,24 +147,24 @@ Module BSW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strnlenw.
 Module NM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamNorm.
-Module NG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxaSeamNormG.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
 Module RSt := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc.RStep.
 Module BC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxa_bzcj.
 Module FMM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxa_mem.
 Module RSN := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_gxa_strnlen.
 Module SG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamGuard.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Spec.StrFun.
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.MemNorm.
 Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
 Module GXI := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GCA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GV := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module BzPE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Common.PropExec.
+Module BzPE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Common.PropExec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Step.
+Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
+Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
 (* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:110-113) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk RunConst PropExec MState ZBridge.
@@ -87,7 +88,7 @@ Theorem select {T:Type} F FB R (d:DS) s m c sv
     w=SA_A39_model.rd39_w d -> n=Z.of_N (SA_A39_model.rd39_b d) -> 0<=n<=32768 -> 0<=p<2^64 -> FP.fpk (ac_L F) R Rx -> fpA F Rx -> MemInvAc LR HP AI (arm_ctxA F FB) Rx dx s mx cx ->
     (exists lo mid,dframeA F FB lo mid sv mx) -> dfkA FB mx -> presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx ->
     ArmKitPA.mfSA 0 d dx -> dinv dx -> frm0 fy -> d_h dx=d_h d -> d_t dx=d_t d ->
-    (match w with None=>p=0 | Some (idx,e)=>exists g,SA_A37_proof.src37 dx cx idx e g p end) ->
+    (match w with None=>p=0 | Some (idx,e)=>exists g,ShadowGzipHandle.source dx cx idx e g p end) ->
     impl Rx (body w (Z.to_N n) k dx) s Q
       (MS (arm_regsSAU F FB (wz 2) ry (wz (ac_gp F)) (wz RATP_A) u0 u1 u2 (wz (Z.b2z k)) b1 b2 b3 b4 b5 b6 b7
         s6 (wz n) (wz p) s9 (wz ShadowA.SHB) (wz (V_A F)) u3 u4 u5 u6) frx (if p=?0 then wz SAU_DEPI else wz (AddrAUS.f_dsl_step+9924)) fy None mx (seg_rom image))) ->
@@ -123,6 +124,6 @@ Proof.
   - change 0 with (0+0). eapply ArmKitPA.mf_transA;eassumption || lia.
   - destruct w as [[idx e]|];[|exact found]. destruct found as (g & pv & slot & n & kind & payload & selected & pointed).
     exists g. split;[exact pv|]. split;[exact slot|]. split;[exact n|]. split;[exact kind|]. split;[exact payload|].
-    split;[now rewrite handles|]. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ArmStmtSA.pws in *. rewrite words;exact pointed.
+    split;[now rewrite handles|]. unfold ShadowGzipHandle.pointers in *. rewrite words;exact pointed.
 Qed.
 End Driver.

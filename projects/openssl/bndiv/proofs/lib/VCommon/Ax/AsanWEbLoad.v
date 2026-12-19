@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the entry-block loads follow the new block layout: AUX_OFF depends on the rseq flag, the auxv has the new keys and values with the rseq pairs, and the patterns cover the gap, AT_RANDOM and AT_EXECFN; export placeholders dropped). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExBytes.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxVal AxEntryRel AsanWEntry AsanWEb.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* AS/AsanNodesMmB = our text + 's own edits to theories/Common/AsanNodesMmB.v, 3-way merged (proposal md5 ); the old text is kept aside *)
 (* AS/AsanNodesMmB = our text + 's own edits to theories/Common/AsanNodesMmB.v, 3-way merged (proposal md5 ); the old text is kept aside. rdr: the munmap step carries cs_ok's co_rdr *)
-(* A1 split: each Section gains VSEGS + VSEGS_nx; srealizes, cfg and the syscall nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r(E) *)
+(* split: each Section gains VSEGS + VSEGS_nx; srealizes, cfg and the syscall nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r(E) *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,11 +11,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap Mprotect.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes RefNodes AllocSim MmapSim
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra AsanNodesMmLib AsanNodesLibE.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanCeil.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes RefNodes AllocSim MmapSim AsanAcct AsanAcctShape AsanPlacement BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanNodesMmLib AsanNodesLibE.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlanCore AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
 Unset Lia Cache.
 Unset Nia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
@@ -117,7 +117,7 @@ Proof.
   replace (bv_unsigned b + d + page_size - bv_unsigned b)%Z with (d + page_size)%Z in Hg by lia.
   apply andb_prop in Hg as [Hg Hbud]. apply andb_prop in Hg as [Htop Hrf].
   apply Z.leb_le in Htop. apply Z.leb_le in Hbud.
-  (* port727 candidate: 's page-granular brk budget, brk_grow_bytes = the page-rounded growth
+  (* 's page-granular brk budget, brk_grow_bytes = the page-rounded growth
      (lps Common 's RefNodes.brk_grow_ok_aligned_intro reads it the same way) *)
   replace (Z.max 0 (bv_unsigned b + d - bv_unsigned b))%Z with d in Hbud by lia.
   repeat split; [exact Htop | exact Hrf | lia].
@@ -595,12 +595,12 @@ Proof.
         unfold iv_disjoint; cbn [fst snd]; rewrite Udw in D |- *; lia
     | |- model_ivs_wf _ =>
         apply model_ivs_wf_with_vmmaps; [exact co_wf0 | apply ivs_wf_cons; [exact Wb | exact Wf] | exact (proj1 (proj2 co_wf0)) | reflexivity]
-    | |- Forall (fun iv => Forall (iv_disjoint iv) _) _ =>      (* port727 candidate: co_mres for the new brk map *)
+    | |- Forall (fun iv => Forall (iv_disjoint iv) _) _ =>      (* co_mres for the new brk map *)
         rewrite Hvm'; unfold h'; cbn [vm_maps vm_reserved]; constructor; [|exact co_mres0];
         apply Forall_forall; intros [ib isz] Hin;
         pose proof (RefNodes.region_free_In _ _ dw ib isz Hrf ltac:(apply in_app_iff; left; exact Hin)) as D;
         unfold iv_disjoint; cbn [fst snd]; rewrite Udw in D |- *; lia
-    | |- incl _ _ =>      (* port727 candidate: co_vdso; the brk step keeps the kernel, the reservations and vdso_top's inputs *)
+    | |- incl _ _ =>      (* co_vdso; the brk step keeps the kernel, the reservations and vdso_top's inputs *)
         exact co_vdso0
     | |- Forall _ (vm_maps _) =>
         rewrite Hvm'; unfold h'; cbn [vm_maps]; constructor; [|exact co_bounds0];
@@ -1133,7 +1133,7 @@ Proof.
   specialize (HK E (regupd R (Z_to_bv 5 (Z.of_nat 10)) (Z_to_bv 64 0)) FULL' model' (conj (env_agree_refl' _ _) (env_agree_refl' _ _))).
   unfold cfg_of in HK. replace (pc cs') with (pc cs + 4) in HK by reflexivity. rewrite bv5_10. apply HK; [|reflexivity]. clear HK.
   assert (PM : vm_maps (m_vmmaps model') = map_remove (vm_maps (m_vmmaps model)) addr).
-  { (* port727 candidate: 's munmap_model subtracts the range; the range is exactly the one map
+  { (* 's munmap_model subtracts the range; the range is exactly the one map
        amap_den E m (UNIQ, DISJl), so the subtraction removes that map (MmapSim.maps_subtract_exact); lps Common
        's proof *)
     transitivity (maps_subtract (vm_maps (m_vmmaps model)) (bv_unsigned addr)

@@ -56,6 +56,7 @@
    so this file reaches no file that fixes fm's stack bands). New file. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMsnprintfSnp.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMsnprintfSnp.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMsnprintfSnp.v keeps its donor's comment text) is kept as lib/A/FMsnprintfSnp.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -78,7 +79,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMsnprintfGk0 FMsn
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMsnprintfG0.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMsnprintfGwrc.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts SnShared SnSx.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMsnprintfVa.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.FMsnprintfVa.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMsnprintfSk.
 Import ListNotations.
 Open Scope Z_scope.

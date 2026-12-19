@@ -18,7 +18,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Mem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtPFShared RtPFSeg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -27,7 +27,7 @@ Local Open Scope Z_scope.
 Module SM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec.SegModel.
 Module SP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.seg_spec.
 (* the released printf pieces and renderer that RtPFSeg's PRel embeds (seg_step (PRel Pd) renders RtPFPf.pf_dec) *)
-Module PF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt.RtPFPf.
+Module PF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Rt.RtPFPf.
 
 (* ======================================= lists ======================================= *)
 Lemma mr_nth_firstn : forall {A} (l : list A) n i d, (i < n)%nat -> nth i (firstn n l) d = nth i l d.

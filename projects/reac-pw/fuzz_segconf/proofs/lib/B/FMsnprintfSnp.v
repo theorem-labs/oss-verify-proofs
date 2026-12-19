@@ -46,6 +46,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSnp.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 1 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); names: TfibSyms -> SegBSyms. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fm's snprintf over the shared contracts: __wrap_snprintf 0x41314 (`j 0x45c90`) and __interceptor_snprintf 0x45c90
    (frame 0x60; a3..a7 spilled at sp + 0x38, the va area at the entry sp - 40; TryAsanInitFromRtl; the vsnprintf
    interceptor (str, size, format, ap = the va area)) from the vsnprintf interceptor's shared contract, generic in the
@@ -79,7 +80,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfImg FM
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfGk0 FMsnprintfGt0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfG0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMsnprintfGwrc.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfVa.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfSk.
 Import ListNotations.

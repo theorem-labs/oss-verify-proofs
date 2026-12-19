@@ -1,16 +1,18 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipRewind Require RewindPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipSeek Require PositionPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top Require Import AsmBindP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS LibBlkMap.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Keep4951S.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ArmStmtS LibRepP GzRepsC DPSImg AddrPS SchedRepS GzSeekPSK GzHinvRewindP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzSkTopK GzRewindPK.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require RMalloc_iface RMallocTree RMallocRep.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdLawsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiLawsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepLawsP ZtTfpS PSpPres A_noteGO.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_vfprintf GzqLeafPf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_vfprintf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require hget0_siteS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_A50_proof S_A51_proof.
 Open Scope Z_scope.
@@ -62,7 +64,7 @@ Section ArmsP5051.
     - tw.
     - note.
     - reflexivity.
-    - exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzSkTopK.gzseek_spec_sK rc).
+    - exact (@PositionPlain.lower rc).
     - exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec.Keep4951S.bud_keep_50S SCP SD SI SG SF).
     - exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec.Keep4951S.blk_keep_50S SCP SD SI SG SF).
   Qed.
@@ -82,8 +84,8 @@ Section ArmsP5051.
     - note.
     - exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.hget0_siteS_proof.hget0_siteS_proof.
     - reflexivity.
-    - exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRewindPK.gzrewind_spec_sK rc).
-    - exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzqLeafPf.gzerror_stmtPS_proof.
+    - exact (@RewindPlain.lower rc).
+    - exact InspectPlain.error.
     - exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzHinvRewindP.gz_rhinv_rewindC.
     - exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzHinvRewindP.gz_rhinv_modelC.
     - exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec.Keep4951S.bud_keep_51S SCP SD SI SG SF).

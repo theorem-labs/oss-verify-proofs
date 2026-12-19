@@ -16,7 +16,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced
   PropExec CatExec CatSim SeqExec StoreOk ShapeAlg Nodes Hoare Frame
   MmapSim AllocSim FileSim AgentLib ArgvEnv MuslStrlen RefLayout
   SymExec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX SymDriveH4
-  Spec LibWritev RefNodes S8ExitBase S8Exit RefMemcpyLib S8MemcpyBase S8Memcpy S8Memchr S8Strnlen
+  Spec LibWritev RefNodes S8ExitBase S8Exit RefMemcpyLib S8MemcpyBase S8Memchr S8Strnlen
   S8Startup S8StartupFacts S8MainEntry LibTail ArgvSpan.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require S8OpenFail_defs S8OpenFail_tail2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/R_small.v, with its module paths and addresses changed; 3 of its 35 lines of code are new or changed and 17 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Bz/A/R_small.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/Bz/A/R_small.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Bz/A/R_small.v at a working branch modulo module paths; module paths for this tree. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz Require BvWfKernel.
 (* [comment removed for export] *)
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz Require BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib Require Import Tac ImageA.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

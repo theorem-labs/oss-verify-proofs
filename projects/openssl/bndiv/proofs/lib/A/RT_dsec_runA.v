@@ -1,17 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS MState.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface D_defs D_kit R_sizeclass R_cache_defs R_prim_defs
-  R_glue_defs R_m2s R_thread R_poison R_prim_kit R_depot_defs R_quar_defs R_qrec_defs R_qrecycle R_qdorec R_qcbrec
-  R_sec_defs R_secgbb R_qcbrec_S R_flushshadow R_mmapordie R_secdealloc R_secdealloc_p3 R_secdealloc_A
-  RT_state RT_rep RT_frame RT_trans RT_sep RT_freelift RT_geo0 RT_fkit RT_freestate RT_freeA RT_freeA2 RT_maltail
-  RT_drain_defs RT_drain_pure RT_drain_led RT_drain_kit RT_drain_geo RT_drain_ldefs RT_drain_loop
-  RT_drain_istmt RT_drain_qcbp RT_drain_itemp RT_dsec_fkit RT_dsec_kit RT_dsec_defs RT_dsec_geo RT_dsec_art.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface A.D_defs A.D_kit B.R_sizeclass A.R_cache_defs A.R_prim_defs
+  A.R_glue_defs A.R_m2s A.R_thread A.R_poison A.R_prim_kit A.R_depot_defs A.R_quar_defs A.R_qrec_defs A.R_qrecycle A.R_qdorec A.R_qcbrec
+  A.R_sec_defs A.R_secgbb A.R_qcbrec_S A.R_flushshadow A.R_mmapordie A.R_secdealloc A.R_secdealloc_p3 A.R_secdealloc_A
+  A.RT_state A.RT_rep A.RT_frame A.RT_trans A.RT_sep A.RT_freelift A.RT_geo0 A.RT_fkit A.RT_freestate A.RT_freeA A.RT_freeA2 A.RT_maltail
+  A.RT_drain_defs A.RT_drain_pure A.RT_drain_led A.RT_drain_kit A.RT_drain_geo A.RT_drain_ldefs A.RT_drain_loop
+  A.RT_drain_istmt A.RT_drain_qcbp A.RT_drain_itemp A.RT_dsec_fkit A.RT_dsec_kit A.RT_dsec_defs A.RT_dsec_geo A.RT_dsec_art.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -35,7 +35,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import m_set_
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTransportBLeafb TransportFevt.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require LeafCgKit LeafCgGlue AsanKA tagged_of_c
   tagged_of_cg.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import check_latest_sent_seg_model.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Prog.check_latest_sent_seg_model.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require check_latest_sent_seg_kit
   check_latest_sent_seg_runs.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TCb.

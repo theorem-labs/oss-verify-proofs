@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState Walk Mem.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlib
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A39_row SA_A39_steps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A39_row SA_A39_steps.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg ArmStmtSAU SAUSpFrame RTlsA ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzReadSAU.
@@ -36,7 +37,7 @@ Context {rc:runConstT}.
 Variables (F:actxA) (FB:Z) (sv:list word) (idx:N) (n p:Z) (keep:bool).
 Local Notation pres := (presFA AI (arm_ctxA F FB) (winArmSAU F FB)).
 Definition returned_for (data:Z->list Z->mem->Prop) request R d m (x:(Z*list Z*gzst)*DS) s' R' ms :=
-  let '(result,bytes,g',dx):=x in let filed:=SA_A37_proof.hs37 idx n g' dx in
+  let '(result,bytes,g',dx):=x in let filed:=ShadowGzipHandle.store idx n g' dx in
   exists k c' m' fc fr (ra a1 a2 a3 a4 a5 a6 a7 t0 t1 t2 t3 t4 t5 t6:word),
     ms=MS (arm_regsSAU F FB (wz 2) ra (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz result) a1 a2 a3 a4 a5 a6 a7
            (wz (Z.b2z keep)) (wz request) (wz p) (wz (FB+272)) (wz SHB) (wz (V_A F)) t3 t4 t5 t6)
@@ -60,7 +61,7 @@ Definition after resv request (e:DslState.handle zobj) g : Z*list Z*gzst -> MD P
 
 Theorem join_with (data:Z->list Z->mem->Prop) (lower:forall val bytes mm,data val bytes mm -> -1<=val)
     request (range:0<=request<=32768) resv R0 (d0:DS) m0 R (d:DS) s m ms e g :
-  actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> ABase.ablk FB (FB+1024) -> FB mod 64=0 -> length sv=13%nat ->
+  actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> FB mod 64=0 -> length sv=13%nat ->
   FP.fpk (ac_L F) R0 R -> pres m0 m -> ArmKitPA.mfSA 0 d0 d -> d_pc d<=d_fe d ->
   d_out_bytes d0+239*64<2^63 -> 0<p -> (idx<16)%N -> DslState.h_p e=Some (ZO_gz g) -> n=DslState.h_n e ->
   (forall result bytes g' dx sx Rx mx,0<result -> (exists mm,data result bytes mm) ->
@@ -79,7 +80,7 @@ Proof.
   { apply (positive result bytes g' dx sx Rx ms' has_data (ex_intro _ mm payload) facts). }
   subst ms'. assert (small:result=0 \/ result=(-1)) by (pose proof (lower _ _ _ payload);lia).
   rewrite number in ticks,mem,invariant,selected.
-  set (filed:=SA_A37_proof.hs37 idx (DslState.h_n e) g' dx) in *.
+  set (filed:=ShadowGzipHandle.store idx (DslState.h_n e) g' dx) in *.
   assert (total:ArmKitPA.mfSA k d0 filed) by (exact (ArmKitPA.mf_transA 0 k d0 d filed effects ticks ltac:(lia) ltac:(lia))).
   assert (no_data:(0 <? result)=false) by (apply Z.ltb_ge;destruct small;lia).
   cbn [fst snd]. rewrite no_data.

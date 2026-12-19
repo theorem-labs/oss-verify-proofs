@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGets Require Spec Combined EntryCombined.
 From Stdlib Require Import ZArith List Lia Decidable.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Frame Walk.
@@ -150,25 +151,8 @@ Qed.
 #[local] Abbreviation state := (GzipGetsPublicEntryAU.state_for rep).
 #[local] Abbreviation DS := (dstate AsanCtrl.aptr zt zobj).
 
-Definition call_return F FB R d0 m sv i serial p len (r:(option (list Z)*gzst)*DS) sy Ry ms :=
-  let '((out,g),dy):=r in let filed:=SA_A43_proof.hs43 dy i g serial in
-  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AFpZone.fpk (ac_L F) R Ry /\ exists c my k fc s9 s10,
-    state F FB Ry filed sy my c sv /\ SA_A43_proof.room43 d0 k filed /\ 0<=k<=60 /\
-    SA_A43_proof.gzslot43 filed c i g p /\ (gz_mode g=GZ_READ \/ gz_mode g=GZ_WRITE) /\
-    presFA AI (arm_ctxA F FB) (winArmSAU F FB) m my /\ GzipGetsLineAU.line my out /\ frm0 fc /\
-    BufferContractAU.ret37 F FB (wz 2) DriverAstrGetsContextAU.SA43_RET_GETS
-      (wz (match out with None=>0 | Some _=>AddrAUS.d_sc_io end))
-      (wz len) (wz p) (wz (FB+208)) s9 s10 (wz (V_A F)) fc my ms.
-
-Definition call_for (domain:DS->gzst->Prop) := forall F FB R d0 d s m c sv i e g p b fc ms,
-  domain d0 g -> GzipGetsOperandsA.length_arg d0=(b,d) ->
-  pick d0=Some (i,e) -> h_p e=Some (ZO_gz g) -> h_kind e=K_GZ ->
-  DriverAstrGetsContextAU.ctx resv F FB sv -> state F FB R d s m c sv -> SA_A43_proof.room43 d0 0 d ->
-  SA_A43_proof.hslot43 d c i e p -> GzBoundS.gz_runU (d_steps d-1) g -> 0<Z.of_N b<=32768 -> frm0 fc ->
-  (exists mx,OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit mx /\
-             presFA AI (arm_ctxA F FB) (winArmSAU F FB) mx m) -> GzipGetsPublicEntryAU.callsite F FB p (Z.of_N b) fc m ms ->
-  implMDA R (SA_A43_proof.mGG43 resv (Z.of_N b) g d) s (call_return F FB R d0 m sv i (h_n e) p (Z.of_N b)) ms.
-
+Definition call_return := @EntryCombined.returned rc.
+Definition call_for := EntryCombined.call_for resv.
 Definition pending_call := call_for (fun d _=>GzipGetsCases.remaining d).
 Definition reached_call := call_for (fun d g=>GzipGetsCases.remaining d /\ gz_mode g=GZ_READ /\
   GzipGetcInvokeAU.conditions g /\ 0<gz_want g).
@@ -179,10 +163,12 @@ Proof.
   exact (call F FB R d0 d s m c sv i e g p b fc ms outside).
 Qed.
 
-Local Lemma from_call_for domain (gets:call_for domain) d :
+Local Lemma from_call_for domain
+    (service : GzipGets.Spec.contract (GzipGets.Combined.image resv domain)) d :
   (forall i e g, pick d=Some (i,e) -> h_p e=Some (ZO_gz g) -> domain d g) ->
   GzipGetsCases.remaining d -> on_input d.
 Proof.
+  pose proof (GzipGets.Combined.lower resv domain service) as gets.
   intros selected outside F FB R s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7
     s6 s7 s8 s9 t3 t4 t5 t6 fr fc m ok top block fp (c & mc) saved (real & _ & _) fake inv room bits reserved -> -> form cap (gzip & _) kit.
   pose proof outside as (i & e & g & chosen & payload & positive & _).
@@ -211,7 +197,7 @@ Proof.
       first [eassumption|lia].
 Qed.
 Theorem from_call (gets:pending_call) d : GzipGetsCases.remaining d -> on_input d.
-Proof. intros outside. eapply from_call_for; [exact gets|intros;exact outside|exact outside]. Qed.
+Proof. intros outside. eapply from_call_for; [apply GzipGets.Combined.lift; exact gets|intros;exact outside|exact outside]. Qed.
 
 Theorem from_reached_call (gets:reached_call) :
   DriverAstrScopedOperationAU.at_dispatch resv DriverGzipFrames.slots 43%N.
@@ -223,7 +209,7 @@ Proof.
   - eapply (early d item start);eassumption.
   - eapply (one d single);eassumption.
   - eapply (buffered d line);eassumption.
-  - eapply (from_call_for _ gets d);try eassumption.
+  - eapply (from_call_for _ (GzipGets.Combined.lift resv _ gets) d);try eassumption.
     intros i e g picked payload. split;[exact outside|].
     exact (GzipGetsCallModel.reached_reader d i e g table outside picked payload).
 Qed.

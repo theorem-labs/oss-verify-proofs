@@ -7,7 +7,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import PropExec MState ITree Nodes Decode Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Malloc Prog KInv KStep Relim.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.FO.P04 Require Import Mmap Mprotect MmapComplete.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.FO.P04 Require Import Mmap Mprotect MmapComplete.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

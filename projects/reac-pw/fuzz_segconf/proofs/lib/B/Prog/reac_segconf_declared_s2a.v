@@ -11,6 +11,7 @@
    over the pass index. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words_s3.v, with its module paths and module names changed; 887 of its 1005 lines of code are new or changed and 755 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/reac_segconf_declared_s2.v, with its module paths changed; 468 of its 549 lines of code are new or changed and 924 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Facts segment S2 of the image-B walk of reac_segconf_declared uses (fuzz_segconf.asan-ubsan; interface
    reac_segconf_declared_d.v; the walk itself is reac_segconf_declared_s2.v): what a cut state of the walk holds
    that the cut invariants do not state, and what the call of reac_declared_vlan_split at 0x8a040 asks.
@@ -42,7 +43,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Mem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa PaSB PaLibF.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.PaSB B.Prog.PaLibF.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaDenot PaCall PaNoChain.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
 reac_declared_vlan_split_c reac_declared_vlan_add_c reac_segconf_declared_c reac_segconf_declared_d

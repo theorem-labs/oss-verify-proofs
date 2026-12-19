@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair and its reserved region); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMbz_clean.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
 (* A lib/A/Bz body walk run on the CLEANED store, carried back to the real one.
    Every Bz walk takes `Mem.mem_inv asegs m` (A/Bz/Lib/Mem.v:97-103): the store holds no byte at a read-only image
@@ -29,14 +30,14 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMH_Base 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require YF0x.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require FMbz_str.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_qck.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Exec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Img0.
@@ -46,14 +47,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
 Module R6 := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
+Module BPE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.Shadow.
+Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
+Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_qck.
 Module LEX := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Exec.
 

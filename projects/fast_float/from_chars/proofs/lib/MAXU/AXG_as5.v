@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.ZC Require MallocWfRepr MallocWf
 From OSSVerify.Proofs.fast_float.from_chars.lib.ZC Require MallocWfRepr.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocModel OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocInv OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocLemmasBase OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMeta.MallocWfInv OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfRepr OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfMain OSSVerify.Proofs.fast_float.from_chars.lib.ZC.MallocWfRepr.MallocWfSlot.
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import AxMng MngRepr MngHeap MngImage MngSurgery MngCtx MngCtx2 MngExc MngNtfPre MngNtfC MngWb MngGM AXG_ntfm AXG_ntfg.
-From OSSVerify.Proofs.fast_float.from_chars.lib.MAXU Require Import AxBits AxMalloc MngZ MngNtfM MngNtfS AXF_mb0z AXG_nQ AXG_nD AXG_tam AXG_as1 AXG_as2 AXG_as4 AxTry.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import MAXU.AxBits MAXU.AxMalloc MAXU.MngZ MAXU.MngNtfM MAXU.MngNtfS MAXU.AXF_mb0z MAXU.AXG_nQ MAXU.AXG_nD MAX.AXG_tam MAXU.AXG_as1 MAXU.AXG_as2 MAXU.AXG_as4 MAXU.AxTry.
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAXU Require AXF_actbz.
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAXU Require AXF_actbz.
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAXU Require AXF_actbz.

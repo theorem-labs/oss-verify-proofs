@@ -5,8 +5,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode Image InitMem.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe MSafeP MPaths STree Malloc Stdio Adapter Driver
-  PState Prog StepB KLink KEv KEvP ModelInv ImgFacts EquivShared EquivProg RSim RSimProg SizeHist PTotal ProgA LB_StmtA LB_Main FreshIface TargetSafeC ModelInvC.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe MSafeP MPaths.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc Stdio Adapter Driver PState Prog StepB KLink KEv KEvP ModelInv ImgFacts EquivShared EquivProg RSim RSimProg SizeHist PTotal ProgA LB_StmtA LB_Main FreshIface TargetSafeC ModelInvC.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import CTree.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import CMonad CRSim ProgC ProgAC ModelOKC.

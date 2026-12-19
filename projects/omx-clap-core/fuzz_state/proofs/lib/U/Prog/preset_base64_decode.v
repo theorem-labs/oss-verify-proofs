@@ -12,7 +12,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import preset_base64_decode_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Tac Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import strlen_c memchr_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec WriterSpecFacts.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import preset_base64_decode_blocks.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree Startup_kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU GzRepsC GzRepsCFrame GzHandleSU GzHinvMsgSU GzClearerrSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU GzArmCallSU GzArmCallSUf GzRefileMachSU HStoreKitSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSU GzArmCallSUf GzRefileMachSU HStoreKitSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A37_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require ArmsGzqS.
@@ -249,7 +250,7 @@ Section Arm56SU.
         change (d_alloc_n d) with (d_alloc_n d2) in RMy.
         rewrite TK, TK1. unfold GzRunFacts.gz_tick_end. cbn [ZHooksS.gs_tick ZHooksS.gs0].
         assert (NZ : GzRunS.gz_ntick es1 = 0%nat) by lia.
-        rewrite NZ, (ZLiftFacts.ticks_eq 0 (d_alloc_n d2)) by lia. lia. }
+        rewrite NZ. reflexivity. }
       assert (TKR : 0 <= d_alloc_n d3 < 2^31).
       { rewrite TKE. destruct ROOM as (_ & RM1 & _). unfold ARM_TICKS_MAX in RM1. change (d_alloc_n d2) with (d_alloc_n d).
         pose proof (vw_alloc_n _ WF2) as WA2. change (d_alloc_n d2) with (d_alloc_n d) in WA2. lia. }
@@ -377,7 +378,7 @@ Section Arm56SU.
       { rewrite GM1. unfold GzqLeaf.gz_mode_ok. destruct GMODE as [-> | ->]; [reflexivity| apply orb_true_r]. }
       destruct GE as (GE1 & GE2 & GE3 & GE4 & GE5 & GE6 & GE7 & GE8).
       unfold SU_GQ_ERR.
-      eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (SPD + 128) (GzStateS.gz_mode g1) (GzStateS.gz_err g1) msg m4 FR fc).
+      eapply (InspectUbsan.error _ pv (SPD + 128) (GzStateS.gz_mode g1) (GzStateS.gz_err g1) msg m4 FR fc).
       { exact MI4. }
       { right. split; [| exact PTR].
         split; [exact GE1|]. split; [exact GE2|]. split; [exact GE3|]. split; [exact GE4|]. split; [exact GE5|].
@@ -400,7 +401,7 @@ Section Arm56SU.
         cbn [disjoint_from]. split; [clear - HA1 SPA; lia| exact I]. }
       unfold GzqLeaf.gzeof_cells in GC3. destruct GC3 as (GC1 & GC2 & GC4 & GC5 & GC6 & GC7).
       unfold SU_GQ_EOF.
-      eapply (GzqLeafPfU.gzeof_stmtSU_proof _ pv (GzStateS.gz_mode g1) (GzStateS.gz_past g1) m5 FR fc);
+      eapply (InspectUbsan.eof _ pv (GzStateS.gz_mode g1) (GzStateS.gz_past g1) m5 FR fc);
         [exact MI5| right; split; [| exact PTR]; split; [exact GC1|]; split; [exact GC2|]; split; [exact GC4|]; split; [exact GC5|];
                     split; [apply TRH5; [exact GC6| cbn; lia]| apply TRH5; [exact GC7| cbn; lia]]|].
       intros z11 z12.

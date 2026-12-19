@@ -2,11 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.E1 Require Import SymEx2Expr DeflM.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.zspec.zmodel Require Import
-  ZIface DeflateState Trees TreeModel SendModel DeflateLz DeflateBlk Deflate FillWinModel
-  RefFlushPend1 RefDeflateEnd1 RefDeflateHdrKit RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr4 RefDeflateHdr5 RefDeflateTrl1.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.D6S Require Import Defl6_1 Defl6_2 Defl6_3 Defl6_4 Defl6_5 Defl6_6.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.E1 Require Import SymEx2Expr DeflM.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees TreeModel SendModel DeflateLz DeflateBlk Deflate FillWinModel RefFlushPend1 RefDeflateEnd1 RefDeflateHdrKit RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr4 RefDeflateHdr5 RefDeflateTrl1.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6S Require Import Defl6_1.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.D6S Require Import Defl6_2 Defl6_3 Defl6_4 Defl6_5 Defl6_6.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -14,7 +13,7 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Definition dlive (ds : deflate_state) (f : Z) : Prop :=
   (f = 0 \/ f = 3 \/ f = 4)
   /\ dstat_live (ds_status ds)
@@ -71,10 +70,10 @@ End Stages.
 
 End FXG.
 Global Strategy expand [X1 X2 X3 X4h X4 X5 BS X6 X6d X6f X7 X8 live_tail live_core bd_st].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 End FXG.
 Global Strategy expand [hdr_st pend_pc bst_st bst_pc bc64_cond bc64_pc t1_pc t1_st trl_st t2_st Defl6_2.fpa_pc Defl6_2.avail_pc].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 
 Section Safe.
@@ -124,12 +123,12 @@ Definition dsafe6 (ds : deflate_state) (f : Z) : Prop :=
 End Safe.
 End FXG.
 Global Strategy expand [fp_pre6 dsafe6 dlive G3 G4 G7].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 
 End FXG.
 Ltac peq := cbv beta iota zeta; apply (f_equal2 pair); [exact eq_refl | reflexivity].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 Lemma zhdr0_small : forall X, ds_w_bits X = 15 -> ds_level X = 6 -> ds_strategy X = 0 -> ds_strstart X = 0 -> zhdr0 X = 30848.
 Proof using. intros X A B C D. unfold zhdr0. rewrite A, B, C, D. reflexivity. Qed.

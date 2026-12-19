@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
                                                   
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -64,8 +66,9 @@ Definition deflate_bfn_cpsG (bf : deflate_state -> Z -> deflate_state * block_st
   (length (cs_out_rev (ds_strm (fst (bf d flush)))) <= length rest0)%nat ->
   cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc pc m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L rest0 lo (bv_unsigned sp)) (COST L d) m
-            (fun v m' => v = wz (bs_code (snd (bf d flush)))
-                         /\ DREP haI bsegs m' L (fst (bf d flush)) /\ dout bsegs m' L rest0 (ds_strm (fst (bf d flush))))).
+            (fun v m' => v = ReturnFrame.status bs_code (bf d flush) /\
+               ReturnFrame.block (fun next => DREP haI bsegs m' L next)
+                 (fun next => dout bsegs m' L rest0 (ds_strm next)) None (bf d flush))).
 
 Definition deflate_huff_cpsG : Prop := deflate_bfn_cpsG deflate_huff huff_safe hbs_ok huff_fe ZA_DEFLATE_HUFF ZA_HUFF_STACK ZA_HUFF_COSTG.
 Definition deflate_rle_cpsG : Prop := deflate_bfn_cpsG deflate_rle rle_safe rbs_ok rle_fe ZA_DEFLATE_RLE ZA_RLE_STACK ZA_RLE_COSTG.

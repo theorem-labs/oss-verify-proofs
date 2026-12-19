@@ -11,9 +11,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require AsanRTFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrFun StrFun2.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrBytes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrFun U.Spec.StrFun2.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrBytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrWin.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import strchr_wrap_c fourbyte_strstr_c twoway_strstr_c strstr_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMss_shv FMss_TwAsan FMss_twoway_strstr_c FMss_strstr_c FMss_strchr_wrap_c.

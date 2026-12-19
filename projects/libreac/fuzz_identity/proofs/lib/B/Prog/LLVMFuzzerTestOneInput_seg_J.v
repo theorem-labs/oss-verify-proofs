@@ -7,6 +7,7 @@
    relocated core are parameters of the Section, and the measured needs of this build's entry (events, live
    bytes, stack) are stated beside it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput.v; 99 of its 169 lines of code are new or changed and 157 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment J of LLVMFuzzerTestOneInput's build-B walk (fuzz_identity.asan-ubsan), +0x1388 .. +0x1988
    (0x81afc .. 0x820fc, 384 slots): seg_J of lib/B/Prog/LLVMFuzzerTestOneInput_inv.v, chained from its pieces.
    The cuts and one `Prop` per piece are in lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_pre.v, the six copy loops in
@@ -57,7 +58,7 @@ LLVMFuzzerTestOneInput_seg_J_fits.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 LLVMFuzzerTestOneInput_seg_J_dpcpy LLVMFuzzerTestOneInput_seg_J_lit1 LLVMFuzzerTestOneInput_seg_J_lit2
 LLVMFuzzerTestOneInput_seg_J_lit3 LLVMFuzzerTestOneInput_seg_J_stemcpy LLVMFuzzerTestOneInput_seg_J_w4cpy.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

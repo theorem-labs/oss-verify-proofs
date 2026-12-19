@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require NullAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Adler Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -497,7 +499,7 @@ Lemma adler32_isdA : forall (RNG : footprint) (adler A v : Z) (bs : list Z)
                     (CkModel.adler32_z_model adler bs) lo m)
        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
            FR (Z_to_bv 64 CkAImg.ACK_ADLER32) fc None m (seg_rom psegsAS)).
-Proof. intros. eapply AdlA_closed.adler32_A; eassumption. Qed.
+Proof. intros. eapply Contracts.Adler.Asan.adler32_A; eassumption. Qed.
 
 Definition A_ISD_D548 : Z := (addr! (AddrAS.f_inflateSetDictionary + 0x154)).        
 
@@ -575,7 +577,7 @@ Proof.
    
   do 7 zstep.
    
-  ccallI (AdlA_closed.adler32_null_A RNG) lo USP; [ckpI USP .. |]. rename POST into ST. rename MI0 into MI.
+  ccallI (Contracts.Checksum.NullAsan.adler32_null RNG) lo USP; [ckpI USP .. |]. rename POST into ST. rename MI0 into MI.
    
   do 5 zstep.
   pose proof (ck_buf_atI RNG m _ dp dc _ lo CB MU

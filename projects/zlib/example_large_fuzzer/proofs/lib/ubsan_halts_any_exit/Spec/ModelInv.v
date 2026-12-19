@@ -4,14 +4,21 @@
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Monad MSafe STree Malloc Stdio ZApi ZHarness ZInst ZTarget Target TargetSafe Driver Prog KInv KStep KStepC.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad MSafe.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Stdio.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target TargetSafe Driver Prog KInv KStep KStepC.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit Require Import TopLevel.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Image.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Ltac splits := repeat (lazymatch goal with |- _ /\ _ => split | |- _ => fail end).
 Section WithCeiling. Context {CE__ : Ceiling}.
@@ -52,7 +59,7 @@ Lemma own_after_node : forall X s mo n rsp mo' evs,
 Proof.
   intros X s mo n rsp mo' evs Ho Hsafe Hst Hvm. destruct (Hown_minv _ _ _ Ho) as [Hmi Hh].
   destruct (minv_preserved n mo rsp mo' evs Hmi Hh Hsafe Hst) as [Hh' Hmi'].
-  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk. (* TRIAL sem727 *)
+  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk.
   eapply Hown_fds; eauto.
 Qed.
 
@@ -253,7 +260,7 @@ Lemma GI_after_node : forall X s mo n rsp mo' evs,
 Proof.
   intros X s mo n rsp mo' evs Ho Hsafe Hst Hvm. destruct (GI_minv _ _ _ Ho) as [Hmi Hh].
   destruct (minv_preserved n mo rsp mo' evs Hmi Hh Hsafe Hst) as [Hh' Hmi'].
-  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk. (* TRIAL sem727 *)
+  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk.
   eapply GI_fds; eauto.
 Qed.
 

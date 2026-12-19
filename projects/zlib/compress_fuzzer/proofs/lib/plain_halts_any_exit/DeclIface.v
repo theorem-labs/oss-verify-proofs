@@ -814,7 +814,7 @@ Proof. vm_compute. reflexivity. Qed.
            **STATUS CORRECTED (2/7): NOT untouched.  ld-seams reports chain-level
            results — [LdMulti.blocks_chain_decodes], [LdAccThread.segs_chain_decodes]
            with [segs_fuel_ok] — and an ArmDecodes refutation with its own control.
-           CAVEAT THAT MUST TRAVEL WITH THIS ENTRY: those are FARM artifacts, not
+           CAVEAT THAT MUST TRAVEL WITH THIS ENTRY: those are CLUSTER artifacts, not
            tree ones, so "landed" is the wrong word for them; the exact replacement
            wording is ld-seams' to confirm at land time and is deliberately not
            paraphrased here.  Pricing this as virgin ground buys a hire for work
@@ -830,7 +830,7 @@ Proof. vm_compute. reflexivity. Qed.
       --   THE WINDOW-CONTENT INVARIANT — a NEW item, unowned and being sourced.
            (b)'s conclusion is a VALUE equality ([png_inflate_stream enc = Some X]),
            so every byte a MATCH copies out of the window must be the intended
-           byte.  Nothing in the tree or in ANY lane's farm states that the window's
+           byte.  Nothing in the tree or in ANY lane's cluster states that the window's
            last [whave] bytes agree with the output tail: measured by two lanes
            independently, token-boundary search, with [w_win] occurring ZERO times
            in wp4w8's 2609-line FULLINV and every other [w_whave] site being a
@@ -957,9 +957,9 @@ Proof. vm_compute. reflexivity. Qed.
                **4 premise-or-prose sites in 2 distinct AUTHORED files, 0
                producers** — corrected from 6 by ld-seams, who found the other two
                were gtbl-arms' verbatim copy of `SidDecDistCap.v`.  The cause is
-               worth carrying wherever a farm-wide count is quoted: **4,119 of
+               worth carrying wherever a cluster-wide count is quoted: **4,119 of
                4,644 peer-root `.v` files are byte-identical copies of graded-tree
-               files**, so an undeduplicated farm census can run up to 7.5x high.
+               files**, so an undeduplicated cluster census can run up to 7.5x high.
                ZEROS are unaffected by copy inflation, which is exactly why the
                "0 producers" half survives the correction and the "6" did not.
                It would therefore have to become a PREMISE of the interface rather

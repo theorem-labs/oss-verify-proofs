@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_i1wA A_i1wStmt.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require AsanCalleeF6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateInit Require StartInflateCombined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_i1wStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface InflateState Inflate.
@@ -73,7 +73,7 @@ Proof.
   pose proof (vw_sched32 _ wf) as sched. pose proof (vw_alloc_n _ wf) as alloc. pose proof (vw_cfg _ wf) as cfg_bytes. pose proof (di_ids _ di) as ids.
   pose proof (@ATOP_lo rc) as al. unfold ARM_STACK_A, SAU_DS_FRAME in top,depth.
   assert (actual : bv_unsigned (wz sp) = sp) by (change (sp mod (2^64) = sp);apply Z.mod_small;lia).
-  unfold result. eapply (A_i1wA.inflateInit_A AI resv AsanCalleeF6a.asan_memset_run6aF_ok (ac_L F) R d s (ac_lb G ++ head) LBL (ac_fk G) HA m);
+  unfold result. eapply (StartInflateCombined.default resv (ac_L F) R d s (ac_lb G ++ head) LBL (ac_fk G) HA m);
     rewrite ?actual; first [exact reserved|exact StreamInitStaticA.hook_clients|exact blocks|exact ef|exact ids|exact mi|exact rt
       |exact cfg_bytes|exact ra_ok|exact fc_ok|exact malloc_at|exact single|solve [intros no;contradiction]|exact ver|exact versh|exact fresh
       |exact al8|exact zsh|exact range|exact image_lo|exact stkr|exact stks|exact image|exact images|exact pr

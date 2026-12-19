@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 (* [comment removed for export] *)
 
@@ -17,12 +18,12 @@ From OSSVerify.Proofs.openssl.bignum.lib.BnW Require Import BnTac BnMem BnTacX B
 From OSSVerify.Proofs.openssl.bignum.lib.BnP Require Import BnKit BnKit2 BnArr.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require Import BnLeaves.
 From OSSVerify.Proofs.openssl.bignum.lib.BnA Require Import BnAPure.
-From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import AsKit AsLoop AsLeaf.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BnAsan.AsKit BnBoth.AsLoop BnBoth.AsLeaf.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnBoth Require Import LibKitA ARun BnHeapA ImplA ImplAX UnwindA EdgesA AsStruct RtCallA W_cryptoA W_smallA W_topA AsStruct2 AW_num_bits_word BnKaraMemA BnCallsKA AW_mul_recursive AW_mul_part_recursive AW_kara_closedA AW_mul_core.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnBoth Require BnRepDefs BnRepA BnIfaceA.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnBoth Require Import W_ctx_getA.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRepB Require Import BgRepDefs BgRep BgLayer BgIface.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require Import BgLeaves BgLive DivModel.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnRU.BgLeaves BgBnR.BgLive BgBnR.DivModel.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnR2 Require W_mul.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnRB Require Import BnAKitAF BnCallAF W_callsAF W_expandAF W_lshiftAF W_copyAF W_ctxAF W_ctx_endAF W_ctx_getAF W_div_tailAF W_div_padAF W_divAF W_bndivAF W_mulAF.
 From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import UbKit.

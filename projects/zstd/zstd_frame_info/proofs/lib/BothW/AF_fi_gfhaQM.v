@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import Tac Arr Bytes 
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import DrvAgree StrFun Stdio_pure.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg ABase RtCells AProto AMalloc_iface AHarness_iface AH_fi_iface AF_fi_kit AF_fi_chk AF_fi_shacc AF_fi_gfhaM AF_fi_gfhaQ0a AF_fi_gfhaQ0b AF_fi_gfhaQ1a AF_fi_gfhaQ1b AF_fi_gfhaQ2a AF_fi_gfhaQ2b AF_fi_gfhaQ3a AF_fi_gfhaQ3b.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.ABase BothW.RtCells BothW.AProto BothW.AMalloc_iface BothW.AHarness_iface BothW.AH_fi_iface BothW.AF_fi_kit BothW.AF_fi_chk AsanW.AF_fi_shacc BothW.AF_fi_gfhaM BothW.AF_fi_gfhaQ0a BothW.AF_fi_gfhaQ0b BothW.AF_fi_gfhaQ1a BothW.AF_fi_gfhaQ1b BothW.AF_fi_gfhaQ2a BothW.AF_fi_gfhaQ2b BothW.AF_fi_gfhaQ3a BothW.AF_fi_gfhaQ3b.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import StepF.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.

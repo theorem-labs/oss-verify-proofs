@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT FMss_shv.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require AsanRTFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import TwFrame2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require memchr_c memcmp_c memchr_wrap_c memcmp_wrap_c.
 Import ListNotations.

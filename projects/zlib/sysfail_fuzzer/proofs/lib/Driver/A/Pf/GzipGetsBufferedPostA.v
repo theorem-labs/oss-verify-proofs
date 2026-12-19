@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Mem Cells Walk Frame FP SysStep.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS GzWriteSA 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LibRepA DriverDispatchA DriverRuntimeKitA GzRhinvCA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetsBufferedOperationA GzipGetsBufferedModelA GzipGetsLineA
-  SA_A43_proof SA_A43_walk SA_A37_proof GzipFreadFiledA GzipGetcIdleA GzipReadCallFrameA GzipReadBufferPostA.
+  SA_A43_proof SA_A43_walk GzipFreadFiledA GzipGetcIdleA GzipReadCallFrameA GzipReadBufferPostA.
 Import ListNotations.
 Local Open Scope Z_scope.
 Module Op := SA_A43_proof.
@@ -48,7 +49,7 @@ Proof.
   assert (entry:In e (d_h d)).
   { rewrite <-selected. rewrite KitFacts.nthN_nth. apply nth_In. lia. }
   pose proof (vw_h _ wf) as well;rewrite Forall_forall in well.
-  assert (src:SA_A37_proof.src37 d c i e g p)
+  assert (src:ShadowGzipHandle.source d c i e g p)
     by (exact (conj positive (conj idx (conj (proj2 (well _ entry)) (conj kind (conj payload (conj selected ptr))))))).
   pose proof ((proj1 (proj2 (proj1 hand))) mode) as (rh & _).
   pose proof (proj1 (GzipReadCallFrameA.status_fields _ _ _ _ (proj1 (proj1 hand)))) as ranges.

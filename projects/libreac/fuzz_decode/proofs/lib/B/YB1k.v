@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated from proofs/cgif/cgif_file_fuzzer/lib/YB1k.v (theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed and its GetMaxUserVirtualAddress addresses moved to that function in fuzz_decode's asan-ubsan image (sha256 5d05689fd5b1...) by provenance/startup-gen/B/gen_ab1hk.py (sha256 0f51cb9cdb18) through provenance/startup-gen/B/dec_ab1hk_drive.py; every fetched word checked equal. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1e.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YP02. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YB1v.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA0c YA0e YA0f.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YA0f.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Open Scope bv_scope.

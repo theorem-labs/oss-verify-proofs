@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require KeepDefsSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrSerializationFrameAU GzipPrintfPreservationAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
@@ -53,7 +54,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA LblNo
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU GzStateAU ZtRepA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require BufferHeapPostAU BufferMachineAU GzErrorCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBufferS.
@@ -67,14 +68,14 @@ Section Handle.
     fpA F RNG -> MemInvAc librep hp AI (arm_ctxA F FB) RNG d s m c ->
     (exists lo mid, dframeA F FB lo mid sv m) -> dfkA FB m ->
     d_alloc_n d0 + ARM_TICKS_MAX < 2^31 -> ArmKitPA.mfSA 0 d0 d -> dinv d ->
-    SA_A37_proof.src37 d c i e g p -> 0<=sz<=2^31 -> (sz<>2^31 -> sz<=65536) -> frm0 fc ->
+    ShadowGzipHandle.source d c i e g p -> 0<=sz<=2^31 -> (sz<>2^31 -> sz<=65536) -> frm0 fc ->
     (forall m' rv g' (y11 y12 y13 y14 y15 : word),
       (rv,g')=GzBufferS.gzbuffer_m g sz -> (rv=0 \/ rv= -1) ->
-      (fpA F RNG /\ MemInvAc librep hp AI (arm_ctxA F FB) RNG (SA_A37_proof.hs37 i (h_n e) g' d) s m' c
+      (fpA F RNG /\ MemInvAc librep hp AI (arm_ctxA F FB) RNG (ShadowGzipHandle.store i (h_n e) g' d) s m' c
        /\ (exists lo mid, dframeA F FB lo mid sv m') /\ dfkA FB m') ->
       presFA AI (arm_ctxA F FB) (winArmSAU F FB) m m' ->
-      ArmKitPA.mfSA 0 d0 (SA_A37_proof.hs37 i (h_n e) g' d) -> dinv (SA_A37_proof.hs37 i (h_n e) g' d) ->
-      SA_A37_proof.src37 (SA_A37_proof.hs37 i (h_n e) g' d) c i {| h_kind:=K_GZ;h_p:=Some (ZO_gz g');h_n:=h_n e|} g' p ->
+      ArmKitPA.mfSA 0 d0 (ShadowGzipHandle.store i (h_n e) g' d) -> dinv (ShadowGzipHandle.store i (h_n e) g' d) ->
+      ShadowGzipHandle.source (ShadowGzipHandle.store i (h_n e) g' d) c i {| h_kind:=K_GZ;h_p:=Some (ZO_gz g');h_n:=h_n e|} g' p ->
       ExecF.evtF psegsAUS RNG Q
         (MS (mkR x1 (wz (ac_s1 F)) x3 x4 x5 x6 x7 x8 x9 (wz rv) y11 y12 y13 y14 y15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
             FR (ret_pc x1) fc None m' (seg_rom psegsAUS))) ->

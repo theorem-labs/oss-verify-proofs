@@ -3,6 +3,7 @@
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-10: adapted from reac-repacer/fuzz_uci's lib/A/Prog/rp_uci_int_cgW.v for reac-repacer/fuzz_wire's rp_copy_untag in image A: its glue lemmas (rui_ -> wcu_) and its form of the walk copied; the model lemmas, the two callee calls and the post written for this function. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/A/Prog/rp_copy_untag_cgW.v, with its module paths, module names, addresses and numbers changed; 310 of its 942 lines of code are new or changed and 163 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* rp_copy_untag_cgW: the proof of lib/B/Prog/rp_copy_untag_cg.v's frozen wire_rp_copy_untag_holds_stmt, for every
    float state, run ceiling and record B. The walk is the cgif-form walk of reac-repacer/fuzz_uci's
    lib/B/Prog/rp_uci_int_cgW.v, as this unit's image-A twin lib/A/Prog/rp_copy_untag_cgW.v walks the same function:
@@ -36,7 +37,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YG00 YG
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YI5b YI5c YK1b YP09.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Img0 AsanCells.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt Require Import MemmoveDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib Require Import A.Rt.MemmoveDef.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WirePSyms WirePAddr WireCg rp_copy_untag_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require LeafCgKit LeafCgFacts LeafCgGlue WireCcLeafb.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require AsanKA reac_frame_is_reac_c reac_frame_is_reac_cg.

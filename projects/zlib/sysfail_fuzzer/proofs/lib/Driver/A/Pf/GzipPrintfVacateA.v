@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipVacate Require Spec LinkAsan.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzCallInstSA GzStackDepthsSA GzRepsCA ArmStmtSA
@@ -18,7 +19,7 @@ Local Ltac geometry := first [exact AInstanceFSA.AI_SA_tp16|exact GlobalShadowA.
   |solve [region]|solve [split;region]|solve [split;apply Z.leb_le;reflexivity]|solve [apply Z.leb_le;reflexivity]].
 Local Notation ready law := (ltac:(eapply law; geometry)) (only parsing).
 
-Definition run resv (comp:PinnedGzipCloseA.compress resv) :=
+Local Definition raw resv (comp:PinnedGzipCloseA.compress resv) :=
   GzipPrintfVacateCutA.gz_vacate_proofA (Heap.AHEAP AI) (C.gzc_apresA AI)
     C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA
     C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA
@@ -38,4 +39,10 @@ Definition run resv (comp:PinnedGzipCloseA.compress resv) :=
     (C.gzc_aclient_aboveA AI) (C.gzc_aclient_stkshA AI) C.gzc_xsys_off_stkshA C.gzc_xsys_belowA
     (C.gzc_aheap_off_shadowA AI) (ltac:(split;[apply Z.ltb_lt|];reflexivity))
     (C.gzc_aheap_winA AI AciLocaleSA.LOCP_SA ltac:(geometry)) (C.gzc_aheap_blk_eqA AI) (fun m cells=>proj1 cells).
+
+Theorem linked resv (comp : PinnedGzipCloseA.compress resv) T (bound : GzWriteSA.GZCOMP_TICKS_A <= T) :
+  GzipVacate.Spec.contract (LinkAsan.image resv T).
+Proof. apply LinkAsan.lift. exact (raw resv comp T bound). Qed.
+
+Definition run resv comp T bound := LinkAsan.lower resv T (linked resv comp T bound).
 End Driver.

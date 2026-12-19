@@ -1,8 +1,10 @@
+(* SPDX-License-Identifier: MIT *)
 (* 1.4's lext[29] is 71 where the model has 203, so the walk reads only lext[0..28].
    it_lx: every trip of a LENS table reads a work entry below 286. it_lx_intro proves it from the model's own
    sorted-work facts (RefInflateSafeH.ItSim2.trip_spec / wsym_facts) when codes <= 286. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inftrees ModelRel ItDefs ItGen.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import Inftrees ModelRel ItDefs ItGen.
 (* in this tree RefInflateSafeH's modules are their own files *)
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ItMath ItSort ItSimPre ItSim1 ItSim2.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ItableModel.

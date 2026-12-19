@@ -43,17 +43,17 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Zd Require ZdPara
 Open Scope Z_scope.
 
 (** the run instance: every strategy at ROM6p, the block functions' SAFE at FB6 *)
-Definition DRG6pB : forall fx : PropExec.FPState, @Defl6xApip.deflate_run6pg fx CalleeKits6p.ROM6p ZdSafe0bP.SAFEG6pB :=
+Definition DRG6pB : forall fx : ubsan_agrees.PropExec.FPState, @Defl6xApip.deflate_run6pg fx CalleeKits6p.ROM6p ZdSafe0bP.SAFEG6pB :=
   fun fx => @ZdDeflInstP.deflate_run6pg_PB fx ZdDeflGzU.deflate_core_g_null.
 
 (** a deflate_run6pg run is a deflate_run6pge run (two more premises), and two pge runs give one for either SAFE *)
-Lemma pg_pge : forall (fx : PropExec.FPState) ROM S, @Defl6xApip.deflate_run6pg fx ROM S -> @DeflEarly6p.deflate_run6pge fx ROM S.
+Lemma pg_pge : forall (fx : ubsan_agrees.PropExec.FPState) ROM S, @Defl6xApip.deflate_run6pg fx ROM S -> @DeflEarly6p.deflate_run6pge fx ROM S.
 Proof.
   intros fx ROM S H mem S0 p zp ds flush ra sp regs gzh E N C ZH IC DP IN _ _ RET ZR RO HD HS R10 R11 R2 R1.
   exact (H mem S0 p zp ds flush ra sp regs gzh E N C ZH IC DP IN RET ZR RO HD HS R10 R11 R2 R1).
 Qed.
 
-Lemma pge_or : forall (fx : PropExec.FPState) ROM S1 S2,
+Lemma pge_or : forall (fx : ubsan_agrees.PropExec.FPState) ROM S1 S2,
   @DeflEarly6p.deflate_run6pge fx ROM S1 -> @DeflEarly6p.deflate_run6pge fx ROM S2 ->
   @DeflEarly6p.deflate_run6pge fx ROM (fun gzh ds f => S1 gzh ds f \/ S2 gzh ds f).
 Proof.
@@ -66,7 +66,7 @@ Qed.
 Definition SAFEP (gzh : gz_header) (ds : deflate_state) (f : Z) : Prop :=
   ZdSafe0bP.SAFEG6pB gzh ds f \/ DeflEarly6p.SAFEE gzh ds f.
 
-Definition DRGP : forall fx : PropExec.FPState, @DeflEarly6p.deflate_run6pge fx CalleeKits6p.ROM6p SAFEP :=
+Definition DRGP : forall fx : ubsan_agrees.PropExec.FPState, @DeflEarly6p.deflate_run6pge fx CalleeKits6p.ROM6p SAFEP :=
   fun fx => pge_or fx CalleeKits6p.ROM6p _ _ (pg_pge fx _ _ (DRG6pB fx)) (@DeflEarly6p.deflate_run6pge_P6 fx).
 
 (** ZdDeflTopP's DFACTS premise, word for word, at a given SAFEG *)
@@ -133,7 +133,7 @@ Hypothesis GSN_PP : ZdParamsP.gsn_stmtP.   (* r17g: the guard's fact (       's 
 (** DC14-P: the six lifts' side goals (the row, the RDI rows, the checksum library), one field at a time *)
 Local Ltac lift_sideP row :=
   first [ exact row | exact RDIS
-        | intros F fc; exact (OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Ck.CkLibP.ck_libP (fx := PropExec.mkFP F fc))
+        | intros F fc; exact (OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Ck.CkLibP.ck_libP (fx := ubsan_agrees.PropExec.mkFP F fc))
         | idtac ].
 
 Theorem zd_lib2DP_of : @ZdStmt2DP.zd_lib2DP rc ZdRepP.srep_def ZtRepP.trep.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -298,7 +300,9 @@ Proof.
       | cbn [it_codes_ok]; lia
       | reflexivity | f_equal; lia | reflexivity | reflexivity | reflexivity | reflexivity ]. }
   intros ms' PO.
-  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & MUc & WMc & MIc & STKc & EA0 & STc).
+  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & Returned).
+  ReturnFrame.direct_return Returned.
+  destruct Returned as (MUc & (WMc & MIc) & STKc & Table).
   rewrite unsigned_lit in MUc, STKc by lia.
   assert (ER : it_result CODES false 0 19 spre = (ret, ll_tab s tbl nxt lb wk)).
   { unfold it_result. subst spre. cbn [it_bits_get it_bits_set is_lens is_codes is_next is_work is_lenbits iset_distcode iset_lencode iset_next iset_lenbits].
@@ -308,7 +312,7 @@ Proof.
       is_mode is_last is_wrap is_havedict is_flags is_dmax is_check is_total is_head is_wbits is_wsize is_whave is_wnext is_window is_window_blk
       is_hold is_bits is_length is_offset is_extra is_lencode is_distcode is_lenbits is_distbits is_ncode is_nlen is_ndist is_have is_next
       is_lens is_work is_codes is_sane is_back is_was is_self_blk]. reflexivity. }
-  rewrite ER in EA0, STc. cbn [fst snd] in EA0, STc. subst a0'. clear ER ST' spre.
+  ReturnFrame.read_table Table ER. destruct Table as [EA0 STc]. subst a0'. clear ER ST' spre.
   lazymatch type of WMc with wmono _ ?ma _ => itr_groups MUc WMc; transport_after_call psegs ma m' MUc WMc end. clear MUc WMc MI ARRS LAY.
   replace (ret_pc (wz 121880)) with (wz 121880) by (symmetry; apply ret_pc_even; [lia| reflexivity]).
   unfold ll_s2.

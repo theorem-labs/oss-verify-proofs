@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,7 +9,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import SFModel Arr SysStep ImageA FP ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Bytes PropExec.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Spec Require Import Prelim Monad PrintfModel StrFun.
-From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.P Require Import Printf_mlib Printf_zfacts.
+From OSSVerify.Proofs.simdjson.fuzz_print_json.lib Require Import U.Printf_mlib U.Printf_zfacts.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.B Require Import FX_lib F_memset F_memcpy F_memchr I_strnlen F_fwritex F_pop_arg F_printf_iface.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Spec Require Import PrintfModel.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.B Require F_printf_core_exit F_printf_core_end F_printf_core_exit1 F_printf_core_scan F_printf_core_flags F_printf_core_width F_printf_core_prec F_printf_core_state F_printf_core_dir F_printf_core_t6 F_printf_core_t5 F_printf_core_t4 F_printf_core_t3 F_printf_core_t2 F_printf_core_t1 F_printf_core_tail F_printf_core_intc2 F_printf_core_intc F_printf_core_dloop F_printf_core_fmtu2 F_printf_core_fmtu F_printf_core_cvd F_printf_core_cvu F_printf_core_xloop F_printf_core_cvx F_printf_core_cvs F_printf_core_cvfp F_printf_core_conv F_printf_core_head F_printf_core_p1 F_printf_core_pro.

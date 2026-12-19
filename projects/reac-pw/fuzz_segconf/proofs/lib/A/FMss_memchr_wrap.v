@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_mem_bz.v, with its module paths and module names changed; 204 of its 281 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/asan_memcpy.v, with its module paths and module names changed; 46 of its 82 lines of code are new or changed and 245 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/memchr_wrap.v (RtStr's port, unchanged), re-run against the
    local-shadow statement FMss_memchr_wrap_c.v: the range check comes from chk_ok_of_loc (FMss_shv.v) and the post's
    shadow fact from shvis_kept; every other line is the original's. *)
@@ -13,7 +14,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf Require Import lib.MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge FMss_shv.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import memchr_wrap_c wrap_kit.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import FMss_memchr_wrap_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.asan_region_is_poisoned.

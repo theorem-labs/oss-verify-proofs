@@ -7,7 +7,7 @@
    Pure list reasoning: it needs neither the donor core nor the walks. *)
 From Stdlib Require Import ZArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrStr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMH_Rt.
 Import ListNotations.
 Open Scope Z_scope.

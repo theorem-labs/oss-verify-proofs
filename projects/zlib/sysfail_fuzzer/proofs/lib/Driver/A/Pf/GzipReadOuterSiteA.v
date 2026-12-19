@@ -64,6 +64,7 @@ Proof.
   destruct state as (fp & mem & frame & fake).
   eapply (GzipReadReturnA.join F FB R d m g p n s6 s10 s11 resv d0 s m0 c sv idx e D la lib);
     try solve [eassumption|apply Site.handles].
+  apply GzipReadReturnA.reader_lift.
   unfold arm_regsSA. eapply (GzipReadOuterA.regular resv F D (ac_L F) R m s d (ac_lb F++la) lib
     (ac_fk (arm_ctxA F FB)) (ac_lo F) (ac_ab F) p g n fuel (GzRdSFuel.GZ_RD_SFUEL g)
     ret (wz (ac_s1 F)) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz (ac_sp F)) (wz (ac_s1 F))
@@ -123,6 +124,7 @@ Proof.
   set (Q:=GzipReadReturnA.returned F FB R d m g p n s6 s10 s11 D la lib).
   eapply (GzipReadReturnA.join F FB R d m g p n s6 s10 s11 resv d0 s m0 c sv idx e D la lib);
     try solve [eassumption|apply Site.handles].
+  apply GzipReadReturnA.reader_lift.
   unfold arm_regsSA. eapply (GzipReadOuterA.enter resv D L R m s d lb lib fk lo B p g n fuel (GzRdSFuel.GZ_RD_SFUEL g)
     ret (wz (ac_s1 F)) (wz (ac_gp F)) thread t0 t1 t2 (wz (ac_sp F)) (wz (ac_s1 F)) a3 a4 a5 a6 a7
     (wz FB) (wz (shadow_of FB)) (wz (V_A F)) (wz 2) s6 (wz p) (wz n) (wz (FB+272)) s10 s11 t3 t4 t5 t6 fr fc Q);

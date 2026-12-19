@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate P_zmisc to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/Plain/FlKit.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12: obtain version, flags and size bounds from the query contracts. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Plain BoundModel.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -28,7 +30,7 @@ Definition P_ZLIBVERSION : Z := AddrPS.f_zlibVersion.
 Definition P_ZLIBFLAGS : Z := AddrPS.f_zlibCompileFlags.
 Definition P_COMPRESSBOUND : Z := AddrPS.f_compressBound.
 Definition P_CRC_TABLE : Z := AddrPS.d_crc_table.
-Definition A_ZVERSION : Z := AddrPS.a_compress2_z_1.        
+Definition A_ZVERSION : Z := AddrPS.a_zlibVersion_1.
 Definition P_ZERRMSG_TAB : Z := AddrPS.d_z_errmsg.     
 
  
@@ -86,7 +88,7 @@ Lemma zlibVersion_seg : forall (Q : machine_state -> Prop) (m : word -> option b
         F (ret_pc x1) fc None m (seg_rom psegsS)) ->
   evt psegsS Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
         F (Z_to_bv 64 P_ZLIBVERSION) fc None m (seg_rom psegsS)).
-Proof. intros until x31. intros K. unfold P_ZLIBVERSION, A_ZVERSION in *. zstep. zstep. zstep. exact K. Qed.
+Proof. exact Plain.version. Qed.
 
 Lemma zlibCompileFlags_seg : forall (Q : machine_state -> Prop) (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
     (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
@@ -94,19 +96,14 @@ Lemma zlibCompileFlags_seg : forall (Q : machine_state -> Prop) (m : word -> opt
         F (ret_pc x1) fc None m (seg_rom psegsS)) ->
   evt psegsS Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
         F (Z_to_bv 64 P_ZLIBFLAGS) fc None m (seg_rom psegsS)).
-Proof. intros until x31. intros K. unfold P_ZLIBFLAGS, zlibCompileFlags_m in *. zstep. zstep. exact K. Qed.
+Proof. exact Plain.flags. Qed.
 
  
  
  
 Lemma compressBound_small : forall n, 0 <= n < 2^20 ->
   compressBound_m n = n + Z.shiftr n 12 + Z.shiftr n 14 + Z.shiftr n 25 + 13 /\ 0 <= compressBound_m n < 2^21.
-Proof.
-  intros n Hn. unfold compressBound_m, wrap64. rewrite !Z.shiftr_div_pow2 by lia.
-  change (2^12) with 4096. change (2^14) with 16384. change (2^25) with 33554432.
-  change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. change (2^64) with 18446744073709551616.
-  rewrite Z.mod_small by lia. lia.
-Qed.
+Proof. exact BoundModel.compressBound_small. Qed.
 
 Lemma compressBound_seg : forall (Q : machine_state -> Prop) (n : Z) (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
     (x1 x2 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
@@ -116,27 +113,7 @@ Lemma compressBound_seg : forall (Q : machine_state -> Prop) (n : Z) (m : word -
            F (ret_pc x1) fc None m (seg_rom psegsS))) ->
   evt psegsS Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 n) x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
         F (Z_to_bv 64 P_COMPRESSBOUND) fc None m (seg_rom psegsS)).
-Proof.
-  intros until x31. intros NR K. unfold P_COMPRESSBOUND in *.
-  pose proof (compressBound_small n NR) as [E R].
-  
-
-  do 10 zstep.
-  lazymatch goal with |- evt _ _ (MS ?r _ _ _ _ _ _) =>
-    lazymatch r with
-    | context [Z_to_bv 64 (Z.lor ?x ?y)] => replace (Z.lor x y) with (compressBound_m n)
-    | _ => idtac "PILOT-PROBE P_zmisc compressBound regs:"; idtac r; fail 1
-    end end.
-  2:{ rewrite E.
-      assert (SB : n <= n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 < 18446744073709551616).
-      { rewrite !Z.shiftr_div_pow2 by lia. cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. lia. }
-      change 18446744073709551615 with (Z.ones 64). rewrite ?Z.land_ones by lia.
-      rewrite ?(Z.mod_small (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13)) by (cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]; lia).
-      replace (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 <? n) with false by (symmetry; apply Z.ltb_ge; lia).
-      change (0 + - Z.b2z false) with 0. rewrite ?Z.mod_0_l by (cbn; lia). rewrite ?Z.lor_0_l, ?Z.lor_0_r.
-      rewrite ?Z.shiftr_div_pow2 by lia. lia. }
-  zstep. apply K.
-Qed.
+Proof. exact Plain.compress_bound. Qed.
 
  
  

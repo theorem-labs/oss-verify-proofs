@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrApi6a to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrApi6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -46,9 +47,9 @@ Definition tr_flush_bits_run6a : Prop :=
     amem_rng S dsl_SIZE -> amem_rng (p_pending_buf p) PBL -> 0 < PBL ->
     call_frame F mem S (p_pending_buf p) PBL sp FB_FRAME6a -> HIGHMEM_LO + FB_FRAME6a <= sp -> sp <= 2 ^ 47 ->
     getr regs 10 = zw S -> getr regs 1 = ra -> getr regs 2 = zw sp ->
-    exists R m',
-      msteps s6a_segs (mkst regs (zw A6A_TR_FLUSH_BITS) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (tr_flush_bits ds)
-      /\ (forall r : reg, reg_in r FB_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6a_segs (mkst regs (zw A6A_TR_FLUSH_BITS) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (tr_flush_bits ds)
+      (Tree.Result.stack None regs FB_CLOB6a).
 
 End FXG.

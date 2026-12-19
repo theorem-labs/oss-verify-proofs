@@ -3,13 +3,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from part of projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_dreset.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, names and numbers changed for zlib/example_dict_fuzzer. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Adler Require ShortUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface Z_dview Zp_drep Zp_dkit Zp_trees_iface Z_adler32 F_memset Zp_dinit_kit Zp_ukit.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface Z_dview Zp_drep Zp_dkit Zp_trees_iface F_memset Zp_dinit_kit Zp_ukit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -128,7 +129,7 @@ Section RESET.
     zs. zs. zstep.
     remember (wz (bv_unsigned sp + -32)) as spw eqn:Espw.
     lazymatch goal with |- evt ?segs _ (MS _ _ _ _ _ ?mm _) =>
-      eapply evt_cut; [eapply (adler32_null_spec lo) with (adler := 0) (len := 0); [lia| lia| lia| eassumption| rewrite E32; exact STK| rewrite E32; unfold ADLER32_FRAME; lia] | post_call segs mm] end.
+      eapply evt_cut; [eapply (ShortUbsan.adler32_null_spec lo) with (adler := 0) (len := 0); [lia| lia| lia| eassumption| rewrite E32; exact STK| rewrite E32; unfold ShortUbsan.ADLER32_FRAME; lia] | post_call segs mm] end.
     lazymatch goal with H : stk usegs _ lo (bv_unsigned spw) |- _ => rewrite E32 in H; rename H into STK' end.
     subst spw.
     zs. zs. zs. zs. zs. zs. zs.

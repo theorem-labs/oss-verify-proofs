@@ -43,7 +43,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX Require G_printf_core_commo
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require Import RecAsanVfBR.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts SnShared.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxaSeamBase FMgxaSeamPf.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import AU.FMgxaSeamBase A.FMgxaSeamPf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnFF.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxaSeamShadow FMgxaSeamCells.
 Import ListNotations.

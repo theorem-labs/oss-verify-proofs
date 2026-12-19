@@ -3,9 +3,9 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees FillWinModel TreeModel BitsModel SendModel BitsModel2 CompressModel ScanModel FlushBlockModel TreesTab TrSmallModel.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import BuildTreeModel GenBitlenModel GenCodesModel RefDeflSafeZ RefDeflSafeB1 RefDeflSafeB2 RefDeflSafeB3 RefDeflSafeB4 RefDeflSafeB5 RefDeflSafeB6.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefCompressBlk1 RefSendTree3 RefSendTree4 RefFlushBlk12 RefFlushBlk13 RefDeflFastM RefDeflFast6 DeflateOverlay RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE2 RefDeflSafeE3 RefDeflSafeE4 RefDeflSafeE5.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees FillWinModel TreeModel BitsModel SendModel BitsModel2 CompressModel ScanModel FlushBlockModel TreesTab TrSmallModel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import BuildTreeModel GenBitlenModel GenCodesModel RefDeflSafeZ RefDeflSafeB1 RefDeflSafeB2 RefDeflSafeB3 RefDeflSafeB4 RefDeflSafeB5 RefDeflSafeB6.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefCompressBlk1 RefSendTree3 RefSendTree4 RefFlushBlk12 RefFlushBlk13 RefDeflFastM RefDeflFast6 DeflateOverlay RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE2 RefDeflSafeE3 RefDeflSafeE4 RefDeflSafeE5.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zp_tr_cb4 Zp_tr_fb8 Zp_tr_fb11.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

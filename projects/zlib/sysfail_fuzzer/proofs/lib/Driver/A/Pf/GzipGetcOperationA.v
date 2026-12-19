@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Spec Asan.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk RunConst PropExec MState.
@@ -20,7 +22,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipModel FrameAlignment.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverOperationsA ASpPresSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof GzipGetcSiteA GzipGetcFinishA GzipGetcSelectA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipGetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof GzipGetcFinishA GzipGetcSelectA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A41_note.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsGen ZArmsModelSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzRdArmsS.
@@ -53,8 +56,10 @@ Definition with_scope (scope:SysState.sysS->list (DslState.handle zobj)->Prop) :
   ltac:(let T:=eval unfold Driver.operation, arm_stmtSAx in (Driver.operation resv 41%N) in
     let lifted:=eval pattern gz_roomSA in T in lazymatch lifted with ?arm _ =>
       exact (arm (fun d=>gz_roomSA d /\ scope (zt_sys (d_t d)) (d_h d))) end).
-Theorem getc_with_scope scope (native:Call.call_with resv scope) : with_scope scope.
+Theorem getc_with_scope scope
+    (service : GzipGetc.Spec.contract (GzipGetc.Asan.image resv scope GzipGetc.Asan.Regular)) : with_scope scope.
 Proof.
+  pose proof (GzipGetc.Asan.lower resv scope GzipGetc.Asan.Regular service) as native.
   unfold with_scope.
   intros F FB R d s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s7 s8 s9 s10 t3 t4 t5 t6 fr fc m
     ok sp block fp (c & mem) len frame fake inv ((cursor & room & output) & live) nbits reserved -> -> frm cap (gzip & file) kit.
@@ -76,7 +81,7 @@ Proof.
       - rewrite target,handles;exact file.
       - exists m;exact (conj kit preserved). }
     intros [[val g'] dr] sx Ry ms (k & cy & my & fz & fr' & rz & z0 & z1 & z2 & c0 & c1 & c2 & c3 & c4 & c5 & c6 & c7 & v8 & v9 & v10 & v11 & z3 & z4 & z5 & z6 & -> & form & width & growing & fp'' & memory & real & fh & kept & ticks & bound & valid & stored & pointed).
-    set (filed:=SA_A37_proof.hs37 idx (DslState.h_n e) g' dr) in *.
+    set (filed:=ShadowGzipHandle.store idx (DslState.h_n e) g' dr) in *.
     eapply (Finish.finish F FB R d m sv Ry filed sx my cy g' idx k p bit val rz z0 z1 z2 c0 c1 c2 c3 c4 c5 c6 c7 v8 v9 v10 v11 z3 z4 z5 z6 fr' fz);
       try solve [eassumption|lia].
     + eapply FrameAlignment.A.arm_frame_aligned;exact mem.
@@ -91,7 +96,7 @@ Proof.
 Qed.
 Definition with_files files := with_scope (fun sys _=>files sys).
 Theorem getc_with_files files (native:Call.call_at resv files) : with_files files.
-Proof. exact (getc_with_scope _ native). Qed.
+Proof. exact (getc_with_scope _ (GzipGetc.Asan.lift resv _ GzipGetc.Asan.Regular native)). Qed.
 Theorem getc (native:Call.call resv) : Driver.operation resv 41%N.
 Proof.
   pose proof (getc_with_files Call.capped native) as arm. unfold with_files,with_scope in arm. unfold Driver.operation,arm_stmtSAx.
@@ -114,7 +119,7 @@ Definition at_handles (guard:list (DslState.handle zobj)->Prop) : Prop :=
       exact (arm (fun d=>gz_roomSA d /\ guard (d_h d))) end).
 Theorem getc_at_handles guard (native:Call.call_with resv (fun sys slots=>Call.read_file sys /\ guard slots)) : at_handles guard.
 Proof.
-  pose proof (getc_with_scope _ native) as arm. unfold with_scope in arm. unfold at_handles.
+  pose proof (getc_with_scope _ (GzipGetc.Asan.lift resv _ GzipGetc.Asan.Regular native)) as arm. unfold with_scope in arm. unfold at_handles.
   intros F FB R d s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s7 s8 s9 s10 t3 t4 t5 t6 fr fc m
     ok sp block fp mem len frame fake inv running nbits reserved gp0 tp0 frm cap gzip kit.
   eapply arm;try solve [eassumption|eapply proj1;eassumption].

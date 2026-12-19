@@ -403,10 +403,23 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_gA : adler32_specA.
+Local Lemma adler32_native : adler32_specA.
 Proof.
   unfold adler32_specA. intros until m. intros ST LO LOS SPH HA HB HBL HL SEP BY ACC CC MI.
   unfold ZA_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_gA; eassumption.
 Qed.
+
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require FP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Adler Require Entry.
+
+Definition adler32_abi : @Checksum.Event.layout Z :=
+  ltac:(Adler.Entry.shadow_layout asegs 160 ZA_ADLER32 msteps stk bytes_at acc client_consts mem_inv
+    FP.frm0 adler32_postAS (fun (post : mem -> machine_state -> Prop) (_ : bv 32) => post)).
+
+Theorem adler32_verified : Adler.Spec.contract (Checksum.Event.image adler32_abi).
+Proof. Adler.Entry.lift_shadow adler32_native mkFc. Qed.
+
+Lemma adler32_gA : adler32_specA.
+Proof. Adler.Entry.lower_shadow adler32_abi adler32_verified fc_ok. Qed.
 

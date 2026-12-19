@@ -5,6 +5,7 @@
 
 
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require Ubsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -320,8 +321,8 @@ Proof.
   zs. br_false.
   do 6 zstep. rewrite EC.
   do 5 zstep. rewrite (csub_mask (adler mod 65536 + c)) by lia.
-  set (a := DeflateLz.adler_csub (adler mod 65536 + c)).
-  assert (RAa : 0 <= a < 65792) by (subst a; unfold DeflateLz.adler_csub; destruct (Z.ltb_spec 65520 (adler mod 65536 + c)); lia).
+  set (a := OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateLz.adler_csub (adler mod 65536 + c)).
+  assert (RAa : 0 <= a < 65792) by (subst a; unfold OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z.DeflateLz.adler_csub; destruct (Z.ltb_spec 65520 (adler mod 65536 + c)); lia).
   do 9 zstep. rewrite (csub_mask16 (a + sum2)) by lia.
   az_epilogue FR STK sp.
   apply evt_done. unfold adler32_postS. do 14 eexists. eexists. split; [unfold DeflateLz.adler32_len1; fold sum2; reflexivity|].
@@ -401,10 +402,12 @@ Proof.
       rewrite LR. unfold PC_AZ_MID. zreg_eq.
 Qed.
 
-Lemma adler32_g : adler32_stmt.
+Local Lemma adler32_native : adler32_stmt.
 Proof.
   unfold adler32_stmt. intros until d. intros HA HB HBL HL BY MI STK LO SP63 SEP.
   unfold Z_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_g; eassumption.
 Qed.
 
+Lemma adler32_g : adler32_stmt.
+Proof. exact (Ubsan.link (Ubsan.verified adler32_native)). Qed.

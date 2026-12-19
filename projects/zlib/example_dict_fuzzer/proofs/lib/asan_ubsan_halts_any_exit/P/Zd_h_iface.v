@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Buffers Segment Dictionary.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -58,9 +60,9 @@ Definition deflateInit2_postD (p : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9
     /\ exists As Aw Ap Ah Ab,
          lx_post_env m m' s s' (blk5D p r As Aw Ap Ah Ab) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
          /\ a0 = wint Z_OK
-         /\ rw_cells psegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-         /\ dsd_tin (dd_init zd p) = 0 /\ dsd_tout (dd_init zd p) = 0
-         /\ zr_d R m' S (blk5D p r As Aw Ap Ah Ab) (dd_init zd p).
+         /\ Dictionary.initialize (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S (blk5D p r As Aw Ap Ah Ab) (dd_init zd p)) m'
+             ni ai no ao (dsd_tin (dd_init zd p)) (dsd_tout (dd_init zd p)).
 
 Definition deflateInit2_stmtD (p : Z) : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -90,8 +92,9 @@ Definition deflateSetDictionary_postD (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9
     /\ wmono psegs m m' /\ mem_inv psegs m'
     /\ stk psegs m' lo (bv_unsigned sp)
     /\ a0 = wint rc1
-    /\ rw_cells psegs m' S (zs_pub ni ai (dsd_tin ds1) no ao (dsd_tout ds1) p1' p2')
-    /\ zr_d R m' S LBz ds1.
+    /\ Dictionary.install (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1' p2'))
+             (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S LBz ds1) m'
+             ni ai (dsd_tin ds1) no ao (dsd_tout ds1).
 
 Definition deflateSetDictionary_stmtD : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -146,9 +149,11 @@ Definition deflate_postD (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
     /\ wmono psegs m m' /\ mem_inv psegs m'
     /\ stk psegs m' lo (bv_unsigned sp)
     /\ a0 = wint rc
-    /\ rw_cells psegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (dsd_tin ds') (NO + zlength bs) (ao - zlength bs) (dsd_tout ds') p1' p2')
-    /\ zr_d R m' S LBz ds'
-    /\ u8arr psegs m' NO (to_bytes (zstore oldc 0 bs)).
+    /\ Segment.push
+          (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S LBz ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (dsd_tin ds') (dsd_tout ds')
+          (fun xs => u8arr psegs m' NO (to_bytes xs)) zstore oldc bs.
 
 Definition deflate_stmtD : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -185,7 +190,7 @@ Definition deflateEnd_postD (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint (dd_end zd ds)
-    /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j]).
+    /\ Buffers.released (rw_cells psegs m' S) CB.
 
 Definition deflateEnd_stmtD : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

@@ -7,11 +7,12 @@
 (* Ported by RtStr from proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/memchr_c.v, unchanged. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/Prog/memchr_c.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/Prog/memchr_c.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/Prog/memchr_c.v keeps its donor's comment text) is kept as lib/A/Prog/memchr_c.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import U.Spec.StrFun.
 Import ListNotations.
 Open Scope bv_scope.
 

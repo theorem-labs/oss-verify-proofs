@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -9,8 +10,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode InitMem.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import ExecF ITreeA StepF.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import ASecFacts BImg AProto ABase ABytes AQConst AMalloc_iface ADepot_iface ARep ARepQ ARepQP ALayout AHeapP ARepKit ARepFrame ARepStore
-     AKit AModelFacts AFreeModel AFreeRep AFreeGeo AFreeRead F_afree_tail F_afree_icpt F_afree_icptR F_afree_arep AFreeStoreK AFreeStore F_afree_arepR.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.ASecFacts BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AQConst BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame BothW.ARepStore
+     BothW.AKit AsanW.AModelFacts AsanW.AFreeModel BothW.AFreeRep BothW.AFreeGeo BothW.AFreeRead BothW.F_afree_tail BothW.F_afree_icpt BothW.F_afree_icptR BothW.F_afree_arep BothW.AFreeStoreK BothW.AFreeStore BothW.F_afree_arepR.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

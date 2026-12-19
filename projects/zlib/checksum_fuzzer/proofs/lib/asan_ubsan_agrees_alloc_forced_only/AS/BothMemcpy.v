@@ -6,11 +6,9 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_both.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare StoreOk WalkTac MmapSim
-  RefMemcpyLib BothMemcpyBase BothMemcpyAL BothMemcpyMIS BothMemcpyC1 BothMemcpyC2 BothMemcpyC3
- Both_code_memcpy.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StepTac Hoare StoreOk WalkTac MmapSim RefMemcpyLib.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import BothMemcpyBase BothMemcpyAL BothMemcpyMIS BothMemcpyC1 BothMemcpyC2 BothMemcpyC3 Both_code_memcpy.
 From Stdlib Require Import Zify.
 Unset Lia Cache.
 Local Ltac Stdlib.micromega.Lia.lia ::=

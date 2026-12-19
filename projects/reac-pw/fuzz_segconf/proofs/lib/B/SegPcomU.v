@@ -15,6 +15,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/RT_pf_shU.v, with its module paths and module names changed; 67 of its 219 lines of code are new or changed and 241 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/SegPcomU.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* ASan's printf_common (RT_pf_Tbl.v PF_PRINTF_COMMON) in the shared contracts' form sh_apcommon_realizesUz (RtPFSx.v)
    for segconf's format family: RT_pf_shU.v pcom_shzK over seg_piece.
    - every seg_piece has its pcx arm (seg_pcx_arms): the released pieces by the released arms (RT_pf_sh.v lit / ps / pps,
@@ -38,21 +39,21 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI00 YI04 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFH RtBzLift.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx RtPFSeg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx B.Rt.RtPFSeg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YE2y YFl3.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtBzStr RtBzBridge RtBzClean RtBzPre.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require RT_pf_Tbl RT_pf_bz RT_pf_sh RT_pf_shU.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require RT_pf_d RT_pf_c RT_pf_x04 RT_pf_02x RT_pf_llu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.FMpfStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import SegPfStep SegPcxGram.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_qck.
@@ -62,7 +63,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pck.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcbits.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcrr.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pchead.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcxgram.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_pcxgram.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcxlist.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.K.I_vprintfw.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.MState.
@@ -73,16 +74,16 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.Shadow.
+Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_qck.
 Module BzB := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcbits.
-Module BzG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.K.I_vprintfw.
 Module CL := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt.RtBzClean.
@@ -92,7 +93,7 @@ Module RTB := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_pf_bz.
 Module RTT := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_pf_Tbl.
 Module RTS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_pf_sh.
 Module RTU := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_pf_shU.
-Module PFS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMpfStep.
+Module PFS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMpfStep.
 
 (* ---- every seg_piece has its pcx arm ---- *)
 Lemma seg_pa_of_eq : forall a, seg_pa_of a = RTS.pa_of a.

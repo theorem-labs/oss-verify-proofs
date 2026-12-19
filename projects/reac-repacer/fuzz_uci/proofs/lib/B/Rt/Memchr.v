@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/Rt/Memchr.v (the general memchr relocated per rewalk/INTERCEPTOR-RELOC-RECIPE.md), with its module paths changed, names TfibSyms -> BoxregSyms, and its addresses moved to libreac/fuzz_boxreg's ASan-UBSan build by code pairing: 0x41468, 0x924ac, 0x43264, 0x432c4, 0x9b008. *)
 (* Modified by Theorem Labs, 2026-10: ported from proofs/libreac/fuzz_boxreg/lib/B/Rt/Memchr.v (memchr_icpt_realizesM at the trampoline 0x41468) to reac-repacer/fuzz_uci's ASan+UBSan build fuzz_uci.asan-ubsan, entry __interceptor_trampoline_memchr at 0x4107c: module paths; the B core's module names (AB1v AE34 AF0l AF0m AF0x AB1w AE39 AE20 AE2y AE3a AE6y -> YB1v YE34 YF0l YF0m YF0x YB1w YE39 YE20 YE2y YE3a YE6y); the contract text from lib/B/Rt/MemchrDef.v and ConstsViewDef.v; record class BoxregSyms -> UciSyms; addresses moved by symbol + offset (each function is the same code up to pc-relative fields): __interceptor_trampoline_memchr+0x0 0x41468 -> 0x4107c, memchr+0x0 0x924ac -> 0x9035c, ___interceptor_memchr+0x5c 0x43264 -> 0x427e0, ___interceptor_memchr+0xbc 0x432c4 -> 0x42840, __interception::real_memchr+0x0 0x9b008 -> 0x98e48. Unchanged: the musl constant window [0x10350, 0x10370) (the same bytes in both images; YE39.v mc_bounds) and the frame sizes MCH_WIN 2144 and MCH_SCR 2200 (the same addi sp immediates, -2032 and -96). Added: memchr_icpt_contract, the contract at 0x4107c, as a corollary of memchr_icpt_realizesM. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -25,7 +26,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YN32.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YB1w YE39 YE20 YE2y.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YE3a YE6y.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import ConstsViewDef MemchrDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Rt.ConstsViewDef A.Rt.MemchrDef.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import MemchrMusl.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require MemchrChk.
 Import ListNotations.

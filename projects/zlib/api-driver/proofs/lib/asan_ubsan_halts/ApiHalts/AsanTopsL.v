@@ -7,7 +7,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType State Run
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.FO Require Import FOCore.
 From OSSVerify.zlib.api_driver Require Statements Images.
-From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_halts.LimDown Require LimFinal.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_halts.LimDown Require LimFinal.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_halts.ApiHalts Require AsanTops.
 
 Open Scope Z_scope.

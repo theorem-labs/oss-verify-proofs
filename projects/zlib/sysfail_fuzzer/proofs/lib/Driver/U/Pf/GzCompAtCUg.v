@@ -18,8 +18,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS GzCallConc
   RMalloc_iface RMalloc_ifaceP RMallocTree GzReadFrameHU GzRpresFreshU GzFpResultU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require USpPres GzRpresLawsU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Gz_compWalkSU GzCompGenU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC1U GzZrC1bU GzZrC3U GzZrC5U GzZrC5dU GzZrC8mU
-  GzZrC9aU GzZrC9hU GzZrC0fU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC1U GzZrC1bU GzZrC5U GzZrC5dU GzZrC8mU GzZrC9aU GzZrC9hU GzZrC0fU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrC3.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP TrampSysStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState ZBridge SysStep RunConst Frame.
@@ -114,6 +114,8 @@ Local Ltac hp_tree WH STR AV Ein Eout Hs0 :=
         | (split; [hp_tree WH STR AV Ein Eout Hs0 | hp_tree WH STR AV Ein Eout Hs0]) ].
 
  
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipCompress Require Spec Ubsan.
+
 Section GzCompAtCU.
   Context {rc : runConstT}.
   Variables (D T Di Ti Db Tb : Z).
@@ -123,8 +125,9 @@ Section GzCompAtCU.
     GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_rclientU DEFU INFU Db Tb.
   Hypothesis HB : 0 <= Di /\ Di + 96 <= D /\ 0 <= Db /\ Db <= D /\ 0 <= Ti /\ Ti <= T /\ 0 <= Tb /\ 7 + Tb <= T.
 
-  Theorem zcomp_at5U_c_general : ZCOMPUC D T.
+  Theorem compress_link : GzipCompress.Spec.contract (GzipCompress.Ubsan.image D T).
   Proof using HB HBODYUC HINITU.
+    apply (GzipCompress.Ubsan.lift D T). change (ZCOMPUC D T).
     destruct HB as (HDi0 & HDi & HDb0 & HDb & HTi0 & HTi & HTb0 & HTb).
     intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m st d LB LBL
       p g flush ext lo B Ha0 Ha1 HFL HW HE1 HAt0 HE2 PRE.
@@ -364,5 +367,10 @@ Section GzCompAtCU.
       exact (HBODYUC ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 ra t0 t1 t2 s1 (wz (gz_size g))
                a1 a2 a3 a4 a5 a6 a7 a1 s3 s4 s5 s6 s7 s8 s9 t3 t4 t5 t6 F fc m m' j st d LB LBL p g flush ext lo B
                Ha1 HFL HW Hsn HE1 (HAt0 Hsn) HE2 PREb MU WM MI' ST' FR).
+  Qed.
+
+  Theorem zcomp_at5U_c_general : ZCOMPUC D T.
+  Proof using HB HBODYUC HINITU.
+    exact (GzipCompress.Ubsan.lower D T compress_link).
   Qed.
 End GzCompAtCU.

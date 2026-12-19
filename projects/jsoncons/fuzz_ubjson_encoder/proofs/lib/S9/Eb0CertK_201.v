@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: the certificate is checked at each value of the run's CONFIG_RSEQ flag, its plan's fresh variables are renumbered by a map read from a probe of this unit's run, and its hand-off states are computed in the build; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0CertK_201.v, lines 43-61. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AxSymExec3K AsanPlanCoreK AsanPlanK AsanPlanFastK AsanPlanFastXK AsanNodesExtraDefsK AsanInitK Eb0DefsK Eb0ResK Eb0CertK_root PlanRegenK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AxSymExec3K S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanFastK S8.AsanPlanFastXK S8.AsanNodesExtraDefsK S8.AsanInitK S9.Eb0DefsK S9.Eb0ResK S9.Eb0CertK_root S8.PlanRegenK.
 Import ListNotations. Import AX2K. Import APCK. Import APK.
 Open Scope Z_scope.
 Definition planK_201 : plan :=

@@ -13,8 +13,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZl
   GzReadRun GzReadRunL GzBoundS GzReadSkipNx GzRunFacts GzReadRunPd GzReadLfrS GzReadCP0 GzEAKeepLoad GzReadSzPf
   GzReadFuelSPf GzReadFetchPos.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP GzReadP AddrPS GzLoopAccP GzDpostSeqP GzReadSkipW
-  GzReadLoopD GzLoopTurnP GzFetchTurnP GzRclientLaws GzBmapLawsP GzGrantLaws.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP GzReadP AddrPS GzLoopAccP GzDpostSeqP GzReadSkipW GzLoopTurnP GzFetchTurnP GzRclientLaws GzBmapLawsP GzGrantLaws.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadPW2 GzReadPW2C.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import DPSImg DPSImgFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzUngetcInvP GzUngetcSkipS GzLiftSeqP GzWalkKitP GzUngetcSkipKitP GzUngetcErrP.
@@ -238,7 +238,7 @@ Section UngetcSkipFetch.
       { apply GzRunFacts.gz_runL_ret; [lia | lia |]. split; [exact I1 | split; [apply Permutation_refl | reflexivity]]. }
       destruct (gz_skip g1 =? 0).
       { apply GzRunFacts.gz_runL_ret; [lia | lia |]. split; [exact I1 | split; [apply Permutation_refl | reflexivity]]. }
-      eapply GzRunFacts.gz_runL_weaken; [| | | exact (GzReadLoopD.gz_skip_loop_runL (@GzReadFuel.rd_look strerr)
+      eapply GzRunFacts.gz_runL_weaken; [| | | exact (GzReadLoopDS.gz_skip_loop_runL (@GzReadFuel.rd_look strerr)
                                                    (@GzReadFuel.rd_decomp strerr f) f GzReadRunL.gz_psiL GzReadSkipW.INVW
                                                    (GzReadSkipW.fetch_inst GzReadRunPd.gz_fetch_runPdL f)
                                                    GzReadSkipW.INVW_msgok GzReadSkipW.INVW_path GzReadSkipW.INVW_skip_have

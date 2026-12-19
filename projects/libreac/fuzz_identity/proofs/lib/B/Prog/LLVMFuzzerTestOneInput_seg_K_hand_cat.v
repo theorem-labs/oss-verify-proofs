@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/A/AC8w.v:289-290, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* seg_K piece `cat` of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B): +0x1ad8 .. +0x1ae8 of the entry
    (fuzz_identity.asan-ubsan 0x8224c .. 0x8225c), the n_r = 0 path. 0x8224c stores a zero byte at s7 + 90 (s7 =
    shadow_addr SF: the shadow cell of `count` at SF+720, its scope unpoison); 0x82250 stores the zero word at s2
@@ -40,7 +41,7 @@ LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 check_str reac_box_catalogue reac_box_catalogue_defect.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require AStrcmpDef.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

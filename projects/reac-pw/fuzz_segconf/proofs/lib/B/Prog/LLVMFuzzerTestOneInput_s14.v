@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the head of the top loop of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86654 .. 0x866bc with r > 0: UBSan's p + 1 tests, the header bytes, the cases r = 1, r = 2 and r >= 3 with the out-of-line high byte 0x86888 .. 0x868b0, 0x86a64 .. 0x86a78, the 8192 clamp), from LT_LH_stmt's state to the mid point LH_M1_stmt, the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s23.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (a segment lemma from one point of the function to the next, its seed lemma cl_seedX) and A/ACbk.v (the walk through the branches). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_s23.v, with its module paths, module names and numbers changed; 1206 of its 1286 lines of code are new or changed and 389 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the walk of the
    test harness's entry function LLVMFuzzerTestOneInput (0x84dc0), segment S04 of PLAN-asanubsan-main section 2.3:
    lt_seg_S04 : lt_seg_S04_stmt (LLVMFuzzerTestOneInput_defs.v), K85110 f -> K85210 f, 0x85110 .. 0x8520c
@@ -57,9 +58,9 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05 YI16
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q YF0m.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal SegSyms SegList SegPa SegPaLib PaCall PaSB SegGlob PaDenot PaArt PaLibF
-PaLibG.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaCall B.Prog.PaSB B.Prog.SegGlob B.Prog.PaDenot B.Prog.PaArt B.Prog.PaLibF
+B.Prog.PaLibG.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase SegRo SegRecBase SegRep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_c SegInstB LLVMFuzzerTestOneInput_inst LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_s14k.

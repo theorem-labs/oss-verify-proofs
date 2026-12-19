@@ -15,6 +15,7 @@
    LeafCgClose.v and lib/B/UciBFacts.v; the read-only range 0x96bc8 .. 0x97e20 and the memchr window 0x10350 ..
    0x10370 are image B's; module paths and names changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* WireBClose: made from reac-repacer/fuzz_uci's lib/B/UciBClose.v (recipes;
    itself made from proofs/libreac/fuzz_decode/lib/B/DecodeBClose.v and lib/A/AsanTop.v at recipes
     and proofs/libreac/fuzz_grant/lib/B/GrantBTop.v) for reac-repacer/fuzz_wire's ASan+UBSan image
@@ -54,7 +55,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import YB1v YF0m YCeg
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM05 YM09 YK0o HaltsKitB.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require WireBTFIB.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require YD1q YD2l WireBRtAlloc YD2m YD1k YD1o YD1l YD1j YE2q YE2s.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt Require MemmoveDef Memmove StackMalloc0 YF0s.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib Require A.Rt.MemmoveDef B.Rt.Memmove B.Rt.StackMalloc0 B.Rt.YF0s.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require LeafCgKit LeafCgFacts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -75,7 +76,7 @@ Module BE2s := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.YE2s.
 Module BCbp := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.YCbp.
 Module BCeg := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.YCeg.
 Module BCfn := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.YCfn.
-Module BMd := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt.MemmoveDef.
+Module BMd := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Rt.MemmoveDef.
 Module BMm := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt.Memmove.
 Module BSm0 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt.StackMalloc0.
 Module BSm1 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt.YF0s.

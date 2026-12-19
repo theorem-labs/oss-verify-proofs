@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg RtCells
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import AU_kit AU_iface AHarnessU_iface AU_client_kit AU_fuzz_kit AU_parts_iface AU_steptac Stdio_kit.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import ShadowTac APC_kit APC_kit2 APC_kit3 APC_kit4 APC_docalloc APC_setcap APC_setdepth APC_active APC_create APC_dtor APC_memcmp APC_s12iface.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import AsanW.ShadowTac BothW.APC_kit BothW.APC_kit2 BothW.APC_kit3 BothW.APC_kit4 BothW.APC_docalloc BothW.APC_setcap BothW.APC_setdepth BothW.APC_active BothW.APC_create BothW.APC_dtor BothW.APC_memcmp BothW.APC_s12iface.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegP2B Require Import A2Lib.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import APC_pid0.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import APC_pid_t2.

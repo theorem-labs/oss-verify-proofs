@@ -106,7 +106,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorld_Fs Pr
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c asan_stack_free_c_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require YTailF.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame ExecF MState Regs6ss.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG Require Kit.
 Import ListNotations.
@@ -116,7 +116,7 @@ Local Open Scope Z_scope.
 Module RK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
 Module RM05 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Module RO09 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
-Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Module RSem := LinuxProcessSemantics.Riscv.Sem.
 Module RK04 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK04.
 Module RK04R := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK04R.

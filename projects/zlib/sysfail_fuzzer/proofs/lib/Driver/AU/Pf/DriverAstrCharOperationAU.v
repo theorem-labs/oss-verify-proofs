@@ -1,9 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCharReadAU DriverAstrCharSiteAU DriverAstrOperationsAU DriverAstrQueryAU DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzRhinvCAU LibRepAP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require CharCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require CharCallAU.
 From Stdlib Require Import NArith ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac RunConst Frame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require FrameAlignment.
@@ -31,7 +32,7 @@ Section Operation.
     - split;[exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.SAU_A53_sites.site_dfk53 LR HP AI F FB R d s m c mx OK MC DK PR)|].
       eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.ArmFrameKitSA.presFA_weakenSA;[|exact PR];intros x X;right;exact X.
   Qed.
-  Theorem putc resv (native:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharCallAU.spec resv) :
+  Theorem putc resv (service : GzipPutc.Spec.contract (GzipPutc.Combined.image resv)) :
     DriverAstrOperationsAU.operation resv 46%N.
   Proof.
     unfold DriverAstrOperationsAU.operation. eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharDriverAU.sa46_core with (kP:=16)(kN:=1)
@@ -42,7 +43,7 @@ Section Operation.
     - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharFrameAU.FB46_cl.
     - apply lookup.
     - apply DriverAstrCharReadAU.read.
-    - exact (DriverAstrCharSiteAU.run resv native).
+    - exact (DriverAstrCharSiteAU.run resv service).
     - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharSlotAU.RF46_cl;first [DriverAstrCallsAU.operation_frame|operation_cell].
     - eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharSlotAU.GZERR46_cl;first [DriverAstrCallsAU.operation_frame|operation_cell|exact DriverAstrWriteLawsAU.slot].
     - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharNoteAU.NOTE46_cl;first [exact DriverAstrCallsAU.literal|unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharDriverAU.KROOM46_stmt;lia|lia].

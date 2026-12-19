@@ -18,7 +18,7 @@ Require Import
   OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU.YB1v
   OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU.YF0m
   OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU.YE39.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU.Rt Require Import WrapRo.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import A.Rt.WrapRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

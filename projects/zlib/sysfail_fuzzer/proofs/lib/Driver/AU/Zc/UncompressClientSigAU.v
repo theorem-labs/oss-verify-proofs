@@ -45,6 +45,9 @@ Definition A_UNCOMPRESS : Z := AddrAUS.f_uncompress.
 Definition UNZ_MALLOCS : list Z := [AddrAUS.f_inflateInit_ + 0x138].
 Definition ZC_VER_U : Z := AddrAUS.d_uncompr____str.
 Definition UNZ_FREE_RAS : list Z := [AddrAUS.f_inflateEnd + 0x138; AddrAUS.f_inflateEnd + 0x168].
+Definition unz_window_sites (L : alayout) : Prop :=
+  In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.AMALLOC_PC; AddrAUS.f_updatewindow + 0xf4] (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.al_U L).
+
 Section ZcStmtSAE.
   Context {rc : runConstT}.
   Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.AMallocIface.
@@ -111,7 +114,7 @@ Section ZcStmtSAE.
 
       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.FrameOccA.sm_free L (map to_ablock (LB ++ LBL) ++ FK) 0 ->
 
-      In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.AMALLOC_PC; AddrAUS.f_updatewindow + 0xf4] (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.al_U L) ->
+      unz_window_sites L ->
       implMDA RNG
         (zliftD (amallocD RESV) afreeD req_zc G0
            (fun hk => InflateHead.uncompress2_hm ivar_16 hk dlen inb (zlength inb)) d) s
@@ -148,7 +151,7 @@ Section ZcStmtSAE.
 
       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.FrameOccA.sm_free L (map to_ablock (LB ++ LBL) ++ FK) 0 ->
 
-      In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.AMALLOC_PC; AddrAUS.f_updatewindow + 0xf4] (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.al_U L) ->
+      unz_window_sites L ->
       implMDA RNG
         (zliftD (amallocD RESV) afreeD req_zc G0
            (fun hk => InflateHead.uncompress2_hm ivar_16 hk dlen inb (zlength inb)) d) s

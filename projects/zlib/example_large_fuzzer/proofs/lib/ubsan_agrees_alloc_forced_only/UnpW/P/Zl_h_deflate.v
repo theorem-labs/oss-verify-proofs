@@ -1,7 +1,11 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -476,8 +480,10 @@ Section TD.
     Lemma zrd_own : forall m m' ds W, zrd R m SS LBz ds -> munch W m m' -> wmono psegs m m' -> sub_fp W [(SS, SS + 48); (ZHS, ZHS + 4)] ->
       zrd R m' SS LBz ds.
     Proof.
-      intros m m' ds W ZR MU WM SUB. eapply (zrd_frame R); [exact ZR|]. intros a Ha Hin.
-      apply (agree_on_of_munch _ _ _ (munch_weaken _ _ _ _ SUB MU) WM a Ha). cbn [outside]. split; [| split; [| exact I]].
+      intros m m' ds W ZR MU WM SUB. refine (Private.keep SS (in_block LBz)
+        (Private.direct in_block (zrd R) psegs (zrd_frame R) SS LBz ds)
+        m m' (fun _ H => H) ZR _). intros a Ha Hin.
+      refine (proj1 (agree_on_of_munch _ _ _ (munch_weaken _ _ _ _ SUB MU) WM a Ha _)). cbn [outside]. split; [| split; [| exact I]].
       - destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in *; lia|].
         destruct (LBZR b Hb) as (_ & _ & _ & BC & _). unfold ZHL_TEST_STACK, ZH_TEST_STACK, LX_PRINTF_STACK, ZS_PUB in *. lia.
       - destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF, ZHL_TEST_STACK, ZH_TEST_STACK, LX_PRINTF_STACK, GLOBALS_TOP in *; lia|].

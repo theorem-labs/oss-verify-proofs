@@ -1,8 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.StreamInflate Require PushAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require InflateCopyBodyA InflatePushInputReadyA InflatePushStreamReadyA
   InflatePushHeaderReadyA InflatePushOutputReadyA InflatePushHookReadyA InflatePushDriverA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_infwStmt InflatePushNativeA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_infwStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require InfLeafA ArmFrameKitSA A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA.
@@ -82,7 +83,7 @@ Proof.
   pose proof (proj1 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmFrameKitSA.arm_site_ofSA F FB context block)) as site.
   eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.implMDA_mono.
   - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.InfLeafA.implMDA_leaves.
-    eapply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.InflatePushNativeA.inflate resv (ac_L G) R d s (ac_lb G++la) lbl (ac_fk G) ha m
+    eapply (PushAsan.lower resv (ac_L G) R d s (ac_lb G++la) lbl (ac_fk G) ha m
       ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
       fr fc (ac_lo G) pv flush inp outp (Z.of_N cap) hp input z ist hd junk);
       first [eassumption | change (zlength input+4<2^31);lia | left;change (inp+zlength input<=ac_lo G);lia].

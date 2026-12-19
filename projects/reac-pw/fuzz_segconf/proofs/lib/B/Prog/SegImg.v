@@ -5,18 +5,19 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CmdImg.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; csym -> ssym, the listing modules and names Cmd*/cmd_* -> Seg*/seg_*, PB_cmd -> PB_seg; the image fuzz_segconf.asan (images/Asan.v, its four page-rounded segments 0x10000+0x21000, 0x31000+0x70000, 0xa1000+0x3000, 0xa4000+0x55d000); the image's end 0x606000 -> YG0f.kImgEnd (0x601000), unfolded where a step needs the number; the read-only range 0xa5740..0xa7108 -> 0xa14a0..0xa3748. *)
 (* Modified by Theorem Labs, 2026-10: the image-B twin of lib/A/Prog/SegImg.v: module paths and image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YP0m YP09 YP02 YP0l.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YG00.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
 From OSSVerify.reac_pw.fuzz_segconf.images Require Import AsanUbsan.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaRun SegSyms SegList SegAddr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaRun B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPa.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

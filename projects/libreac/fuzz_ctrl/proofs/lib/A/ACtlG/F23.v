@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F20.v, with its module paths, module names and numbers changed; 322 of its 378 lines of code are new or changed and 566 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/B7Cuts.v; 572 of its 625 lines of code are new or changed and 325 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F23.v -- GLUE for stage seg_F23 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    `Hypothesis seg_F23`).  Written by a Theorem Labs lane; single writer.  The
    pattern is glue-pattern.md (a working note, not in this delivery), the worked example lib/A/ACtlG/A5.v.
@@ -126,13 +127,13 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.ProgWorldVisWin A.ProgWorldVisFrame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorld_Fs.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.rng_asan A.Prog.asan_memcpyF_on.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.asan_memcpyF_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memcpy_c_on A.Prog.sh_word_on A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.RcAsanFPLib A.Prog.SlotInv.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F23 A.Prog.Seg.F23Fs_on A.Prog.Seg.B7Cuts.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcIdentModel.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
@@ -403,9 +404,9 @@ Hypothesis TFIB_SYMS : A.AF0m.CtrlTSyms B.
    Section hypothesis kit_frame6_above_img the first draft carried. *)
 Lemma f23g_frame6_above_img : forall ly S (W : Reusable.YA0n.world segs) mem md pos,
   Reusable.YG0n.AR segs B ly S W mem md -> In (6, pos) (Reusable.YG01.frames S) ->
-  A.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly 6 pos.
+  B.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly 6 pos.
 Proof.
-  intros ly S W mem md pos HAR Hin. unfold A.Prog.ImgBounds.IMG_HI.
+  intros ly S W mem md pos HAR Hin. unfold B.Prog.ImgBounds.IMG_HI.
   exact (A.ProgWorld_Fs.ctl_frame_above_img B ly S W mem md 6 pos HAR Hin).
 Qed.
 
@@ -456,8 +457,8 @@ Proof.
   assert (KMC : A.Prog.asan_memcpy_c.ASAN_MEMCPY_K = 2224) by reflexivity.
   assert (KSTK : A.ACfn.LLVMF_STK = 32768) by reflexivity.
   assert (KPO : A.Prog.Seg.F23.PORTSC = 135552) by reflexivity.
-  assert (KIL : A.Prog.ImgBounds.IMG_LO = 65536) by reflexivity.
-  assert (KIH : A.Prog.ImgBounds.IMG_HI = 6283264) by reflexivity.
+  assert (KIL : B.Prog.ImgBounds.IMG_LO = 65536) by reflexivity.
+  assert (KIH : B.Prog.ImgBounds.IMG_HI = 6283264) by reflexivity.
   assert (FB6 : Reusable.YG00.fs_frame_bytes 6 = 4096) by reflexivity.
   pose proof Reusable.YCbq.asan_consts as (C1 & _).
   (* G2: the journal's pieces *)
@@ -545,37 +546,37 @@ Proof.
   (* G2: the run's premises, then the run (f23_evt_Fs_on at RNG_W (w_H W3), lo := c_sp cx - 32768) *)
   pose proof (A.Prog.Seg.F23Fs_on.f23_evt_Fs_on (A.ProgBridge.RNG_W (Reusable.YA0n.w_H W3))
     A.Prog.asan_memcpyF_on.asan_memcpy_holds_F_on
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 1)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 2)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 3)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 4)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 5)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 6)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 7)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 8)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 9)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 10)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 11)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 12)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 13)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 14)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 15)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 16)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 17)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 18)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 19)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 20)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 21)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 22)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 23)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 24)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 25)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 26)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 27)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 28)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 29)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 30)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs3 31)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 1)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 2)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 3)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 4)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 5)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 6)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 7)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 8)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 9)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 10)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 11)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 12)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 13)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 14)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 15)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 16)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 17)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 18)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 19)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 20)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 21)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 22)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 23)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 24)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 25)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 26)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 27)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 28)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 29)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 30)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs3 31)
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_regs
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_csr
     mem3 sp A fr (A.ACtlCutP.Sfr fr) (A.ACtlCut.c_sp cx - 32768) junk) as HRUN.

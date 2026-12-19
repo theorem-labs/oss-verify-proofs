@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Share the frame and its composition proof. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Protected Regions.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -52,27 +54,24 @@ Proof.
 Qed.
 
 Definition magreeL (M0 M : mem) (rs : list (Z * Z)) : Prop :=
-  forall x : word, outside_all (bv_unsigned x) rs -> M x = M0 x.
+  Protected.keeps (fun a => outside_all a rs) M0 M.
 
 Lemma magreeL_refl : forall M rs, magreeL M M rs.
 Proof. intros M rs x _. reflexivity. Qed.
 
 Definition mpostL (segs : list Segment) (M X : mem) (rs : list (Z * Z)) : Prop :=
-  magreeL M X rs /\ (forall a n, mem_wr segs M a n -> mem_wr segs X a n).
+  Regions.retained (mem_wr segs) M X (magreeL M X rs).
 
 Lemma mpostL_refl : forall segs M rs, mpostL segs M M rs.
 Proof. intros. split; [apply magreeL_refl | auto]. Qed.
 
 Lemma mpostL_trans : forall segs M1 M2 M3 rs,
   mpostL segs M1 M2 rs -> mpostL segs M2 M3 rs -> mpostL segs M1 M3 rs.
-Proof.
-  intros segs M1 M2 M3 rs [A1 W1] [A2 W2]. split; [| auto].
-  intros x Hx. rewrite (A2 x Hx). apply A1. exact Hx.
-Qed.
+Proof. intros segs M N P rs. exact (Regions.trans_many (mem_wr segs) M N P (fun a => outside_all a rs)). Qed.
 
 Lemma magreeL_weaken : forall M0 M rs rs',
   (forall x, outside_all x rs' -> outside_all x rs) -> magreeL M0 M rs -> magreeL M0 M rs'.
-Proof. intros M0 M rs rs' Himp HA x Hx. apply HA. apply Himp. exact Hx. Qed.
+Proof. intros M N rs ts. exact (Protected.restrict (fun a => outside_all a rs) (fun a => outside_all a ts) M N). Qed.
 
 Definition wb_stableL (Fr : mem -> Prop) (rs : list (Z * Z)) : Prop :=
   forall M a bs, framed Fr M -> in_some a (Z.of_nat (length bs)) rs -> framed Fr (wbytes M (w64 a) bs).

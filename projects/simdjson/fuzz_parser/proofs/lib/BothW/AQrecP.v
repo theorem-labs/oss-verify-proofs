@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,10 +13,10 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import MM_syscalls WStr.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import SysStepF.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg AProto ABase AKit AKit2 AKitQ AKitR ABytes AQConst AModelFacts ARep ARepKit ARepFrame ALayout AHeapP ASec
-     ASecFacts ARepQ ARepQP ARepQR AFreeRep AFreeGeo AFreeRead ARecRep ARepQD ARefillP AFrameD ARepExt RT_stubs AInstanceF
-     F_apoison F_acache F_aalloc3 F_ammap F_aensure F_apopulate F_agetfrom F_arefill F_amaybe F_areturn F_acdrain F_acdealloc F_arecyc1
-     ASecRecycle_iface ARecyc1P ACdeallocP ARecGeo F_amerge F_aqrec_iface F_adorec AFreeModel ASF_kit ARepQW.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.AKit BothW.AKit2 BothW.AKitQ BothW.AKitR BothW.ABytes BothW.AQConst AsanW.AModelFacts BothW.ARep BothW.ARepKit BothW.ARepFrame BothW.ALayout BothW.AHeapP BothW.ASec
+     BothW.ASecFacts BothW.ARepQ BothW.ARepQP BothW.ARepQR BothW.AFreeRep BothW.AFreeGeo BothW.AFreeRead BothW.ARecRep BothW.ARepQD BothW.ARefillP BothW.AFrameD BothW.ARepExt BothW.RT_stubs BothW.AInstanceF
+     BothW.F_apoison BothW.F_acache BothW.F_aalloc3 BothW.F_ammap BothW.F_aensure BothW.F_apopulate BothW.F_agetfrom BothW.F_arefill BothW.F_amaybe BothW.F_areturn BothW.F_acdrain BothW.F_acdealloc BothW.F_arecyc1
+     BothW.ASecRecycle_iface BothW.ARecyc1P BothW.ACdeallocP BothW.ARecGeo BothW.F_amerge BothW.F_aqrec_iface BothW.F_adorec AsanW.AFreeModel BothW.ASF_kit BothW.ARepQW.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

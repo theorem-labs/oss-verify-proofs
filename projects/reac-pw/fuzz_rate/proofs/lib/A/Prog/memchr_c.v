@@ -5,12 +5,13 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/memchr_c.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 1 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/Prog/memchr_c.table). *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/Prog/memchr_c.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Ported by RtStr from proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/memchr_c.v, unchanged. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import U.Spec.StrFun.
 Import ListNotations.
 Open Scope bv_scope.
 

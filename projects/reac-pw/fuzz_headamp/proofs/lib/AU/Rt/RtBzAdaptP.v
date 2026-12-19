@@ -28,13 +28,13 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt Require Import RtDefs.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require Import
 RtBzHBase RtBzHStr RtBzLift RtBzPre RtBzClean RtBzAdapt.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require RtBzBridge.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BzX := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
+Module BzX := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
 
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 

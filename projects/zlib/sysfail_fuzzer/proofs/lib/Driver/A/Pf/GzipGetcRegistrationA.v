@@ -9,8 +9,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require DinvWQ
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzRepsCA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseDepthA DriverStackOperationA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipGetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetcCallerA GzipGetcDispatchA
-  GzipGetcEffectSiteA GzipGetcInvokeA GzipGetcOperationA GzipGetcSiteA GzWriteIdlePfA.
+  GzipGetcEffectSiteA GzipGetcInvokeA GzipGetcOperationA GzWriteIdlePfA.
 Module Site := GzipGetcSiteA.
 Module Dispatch := GzipGetcDispatchA.
 Module Invoke := GzipGetcInvokeA.

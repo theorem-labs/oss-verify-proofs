@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_model_block (0x85b44) on fuzz_ctrl's ASan build, image A: THE THEOREM pb_reac_box_model_block, the
    cgif caller-journal contract whose statement is lib/A/Prog/C_reac_box_model_block.v (pb_reac_box_model_block_stmt,
    blob 4631d95bcf7, unchanged).  rule 24: no function is proved here.  This is the final assembly of the glue of an
@@ -59,7 +60,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Img0 A.AsanRT A.ProgBridge
   A.ProgWorldVisFrame A.ProgWorldVisWin A.ProgWorldVisHeap A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
   A.Prog.reac_box_model_block_c A.Prog.reac_box_model_block_cF A.Prog.rng_asan A.Prog.reac_box_model_block_base
-  A.Prog.asan_memsetF A.Prog.ImgBounds A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi A.Prog.reac_box_model_block_epiF.
+  A.Prog.asan_memsetF B.Prog.ImgBounds A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi A.Prog.reac_box_model_block_epiF.
 
 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_box_model_block_glue reac_box_model_block_glue_sr
@@ -159,7 +160,7 @@ Proof.
     apply (fp0_facts B LAWS TSY lyc Sc W memc mdc (spZ regs) p o HAR Hro HCL HAPP).
     - intros Hp. destruct (HPs Hp) as (_ & _ & _ & _ & P5 & P6 & _).
       unfold ASAN_GT. unfold A.Prog.CtrlRo.IMG_LO, A.Prog.CtrlRo.IMG_HI,
-        A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in P5, P6. lia.
+        B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in P5, P6. lia.
     - intros Ho. destruct (HOs Ho) as (Hhome & Hnimg & Htwr & Htsrc & Hsepw).
       destruct Hhome as [(cid & pos & Hin & Hcid & Hx) | [Hs1 Hs2]].
       + split; [| left; exists cid, pos; split; [exact Hin | split; [exact Hcid | exact Hx]]].
@@ -263,7 +264,7 @@ Proof.
   { rewrite Etp. apply (fp0_facts B LAWS TSY lyc S2 W mem2 md2 (spZ regs) p o HAR2 Hro2 HCL HAPP).
     - intros Hp. destruct (HPs Hp) as (_ & _ & _ & _ & P5 & P6 & _).
       unfold ASAN_GT. unfold A.Prog.CtrlRo.IMG_LO, A.Prog.CtrlRo.IMG_HI,
-        A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in P5, P6. lia.
+        B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in P5, P6. lia.
     - exact OHOME2. }
   assert (TLS2 : reac_box_model_block_tls (normalize rsegs mem2) (bv_unsigned (lib.Reusable.YK11.getr regs 4))
                    (ly_F lyc) (spZ regs - REAC_BOX_MODEL_BLOCK_K) (spZ regs)).

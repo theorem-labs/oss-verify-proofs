@@ -11,8 +11,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Req
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require MState Mem Exec ITree.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Mem OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.ITree.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITreeFO.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.FO Require Import FOCore.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require Export RelSpec.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Export RelSpec.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -139,7 +139,7 @@ Qed.
 
 Definition iovec_bytes (iovs : list (word * word)) : list byte :=
   flat_map (fun p => le8 (fst p) ++ le8 (snd p)) iovs.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: length_iovec_bytes (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: length_iovec_bytes (unchanged) *)
 Lemma length_iovec_bytes : forall iovs, length (iovec_bytes iovs) = (16 * length iovs)%nat.
 Proof.
   induction iovs as [|[b l] iovs IH]; [reflexivity|]. cbn [iovec_bytes flat_map fst snd].
@@ -675,10 +675,10 @@ Lemma minv_reader : forall mo, minv mo -> m_channel_reader mo = true.
 Proof. intros mo H. unfold minv in H. tauto. Qed.
 
 Definition vm_backed_bytes (h : VmMaps) : Z := live_bytes (vm_backed_maps h).
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_all_nil (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_all_nil (unchanged) *)
 Lemma maps_subtract_all_nil : forall maps, maps_subtract_all maps [] = maps.
 Proof. reflexivity. Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: vm_backing_used_minv (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: vm_backing_used_minv (unchanged) *)
 Lemma vm_backing_used_minv : forall mo, minv mo -> vm_backing_used mo = vm_backed_bytes (m_vmmaps mo).
 Proof.
   intros mo H. unfold vm_backing_used, vm_backed_bytes. rewrite (minv_lazy mo H), (minv_materialized mo H).
@@ -876,7 +876,7 @@ Proof.
     exists eff', m', evs'; (split; [| exact Hr]); apply check_syscall_ok_iff;
     [rewrite <- Hc | rewrite Hc]; apply check_syscall_ok_iff; exact Hs.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: abi_low32_small (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: abi_low32_small (unchanged) *)
 Lemma abi_low32_small : forall z, 0 <= z < 2^32 -> abi_low32 (Z_to_bv 64 z) = Z_to_bv 64 z.
 Proof.
   intros z Hz. unfold abi_low32. rewrite unsigned_lit by lia. rewrite Z.mod_small by lia. reflexivity.
@@ -894,7 +894,7 @@ Proof.
   - destruct o as [x m' evs|]; intros H; inv_sys; rewrite Hlk in *; inv_sys. reflexivity.
   - intros ->. eexists _, _, _, _. split; [reflexivity|]. rewrite Hlk. split; reflexivity.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: ioctl_ebadf_outcome (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: ioctl_ebadf_outcome (unchanged) *)
 Lemma ioctl_ebadf_outcome : forall fd req i m o,
   fd_lookup (m_fds m) fd = None ->
   ioctl_spec fd req i m o <-> o = Ok (mkEffect (errno_ret EBADF) [] []) m [].
@@ -961,10 +961,10 @@ Proof.
   - intros Hsp. apply Hchar in Hsp. discriminate Hsp.
   - intros rsp mo' evs Hns. apply Hn in Hns as (-> & -> & ->). auto.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: unsigned_sysno (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: unsigned_sysno (unchanged) *)
 Lemma unsigned_sysno : forall z, 0 <= z < 2^64 -> bv_unsigned (in_sysno (pure_input z [])) = z.
 Proof. intros. cbn [in_sysno pure_input]. apply unsigned_lit. assumption. Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: bv_eqb_sym (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: bv_eqb_sym (unchanged) *)
 Lemma bv_eqb_sym : forall (a b : word), bv_eqb a b = bv_eqb b a.
 Proof. intros. unfold bv_eqb. apply Z.eqb_sym. Qed.
 
@@ -1075,7 +1075,7 @@ Lemma m_fds_with_tid : forall mo t, m_fds (with_tid t mo) = m_fds mo. Proof. ref
 Lemma m_fs_with_tid : forall mo t, m_fs (with_tid t mo) = m_fs mo. Proof. reflexivity. Qed.
 Lemma m_tid_with_tid : forall mo t, m_tid (with_tid t mo) = Some t. Proof. reflexivity. Qed.
 Lemma m_vm_lazy_with_tid : forall mo t, m_vm_lazy (with_tid t mo) = m_vm_lazy mo. Proof. reflexivity. Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: m_halted_with_tid (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: m_halted_with_tid (unchanged) *)
 Lemma m_halted_with_tid : forall mo t, m_halted (with_tid t mo) = m_halted mo. Proof. reflexivity. Qed.
 
 Lemma m_vm_materialized_with_tid : forall mo t, m_vm_materialized (with_tid t mo) = m_vm_materialized mo. Proof. reflexivity. Qed.
@@ -1085,7 +1085,7 @@ Proof.
   intros mo t (M0 & M1 & M2 & MC & MF & MW & MA & MR & MT & MS & MP & MN & MU & ML & MM & MSt & MEv & MDg & MAn & MRd) Ht.
   unfold minv.
   rewrite m_fds_with_tid, m_fs_with_tid, m_tid_with_tid, m_vm_lazy_with_tid, m_vm_materialized_with_tid.
-  change (m_channel_reader (with_tid t mo)) with (m_channel_reader mo).  (* TRIAL sem727 *)
+  change (m_channel_reader (with_tid t mo)) with (m_channel_reader mo).
   split; [exact M0|]. split; [exact M1|]. split; [exact M2|]. split; [exact MC|]. split; [exact MF|].
   split; [exact MW|]. split; [exact MA|]. split; [exact MR|]. split; [|split; [exact MS| split; [exact MP| split; [exact MN| split; [exact MU| split; [exact ML| split; [exact MM|
     split; [exact MSt| split; [exact MEv| split; [exact MDg| split; [exact MAn| exact MRd]]]]]]]]]]].
@@ -1469,7 +1469,7 @@ Qed.
 Lemma vm_only_with_vmmaps : forall h m,
   vm_init_sp h = vm_init_sp (m_vmmaps m) -> vm_mmap_base h = vm_mmap_base (m_vmmaps m) -> vm_only m (with_vmmaps h m).
 Proof. intros h m H Hb. repeat split; auto. unfold alloc_top. rewrite m_vmmaps_with_vmmaps, H. reflexivity. Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_nil (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_nil (unchanged) *)
 Lemma maps_subtract_nil : forall lo hi, maps_subtract [] lo hi = [].
 Proof. reflexivity. Qed.
 
@@ -1830,7 +1830,7 @@ Proof.
   split; [tauto|]. intros [H Hns].
   split; [exact (proj1 (proj2 (check_mmap_shape _ _ _ _ _ _ _ _ _ _ Hnr H)))| auto].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: nstep_mmap_spec (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: nstep_mmap_spec (unchanged) *)
 Lemma nstep_mmap_spec : forall addr len prot flags mo eff mo' evs,
   nstep (NMmap addr len prot flags) mo eff mo' evs <->
   (evs = [] /\ (mmap_spec (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) (Z_to_bv 64 flags)
@@ -1843,7 +1843,7 @@ Lemma nstep_mmap_spec : forall addr len prot flags mo eff mo' evs,
 Proof.
   intros. cbn [nstep node_input]. rewrite syscall_spec_222 by reflexivity. reflexivity.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: nstep_brk_spec (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: nstep_brk_spec (unchanged) *)
 Lemma nstep_brk_spec : forall req mo eff mo' evs,
   nstep (NBrk req) mo eff mo' evs <->
   (evs = [] /\ (brk_spec (Z_to_bv 64 req) (pure_input 214 [Z_to_bv 64 req]) mo (Ok eff mo' evs)
@@ -1864,7 +1864,7 @@ Proof.
   intros. cbn [nstep node_input]. rewrite <- check_syscall_ok_iff. dispatch_pure check_syscall_munmap.
   split; [tauto|]. intros [H Hns]. split; [exact (proj1 (proj2 (check_munmap_shape _ _ _ _ _ _ H)))| auto].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: nstep_munmap_spec (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: nstep_munmap_spec (unchanged) *)
 Lemma nstep_munmap_spec : forall addr len mo eff mo' evs,
   nstep (NMunmap addr len) mo eff mo' evs <->
   (evs = [] /\ (munmap_spec (Z_to_bv 64 addr) (Z_to_bv 64 len) (pure_input 215 [Z_to_bv 64 addr; Z_to_bv 64 len]) mo (Ok eff mo' evs)
@@ -1882,7 +1882,7 @@ Proof.
   intros. cbn [nstep node_input]. rewrite <- check_syscall_ok_iff. dispatch_pure check_syscall_mprotect.
   split; [tauto|]. intros [H Hns]. split; [exact (proj1 (proj2 (check_mprotect_shape _ _ _ _ _ _ _ H)))| auto].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: nstep_mprotect_spec (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: nstep_mprotect_spec (unchanged) *)
 Lemma nstep_mprotect_spec : forall addr len prot mo eff mo' evs,
   nstep (NMprotect addr len prot) mo eff mo' evs <->
   (evs = [] /\ (mprotect_spec (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot)
@@ -1904,7 +1904,7 @@ Proof.
   - apply nstep_munmap_iff in H. destruct H as [H _]. eapply check_munmap_shape; exact H.
   - apply nstep_mprotect_iff in H. destruct H as [H _]. eapply check_mprotect_shape; exact H.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: nstep_alloc_nonspurious (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: nstep_alloc_nonspurious (unchanged) *)
 Lemma nstep_alloc_nonspurious : forall n i mo eff mo' evs,
   node_input n = Some i -> nstep n mo eff mo' evs -> ~ spurious_refusal_cfg alloc_forced_cfg i mo eff.
 Proof.
@@ -2085,7 +2085,7 @@ Proof.
 Qed.
 
 Definition exit_code (c : Z) : word := bv_and (Z_to_bv 64 c) (Z_to_bv 64 255).
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: exit_node_facts (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: exit_node_facts (unchanged) *)
 Lemma exit_node_facts : forall segs ms mo c,
   at_node segs (NExit c) ms -> m_halted mo = None ->
   (forall evs X, sstep segs (mkCfg ms mo) evs X ->

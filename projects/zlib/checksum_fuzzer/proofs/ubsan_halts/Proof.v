@@ -5,7 +5,7 @@
     build. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.checksum_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.World Require Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_checksum_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts.Thm_halts_ubsan_fo_okr.
 
 Lemma world_ubsan_is_images :

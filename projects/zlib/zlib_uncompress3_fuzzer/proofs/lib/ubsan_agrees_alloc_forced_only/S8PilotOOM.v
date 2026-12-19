@@ -17,7 +17,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced
   PropExec CatExec CatSim SeqExec StoreOk SimInv ExitSim ShapeAlg ShapeLaws Nodes
   MmapSim AllocSim FileSim AgentLib SpecConsts
   SymExec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX LibKnowFrame S8LibStdioCall
-  Spec LibWritev RefNodes S8ExitBase S8StdioDefs S8Exit RefMemcpyLib S8MemcpyBase S8Memcpy
+  Spec LibWritev RefNodes S8ExitBase S8StdioDefs S8Exit RefMemcpyLib S8MemcpyBase
   S8Startup S8MainEntry Hoare MemSplit ArgvSpan.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import S8PilotOOM_defs.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require SymDriveKN.

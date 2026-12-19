@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU DriverAstrCallsAU DriverAstrOperationsAU GzipPrintfErrorCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
@@ -34,7 +35,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_hsiteS AFpZ
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sites Require hget0_siteSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.PrintfL Require Import Printf_model.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A52_H.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A54_cl.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import CoreCallsAU SAU_A37_wdefs.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LibRepFullA.
@@ -75,7 +76,7 @@ Module LK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.ArmLocalKitSA
 Local Ltac ret_to n := replace (ret_pc (wz n)) with (wz n) by (apply bv_eq;vm_compute;reflexivity).
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRealStartAU DriverAstrRealHandleAU RealOutFrameAU DriverAstrInputAU SeekOperandModelAU SeekSelectAU SeekTailWalkAU DriverAstrSeekDispatchAU DriverAstrSeekCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzEntA ProgramInputA A_minvA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A50_model SA_A29_proof SA_A28_proof SA_A37_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A50_model SA_A29_proof SA_A28_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A50_note.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require U_u8 H_u16.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
@@ -174,7 +175,7 @@ Section Seek.
     assert (NI:nthN i (d_h d5) h_empty=e) by (unfold d5,d4,d3;rewrite D2;symmetry;exact NE).
     assert (PWS5:nthN i (pws c5) 0=pv) by exact PWS.
     assert (HP5:h_p (nthN i (d_h d5) h_empty)=Some (ZO_gz g)) by (rewrite NI;exact HG).
-    assert (SRC:SA_A37_proof.src37 d5 c5 i e g pv) by (unfold SA_A37_proof.src37;tauto).
+    assert (SRC:ShadowGzipHandle.source d5 c5 i e g pv) by (unfold ShadowGzipHandle.source;tauto).
     assert (RB:GzBoundS.gz_runU (d_steps d5 - 1) g).
     { unfold d5,d4,d3;rewrite D2. eapply (proj2 GZR);[exact IS|rewrite <-NE;exact HG]. }
     assert (SB:1<=d_steps d5<=65536).

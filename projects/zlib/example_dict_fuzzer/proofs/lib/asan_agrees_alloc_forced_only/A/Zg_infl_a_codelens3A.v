@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_infl_a_codelens.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 183 of its 209 lines of code are new or changed and 3617 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/example_small_fuzzer/proofs/lib/asan_halts_any_exit/A/Zg_infl_a_codelens3A.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -112,8 +114,10 @@ Proof.
     - cbn [is_lens cl_pre1 iset_lencode iset_next iset_lenbits]. exact HL15. }
   { exact Hcf. }
   intros cf2 (Σ1 & Hc2 & SAME). apply Hk. exists Σ1. split; [exact SAME|].
-  apply (ASTA_conseq RT Σ1 _ _ _ cf2 Hc2). intros ms' (v & m' & RS & RA & PRES & EV & ST').
-  rewrite EUB in RA, PRES. rewrite ER in EV, ST'. cbn [fst snd] in EV, ST'.
+  apply (ASTA_conseq RT Σ1 _ _ _ cf2 Hc2). intros ms' (v & m' & RS & Returned).
+  ReturnFrame.shadow_return Returned.
+  destruct Returned as (RA & PRES & Table).
+  rewrite EUB in RA, PRES. ReturnFrame.read_table Table ER. destruct Table as [EV ST'].
   destruct RS as (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & F' & fc' & ->).
   destruct (IMEMc_after_call RT AF (is_nlen s) (Some (ir_next r)) X Σ Σ1 (cl_pre1 s) (cl_tab1 s tbl nxt lb wk) c r m m' XO HS HA HMEM RA PRES ST' RPUT) as [HM' HA'].
   exists t0, t1, t2, a1, a2, a3, a4, a5, a6, a7, t3, t4, t5, t6, F', fc', m'.

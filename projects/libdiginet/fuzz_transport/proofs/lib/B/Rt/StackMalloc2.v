@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: ported from h-cmd-a7 lib/B/Rt/StackMalloc6.v (origin/cold/h-cmd-a7-raw) to __asan_stack_malloc_2 at 0x3d9f8 of libreac/fuzz_ctrl's ASan+UBSan build (image B), over StackMalloc2Tbl.v, with the class-2 parts of its image-A twin lib/A/Rt/StackMalloc2.v (applied as that twin's diff against h-cmd-a7's lib/A/Rt/StackMalloc6.v): hint cell 2 (+16), probe mask 4095 = 2 ^ 12 - 1 in a4, flag pointer in a5, frame bytes 256 (frame-alignment step pos * 4), frame address taken from s1 at the first frame store, shadow address from a1 at the first shadow store (one register update; class 6 also set its loop bound a2); theorem names tfib_stack_malloc2_at, ctrl_stack_malloc2_hid_plain, ctrl_stack_malloc2_raw, ctrl_stack_malloc2, as in the image-A twin. Rule 24: the A twin is proved; this relocates it to image B. *)
 (* Modified by Theorem Labs, 2026-10: relocated to libdiginet/fuzz_transport's asan-ubsan image by this unit's provenance/evidence/class2/run.sh (alreloc with the resolve lines of clscmp.py); CtrlTSyms becomes TransportSyms. The donor's image-B core modules YB1v YE2y YE34 YF0l YF0m YF0x are Required from this unit's lib/B (class0/bpaths.py). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1v YE34 Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN32 YG0q.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Rt Require Import StackMalloc2Tbl.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Rt Require Import StackMallocRawDef.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Rt Require Import StackRawKept.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Rt.StackRawKept.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

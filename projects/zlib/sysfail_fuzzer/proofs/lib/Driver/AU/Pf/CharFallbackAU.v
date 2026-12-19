@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Spec Combined.
 From Stdlib Require Import ZArith List Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State MemImageType.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Walk MState AddrEval Frame.
@@ -18,8 +19,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS GzOpenSA
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStackDepthsSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzRhinvCAU DriverCloseDepthA ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SAU_A44_write_pre.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require CharCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require CharNativeStartAU CharNativeJoinAU CharCalleeErrorAU CharAfterErrorAU
-  CharNativeEntryAU CharByteWriteAU CharCallAU CharCalleePreAU CharPrivateFrameAU CharLiveReturnAU GzipRuntimePinAU GzWriteIdlePfAU PublicWriteFrameAU.
+  CharNativeEntryAU CharByteWriteAU CharCalleePreAU CharPrivateFrameAU CharLiveReturnAU GzipRuntimePinAU GzWriteIdlePfAU PublicWriteFrameAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU ABase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require CharFinishAU CharBufferRouteAU CharBufferAppendAU CharBufferPostAU
@@ -61,7 +63,7 @@ Section GzipPutc.
 
   #[local] Abbreviation blocks := GzCallAU.gz_blocksA.
 
-  Lemma run (write:WriterBindingAU.write resv) : CharBufferBindAU.slow resv.
+  Lemma run (write : GzipWrite.Spec.contract (GzipWrite.Combined.image resv)) : CharBufferBindAU.slow resv.
   Proof.
     intros R fc m ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 st d L LB bs FK lo B sp p g c ab fake mm t b q fs Q
       SP P C PRE FR START gr dc sc Rc fcc mc bc CALL PIN W SUM E KEEP F x1 t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 [SK FULL].
@@ -114,7 +116,7 @@ Section GzipPutc.
       SP PRE FR FPK HW MGW) as (_ & _ & ASW).
     destruct (CharScratchAU.survives L Rc _ mw dc LB bc FK tp t fake p gr (proj1 QPOS) (proj1 (proj2 QPOS)) ltac:(change (0<=q<2^47);lia)
       B0 ltac:(fold b;lia) TP HW WW) as [KEPT OFF].
-    eapply (CharByteWriteAU.fallback resv write) with (L:=L) (LB:=LB) (bs:=bc) (FK:=fs) (lo:=lo) (B:=B);
+    eapply (CharByteWriteAU.fallback resv (GzipWrite.Combined.lower resv write)) with (L:=L) (LB:=LB) (bs:=bc) (FK:=fs) (lo:=lo) (B:=B);
       [exact P64|apply Mem.wa_unsigned;lia|exact HBUF|lia|exact WW|exact SUM|apply CharScratchAU.byte_input;exact CELL|
        exact KEPT|exact ASW|exact OFF| |exact PW|exact CW|].
     - intros _. pose proof (proj1 (proj1 (proj1 (proj2 (proj2 (proj2 WW)))))) as WK.
@@ -146,7 +148,7 @@ Section GzipPutc.
         Rf sf df bf fcf mf gf _ (pc 0x32c) (wz q) (wz t) (wz c) (wz p) (wz SHB) u0 u1 u2 (wz (c mod 256)) u12 u13 u14 u15 u16 u17
         u3 u4 u5 u6 Ff true SP PRE FR narrow FINAL WF HIGHf MGF).
   Qed.
-  Theorem native (write:WriterBindingAU.write resv) (zero:WriterBindingAU.zero resv) : CharCallAU.spec resv.
+  Theorem native (write : GzipWrite.Spec.contract (GzipWrite.Combined.image resv)) (zero:WriterBindingAU.zero resv) : CharCallAU.spec resv.
   Proof.
     apply CharNativeJoinAU.native, CharClearedAU.writable, (CharSeekJoinAU.route resv zero),
       CharFinishAU.failures, CharBufferBindAU.buffer, (run write).

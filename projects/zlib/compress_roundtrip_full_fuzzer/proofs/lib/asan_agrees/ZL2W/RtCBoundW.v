@@ -7,6 +7,8 @@
     result stated as the formula, for 0 <= n <= 2^28, and the memory unchanged.  (ZRepro.zr_compress_bound_agrees then
     equates the formula with the model's bound.) *)
 
+(* Modified by Theorem Labs, 2026-12. Link the scalar compressBound contract. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Framework Require Length Size.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -53,20 +55,20 @@ Definition compressBound_stmtW : Prop :=
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         F (wz e_compressBound) fc None m (seg_rom RtImageA.rta_psegs)).
 
+Local Definition bound_image :=
+  Size.load (Z_to_bv 64 e_compressBound) ret_pc (seg_rom RtImageA.rta_psegs)
+    (mem_inv RtImageA.rta_psegs) mkR MS (evt RtImageA.rta_psegs) (evt_mono RtImageA.rta_psegs).
+
+Lemma bound_link : Size.contract bound_image.
+Proof. Size.prove bound_image ltac:(do 11 zstep; apply evt_done). Qed.
+
 Theorem compressBound_proofW : compressBound_stmtW.
 Proof.
-  unfold compressBound_stmtW. intros until n. intros Hn -> MI. unfold e_compressBound.
-  do 11 zstep.
-  apply evt_done. do 15 eexists. split; [reflexivity|].
-  (* zlib 1.4: sltu / neg / or answer -1 on a wrapped sum; for n <= 2^28 the sum does not wrap *)
-  unfold cbound_f.
-  assert (S12 : 0 <= n ≫ 12) by (apply Z.shiftr_nonneg; lia).
-  assert (S14 : 0 <= n ≫ 14) by (apply Z.shiftr_nonneg; lia).
-  assert (S25 : 0 <= n ≫ 25) by (apply Z.shiftr_nonneg; lia).
-  assert (SB : n <= n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 < 18446744073709551616).
-  { rewrite !Z.shiftr_div_pow2 by lia. cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. lia. }
-  rewrite (Z.mod_small (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13)) by lia.
-  replace (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 <? n) with false by (symmetry; apply Z.ltb_ge; lia).
-  change (0 + - Z.b2z false) with 0. rewrite Z.mod_0_l by lia. rewrite Z.lor_0_l.
-  f_equal. ring.
+  unfold compressBound_stmtW. intros until n. intros Hn -> MI.
+  assert (V : Length.valid n) by (unfold Length.valid; lia).
+  refine (Size.project bound_image bound_link
+    (Size.pack m F fc ra sp gp tp t0 t1 t2 s0 s1
+       a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+    n (fun a => a = Z_to_bv 64 (cbound_f n)) V MI _).
+  reflexivity.
 Qed.

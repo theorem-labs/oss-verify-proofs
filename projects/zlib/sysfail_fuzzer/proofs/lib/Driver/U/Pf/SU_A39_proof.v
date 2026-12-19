@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState Prog.
@@ -30,7 +31,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZLiftF
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem MonadX.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit GzqStmtSU GzReadFrameHU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadArmS GzRdRun39.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.ArmD Require A26D.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzErrorS StrError GzReadM GzReadFuel GzReadRun GzRdSFuel.
@@ -680,6 +680,7 @@ Section SU39.
       (RPOS : 0 < r1),
       implM psegsUS (((if 0 <? r1 then zreport ps_so set_so_ps (s (String.String (Ascii.Ascii false false false false false true false false) (String.String (Ascii.Ascii false false false false false true false false) (String.String (Ascii.Ascii false false true false false true true false) (String.String (Ascii.Ascii true false false false false true true false) (String.String (Ascii.Ascii false false true false true true true false) (String.String (Ascii.Ascii true false false false false true true false) String.EmptyString))))))) 0 bytes1;;; (if wb then ZArmsD.keepD raw_malloc raw_free K_RAW bytes1 else ret ()) else ret ());;; ret (if r1 <? 0 then DSL_LIBERR else DSL_OK)) (PA_model.vnote_d true ln39 d6)) st8 (arm_postSU librep hp F 39 d m sv (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP)) (MS (mkR (Z_to_bv 64 S39_RET_NOTE) (wz (ac_sp F - SU_DS_FRAME)) (wz (ac_gp F)) (wz RATP) o0 o1 o2 (Z_to_bv 64 (ac_sp F + SU_V_OFF)) (GzReadP.wz (r1, bytes1, g1).1.1) p0 p1 p2 p3 p4 p5 p6 p7 (Z_to_bv 64 (Z.b2z wb)) (Z_to_bv 64 len) (Z_to_bv 64 pv) (Z_to_bv 64 (GzStateS.gz_err g1)) s6 s7 s8 s9 s10 s11 o3 o4 o5 o6) FR8 (Z_to_bv 64 S39_RET_NOTE) fc8 None m8 (seg_rom psegsUS)).
   Proof using GZCLOSE_STACK_SU GZS_LE HPUT KEEP_IO KFILE KILLS LR_FRAME LR_VM REPORT hp librep.
+    clear GZRD_LE.
     intros F d st s6 s7 s8 s9 s10 s11 sv m AOK c NB0 LSV FSZ XK FS39 A16 ALO ARS ATR AB47 PKC slot e d2 c2 pv A0R SL EE HK P0 P IB12 IB22 IB32 G232 PPOS2 PTOP2 E21 E22 E23 E24 E25 PC2 PLO2 b0 d3 EBD len BB c3 ESC E3P E3C E3F E3H E3T E3A E3B E3S E3N E3OB E3OW E3DG E3TE DST3 IB13 IB23 IB33 G233 PPOS3 PTOP3 E31 E32 E33 E34 E35 EB3 ENB3 P3E wb FV d4 c4 DI4 m4 DST4 KP KC KFE KH KT KA KB KS KN KOB KOW KDG KTE PVE LA4 LBL4 IB14 IB24 IB34 GZB4 DH2 DT2 DB2 DN2 DO2 DS2 DH4 DT4 DB4 AN4 DO4 DS4 MH4 PWS4 KGZ g HPG HPG4 HPGd LENR HHI HIH RAE GRC SCIO_LO KPOS WA4 j gs1 es1 r1 bytes1 g1 LG1 SC1 CF1 TK1 NT1 PK1 ERRD4 PTR RM1 RM2 RM3 MR RCP0 RDF4 SCB A1E A2E LENM RMT d5 st5 m5 LBL5 GCP5 BB5 ZX TK SO EE5 RL1 RL2 RL3 RL4 R1R ERR5R NTB TKE TKR XIN SPA MAG5 IDS5 HE6 d6 Fr nb DB DH5 NBF KL5 NL ELBL M2 M3 GM1 DT5 DA5 DHX EN WHL5 WH5 HS6 WF6 GR6 GC1 GC2 lx ly Llx Lly PVR MODE1 m7 STO ER7 ER1' vf EVF VFR MU57 WM57 B15 B25 B35 GZB5 GV1 ERRN OBE OB6 st8 o0 o1 o2 p0 p1 p2 p3 p4 p5 p6 p7 o3 o4 o5 o6 FR8 fc8 m8 FC8 ln39 MC8 MU8 WM8 LL1 PC4' AN45 PC6 MF08 KB8 GT8 PR08 LO8 SV8 OB8 RPOS.
           rewrite (proj2 (Z.ltb_lt 0 r1) RPOS). cbv iota.
           apply implMD_bind_assoc39U.
@@ -1427,7 +1428,7 @@ Section SU39.
           split; [eapply (rw_cells_transport psegsUS); [exact C2| exact MU6| exact WM6| cbn [disjoint_from cells_size csize]; lia]|].
           eapply (rw_cells_transport psegsUS); [exact C3| exact MU6| exact WM6| cbn [disjoint_from cells_size csize]; lia]. }
         assert (MODE1 : GzqLeaf.gz_mode_ok (GzStateS.gz_mode g1) = true) by (rewrite GM1, MR; reflexivity).
-        eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g1) (GzStateS.gz_err g1) msg
+        eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g1) (GzStateS.gz_err g1) msg
                   m6 FR5 fc5).
         { exact MI6. }
         { right. split; [exact GEC6| unfold GzHandleSU.gz_ptrU; exact PTR]. }
@@ -1452,7 +1453,7 @@ Section SU39.
         { intros A cs RC HA1. eapply (rw_cells_transport psegsUS); [| exact MU7| exact WM7|].
           - eapply (rw_cells_transport psegsUS); [exact RC| exact MU6| exact WM6|]. cbn [disjoint_from]. split; [lia| exact I].
           - cbn [disjoint_from]. split; [lia| exact I]. }
-        eapply (GzqLeafPfU.gzeof_stmtSU_proof _ pv (GzStateS.gz_mode g1) (GzStateS.gz_past g1) m7 FR5 fc5);
+        eapply (InspectUbsan.eof _ pv (GzStateS.gz_mode g1) (GzStateS.gz_past g1) m7 FR5 fc5);
           [exact MI7| right; split; [split; [exact GC1|]; split; [exact GC2|]; split; [exact GC4|]; split; [exact GC5'|];
                       split; [apply TRH7; [exact GC6| cbn [cells_size csize]; clear - PVR; lia]
                              | apply TRH7; [exact GC7| cbn [cells_size csize]; clear - PVR; lia]]
@@ -2118,7 +2119,7 @@ Section SU39.
           eapply (rw_cells_transport psegsUS); [exact C3| exact MU6| exact WM6| cbn [disjoint_from cells_size csize]; lia]. }
         assert (MODE1 : GzqLeaf.gz_mode_ok (GzStateS.gz_mode g) = true).
         { rewrite MW. unfold GzqLeaf.gz_mode_ok. apply orb_true_r. }
-        eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g) msg
+        eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g) msg
                   m6 FR5 fc5).
         { exact MI6. }
         { right. split; [exact GEC6| unfold GzHandleSU.gz_ptrU; exact PTR]. }
@@ -2143,7 +2144,7 @@ Section SU39.
         { intros A cs RC HA1. eapply (rw_cells_transport psegsUS); [| exact MU7| exact WM7|].
           - eapply (rw_cells_transport psegsUS); [exact RC| exact MU6| exact WM6|]. cbn [disjoint_from]. split; [lia| exact I].
           - cbn [disjoint_from]. split; [lia| exact I]. }
-        eapply (GzqLeafPfU.gzeof_stmtSU_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) m7 FR5 fc5);
+        eapply (InspectUbsan.eof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) m7 FR5 fc5);
           [exact MI7| right; split; [split; [exact GC1|]; split; [exact GC2|]; split; [exact GC4|]; split; [exact GC5'|];
                       split; [apply TRH7; [exact GC6| cbn [cells_size csize]; clear - PVR; lia]
                              | apply TRH7; [exact GC7| cbn [cells_size csize]; clear - PVR; lia]]

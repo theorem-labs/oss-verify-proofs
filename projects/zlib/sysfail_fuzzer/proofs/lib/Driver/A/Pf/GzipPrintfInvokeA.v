@@ -23,8 +23,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LibRepA LibRepAP LblNoDupA GzRhinvCA DriverRuntimeKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require ZiRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipPrintfFixedA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A48_proof GzArmCallSA GzVprintfKitA GzVprintfTopLawsA
-  SA_A44_write_pre SA_A44_write_model GzipPrintfArgumentsA GzipPrintfMemoryA GzipPrintfEntryA GzipPrintfFixedA GzipRuntimePinA.
+  SA_A44_write_pre SA_A44_write_model GzipPrintfArgumentsA GzipPrintfMemoryA GzipPrintfEntryA GzipRuntimePinA.
 Import ListNotations.
 Local Open Scope Z_scope.
 Module NativeExec := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.

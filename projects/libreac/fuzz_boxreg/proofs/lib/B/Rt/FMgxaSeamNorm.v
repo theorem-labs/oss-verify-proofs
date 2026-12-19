@@ -59,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMgxaSeamBase.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMsnprintfShared.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require FMgxaSeamCall FMgxaSeamGuard.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMsnprintfPf.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require FMgxaSeamPf FMgxaSeamNormG.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require A.Rt.FMgxaSeamPf A.Rt.FMgxaSeamNormG.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMupoison.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -89,10 +89,10 @@ Module AF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.AsanFacts.
 Module GC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GV := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module NG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMgxaSeamNormG.
 Module SPF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMsnprintfPf.
 Module SSH := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMsnprintfShared.
-Module GPF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamPf.
+Module GPF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMgxaSeamPf.
 
 #[local] Existing Instance A_img.
 

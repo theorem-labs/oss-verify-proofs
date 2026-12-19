@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintfLinkA.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst PropExec MState Frame Cells Step.
@@ -8,7 +9,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AciLocaleSA
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS ArmStmtSA GzCallInstSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AFake_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require PinnedGzipCloseA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA GzipPrintfInvokeA GzipPrintfFixedA GzipPrintfNestedA
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipPrintfFixedA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA GzipPrintfInvokeA GzipPrintfNestedA
   GzipPrintfNestedInputA GzipPrintfCalleeA GzipPrintfOuterPostA GzipPrintfRetireA GzVprintfKitA.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -37,7 +39,7 @@ Proof.
     s4 s3 s2 s1 s0 fc p g lo bound fb A fmt args ps r canary shz handle_addr positive format_addr
     handle want aligned pre arena bytes chars low high rom global fmt_sep spill values rendered pos guard hist nested pinned saved) as input.
   eapply GzVprintfKitA.gzv_implMDA_thenA.
-  - eapply (GzipPrintfCalleeA.pinned resv compress initialize); [exact input|exact pinned].
+  - eapply (GzipPrintfLinkA.lower resv (GzipPrintfCalleeA.linked resv compress initialize)); [exact input|exact pinned].
   - intros [[result g'] d'] st' R' ms [post pin3].
     destruct post as (z0 & z1 & z2 & y1 & y2 & y3 & y4 & y5 & y6 & y7 & z3 & z4 & z5 & z6 & F' & fc' & m3 & lib' &
       -> & inner & kept & ids & handle').

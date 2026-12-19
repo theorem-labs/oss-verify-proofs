@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrApi6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrApi6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
  
@@ -54,10 +55,10 @@ Definition tr_flush_bits_run6u : Prop :=
     BRH F S p PBL -> ret_ok ra -> BR6u F mem0 S p PBL mem ds -> BINV PBL ds ->
     ds_pending (tr_flush_bits ds) <= PBL -> UBT S p ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_TR_FLUSH_BITS) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (tr_flush_bits ds)
-      /\ (forall r : reg, reg_in r FB_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_TR_FLUSH_BITS) mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (tr_flush_bits ds)
+      (Tree.Result.stack None regs FB_CLOB6u).
 
  
  
@@ -73,20 +74,9 @@ Abbreviation dsR_vals6u := (dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_de
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
 
  
-Definition dvals6u (ds : deflate_state) (p : ds_ptrs) (S : Z) (d : Z * Z * Z * Z * Z * Z) : list Z :=
-  let '(d1, d2, d3, d4, d5, d6) := d in
-  list_upd (list_upd (list_upd (list_upd (list_upd (list_upd (dsR_vals6u ds p S) 37 d1) 39 d2) 40 d3) 42 d4) 43 d5) 45 d6.
+Definition dvals6u := Tree.Result.initial_values AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc.
 
-Definition BRi6u (F : franges) (mem0 : word -> option byte) (S : Z) (p : ds_ptrs) (PBL : Z)
-           (m : word -> option byte) (s : deflate_state) : Prop :=
-  (exists d, fields s6u_segs m S dsl_layout (dvals6u s p S d))
-  /\ dsl_arrays s6u_segs m S s
-  /\ tree_lens s
-  /\ cells s6u_segs m (p_pending_buf p) 1 1 PBL (arr_get (ds_pending_buf s))
-  /\ arr_len (ds_pending_buf s) = PBL
-  /\ agree_out F mem0 m
-  /\ mapped m S dsl_SIZE /\ mapped m (p_pending_buf p) PBL
-  /\ (forall x, mem0 x <> None -> m x <> None).
+Definition BRi6u := Tree.Result.initial s6u_segs AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc.
 
  
 
@@ -95,20 +85,20 @@ Definition init_block_run6u : Prop :=
          (ds : deflate_state) (ra : word) (regs : bvmap 5 word),
     BRH F S p PBL -> sub_franges F S dsl_SIZE -> ret_ok ra -> BR6u F mem0 S p PBL mem ds -> UBT S p ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_INIT_BLOCK) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (init_block ds)
-      /\ (forall r : reg, reg_in r IB_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_INIT_BLOCK) mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (init_block ds)
+      (Tree.Result.stack None regs IB_CLOB6u).
 
 Definition tr_init_run6u : Prop :=
   forall (F : franges) (mem0 mem : word -> option byte) (S : Z) (p : ds_ptrs) (PBL : Z)
          (ds : deflate_state) (ra : word) (regs : bvmap 5 word),
     BRH F S p PBL -> sub_franges F S dsl_SIZE -> ret_ok ra -> BRi6u F mem0 S p PBL mem ds -> UBT S p ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_TR_INIT) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (tr_init ds)
-      /\ (forall r : reg, reg_in r TI_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_TR_INIT) mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (tr_init ds)
+      (Tree.Result.stack None regs TI_CLOB6u).
 
  
  
@@ -142,10 +132,10 @@ Definition tr_stored_block_run6u : Prop :=
     tsb_src6u F mem p ds buf bufp stored_len -> UBT S p ->
     getr regs 10 = zw S -> getr regs 11 = zw bufp -> getr regs 12 = zw stored_len ->
     getr regs 13 = zw last -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_TR_STORED_BLOCK) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (tr_stored_block ds buf stored_len last)
-      /\ (forall r : reg, reg_in r SB_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_TR_STORED_BLOCK) mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (tr_stored_block ds buf stored_len last)
+      (Tree.Result.stack None regs SB_CLOB6u).
 
  
  
@@ -198,10 +188,10 @@ Definition tr_flush_block_run6u
     fb_src6u F mem p ds buf bufp stored_len -> fb_strm6u F mem S p PBL sp ds -> UBT S p ->
     getr regs 10 = zw S -> getr regs 11 = zw bufp -> getr regs 12 = zw stored_len ->
     getr regs 13 = zw last -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_TR_FLUSH_BLOCK) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (tr_flush_block ds buf stored_len last)
-      /\ cell s6u_segs m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
-      /\ trees_rod_clear6u m'
-      /\ (forall r : reg, reg_in r TFB_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_TR_FLUSH_BLOCK) mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (tr_flush_block ds buf stored_len last)
+      (fun R m' => cell s6u_segs m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
+        /\ trees_rod_clear6u m'
+        /\ Tree.Result.saved regs TFB_CLOB6u R).
 End FXG.

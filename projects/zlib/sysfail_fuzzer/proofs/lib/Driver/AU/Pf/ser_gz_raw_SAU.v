@@ -163,7 +163,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA LayoutA GzHandleSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBoundS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzqLeafPfAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectCombined.
 
 Definition gz_frame_presSAU W m m' := forall a cs,
   rw_cells psegsAUS m a cs -> disjoint_from W a (Z.of_nat (cells_size cs)) -> rw_cells psegsAUS m' a cs.
@@ -188,7 +188,7 @@ Section QueryCalls.
   Proof.
     intros until x23. intros MI ST ROOM LO RST RI ARG K.
     eapply evtF_cut; [apply ser_gz_eof_callSAU|]. intros ms ->.
-    eapply (GzqLeafPfAU.gzeof_stmtSAU_proof RNG Q p mode past lo); try eassumption.
+    eapply (InspectCombined.eof RNG Q p mode past lo); try eassumption.
     intros. eapply K; try eassumption. unfold gz_frame_presSAU. intros; eapply rw_cells_transport; eassumption.
   Qed.
 
@@ -212,7 +212,7 @@ Section QueryCalls.
   Proof.
     intros until x23. intros MI ST ROOM LO RST RI ARG K.
     eapply evtF_cut; [apply ser_gz_tell_callSAU|]. intros ms ->.
-    eapply (GzqLeafPfAU.gztell_stmtSAU_proof RNG Q p mode past pos skip lo); try eassumption.
+    eapply (InspectCombined.tell RNG Q p mode past pos skip lo); try eassumption.
     intros. eapply K; try eassumption. unfold gz_frame_presSAU. intros; eapply rw_cells_transport; eassumption.
   Qed.
 
@@ -254,7 +254,7 @@ Section QueryCalls.
   Proof.
     intros until x31. intros MI ST ROOM LO RST RI ARG ERR K0 K1.
     eapply evtF_cut; [apply ser_gz_error_callSAU|]. intros ms ->.
-    eapply (GzqLeafPfAU.gzerror_stmtSAU_proof RNG Q p q mode err msg lo); try eassumption.
+    eapply (InspectCombined.error RNG Q p q mode err msg lo); try eassumption.
     - intros. eapply K0; try eassumption. unfold gz_frame_presSAU. intros; eapply rw_cells_transport; eassumption.
     - intros. eapply K1; try eassumption. unfold gz_frame_presSAU. intros; eapply rw_cells_transport; eassumption.
   Qed.

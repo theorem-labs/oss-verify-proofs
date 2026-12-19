@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up over the run's entry stack; named per-field kernel facts in place of a whole-kernel hypothesis). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 
 From Stdlib Require Import ZArith NArith Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType StackLayout State Run Fs.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLin AxState AxSys AxRun AxEntryRel AxModelRel AxFd AxTabs AxSumCk AxStart.
 From OSSVerify.Proofs.openssl.ct.lib.CtAxBdA Require Import BdAParams BdAHints.
 Require OSSVerify.openssl.ct.images.Asan.

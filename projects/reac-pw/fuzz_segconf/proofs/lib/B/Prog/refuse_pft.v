@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: copied for image B (fuzz_segconf.asan-ubsan) from lib/A/Prog/refuse_pft.v: Require paths (lib/B/Rt, lib/B/Prog, image B's kit copies); the VERBATIM local copies of the row texts replaced by the carriers lib/B/Rt/RtPFShared.v, RtPFCmd.v and RtPFSeg.v, so r_aj_vsnprintf_atSF is stated over RtPFSeg.seg_avsnprintf_icpt_realizes (rt_rom_view in place of consts_view, and that text's four further premises); FFR's text unchanged. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the head comment now describes this image-B copy, which Requires the lib/B/Rt carriers, has no VERBATIM block and whose asnprintf_sh constants are this image's, where it described the image-A file it was copied from (carriers pending, VERBATIM copies, fuzz_command's constants, FFR assumed); FFR's comments now say lib/B/Prog/refuse_ffr.v rb_ffr proves it, where they said refuse's walk assumes it; and the comments on r_aj_snprintf_atSF and r_aj_vsnprintf_atSF now name the carriers' rows this file Requires, RtPFCmd.cmd_asnprintf_realizes and RtPFSeg.seg_avsnprintf_icpt_realizes, where they named copied rows (the latter as sh_avsnprintf_icpt_realizes). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, image B: the snprintf / vsnprintf texts refuse's walk takes (the image-A wrapper-layer owner's
     interface rows 4 and 5, provenance/segi/INTERFACE-A-interceptors.md), their step
    lemmas through a program walk's journal, and FFR, the family fact refuse's walk uses of segconf's printf
@@ -49,7 +50,7 @@ Local Open Scope Z_scope.
    RtPFCmd.v (row 4: cmd_asnprintf_realizes, which RtPFSeg.seg_asnprintf_realizes takes at FR_seg) and RtPFSeg.v
    (row 5: seg_avsnprintf_icpt_realizes). The image-A file carried verbatim local copies of them; this copy
    Requires the carriers instead (the image-B G3 walk owner 18:2xZ: swap the pending copies). ======== *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFCmd RtPFSeg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFCmd B.Rt.RtPFSeg.
 
 (* ======== FFR: the family fact refuse's walk uses (lib/B/Prog/refuse_ffr.v rb_ffr proves it at the image-B wrapper-layer
    owner's family RtPFSeg.FR_seg) ======== *)

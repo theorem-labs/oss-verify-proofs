@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBound Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Operation Leaf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Stream Require Backend.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -58,9 +61,9 @@ Section Bound.
       /\ gz_strlen1 (gzh_comment (DslZlib.hd_lookup (DslZlibS.zt_heads t) id)) = gz_strl cm cbs
       /\ (if negb (gzh_hcrc (DslZlib.hd_lookup (DslZlibS.zt_heads t) id) =? 0) then 2 else 0) = (if hc =? 0 then 0 else 2).
 
-  Theorem deflateBound_stmtP0_ok : ZdStmtDP.deflateBound_stmtP srep_def0 trep.
+  Theorem bound_z_body : Plain.native_at srep_def0 trep AddrPS.f_deflateBound_z.
   Proof.
-    unfold ZdStmtDP.deflateBound_stmtP, ZdStmtDP.P_DEFLATEBOUND, ZdStmtDP.ZD_STACK_P.
+    unfold Plain.native_at, ZdStmtDP.ZD_STACK_P.
     intros d L HA LA t m F fc ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
       lo pv slen z ds SR TR NUL MI ST LOSP SP16 RA2 FRM SL.
     destruct SR as (S & p & gh & ZS & PSTRM & S0 & S8 & SH & GZ & SC & AR & TL & RG & DZ & DB8 & WA & PA & HD & PB & BLK & WRb & APt & DIv).
@@ -142,6 +145,24 @@ Section Bound.
         split; [exact E|]. repeat match goal with |- _ /\ _ => split end; try assumption.
         all: unfold dbound_res; destruct (_ && _)%bool; apply Z.mod_pos_bound; lia.
   Qed.
+
+  Theorem bound_z : DeflateBound.Spec.contract (Plain.wide srep_def0 trep).
+  Proof. apply Plain.lift_at. exact bound_z_body. Qed.
+
+  Theorem bound_tail : DeflateBound.Spec.contract (Plain.wide srep_def0 trep) ->
+      DeflateBound.Spec.contract (Plain.image srep_def0 trep).
+  Proof.
+    intros Callee s frame V Apart Own.
+    specialize (Callee s frame V Apart Own).
+    destruct V as (_ & _ & _ & MI & _).
+    cbv beta iota zeta delta [Operation.run Plain.image Plain.image_at Backend.bind
+      Plain.backend Backend.run Backend.start1 Backend.registers_at Backend.stream_at Backend.rom
+      Leaf.at_args ZdStmtDP.P_DEFLATEBOUND].
+    zstep. exact Callee.
+  Qed.
+
+  Theorem deflateBound_stmtP0_ok : ZdStmtDP.deflateBound_stmtP srep_def0 trep.
+  Proof. exact (Plain.lower srep_def0 trep (bound_tail bound_z)). Qed.
 End Bound.
 
 

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -29,7 +30,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA GzStateBlkA GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import GzHandleSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA GzqStmtSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShzArithA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LblNoDupA GzSlotLeafSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA ArmSlotCallSA.
@@ -113,7 +113,7 @@ Section Offset.
     { unfold GzqS.gzoffset_m. rewrite GV. destruct (r =? -1);destruct (GzStateS.gz_mode g =? GzStateS.GZ_READ);cbn;lia. }
     assert (VWORD : GzqLeaf.gzoffset_val p (GzStateS.gz_mode g) (GzStateS.gz_avail_in g) r=GzqS.gzoffset_m g r).
     { unfold GzqLeaf.gzoffset_val,GzqS.gzoffset_m. rewrite (proj2 (Z.eqb_neq p 0)) by lia. reflexivity. }
-    eapply (GzqLeafPfA.gzoffset_stmtSA_of_lseek F_tramp_sys_lseek.tramp_sys_lseekSA_spec RNG Q p (GzStateS.gz_mode g)
+    eapply (InspectAsan.offset F_tramp_sys_lseek.tramp_sys_lseekSA_spec RNG Q p (GzStateS.gz_mode g)
       (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m FR fc sy0 (wz en0) (ac_lo F)).
     - exact MI.
     - right. exact (conj GO (conj SH (conj BL GF))).

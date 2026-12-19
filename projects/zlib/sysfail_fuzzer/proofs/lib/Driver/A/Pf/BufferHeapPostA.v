@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -74,7 +75,7 @@ Local Notation rh := GzRhinvCA.gz_rhinvCA.
 Local Notation wh := (GzCallA.gz_whinvA psegsAS).
 Local Notation emptyrep := (fun (_ : mem) (_ : DS) (_ : list Z) (_ _ : list ablk3) => True).
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Bytes Cells Mem.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzHeapCloseA SA_A15_lib SA_A37_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzHeapCloseA SA_A15_lib.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmFrameKitSA ArmLocalKitSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
@@ -110,25 +111,25 @@ Section Post.
     fpA F RNG -> MemInvAo LR HP AI (arm_ctxA F FB) RNG d s m c LA LBL er ->
     (exists lo mid, dframeA F FB lo mid sv m) -> dfkA FB m ->
     d_alloc_n d0 + ARM_TICKS_MAX < 2^31 -> ArmKitPA.mfSA 0 d0 d -> dinv d ->
-    SA_A37_proof.src37 d c i e g p ->
+    ShadowGzipHandle.source d c i e g p ->
     gz_mode g' = gz_mode g -> gz_blks g'=gz_blks g -> GzBoundS.gz_runU (d_steps d) g' ->
     GzStateA.gz_handle_invA gd gi rh wh m' (LibBlkMapA.bmapA (d_blocks d) LBL) p g' ->
     GzStateBlkA.blk_isA (LibBlkMapA.bmapA (d_blocks d) LBL) (gz_self g) p 248 ->
     GzStateBlkA.gz_in_heapA (LibBlkMapA.bmapA (d_blocks d) LBL) g LBL ->
     munch [(p+44,p+48);(ac_s1 F-16,ac_s1 F)] m m' -> wmono psegsAS m m' ->
     mem_inv psegsAS m' -> stk psegsAS m' (ac_lo F) (ac_s1 F) -> frm0 fc ->
-    (fpA F RNG /\ MemInvAc LR HP AI (arm_ctxA F FB) RNG (SA_A37_proof.hs37 i (h_n e) g' d) s m' c
+    (fpA F RNG /\ MemInvAc LR HP AI (arm_ctxA F FB) RNG (ShadowGzipHandle.store i (h_n e) g' d) s m' c
      /\ (exists lo mid, dframeA F FB lo mid sv m') /\ dfkA FB m')
     /\ presFA AI (arm_ctxA F FB) (winArmSA F FB) m m'
-    /\ ArmKitPA.mfSA 0 d0 (SA_A37_proof.hs37 i (h_n e) g' d)
-    /\ dinv (SA_A37_proof.hs37 i (h_n e) g' d)
-    /\ SA_A37_proof.src37 (SA_A37_proof.hs37 i (h_n e) g' d) c i
+    /\ ArmKitPA.mfSA 0 d0 (ShadowGzipHandle.store i (h_n e) g' d)
+    /\ dinv (ShadowGzipHandle.store i (h_n e) g' d)
+    /\ ShadowGzipHandle.source (ShadowGzipHandle.store i (h_n e) g' d) c i
        {|h_kind := K_GZ; h_p:=Some (ZO_gz g'); h_n:=h_n e |} g' p.
   Proof.
     intros AOK ESP BK LEN FP MO FRAME FAKE AC MF DI (PV & SL & HN & HK & HG & HE & PW)
       GM GB BND HI SELF IH MU WM MI' ST' FC.
-    assert (STA : SA_A37_proof.hs37 i (h_n e) g' d = GzSlotUpdatesA.store d i g')
-      by (unfold SA_A37_proof.hs37, GzSlotUpdatesA.store, ZliftSRefileA.gz_refile_h; rewrite HE; reflexivity).
+    assert (STA : ShadowGzipHandle.store i (h_n e) g' d = GzSlotUpdatesA.store d i g')
+      by (unfold ShadowGzipHandle.store, GzSlotUpdatesA.store, ZliftSRefileA.gz_refile_h; rewrite HE; reflexivity).
     rewrite STA. rewrite <- HE in HK,HG.
     pose proof MO as (_ & REL & WF & _ & _ & HH & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & EER & _ & _ & GZB & _).
     subst er.

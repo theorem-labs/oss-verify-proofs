@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CmdRecBase.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; Cmd*/cmd_* -> Seg*/seg_*; the Requires it does not use left out (AE2k, RtPFCmd, the plain proof's RecInv, CmdRep); CmdRo's object lists -> SegRo's (seg_ro_objs, seg_ro_list, made from SegRo.v by copy_seg.py); the image's end 0x606000 -> YG0f.kImgEnd; the read-only end 0xa7108 -> 0xa3748 (.got end); the stack guard 0x6045d8 -> 0x5ff078 (__stack_chk_guard); musl's word-loop constants 0x10358..0x10378 -> 0x10350..0x10370 (the same 32 bytes, read by memchr / strlen / strchrnul at 0x10350 and 0x10368); added for the contracts' sa_lit / sa_cat premise (the record pins a literal's shadow at every AR state): seg_lit_objs, every .rodata string object of the program's three modules (twin .symtab .str*, 84, address and length through its NUL from the pin), their closed check crf_lit_objs_chk, the catalogue's crf_cat_chk (fuzz_catalogue 0xa18e0, pin_spec.CAT_BYTES), and seg_lit_pinned / seg_cat_pinned (SegABase.sa_pinned, through seg_rd_b); seg_snl_unowned (musl's word-loop constants [SegInstA.memchr_loA, SegInstA.memchr_hiA) are outside the record's owned ranges and the errno cell) and seg_longl_pinned_tail (longl's slack 0x5de6f9..0x5de6ff has an image byte in tfibsegs, so every state's reader shows it); cif_snl_rom over SegInstA.memchr_loA / memchr_hiA. *)
 (* Modified by Theorem Labs, 2026-10: the image-B twin of lib/A/Prog/SegRecBase.v: module paths and image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The definitions and the shadow lemmas the per-binary facts of fuzz_command.asan share (lib/A/Prog/CmdRecFacts.v
    re-exports this file and the groups that use it: CmdRecCells, CmdRecRo, CmdRecImg, CmdRecCover, CmdRecRest).
 
@@ -38,7 +39,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0d_tail.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YF0m YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegAddr SegPa SegImg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa B.Prog.SegImg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib SegObj SegPgBase SegBase SegRo SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegZsh.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegABase.

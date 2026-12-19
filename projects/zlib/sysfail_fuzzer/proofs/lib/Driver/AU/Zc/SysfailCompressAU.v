@@ -9,6 +9,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require FakeHeapAU Gz
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require CompressClientStmtAU CompressClientWrapAU CompressClientHeapAU CompressInitAU CompressClientInnerAU.
 Local Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Compress Require LinkCombined.
+
 Section Native.
   Context {rc : runConstT}.
   #[local] Abbreviation AI := (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AInstanceFSAU.AI_SA rc).
@@ -31,8 +33,13 @@ Section Native.
       exact (conj region (conj aligned bounds)).
   Qed.
 
+  Definition size_t := LinkCombined.size_t AI resv (LinkCombined.inner AI resv inner).
+
+  Definition compression := LinkCombined.linked AI resv
+    (CompressClientWrapAU.compress_of_z AI resv size_t) (CompressClientWrapAU.compress2_of_z AI resv size_t).
+
   Theorem compress2 : CompressClientStmtAU.compress2_stmtSAE AI resv.
-  Proof. exact (CompressClientWrapAU.compress2_of_z AI resv inner). Qed.
+  Proof. exact (LinkCombined.compress2 AI resv compression). Qed.
   Theorem compress : CompressClientStmtAU.compress_stmtSAE AI resv.
-  Proof. exact (CompressClientWrapAU.compress_of_z AI resv inner). Qed.
+  Proof. exact (LinkCombined.compress AI resv compression). Qed.
 End Native.

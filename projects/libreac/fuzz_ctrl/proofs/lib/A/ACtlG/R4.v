@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F13.v, with its module names changed; 426 of its 465 lines of code are new or changed and 927 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R8.v, with its module names, addresses and numbers changed; 166 of its 338 lines of code are new or changed and 293 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R4.v -- GLUE for stage seg_R4 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:666,
    `Hypothesis seg_R4 : forall POST, CF POST C_A81588 -> CF POST C_A81578`).  Written by a Theorem Labs lane's glue lane
    (piece W0/W1); single writer.  The pattern is
@@ -126,7 +127,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AF0m A.ShadowRwOn A.ACtlRtC A.ProgWorldCtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.ProgWorld_Fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisWin A.ProgWorldVisFrame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memset_c A.Prog.asan_memsetF_on A.Prog.memset.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.sh_word_on A.Prog.Seg.R4 A.Prog.Seg.R4F_on.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
@@ -205,7 +206,7 @@ Hypothesis TFIB_SYMS : A.AF0m.CtrlTSyms B.
 (* The owned class-6 frame lies above the image: a Theorem Labs lane's proved ProgWorld_Fs.ctl_frame_above_img at class 6. *)
 Lemma r4g_frame6_above_img : forall ly S (W : Reusable.YA0n.world segs) mem md pos,
   Reusable.YG0n.AR segs B ly S W mem md -> In (6, pos) (Reusable.YG01.frames S) ->
-  A.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly 6 pos.
+  B.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly 6 pos.
 Proof. intros ly S W mem md pos HAR Hin. exact (A.ProgWorld_Fs.ctl_frame_above_img B ly S W mem md 6 pos HAR Hin). Qed.
 
 (* ---------------------------------------------------------------------------------------------------------
@@ -237,7 +238,7 @@ Proof.
     as (Hin6 & Efr6 & Hfr4096 & Hfr32 & Hfrceil & Hceilsp).
   rewrite HFB in Hfrceil. rewrite HSTKv in Hceilsp, Hstk0, Hpres.
   pose proof (r4g_frame6_above_img ly3 S3 W3 mem3 md3 (ACtlCut.c_fpos cx) HAR Hin6) as HGT0.
-  pose proof HGT0 as HGT. rewrite Efr6 in HGT. unfold A.Prog.ImgBounds.IMG_HI in HGT.
+  pose proof HGT0 as HGT. rewrite Efr6 in HGT. unfold B.Prog.ImgBounds.IMG_HI in HGT.
   destruct (Reusable.YCbq.frames_bounds segs B LAWS ly3 S3 W3 mem3 md3 6 (ACtlCut.c_fpos cx) HAR Hin6)
     as (_ & _ & Happfr).
   rewrite Efr6, HFB in Happfr.
@@ -300,7 +301,7 @@ Proof.
   assert (Rld : LExecF.rng RNG (A + 48) 8).
   { apply A.ProgBridge.rng_of_visible.
     exact (A.ProgWorldVisWin.win_vis B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (A + 48) 8 HJ ltac:(lia) ltac:(lia)). }
-  assert (Rimg : LExecF.rng RNG A.Prog.ImgBounds.IMG_LO (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO))
+  assert (Rimg : LExecF.rng RNG B.Prog.ImgBounds.IMG_LO (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO))
     by exact (A.ProgBridge.rng_of_visible _ _ _ (A.ProgBridge.img_vis_W W3)).
   assert (Rstk : LExecF.rng RNG (sp - AMC.ASAN_MEMSET_K) AMC.ASAN_MEMSET_K).
   { apply A.ProgBridge.rng_of_visible.

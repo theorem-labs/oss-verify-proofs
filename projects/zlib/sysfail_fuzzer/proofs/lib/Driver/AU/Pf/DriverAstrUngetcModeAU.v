@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipUngetc Require Spec Results.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadM GzRdSFuel.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
 From Stdlib Require Import ZArith List Lia.
@@ -22,7 +25,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Top Require MokGzLiftSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSKitP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import CoreCallsAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrOperationsAU BufferContractAU GzRdOpsNrLeafPfAU GzipFreadInertAU DriverAstrUngetcDriverAU DriverAstrUngetcSiteAU SAU_A42_walk.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrUngetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrOperationsAU BufferContractAU GzRdOpsNrLeafPfAU GzipFreadInertAU DriverAstrUngetcDriverAU SAU_A42_walk.
 Import ListNotations. Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation DS := (dstate AsanCtrl.aptr zt zobj).
@@ -35,8 +39,11 @@ Context {rc:runConstT} (resv:list (Z*Z)).
 Local Lemma result ch g (d:DS) st : gz_mode g<>GZ_READ ->
   Site.push resv ch g d st = Monad.mret ((-1,g),d) st.
 Proof.
-  intros mode. unfold Site.push. rewrite ZliftSKitP.zliftS_gs0. unfold GzRdOpsM.gzungetc_m.
-  rewrite (proj2 (Z.eqb_neq _ _) mode).
+  intros mode. unfold Site.push. rewrite ZliftSKitP.zliftS_gs0.
+  pose proof (GzipUngetc.Results.wrong_mode g ch GzReadM.GZ_RD_FUEL (GzRdSFuel.GZ_RD_SFUEL g)
+    (ZHooksS.hooksS ZHooksD.G0) (ZHooksS.gs0 d) mode) as rejected.
+  unfold GzipUngetc.Spec.model in rejected.
+  cbn [GzipUngetc.Spec.handle GzipUngetc.Spec.character] in rejected. rewrite rejected.
   change (Monad.mret ((-1,g),ZliftSKitP.zexit (ZHooksS.gs0 d) d) st=Monad.mret ((-1,g),d) st).
   now rewrite ZliftSKitP.zexit_gs0.
 Qed.

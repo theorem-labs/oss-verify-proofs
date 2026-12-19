@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk RunConst Frame Cells.
@@ -72,7 +73,7 @@ Section Close.
   - destruct HIT as (SL & EE & HK & HPN & HPV & POS & PS).
     pose proof MC as (la & lb & er & _ & _ & _ & _ & _ & _ & LR & _).
     destruct (GzEntA.gz_entA lr hp (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.ll_kindsA _ _ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.lib_lawsA_full) m d (pws c) la lb i e LR DI SL EE HK HPN) as ((g & HG) & HN).
-    assert (SRC:B.src37 d2 c2 i e g pv) by (unfold B.src37;split;[lia|];split;[exact SL|];split;[exact HN|];split;[exact HK|];split;[exact HG|];split;[exact (eq_sym EE)|exact PS]).
+    assert (SRC:ShadowGzipHandle.source d2 c2 i e g pv) by (unfold ShadowGzipHandle.source;split;[lia|];split;[exact SL|];split;[exact HN|];split;[exact HK|];split;[exact HG|];split;[exact (eq_sym EE)|exact PS]).
     assert (RT:DriverRuntimeKitA.kit m2).
     { eapply (DriverDispatchA.exit_kit_keep _ _ m m2 EK PR);destruct MC2 as (la2 & lb2 & er2 & X);unfold A_minvA.MemInvAo in *;tauto. }
     assert (VN:(v<3)%N) by (unfold v;apply N.mod_lt;discriminate).

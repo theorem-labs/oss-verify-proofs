@@ -12,8 +12,8 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require TransportGB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import TWorldG.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import
   AsanKA AsanKAProof TWorldB check_state_wake_c check_latest_sent_seg_kit.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import
-  check_latest_sent_seg_model check_latest_sent_seg_runs.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import
+  A.Prog.check_latest_sent_seg_model B.Prog.check_latest_sent_seg_runs.
 Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.

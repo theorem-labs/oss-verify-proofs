@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require ClosePlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateInit Require StartInflatePlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateCopy Require DeflatePlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top Require Import AsmBindP.
@@ -10,11 +13,10 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdRdiStmtU ZdR
   ZdRdiCopy14U.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ArmStmtS LibRepP GzCloseS RF_free_spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdRepP ZdLawsP ZdDeflUnionP ZdPblSmallP ZdParamsP ZdCopyClosedP
-  ZdCopyClosedPE ZdLib3DPok.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiLawsP ZiInit2PE ZiInitPE.
+  ZdLib3DPok.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiLawsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepP ZtRepLawsP ZtTfpS ZdStmt2DP ZdStmt2DPE ZiStmt2DPE ZdKillP ZiKillP
   AmKillGzX LibRepNoWin13.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzCloseTopP_c.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require dcopy_call_siteS dcopy_call_siteS_proof deflate_push_siteOS
   deflate_push_siteO_r2_proofS deflateReset_siteOS deflateReset_siteOS_proof inflateInit2_siteOS inflateInit2_siteOS_proof
   inflateInit__siteOS inflateInit__siteOS_proof deflateSetDictionary_siteOS.
@@ -42,7 +44,7 @@ Open Scope Z_scope.
  
 #[local] Ltac kleaf rc := first
   [ repkit
-  | exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_top_c rc)
+  | exact (@ClosePlain.close rc)
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzCompRunNoWf.gz_comp_run_L_nowf
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzCompRunNoWf.gz_comp_run_bufs_nowf
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzCompRunNoWf.gz_zero_run_fine_nowf
@@ -91,15 +93,14 @@ Open Scope Z_scope.
 
 #[local] Ltac sk rc := lazymatch goal with |- ?G => let h := hd G in lazymatch h with
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZdStmt2DPE.deflateCopy_stmtP_e =>
-      exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdCopyClosedPE.copy_closedP_e rc
+      exact (@DeflatePlain.copy rc
                OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd.ZdDeqCopy14U.deqs_flip_dcpy14
                OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd.ZdRdiCopy14U.rdi_dcpy14
                OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd.ZdDeqCopy14U.ph_of_deqs_flip)
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateInit2_stmtP_e =>
-      exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInit2PE.init2_P_e_ok rc
-               OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RF_free_spec.rfree_spec_proof)
+      exact (@StartInflatePlain.window rc)
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateInit__stmtP_e =>
-      exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInitPE.init__P_e_ok rc)
+      exact (@StartInflatePlain.default rc)
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZdStmt2DP.zd_lib2DP =>
       eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLib3DPok.zd_lib3DP_ok; zrow
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.deflateSetDictionary_siteOS.SREP_DEF_RDI_S =>

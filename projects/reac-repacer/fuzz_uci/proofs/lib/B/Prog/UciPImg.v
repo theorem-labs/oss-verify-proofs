@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/UciPImg.v (itself from proofs/libreac/fuzz_decode/lib/A/Prog/DecodeImg.v, from proofs/libreac/fuzz_grant/lib/A/Prog/GrantImg.v and proofs/cgif/cgif_file_fuzzer/lib/A/ACef.v, A/AI12.v and A/ACbj.v) for reac-repacer/fuzz_uci's image B, as fuzz_decode's released lib/B/Prog/DecodeBImg.v twins its lib/A/Prog/DecodeImg.v: the code table of fuzz_uci.asan-ubsan's program code (the listing's own base uci_text and its uci_nslots words, lib/B/Prog/UciPList.v), one value table over lib/B/Prog/UciPAddr.v's addresses, the listing's 10 objects and program-function addresses (uci_xcalls); the image is the B core's tfibsegs (lib/B/YB1v.v) and its bounds the notations of lib/B/YImgTop.v, each checked against the image by vm_compute; the image-generic Pa engine stays lib/A/Prog's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK04 YG00 YG0f YG0n YG0d YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPList UciPAddr UciPPa.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -25,12 +26,6 @@ Module OR := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.RefMemcpyLib.
 
  
  
-
-Lemma list_upd_same : forall {A} (l : list A) k d, MemRel.list_upd l k (nth k l d) = l.
-Proof.
-  intros A l. induction l as [|x l IH]; intros k d; [destruct k; reflexivity|].
-  destruct k as [|k]; cbn [MemRel.list_upd nth]; [reflexivity|]. rewrite IH. reflexivity.
-Qed.
 
  
 Lemma wview_out : forall (m : mem) a, 0 <= a < 2^64 -> (a + 1 <= AddrUS.img_lo \/ AddrUS.img_hi <= a) ->
@@ -100,15 +95,7 @@ Qed.
 Lemma bri_of_br : forall F (mem0 : mem) S p PBL (m : mem) ds,
   TreesApi6u.BR6u F mem0 S p PBL m ds -> TrApi6u.BRi6u F mem0 S p PBL m ds.
 Proof.
-  intros F mem0 S p PBL m ds (A & B & C & D & E & G & H & I & J).
-  split; [|exact (conj B (conj C (conj D (conj E (conj G (conj H (conj I J)))))))].
-  exists (nth 37 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 39 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 40 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 42 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 43 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 45 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0).
-  unfold TrApi6u.dvals6u. cbv beta iota zeta. rewrite !list_upd_same. exact A.
+  intros F mem0 S p PBL m ds H. exact (Tree.Result.forget _ _ _ _ _ _ _ _ _ H).
 Qed.
 
 
@@ -124,7 +111,9 @@ Lemma du_of_br : forall (m m' : mem) S p ds ds',
   /\ DS6u.ds6u_scalars m' S p ds' /\ DS6u.ds6u_arrays m' S ds' /\ tree_lens ds' /\ DS6u.ds6u_pendA m' p ds'
   /\ arr_len (ds_pending_buf ds') = arr_len (ds_pending_buf ds).
 Proof.
-  intros m m' S p ds ds' (A & B & C & D & E & G & H & I & J) IS IP MI.
+  intros m m' S p ds ds' Returned IS IP MI.
+  pose proof (Tree.Result.read (Tree.Result.frame_of Returned)) as G.
+  destruct Returned as (A & B & C & D & E & _ & H & I & J).
   pose proof (munch_of_agree m m' S _ _ G) as MU. unfold DSLayout.dsl_SIZE in MU. unfold DS6u.ds6u_SIZE in IS.
   split; [exact MU|]. split; [exact J|]. split; [apply mem_grows_wmono; exact J|].
   split; [eapply (mem_inv_munch _ m m' MI MU); intros a Ha; cbn [outside]; repeat split; lia|].

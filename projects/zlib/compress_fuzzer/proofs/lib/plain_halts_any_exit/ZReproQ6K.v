@@ -21,7 +21,7 @@
       markers, and the reserved-symbol lext markers 203/77).  Level-2
       entries have no pointers, so bit-64-clear suffices there.
     - Codewords are in stream order: [write_bits w (idx mod 2^w)] — the
-      farm-precedent orientation (HuffIface.lb_lc_stream_bits);
+      cluster-precedent orientation (HuffIface.lb_lc_stream_bits);
       replication is quotiented by the mod, sub-tables replicate by the
       CHILD width (the round-2 correction).
     - The (op,bits,val) side is routed once through [it_entry] at the
@@ -45,7 +45,7 @@ Local Open Scope Z_scope.
 
 (* ==========================================================================
    1.  The builder's entry, as a pure function (the agreed vocabulary).
-       Inftrees.v stays untouched — md5-locked to the farm.
+       Inftrees.v stays untouched — md5-locked to the cluster.
    ========================================================================== *)
 
 Definition it_entry (c : ItCtx) (w b : Z) : Code :=

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YD1m.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_identity's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK0s YK15 YK18 YM02 YP0m YP09 YI00 YI16 YK04 YA0i YA0n
 YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v YF0m YCeg YD1t YD20 YD1v YD2h YD2f YD1w.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YE01 YE2k YCfn YD1u. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YC5d. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YCbq. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YE00.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YE01 ReusableB.YE2k ReusableB.YCfn ReusableB.YD1u. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YC5d. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YCbq. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YE00.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YO09.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
 Import ListNotations.

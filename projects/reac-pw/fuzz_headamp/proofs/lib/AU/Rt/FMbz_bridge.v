@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YEvtSRr.v, with its module paths changed; 15 of its 47 lines of code are new or changed and 90 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMbz_bridge.v, through reac-pw/fuzz_pin's lib/A/Rt/FMbz_bridge.v, unchanged apart from names, this unit's image and values, and the note on Hwx, which is this unit's. The generic half of the bridge between a body walk written over the machine state alone
    (lib/A/Bz: `evt asegs Q ms`, that is "some step chain from ms reaches a state in Q") and the
    donor's call-site form (`SRr segs W (cfg_at segs pc regs mem md) POST`).
@@ -23,7 +24,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK04
 
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib Require Import ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib Require Exec Mem Frame.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require A.Bz.Lib.Exec A.Bz.Lib.Mem A.Bz.Lib.Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require Import FMbz_str.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -1,7 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateSetDictionary Require SetAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A16_proof SA_A16_sites SA_A16_walk InflateResetOpenA InflateResetPreA InflateDictionaryAreaA InflateDictionaryCloseA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt A_isdA A_hookStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt A_hookStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require InfLeafA AFpZoneSA LibRepA InitCallerFrames14A ArmHsetSA A_hinsPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AFpZone.
@@ -27,7 +28,7 @@ Proof.
  assert (us:bv_unsigned(wz sp)=sp) by (apply MState.unsigned_lit;unfold ARM_STACK_A,SA_DS_FRAME in frame,depth;lia).
  unfold P.mISD16,arm_regsSA. eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.implMDA_mono.
  - apply InfLeafA.implMDA_leaves.
-   eapply (A_isdA.isd_A AI resv (ac_L F) R d s (ac_lb G++la) lb (ac_fk G) ha m);
+   eapply (SetAsan.set_dictionary AI resv (ac_L F) R d s (ac_lb G++la) lb (ac_fk G) ha m);
     first [exact single|exact stream|exact apart|exact acc|exact data|exact bounded|exact db|exact sep|exact dacc|exact (LibRepA.cars_car _ cars)|solve [lia]|solve [left;lia]|apply atraces_inA;[exact trace0|unfold ATRACES_A;repeat first [left;reflexivity|right]]|idtac].
    + eapply InflateResetPreA.prepare;[exact ctx|exact frame|exact fp|exact reserved|exact inv|exact di|lia|vm_compute;reflexivity|exact f0|vm_compute;intuition congruence].
    + exists owner;split;[apply in_or_app;now left|exact (conj low up)].

@@ -2,14 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the front's mmap call proves grant_node's new conjunct that its hint register a0 is NULL. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS MState ITree Nodes.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface D_defs R_sizeclass R_cache_defs R_prim_defs R_glue_defs
-  R_thread R_m2s R_sec_defs R_mmapordie R_secalloc R_comballoc2 R_asan_defs R_allocate1 RT_state RT_rep RT_frame RT_trans RT_maltail
-  RT_freelift RT_allowmain RT_malcore_stmt RT_sys_stmt RT_vis RT_malsec_state RT_malsec_front.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface A.D_defs B.R_sizeclass A.R_cache_defs A.R_prim_defs A.R_glue_defs
+  A.R_thread A.R_m2s A.R_sec_defs A.R_mmapordie A.R_secalloc A.R_comballoc2 A.R_asan_defs A.R_allocate1 A.RT_state A.RT_rep A.RT_frame A.RT_trans A.RT_maltail
+  A.RT_freelift A.RT_allowmain A.RT_malcore_stmt A.RT_sys_stmt A.RT_vis A.RT_malsec_state A.RT_malsec_front.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

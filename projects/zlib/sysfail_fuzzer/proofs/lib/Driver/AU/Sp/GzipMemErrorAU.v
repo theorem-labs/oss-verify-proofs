@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReport Require Combined.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
@@ -69,12 +70,20 @@ Section Error.
   Local Lemma with_message : native (@GzErrorCaseStmtSAU.gzerr_caseB_stmtA rc).
   Proof. apply GzErrorCaseABSAU.gzerr_caseB_pfA; law. Qed.
 
-  Lemma clear_or_memory_error : native (@GzErrorCaseStmtSAU.gzerr_case_stmtA rc)
+  Lemma clear_machine : native (@GzErrorCaseStmtSAU.gzerr_case_stmtA rc)
     (fun _ err msg _ => err = ZIface.Z_MEM_ERROR \/ msg = None).
   Proof.
     intros until B. intros clear. destruct (GzStateS.gz_msg g) as [|b sm] eqn:old.
     - apply without_message. exact (conj old clear).
     - apply with_message. split; [exists b,sm;exact old |exact clear].
+  Qed.
+
+  Definition clear_contract :=
+    GzipReport.Combined.lift resv (fun _ err msg _ => err = ZIface.Z_MEM_ERROR \/ msg = None) clear_machine.
+  Lemma clear_or_memory_error : native (@GzErrorCaseStmtSAU.gzerr_case_stmtA rc)
+    (fun _ err msg _ => err = ZIface.Z_MEM_ERROR \/ msg = None).
+  Proof.
+    exact (GzipReport.Combined.lower resv _ clear_contract).
   Qed.
 
   Theorem error : native (@GzErrorCaseStmtSAU.gzerr_case_stmtA rc) (fun _ err _ _ => err = ZIface.Z_MEM_ERROR).

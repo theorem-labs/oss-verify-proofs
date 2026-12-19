@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel reader: fdfs_only also fixes m_channel_reader and PMfd requires it true; the stack bounds in rng_class and fprintf_stderr_icontract move from USTACK_TOP - 16 to USTACK_TOP - 9 and USTACK_TOP - 8; adds STACK_WOK, the 6144000 bytes of zero-mapped stack below sp0 that the launch guarantees, and win_le_wok). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/B/RT_iface.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 168 of its 204 lines of code are new or changed and 519 lines of the source are left out. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
@@ -106,9 +108,8 @@ Definition rcompress2_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc) m' ms
             /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(C, C + cl); (PL, PL + 8)] m m'
-            /\ bytes_at bsegs m' C (to_bytes (zstore oldc 0 out)) /\ zlength out = tout /\ 0 <= tout <= cl
-            /\ Forall (fun c => 0 <= c < 256) out
-            /\ rw_cells bsegs m' PL [C8 (wz tout)] /\ LIB_A m') c
+            /\ Codec.packed Codec.Readback (seg_rom bsegs) bsegs zstore m' C oldc out tout cl
+               (rw_cells bsegs m' PL [C8 (wz tout)] /\ LIB_A m')) c
        /\ rt_live RT Σ' = rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZHC_C2_COST <= rt_credit RT Σ').
 
@@ -135,8 +136,8 @@ Definition runcompress2_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc) m' ms
             /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(U, U + dlen); (PL, PL + 8); (PS, PS + 8)] m m'
-            /\ bytes_at bsegs m' U (to_bytes (zstore uc 0 uout)) /\ zlength uout <= dlen /\ 0 <= ulen < 2^64
-            /\ rw_cells bsegs m' PL [C8 (wz ulen)] /\ rw_cells bsegs m' PS [C8 (wz slen')]) c
+            /\ Codec.expanded Codec.Readback (seg_rom bsegs) bsegs zstore m' U uc uout ulen dlen
+               (rw_cells bsegs m' PL [C8 (wz ulen)] /\ rw_cells bsegs m' PS [C8 (wz slen')])) c
        /\ rt_live RT Σ' = rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZHC_U2_COST <= rt_credit RT Σ').
 
@@ -160,8 +161,8 @@ Definition runcompress_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc) m' ms
             /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(U, U + dlen); (PL, PL + 8)] m m'
-            /\ bytes_at bsegs m' U (to_bytes (zstore uc 0 uout)) /\ zlength uout <= dlen /\ 0 <= ulen < 2^64
-            /\ rw_cells bsegs m' PL [C8 (wz ulen)]) c
+            /\ Codec.expanded Codec.Readback (seg_rom bsegs) bsegs zstore m' U uc uout ulen dlen
+               (rw_cells bsegs m' PL [C8 (wz ulen)])) c
        /\ rt_live RT Σ' = rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZHC_U2_COST <= rt_credit RT Σ').
 

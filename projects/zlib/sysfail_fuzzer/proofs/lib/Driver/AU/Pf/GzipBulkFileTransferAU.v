@@ -23,26 +23,14 @@ Local Notation replace_bytes:=GzipAvailBytes.replace_bytes.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipAvailTransferAU GzipBulkFileFrameAU GzipPrintfTailPinAU GzipPrintShadowAU GzipInterceptorPointerAU BufferSourceAU.
 Section Transfer.
 Context {rc:runConstT} (resv:list (Z*Z)).
-Theorem call (T:Z) L R m st d lb lib fk lo B (offset:Z) (old:list byte) (already fd:Z)
-    (ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word)
-    (fr:bvmap 5 word) (fc:bv 32) r err bs sy :
-  let base:=AddrAUS.d_sc_io+offset in let cap:=Z.of_nat (length old) in let dst:=base+already in let room:=cap-already in
-  let X:=F.writes (bv_unsigned sp-depth) (bv_unsigned sp) tp dst room in
-  F.pre resv depth T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
-  0<=offset -> offset+cap<=32768 -> 0<=already<cap -> -2^31<=fd<2^31 ->
-  rw_cells psegsAUS m base [CB (length old) old] ->
-  SysState.sys_read (DslZlibS.zt_sys (DState.d_t d)) (bv_unsigned (wz (DslZlibS.zt_errno (DState.d_t d)))) fd room false=(r,err,bs,sy) ->
-  evtF psegsAUS R (fun ms=>exists i0 i1 i2 b1 b2 b3 b4 b5 b6 b7 i3 i4 i5 i6 mf,
-    ms=MS (mkR ra sp gp tp i0 i1 i2 s0 s1 (wz r) b1 b2 b3 b4 b5 b6 b7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 i3 i4 i5 i6)
-      fr (ret_pc ra) fc None mf (seg_rom psegsAUS) /\
-    munch X m mf /\ wmono psegsAUS m mf /\
-    rw_cells psegsAUS mf base [CB (length old) (replace_bytes old (Z.to_nat already) bs)] /\
-    shz psegsAUS mf base cap /\ F.pre resv depth T L R mf st (F.state d sy err) lb lib fk ra sp tp fc lo B /\
-    weak mf tp /\ (strong m tp -> strong mf tp))
-    (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz fd) (wz dst) (wz room) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-      fr (wz AddrAUS.f_tramp_sys_read) fc None m (seg_rom psegsAUS)).
+Theorem call offset : GzipAvailTransferAU.transfer resv (GzipAvailTransferAU.Direct offset).
 Proof.
-  intros base cap dst room X entry locale above below part fd32 contents model.
+  intros T L R m st d lb lib fk lo B old already fd
+    ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 fr fc r err bs sy
+    base cap dst room X entry locale area _ taken _ fd32 contents model.
+  cbn [GzipAvailTransferAU.address] in base. cbn [GzipAvailTransferAU.available] in area.
+  destruct area as (above & below & spare_room).
+  assert (part:0<=already<cap) by lia.
   pose proof entry as [(_ & _ & _ & _ & ceiling & sys0 & _ & _ & floor & _ & _ & _ & stack_shadow & _)
     (thread & _ & _ & _ & top_bound & _)].
   pose proof (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys0) as (_ & _ & space).

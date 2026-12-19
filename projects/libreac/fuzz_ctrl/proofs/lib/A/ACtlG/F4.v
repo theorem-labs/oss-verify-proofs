@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtl.v, with its module paths and module names changed; 364 of its 379 lines of code are new or changed and 544 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F5_e10.v, with its module names and numbers changed; 1362 of its 1528 lines of code are new or changed and 213 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F4.v -- GLUE for stage seg_F4 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v (at head lib/A/ACtl.v:747) (an earlier version, blob 84ef756918c, not in this delivery),
    Hypothesis seg_F4).  Written by a Theorem Labs lane (lane of a Theorem Labs lane, helper of a Theorem Labs lane; single writer of this file),
    from its two arm lanes: a Theorem Labs lane (glue_F4_d64, a working branch) and a Theorem Labs lane
@@ -107,7 +108,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI16 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI04.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YA0n Reusable.YA0nR Reusable.YG00 Reusable.YG0f.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG01 Reusable.YG0n Reusable.YG0d Reusable.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YCbq Reusable.YK04 Reusable.YK04R Reusable.YE01.
@@ -129,7 +130,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit.
 (* cited inside proofs only (all in the closure of Seg/F4F.v, Seg/F4Fs.v and Seg/F4d64F.v, or the PA layer) *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AsanRTFacts A.Prog.SlotModel A.Prog.RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.Tac_slot A.Prog.Seg.F4 A.Prog.rng_asan.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ctrl_kind_name_c A.Prog.ImgBounds A.Prog.CtrlImg Prog.RcParse.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ctrl_kind_name_c B.Prog.ImgBounds A.Prog.CtrlImg Prog.RcParse.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -139,7 +140,7 @@ Module CK1b := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Module CM05 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Module CO09 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
 Module CI04 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI04.
-Module UK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module UK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 (* lib/Lib and the model / frame-route files the proofs cite, by full path. *)
 Module LMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Module LFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
@@ -1523,7 +1524,7 @@ Proof.
     transitivity (LMem.mrd segs m2 (LMem.wa a)).
     - apply KC.
       + destruct (A.ProgBridge.img_vis_W W3) as (_ & _ & Hv). apply Hv.
-        unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI. lia.
+        unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI. lia.
       + rewrite (LMem.wa_unsigned a ltac:(lia)). right. right. left. split; [exact Himg|]. split.
         * rewrite (A.AF0m.ts_owned _ TFIB_SYMS). intros Hex. apply Exists_exists in Hex.
           destruct Hex as (r & Hr & Hz). unfold A.AF0m.Tfib_owned_static in Hr.

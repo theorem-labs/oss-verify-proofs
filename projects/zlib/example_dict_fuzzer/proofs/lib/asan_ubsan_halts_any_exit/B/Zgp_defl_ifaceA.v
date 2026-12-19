@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -37,7 +39,7 @@ Definition fill_window_cpsG : Prop :=
   - 2 ^ 62 <= ds_block_start d < 2 ^ 62 ->
   cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_FILL_WINDOW m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (fw_W L lo (bv_unsigned sp)) ZA_FW_COST m
-            (fun _ m' => DREP haI bsegs m' L (fill_window d))).
+            (fun _ m' => ReturnFrame.window (fun next => DREP haI bsegs m' L next) None (fill_window d))).
 
 Definition deflate_slow_cpsG : Prop :=
   forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -56,7 +58,8 @@ Definition deflate_slow_cpsG : Prop :=
   ds_wrap d <> 0 ->
   cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_DEFLATE_SLOW m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L rest0 lo (bv_unsigned sp)) (ZA_SLOW_COSTG L d) m
-            (fun v m' => v = wz (bs_code (snd (deflate_slow d flush)))
-                         /\ DREP haI bsegs m' L (fst (deflate_slow d flush)) /\ dout bsegs m' L rest0 (ds_strm (fst (deflate_slow d flush))))).
+            (fun v m' => v = ReturnFrame.status bs_code (deflate_slow d flush) /\
+               ReturnFrame.block (fun next => DREP haI bsegs m' L next)
+                 (fun next => dout bsegs m' L rest0 (ds_strm next)) None (deflate_slow d flush))).
 
 End Stmts.

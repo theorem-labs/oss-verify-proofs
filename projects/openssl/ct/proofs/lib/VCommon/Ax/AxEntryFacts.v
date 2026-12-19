@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the MAP_FIXED overflow answer check_mmap_fixed_overflow; the start-up over the run's entry stack; the string bound below USTACK_TOP); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType StackLayout State Run.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import PropExec FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import VCommon.PropExec Common.FastWord.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLin AxVal AxSys AxEntryRel AxEntry AsanWEb.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxEntryS.
 (* AsanWEbLoad supplies AUX_OFF, which FL uses just below.  It is NOT otherwise in this

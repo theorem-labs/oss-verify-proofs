@@ -6,6 +6,7 @@
    (lib/AU/YD2l.v). SceneBCert's only Section hypothesis, `HB : TfibSyms B` (SceneBCertU.v:203), is discharged
    by `TfibB_syms`; nothing here is a hypothesis. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   `scene_bcert_TfibB` is the certificate's content at TfibB: the two blanket facts the walks take
    (`img_shadow_vis`, `globs_marked` over the five registered globals, SceneBCertU.v section 11), the
@@ -27,7 +28,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YG00 YG0a YG01 YG0f YG0n YG0d YG0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YF0l YF0m.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneRo.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.SceneRo.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import SceneBCertU YD2l.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

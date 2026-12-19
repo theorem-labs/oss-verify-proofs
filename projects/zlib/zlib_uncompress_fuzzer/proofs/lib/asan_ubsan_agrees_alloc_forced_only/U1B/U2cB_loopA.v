@@ -1,9 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run loopA1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_loopA (cure C36) moved to the combined image by
-   tools/g2b.py; conflicts take G's side except the depot-chain hypothesis, which stays the combined one (UINB:
+(* [U14B] the 1.4 uncompress chain: the 1.4 ASan twin U1A/U2cA_loopA moved to the combined image, keeping the
+   combined depot-chain hypothesis (UINB:
    [AMALLOC_PC; RA_UW_ZALLOC]); then the combined registers of LOOP by hand (marked [U14B]). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -53,7 +52,6 @@ Hypothesis LOC : ATOP + 4096 <= lo.
 Hypothesis LOS : lo <= SP - UC_STACK.
 Hypothesis SPAB : SP - 176 <= SPA <= SP - 160.
 Hypothesis SPA32 : SPA mod 32 = 0.
-Hypothesis SP16 : SP mod 16 = 0.
 Hypothesis SPTOP : SP + 48 < al_top L.
 Hypothesis FU256 : Fu mod 256 = 0.
 Hypothesis FUB : ablk Fu (Fu + 256).
@@ -80,7 +78,7 @@ Notation LBN := (LBn Fu S ps LB0).
 
 Notation LOOP pc x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 len v10 left x28 x29 x30 x31 mm :=
   (MS (mkR x1 (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) x10 x11 x12 x13 x14 x15 x16 x17
-           (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
+           (* [U14B] the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
            (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 left) v10 (Z_to_bv 64 Zs)
            (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 len) x28 x29 x30 x31)
       FR (Z_to_bv 64 pc) fc None mm (seg_rom bsegs)).

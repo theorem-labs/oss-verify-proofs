@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReport Require Plain.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr Bytes SysStep Mem.
@@ -26,7 +27,7 @@ Section SpecD.
   Hypothesis SNP : SnprintfDynSL.SNPRINTF_DYNL.
   Hypothesis HFREE : @RMallocE.rfree_stmt_e rc.
 
-  Theorem gz_error_spec_s_stmtD_P : forall (str_out : Z -> Z -> Prop) (D : Z), 8240 <= D ->
+  Theorem report_machine : forall (str_out : Z -> Z -> Prop) (D : Z), 8240 <= D ->
     @GzOpenS.gz_error_spec_s_stmtD rc psegsS AddrPS.d_fabsent RMalloc_iface.RHEAP PSpPres.rpres LibBlkMap.lbl_rel
       (@SchedRepS.sched_repS DslZlibS.zt DslZlibS.zobj) SchedRepS.sched_fpS RMallocTree.rauxv_ok str_out RMallocRep.RATP
       ArmStmtS.prelro_cells0 RMalloc_iface.rclient_addr AddrPS.f_gz_error LibBlkMap.bmap GzRepsC.gz_defrepC
@@ -78,4 +79,9 @@ Section SpecD.
                  s9 s10 s11 t3 t4 t5 t6 F fc m st d LB LBL p g err None lo B b sm Em (or_intror eq_refl) (fun _ => Hmsg)
                  Ha0 Ha1 Herr Hrep Hheap Hpre).
   Qed.
+
+  Definition report_contract str_out D depth :=
+    GzipReport.Plain.lift str_out D (report_machine str_out D depth).
+  Definition gz_error_spec_s_stmtD_P str_out D depth :=
+    GzipReport.Plain.lower str_out D (report_contract str_out D depth).
 End SpecD.

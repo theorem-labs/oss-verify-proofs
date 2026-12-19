@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Progress.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,11 +13,13 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require ZIface ZApiInst.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Layout F_atexit Exit Exit_cb Printf_wfile Zg_zlib_iface Driver_iface Drv_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Export Zlib_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -76,13 +82,14 @@ Definition deflateInit_postC (lv : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9
        | Some b => exists As Aw Ap Ah Ab,
            lx_post_env m m' s s' (blk5_blocks b As Aw Ap Ah Ab) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_OK
-           /\ rw_cells psegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-           /\ dsc_tin (dc_init zc lv) = 0 /\ dsc_tout (dc_init zc lv) = 0
-           /\ zr_d R m' S (blk5_blocks b As Aw Ap Ah Ab) (dc_init zc lv)
+           /\ Progress.start
+             (fun i a _ o n _ => rw_cells psegs m' S (zs_pub i a 0 o n 0 p1 p2))
+             (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S (blk5_blocks b As Aw Ap Ah Ab) (dc_init zc lv)) m'
+             ni ai (dsc_tin (dc_init zc lv)) no ao (dsc_tout (dc_init zc lv)) true
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells psegs m' S) CB
        end.
 
 Definition deflateInit_stmtC (lv : Z) : Prop :=
@@ -114,9 +121,11 @@ Definition deflate_postC (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
     /\ a0 = wint rc
     /\ 0 <= consumed <= zlength inp /\ zlength bs <= ao /\ Forall (fun c => 0 <= c < 256) bs
     /\ 0 <= dsc_tin ds' <= dsc_tin ds + zlength inp /\ 0 <= dsc_tout ds' <= dsc_tout ds + ao
-    /\ rw_cells psegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (dsc_tin ds') (NO + zlength bs) (ao - zlength bs) (dsc_tout ds') p1' p2')
-    /\ zr_d R m' S LBz ds'
-    /\ u8arr psegs m' NO (to_bytes (zstore oldc 0 bs)).
+    /\ Segment.push
+          (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S LBz ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (dsc_tin ds') (dsc_tout ds')
+          (fun xs => u8arr psegs m' NO (to_bytes xs)) zstore oldc bs.
 
 Definition deflate_stmtC : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -151,7 +160,7 @@ Definition deflateEnd_postC (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint (dc_end zc ds)
-    /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j]).
+    /\ Buffers.released (rw_cells psegs m' S) CB.
 
 Definition deflateEnd_stmtC : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -178,7 +187,7 @@ Definition inflateEnd_postX (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint Z_OK
-    /\ (exists j : list byte, rw_cells psegs m' S (zs_pub ni ai ti no ao to p1 p2 ++ [CB 64 j])).
+    /\ Segment.close_input (rw_cells psegs m' S) CB (zs_pub ni ai ti no ao to p1 p2).
 
 Definition inflateEnd_stmtX : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -210,9 +219,8 @@ Definition rcompress2_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : 
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(C, C + cl); (PL, PL + 8)] fc'
     /\ a0 = wint rc /\ rc = snd r /\ - 2^31 <= rc < 2^31
-    /\ u8arr psegs m' C (to_bytes (zstore oldc 0 (fst (fst r))))
-    /\ snd (fst r) = zlength (fst (fst r)) /\ zlength (fst (fst r)) <= cl /\ Forall (fun c => 0 <= c < 256) (fst (fst r))
-    /\ rw_cells psegs m' PL [C8 (wz (snd (fst r)))].
+    /\ Codec.packed Codec.Writable (seg_rom psegs) psegs zstore m' C oldc (fst (fst r)) (snd (fst r)) cl
+       (rw_cells psegs m' PL [C8 (wz (snd (fst r)))]).
 
 Definition rcompress2_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -241,10 +249,9 @@ Definition runcompress2_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(U, U + dlen); (PL, PL + 8); (PS, PS + 8)] fc'
     /\ a0 = wint rc /\ rc = snd r /\ - 2^31 <= rc < 2^31
-    /\ u8arr psegs m' U (to_bytes (zstore uc 0 (fst (fst r))))
-    /\ zlength (fst (fst r)) <= dlen /\ 0 <= snd (fst r) < 2^64
-    /\ rw_cells psegs m' PL [C8 (wz (snd (fst r)))]
-    /\ rw_cells psegs m' PS [C8 (wz slen')].
+    /\ Codec.expanded Codec.Writable (seg_rom psegs) psegs zstore m' U uc (fst (fst r)) (snd (fst r)) dlen
+       (rw_cells psegs m' PL [C8 (wz (snd (fst r)))]
+    /\ rw_cells psegs m' PS [C8 (wz slen')]).
 
 Definition runcompress2_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -275,9 +282,8 @@ Definition runcompress_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(U, U + dlen); (PL, PL + 8)] fc'
     /\ a0 = wint rc /\ rc = snd r /\ - 2^31 <= rc < 2^31
-    /\ u8arr psegs m' U (to_bytes (zstore uc 0 (fst (fst r))))
-    /\ zlength (fst (fst r)) <= dlen /\ 0 <= snd (fst r) < 2^64
-    /\ rw_cells psegs m' PL [C8 (wz (snd (fst r)))].
+    /\ Codec.expanded Codec.Writable (seg_rom psegs) psegs zstore m' U uc (fst (fst r)) (snd (fst r)) dlen
+       (rw_cells psegs m' PL [C8 (wz (snd (fst r)))]).
 
 Definition runcompress_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

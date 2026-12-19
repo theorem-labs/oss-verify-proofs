@@ -5,6 +5,8 @@
 
 
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -153,7 +155,11 @@ Proof.
   - exact WRP.
   - exact Hc.
   - intros c1 (Σ' & Hc1 & ZS'). clear Hc.
-    destruct (ASTA_unpack RT Σ' _ _ c1 Hc1) as (ms1 & (v & m1 & RST & RA & PRES & -> & DR1 & DOUT1) & Hc1'). clear Hc1.
+    destruct (ASTA_unpack RT Σ' _ _ c1 Hc1) as (ms1 & (v & m1 & RST & Returned) & Hc1'). clear Hc1.
+    ReturnFrame.shadow_return Returned.
+    destruct Returned as (RA & PRES & EV & Block).
+    unfold ReturnFrame.status in EV. subst v.
+    ReturnFrame.read_block Block. destruct Block as [DR1 DOUT1].
     destruct RST as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F1 & fc1 & ->).
     rewrite EU in RA, PRES. rewrite (ret_pc_even 0x89908) in Hc1' by lia.
     pose proof (dinvG_call RT Σ0 L flush inp rest0 lo r me AF CTX Σ Σ' c (ZA_FAST_COSTG X) X _ m m1 (fst (deflate_fast X flush)) _ DI0 eq_refl RA ZS' PRES

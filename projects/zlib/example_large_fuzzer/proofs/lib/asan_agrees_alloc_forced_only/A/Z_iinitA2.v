@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: written or adapted for zlib/example_large_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -349,6 +352,7 @@ Proof.
   pose proof CELLS9 as PUB9. apply rw_cells_app in PUB9 as (PUB9 & PRIV9).
   split; [exact PUB9|].
 
+  cbv beta iota delta [Spatial.holds Private.shadow].
   rewrite RD. unfold zs_pub in PRIV9. cbn [cells_size csize Nat.add] in PRIV9. change (Z.of_nat 48) with 48 in PRIV9.
   assert (LOK : ilay_okA haII (Z_irep.mkIL S A 0 0 0) (iinit_of (orc junk))).
   { unfold ilay_okA, ichunk_ok, istrm_ok, apart, sh_apart. cbn [Z_irep.il_S Z_irep.il_As Z_irep.il_Aw ii_top haII]. unfold ZA_SEGTOP.

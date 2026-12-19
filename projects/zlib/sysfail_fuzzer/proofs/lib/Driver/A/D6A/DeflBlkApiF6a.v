@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DeflBlkApiF6a to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/DeflBlkApi6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate block interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -86,22 +88,11 @@ Definition lz_contract6aF
     TreesRodA6a.trees_rod_clearA mem ->
 
     AFake_iface.afake_geom L ->
-    getr regs 10 = zw S -> getr regs 11 = zw flush -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw entry) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ ZR6a m' S p zp (fst (f ds flush)) /\ AF6a S p zp ds sp K 0 m'
-      /\ getr R 10 = zw (bs_code (snd (f ds flush)))
-      /\ getr R 2 = zw sp
-      /\ (forall r : reg, reg_in r LZ_CLOB = false -> getr R r = getr regs r)
-      /\ agree_out (ZRFo K S sp p zp ds (Z.of_nat (length (cs_out_rev (ds_strm (fst (f ds flush)))))) ++ FrameA.fake_out L)
-                   mem m'
-      /\ rod6a m'
-      /\ ROM m'
-      /\ (forall x, mem x <> None -> m' x <> None)
-      /\ lzk ds (fst (f ds flush))
-      /\ AHEAPa L RNG st LB m'
-
-      /\ FrameA.fk_keep_out (ZRFo K S sp p zp ds (Z.of_nat (length (cs_out_rev (ds_strm (fst (f ds flush)))))))
-                            LB mem m'.
+    DeflateBlock.Spec.enter regs S flush sp ra
+      (DeflateBlock.Spec.post (Some (DeflateBlock.Spec.Build_shadow (AF6a S p zp ds sp K 0)
+         (FrameA.fake_out L) (AHEAPa L RNG st LB) (fun ranges => FrameA.fk_keep_out ranges LB)))
+        (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw entry) mem s6a_rom) (mkst R ra m' s6a_rom))
+        (fun m' => ZR6a m' S p zp) (ZRFo K S sp p zp ds)
+        rod6a ROM ds (f ds flush) regs sp mem agree_out).
 
 End FXG.

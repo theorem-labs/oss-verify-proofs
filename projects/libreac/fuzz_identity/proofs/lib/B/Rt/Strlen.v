@@ -8,6 +8,7 @@
    (cgif_file_fuzzer asan coordinates, SL_ENTRY 0x418f0) relocated to
    fuzz_identity.asan-ubsan (SL_ENTRY 0x421f4). The text is lib/A/Rt/Strlen.v's over the B core. *)
 (* Modified by Theorem Labs, 2026-10-29: for a Theorem Labs lane's acceptance (a working branch), the record class is TfibSyms, not IdentTfibSyms, and the core modules are Required by full path at the applied B core's names: lib/B/A<x>.v -> lib/ReusableB/Y<x>.v (AB1v AB1w AE20 AE2y AE34 AE39 AE3a AE6y AF0l AF0m AF0x -> YB1v YB1w YE20 YE2y YE34 YE39 YE3a YE6y YF0l YF0m YF0x, qualified names included), lib/Reusable/YA0m, YE08, YE21. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,7 +22,7 @@ Require Import
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YF0m
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YE39.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B Require FMstrlen.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef WrapRo WrapRoM.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef A.Rt.WrapRo B.Rt.WrapRoM.
 Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Lemma SL_ENTRY_eq : FMstrlen.SL_ENTRY = STRLEN_ENTRY. Proof. reflexivity. Qed.

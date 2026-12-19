@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream result. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Segment Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -379,10 +382,11 @@ Definition FINPOST (Σ' : rts RT) (wn : option Z) (ms : machine_state) : Prop :=
     ret_st ra sp gp (wz TP_A) s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc) m' ms
     /\ rt_after RT Σ' usp lo m m'
     /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) usp ([(S, S + ZS_SIZEOF); (U + no, U + no + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
-    /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (U + no + zlength bs) ao' (i_total_out za is') p1' p2')
-    /\ (rc = Z_OK -> ni' = C + i_total_in za is')
-    /\ Zlib_iface.zr_iA R m' S (i_chunks wn As) is'
-    /\ bytes_at asegs m' U (to_bytes (zstore uc no bs)).
+    /\ Segment.pull
+         (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+         (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunks wn As) is') m'
+         C ni' ai' U no (zlength bs) ao' (i_total_in za is') (i_total_out za is') rc Z_OK
+         (fun xs => bytes_at asegs m' U (to_bytes xs)) zstore uc bs.
 
 Lemma topA_iw : forall spb Fr stop w', inf_loop ivar_ref 0 (W0 s_a zc) = (stop, w') -> WINV w' -> PATG (XA spb Fr) w' ->
   Zg_zlib_iface.zi_wantsG comprc x ain aout = Zg_inflate_top.asked stop w'.
@@ -457,7 +461,7 @@ Proof.
       destruct (is_window_blk s_a); [reflexivity| exfalso; exact (NEa eq_refl)].
     - rewrite HW. rewrite (proj1 HIFF' eq_refl). reflexivity. }
   assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (Zg_inflate_top.fin_c stop w')) 0 (ic_next_out (Zg_inflate_top.fin_c stop w'))) = ic_next_out (Zg_inflate_top.fin_c stop w')) by (apply zlength_slice; lia).
-  unfold FINPOST. unfold the_zapi. cbn [i_inflate i_total_in i_total_out zinst z_isize z_wsize].
+  unfold FINPOST, Segment.pull, Spatial.holds, Private.shadow. unfold the_zapi. cbn [i_inflate i_total_in i_total_out zinst z_isize z_wsize].
   rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
   change (Prelim.zlength (arr_slice (ic_outbuf (Zg_inflate_top.fin_c stop w')) 0 (ic_next_out (Zg_inflate_top.fin_c stop w'))))
     with (ZIface.zlength (arr_slice (ic_outbuf (Zg_inflate_top.fin_c stop w')) 0 (ic_next_out (Zg_inflate_top.fin_c stop w')))).
@@ -568,7 +572,7 @@ Proof.
   assert (ECH' : ichunks (il_setw L Aw) s_f = i_chunks (Some Aw) As).
   { unfold ichunks, i_chunks, il_setw, Z_updwin.il_setw. cbn [il_Aw il_As il_S il_NI il_NO]. cbv [z_wsize z_isize the_zapi zinst]. rewrite F9. reflexivity. }
   assert (ESL : ZIface.zlength (arr_slice (ic_outbuf c_f) 0 (ic_next_out c_f)) = ic_next_out c_f) by (apply zlength_slice; clear - C4 RNO RTI; lia).
-  unfold FINPOST. unfold the_zapi. cbn [i_inflate i_total_in i_total_out zinst z_isize z_wsize].
+  unfold FINPOST, Segment.pull, Spatial.holds, Private.shadow. unfold the_zapi. cbn [i_inflate i_total_in i_total_out zinst z_isize z_wsize].
   rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
   change (Prelim.zlength (arr_slice (ic_outbuf c_f) 0 (ic_next_out c_f))) with (ZIface.zlength (arr_slice (ic_outbuf c_f) 0 (ic_next_out c_f))).
   rewrite ESL. rewrite arr_len_of_list in LI. rewrite LI.
@@ -767,7 +771,7 @@ Proof.
              SEPCU (conj T1 (conj T2 (conj T3 T4))) (conj N1 (conj N2 (conj N3 N4))) (conj O1 O2) LVM CRED R RD t0 t1 t2 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6). }
   { intros c Hc. rewrite Z_to_bv_bv_unsigned. exact Hc. }
   cbv beta. intros c (Σ' & w' & HA & HW & HL & HF & HS & HC).
-  unfold FINPOST in HA. unfold the_zapi in HA. cbn [i_total_in i_total_out i_inflate zinst] in HA. rewrite EI in HA.
+  unfold FINPOST, Segment.pull, Spatial.holds, Private.shadow in HA. unfold the_zapi in HA. cbn [i_total_in i_total_out i_inflate zinst] in HA. rewrite EI in HA.
   destruct (ASTA_unpack RT Σ' _ _ c HA) as (ms & (m' & p1' & p2' & ni' & H7) & Hc'). clear HA.
   exists Σ', w', p1', p2', ni'. split; [| split; [exact HW| split; [exact HL| split; [exact HF| split; [exact HS| exact HC]]]]].
   eapply ASTA_conseq; [exact Hc'|]. intros ms0 <-. exists m'. exact H7.

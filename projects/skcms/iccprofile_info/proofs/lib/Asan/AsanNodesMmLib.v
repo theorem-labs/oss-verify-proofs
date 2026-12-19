@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the grant is Linux's placement answer for the call's hint (linux_place_is, linux_place_admissible), the reserved ledger is the image's reservations followed by the launch's extra ones and the vDSO pair (reserved_free_inside, vdso_top_eq), grants keep the kernel build and channel reader, and the nodes discharge the read-only-backing premise (RomBase.sys_rob). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -28,7 +29,7 @@ Local Ltac el_lia_core := first [ (intros; Zify.zify_pre_hook; zify_elim_let; zi
                                 | Zify.zify; xlia zchecker ].
 Local Ltac el_goal_has_var := match goal with |- ?G => match G with context [?x] => is_var x end end.
 Local Ltac Lia.lia ::= tryif el_goal_has_var then el_lia_core else first [ solve [clear; el_lia_core] | el_lia_core ].
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWrite RomWritev.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWrite Asan.RomWritev.
 Import ListNotations.
 Open Scope Z_scope.
 

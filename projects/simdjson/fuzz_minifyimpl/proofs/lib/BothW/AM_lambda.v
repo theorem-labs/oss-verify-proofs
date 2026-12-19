@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import BImg RtC
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import AU_kit AU_iface AHarnessU_iface AU_client_kit AU_fuzz_kit AU_parts_iface AU_steptac AU_h_kit.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.LibA Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import AKit ShadowTac AM_kitA AM_kitB AM_kitC AM_model AM_iface AM_annotw AM_minify AM_strctor AM_valloc AM_vdealloc AM_vctor AM_resize AM_resize0 AM_construct AM_assign AM_clstable AM_lambda_iface.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import BothW.AKit AsanW.ShadowTac BothW.AM_kitA BothW.AM_kitB BothW.AM_kitC BothW.AM_model BothW.AM_iface BothW.AM_annotw BothW.AM_minify BothW.AM_strctor BothW.AM_valloc BothW.AM_vdealloc BothW.AM_vctor BothW.AM_resize BothW.AM_resize0 BothW.AM_construct BothW.AM_assign BothW.AM_clstable BothW.AM_lambda_iface.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import UM_guards.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

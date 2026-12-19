@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream result. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image Arr ITree Nodes MonadX.
@@ -66,6 +69,7 @@ Section DINIT.
       split; [exact LPE|]. split; [exact HA0|]. split; [exact PUB|].
       split; [unfold dsc_tin; cbn [dc_init zinstC]; rewrite (dzC_init_scalars lv Hlv); reflexivity|].
       split; [unfold dsc_tout; cbn [dc_init zinstC]; rewrite (dzC_init_scalars lv Hlv); reflexivity|].
+      cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
       rewrite RD. rewrite (blk5_zd_blocks b S As Aw Ap Ah Ab 0 0).
       set (L0 := Z_drep.mkDL S As Aw Ap Ah Ab 0 0) in *.
       replace S with (dl_S L0) by reflexivity.

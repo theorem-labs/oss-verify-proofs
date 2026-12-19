@@ -7,6 +7,8 @@
     are plain's at [2 * WS] / [2 * WS] / [2 * HS] / [4 * LB], with [DREPG] + [dszG] at the end.  Two premises are
     U only, as U deflate_fast's statement carries [fbs_ok] / [fast_fe]: [rbs_ok] and [rle_fe] (W5V/U/U_fe_models = GzUW UW_DA_Stmt / UW_Rl_fe).  NEW. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -37,16 +39,19 @@ Definition deflate_rle_postG (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 
     (L : dlay) (WS HS LB : Z) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (m : mem)
     : machine_state -> Prop :=
   fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz (bs_code (snd (deflate_rle d flush)))) a1 a2 a3 a4 a5 a6 a7
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (ReturnFrame.status bs_code (deflate_rle d flush)) a1 a2 a3 a4 a5 a6 a7
                   s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom usegs)
-    /\ munch [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Aw L, dl_Aw L + 2 * WS);
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Aw L, dl_Aw L + 2 * WS);
               (dl_Ap L, dl_Ap L + 2 * WS); (dl_Ah L, dl_Ah L + 2 * HS); (dl_Ab L, dl_Ab L + 4 * LB);
               (dl_NO L, dl_NO L + Z.of_nat (length rest0))] m m'
-    /\ wmono usegs m m' /\ mem_inv usegs m'
-    /\ stk usegs m' lo (bv_unsigned sp)
-    /\ DREPG m' L (fst (deflate_rle d flush)) /\ dszG (fst (deflate_rle d flush)) WS HS LB
-    /\ din m' L inp /\ dout m' L rest0 (ds_strm (fst (deflate_rle d flush))).
+         (wmono usegs m m') (mem_inv usegs m'))
+       (stk usegs m' lo (bv_unsigned sp) /\
+        ReturnFrame.block (DREPG m' L)
+          (fun next => dszG next WS HS LB /\ din m' L inp /\ dout m' L rest0 (ds_strm next))
+          None (deflate_rle d flush)).
 
 Definition deflate_rle_stmtgG : Prop :=
   forall (L : dlay) (WS HS LB : Z) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z)

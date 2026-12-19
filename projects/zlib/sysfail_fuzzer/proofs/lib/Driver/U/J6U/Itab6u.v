@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Itab6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6U/Itab6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Link the shared inflate_table interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run Fs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -73,7 +75,7 @@ Qed.
 
 Theorem itable_run6_ok : itable_run6.
 Proof.
-  unfold itable_run6. intros M R ty S lo codes nx bits pb usp ra lens tbl work.
+  unfold itable_run6, DecodeTable.Spec.call, DecodeTable.Spec.post. intros M R ty S lo codes nx bits pb usp ra lens tbl work.
   intros G10 G11 G12 G13 G14 G15 G2 G1 RET Hpb HS0 HS1 HS16 HoS Husp0 Husp1 Husp47 Husp16 HSb MF MS ROD Llen Ltbl Lwork
          Clens Ccodes Cwork Cnx Cpb Blens Btbl Bwork Hlo0 Hloc Hc0 Hl15 HtyC HtyD Hbits Hnx0 Hroom.
   cbv zeta. unfold ITFR6, IMG6_TOP in *. unfold offimg, IMG6_TOP in HoS.
@@ -226,6 +228,7 @@ Proof.
     split; [exact B1|]. assert (2 <= 2 ^ b) by (change 2 with (2 ^ 1) at 1; apply Z.pow_le_mono_r; lia). lia. }
   split; [pose proof (msteps_mem_grows s6u_segs _ _ RUN) as G; cbn [ms_mem] in G; exact G|].
    
+  apply DecodeTable.Spec.direct.
   intros x N1 N2 N3 N4. destruct Q7 as [AG _]. apply AG. unfold it_fp, o_next, o_work, o_codes, N_WORK, N_CODES. cbn [outside_all].
   repeat split; lia.
 Qed.

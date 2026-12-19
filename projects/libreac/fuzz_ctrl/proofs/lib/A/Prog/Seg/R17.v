@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names and numbers changed; 1392 of its 1502 lines of code are new or changed and 901 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R14.v, with its module paths, module names, addresses and numbers changed; 629 of its 730 lines of code are new or changed and 1401 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R17 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x8183c, 0x81858], Inv_A8183c -> Inv_A81858
    (turn b = 0).  0x8183c ld a1,112(s1) (= mrow); beq a0,a1,81848 taken (a0 = mrow, the catalogue_match result);
    0x81848 s11 := s8 + 18 (= Phi_r + 18); a0 := s11; a1 := [s1+216] (= fr + 2528); call reac_ports_parse at 0x81854;
@@ -21,8 +22,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YK1j.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 B.Reusable.YK1j.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
@@ -41,7 +42,7 @@ Open Scope Z_scope.
 
 Module ACr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
-Module YKa := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module YKa := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 
 (* ---- small arithmetic / memory helpers ---- *)
 

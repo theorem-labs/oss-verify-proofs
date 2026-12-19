@@ -64,6 +64,8 @@
    deflatePrime14_m: what the 1.4 binary computes; the U twin                 names the same rows), and deflatePending
    over DeflateApi2.deflatePending14_m (the row the arms name; it equals deflatePending_m when pending < 2^32, which
    the post states). The preambles and the posts are unchanged. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -119,9 +121,10 @@ Definition deflateResetKeep_stmtA : Prop :=
        dropped: no 1.4 lemma uses it (s2b) *)
     ds_lookahead ds = 0 ->
     evtF psegs RNG
-      (fun ms' => let '(ds', zr) := Api14.deflateResetKeep14_m ds (mkZCall [] 0 z) in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (ZdStmtA.strm_ivlsA L pv ds)
-           RESETKEEP_STACK_A m (zr_rc zr) (fun m' => ZdRepA.srep_defA m' L HA pv (zr_strm zr) ds') ms')
+      (Result.stream (Api14.deflateResetKeep14_m ds (mkZCall [] 0 z))
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (ZdStmtA.strm_ivlsA L pv ds) RESETKEEP_STACK_A m)
+         zr_rc zr_strm (fun n => ZdRepA.srep_defA n L HA pv))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) a1 a2 a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATERESETKEEP) fc None m (seg_rom psegs)).
@@ -136,9 +139,10 @@ Definition deflateReset_stmtA : Prop :=
     ZdStmtA.stk_apartA L pv ds lo sp -> ZdStmtA.zd_fpA RNG m L pv ds sp RESET_STACK_A ->
     DeflPremA.dcfg_okA m ->
     evtF psegs RNG
-      (fun ms' => let '(ds', zr) := Api14.deflateReset14_m ds (mkZCall [] 0 z) in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (ZdStmtA.strm_ivlsA L pv ds)
-           RESET_STACK_A m (zr_rc zr) (fun m' => ZdRepA.srep_defA m' L HA pv (zr_strm zr) ds') ms')
+      (Result.stream (Api14.deflateReset14_m ds (mkZCall [] 0 z))
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (ZdStmtA.strm_ivlsA L pv ds) RESET_STACK_A m)
+         zr_rc zr_strm (fun n => ZdRepA.srep_defA n L HA pv))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) a1 a2 a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATERESET) fc None m (seg_rom psegs)).
@@ -154,10 +158,10 @@ Definition deflateSetHeader_stmtA : Prop :=
     ZdStmtA.stk_apartA L pv ds lo sp -> ZdStmtA.zd_fpA RNG m L pv ds sp SETHEADER_STACK_A ->
     0 < hid -> HA hid = Some hp -> 0 < hp < 2^64 ->
     evtF psegs RNG
-      (fun ms' => let '(ds', rcv) := DeflateApi2.deflateSetHeader_m ds hid in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) SETHEADER_STACK_A m rcv
-           (fun m' => ZdRepA.srep_defA m' L HA pv z ds') ms')
+      (Result.update (DeflateApi2.deflateSetHeader_m ds hid)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) SETHEADER_STACK_A m)
+         (fun n => ZdRepA.srep_defA n L HA pv z))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 hp) a2 a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATESETHEADER) fc None m (seg_rom psegs)).
@@ -173,10 +177,10 @@ Definition deflatePrime_stmtA : Prop :=
     (* r3 (W4c): U r17's premise (                      ): a checked state is at INIT or GZIP *)
     (Deflate.deflateStateCheck ds = false -> ds_status ds = INIT_STATE \/ ds_status ds = GZIP_STATE) ->
     evtF psegs RNG
-      (fun ms' => let '(ds', rcv) := Api14.deflatePrime14_m ds bits value in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) PRIME_STACK_A m rcv
-           (fun m' => ZdRepA.srep_defA m' L HA pv z ds') ms')
+      (Result.update (Api14.deflatePrime14_m ds bits value)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) PRIME_STACK_A m)
+         (fun n => ZdRepA.srep_defA n L HA pv z))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 bits) (Z_to_bv 64 value) a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATEPRIME) fc None m (seg_rom psegs)).
@@ -192,10 +196,10 @@ Definition deflateTune_stmtA : Prop :=
     -2^31 <= good < 2^31 -> -2^31 <= lazy < 2^31 -> -2^31 <= nice < 2^31 -> -2^31 <= chain < 2^31 ->
     (0 <= good <= 258 /\ 0 <= lazy <= 258 /\ 0 <= nice <= 258 /\ 0 <= chain <= 4096 /\ (ds_level ds <> 0 -> 1 <= chain)) ->
     evtF psegs RNG
-      (fun ms' => let '(ds', rcv) := DeflateApi2.deflateTune_m ds good lazy nice chain in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) TUNE_STACK_A m rcv
-           (fun m' => ZdRepA.srep_defA m' L HA pv z ds') ms')
+      (Result.update (DeflateApi2.deflateTune_m ds good lazy nice chain)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) TUNE_STACK_A m)
+         (fun n => ZdRepA.srep_defA n L HA pv z))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 good) (Z_to_bv 64 lazy) (Z_to_bv 64 nice)
                (Z_to_bv 64 chain) a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATETUNE) fc None m (seg_rom psegs)).
@@ -219,12 +223,11 @@ Definition deflatePending_stmtA : Prop :=
                ~ LibRepA.fp_strmA pv a /\ ~ LibRepA.fp_blksA L (LibRepA.def_blksA ds) a) ->
     ZdStmtA.slice_okA RNG m pendc 4 -> ZdStmtA.slice_okA RNG m bitsc 4 ->
     evtF psegs RNG
-      (fun ms' => let '(rcv, pending, bits) := DeflateApi2.deflatePending14_m ds in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           [(pendc, pendc + 4); (bitsc, bitsc + 4)] PENDING_STACK_A m rcv
-           (fun m' => ZdRepA.srep_defA m' L HA pv z ds /\ 0 <= pending < 2^32 /\ -2^31 <= bits < 2^31
-                      /\ rw_cells psegs m' pendc [C4 (if rcv =? Z_STREAM_ERROR then jp else Z_to_bv 64 pending)]
-                      /\ rw_cells psegs m' bitsc [C4 (if rcv =? Z_STREAM_ERROR then jb else Z_to_bv 64 bits)]) ms')
+      (Result.pending (DeflateApi2.deflatePending14_m ds)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           [(pendc, pendc + 4); (bitsc, bitsc + 4)] PENDING_STACK_A m)
+         (fun n => ZdRepA.srep_defA n L HA pv z ds)
+         (rw_cells psegs) C4 Z_STREAM_ERROR pendc bitsc jp jb)
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 pendc) (Z_to_bv 64 bitsc) a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATEPENDING) fc None m (seg_rom psegs)).
@@ -246,14 +249,11 @@ Definition deflateGetDictionary_stmtA : Prop :=
     ZdStmtA.slice_okA RNG m dp dcap -> ZdStmtA.slice_okA RNG m lp 4 ->
     ds_strstart ds + ds_lookahead ds <= ds_high_water ds ->   (* U's DEQs r3: patch 13x's guard, false at the call *)
     evtF psegs RNG
-      (fun ms' => let '(rcv, d) := DeflateApi2.deflateGetDictionary_m ds in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           [(dp, dp + dcap); (lp, lp + 4)] GETDICT_STACK_A m rcv
-           (fun m' => ZdRepA.srep_defA m' L HA pv z ds
-                      /\ rw_cells psegs m' lp [C4 (if rcv =? Z_OK then Z_to_bv 64 (zlength d) else jl)]
-                      /\ zlength d <= dcap /\ Forall (fun b => 0 <= b < 256) d
-                      /\ exists junk', rw_cells psegs m' dp [CB (length d) (Stdio.to_bytes d);
-                                                            CB (Z.to_nat (dcap - zlength d)) junk']) ms')
+      (Result.dictionary (DeflateApi2.deflateGetDictionary_m ds)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         [(dp, dp + dcap); (lp, lp + 4)] GETDICT_STACK_A m)
+         (fun n => ZdRepA.srep_defA n L HA pv z ds) (rw_cells psegs) C4 CB
+         zlength Stdio.to_bytes (Z_to_bv 64) Z_OK dp dcap lp jl)
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 dp) (Z_to_bv 64 lp) a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATEGETDICTIONARY) fc None m (seg_rom psegs)).

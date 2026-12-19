@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zc_deflate.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 244 of its 273 lines of code are new or changed and 118 lines of the source are left out. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
@@ -62,9 +64,11 @@ Definition deflate_cpsC : Prop :=
               ([(S, S + ZS_SIZEOF); (NO, NO + Prelim.zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
          /\ 0 <= consumed <= Prelim.zlength inp /\ Prelim.zlength bs <= ao /\ Forall (fun c => 0 <= c < 256) bs
          /\ dsc_tin ds' = dsc_tin ds + consumed /\ dsc_tout ds' = dsc_tout ds + Prelim.zlength bs
-         /\ rw_cells bsegs m' S (zs_pub (NI + consumed) (Prelim.zlength inp - consumed) (dsc_tin ds') (NO + Prelim.zlength bs) (ao - Prelim.zlength bs) (dsc_tout ds') p1' p2')
-         /\ zr_dA R m' S ch ds'
-         /\ bytes_at bsegs m' NO (to_bytes (ZHarness.zstore oldc 0 bs))) c
+         /\ Segment.push
+          (fun i a t o b z => rw_cells bsegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live (zr_dA R) (zr_dA_frame R) S ch ds') m'
+          NI (Prelim.zlength inp) NO ao consumed (Prelim.zlength bs) (dsc_tin ds') (dsc_tout ds')
+          (fun xs => bytes_at bsegs m' NO (to_bytes xs)) ZHarness.zstore oldc bs) c
        /\ za_same RT Σ Σ' ZA_DEFL_COSTC).
 End Api.
 
@@ -85,6 +89,7 @@ Proof.
   intros R RD. unfold deflate_cpsC.
   intros Σ PMc ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m S NI NO ch inp oldc ds ao flush p1 p2 lo.
   intros FDO MST -> -> TP HFL ZP ZR LVch SOK ENV LIB PB PF PNI DCH CO CL CNO CCH SBC SBD SDC HIL HAO T1 T2 T3 T4 CRED.
+  cbv beta iota delta [Segment.push Spatial.holds Private.shadow].
   rewrite RD in ZR |- *. unfold dsc_tin, dsc_tout in *. cbn [dc_deflate the_zapiC ZApiInstC.zinstC] in *.
   destruct ZR as (L & sa & ECH & ES & DQ & DR & PT & ZOK). subst ch.
   pose proof ENV as (ART0 & MI0 & ST0 & LOW & DEPTH & TOP & AL & SP0 & FRS).

@@ -719,7 +719,7 @@ Lemma deflateBound_raw : forall (m : word -> option byte) (F : bvmap 5 word) (fc
                (dbound_res n (dwrap wrap sst gzh ex xl nm nbs cm cbs hc) wb hb lvl) m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 n) a2 a3 a4 a5 a6 a7
              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 AddrUS.f_deflateBound) fc None m (seg_rom psegsUS)).
+        F (Z_to_bv 64 AddrUS.f_deflateBound_z) fc None m (seg_rom psegsUS)).
 Proof.
   intros until zf. intros MI ST FRM LO0 PVR PVH PV8 SR SH S8 NR ZA ZAN ZF ZFN SC SS SST SOK WRP WRPR SSC SSR GZ GZR GZH
     WB WBR HB HBR LV LVR.
@@ -727,7 +727,7 @@ Proof.
    
    
   shr_facts n.
-  zstep. do 19 zstep. sat_to (dbound_fixed n). zstep. sat_to (dbound_store n).
+  do 19 zstep. sat_to (dbound_fixed n). zstep. sat_to (dbound_store n).
    
   zstep. br_f B0. try clear B0.
   zstep. zstep. br_f_by B1 ltac:(apply B1; apply land7_mod8; lia). try clear B1.
@@ -787,13 +787,13 @@ Lemma deflateBound_bad : forall (m : word -> option byte) (F : bvmap 5 word) (fc
   evt psegsUS (dbound_post F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (dbound_bad n) m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 n) a2 a3 a4 a5 a6 a7
              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 AddrUS.f_deflateBound) fc None m (seg_rom psegsUS)).
+        F (Z_to_bv 64 AddrUS.f_deflateBound_z) fc None m (seg_rom psegsUS)).
 Proof.
   intros until zf. intros MI ST FRM LO0 PVR PVH PV8 SR SH S8 NR ZA ZAN ZF ZFN SC SS SST NOK STR.
   pose proof (munch_refl [(lo, bv_unsigned sp)] m) as MU. pose proof (wmono_refl psegsUS m) as WM.
    
   shr_facts n. destruct (dbound_rng n NR) as (RF & RS).
-  zstep. do 19 zstep. sat_to (dbound_fixed n). zstep. sat_to (dbound_store n).
+  do 19 zstep. sat_to (dbound_fixed n). zstep. sat_to (dbound_store n).
   zstep. br_f B0. try clear B0.
   zstep. zstep. br_f_by B1 ltac:(apply B1; apply land7_mod8; lia). try clear B1.
   zstep. zstep. br_f B2. try clear B2.

@@ -6,11 +6,11 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
@@ -19,7 +19,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel Slot
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcEmit reac_ctrl_build_as_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require RcAsanFP asan_stack_malloc_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Export Tac_fsfree.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Frame.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Frame.
 Import ListNotations.
 (* A later import shadows YK11.getr (used by FRA); restore it as the default so register equalities match FRA. *)
@@ -32,7 +32,7 @@ Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.
 Module ASM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 (* The two write-set flavours (see fr_outside_lib / fr_munch_ul below). *)
 Module LibFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
-Module ULFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.
+Module ULFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.
 
 (* ADDR-KEEP (plan 7): a buffer that is addressable in m is still addressable after a run whose writes W are all in
    app memory (so the shadow bytes it reads are kept): addressable_kept composed with munch_meta. *)

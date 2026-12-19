@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrAlign6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrSmall6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -33,10 +34,10 @@ Definition tr_align_run6u : Prop :=
     BRH F S p PBL -> ret_ok ra -> BR6u F mem0 S p PBL mem ds -> BINV PBL ds ->
     ds_pending (tr_align ds) <= PBL -> UBT S p ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_TR_ALIGN) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (tr_align ds)
-      /\ (forall r : reg, reg_in r FB_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_TR_ALIGN) mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (tr_align ds)
+      (Tree.Result.stack None regs FB_CLOB6u).
 
  
  
@@ -249,10 +250,10 @@ Local Ltac run_c_open C fuel dirs rds pins pv rv :=
 Theorem bi_flush_run : forall mem ds regs,
   BR6u F mem0 S p PBL mem ds -> BINV PBL ds -> ds_pending (bi_flush ds) <= PBL ->
   getr regs 10 = zw S -> getr regs 1 = ra ->
-  exists R m',
-    msteps s6u_segs (mkst regs ((waddr! AddrUS.f_bi_flush) : word) mem s6u_rom) (mkst R ra m' s6u_rom)
-    /\ BR6u F mem0 S p PBL m' (bi_flush ds)
-    /\ (forall r : reg, reg_in r FB_CLOB6u = false -> getr R r = getr regs r).
+  Tree.Result.post
+    (fun R m' => msteps s6u_segs (mkst regs ((waddr! AddrUS.f_bi_flush) : word) mem s6u_rom) (mkst R ra m' s6u_rom))
+    (BR6u F mem0 S p PBL) (bi_flush ds)
+    (Tree.Result.stack None regs FB_CLOB6u).
 Proof.
   intros mem ds regs HBR0 Hbinv Hroom P10 P1.
   pose proof HLb as HL'. destruct HL' as (HS' & HPB & HD & _). unfold dsl_SIZE in HS', HD.

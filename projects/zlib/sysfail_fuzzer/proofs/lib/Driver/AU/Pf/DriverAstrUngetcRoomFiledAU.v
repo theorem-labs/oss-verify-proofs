@@ -1,7 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU DriverAstrGzipAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP Walk Cells.
@@ -16,7 +17,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFu
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AInstanceFSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateBlkA LibBlkMapA GzBoundS GzipUngetcOperation.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A42_walk DriverAstrUngetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrUngetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A42_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdOpsM.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA.
@@ -79,7 +81,7 @@ Theorem returned_with (effect:Z->Prop) F FB R d s m c la lib sv idx e g p ch D
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> M.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  SA_A37_proof.src37 d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SAU_DS_FRAME -> -2^31<=val<2^31 ->
+  ShadowGzipHandle.source d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SAU_DS_FRAME -> -2^31<=val<2^31 ->
   GzBoundS.gz_runU (d_steps d-1) g -> 1<=d_steps d ->
   ZliftSRefileA.gz_refile_facts d dx idx g out 12 -> GzArmCallSAU.zlift_exitA d dx -> psa_so sx=psa_so s ->
   d_alloc_n d<=d_alloc_n dx<=d_alloc_n d+12 -> GzBoundS.gz_lowU out -> GzBoundS.gz_sum out<=GzBoundS.gz_sum g+GzBoundS.GZ_STEP ->
@@ -121,7 +123,7 @@ Theorem returned F FB R d s m c la lib sv idx e g p ch D
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> M.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  SA_A37_proof.src37 d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SAU_DS_FRAME -> -2^31<=val<2^31 ->
+  ShadowGzipHandle.source d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SAU_DS_FRAME -> -2^31<=val<2^31 ->
   GzBoundS.gz_runU (d_steps d-1) g -> 1<=d_steps d ->
   ZliftSRefileA.gz_refile_facts d dx idx g out 12 -> GzArmCallSAU.zlift_exitA d dx -> psa_so sx=psa_so s ->
   d_alloc_n d<=d_alloc_n dx<=d_alloc_n d+12 -> GzBoundS.gz_lowU out -> GzBoundS.gz_sum out<=GzBoundS.gz_sum g+GzBoundS.GZ_STEP ->

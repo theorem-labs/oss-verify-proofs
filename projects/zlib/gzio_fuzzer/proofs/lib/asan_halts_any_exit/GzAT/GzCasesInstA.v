@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require ClientFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import PropExec MState Mem Cells Step Frame Exec ITree Nodes RzCPS
@@ -135,11 +136,9 @@ Lemma HKEPTF : forall c s s' m m' sp X f k (x : word), gframeA c s s' m m' sp X 
 Proof.
   intros c s s' m m' sp X f k x Hfr Hin [Hx | (Hf & Hx)] Ho.
   - destruct Hfr as (F & _).
-    pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
     assert (Hk : keptA c (bv_unsigned sp) (bv_unsigned x))
       by (right; right; right; left; exists f, k; split; [exact Hin | exact Hx]).
-    destruct (F (bv_unsigned x) ltac:(lia) Hk Ho) as [E _].
-    rewrite wa_unsigned_idA in E. exact E.
+    exact (ClientFrame.byte_kept _ _ _ _ _ x F Hk Ho).
   - exact (gA_frame_fframe c s s' m m' sp X f k x Hfr Hin Hf (or_intror Hx) Ho).
 Qed.
 (** The remaining API statements at the instance (read side: lps-gzio-model's GzAT/GzApiInstR; gzsetparams and

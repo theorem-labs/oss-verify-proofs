@@ -1,5 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared retained intervals of a gzip handle. *)
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require Retained.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame.
@@ -315,7 +317,7 @@ Definition owned (f : option G) : list (ptr * Z) :=
 (** Inside [W], memory is unchanged and stays writable (what a callee leaves of its caller's
     allocations). *)
 Definition keeps (W : list (Z * Z)) (m m' : mem) : Prop :=
-  forall x : word, ~ outside W (bv_unsigned x) -> m' x = m x /\ (wview segs m x <> None -> wview segs m' x <> None).
+  Retained.keeps outside (fun m x => wview segs m x <> None) W m m'.
 
 Lemma keeps_nil : forall m m', keeps [] m m'.
 Proof. intros m m' x H. exfalso. apply H. exact I. Qed.
@@ -341,8 +343,7 @@ Definition gz_post {A : Type} (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
     /\ frm0 fc'
     /\ env c s' m' (O' r) sp tp lo
     /\ frame c s s' m m' sp X
-    /\ keeps K m m'
-    /\ R r s' m' a0.
+    /\ Retained.post outside (fun m x => wview segs m x <> None) K m m' R r s' a0.
 
 (** A call of the function at [pc] (stack budget [stk]) while the gz layer owns [O], with the
     arguments [pre] describes (client, state, memory, sp, a0..a3), refines the model's [act].  The

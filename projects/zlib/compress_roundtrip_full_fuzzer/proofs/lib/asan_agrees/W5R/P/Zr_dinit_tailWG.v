@@ -7,6 +7,8 @@
     [sx5WG w], the saved wrap register [wz w], and the post [deflateInit_postGASWG w] over [dinitGSG_of G w wb ml lv st].
     At w = 1 every statement is Zr_dinit_tailSG's.  NEW. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -108,7 +110,7 @@ Section DINIT_TAILWG.
          | None =>
              lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
              /\ a0 = wint Z_MEM_ERROR
-             /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+             /\ Buffers.released (rw_cells psegs m' S) CB
          end.
 
   Lemma dinitGASW_tailG : forall (w lv st wb ml : Z), 0 <= w <= 1 -> 0 <= lv <= 9 -> 0 <= st <= 4 -> 9 <= wb <= 15 -> 1 <= ml <= 9 ->

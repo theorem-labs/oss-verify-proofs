@@ -1,4 +1,6 @@
 (* The AU instance of the machine arms 19 to 27: each arm statement from its placed arm proof and the site proofs. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Combined.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith NArith List.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA Require Import ModelA.
@@ -171,8 +173,8 @@ Section MachI4.
                    exact (GlobInstA.ibtab_globA m MI (GlobShzTopA.gs_tabTopA m G))]
           | (lazymatch goal with |- _ /\ _ => idtac end;
              solve [repeat split; first [ exact AdlA_closed.adler32_z_A | exact AdlA_closed.adler32_z_null_A
-              | exact AdlA_closed.adler32_A | exact AdlA_closed.adler32_null_A | exact AdlA_closed.adler32_combine_A
-              | exact CrcA_z.crc32_z_proofA | exact CrcA_z.crc32_z_null_proofA | exact CrcA_z.crc32_proofA
+              | exact Contracts.Adler.Combined.adler32_A | exact AdlA_closed.adler32_null_A | exact AdlA_closed.adler32_combine_A
+              | exact Contracts.Crc.Combined.crc32_z_A | exact CrcA_z.crc32_z_null_proofA | exact Contracts.Crc.Combined.crc32_A
               | exact CrcA_z.crc32_null_proofA | exact CrcA_comb.crc32_combine_proofA
               | exact CrcA_gen.crc32_combine_gen_proofA | exact CrcA_cop.crc32_combine_op_proofA ] ])
           | (lazymatch goal with |- forall _, _ => idtac end;

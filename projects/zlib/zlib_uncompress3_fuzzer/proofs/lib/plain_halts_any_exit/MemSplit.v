@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/MemSplit.v at bbf6ab1635b1 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * MemSplit — a three-region view of the writable overlay for walks
       that start from [Run.init_machine_state].
@@ -34,7 +37,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec SeqExec StepTac StoreOk StreamSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import CatExec SeqExec StepTac StoreOk StreamSim.
 Import ListNotations.
 Open Scope bv_scope.
 Local Open Scope Z_scope.

@@ -4,6 +4,7 @@
    twins of A/AD2o.v and A/AD2p.v; with the program-side premises of YCfi.v:65-138) for fuzz_scene's asan-ubsan
    image, module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed g_contract, g_srealizesX_rc, g_srealizesX_top, ASAN_UBSAN_T_of_glue); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* SceneAsanTop.ASAN_UBSAN_T from explicit leaves, in the form of cgif_file_fuzzer lib/YD2o.v + YD2p.v; lib/A/G_Top.v
    is the asan twin of this file, and the donor references below name the asan twins (A/Xnnn.v; the asan-ubsan twin
    of each is Ynnn.v). Nothing here
@@ -61,10 +62,10 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
   YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YG0d YG05 YG0q YG0t YK04 YA0i YA0n YI16
   YO05 YO09 YO06 YO01 YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK09 YA0c YA0e YA01 YA02.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d AU.YCbp.
 (* A Theorem Labs lane's sink record and its laws, BY PATH. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01.
 (* The runtime contracts shared by both images (a Theorem Labs lane, 22:5xZ): astack_malloc_sz_realizes (pc cid) (a Theorem Labs lane,
    lib/Reusable/AsStackSz.v), astack_free_realizes (pc cid)
    (lib/Reusable/StackFreeDef.v), aset_shadow_realizes (pc v) (a Theorem Labs lane's SetShadowDef.v at lib/Reusable). *)
@@ -74,8 +75,8 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import AsStackSz S
    P_reac_ctrl_parse.v, and the parse walk AU/Prog/CtrlParse*.v), a Theorem Labs lane's
    check_step (AU/P_check_step*.v), the glue's sink
    laws (G_Sink.v). A Theorem Labs lane's asan-ubsan entry contract and statement are below. *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
-  PaTable PaSym SceneSyms SceneList SceneCode ScenePa SceneImg ScenePaLib SceneBase SceneRo SceneFrame.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import
+  A.Prog.PaTable A.Prog.PaSym AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneCode AU.Prog.ScenePa AU.Prog.SceneImg AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
   P_kind_of_link1 P_reac_ctrl_checksum_verify P_reac_ctrl_parse.

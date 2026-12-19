@@ -389,10 +389,14 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_gA : adler32_specA.
+Local Lemma adler32_native : adler32_specA.
 Proof.
   unfold adler32_specA. intros until m. intros ST LO LOS SPH HA HB HBL HL SEP BY ACC CC MI.
   unfold ZA_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_gA; eassumption.
 Qed.
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Adler Require Asan.
+
+Lemma adler32_gA : adler32_specA.
+Proof. exact (Asan.link (Asan.verified adler32_native)). Qed.

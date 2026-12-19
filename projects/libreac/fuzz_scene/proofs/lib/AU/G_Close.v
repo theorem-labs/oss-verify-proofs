@@ -4,6 +4,7 @@
    TFIB_T from its parts) for fuzz_scene's asan-ubsan image, in the form of fuzz_pcap's lib/A/PcapClose.v
    (a working branch); module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed TF, HS). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The closing of fuzz_scene's asan-ubsan statements (rule 24: no function proved; this file is assembly).
    SceneAsanTop.ASAN_UBSAN_T and Statements.asan_ubsan_agrees / asan_ubsan_halts follow from ASAN_UBSAN_T_of_glue (G_Top.v)
    applied to these instances: the budgets EV_LIB 2000, LIVE_LIB 2^33,
@@ -72,10 +73,10 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
   YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YG0d YG05 YG0q YG0t YK04 YA0i YA0n YI16
   YO05 YO09 YO06 YO01 YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK09 YA0c YA0e YA01 YA02.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d AU.YCbp.
 (* A Theorem Labs lane's sink record and its laws, BY PATH. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01.
 (* The runtime contracts shared by both images (a Theorem Labs lane, 22:5xZ): astack_malloc_sz_realizes (pc cid) (a Theorem Labs lane,
    lib/Reusable/AsStackSz.v), astack_free_realizes (pc cid)
    (lib/Reusable/StackFreeDef.v), aset_shadow_realizes (pc v) (a Theorem Labs lane's SetShadowDef.v at lib/Reusable). *)
@@ -85,8 +86,8 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import AsStackSz S
    P_reac_ctrl_parse.v), a Theorem Labs lane's check_step (AU/P_check_step*.v),
    the glue's sink
    laws (G_Sink.v), and a Theorem Labs lane's asan-ubsan entry contract and statement (below). *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
-  PaTable PaSym SceneSyms SceneList SceneCode ScenePa SceneImg ScenePaLib SceneBase SceneRo SceneFrame.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import
+  A.Prog.PaTable A.Prog.PaSym AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneCode AU.Prog.ScenePa AU.Prog.SceneImg AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
   P_kind_of_link1 P_reac_ctrl_checksum_verify P_reac_ctrl_parse.

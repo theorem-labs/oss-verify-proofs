@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_model_block (0x85b44) on fuzz_ctrl's ASan build, image A: the ro_agree and asan_cells conjuncts of the glue's
    rt_facts (lib/A/Prog/reac_box_model_block_glue.v (a version not in this delivery), Section Glue) WITHOUT A.ProgWorld.AR_states_vis0_shadow, for
    a Theorem Labs lane's glue lane.  rule 24: no function is proved here (a VIS0-free restatement of two conjuncts of
@@ -60,7 +61,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Img0 A.AsanRT A.ProgBridge
   A.ProgWorldVisFrame A.ProgWorldVisWin A.ProgWorldVisHeap A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
   A.Prog.reac_box_model_block_c A.Prog.reac_box_model_block_cF A.Prog.rng_asan A.Prog.reac_box_model_block_base
-  A.Prog.asan_memsetF A.Prog.ImgBounds A.Prog.memset A.Prog.asan_memcpyF A.Prog.build_dt1_singleF
+  A.Prog.asan_memsetF B.Prog.ImgBounds A.Prog.memset A.Prog.asan_memcpyF A.Prog.build_dt1_singleF
   A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi A.Prog.reac_box_model_block_epiF.
 
 Module BmbGlueRT.

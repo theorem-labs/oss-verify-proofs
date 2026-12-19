@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateFast Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -388,8 +390,10 @@ Section Arm.
     generalize (inflate_fast_bk (mkW (sfill (lf_s (b_w b)) u) (ib_normc (lf_c (b_w b))) (lf_r (b_w b)))) as W1.
     generalize (inflate_fast_bk (mkW (lf_s (b_w b)) (ib_normc (lf_c (b_w b))) (lf_r (b_w b)))) as X.
     intros X W1 K0 K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 K13 K14 Ain Aout Amode Amsg EB ES HP. subst W1.
-    unfold FPOST_w in HP. cbv zeta in HP. cbn [w_s w_c w_r] in HP.
-    destruct HP as (Er & Ein & _ & Eol & Eob & Pout & Q0 & Q8 & Q24 & Q32 & Pisl & Pmsg & PA & PG & Pnin & Pnout & Ph & Pb).
+    unfold FPOST_w in HP. apply InflateFast.Spec.link in HP.
+    unfold FastResult.post, FastResult.with_output in HP. cbv beta zeta in HP. cbn [w_s w_c w_r] in HP.
+    destruct HP as (Er & Ein & _ & Eol & Eob & Pout & Q0 & Q8 & Q24 & Q32 & Pisl & Pmsg & SavedFrame & PG & Pnin & Pnout & Ph & Pb).
+    pose proof (InflateFast.Spec.outside SavedFrame) as PA.
     cbn [ib_normc lf_c ic_next_in ic_avail_in ic_next_out ic_avail_out ic_msg ic_input ic_outbuf icset_next_in
          icset_input icset_avail_out icset_next_out icset_outbuf icset_avail_in] in Ain, Aout, Amsg, Pnin, Pnout, Eol, Pout, Ein.
     rewrite arr_len_init in Pnin. rewrite P5, Lwl in Eol, Pout, Pnout. rewrite P1 in Amode. rewrite Lmsg in Amsg.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -12,9 +13,9 @@ From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlock
 From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMallocTree RMalloc_iface RAligned_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim STree Malloc Monad Prog LibProg ProgG PrintfModel PrintfModelX ApBase ApState ApBridge CtSizes CtWire CtTime CtModel.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit Printf_lib.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit BnHeap BnRep W_crypto.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit CtBnP.BnHeap CtBnP.BnRep CtBnP.W_crypto.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpFacts.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApRep ApWalkTac ApErrKit ApIface W_prefix_create W_obj_free W_asn1_string W_bio_push W_bio_write W_bio_printf.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApRep CtRepP.ApWalkTac CtRepP.ApErrKit CtRepP.ApIface CtRepP.W_prefix_create CtRepP.W_obj_free CtRepP.W_asn1_string CtRepP.W_bio_push CtRepP.W_bio_write CtRepP.W_bio_printf.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctDefs W_sct_list_free SctRep.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import PrnFmt W_bio_hex_string W_sct_print_nv1 PrnSct PrnKit PrnTimeIface W_sct_print_A W_sct_print_B1 W_sct_print_B2 W_sct_print_B3 W_sct_print_C PrnSctV1.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.

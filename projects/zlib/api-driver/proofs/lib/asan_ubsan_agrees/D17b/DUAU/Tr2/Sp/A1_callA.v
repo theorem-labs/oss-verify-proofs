@@ -25,6 +25,8 @@
    Built over                    ALONE:          's                 (5c077a84) and               (d827ed71) are placed
    there. au01_call1 is au01_call2 without the flag, the level byte and its tie (START a0 = 0; END s4 = a2 = -1; the
    tail at Z_DEFAULT_COMPRESSION). Symbol plus offset only. *)
+(* Modified by Theorem Labs, 2026-12. Share the output cells and reported lengths. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Output.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -835,7 +837,10 @@ Section A1CallAU.
     unfold ZcStmtA.zc_postA in PO.
     destruct PO as (FPLE1 & t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & FR1 & fc1
                     & m1 & junk' & -> & FRM1 & ED1 & AN1 & HP1 & SO1 & AEF1 & MI1 & RT1 & (errv1 & ERR1) & ST1 & SZ1 & ZP
-                    & OL & OB & DST1 & DLC1 & _ & RCR & EDL & _).
+                    & Answer).
+    apply Output.receive in Answer.
+    destruct Answer as (OL & OB & DST1 & DLC1 & _ & _ & RCR & EDL & _ & _).
+    cbn [Output.length_fact] in EDL.
     subst dlen'.
     rewrite OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.MState.unsigned_lit in ST1, ZP by (unfold ARM_STACK_A in *; lia).
     assert (HP1' : AHEAPa (ac_L F) RNG' (psa_m s') (LBa F LA LBL) m1) by (rewrite <- app_assoc in HP1; exact HP1).

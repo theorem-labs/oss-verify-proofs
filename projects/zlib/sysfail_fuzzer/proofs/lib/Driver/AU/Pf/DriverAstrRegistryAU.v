@@ -1,8 +1,14 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseCombined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Combined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require PublicWriteCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrSettingsSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Combined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WriteCombined.
 From Stdlib Require Import NArith ZArith List.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require OperationRegistry.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipInitializeAU GzipInitNativeA PinnedGzipCloseAU GzipErrorGrantedAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipInitializeAU GzipInitNativeA GzipErrorGrantedAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrOperationsAU
   DriverAstrSystemAU DriverAstrPrintfAU DriverAstrQueryAU DriverAstrOffsetAU DriverAstrRewindAU DriverAstrClearAU DriverAstrErrorAU DriverAstrSeekAU
   DriverAstrEndAU DriverAstrFdCloseAU DriverAstrBufferAU DriverAstrSettingsOperationAU DriverAstrGzipCloseAU DriverAstrTuneOperationAU DriverAstrResetOperationAU DriverAstrInflateQueryOperationAU DriverAstrDeflateQueryOperationAU DriverAstrInflateResetOperationAU
@@ -15,7 +21,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrOpe
   DriverAstrFileOperationAU DriverAstrFileReadOperationAU DriverAstrFdOpenOperationAU
   DriverAstrPathCallerAU DescriptorModeCallerAU
   DriverAstrWriteOperationAU DriverAstrItemOperationAU DriverAstrCharOperationAU DriverAstrPutsOperationAU DriverAstrFlushOperationAU
-  CharFallbackAU WriterBufferedAU WriterBindingAU
+  CharFallbackAU WriterBindingAU
   GzipSettingsReadyAU GzipParamsDeflateNativeAU GzipWriterCompressionAU GzipPrintfSiteAU GzipPrintfCalleeAU.
 Import ListNotations.
 
@@ -25,7 +31,7 @@ Variable resv : list (Z*Z).
 Local Definition compress := GzipWriterCompressionAU.remaining resv.
 Local Definition initialize := GzipInitializeAU.initialize resv
   (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzipInitNativeA.initialize resv).
-Local Definition close := PinnedGzipCloseAU.close resv compress initialize.
+Local Definition close := CloseCombined.close resv compress initialize.
 Local Notation op := (DriverAstrOperationsAU.at_dispatch resv).
 Local Definition entry {k} (proof : DriverAstrOperationsAU.operation resv k) : OperationRegistry.entry op :=
   @existT N op k (DriverAstrOperationsAU.at_dispatch_of resv k proof).
@@ -64,11 +70,14 @@ Definition checked : list (OperationRegistry.entry op) :=
    @existT N op 35%N (DriverAstrPathCallerAU.operation resv);
    @existT N op 36%N (DescriptorModeCallerAU.operation resv close);
    entry (DriverAstrBufferAU.buffer_operation resv);
-   entry (DriverAstrSettingsOperationAU.operation resv (GzipSettingsReadyAU.native resv compress initialize GzipParamsDeflateNativeAU.checked));
-   entry (DriverAstrWriteOperationAU.write resv compress initialize (GzipErrorGrantedAU.no_previous_message resv));
+   entry (DriverAstrSettingsOperationAU.operation resv
+     (DriverAstrSettingsSiteAU.link resv (GzipSettingsReadyAU.native resv compress initialize GzipParamsDeflateNativeAU.checked)));
+   entry (DriverAstrWriteOperationAU.write resv (GzipPublic.Combined.lift resv
+      (PublicWriteCallAU.call resv (WriteCombined.verified resv compress initialize)
+        (GzipErrorGrantedAU.no_previous_message resv))));
    entry (DriverAstrItemOperationAU.write resv compress initialize (GzipErrorGrantedAU.no_previous_message resv));
-   entry (DriverAstrCharOperationAU.putc resv (CharFallbackAU.native resv (WriterBufferedAU.write resv compress initialize)
-      (WriterBindingAU.zero_from resv compress initialize)));
+   entry (DriverAstrCharOperationAU.putc resv (GzipPutc.Combined.lift resv (CharFallbackAU.native resv (WriteCombined.verified resv compress initialize)
+      (WriterBindingAU.zero_from resv compress initialize))));
    entry (DriverAstrPutsOperationAU.operation resv compress initialize);
    entry (DriverAstrPrintfAU.operation resv (GzipPrintfSiteAU.native resv (GzipPrintfCalleeAU.driver resv)));
    entry (DriverAstrFlushOperationAU.flush resv compress initialize);

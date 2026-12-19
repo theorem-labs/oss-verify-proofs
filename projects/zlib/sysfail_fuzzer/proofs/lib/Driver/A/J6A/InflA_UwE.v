@@ -5,18 +5,18 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Z
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr MemRel.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require UpdWin6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflCtx6a.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 Lemma uwc_shape : forall s src e copy, exists ws' wh' wn' win',
-  UpdWin6.uwc s src e copy = iset_window (iset_wnext (iset_whave (iset_wsize s ws') wh') wn') win'.
+  WindowUpdate.Core.uwc s src e copy = iset_window (iset_wnext (iset_whave (iset_wsize s ws') wh') wn') win'.
 Proof.
   intros s src e copy.
-  set (X := UpdWin6.uwc s src e copy).
+  set (X := WindowUpdate.Core.uwc s src e copy).
   exists (is_wsize X), (is_whave X), (is_wnext X), (is_window X).
-  subst X. unfold UpdWin6.uwc, UpdWin6.uw_s1, UpdWin6.uw_dist, UpdWin6.uw_ws. cbv zeta.
+  subst X. unfold WindowUpdate.Core.uwc, WindowUpdate.Core.uw_s1, WindowUpdate.Core.uw_dist, WindowUpdate.Core.uw_ws. cbv zeta.
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; destruct s; reflexivity.
 Qed.
 

@@ -12,7 +12,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZl
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzWrite_m.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSKitP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC4U GzZrC4cU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC4cU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrC4.
 Import ListNotations.
 Open Scope Z_scope.
 #[local] Abbreviation DS := (DState.dstate bptr DslZlibS.zt DslZlibS.zobj).
@@ -59,5 +60,5 @@ Lemma zcont_lfr : forall garb f g rg, GzRunFacts.gz_lfr garb (fun hk => zcont f 
 Proof.
   intros garb f g [r g2]. unfold zcont. cbv beta iota zeta.
   destruct (r =? -1); [apply GzRunFacts.gz_lfr_ret|].
-  destruct (_ =? 0); [apply GzRunFacts.gz_lfr_ret| apply GzZrC4U.zero_loop_lfr].
+  destruct (_ =? 0); [apply GzRunFacts.gz_lfr_ret| apply GzZrC4.zero_loop_lfr].
 Qed.

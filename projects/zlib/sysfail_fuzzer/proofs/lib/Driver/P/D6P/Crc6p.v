@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Crc6p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/CalleeKits6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12: use the shared null checksum contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require NullPlain.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -70,7 +72,7 @@ Proof.
   unfold CRC_FR6P in *.
   rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 1 eq_refl) in H1. rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 2 eq_refl) in H2.
   rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 11 eq_refl) in H11.
-  destruct (@CkStmtDP.ck_crc32_null fx (@CkLibP.ck_libP fx) regs mem s6p_rom ra usp H1 Hret H2 H11 ltac:(lia)
+  destruct (Contracts.Checksum.NullPlain.crc32_null (fx := fx) regs mem s6p_rom ra usp H1 Hret H2 H11 ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia]))
     as (r & m' & Hms & Hv & Hk & Hfm).
   exists r, m'. split; [|split; [|split; [|split; [|split]]]].

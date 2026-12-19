@@ -13,6 +13,7 @@
    at F + 120), the epilogue (the saved registers back, sp := s0 - 192 + 192) and `ret`. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/sup_chain_s4.v, with its module paths, module names and numbers changed; 312 of its 339 lines of code are new or changed and 2024 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment EXIT of the image-B walk of LLVMFuzzerTestOneInput (fuzz_codec.asan-ubsan 0x83530-0x836b4): seg_exit of
    lib/AU/Prog/codec_bmain_inv.v.
    Phase 1, from the EXIT cut (bm_entry0 with the spills only, then the frame's first word and its shadow as regions):
@@ -40,7 +41,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YG0p.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YI16 YM05 YO09 YE00 YE01.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A.Prog Require Import CodecCJ CPgBase CPgMainC.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Prog Require Import CodecRo CodecGlobs.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Prog Require Import CPgWalkU CPgWalkKeptU CPgWalkFrameU.

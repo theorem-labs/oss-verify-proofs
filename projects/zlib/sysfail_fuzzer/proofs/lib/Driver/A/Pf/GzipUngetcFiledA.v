@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP Walk Cells.
@@ -13,7 +14,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFull
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateBlkA LibBlkMapA GzBoundS GzipBufferedUngetc GzipUngetcOperation.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A42_walk GzipUngetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A42_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState GzRdOpsM GzRdOpsMF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA OIdef.
@@ -76,7 +78,7 @@ Theorem all F FB R d s m mm c la lib sv idx e p g ch D fc
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> M.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  SA_A37_proof.src37 d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SA_DS_FRAME -> frm0 fc -> 0<=ch<2^31 ->
+  ShadowGzipHandle.source d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SA_DS_FRAME -> frm0 fc -> 0<=ch<2^31 ->
   GzipBufferedUngetc.initialized g -> GzBoundS.gz_runU (d_steps d) g ->
   GzRdOpsKSA.rdo_hpostWRKA gd gi snd p (ch,out) m (LibBlkMapA.bmapA (d_blocks d) lib) mm (LibBlkMapA.bmapA (d_blocks d) lib) ->
   GzipGetcIdleA.native_post D (wz (ac_s1 F)) (wz RATP_A) (ac_L F) R (ac_lb F++la) lib (ac_fk (arm_ctxA F FB))
@@ -126,7 +128,7 @@ Theorem returned F FB R d s m mm c la lib sv idx e p g ch D fc
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> M.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  SA_A37_proof.src37 d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SA_DS_FRAME -> frm0 fc -> 0<=ch<2^31 ->
+  ShadowGzipHandle.source d c idx e g p -> handle m d lib p g -> 0<D<=ARM_STACK_A-SA_DS_FRAME -> frm0 fc -> 0<=ch<2^31 ->
   GzipBufferedUngetc.initialized g -> (0<gz_have g -> 0<gz_next g) -> GzBoundS.gz_runU (d_steps d) g ->
   GzRdOpsKSA.rdo_hpostWRKA gd gi snd p (ch,out) m (LibBlkMapA.bmapA (d_blocks d) lib) mm (LibBlkMapA.bmapA (d_blocks d) lib) ->
   GzipGetcIdleA.native_post D (wz (ac_s1 F)) (wz RATP_A) (ac_L F) R (ac_lb F++la) lib (ac_fk (arm_ctxA F FB))

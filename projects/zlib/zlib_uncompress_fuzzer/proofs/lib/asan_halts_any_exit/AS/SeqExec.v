@@ -8,7 +8,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import ExitSim PropExec CatSim CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import ExitSim PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import CatSim CatExec.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Unset Lia Cache.
 Unset Nia Cache.
@@ -390,7 +391,7 @@ Proof.
 Qed.
 
 
-(* the r30q2 text's five
+(* the old text's five
    argv arithmetic declarations, restored byte for byte; 's argv_ptr_bounds below no longer uses them *)
 Definition argv_layout_slack : Z := 4300000%Z.
 

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate GzipFastPost to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6S/IfSpec.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the inflate_fast return layout and frame rules. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipDecompStaticOutputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipFastWrites GzipOutputMemory.
  
@@ -26,20 +28,10 @@ Definition if_kept : list reg := [3; 4; 8; 9; 18; 19; 20; 21; 22; 23; 24; 25; 26
 Definition FPOST (segs : list Segment) (LFX DFX : Z)
            (mem : word -> option byte) (sp : Z) (c : icall) (r : iregs) (ZP S I0 P0 WB : Z)
            (m' : word -> option byte) (w' : iw) : Prop :=
-  let ON := arr_len (ic_outbuf c) in
-  let c' := w_c w' in let s' := w_s w' in
-  w_r w' = r /\ ic_input c' = ic_input c
-  /\ (ic_total_in c' = ic_total_in c /\ ic_total_out c' = ic_total_out c /\ ic_adler c' = ic_adler c /\ ic_data_type c' = ic_data_type c)
-  /\ arr_len (ic_outbuf c') = ON /\ (forall i, 0 <= i < ON -> 0 <= arr_get (ic_outbuf c') i < 256)
-  /\ cells segs m' P0 1 1 ON (arr_get (ic_outbuf c'))
-  /\ cell segs m' (ZP + 0) 8 (I0 + ic_next_in c') /\ cell segs m' (ZP + 8) 4 (ic_avail_in c')
-  /\ cell segs m' (ZP + 24) 8 (P0 + ic_next_out c') /\ cell segs m' (ZP + 32) 4 (ic_avail_out c')
-  /\ isl_scalars segs LFX DFX m' S (ISP ZP WB) s'
-  /\ ((ic_msg c' = ic_msg c /\ (forall x : word, ZP + 48 <= bv_unsigned x < ZP + 56 -> m' x = mem x))
-      \/ (exists p, cell segs m' (ZP + 48) 8 p /\ msgA_ok (ic_msg c') p))
-  /\ agree_out (FFall sp P0 ON ZP S) mem m' /\ (forall x, mem x <> None -> m' x <> None)
-  /\ 0 <= ic_next_in c' <= arr_len (ic_input c) /\ 0 <= ic_next_out c' <= ON
-  /\ 0 <= is_hold s' < 2 ^ is_bits s' /\ 0 <= is_bits s' < 8 /\ GzipFastWrites.untouched mem m' P0 ON (ic_outbuf c').
+  FastResult.post (Some (GzipFastWrites.untouched mem m' P0 (arr_len (ic_outbuf c)) (ic_outbuf (w_c w')))) agree_out segs
+    (fun state => isl_scalars segs LFX DFX m' S (ISP ZP WB) state)
+    (FastResult.diagnostic msgA_ok segs mem m' ZP c)
+    (FFall sp P0 (arr_len (ic_outbuf c)) ZP S) mem c r ZP I0 P0 m' w'.
 
 Definition inflate_fast_spec_at (segs : list Segment) (LFX DFX RLO RHI WLO ENTRY : Z) : Prop :=
   forall (mem : word -> option byte) (sp : Z) (ra : word) (s : inflate_state) (c : icall) (r : iregs)

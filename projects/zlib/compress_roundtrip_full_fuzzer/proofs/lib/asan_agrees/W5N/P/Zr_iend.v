@@ -5,6 +5,8 @@
    is W5P/P/Zc_iend.v's (rtw md5 of the W5P copy in its header) with the frees done by Zs_rtz.rtz_free, and the program
    M1's inflateEnd arm verbatim over Zs_rtz's primed frees: free the window (if any), then the state, then answer
    Z_OK (iend_progR). NEW file. *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -53,7 +55,7 @@ Definition inflateEnd_postR (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint Z_OK /\ r = 0
-    /\ (exists j : list byte, rw_cells psegs m' S (zs_pub ni ai ti no ao to p1 p2 ++ [CB 64 j])).
+    /\ Segment.close_input (rw_cells psegs m' S) CB (zs_pub ni ai ti no ao to p1 p2).
 
 (** [RG] W5N's block lists name the window's size (N4): equal lists name the same blocks, and the same window size
     when there is a window *)

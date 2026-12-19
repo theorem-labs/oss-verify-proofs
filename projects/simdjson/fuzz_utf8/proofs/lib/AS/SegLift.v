@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: copied, namespace aside, from simdjson/fuzz_utf8's lib/Common/SegLift.v: the lift of a walk over a binary's own segments to the run's segment list, its silent-loop leaf as simdjson/fuzz_utf8's lib/AS/SegLift.v has it; taken in part from projects/simdjson/fuzz_utf8/proofs/lib/TopLevel.v, lines 6-7, 286-287, 305-308, 327-328, 337-338, 498-499. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* THE SEGMENT-LIST LIFT FOR [srealizes].
    The symbolic start-up realizes over the BARE image segments; [Run.run_scfg] -- and so
    [LibA.TopLevelGen.side_ok_of_srealizes] -- runs over [Run.run_segments segs inp sp mbase],
@@ -29,7 +30,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import TopLevel.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import ShapeAlg DivergeSim SpinAlg RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import AS.ShapeAlg AS.DivergeSim AS.SpinAlg Common.RomBase.
 Import ListNotations.
 Open Scope bv_scope.
 

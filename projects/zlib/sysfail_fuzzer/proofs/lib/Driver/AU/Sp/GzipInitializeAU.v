@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrepare Require Spec Combined.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState.
@@ -71,9 +72,11 @@ Section Initialize.
     | |- context [GzCallAU.GZA_SYS_WR] => eapply GzCallInstSAU.gzc_sys_wrA; try boundary
     | |- context [GzCallAU.GZA_XSYS_OFF_STKSH] => eapply GzCallInstSAU.gzc_xsys_off_stkshA; try boundary
     end.
-  Theorem initialize : deflate_init -> DriverGzipCloseAU.initialize resv.
+  Theorem init_link : deflate_init ->
+    GzipPrepare.Spec.contract GzipPrepare.Spec.Initialize
+      (GzipPrepare.Combined.image resv GzipPrepare.Spec.Initialize).
   Proof.
-    intro defl. eapply GzipInitPathsAU.gziA_top with (AI := AI)
+    intro defl. apply (GzipPrepare.Combined.lift resv GzipPrepare.Spec.Initialize). eapply GzipInitPathsAU.gziA_top with (AI := AI)
       (aclientS := GzCallInstSAU.gzc_aclientA AI) (str_out := fun _ _ => True).
     all: try solve [first [exact (GzipMemErrorAU.error resv) |exact defl |exact GzRepsCKeepAU.gz_defrepCA_keepA
       |exact GzRepsCKeepAU.gz_infrepCA_keepA |intros L R st blocks m heap; split;
@@ -95,4 +98,7 @@ Section Initialize.
       |intros m ss (_ & _ & _ & _ & _ & wf); exact wf
       |intros m [rt _]; exact (GzMemsetLawAU.gzc_rt_memset_lawA m rt)].
   Qed.
+
+  Theorem initialize : deflate_init -> DriverGzipCloseAU.initialize resv.
+  Proof. intro C. exact (GzipPrepare.Combined.lower resv GzipPrepare.Spec.Initialize (init_link C)). Qed.
 End Initialize.

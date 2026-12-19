@@ -49,11 +49,23 @@ below; [proving.md](proving.md) says how to write one.
    `project.yaml` says, and a port-built project's `PROVENANCE.yaml` cites no
    recipe. GPL and LGPL code has its source archive and manifest in the source
    release, and the recipe or port archive that built it is attached too. The
-   maintainer writes and updates the build record. `./oft lint`, rule
+   maintainer writes and updates the build record. Where a build record's
+   licence text (`proofs.licence`, with the `licence` text of each
+   `licence.components` row, and `proofs.origin` of
+   `proofs/provenance/PROVENANCE.yaml`, and the section
+   `## The proofs' licence` of `proofs/provenance/PROVENANCE.md`) tells its
+   Rocq files apart by licence, it names each kind of Rocq file and its
+   licence, and gives no count of files by licence kind; a dated fact, such as
+   the `modified` text, is not such a count. `./oft lint`, rule
    `records`
    ([tools/oft/README.md](../tools/oft/README.md#the-rules-oft-lint)), holds
    each record to the pins of its `project.yaml` in every run, and to the
    rest of the facts with `--release`.
+   Process records under `provenance/` (an assignment of the work, readings,
+   rulings, moves) are not the build record. A tree that writes them names
+   their folder in `PROVENANCE_INTERNAL` of
+   [tools/oft/release_tree.py](../tools/oft/release_tree.py), with its reason,
+   so the release does not publish them.
 7. **Licences.** Each file has the licence lines of its case:
 
    | Case | Which file | Its licence lines, in this order |

@@ -14,6 +14,6 @@ Section Close3.
       GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient GzCallConcP.gzc_bmap GzRepsC.gz_defrepC
       GzRepsC.gz_infrepC AddrPS.f_gz_read GzRocDS.GZREAD_DEPTH_P.
   Proof using.
-    exact (@GzReadClose2P.gz_read_PH rc (@GzLookInstP.look_inst_P rc)).
+    exact (@GzReadClose2P.gz_read_PH rc (@GzLookInstP.look_inst_P_contract rc)).
   Qed.
 End Close3.

@@ -5,6 +5,7 @@
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_D1.v, with its addresses and numbers changed; 1003 of its 1137 lines of code are new or changed and 5931 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment L of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B), +0x1bec .. +0x1cd0
    (0x82360 .. 0x82444, 57 slots): the three frees of the output buffers, the use-after-scope
    re-poisoning of the frame's variables, the frame release and the epilogue.
@@ -58,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import
 PaRun PaShadow PaJournal IdentBase IdentRo YC4b YC81.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBFrame IdentBCJ IdentBProgSig YC1g YC1h YC45 YC85.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel.

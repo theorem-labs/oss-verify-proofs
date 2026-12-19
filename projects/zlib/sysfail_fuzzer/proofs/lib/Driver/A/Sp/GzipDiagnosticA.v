@@ -21,6 +21,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipMessageBlo
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzDpostSeqA GzDpostMonoA GzKeepTransA ZliftTblF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzErrorNullKitSA GzipMessageModelA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzipMemErrorA GzipErrorDeniedA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binders Leaf Ports.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReport Require Asan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipVacate Require Site.
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
@@ -78,8 +81,7 @@ Proof.
         eapply keep2; [exact (keep1 _ _ old valid)|discriminate].
 Qed.
 
- 
-Lemma diagnose resv RNG m L st d LB LBL FK lo B p g err msg
+Local Lemma diagnose_machine resv RNG m L st d LB LBL FK lo B p g err msg
     (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 text a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
     (F : bvmap 5 word) (fc : bv 32) :
   bv_unsigned a0 = p -> 0 < p -> bv_signed a1 = err -> gz_s32 err -> err <> Z_MEM_ERROR ->
@@ -134,6 +136,57 @@ Proof.
         intros x [field|[field|(id & impossible & _)]]; [apply outside; now left|apply outside; right; now left|discriminate].
       * intros [g2 d2] st2 R' ms2 [post rows].
         eapply combine; [exact pre|exact effects|exact post|exact rows].
+Qed.
+
+Definition diagnostic_context (resv : list (Z * Z)) (err : Z) (msg : list Z)
+    (t : @Site.ShadowSite.entry ABase.alayout ABase.ablock) : Prop.
+Proof.
+  let R := constr:(Site.ShadowSite.r t) in
+  let full := type of diagnose_machine in
+  let ty := Binders.at_arguments full (resv,Site.ShadowSite.range t,Leaf.mem R,Site.ShadowSite.arena t,
+    Site.ShadowSite.process t,Site.ShadowSite.world t,Site.ShadowSite.blocks t,Site.ShadowSite.owned t,
+    Site.ShadowSite.frames t,Site.ShadowSite.low t,Site.ShadowSite.budget t,
+    Site.ShadowSite.ptr t,Site.ShadowSite.stream t,err,msg,R) in
+  lazymatch ty with
+  | _ -> _ -> _ -> _ -> _ -> _ -> _ -> _ -> ?outside -> ?message -> ?pin -> _ -> _ =>
+      exact (outside /\ message /\ pin)
+  end.
+Defined.
+
+Definition diagnostic resv err msg :=
+  GzipState.Spec.restrict (fun g => g)
+    (GzipReport.Asan.image resv (fun _ code _ _ => code <> Z_MEM_ERROR) err (Some msg))
+    (diagnostic_context resv err msg).
+
+Theorem diagnostic_contract resv err msg :
+  GzipReport.Spec.contract err (Some msg) (diagnostic resv err msg).
+Proof.
+  apply Ports.lift.
+  intros t [[outside [message pin]] [nonmem [ptr [pos [code [signed [_ [path [rep [owned [_ pre]]]]]]]]]]].
+  pose (rs := Site.ShadowSite.r t).
+  exact (diagnose_machine resv (Site.ShadowSite.range t) (Leaf.mem rs) (Site.ShadowSite.arena t)
+    (Site.ShadowSite.process t) (Site.ShadowSite.world t) (Site.ShadowSite.blocks t)
+    (Site.ShadowSite.owned t) (Site.ShadowSite.frames t) (Site.ShadowSite.low t)
+    (Site.ShadowSite.budget t) (Site.ShadowSite.ptr t) (Site.ShadowSite.stream t) err msg
+    (Leaf.x1 rs) (Leaf.x2 rs) (Leaf.x3 rs) (Leaf.x4 rs) (Leaf.x5 rs) (Leaf.x6 rs) (Leaf.x7 rs)
+    (Leaf.x8 rs) (Leaf.x9 rs) (Leaf.x10 rs) (Leaf.x11 rs) (Leaf.x12 rs) (Leaf.x13 rs) (Leaf.x14 rs)
+    (Leaf.x15 rs) (Leaf.x16 rs) (Leaf.x17 rs) (Leaf.x18 rs) (Leaf.x19 rs) (Leaf.x20 rs) (Leaf.x21 rs)
+    (Leaf.x22 rs) (Leaf.x23 rs) (Leaf.x24 rs) (Leaf.x25 rs) (Leaf.x26 rs) (Leaf.x27 rs) (Leaf.x28 rs)
+    (Leaf.x29 rs) (Leaf.x30 rs) (Leaf.x31 rs)
+    (Leaf.fr rs) (Leaf.fc rs) ptr pos code signed nonmem path rep owned outside message pin pre).
+Qed.
+
+Lemma diagnose : ltac:(let ty := type of diagnose_machine in exact ty).
+Proof.
+  intros until fc.
+  intros ptr pos code signed nonmem path rep owned outside message pin pre.
+  pose proof pre as [(_ & _ & _ & _ & _ & _ & _ & _ & _ & inv & _ & globals & _ & _ & (_ & _ & img & sh) & _) _].
+  pose proof (message RNG m d LBL g inv globals img sh outside) as initial.
+  Leaf.with_registers ltac:(fun rs tag k =>
+    exact (Ports.lower _ _ (diagnostic_contract resv err msg)
+      (@Site.ShadowSite.here ABase.alayout ABase.ablock L RNG rs st d LB LBL FK p g lo B)
+      (conj (conj outside (conj message pin)) (conj nonmem (conj ptr (conj pos (conj code
+        (conj signed (conj initial (conj path (conj rep (conj owned (conj (proj1 pin) pre))))))))))))).
 Qed.
 
 Lemma corrupt resv RNG m L st d LB LBL FK lo B p g

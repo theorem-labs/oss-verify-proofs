@@ -3,12 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP08.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed rand_off, rand_off_eq, rand_off_mod8, rand_off_bound, z_rand, z_strs and 84 more; added items_eq, yp_gap_range, AUXV_BYTES, auxv_bytes_range, auxv_bytes_count, head_eq and 33 more; removed raw_len, pad_len, at_random_ptr_eq, raw_len_eq, pad_len_lt8, pad_aligns and 10 more); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YK0h YK14 YK1a YK1b.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YP0m YP09 YP0l.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YK0h B.Reusable.YK14 B.Reusable.YK1a B.Reusable.YK1b.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YP0m B.Reusable.YP09 B.Reusable.YP0l.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

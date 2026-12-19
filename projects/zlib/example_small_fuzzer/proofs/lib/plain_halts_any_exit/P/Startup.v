@@ -8,7 +8,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Req
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require Cells.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require ITree Nodes Decode SysStep RegsEquiv Image.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Tac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Arr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Cells.Bytes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Decode OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.SysStep OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.RegsEquiv OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Image.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim StrFun Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import StrFun Stdio.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.P Require Str_tac.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.P Require Str_memset.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.P Require F_memset F_memcpy Startup_glue.
@@ -464,7 +465,7 @@ Section InitLibc.
     end);
     lstep; lstep; ldaux AUXB ki; lstep; astep.
 
-  (* sem727: a key at or above AUX_CNT (the cache words, AT_MINSIGSTKSZ): bgeu skips the store and the
+  (* a key at or above AUX_CNT (the cache words, AT_MINSIGSTKSZ): bgeu skips the store and the
      loop loads the next key (the donor's skip_it). *)
   Ltac skip_it AUXB ki :=
     lstep; if_true; ldaux AUXB ki; lstep; astep.
@@ -492,7 +493,7 @@ Section InitLibc.
          (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (Z_to_bv 64 0x1fb44) fc None m (seg_rom psegs)).
   Proof.
-    (* sem727: the walk is the same for both kernels up to the CONFIG_RSEQ pair, which only a CONFIG_RSEQ
+    (* the walk is the same for both kernels up to the CONFIG_RSEQ pair, which only a CONFIG_RSEQ
        kernel lays; the two cases are walked separately (the donor's split). *)
     destruct (la_rseq la) eqn:RS.
     - intros tp a0 a1 ST ENV STR RND G2 HW ENVC SI LC TDC MT DS GU GOT3 GG GD MI -> ->.
@@ -789,7 +790,7 @@ Ltac img_chunk' NONE m A cs H :=
 Section Proof.
   (* the launch fixes argv / envp / the exec
      name / uid / gid / hwcap (the ProcInput), the mmap base and the draw; the entry's own conjuncts
-     (valid_launch, entry_launch_ok_va Sv48) replace r30q2's VFIT. *)
+     (valid_launch, entry_launch_ok_va Sv48) replace the old model's VFIT. *)
   Variables (sp0 brk0 mbase : word) (inp : ProcInput) (draw : EntryDraw).
   Notation argv := (in_argv inp).
   Notation envp := (in_envp inp).

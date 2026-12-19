@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v, with its module paths and module names changed; 345 of its 387 lines of code are new or changed and 481 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan 53edda9bdeeb; twin 1674e30a0698): lib/A/HPgHole.v
    `hd_astrncmp_hole tfibsegs B 0x41c24` for every symbol record B with TfibSyms B, the strncmp wrapper's contract in
    the form the parse calls it (reac_headamp_prop_parse_result 0x84d94, inside its poisoned real-stack frame: the
@@ -49,28 +50,28 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require HPgWrap HPgHole.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require YCeg.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import HPgWrapNcmp.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmpw.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_tramp.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.R_isPoisoned.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.D_kit.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt Require WrapRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmp.
 Module SCC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmpw.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.R_isPoisoned.
 Module DK := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.D_kit.
-Module BFr := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Frame.
+Module BFr := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
 Module SF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec.StrFun.
 Module FMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt.FMstrncmp.
 Module SV := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt.StrncmpView.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrint Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SAU_A44_write_defs.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintfCallAU GzipPrintfEntryAU GzipPrintfInvokeAU
   GzipPrintfLiftAU GzipPrintfWindowAU GzipPrintfWrapperAU GzipPrintfNativeAU GzipPrintfOuterDepthAU
@@ -31,9 +32,10 @@ Local Notation gi := GzRepsCAU.gz_infrepCA.
 Local Notation rh := GzRhinvCAU.gz_rhinvCA.
 Local Notation depth := GzipPrintfOuterDepthAU.depth.
 
-Theorem site {rc : runConstT} resv : GzipPrintfWrapperAU.fixed resv -> Call.native resv.
+Theorem site {rc : runConstT} resv :
+  GzipPrint.Spec.contract (GzipPrint.Combined.image resv (fun _ _ => True)) -> Call.native resv.
 Proof.
-  intros native F FB R d s m c lo mid sv slot hn pv g k n width ptr raw
+  intros linked F FB R d s m c lo mid sv slot hn pv g k n width ptr raw
     t0 t1 t2 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 fr fc ctx (fp & mem & df & dk) inv room budget kit frm
     sl selected ptr_slot hp bounds kind nr wr input precision invariant regs.
   apply Inv.MemInvAc_iff in mem as (la & lib & err & mem).
@@ -62,7 +64,8 @@ Proof.
   - eapply (GzipPrintfLiftAU.lift resv g class n (GzPutArmsS.cstr_before_nul raw) width d slot s R);
       [exact kr|exact nr|exact bytes|exact str255|exact wr| |exact signed|exact prev|exact inv|exact errno|exact sys|exact sl|exact hand|exact blocks|exact budget|].
     + intro mode. exact (conj (proj1 (proj2 (write mode))) (proj1 (write mode))).
-    + eapply (GzipPrintfInvokeAU.invoke resv F FB R d s m c la lib _ sv slot pv g k n width ptr raw); eassumption.
+    + pose proof (GzipPrint.Combined.lower resv (fun _ _ => True) linked) as native.
+      eapply (GzipPrintfInvokeAU.invoke resv F FB R d s m c la lib _ sv slot pv g k n width ptr raw); eassumption.
   - intros [[r g'] dx] sx Rx mx (post & refile & exit & stdout & ticks & rc_range & mode & low & growth & self & fresh & errno').
     destruct post as (x0 & x1 & x2 & y1 & y2 & y3 & y4 & y5 & y6 & y7 & x3 & x4 & x5 & x6 & frame' & fc' & m' & lib' & state & union & _ & lkeep & handle').
     destruct handle' as (hi' & _). pose proof hi' as (rep' & _). subst mx.
@@ -112,4 +115,4 @@ Proof.
 Qed.
 
 Definition native {rc : runConstT} resv (inner : GzipPrintfWrapperAU.inner resv) : Call.native resv :=
-  site resv (GzipPrintfNativeAU.native resv inner).
+  site resv (GzipPrint.Combined.lift resv (fun _ _ => True) (GzipPrintfNativeAU.native resv inner)).

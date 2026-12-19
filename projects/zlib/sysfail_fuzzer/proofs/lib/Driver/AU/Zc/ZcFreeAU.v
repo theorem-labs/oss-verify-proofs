@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Leaf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Release Require Shadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
@@ -55,7 +58,7 @@ Section ZcFree.
   Hypothesis FISHZ : AFreeIshzSAU.AFREE_ISHZ AI.
   #[local] Abbreviation replay := (ZHooksD.replayD (amallocD RESV) afreeD).
 
-  Lemma ade_zcfreeA : forall (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.alayout) (RNG : footprint) (d : DS)
+  Local Lemma release_machine : forall (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.alayout) (RNG : footprint) (d : DS)
       (st : PStateA) (LO LBL : list ablk3) (FK : list ablock) (m : mem)
       (ra gp t0 t1 t2 s0 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
       (FR : bvmap 5 word) (fc : bv 32) (sp lo : Z) (b : N) (blk : ablk3) (rest : list zev)
@@ -137,5 +140,52 @@ Section ZcFree.
       rewrite ELB in HA2, HPR.
       apply implMDA_modify_then.
       eapply K; [exact LE| exact HA2| exact SOE| exact MI2| exact ST2| exact HPR| exact ISH].
+  Qed.
+
+  #[local] Abbreviation caller := (@Release.Shadow.site ABase.alayout ablock).
+  Definition release_valid (t : caller) : Prop.
+  Proof.
+    let ty := type of release_machine in
+    Release.Shadow.split ty t ltac:(fun pre k entry => exact pre).
+  Defined.
+  Definition release_start (t : caller) : Prop.
+  Proof.
+    let ty := type of release_machine in
+    Release.Shadow.split ty t ltac:(fun pre k entry => exact entry).
+  Defined.
+  Definition release_post (t : caller) (out : Release.Shadow.reply) : Prop.
+  Proof.
+    let ty := type of release_machine in
+    Release.Shadow.at_return ty t out ltac:(fun post next => exact post).
+  Defined.
+  Definition release_resume (t : caller) (out : Release.Shadow.reply) : Prop.
+  Proof.
+    let ty := type of release_machine in
+    Release.Shadow.at_return ty t out ltac:(fun post next => exact next).
+  Defined.
+
+  Definition release_layout : Release.Spec.layout :=
+    Release.Shadow.image
+      (fun t : caller => AMalloc_iface.aclient_addr CI
+        (map to_ablock (Release.Shadow.outer t ++ Release.Shadow.remaining t) ++ Release.Shadow.frames t)
+        (Release.Shadow.stack t))
+      release_valid release_start release_post release_resume ltac:(Release.Shadow.frame AMalloc_iface.aheap_pres).
+
+  Theorem release_contract : Release.Spec.contract release_layout.
+  Proof.
+    apply Release.Spec.lift.
+    - intros t [_ [Related [Found _]]].
+      exact (LibBlkMapA.lremA_perm _ _ _ _ Related Found).
+    - intros t V K. Release.Shadow.run release_machine t V K.
+  Qed.
+
+  Lemma ade_zcfreeA : ltac:(let ty := type of release_machine in exact ty).
+  Proof.
+    intros until Q.
+    let rs := constr:(Leaf.regs m FR fc ra (Z_to_bv 64 sp) gp (Z_to_bv 64 RATP_A)
+      t0 t1 t2 s0 s1 a0 (Z_to_bv 64 (ab3_addr blk)) a2 a3 a4 a5 a6 a7
+      s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) in
+    let t := constr:(@Release.Shadow.here ABase.alayout ablock L RNG d st LO LBL FK rs sp lo b blk rest Q) in
+    Release.Shadow.invoke release_contract t.
   Qed.
 End ZcFree.

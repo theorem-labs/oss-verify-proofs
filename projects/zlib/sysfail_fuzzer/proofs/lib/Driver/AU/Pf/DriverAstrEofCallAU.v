@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -57,7 +58,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require BufferHeapPos
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBufferS.
 
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A54_cl2 GzReadOperationsAU GzqLeafPfAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A54_cl2 GzReadOperationsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require ArmGzLeafRetStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 
@@ -88,7 +89,7 @@ Section Eof.
     assert (S32 : -2^31 <= GzqS.gzeof_m g < 2^31).
     { pose proof EOFC as (_ & _ & _ & S32P & _). unfold GzStateS.gz_s32 in S32P.
       unfold GzqS.gzeof_m. match goal with |- context [if ?b then _ else _] => destruct b end; lia. }
-    eapply (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.GzqLeafPfAU.gzeof_stmtSAU_proof rc RNG Q pv
+    eapply (@InspectCombined.eof rc RNG Q pv
               (GzStateS.gz_mode g) (GzStateS.gz_past g) (ac_lo F) m FR fc).
     - exact MI.
     - rewrite U2. exact STK.

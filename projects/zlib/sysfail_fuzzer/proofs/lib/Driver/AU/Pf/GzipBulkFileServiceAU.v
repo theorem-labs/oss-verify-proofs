@@ -26,6 +26,17 @@ Local Notation wz:=(Z_to_bv 64). Local Notation img:=psegsAUS. Local Notation io
 Local Notation handle:=(GzWriteSAU.gz_ahandleAU GzRepsCAU.gz_defrepCA GzRepsCAU.gz_infrepCA GzRhinvCAU.gz_rhinvCA).
 Local Notation pin:=(GzipRuntimePinAU.pin img AciLocaleSAU.LOCP_SAU). Local Notation impl:=AU.D6A.ImplA.implMDA.
 Local Notation count xs:=(Z.of_nat (length xs)). Local Notation file d:=(DslZlibS.zt_sys (DState.d_t d)).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AProto ABase.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzStateAU GzLeafStateAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipBulkFileLoadFileAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipState Require Fields.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipBytes Require ReadPoint.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipLoad Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require Shadow GzipShadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Preserve Binders Ports Premises.
+
 Section Service.
 Context {rc:runConstT} (resv:list (Z*Z)).
 Local Notation lift:=(ZHooksS.zliftS (ModelA.amallocD resv) ModelA.afreeD ZHooksD.G0).
@@ -39,7 +50,7 @@ Definition result D T L R m st d lb lib fk lo B p g offset cap total remain pare
       LazyCallRegion.agrees img GzipReadRetryInputAU.scratch (ms_mem at_call) (ms_mem last)
     else code=0 /\ h=Ready.flagged g r er /\ dx=F.state d sy er /\ sx=st /\ Rx=R /\
       Ready.loaded resv D T L R m st d lb lib fk lo B p g offset cap total remain parent sp gp tp temp f fc r got sy er last.
-Theorem call D T L R m st d lb lib fk lo B p g offset (old:list byte) total remain
+Theorem native_load D T L R m st d lb lib fk lo B p g offset (old:list byte) total remain
     parent sp link gp tp t0 t1 t2 a0 a1 a3 a4 a5 a6 a7 temp t3 t4 t5 t6 f fc :
   let top:=bv_unsigned sp in let base:=io+offset in let cap:=count old in
   33136<=D -> GzOpenS.GZERROR_TICKS<=T -> 0<=offset -> 0<cap -> offset+cap<=32768 -> gz_mode g=GZ_READ ->
@@ -81,4 +92,73 @@ Proof.
     eapply evtF_mono;[exact reads|]. intros last loaded. exists r,sy,er. split;[exact trace|].
     rewrite reports. do 5 (split;[reflexivity|]);exact loaded.
 Qed.
+
+Section Direct.
+Context (D T : Z) (L : AU.AsanW.ABase.alayout) (R : footprint)
+  (m : word -> option byte) (st : ModelA.PStateA) (d : DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj)
+  (lb lib : list (AsanCtrl.aptr * Z * Z)) (fk : list AU.AsanW.ABase.ablock) (lo B p : Z) (g : gzst)
+  (offset : Z) (old : list byte) (total remain : Z)
+  (parent sp link gp tp t0 t1 t2 a0 a1 a3 a4 a5 a6 a7 temp t3 t4 t5 t6 : word)
+  (f : bvmap 5 word) (fc : bv 32).
+Local Notation provider := (native_load D T L R m st d lb lib fk lo B p g offset old total remain
+    parent sp link gp tp t0 t1 t2 a0 a1 a3 a4 a5 a6 a7 temp t3 t4 t5 t6 f fc).
+Local Notation cap := (count old).
+Local Notation modifications := (GzipBulkFileLoadFileAU.writes (bv_unsigned sp) tp p (io+offset) cap).
+
+Definition prepared : Prop.
+Proof.
+  let ty := type of provider in let body := eval hnf in ty in Binders.read_pre body.
+Defined.
+Definition finished (r : @Shadow.response GzipBytes.Spec.result) : Prop.
+Proof.
+  let ty := type of provider in let body := eval hnf in ty in GzipShadow.read_post body r.
+Defined.
+Definition initial : machine_state.
+Proof.
+  let ty := type of provider in let body := eval hnf in ty in GzipShadow.read_start body.
+Defined.
+
+Definition binding : GzipBytes.Spec.layout.
+Proof.
+  refine (ReadPoint.image img AU.AsanW.AProto.fstepS resv d R st initial m p g
+    (fun a => GzipReadRetryInputAU.scratch a /\ outside modifications a) (fun _ => False)
+    prepared finished _ _ _).
+  - intros [[[[[[code got] h] dx] sx] Rx] ms] H.
+    hnf in H. cbn [fst snd] in H. destruct H as (r & sy & er & _ & H).
+    apply Preserve.preserve. intros a Range [Scratch Untouched] _.
+    assert (Out : outside modifications (bv_unsigned (Mem.wa a))).
+    { rewrite Mem.wa_unsigned by exact Range.
+      exact Untouched. }
+    destruct (Stop.reported r er got).
+    + destruct H as [_ [at_call [Loaded [_ Retained]]]].
+      rewrite (proj1 (Retained a Scratch)).
+      destruct Loaded as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Keep & _).
+      exact (Keep _ Out).
+    + destruct H as [_ [_ [_ [_ [_ Loaded]]]]].
+      destruct Loaded as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Keep & _).
+      exact (Keep _ Out).
+  - unfold prepared, GzWriteSAU.gz_ahandleAU, GzStateAU.gz_handle_invA.
+    Fields.extract GzStateAU.gzrepA.
+  - intros [[[[[[code got] h] dx] sx] Rx] ms] H.
+    hnf in H. cbn [fst snd] in H. destruct H as (r & sy & er & _ & H).
+    destruct (Stop.reported r er got).
+    + destruct H as [_ [at_call [_ [Outcome _]]]].
+      destruct Outcome as (? & ? & ? & _ & _ & _ & _ & _ & Physical & _).
+      Fields.returned GzLeafStateAU.gzrepA Physical.
+    + destruct H as [_ [-> [_ [_ [_ Loaded]]]]].
+      destruct Loaded as (_ & _ & _ & Held & _).
+      pose proof (proj1 (proj1 Held)) as Physical.
+      Fields.returned GzStateAU.gzrepA Physical.
+Defined.
+
+Theorem certified : GzipLoad.Spec.contract (GzipLoad.Spec.Direct cap) binding.
+Proof.
+  apply Ports.lift. intros [] Valid.
+  pose proof provider as Run. hnf in Run. Premises.apply_premises Run Valid.
+Qed.
+Theorem call : ltac:(let ty := type of provider in exact ty).
+Proof.
+  hnf. ReadPoint.invoke certified.
+Qed.
+End Direct.
 End Service.

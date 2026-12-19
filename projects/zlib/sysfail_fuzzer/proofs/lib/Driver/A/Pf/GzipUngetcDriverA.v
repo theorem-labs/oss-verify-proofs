@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipUngetc Require Spec Asan.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Walk FP RunConst ZBridge.
@@ -21,8 +22,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFull
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AFpZone.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA ArmKitM1SA DriverOperationsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A42_walk GetGzipA GzipFinishA
-   GzipUngetcOperandA GzipUngetcSiteA GzipUngetcFinishA.
+   GzipUngetcOperandA GzipUngetcFinishA.
 Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation DS := (dstate AsanCtrl.aptr zt zobj).
@@ -58,14 +60,11 @@ Definition body (w:option (N*DslState.handle zobj)) (code:N) : MD Z :=
 
 
 
-Definition call_from (d:DS) cases : Prop :=
-  ltac:(let T:=eval unfold Site.call in (Site.call resv cases) in
-    lazymatch T with forall F FB R dx, @?rest F FB R dx =>
-      exact (forall F FB R dx, d_t dx=d_t d -> d_h dx=d_h d -> rest F FB R dx)
-    end).
-
-Theorem on_selected cases d (native:call_from d cases) : accesses d cases -> on_input d.
+Theorem on_selected cases d
+    (service : GzipUngetc.Spec.contract (GzipUngetc.Asan.selected resv cases d)) :
+    accesses d cases -> on_input d.
 Proof.
+  pose proof (GzipUngetc.Asan.lower resv cases d service) as native.
   intros covered F FB R s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s7 s8 s9 s10 t3 t4 t5 t6 fr fc m
     ok stack block fp (c & mem) len frame fake inv ((cursor & room & output) & prog) nbits reserved -> -> frm cap gzip kit.
   eapply (B.implMDA_ext37 R _ (ZArmsModelSA.ZSTEPSA resv AddrAS.d_sc_io 42%N d));
@@ -120,7 +119,7 @@ Qed.
 
 Theorem operation_on cases (native:Site.call resv cases) d : accesses d cases -> on_input d.
 Proof.
-  apply on_selected. unfold call_from. intros F FB R dx _ _. exact (native F FB R dx).
+  apply on_selected, GzipUngetc.Spec.strengthen, GzipUngetc.Asan.lift. exact native.
 Qed.
 
 Theorem missing d : GzRdArmsS.gz_of (fst (K.hgetDA K_GZ d))=None -> on_input d.

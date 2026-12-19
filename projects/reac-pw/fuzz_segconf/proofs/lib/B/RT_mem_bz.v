@@ -24,6 +24,7 @@
    No address numeral occurs here. *)
 (* Modified by Theorem Labs, 2026-10: the lemmas of proofs/omx-clap-core/fuzz_manifest/lib/A/{BzBridge.v:41-64, BzCallBridge.v:18-148, Prog/asan_memcpy.v:36-108} copied unchanged into one file without their AsanRT.v / AsanRTFacts.v / MemNorm.v imports, in the layout of proofs/plugin-hostd/fuzz_reply/lib/A/RT_mem_bz.v (module path fuzz_reply -> fuzz_manifest). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step.
@@ -33,23 +34,23 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.RtG_memcpy_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.RtG_memcpy.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.RtG_memcpy_same.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.RtG_memset.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_amemcpy.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.F_memset.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.ImageA.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Step.
-Module BzFr := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Frame.
+Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
+Module BzFr := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
 Module BzA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_amemcpy.
 Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.F_memset.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.RtG_memcpy_c.

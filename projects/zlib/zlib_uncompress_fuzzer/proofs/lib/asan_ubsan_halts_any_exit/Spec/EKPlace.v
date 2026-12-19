@@ -4,8 +4,12 @@
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Prelim Monad MSafe STree Malloc KInv KStep PState KLink KEv Relim.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Monad MSafe.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc KInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import KStep PState KLink KEv Relim.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -373,7 +377,7 @@ Proof.
   2:{ pose proof (Z_div_mod_eq_full req 4096). pose proof (Z_div_mod_eq_full (req+4096-1) 4096). pose proof (Z.mod_pos_bound (req+4096-1) 4096). nia. }
   replace (b <? req) with true by (symmetry; apply Z.ltb_lt; lia).
   rewrite (proj2 (Z.leb_le _ _) Hc). subst b. rewrite Z_to_bv_bv_unsigned, Hrf. cbn [andb].
-  (* port727: the brk budget charges the PAGE growth brk_grow_bytes (Sys/Mm/Mmap.v l.372-378);
+  (* the brk budget charges the PAGE growth brk_grow_bytes (Sys/Mm/Mmap.v l.372-378);
      both breaks are page-aligned here, so it is the byte growth again. *)
   assert (Hgb : brk_grow_bytes h (Z_to_bv 64 req) = req - bv_unsigned (vm_brk h)).
   { unfold brk_grow_bytes. rewrite unsigned_lit by lia. unfold page_round_up_Z. rewrite page_size_eq.
@@ -395,7 +399,7 @@ Lemma nstep_mmap_ok_intro : forall len prot mo a,
   0 < a -> a mod 4096 = 0 -> a + n <= alloc_top h ->
   region_free (vm_reserved h ++ vm_maps h) (Z_to_bv 64 a) (Z_to_bv 64 n) = true ->
   vm_backing_used mo + n <= vm_limit h ->
-  (* port727 (statement change): at an anonymous NULL-hint mmap grants exactly Linux's
+  (* (statement change): at an anonymous NULL-hint mmap grants exactly Linux's
      placement (Checks/Sys/Mm/Mmap.v l.111, linux_place_is); a free aligned address that is not it is no grant. *)
   LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.linux_place_is h (kb_thp (m_kernel mo)) (Z_to_bv 64 0) n
     (Z_to_bv 64 a) = true ->
@@ -414,7 +418,7 @@ Proof.
   apply nstep_mmap_iff. split; [split; [reflexivity|] | apply spurious_refusal_not_refusal; exact Herr]. unfold check_mmap.
   change (negb (mmap_off_aligned_b (Z_to_bv 64 0))) with false. change (negb (mmap_anon_b (Z_to_bv 64 MAPF))) with false. cbv iota.
   rewrite w_is0_lit by lia. replace (len =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
-  (* port727: the arms gate on the NULL-hint decline (never declined) and then on
+  (* the arms gate on the NULL-hint decline (never declined) and then on
      linux_place_is (Hpl), the backing (rw), and the effect shape. *)
   assert (Hbud : mmap_noreserve_backed_ok (Z_to_bv 64 MAPF) mo n = true).
   { rewrite mmap_noreserve_backed_ok_plain by reflexivity. fold h. apply Z.leb_le. exact Hl. }
@@ -519,7 +523,7 @@ Lemma nstep_munmap_intro : forall a len mo,
 Proof.
   intros a len mo h n aw nw Ha Hal Hlen Hb Hhas Hapart. pose proof (mmap_len_ge len Hlen) as Hn. fold n in Hn. pose proof TASK_SIZE_val as TS.
   assert (Unw : bv_unsigned nw = n) by (subst nw; apply unsigned_lit; lia).
-  (* port727: 215 is in the alloc family now (CHANGE-LIST row 1), and the injected ENOMEM arm answers
+  (* 215 is in the alloc family now (CHANGE-LIST row 1), and the injected ENOMEM arm answers
      first; the 0-return exact unmap is not a refusal, so it is not spurious under this lineage's forced-only kit. *)
   apply nstep_munmap_iff. split.
   2:{ intros (_ & Href & _). revert Href. cbn [eff_ret]. vm_compute. intros Href. discriminate Href. }
@@ -548,7 +552,7 @@ Hypothesis Hb : a + PGSZ < 2^64.
 Hypothesis Hal : a mod 4096 = 0.
 Hypothesis Hcn : map_contains (vm_noaccess h) aw nw = true.
 Hypothesis Hcm : map_contains (vm_maps h) aw nw = true.
-(* port727 (statement change of the section's lemmas): 's check_mprotect answers unmodeled
+(* (statement change of the section's lemmas): 's check_mprotect answers unmodeled
    for a range meeting the vDSO pair (Checks/Sys/Mm/Mprotect.v l.32-37); the gate holds past that test. *)
 Hypothesis Hvd : region_free (vdso_reserved (m_kernel mo) (vdso_top h)) aw nw = true.
 

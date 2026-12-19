@@ -17,6 +17,8 @@
                                     );
      Z2 : zstepD 2 = ZArmsGen.op_uncompress raw_malloc raw_free ps_so set_so_ps (l.107; R4: r2 dsl.c l.832-851 = the op);
      BK2, BKK2 : bud_keep / blk_keep at 2 (   ; the lift ArmBud_r2.arm_stmtPxB_of0). *)
+(* Modified by Theorem Labs, 2026-12. Share the output cells and reported lengths. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Output.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun DslLemmas.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require AddrP.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -373,13 +375,24 @@ Section Arm2O.
       (d6 : DS)
       (st6 : PState)
       (ms6 : machine_state)
-      (PO : exists (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (FR' : bvmap 5 word) (fc' : bv 32) (m' : mem) (errv' : word) (junk' : list byte), ms6 = MS (mkR (Z_to_bv 64 P_UC_RET_UNC) (Z_to_bv 64 (ac_sp F)) (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP) t0 t1 t2 (Z_to_bv 64 n) s1 (Z_to_bv 64 rcv) a1 a2 a3 a4 a5 a6 a7 (Z_to_bv 64 (flag_val c4 P)) (Z_to_bv 64 (Z.of_N 2)) (Z_to_bv 64 (ac_sp F + P_VH_OFF)) (Z_to_bv 64 1) (Z_to_bv 64 (ac_cfg F)) (Z_to_bv 64 (ac_sp F + P_VH_END)) (Z_to_bv 64 PDSL_STATICS) (Z_to_bv 64 P_FNV_BASIS) (Z_to_bv 64 (pk_cfg_len (ac_k F))) (Z_to_bv 64 2) t3 t4 t5 t6) FR' (ret_pc (Z_to_bv 64 P_UC_RET_UNC)) fc' None m' (seg_rom psegs) /\ frm0 fc' /\ RHEAP st6 (ac_lb F ++ LA3 ++ LBL3) m' /\ ps_so st6 = ps_so st /\ d6 = sd_alloc_n d5 (d_alloc_n d6) /\ d_alloc_n d5 <= d_alloc_n d6 <= d_alloc_n d5 + ZC_TICKS /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m' d6 /\ mem_inv psegs m' /\ stk psegs m' (ac_lo F) (bv_unsigned (Z_to_bv 64 (ac_sp F))) /\ rw_cells psegs m' RERRNO [C4 errv'] /\ rauxv_ok m' (ac_ab F) /\ zlength out <= dl /\ Forall (fun b : Z => 0 <= b < 256) out /\ rw_cells psegs m' (A2 + 16) [CB (length out) (to_bytes out); CB (Z.to_nat (dl - zlength out)) junk'] /\ rw_cells psegs m' (ac_sp F + 280) [C8 (Z_to_bv 64 dlen')] /\ (0 <> 0 -> rw_cells psegs m' 0 [C8 (Z_to_bv 64 slen')]) /\ rpres (ac_lb F ++ LA3 ++ LBL3) (bv_unsigned (Z_to_bv 64 (ac_sp F))) (zcX (A2 + 16) dl (ac_sp F + 280) 0) m5 m' /\ - 2 ^ 31 <= rcv < 2 ^ 31 /\ (rcv = 0 -> dlen' = zlength out) /\ 0 <= dlen' <= dl /\ 0 <= slen' < 2 ^ 64),
+      (PO : zc_postu d5 st (ac_lb F ++ LA3 ++ LBL3) m5 (ac_lo F) (ac_ab F)
+        (A2 + 16) dl (ac_sp F + 280) 0
+        (Z_to_bv 64 P_UC_RET_UNC) (Z_to_bv 64 (ac_sp F)) (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP)
+        (Z_to_bv 64 n) s1 (Z_to_bv 64 (flag_val c4 P)) (Z_to_bv 64 (Z.of_N 2))
+        (Z_to_bv 64 (ac_sp F + P_VH_OFF)) (Z_to_bv 64 1) (Z_to_bv 64 (ac_cfg F))
+        (Z_to_bv 64 (ac_sp F + P_VH_END)) (Z_to_bv 64 PDSL_STATICS) (Z_to_bv 64 P_FNV_BASIS)
+        (Z_to_bv 64 (pk_cfg_len (ac_k F))) (Z_to_bv 64 2) rcv out dlen' slen' d6 st6 ms6),
     implM psegs ((znote ps_so set_so_ps (s "uncompress two=" ++ sdecZ 0 ++ s " in=" ++ udecZ n ++ s " used=" ++ udecZ n ++ s " rc=" ++ sdecZ rcv ++ nl);;; (if (rcv =? Z_OK) && (dlen' <=? Z.of_N SC_OUT) then zreport ps_so set_so_ps (s "  out") rcv out;;; keepD raw_malloc raw_free K_RAW out else ret ());;; ret (rc_okZ rcv)) d6) st6 (fun (r : Z * DS) (st' : PState) (ms' : machine_state) => implM psegs (accountD (Z.of_N 2) r.1 r.2) st' (arm_postP librep hp F 2 d m (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP)) ms') ms6.
   Proof.
     intros F d st t0 t1 t2 s1 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m AOK scr SB0 h0 SH0 hl loc NOK NLE NSK NB0 P EP IB1 IB2 IB3 A16 CE ALO AAB AB47 PKC AL AH PPOS PTOP RM1 RM2 RM3 T1 T2 T3 T4 A1 A2 B1 B2 B3 B4 B5 G1 G2 G3 G4 G5 inb d3 m3 c3 MF03 n En ILEN IBY MU3 WM3 PR03 NR J3P J3C J3F J3H J3T J3A J3B J3S J3N J3OB J3OW J3DG J3TE LA3 LBL3 V3 REL3 WF3 BAND3 CH3 HP3 LR3 SO3 PAY3 CFG3 IB13 IB23 IB33 UP3 UR3 PTOP3 F31 F32 F33 F34 F35 F3rest PC3 d4 c4 Ec4 MF34 PC4 d5 KF5 EF5 c5 Ec5 REL5 WF5 K4P MF45 DI5 dl Edl h2 Eh2 SH2 l1 El1 SL1 T13 T23 T33 T43 LA03 p1' p2' p3' p4' A3' A4' j1' j2' j3' J13 ELA3 SCC3 J33 IN1L3 IN2L3 B2' B1' B3' B5' B4' G2' G1' G3' G5' G4' D12 m4 MU34 WM34 UB W45 EW45 m5 FV0 V5 SLW5 MU45 WM45 E5P E5C E5F E5H E5T E5A E5B E5S E5N E5OB E5OW E5DG E5TE DLR E16384 DSThi ALN5 rcv out dlen' slen' d6 st6 ms6 PO.
     relet EP P. relet En n. relet Ec4 c4. relet Ec5 c5. relet Edl dl. relet Eh2 h2. relet El1 l1. relet EW45 W45.
+        unfold zc_postu in PO.
         destruct PO as (w0 & w1 & w2 & y1 & y2 & y3 & y4 & y5' & y6' & y7' & w3 & w4 & w5 & w6 & FR6 & fc6 & m6 & errv6 & junk6 & -> & FC6 & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6
-                        & OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+                        & Answer).
+        apply Output.receive in Answer.
+        destruct Answer as (OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+        cbn [Output.length_fact] in EDL6.
+        fold (zlength out) in OL, EDL6.
         rewrite ?unsigned_lit in ST6, PR6 by (clear - CE AL ALO AAB AB47; lia).
         (* ---- the D-state after the call: the tick counter only ---- *)
         pose proof (sd_alloc_n_same d5 (d_alloc_n d6)) as X6. rewrite <- ED6 in X6.
@@ -926,13 +939,24 @@ Section Arm2O.
       (d6 : DS)
       (st6 : PState)
       (ms6 : machine_state)
-      (PO : exists (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (FR' : bvmap 5 word) (fc' : bv 32) (m' : mem) (errv' : word) (junk' : list byte), ms6 = MS (mkR (Z_to_bv 64 P_UC_RET_UNC2) (Z_to_bv 64 (ac_sp F)) (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP) t0 t1 t2 (Z_to_bv 64 n) s1 (Z_to_bv 64 rcv) a1 a2 a3 a4 a5 a6 a7 (Z_to_bv 64 (flag_val c4 P)) (Z_to_bv 64 (Z.of_N 2)) (Z_to_bv 64 (ac_sp F + P_VH_OFF)) (Z_to_bv 64 1) (Z_to_bv 64 (ac_cfg F)) (Z_to_bv 64 (ac_sp F + P_VH_END)) (Z_to_bv 64 PDSL_STATICS) (Z_to_bv 64 P_FNV_BASIS) (Z_to_bv 64 (pk_cfg_len (ac_k F))) (Z_to_bv 64 2) t3 t4 t5 t6) FR' (ret_pc (Z_to_bv 64 P_UC_RET_UNC2)) fc' None m' (seg_rom psegs) /\ frm0 fc' /\ RHEAP st6 (ac_lb F ++ LA3 ++ LBL3) m' /\ ps_so st6 = ps_so st /\ d6 = sd_alloc_n d5 (d_alloc_n d6) /\ d_alloc_n d5 <= d_alloc_n d6 <= d_alloc_n d5 + ZC_TICKS /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m' d6 /\ mem_inv psegs m' /\ stk psegs m' (ac_lo F) (bv_unsigned (Z_to_bv 64 (ac_sp F))) /\ rw_cells psegs m' RERRNO [C4 errv'] /\ rauxv_ok m' (ac_ab F) /\ zlength out <= dl /\ Forall (fun b : Z => 0 <= b < 256) out /\ rw_cells psegs m' (A2 + 16) [CB (length out) (to_bytes out); CB (Z.to_nat (dl - zlength out)) junk'] /\ rw_cells psegs m' (ac_sp F + 280) [C8 (Z_to_bv 64 dlen')] /\ (ac_sp F + 1168 <> 0 -> rw_cells psegs m' (ac_sp F + 1168) [C8 (Z_to_bv 64 slen')]) /\ rpres (ac_lb F ++ LA3 ++ LBL3) (bv_unsigned (Z_to_bv 64 (ac_sp F))) (zcX (A2 + 16) dl (ac_sp F + 280) (ac_sp F + 1168)) m5 m' /\ - 2 ^ 31 <= rcv < 2 ^ 31 /\ (rcv = 0 -> dlen' = zlength out) /\ 0 <= dlen' <= dl /\ 0 <= slen' < 2 ^ 64),
+      (PO : zc_postu d5 st (ac_lb F ++ LA3 ++ LBL3) m5 (ac_lo F) (ac_ab F)
+        (A2 + 16) dl (ac_sp F + 280) (ac_sp F + 1168)
+        (Z_to_bv 64 P_UC_RET_UNC2) (Z_to_bv 64 (ac_sp F)) (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP)
+        (Z_to_bv 64 n) s1 (Z_to_bv 64 (flag_val c4 P)) (Z_to_bv 64 (Z.of_N 2))
+        (Z_to_bv 64 (ac_sp F + P_VH_OFF)) (Z_to_bv 64 1) (Z_to_bv 64 (ac_cfg F))
+        (Z_to_bv 64 (ac_sp F + P_VH_END)) (Z_to_bv 64 PDSL_STATICS) (Z_to_bv 64 P_FNV_BASIS)
+        (Z_to_bv 64 (pk_cfg_len (ac_k F))) (Z_to_bv 64 2) rcv out dlen' slen' d6 st6 ms6),
     implM psegs ((znote ps_so set_so_ps (s "uncompress two=" ++ sdecZ 1 ++ s " in=" ++ udecZ n ++ s " used=" ++ udecZ slen' ++ s " rc=" ++ sdecZ rcv ++ nl);;; (if (rcv =? Z_OK) && (dlen' <=? Z.of_N SC_OUT) then zreport ps_so set_so_ps (s "  out") rcv out;;; keepD raw_malloc raw_free K_RAW out else ret ());;; ret (rc_okZ rcv)) d6) st6 (fun (r : Z * DS) (st' : PState) (ms' : machine_state) => implM psegs (accountD (Z.of_N 2) r.1 r.2) st' (arm_postP librep hp F 2 d m (Z_to_bv 64 (ac_gp F)) (Z_to_bv 64 RATP)) ms') ms6.
   Proof.
     intros F d st t0 t1 t2 s1 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m AOK scr SB0 h0 SH0 hl loc NOK NLE NSK NB0 P EP IB1 IB2 IB3 A16 CE ALO AAB AB47 PKC AL AH PPOS PTOP RM1 RM2 RM3 T1 T2 T3 T4 A1 A2 B1 B2 B3 B4 B5 G1 G2 G3 G4 G5 inb d3 m3 c3 MF03 n En ILEN IBY MU3 WM3 PR03 NR J3P J3C J3F J3H J3T J3A J3B J3S J3N J3OB J3OW J3DG J3TE LA3 LBL3 V3 REL3 WF3 BAND3 CH3 HP3 LR3 SO3 PAY3 CFG3 IB13 IB23 IB33 UP3 UR3 PTOP3 F31 F32 F33 F34 F35 F3rest PC3 d4 c4 Ec4 MF34 PC4 d5 KF5 EF5 c5 Ec5 REL5 WF5 K4P MF45 DI5 dl Edl h2 Eh2 SH2 l1 El1 SL1 T13 T23 T33 T43 LA03 p1' p2' p3' p4' A3' A4' j1' j2' j3' J13 ELA3 SCC3 J33 IN1L3 IN2L3 B2' B1' B3' B5' B4' G2' G1' G3' G5' G4' D12 m4 MU34 WM34 UB W45 EW45 m5 FV1 V5 MU45 WM45 E5P E5C E5F E5H E5T E5A E5B E5S E5N E5OB E5OW E5DG E5TE DLR E16384 DSThi ALN5 rcv out dlen' slen' d6 st6 ms6 PO.
     relet EP P. relet En n. relet Ec4 c4. relet Ec5 c5. relet Edl dl. relet Eh2 h2. relet El1 l1. relet EW45 W45.
+        unfold zc_postu in PO.
         destruct PO as (w0 & w1 & w2 & y1 & y2 & y3 & y4 & y5' & y6' & y7' & w3 & w4 & w5 & w6 & FR6 & fc6 & m6 & errv6 & junk6 & -> & FC6 & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6
-                        & OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+                        & Answer).
+        apply Output.receive in Answer.
+        destruct Answer as (OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+        cbn [Output.length_fact] in EDL6.
+        fold (zlength out) in OL, EDL6.
         rewrite ?unsigned_lit in ST6, PR6 by (clear - CE AL ALO AAB AB47; lia).
         specialize (SLC6 ltac:(clear - CE AL ALO AH; lia)).
         (* ---- the D-state after the call: the tick counter only ---- *)

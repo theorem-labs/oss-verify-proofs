@@ -12,7 +12,8 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
    [page_round_up_Z_aligned] with DIFFERENT statements, and this Lib file must
    not reach across to the AS layer. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import PropExec MState Mem ITree Nodes.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Nodes.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -703,7 +704,7 @@ Proof.
   change (mmap_anon_b (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS))) with true in H. cbn [negb] in H.
   rewrite w_is0_lit in H by lia. replace (len =? 0)%Z with false in H by (symmetry; apply Z.eqb_neq; lia).
   change (mmap_modeled_b (Z_to_bv 64 (PROT_READ + PROT_WRITE)) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with true in H.
-  rewrite place_declined_b_null in H.  (* port727: the NULL-hint decline (LPS #146) *)
+  rewrite place_declined_b_null in H.  (* the NULL-hint decline (LPS #146) *)
   cbv iota beta in H. destruct ws; [|discriminate]. destruct us; [|destruct zs; discriminate].
   destruct cs; [|destruct zs; discriminate]. destruct ci; [|destruct zs; discriminate].
   fold h in H. rewrite unsigned_lit in H by lia. fold (mmap_len len) in H.
@@ -769,7 +770,7 @@ Proof.
   rewrite w_is0_lit in H by lia. replace (len =? 0)%Z with false in H by (symmetry; apply Z.eqb_neq; lia).
   change (mmap_modeled_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with false in H.
   change (mmap_noaccess_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with true in H.
-  rewrite place_declined_b_null in H.  (* port727: the NULL-hint decline (LPS #146) *)
+  rewrite place_declined_b_null in H.  (* the NULL-hint decline (LPS #146) *)
   cbv iota beta in H. destruct ws; [|discriminate]. destruct zs; [|destruct us; discriminate].
   destruct cs; [|destruct us; discriminate]. destruct ci; [|destruct us; discriminate].
   fold h in H. rewrite unsigned_lit in H by lia. fold (mmap_len len) in H.
@@ -909,7 +910,7 @@ Proof.
   - (* LPS : the injected errno arm answers before the kept arm, so the
        node's own refusal filter has to be discharged first.  The granting
        witness is the 0-return exact unmap at the same input and model. *)
-    (* port727 (forced-only kit of this lineage): the node relation already carries the
+    (* (forced-only kit of this lineage): the node relation already carries the
        not-spurious conjunct for munmap ([Hns_fo]); the 0-return exact unmap is not a refusal. *)
     assert (Hgr : nstep (NMunmap addr len) mo (mkEffectU (Z_to_bv 64 0) [] [] [(a, n)] [] [])
                     (with_mmap_destroyed a n (mmap_fixed_destroyed_next h a n) mo) []).
@@ -1002,7 +1003,7 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _). exists (RgErr ENOMEM). split; [|auto].
     unfold dec_mprotect. rewrite errno_of_errno_ret by (unfold ENOMEM; lia). reflexivity. }
   cbv zeta in H.
-  (* port727: declines (unmodeled) a range meeting the vDSO pair first
+  (* declines (unmodeled) a range meeting the vDSO pair first
      (Checks/Sys/Mm/Mprotect.v l.32-37); an Ok answer is past that test (as Decode ). *)
   match type of H with (if negb ?c then CheckUnmodeled else _) = _ => destruct c; cbn [negb] in H; [|discriminate] end.
   destruct (map_contains (vm_noaccess h) a n && map_contains (vm_maps h) a n) eqn:Hc.

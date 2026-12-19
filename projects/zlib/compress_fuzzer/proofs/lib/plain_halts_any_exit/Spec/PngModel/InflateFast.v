@@ -568,7 +568,7 @@ Definition dc_chains (op : Z) : bool :=
   Z.eqb (Z.land op 16) 0 && Z.eqb (Z.land op 64) 0.
 
 (** RETIRED 2026-08-19 (chain repair; retention convention): the original
-    table-wide spellings, kept as named targets for farm-ported consumers
+    table-wide spellings, kept as named targets for cluster-ported consumers
     and for the refutation witnesses.  FALSE at reachable states — stale
     entries from a previous block's larger table survive [set_codes], and
     the installed LEN view reads the DIST table beyond [used1] (an earlier development run's

@@ -22,7 +22,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA. Fro
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StdioFilesA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import RTlsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowWrA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ASpPresSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_mnByteA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require StrFun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverByteFacts. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require StrFun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_mnPcA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRepA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import ArmSpecA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DriverD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import PenvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
@@ -286,7 +286,7 @@ Section MnRun.
     unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in BL.
     assert (LC : zlength content = Z.of_nat (length cb)) by (rewrite EC; unfold zlength; rewrite length_map; reflexivity).
     remember (Z.land (Driver.le16 content) 0x7fff) as Lc eqn:ELc.
-    assert (LC0 : 0 <= Lc < 32768) by (subst Lc; rewrite A_mnByteA.land15_mod; apply Z.mod_pos_bound; lia).
+    assert (LC0 : 0 <= Lc < 32768) by (subst Lc; rewrite DriverByteFacts.land15_mod; apply Z.mod_pos_bound; lia).
     destruct cb as [|d0 [|d1 cb']]; [cbn in LC; lia| cbn in LC; lia|].
     pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.StrFun.byte_range d0) as Rd0.
     pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.StrFun.byte_range d1) as Rd1.
@@ -715,11 +715,11 @@ Section MnRun.
     {  
       split; [exact HP''|]. split; [exact MI''|]. split; [exact ST''|]. split; [first [exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.fpk_trans _ _ _ _ FP FP')| exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.fpk_le_r _ _ _ _ FP FP')]|].
       split; [exact FRm|]. split; [exact EX''|]. split; [exact SE''| exact SO'']. }
-    rewrite A_mnByteA.testbit15 by lia.
+    rewrite DriverByteFacts.testbit15 by lia.
     destruct (Z.leb_spec 128 (bv_unsigned d1)) as [C1|C1]; cbv iota.
     -  
-      replace (A_mnByteA.sx8 (bv_unsigned d1)) with (bv_unsigned d1 - 256)
-        by (unfold A_mnByteA.sx8; destruct (Z.ltb_spec (bv_unsigned d1) 128); lia).
+      replace (DriverByteFacts.sx8 (bv_unsigned d1)) with (bv_unsigned d1 - 256)
+        by (unfold DriverByteFacts.sx8; destruct (Z.ltb_spec (bv_unsigned d1) 128); lia).
       destruct PBK'' as (bits & NC).
       apply mpre.
       eapply (A_mn_dtail_c RNG' _ usp gp (wz RATP_A) F' fc' (bv_unsigned d1) n bits); [lia| lia| exact NC
@@ -730,8 +730,8 @@ Section MnRun.
                j8 v0 v1 v2 v3 v4 v5 v6 v7 gp (count_status n) RNG' s' (HB p A cap :: LF') m'' p A cap);
         [unfold count_status, Driver.COUNT_MAX; destruct (Z.ltb_spec n 251); lia| exact XC''| left; reflexivity].
     -  
-      replace (A_mnByteA.sx8 (bv_unsigned d1)) with (bv_unsigned d1)
-        by (unfold A_mnByteA.sx8; destruct (Z.ltb_spec (bv_unsigned d1) 128); lia).
+      replace (DriverByteFacts.sx8 (bv_unsigned d1)) with (bv_unsigned d1)
+        by (unfold DriverByteFacts.sx8; destruct (Z.ltb_spec (bv_unsigned d1) 128); lia).
       apply mpre.
       eapply (A_mn_dtail_nc RNG' _ usp gp (wz RATP_A) F' fc' (bv_unsigned d1) status); [lia| lia|].
       apply evtF_done. cbv beta.

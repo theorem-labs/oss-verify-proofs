@@ -3,11 +3,12 @@
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require ShortUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_adler32 Zg_infl_a_type Z_ukit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Zg_infl_a_type Z_ukit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface AdlerModel InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
 (* kr_t_Zg_infl_a_dict: the encoded 1.3.1 proofs, dropped with them *)
@@ -115,7 +116,7 @@ Proof.
     unfold PC_DICT. zs. rewrite D1'. zs. br_true.
     do 4 zs.
     assert (ESP : bv_unsigned (wz (bv_unsigned (ix_sp X) + -256)) = bv_unsigned (ix_sp X) + -256) by (apply unsigned_lit; lia).
-    eapply evt_cut; [eapply adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ADLER32_FRAME in *; lia)] | post_call usegs m].
+    eapply evt_cut; [eapply ShortUbsan.adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ShortUbsan.ADLER32_FRAME in *; lia)] | post_call usegs m].
     do 8 zs.
     itr_groups MUf WMf.
     apply evt_done. eexists _, _. eapply ILOOP_intro; inorm; [ireg .. |].
@@ -207,7 +208,7 @@ Proof.
     unfold PC_DICT. zs. rewrite D1'. zs. br_true.
     do 4 zs.
     assert (ESP : bv_unsigned (wz (bv_unsigned (ix_sp X) + -256)) = bv_unsigned (ix_sp X) + -256) by (apply unsigned_lit; lia).
-    eapply evt_cut; [eapply adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ADLER32_FRAME in *; lia)] | post_call usegs m].
+    eapply evt_cut; [eapply ShortUbsan.adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ShortUbsan.ADLER32_FRAME in *; lia)] | post_call usegs m].
     do 8 zs.
     itr_groups MUf WMf.
     apply evt_done. eexists _, _. eapply ILOOP_intro; inorm; [ireg .. |].

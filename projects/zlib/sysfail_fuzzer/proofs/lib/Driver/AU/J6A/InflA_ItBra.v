@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.    
@@ -480,7 +481,9 @@ Section BrTA.
                   (fa_sh _ _ FP S 7176 ltac:(left; unfold ia_objs; cbn [In]; do 3 right; left; reflexivity)) FsT) as P.
     cbv zeta in P.
     destruct P as (R' & M' & MS & R10 & Hret & R2 & Rcl & Cl' & Ct' & Cw' & C144' & Cpb' & Lt' & Lw' & Bt' & Bw2 & Hok
-                   & HG & HA & FK & Hheap' & Hrt' & Hinv' & ZS' & Stk' & Stw' & Tlb' & Tle' & Tdb' & Tde').
+                   & HG & TableFrame & FK & Hheap' & Hrt' & Hinv' & ZS' & Stk' & Stw' & Tlb' & Tle' & Tdb' & Tde').
+    pose proof (DecodeTable.Spec.outside TableFrame) as HA.
+    unfold DecodeTable.Spec.fields in HA.
     exists R', M'.
     split; [exact MS|]. split; [exact R10|]. split; [exact Hret|]. split; [exact Rcl|].
      

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* the small lineage's TopLevel at rocq-LPS 727298f3.  Its shared part is the P-shape
+(* the small lineage's TopLevel at LPS.  Its shared part is the P-shape
    port's (TopLevel 30c99388: the run's list segs ++ vdso_segments, mo0 with the vDSO draw, and the TRANSFER section,
    shape (B)) under this lineage's merged-module imports, with this lineage's four extra rows. *)
 
@@ -14,26 +14,26 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Req
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Frame OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.RegsEquiv OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.FP.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require ITreeFO RegsEquivFO.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITreeFO OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.RegsEquivFO.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
 Import ListNotations.
 Open Scope bv_scope.
 
 Definition prog_tree (R : Type) : Type := ProcInput -> ExecEntry -> itree node R.
 
-(* port727: 727298f3's launch takes (segs pc ph sp mbase draw inp) (Lib/RegsEquiv init_ms).  The argument list of
+(* 727298f3's launch takes (segs pc ph sp mbase draw inp) (Lib/RegsEquiv init_ms).  The argument list of
    [ms0] is unchanged. *)
 Definition ms0 (segs : list Segment) (pc : N) (ph : PhdrInfo)
     (en : ExecEntry) (inp : ProcInput) : machine_state :=
   init_ms segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 
-(* port727: the 727298f3 body of Lib/RegsEquiv's init_ms (launch arguments sp mbase draw inp). *)
+(* the 727298f3 body of Lib/RegsEquiv's init_ms (launch arguments sp mbase draw inp). *)
 Lemma ms0_eq : forall segs pc ph en inp,
   ms0 segs pc ph en inp =
   MS (mkR_init (en_sp en)) bvmap_empty (Z_to_bv 64 (Z.of_N pc)) (Z_to_bv 32 0) None
      (wrap_mem inp (en_mmap_base en) ph (Z_to_bv 64 (Z.of_N pc)) (en_sp en) (en_draw en)) (seg_rom segs).
 Proof. reflexivity. Qed.
 
-(* port727: the run's initial model as [Run.init_config] builds it: the entry's vDSO draw is installed by
+(* the run's initial model as [Run.init_config] builds it: the entry's vDSO draw is installed by
    [with_vdso].  The argument list of [mo0] is unchanged. *)
 Definition mo0 (segs : list Segment) (lim : Z) (en : ExecEntry) (inp : ProcInput) : Model :=
   with_vdso (vdso_run_init (ed_vdso (en_draw en)))
@@ -62,16 +62,16 @@ Qed.
 Lemma mo0_not_halted : forall segs lim en inp, m_halted (mo0 segs lim en inp) = None.
 Proof. reflexivity. Qed.
 
-(* port727: [with_vdso] rebuilds the VM subsystem's vDSO field only; [minv] does not read it. *)
+(* [with_vdso] rebuilds the VM subsystem's vDSO field only; [minv] does not read it. *)
 Lemma minv_with_vdso : forall v m, minv m -> minv (with_vdso v m).
 Proof. intros v m H. unfold minv in *. exact H. Qed.
 
-(* port727: [minv] carries the launch fact [m_channel_reader = true],
+(* [minv] carries the launch fact [m_channel_reader = true],
    which [Run.valid_input] pins ([Run.valid_input_channel_reader]). *)
 Lemma mo0_minv : forall segs lim en inp, in_channel_reader inp = true -> minv (mo0 segs lim en inp).
 Proof. intros segs lim en inp Hrdr. unfold mo0. apply minv_with_vdso, minv_init. exact Hrdr. Qed.
 
-(* port727: the same launch fact from [Run.valid_input_either] (the consumers that quantify over it). *)
+(* the same launch fact from [Run.valid_input_either] (the consumers that quantify over it). *)
 Lemma valid_input_either_channel_reader : forall inp, valid_input_either inp -> in_channel_reader inp = true.
 Proof.
   intros inp H. red in H.
@@ -116,7 +116,7 @@ Proof.
 Qed.
 
 (* ------------------------------------------------------------------------- *)
-(* port727: THE TRANSFER (shape (B)).  A step that succeeds over [segs]      *)
+(* THE TRANSFER (shape (B)).  A step that succeeds over [segs]      *)
 (* succeeds over [segs ++ tail] with the same result when [tail] is never    *)
 (* executable; the ROM field, which no step reads, is carried along.         *)
 (* ------------------------------------------------------------------------- *)
@@ -428,7 +428,7 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
 
-(* port727: the run's initial configuration over the run's list: the same model [mo0]. *)
+(* the run's initial configuration over the run's list: the same model [mo0]. *)
 Lemma init_config_run_eq : forall segs pc ph lim en inp,
   init_config (run_segments segs inp (en_sp en) (en_mmap_base en)) pc ph (en_sp en) (en_brk en) (en_mmap_base en)
               (en_draw en) lim inp
@@ -440,7 +440,7 @@ Proof.
   rewrite run_segments_reserved. reflexivity.
 Qed.
 
-(* port727: the run reads the run's list [segs ++ vdso_segments ...]; the model is [mo0]. *)
+(* the run reads the run's list [segs ++ vdso_segments ...]; the model is [mo0]. *)
 Lemma run_eq : forall segs pc ph lim en inp,
   run (mkImage segs pc ph) lim en inp =
   let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
@@ -471,7 +471,7 @@ Qed.
 
 (** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
     configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg].
-    port727: the tree over [segs] is carried to the run's list by [impl_lift]; [nodes_sound_fo] holds for every
+: the tree over [segs] is carried to the run's list by [impl_lift]; [nodes_sound_fo] holds for every
     list.  New premise: the launch's channel reader ([mo0_minv]). *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   in_channel_reader inp = true ->
@@ -562,8 +562,8 @@ Proof.
   apply trace_equiv_sym. exact HtrT.
 Qed.
 
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.World Require Import Tgt_example_small_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_example_small_fuzzer_ubsan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Module SrcP := Src_zlib_example_small_fuzzer_repro.
 

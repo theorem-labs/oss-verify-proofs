@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3a.v, with its module names changed; 1977 of its 2075 lines of code are new or changed and 2368 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3b.v, with its module names changed; 391 of its 424 lines of code are new or changed and 2042 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F5_df0.v -- GLUE for stage seg_F5_df0 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:753), plus the four shared lemmas of the F5 glue lanes that this lane owns (the contract of
    f5-glue-context.md (a working note, not in this delivery)).  Written by a Theorem Labs lane;
@@ -115,7 +116,7 @@
 From Coq Require Import ZArith List Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK1b YI16 YM05 YO09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YA0n Reusable.YA0nR Reusable.YG0f Reusable.YG01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG0d Reusable.YC5d Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YK04.
@@ -203,7 +204,7 @@ Proof.
      the 8-byte cells by Seg/F5's f5_q64_keep, the byte strings by RcAsanFPLib.fl_bytes, each cell's range
      outside the write set by lia over FRAC's prefix facts and fr + 4096 <= A (the frame words, an appended
      trailer at fr + 4088 included), the frame shadow below HIGHMEM_BEG, the saved registers above A + 288. *)
-  unfold ACtlCut.rgv, Reusable.YG0d.spZ, lib.Reusable.YK11.getr, A.Reusable.YK11.getr
+  unfold ACtlCut.rgv, Reusable.YG0d.spZ, lib.Reusable.YK11.getr, B.Reusable.YK11.getr
     in H, E2, E3, E4, E8, E9, E19, E26 |- *.
   let side Hx :=
     intros EA;
@@ -481,7 +482,7 @@ Proof.
     [| exact (lib.Lib.Regs6ss.xregs_eqv_sym _ _ (lib.Lib.Regs6ss.mkR_of_eqv regs3))].
   (* G4: the run and its lift (it writes memory: SRr_fevt_hid at RNG_W (w_H W3)). *)
   pose proof (@A.Prog.Seg.F5F.seg_F5_df0_run_F
-                (A.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr) regs3 mem3 Asp
+                (B.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr) regs3 mem3 Asp
                 (A.ProgBridge.RNG_W (Reusable.YA0n.w_H W3)) R24 R9 HSTK
                 (Hvis (Asp + 240) ltac:(lia) ltac:(lia)) (Hvis (Asp + 280) ltac:(lia) ltac:(lia))) as HRUN.
   pose proof (A.ProgBridge.fevt_of_evtF _ _ _ HRUN) as HFS.

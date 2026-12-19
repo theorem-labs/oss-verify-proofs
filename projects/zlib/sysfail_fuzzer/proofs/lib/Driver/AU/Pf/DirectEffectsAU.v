@@ -15,7 +15,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require LibInv
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes.
 Import -(notations) DslBytes.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A55_H.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipDirectFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ArmBudLemSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZliftSExitA ZliftSExitSoA ZliftSRefileA.
@@ -42,9 +42,9 @@ Section Direct.
   Proof.
     intros DI HG PB AC SW RH MO E0 H.
     destruct (GzipDirectRun.read_inputs g RH MO) as [RIE KS].
-    pose proof (SU_A55_H.gzdirect_runB55 g RIE MO) as bounds.
+    pose proof (GzipDirectFacts.gzdirect_runB55 g RIE MO) as bounds.
     destruct (bounds (ZHooksS.gs0 d) SW) as (q & gh & es & RUN & _ & _ & _ & _ & TK & NT & _).
-    destruct (SU_A55_H.gzdirect_keeps55 (ZHooksS.hooksS ZHooksD.G0) g KS _ q gh I RUN) as [[VR change] _].
+    destruct (GzipDirectFacts.gzdirect_keeps55 (ZHooksS.hooksS ZHooksD.G0) g KS _ q gh I RUN) as [[VR change] _].
     pose proof (GzWrErrno.gzdirect_hm_errno ZHooksD.G0 g (ZHooksS.gs0 d) q gh E0 RUN) as ER.
     pose proof (ArmBudLemSAU.implMDA_tall_and RNG _ s Q (fun p : ((Z*gzst)*DS)*PStateA => psa_so (snd p)=psa_so s) ms H
       (ZliftSExitSoA.zliftS_keeps psa_so (amallocD resv) afreeD (ZliftSExitSoA.amallocD_keeps_so resv)
@@ -52,7 +52,7 @@ Section Direct.
     pose proof (ZliftSExitA.zliftS_exit_errnoF psegsAUS _ _ (amallocD resv) afreeD RNG _ ZHooksD.G0
       (fun hk=>GzqM.gzdirect_hm hk g) d _ gh s _ ms RUN H1) as H2.
     pose proof (ZliftSRefileA.zliftS_refile psegsAUS _ _ (amallocD resv) afreeD RNG (Z*gzst) ZHooksD.G0
-      (fun hk=>GzqM.gzdirect_hm hk g) snd (SU_A55_H.rdir55 g) 4 4 d i g s _ ms
+      (fun hk=>GzqM.gzdirect_hm hk g) snd (GzipDirectFacts.rdir55 g) 4 4 d i g s _ ms
       bounds (fun a kept H=>proj1 H) SW HG PB
       (proj2 (di_ids _ DI)) (proj1 (di_ids _ DI)) (proj1 (vw_alloc_n _ (di_wf _ DI))) ltac:(lia) H2) as H3.
     eapply implMDA_mono;[exact H3|]. intros [g' d'] s' R' ms' (((POST & SO) & EQ & ZE & AT & ET) & RF).

@@ -1,0 +1,17 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require I_asan_memcpy.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Memory Require Spec Instrumented.
+
+Section Link.
+Context {rc : runConstT}.
+Definition image : Instrumented.runtime.
+Proof.
+  Instrumented.derive I_asan_memcpy.asan_memcpy_spec
+    (fun m => rt_got m /\ rt_got_ric m /\ rt_shbase m /\ rt_inited m /\ rt_layout m /\ rt_real_mem m)
+    (fun r => rng_aimg r).
+Defined.
+Theorem verified : Spec.contract (Instrumented.instrumented image).
+Proof. unfold image. Instrumented.connect I_asan_memcpy.asan_memcpy_spec. Qed.
+End Link.

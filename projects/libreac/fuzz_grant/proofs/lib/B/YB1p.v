@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB1p.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_grant's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK0h Y
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YE08. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YB15 YB14 YE20.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YE05.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require YB1e YB1g YB19 YB17.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK04 YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0c YA0e YB12 YB1h.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK04 YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YB12 B.YB1h.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YA0f YB16 YB1i. From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0a.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YM05.
 Import ListNotations.

@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
 
+(* Modified by Theorem Labs, 2026-12. Expose the shared stream assertion at the representation rewrite. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -787,7 +788,7 @@ Proof.
     split; [exact ZP|].
 
     
-    rewrite HRz. change S with (dl_S L). change (d_chunks As Aw Ap Ah Ab) with (dchunks L). change (d_init za) with zd_init.
+    Zlib_iface.expose_stream_state. rewrite HRz. change S with (dl_S L). change (d_chunks As Aw Ap Ah Ab) with (dchunks L). change (d_init za) with zd_init.
     apply (zr_dA_intro m12 L (dinit_of G) zd_init).
     
     * split.

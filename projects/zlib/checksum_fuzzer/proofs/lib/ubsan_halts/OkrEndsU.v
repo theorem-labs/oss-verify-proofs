@@ -11,7 +11,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State.
 From OSSVerify.Core Require Shapes.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit Require Import ShapeAlg Spec ShapeHalts SpecHalts.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import ShapeAlg Spec ShapeHalts SpecHalts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

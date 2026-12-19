@@ -1,30 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
+(* [U14B-unc2] carried to unc2's combined image: ours = the unc text (U1B, built at unc c31)
+   moved (the measured unc -> unc2 combined image map), base = the unc ASan twin moved the same
+   way, theirs = the unc2 ASan twin moved.
    Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run h1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/HarnA moved to the combined image
-   by tools/g2b.py.  Of the 12 conflicts, 5 keep the view's side (the combined image's constants), 7 take G's side
-   (tools/resolve.py); by hand: the depot-chain hypothesis stays the combined UINB (BHarnessIface's HU is unchanged:
-   [AMALLOC_PC; RA_UW_ZALLOC]; G's ASan HU lists longer chains, cure C38, which the combined image does not need). *)
-(* [U14B-unc3] A1 2026-11-12: carried to unc3's combined image by tools/merge3_u3.sh: ours = A2's unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved by tools/t23.py (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved by tools/g2b_e.py u2 and t23, theirs = unc3 ASan twin moved by tools/g2b_e.py u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
+(* [U14B] the 1.4 uncompress chain.  This text merges the 1.3.1 combined text, over the 1.3.1 ASan twin, with the 1.4 ASan twin U1A/HarnA moved to the combined image
+.  Of the 12 conflicts, 5 keep the combined side (the combined image's constants), 7 take the side; by hand: the depot-chain hypothesis stays the combined UINB (BHarnessIface's HU is unchanged:
+   [AMALLOC_PC; RA_UW_ZALLOC]; the ASan HU lists longer chains, cure C38, which the combined image does not need). *)
+(* [U14B-unc3] carried to unc3's combined image: ours = the unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved u2 and t23, theirs = unc3 ASan twin moved u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps Harness CMonad CMonadX ProgAC.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps Harness CMonad CMonadX ProgAC.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells AProto ABase ABytes AMalloc_iface AUri_kit Stdio_kit CProto CProtoX.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2ABlob UwAKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2ABlob UwAKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BClient U2BIface U2BGlue U2BIfaceS InfBBase InfBIface.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2cA_glue.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U1BGlue U2cB_pre U2cB_inv U2cB_tail U2cB HarnB_walk CPostXB BHarnessIface.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -127,7 +125,7 @@ Proof.
       [| eapply (ustatics_agree sp D F1 n payload [] PLEN N26' ltac:(cbn; lia)); [| exact (conj VSH (conj TSH (conj OBB (conj SHOB PBY))))]].
     - intros a Ha U. apply PRES; [exact Ha|]. apply (uset_client AI sp LB D F1 n payload [] PAY N26' OBC VCL TABC1 TABC2 ltac:(cbn; lia)); [auto| exact U].
     - eapply magree_mono; [exact AG1|]. intros a U. cbn [outside].
-      pose proof (uset_below AI L RNG sp m s LB D F1 n payload [] AH PAY N26' ltac:(cbn; lia) a U). repeat split; try exact I; lia. }
+      pose proof (uset_below AI L RNG m s LB D n AH PAY a U). repeat split; try exact I; lia. }
   pose proof US2 as (_ & _ & _ & _ & PBY2).
   assert (PFX : forall mm, AHEAP AI L RNG (aps_m s) (FB1 F1 :: LB) mm -> unpoisoned mm D (D + n)).
   { intros mm AHm. destruct PAY1 as [(pd & PDI & NPOS)|(N0' & DE)].
@@ -190,9 +188,9 @@ Proof.
   assert (US3 : ustatics D payload m3).
   { eapply (ustatics_agree sp D F1 n payload [] PLEN N26' ltac:(cbn; lia)); [| exact US2].
     eapply magree_mono; [exact AG3|]. intros a U. cbn [outside].
-    pose proof (uset_below AI L RNG sp m s LB D F1 n payload [] AH PAY N26' ltac:(cbn; lia) a U).
+    pose proof (uset_below AI L RNG m s LB D n AH PAY a U).
     pose proof (uset_outside_fake AI L sp LB D F1 n payload [] PAY D16 N26' ltac:(cbn; lia) RNG _ (FB1 F1 :: LB) m2 1 F1 128 a AH2 SUB2 FIN2 FBK U).
-    pose proof (uset_outside_fsh sp LB D F1 n payload [] LBH PAY N26' ltac:(cbn; lia) F1 128 a FBK F8 ltac:(lia) ltac:(reflexivity) U) as X. change (128 / 8) with 16 in X.
+    pose proof (uset_outside_fsh LB D n LBH PAY F1 128 a FBK F8 ltac:(lia) ltac:(reflexivity) U) as X. change (128 / 8) with 16 in X.
     fold SHF in X. repeat split; try exact I; lia. }
   pose proof US3 as (VSH3 & TSH3 & OBB3 & SHOB3 & PBY3).
   (* uncompress2's destLen (&got = SPA - 32) and sourceLen (SPA - 40) are both on uncompress's stack
@@ -310,7 +308,7 @@ Proof.
   assert (OUT : forall a, aclient_addr CI LB (bv_unsigned sp) a ->
                   ~ (lo <= a < bv_unsigned sp) /\ ~ (F1 <= a < F1 + 128) /\ ~ (SHF <= a < SHF + 16) /\ a <> FLG /\ 32768 <= a).
   { intros a HC.
-    split; [exact (client_outside_stk AI L RNG sp m s LB D F1 n payload [] AH N26' ltac:(cbn; lia) a lo ltac:(lia) HC)|].
+    split; [exact (client_outside_stk AI L RNG sp m s LB AH a lo ltac:(lia) HC)|].
     split; [exact (client_outside_blk AI L RNG _ (FB1 F1 :: LB) LB m2 (FB1 F1) (bv_unsigned sp) a AH2 FIN2 FNI SUB2 FBK TSP HC)|].
     split; [exact (client_outside_fsh AI L RNG _ (FB1 F1 :: LB) LB m2 1 F1 128 (bv_unsigned sp) a AH2 FIN2 FNI SUB2 LBH FBK F8 eq_refl ltac:(lia) TSP HC)|].
     split; [exact (client_outside_flag AI L RNG' _ (FB1 F1 :: LB) LB m4 FLG (bv_unsigned sp) a AH4 SUB2 GB GBL GCI TSP HC)|].

@@ -15,7 +15,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Section M.
-  Context {fx : PropExec.FPState}.
+  Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
   Variable FL : @fl_lib fx.
   Variable d : list Z.
   Hypothesis Hn : 4 <= zlength d <= 2 ^ 20.

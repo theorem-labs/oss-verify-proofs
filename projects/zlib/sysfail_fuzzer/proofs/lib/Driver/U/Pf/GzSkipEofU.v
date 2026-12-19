@@ -12,8 +12,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzState
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZlibS ZHooksS StrError GzErrorS GzErrorRun GzReadM
   GzReadFuel GzReadRun GzRunFacts GzPathS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP GzReadP GzReadPW2 GzDpostSeqP GzBmapLawsP GzRheapRoP
-  GzOpenS ZliftSKitP GzStateRebuildP GzReadLoopD GzReadSkipW TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP GzReadP GzReadPW2 GzDpostSeqP GzBmapLawsP GzRheapRoP GzOpenS ZliftSKitP GzStateRebuildP GzReadSkipW TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzLiftSeqP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS GzHandleSU GzWriteDSU GzOpenSU RoLitU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg.
@@ -32,39 +32,39 @@ Open Scope Z_scope.
 
 
 
-Lemma eof_have : forall g, gz_have (GzReadLoopD.eofres g) = gz_have g. Proof. reflexivity. Qed.
-Lemma eof_next : forall g, gz_next (GzReadLoopD.eofres g) = gz_next g. Proof. reflexivity. Qed.
-Lemma eof_pos : forall g, gz_pos (GzReadLoopD.eofres g) = gz_pos g. Proof. reflexivity. Qed.
-Lemma eof_skip : forall g, gz_skip (GzReadLoopD.eofres g) = 0. Proof. reflexivity. Qed.
-Lemma eof_past : forall g, gz_past (GzReadLoopD.eofres g) = 1. Proof. reflexivity. Qed.
-Lemma eof_strm : forall g, gz_strm (GzReadLoopD.eofres g) = gz_strm g. Proof. reflexivity. Qed.
-Lemma eof_mode : forall g, gz_mode (GzReadLoopD.eofres g) = gz_mode g. Proof. reflexivity. Qed.
-Lemma eof_fd : forall g, gz_fd (GzReadLoopD.eofres g) = gz_fd g. Proof. reflexivity. Qed.
-Lemma eof_size : forall g, gz_size (GzReadLoopD.eofres g) = gz_size g. Proof. reflexivity. Qed.
-Lemma eof_want : forall g, gz_want (GzReadLoopD.eofres g) = gz_want g. Proof. reflexivity. Qed.
-Lemma eof_direct : forall g, gz_direct (GzReadLoopD.eofres g) = gz_direct g. Proof. reflexivity. Qed.
-Lemma eof_junk : forall g, gz_junk (GzReadLoopD.eofres g) = gz_junk g. Proof. reflexivity. Qed.
-Lemma eof_how : forall g, gz_how (GzReadLoopD.eofres g) = gz_how g. Proof. reflexivity. Qed.
-Lemma eof_again : forall g, gz_again (GzReadLoopD.eofres g) = gz_again g. Proof. reflexivity. Qed.
-Lemma eof_start : forall g, gz_start (GzReadLoopD.eofres g) = gz_start g. Proof. reflexivity. Qed.
-Lemma eof_eof : forall g, gz_eof (GzReadLoopD.eofres g) = gz_eof g. Proof. reflexivity. Qed.
-Lemma eof_level : forall g, gz_level (GzReadLoopD.eofres g) = gz_level g. Proof. reflexivity. Qed.
-Lemma eof_strategy : forall g, gz_strategy (GzReadLoopD.eofres g) = gz_strategy g. Proof. reflexivity. Qed.
-Lemma eof_err : forall g, gz_err (GzReadLoopD.eofres g) = gz_err g. Proof. reflexivity. Qed.
-Lemma eof_next_in : forall g, gz_next_in (GzReadLoopD.eofres g) = gz_next_in g. Proof. reflexivity. Qed.
-Lemma eof_avail_in : forall g, gz_avail_in (GzReadLoopD.eofres g) = gz_avail_in g. Proof. reflexivity. Qed.
-Lemma eof_next_out : forall g, gz_next_out (GzReadLoopD.eofres g) = gz_next_out g. Proof. reflexivity. Qed.
-Lemma eof_avail_out : forall g, gz_avail_out (GzReadLoopD.eofres g) = gz_avail_out g. Proof. reflexivity. Qed.
-Lemma eof_in : forall g, gz_in (GzReadLoopD.eofres g) = gz_in g. Proof. reflexivity. Qed.
-Lemma eof_out : forall g, gz_out (GzReadLoopD.eofres g) = gz_out g. Proof. reflexivity. Qed.
-Lemma eof_msg : forall g, gz_msg (GzReadLoopD.eofres g) = gz_msg g. Proof. reflexivity. Qed.
-Lemma eof_path : forall g, gz_path (GzReadLoopD.eofres g) = gz_path g. Proof. reflexivity. Qed.
-Lemma eof_path_blk : forall g, gz_path_blk (GzReadLoopD.eofres g) = gz_path_blk g. Proof. reflexivity. Qed.
-Lemma eof_self : forall g, gz_self (GzReadLoopD.eofres g) = gz_self g. Proof. reflexivity. Qed.
-Lemma eof_reset : forall g, gz_reset (GzReadLoopD.eofres g) = gz_reset g. Proof. reflexivity. Qed.
-Lemma eof_finish : forall g, gz_finish (GzReadLoopD.eofres g) = gz_finish g. Proof. reflexivity. Qed.
-Lemma eof_blks : forall g, gz_blks (GzReadLoopD.eofres g) = gz_blks g. Proof. reflexivity. Qed.
-Lemma eof_owned : forall g, gz_owned (GzReadLoopD.eofres g) = gz_owned g. Proof. reflexivity. Qed.
+Lemma eof_have : forall g, gz_have (GzReadLoopDS.eofres g) = gz_have g. Proof. reflexivity. Qed.
+Lemma eof_next : forall g, gz_next (GzReadLoopDS.eofres g) = gz_next g. Proof. reflexivity. Qed.
+Lemma eof_pos : forall g, gz_pos (GzReadLoopDS.eofres g) = gz_pos g. Proof. reflexivity. Qed.
+Lemma eof_skip : forall g, gz_skip (GzReadLoopDS.eofres g) = 0. Proof. reflexivity. Qed.
+Lemma eof_past : forall g, gz_past (GzReadLoopDS.eofres g) = 1. Proof. reflexivity. Qed.
+Lemma eof_strm : forall g, gz_strm (GzReadLoopDS.eofres g) = gz_strm g. Proof. reflexivity. Qed.
+Lemma eof_mode : forall g, gz_mode (GzReadLoopDS.eofres g) = gz_mode g. Proof. reflexivity. Qed.
+Lemma eof_fd : forall g, gz_fd (GzReadLoopDS.eofres g) = gz_fd g. Proof. reflexivity. Qed.
+Lemma eof_size : forall g, gz_size (GzReadLoopDS.eofres g) = gz_size g. Proof. reflexivity. Qed.
+Lemma eof_want : forall g, gz_want (GzReadLoopDS.eofres g) = gz_want g. Proof. reflexivity. Qed.
+Lemma eof_direct : forall g, gz_direct (GzReadLoopDS.eofres g) = gz_direct g. Proof. reflexivity. Qed.
+Lemma eof_junk : forall g, gz_junk (GzReadLoopDS.eofres g) = gz_junk g. Proof. reflexivity. Qed.
+Lemma eof_how : forall g, gz_how (GzReadLoopDS.eofres g) = gz_how g. Proof. reflexivity. Qed.
+Lemma eof_again : forall g, gz_again (GzReadLoopDS.eofres g) = gz_again g. Proof. reflexivity. Qed.
+Lemma eof_start : forall g, gz_start (GzReadLoopDS.eofres g) = gz_start g. Proof. reflexivity. Qed.
+Lemma eof_eof : forall g, gz_eof (GzReadLoopDS.eofres g) = gz_eof g. Proof. reflexivity. Qed.
+Lemma eof_level : forall g, gz_level (GzReadLoopDS.eofres g) = gz_level g. Proof. reflexivity. Qed.
+Lemma eof_strategy : forall g, gz_strategy (GzReadLoopDS.eofres g) = gz_strategy g. Proof. reflexivity. Qed.
+Lemma eof_err : forall g, gz_err (GzReadLoopDS.eofres g) = gz_err g. Proof. reflexivity. Qed.
+Lemma eof_next_in : forall g, gz_next_in (GzReadLoopDS.eofres g) = gz_next_in g. Proof. reflexivity. Qed.
+Lemma eof_avail_in : forall g, gz_avail_in (GzReadLoopDS.eofres g) = gz_avail_in g. Proof. reflexivity. Qed.
+Lemma eof_next_out : forall g, gz_next_out (GzReadLoopDS.eofres g) = gz_next_out g. Proof. reflexivity. Qed.
+Lemma eof_avail_out : forall g, gz_avail_out (GzReadLoopDS.eofres g) = gz_avail_out g. Proof. reflexivity. Qed.
+Lemma eof_in : forall g, gz_in (GzReadLoopDS.eofres g) = gz_in g. Proof. reflexivity. Qed.
+Lemma eof_out : forall g, gz_out (GzReadLoopDS.eofres g) = gz_out g. Proof. reflexivity. Qed.
+Lemma eof_msg : forall g, gz_msg (GzReadLoopDS.eofres g) = gz_msg g. Proof. reflexivity. Qed.
+Lemma eof_path : forall g, gz_path (GzReadLoopDS.eofres g) = gz_path g. Proof. reflexivity. Qed.
+Lemma eof_path_blk : forall g, gz_path_blk (GzReadLoopDS.eofres g) = gz_path_blk g. Proof. reflexivity. Qed.
+Lemma eof_self : forall g, gz_self (GzReadLoopDS.eofres g) = gz_self g. Proof. reflexivity. Qed.
+Lemma eof_reset : forall g, gz_reset (GzReadLoopDS.eofres g) = gz_reset g. Proof. reflexivity. Qed.
+Lemma eof_finish : forall g, gz_finish (GzReadLoopDS.eofres g) = gz_finish g. Proof. reflexivity. Qed.
+Lemma eof_blks : forall g, gz_blks (GzReadLoopDS.eofres g) = gz_blks g. Proof. reflexivity. Qed.
+Lemma eof_owned : forall g, gz_owned (GzReadLoopDS.eofres g) = gz_owned g. Proof. reflexivity. Qed.
 Ltac eof_rw := rewrite ?eof_have, ?eof_next, ?eof_pos, ?eof_skip, ?eof_past, ?eof_strm, ?eof_mode, ?eof_fd, ?eof_size,
   ?eof_want, ?eof_direct, ?eof_junk, ?eof_how, ?eof_again, ?eof_start, ?eof_eof, ?eof_level, ?eof_strategy, ?eof_err,
   ?eof_next_in, ?eof_avail_in, ?eof_next_out, ?eof_avail_out, ?eof_in, ?eof_out, ?eof_msg, ?eof_path, ?eof_path_blk,
@@ -105,7 +105,7 @@ Qed.
  
 Lemma eof_list : forall g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2,
   GzStateP.gz_rd g = true -> gz_have g = 0 ->
-  GzStateP.gz_cells (GzReadLoopD.eofres g) pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2
+  GzStateP.gz_cells (GzReadLoopDS.eofres g) pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2
   = [GzStateP.c4 0; CB 4 pad1; GzStateP.c8 nx; GzStateP.c8 (gz_pos g);
      GzStateP.c4 (gz_mode g); GzStateP.c4 (gz_fd g); GzStateP.c8 pa; GzStateP.c4 (gz_size g); GzStateP.c4 (gz_want g);
      GzStateP.c8 ia; GzStateP.c8 oa; GzStateP.c4 (gz_direct g); GzStateP.c4 (gz_junk g); GzStateP.c4 (gz_how g);
@@ -117,7 +117,7 @@ Lemma eof_list : forall g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr
          (GzStateP.pick (GzStateP.gz_has_def g) (gz_avail_out g) ao) zr1 zr2.
 Proof.
   intros g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 RD H0.
-  exact (eof_list_gen (GzReadLoopD.eofres g) g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 RD H0
+  exact (eof_list_gen (GzReadLoopDS.eofres g) g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 RD H0
            (eof_have g) (eof_next g) (eof_pos g) (eof_mode g) (eof_fd g) (eof_size g) (eof_want g) (eof_direct g)
            (eof_junk g) (eof_how g) (eof_again g) (eof_start g) (eof_eof g) (eof_past g) (eof_level g) (eof_strategy g)
            (eof_skip g) (eof_err g) (eof_next_in g) (eof_avail_in g) (eof_next_out g) (eof_avail_out g) (eof_strm g)
@@ -136,7 +136,7 @@ Lemma eof_cells : forall (m : mem) p g pa ma ia oa nx st jk hw ef rs fn ni no ao
        (if GzStateP.gz_has_def g then GzStateP.gz_ptr_val oa (gz_next_out g) else no)
        (GzStateP.pick (GzStateP.gz_has_def g) (gz_avail_out g) ao) zr1 zr2) ->
   rw_cells psegsUS m p
-    (GzStateP.gz_cells (GzReadLoopD.eofres g) pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2).
+    (GzStateP.gz_cells (GzReadLoopDS.eofres g) pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2).
 Proof.
   intros m p g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 RD H0 L1 L2 H1 H2.
   pose proof (GzReadBridgeU.gz_cells_unview m p _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (gz_junk g) (gz_again g) fn
@@ -145,10 +145,10 @@ Proof.
 Qed.
 
  
-Lemma eof_bytes : forall g, gz_bytes_ok g -> gz_bytes_ok (GzReadLoopD.eofres g).
+Lemma eof_bytes : forall g, gz_bytes_ok g -> gz_bytes_ok (GzReadLoopDS.eofres g).
 Proof. intros g H. unfold gz_bytes_ok in *. rewrite eof_path, eof_msg, eof_in, eof_out. exact H. Qed.
 
-Lemma eof_ranges : forall g, gz_ranges g -> gz_ranges (GzReadLoopD.eofres g).
+Lemma eof_ranges : forall g, gz_ranges g -> gz_ranges (GzReadLoopDS.eofres g).
 Proof.
   intros g R. unfold gz_ranges, gz_posbound in *. eof_rw.
   destruct R as (R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10 & R11 & R12 & R13 & R14 & R15 & R16 & R17 & R18 & R19
@@ -185,16 +185,16 @@ Section EofRep.
       (GzReadBridgeU.zs_cur (if gz_avail_in g =? 0 then ni else GzStateP.gz_ptr_val ia (gz_next_in g))
          (gz_avail_in g) (if GzStateP.gz_has_def g then GzStateP.gz_ptr_val oa (gz_next_out g) else no)
          (GzStateP.pick (GzStateP.gz_has_def g) (gz_avail_out g) ao) zr1 zr2) ->
-    GzStateP.gzrep psegsUS gz_defrep gz_infrep m' L p (GzReadLoopD.eofres g).
+    GzStateP.gzrep psegsUS gz_defrep gz_infrep m' L p (GzReadLoopDS.eofres g).
   Proof using FDH FIH.
     intros m m' L p g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 Hrep Hrest L1 L2 L3 L4 RD H0 WM AG C1 C2.
     pose proof Hrep as Hrep0.
     destruct Hrep0 as (pa0 & ma0 & ia0 & oa0 & nx0 & st0 & jk0 & hw0 & ef0 & rs0 & fn0 & ni0 & no0 & ao0 & q1 & q2 & q3 & q4
                        & _ & _ & _ & _ & _ & _ & Hrg & _ & Hbf & Hmd & _).
     pose proof (eof_cells m' p g pa ma ia oa nx st jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 RD H0 L1 L2 C1 C2) as C.
-    assert (SB : GzStateRebuildP.gz_same_blocks g (GzReadLoopD.eofres g)).
+    assert (SB : GzStateRebuildP.gz_same_blocks g (GzReadLoopDS.eofres g)).
     { unfold GzStateRebuildP.gz_same_blocks. eof_rw. repeat split; try reflexivity. left. reflexivity. }
-    assert (RS : GzStateP.gzrest psegsUS gz_defrep gz_infrep m L p (GzReadLoopD.eofres g) pa ma ia oa).
+    assert (RS : GzStateP.gzrest psegsUS gz_defrep gz_infrep m L p (GzReadLoopDS.eofres g) pa ma ia oa).
     { apply (GzStateP.gzrest_rewin_out psegsUS gz_defrep gz_infrep m L p g _ pa ma ia oa Hrest); eof_rw;
         try reflexivity.
       unfold GzStateP.gz_win_in, gz_out_live. eof_rw. rewrite H0. unfold GzStateP.gz_rd in RD. rewrite RD.
@@ -744,7 +744,7 @@ Section GzSkipEofU.
     GzCallP.gz_ids_ok (DState.d_blocks d) (DState.d_alloc_n d) ->
     (forall b, alloc = Some b -> b = Z.to_N (DState.d_alloc_n d)) ->
     GzOpenS.gz_error_lookup_keep g d d1 -> GzCallP.gz_lkeep bmapS d d1 LBL LBL1 ->
-    GzReadPW2.blk_mkeep g (GzReadLoopD.eofres (gz_error_m g e msg alloc)) (bmapS (DState.d_blocks d) LBL)
+    GzReadPW2.blk_mkeep g (GzReadLoopDS.eofres (gz_error_m g e msg alloc)) (bmapS (DState.d_blocks d) LBL)
       (bmapS (DState.d_blocks d1) LBL1).
   Proof using BKEEP NODUP LOOKUP.
     intros st1 LB LBL LBL1 m1 d d1 g e msg alloc INH LR LR1 HR1 IDS AL HLK LK b0 Hb0 Hb1.
@@ -800,7 +800,7 @@ Section GzSkipEofU.
     GzReadM.gz_rhinv g -> GzReadRun.gz_wq g -> GzReadRun.gz_ui g -> GzReadRun.gz_msgok g -> GzReadRun.gz_rdWB g ->
     GzReadPW2.rd_f2s g d -> gz_have g = 0 -> gz_eof g <> 0 -> gz_avail_in g = 0 ->
     (gz_how g <> GZIP \/ gz_err g <> ZIface.Z_OK) ->
-    implM psegsUS (ZHooksS.zliftS raw_malloc raw_free ZHooksD.G0 (fun _ => ZIface.sret (0, GzReadLoopD.eofres g)) d) st
+    implM psegsUS (ZHooksS.zliftS raw_malloc raw_free ZHooksD.G0 (fun _ => ZIface.sret (0, GzReadLoopDS.eofres g)) d) st
       (eof_post d LB LBL m p g ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo B)
       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp t0 t1 t2 (Z_to_bv 64 p) (Z_to_bv 64 (-1)) a0 a1 a2 a3 a4 a5
                a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -808,7 +808,7 @@ Section GzSkipEofU.
   Proof.
     intros d st LB LBL m p g ra ra' sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
       F fc lo B CPRE FRM STK LO SP63 RA2 P0 P8 PLO IMG REP INH RHI WQ UI MO WB F2S H0 E0 A0 NC.
-    apply (proj2 (ZliftSKitP.zliftS_ret raw_malloc raw_free psegsUS _ ZHooksD.G0 (0, GzReadLoopD.eofres g) d st _ _)).
+    apply (proj2 (ZliftSKitP.zliftS_ret raw_malloc raw_free psegsUS _ ZHooksD.G0 (0, GzReadLoopDS.eofres g) d st _ _)).
     apply implM_ret.
     pose proof (CPRE ra RA2) as CPK.
     pose proof CPK as ((HR & HL & _ & _ & _ & (_ & STK0 & LOD & MI & _) & _ & _ & HATOP & _) & _).
@@ -839,12 +839,12 @@ Section GzSkipEofU.
     intros ms' (t0'' & t1'' & t2'' & a1'' & a2'' & a3'' & a4'' & a5'' & a6'' & a7'' & t3'' & t4'' & t5'' & t6'' & m'
                 & EMS & MU & WM & MI' & STK' & HC1').
     subst ms'. apply evt_done.
-    assert (INV1 : GzReadSkipW.INVW (GzReadLoopD.eofres g)).
+    assert (INV1 : GzReadSkipW.INVW (GzReadLoopDS.eofres g)).
     { apply GzReadSkipW.INVW_eof; [exact (conj (conj RHI MO) (conj WB (conj WQ UI)))|].
       rewrite A0. destruct (Z.eqb_spec (gz_eof g) 0) as [EE|_]; [contradiction| reflexivity]. }
     destruct INV1 as ((RHI' & MO') & (WB' & WQ' & UI')).
     assert (HC2' := eof_cells_above m m' p (p + 136) (p + 136) _ MU WM HC2 (Z.le_refl _)).
-    assert (REP' : GzStateP.gzrep psegsUS gz_defrep gz_infrep m' (bmapS (DState.d_blocks d) LBL) p (GzReadLoopD.eofres g)).
+    assert (REP' : GzStateP.gzrep psegsUS gz_defrep gz_infrep m' (bmapS (DState.d_blocks d) LBL) p (GzReadLoopDS.eofres g)).
     { exact (eof_rep gz_defrep gz_infrep FDH FIH m m' _ p g pa ma ia oa nx st1 jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2
                REP Hrest L1 L2 L3 L4 RD H0 WM (eof_ag st (LB ++ LBL) m m' _ p g lo HR INH HATOP P0 PLO ltac:(lia) MU)
                HC1' HC2'). }
@@ -890,7 +890,7 @@ Section GzSkipEofU.
     gz_how g = GZIP -> gz_err g = ZIface.Z_OK ->
     implM psegsUS (ZHooksS.zliftS raw_malloc raw_free ZHooksD.G0
       (fun hk => ZIface.sbind (GzErrorS.gz_error_h hk g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof))
-                   (fun g1 => ZIface.sret (0, GzReadLoopD.eofres g1))) d) st
+                   (fun g1 => ZIface.sret (0, GzReadLoopDS.eofres g1))) d) st
       (eof_post d LB LBL m p g ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo B)
       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp t0 t1 t2 (Z_to_bv 64 p) (Z_to_bv 64 (-1)) a0 a1 a2 a3 a4 a5
                a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -929,7 +929,7 @@ Section GzSkipEofU.
     assert (COND1 : (negb (gz_eof g =? 0)) && (gz_avail_in g =? 0) = true).
     { rewrite A0. destruct (Z.eqb_spec (gz_eof g) 0) as [EE|_]; [contradiction| reflexivity]. }
     assert (COND2 : (gz_how g =? GZIP) && (gz_err g =? ZIface.Z_OK) = true) by (rewrite HG, HE; reflexivity).
-    apply (eof_errcall (fun g1 _ => ZIface.sret (0, GzReadLoopD.eofres g1)) ZIface.Z_BUF_ERROR
+    apply (eof_errcall (fun g1 _ => ZIface.sret (0, GzReadLoopDS.eofres g1)) ZIface.Z_BUF_ERROR
              (Some GzReadM.msg_unexpected_eof) 0 0 (fun g1 => gz_blks g1) (fun _ _ _ => True) 32 m st d LB LBL
              (Z_to_bv 64 GzSkipWalkU.PC_GSK_EOFERR) (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp t0 t1 t2
              (Z_to_bv 64 p) (Z_to_bv 64 (-1)) (Z_to_bv 64 p) (Z_to_bv 64 (-5)) (Z_to_bv 64 GzSkipWalkU.GRD_MSG_EOF)
@@ -949,12 +949,12 @@ Section GzSkipEofU.
     - exact INH.
     - exact MO.
     - unfold GzReadPW2.rd_f2s in F2S. tauto.
-    - intros g1 kept _. exact (GzRunFacts.gz_runL_ret 0 0 ZHooksD.G0 (0, GzReadLoopD.eofres g1) (gz_blks g1)
+    - intros g1 kept _. exact (GzRunFacts.gz_runL_ret 0 0 ZHooksD.G0 (0, GzReadLoopDS.eofres g1) (gz_blks g1)
                                  (fun _ _ => True) (Z.le_refl 0) (Z.le_refl 0) I).
     - intros g1. apply GzRunFacts.gz_lfr_ret.
     - intros g1 d1 st1 m1 LBL1 F1 fc1 t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' (alloc & Eg1 & AL) CP1 LK
         HLK REP1 IH1 FR1 SYS ERK.
-      apply (proj2 (ZliftSKitP.zliftS_ret raw_malloc raw_free psegsUS _ ZHooksD.G0 (0, GzReadLoopD.eofres g1) d1 st1 _ _)).
+      apply (proj2 (ZliftSKitP.zliftS_ret raw_malloc raw_free psegsUS _ ZHooksD.G0 (0, GzReadLoopDS.eofres g1) d1 st1 _ _)).
       apply implM_ret.
       assert (FRV : ret_pc (Z_to_bv 64 GzSkipWalkU.PC_GSK_EOFERR) = Z_to_bv 64 GzSkipWalkU.PC_GSK_EOFERR)
         by (apply ret_pc_even; unfold GzSkipWalkU.PC_GSK_EOFERR; [clear; lia | reflexivity]).
@@ -988,7 +988,7 @@ Section GzSkipEofU.
       subst ms'. apply evt_done.
       assert (HC2'' := eof_cells_above m1 m' p (p + 136) (p + 136) _ MU WM HC2' (Z.le_refl _)).
       assert (REP' : GzStateP.gzrep psegsUS gz_defrep gz_infrep m' (bmapS (DState.d_blocks d1) LBL1) p
-                       (GzReadLoopD.eofres g1)).
+                       (GzReadLoopDS.eofres g1)).
       { exact (eof_rep gz_defrep gz_infrep FDH FIH m1 m' _ p g1 pa1 ma1 ia1 oa1 nx1 st2 jk1 hw1 ef1 rs1 fn1 ni1 no1 ao1
                  r1 r2 z1 z2 REP1 Hrest1 K1 K2 K3 K4 RD1 G1H WM
                  (eof_ag st1 (LB ++ LBL1) m1 m' _ p g1 lo HR1 IH1' HATOP P0 PLO ltac:(lia) MU) HC1'' HC2''). }

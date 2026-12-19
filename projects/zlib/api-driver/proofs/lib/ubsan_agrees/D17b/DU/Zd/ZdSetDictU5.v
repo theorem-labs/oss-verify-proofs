@@ -118,7 +118,7 @@ Proof.
 Qed.
 
 Lemma adler_eq : forall a (d : list Z), AdlerModel.adler_canon a -> Forall (fun x => 0 <= x < 256) d ->
-  CkModel.adler32_z_model a (map bv_unsigned (Stdio.to_bytes d)) = adler32_upd a d.
+  OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.cks.CkModel.adler32_z_model a (map bv_unsigned (Stdio.to_bytes d)) = adler32_upd a d.
 Proof.
   intros a d C B. rewrite (unsigned_to_bytes d B).
   rewrite (InflAdlerCk.adler32_z_model_exact a d); [| destruct C as (C0 & _); lia | exact B].

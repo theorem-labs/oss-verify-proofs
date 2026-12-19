@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipVacate Require Spec LinkPlain.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS DPSImg GzCallConcP GzRepsC GzRocDS GzVprintfS GzVacateS GzWriteS
@@ -14,11 +15,14 @@ Section GzVprintfTop.
   Context {rc : runConstT}.
 
    
-  Lemma gzv_top_vac : @GzVacateS.gz_vacate_stmtP rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_bmap GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_infrepC.
-  Proof.
+  Lemma vacate_link : GzipVacate.Spec.contract LinkPlain.image.
+Proof.
+  apply LinkPlain.lift.
     exact (@GzVacatePf.gz_vacate_proofP rc GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_bmap GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_infrepC
              GzCallConcP.gzc_rheap_frame GzCallConcP.gzc_rheap_below GzCallConcP.gzc_rpres_stk GzCallConcP.gzc_rauxv_frame GzCallConcP.gzc_sched_frame GzCallConcP.gzc_sched_below GzCallConcP.gzc_prelro_frame GzCallConcP.gzc_rheap_pos GzCallConcP.gzc_rheap_hstore GzCallConcP.gzc_rpres_x GzCallConcP.gzc_rauxv_hstore GzCallConcP.gzc_heap_apart_xsys GzCallConcP.gzc_rpres_client GzCallConcP.gzc_rclient_above GzCompInstP.inst_bmap_in GzCallConcP.gzc_rpres_trans GzCallConcP.gzc_rpres_weaken GzRpresLawsP.gz_rpres_shiftP GzRpresLawsP.gz_tls_belowP GzReadFrameP.grf_def_heap_frame_ok GzReadFrameP.grf_inf_heap_frame_ok GzCallConcP.gzc_rheap_disj (proj2 (GzWriteAtScg.zcomp_at5S_c_conc GzWriteS.GZCOMP_STACK_S GzWriteS.GZCOMP_TICKS_S) GzZeroCompCloseP.zcomp_at5_c_S) MemmoveClosedS.memmove_closedS).
   Qed.
+
+Definition gzv_top_vac := LinkPlain.lower vacate_link.
 
    
   Theorem gzvprintf_stmtP_top : forall F LA,

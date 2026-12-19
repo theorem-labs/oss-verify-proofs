@@ -4,18 +4,18 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac Frame.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.zspec.zmodel Require Import Prog ZIface InflateState Inflate InflateSync.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.D6S Require Import Segs6.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.J6S Require Import ISLayout IS6 IRep6 InflMem InflArmLib6.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain Require Import ExSmallIface FlLibStmt.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.FMQ6 Require CallocTail6.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac Frame.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface InflateState Inflate InflateSync.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6S Require Import Segs6.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6S Require Import ISLayout IS6 IRep6 InflMem InflArmLib6.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExSmallIface FlLibStmt.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FMQ6 Require CallocTail6.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 Definition pc_isy : Z := 0x1eefc.
 Definition pc_B : Z := 0x1ef78.
@@ -42,7 +42,7 @@ Definition SSAFE6 (s : inflate_state) (zc : ZCall) : Prop := SSAFE6_131 s zc /\ 
 
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Lemma mode_range_test : forall md, 0 <= md < 2 ^ 31 ->
   (31 < szwrap 32 (md + -16180) mod 2 ^ 64 <-> (md <? 16180) || (16211 <? md) = true).
 Proof using.
@@ -58,7 +58,7 @@ Proof using. intros b Hb. Z.to_euclidean_division_equations. lia. Qed.
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Lemma flags_test : forall f, - 2 ^ 31 <= f < 2 ^ 31 ->
   (szwrap 32 (f mod 2 ^ 32) mod 2 ^ 64 = 18446744073709551615 <-> f = -1).
 Proof using.
@@ -69,7 +69,7 @@ Lemma mod2_land1 : forall x, x mod 2 ^ 1 = Z.land x 1.
 Proof using. intros x. change 1 with (Z.ones 1) at 2. rewrite Z.land_ones by lia. reflexivity. Qed.
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Lemma wrap64_cell : forall a b, Z.land (a + b) 18446744073709551615 mod 2 ^ (8 * Z.of_nat 8) = (a mod 2 ^ 64 + b) mod 2 ^ (8 * Z.of_nat 8).
 Proof using.
   intros a b. change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64).
@@ -180,7 +180,7 @@ Qed.
 
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Lemma land7_m8 : forall b, 0 <= b -> Z.land b 7 = b mod 8 /\ Z.land b (-8) = 8 * (b / 8).
 Proof using.
   intros b Hb. rewrite land_m8, land7_mod by lia. split; [reflexivity|]. Z.to_euclidean_division_equations. lia.
@@ -192,7 +192,7 @@ Proof using.
 Qed.
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 Section SYNC.
   Variables (regs : bvmap 5 word) (mem : word -> option byte).

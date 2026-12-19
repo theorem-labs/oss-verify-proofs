@@ -458,7 +458,8 @@ Section Main.
             destruct RDST as [X|[X|(b & Hb & X1 & X2)]]; [left; lia| right; left; exact X| right; right; exists b; split; [apply in_or_app; left; exact Hb| lia]].
           - cbn [cells_size csize]. rewrite Nat.add_0_r, Z2Nat.id by lia. intros a Ha. unfold hide in DSEP', DSTIMG.
             unfold ZcHkStmtP.zdcX, ZdStmtDP.ZSTRM_SIZE, PAEF_BLOCK. intros [X|X]; lia. }
-        replace (zlength (@nil Z)) with 0 by reflexivity. rewrite Z.sub_0_r.
+        change (rw_cells psegs m2 dst [CB 0 []; CB (Z.to_nat (dlen - 0)) junk]).
+        rewrite Z.sub_0_r.
         eapply rw_cells_recast; [exact DST2| | |].
         - destruct DST2 as [[W _] _]. split; [cbn; reflexivity|]. exact W.
         - cbn. reflexivity.
@@ -805,6 +806,7 @@ Section Main.
           split; [destruct (c2_err X =? Z_STREAM_END); unfold Z_OK; lia|].
           split.
           { pose proof (ZLogCompress.ci_tot _ _ _ CX ltac:(lia)) as TOT. rewrite TOT.
+            change (ZIface.zlength (c2_out_rev X) = zlength (ZcC2LoopP.c2_out X)).
             unfold ZcC2LoopP.c2_out. rewrite ZcC2LoopP.zlength_rev_append_Z. unfold ZIface.zlength, zlength. cbn. lia. }
           lia.
   Qed.

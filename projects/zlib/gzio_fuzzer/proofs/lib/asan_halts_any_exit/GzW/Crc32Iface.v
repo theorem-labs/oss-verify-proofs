@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Crc Require Entry.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.ImgOS Require ReproOSegs.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -181,7 +182,7 @@ Proof.
     + exists b. exact Rb.
 Qed.
 
-Theorem crc32_call : crc32_stmt.
+Local Lemma crc32_native : crc32_stmt.
 Proof.
   intros until d. intros HC HB HBL HL BY MI STK LOSP SP63 BLO RAE.
   pose proof STK as (Hlo0 & Hhi & _).
@@ -247,6 +248,18 @@ Proof.
     pose proof (bv_unsigned_in_range 64 ra) as Hr. unfold bv_modulus in Hr. cbn in Hr. lia. }
   rewrite RP. reflexivity.
 Qed.
+
+Local Lemma crc32_update_eq : Crc.Entry.update = crc32_upd.
+Proof. Crc.Entry.same_update xtn crc_step crc_fold crc32_model crc32_upd. Qed.
+
+Definition crc32_abi : Crc.Entry.abi :=
+  ltac:(Crc.Entry.source_layout psegs Z_CRC32 msteps stk bytes_at mem_inv crc32_postS).
+
+Theorem crc32_verified : Crc.Entry.framed crc32_abi.
+Proof. Crc.Entry.source_proof crc32_update_eq crc32_native. Qed.
+
+Theorem crc32_call : crc32_stmt.
+Proof. Crc.Entry.source_link crc32_update_eq crc32_abi crc32_verified. Qed.
 
 (** [crc32_call] with the model arguments first (the order the source's call sites give, as its
     [P.Zg_sto_rdo.adler32_call]) *)

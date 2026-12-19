@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,8 +9,8 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Lib Require Import Tac Arr Bytes ZBridg
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Http Require Import HttpRep HttpTac.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require Import AllocIF.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim APrimSpec2 APrimLem APrimPop APrimPopLens APrimRefill APrimQ APrimDealloc APrimCover ASec ASecD AQuar AQuarM
-                        AHeap F_quar_E AQuarR AQuarP F_quar_As F_quar_R F_quar_DR F_quar_D F_quar_P ALedger ALinkPg ALinkVm ALink ALinkPrim ALinkFree ALinkFreeIn.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim B0.ZAA.APrimSpec2 B0.ZAA.APrimLem B0.ZAA.APrimPop B0.ZAA.APrimPopLens B0.ZAA.APrimRefill B0.ZAA.APrimQ B0.ZAA.APrimDealloc B0.ZAA.APrimCover B0.ZAA.ASec B0.ZAA.ASecD B0.ZAA.AQuar B0.ZAA.AQuarM
+                        B0.ZAA.AHeap B0.ZAA.F_quar_E B0.ZAA.AQuarR B0.ZAA.AQuarP B0.ZAA.F_quar_As B0.ZAA.F_quar_R B0.ZAA.F_quar_DR B0.ZAA.F_quar_D B0.ZAA.F_quar_P B0.ZAA.ALedger A0.ZAA.ALinkPg B0.ZAA.ALinkVm B0.ZAA.ALink B0.ZAA.ALinkPrim B0.ZAA.ALinkFree B0.ZAA.ALinkFreeIn.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import PEnv AHeap2 AHeapB AFreeL8 AMallocP.
 Import ListNotations.
 Open Scope Z_scope.

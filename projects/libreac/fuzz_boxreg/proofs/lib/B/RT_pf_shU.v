@@ -9,6 +9,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 211 of its 235 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMrt_lift.v, with its module paths and module names changed; 318 of its 372 lines of code are new or changed and 181 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_shU.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 3 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); names TfibSyms -> BoxregSyms; re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMsnprintfSx, FMupoison -> lib.A.Rt; the unused FMH_Base Require dropped. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* ASan's printf_common at fuzz_manifest.asan in the shared contracts' form: sh_apcommon_realizesUz (FMsnprintfSx.v)
    for printf_common's family RT_pf_sh.FF_pcom, from the relocated Bz walk (RT_pf_bz.v pcom_call). The grammar part
    and the family are RT_pf_sh.v; Param lifts this contract to the chain's family and constants (FMsnprintfSx.v
@@ -34,13 +35,13 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMsnprintfPf F
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require AE2y AFl3 FMbz_str FMbz_bridge FMbz_clean FMrt_pre.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require RT_pf_Tbl RT_pf_bz RT_pf_sh.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
@@ -50,7 +51,7 @@ Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pck.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcbits.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcrr.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pchead.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcxgram.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.I_pcxgram.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcxlist.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.K.I_vprintfw.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib.MState.
@@ -61,13 +62,13 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Module BzMS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Module BzMS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
@@ -77,7 +78,7 @@ Module BzP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pck.
 Module BzB := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcbits.
 Module BzRR := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcrr.
 Module BzH := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pchead.
-Module BzG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.K.I_vprintfw.
 Module LMS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib.MState.

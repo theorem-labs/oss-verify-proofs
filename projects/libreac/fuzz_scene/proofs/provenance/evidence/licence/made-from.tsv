@@ -11,7 +11,6 @@ lib/A/S2AluLemmas.v	16	9	64	0.103	lib/Reusable/YN3v.v	written here
 lib/AU/P_check_step.v	0	0	93	0.000	-	written here	
 lib/AU/P_check_step_cut.v	26	12	133	0.094	lib/A/P_check_step_S2.v	written here	
 lib/AU/P_check_step_frame.v	36	13	124	0.076	lib/Reusable/YCbq.v	written here	
-lib/AU/Prog/SceneRo.v	0	0	96	0.000	-	written here	
 lib/Agree.v	0	0	54	0.000	-	written here	
 lib/AgreeFrame.v	20	15	47	0.254	lib/U/AgreeZlib.v	borderline: written here	
 lib/AgreeLift.v	15	12	57	0.197	lib/Contract.v	written here	
@@ -143,7 +142,7 @@ lib/ReallocCert.v	0	0	12	0.000	-	written here
 lib/RelimCut.v	26	25	140	0.156	lib/Reusable/YQ05.v	made from (run of 11)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YQ05.v; 126 of its 146 lines of code are new or changed and 461 lines of the source are left out. *)
 lib/Reusable/DriverPack.v	139	124	211	0.400	lib/Reusable/YO04.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO04.v; 194 of its 217 lines of code are new or changed and 155 lines of the source are left out. *)
 lib/Reusable/DriverSlots.v	22	17	114	0.093	lib/Reusable/YO05.v	written here	
-lib/Reusable/GIWalk.v	27	14	83	0.113	lib/Reusable/YL01.v	written here	
+lib/Reusable/GIWalk.v	27	15	83	0.120	lib/Reusable/YL01.v	written here	
 lib/Reusable/PlaceCap.v	0	0	25	0.000	-	written here	
 lib/Reusable/PlaceGap.v	19	14	202	0.064	lib/Reusable/YM01.v	written here	
 lib/Reusable/YImgTop.v	0	0	2	0.000	-	written here	
@@ -280,7 +279,7 @@ lib/U/Prog/reac_scene_struct.v	45	39	87	0.398	lib/Prog/RcParseLib.v	made from (r
 lib/U/ReallocCert.v	0	0	12	0.000	-	written here	
 lib/U/Reusable/DriverPack.v	353	310	211	1.000	lib/Reusable/DriverPack.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/DriverPack.v, with its module paths changed. *)
 lib/U/Reusable/DriverSlots.v	22	17	114	0.093	lib/Reusable/YO05.v	written here	
-lib/U/Reusable/GIWalk.v	27	14	83	0.113	lib/Reusable/YL01.v	written here	
+lib/U/Reusable/GIWalk.v	27	15	83	0.120	lib/Reusable/YL01.v	written here	
 lib/U/Reusable/PlaceCap.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/PlaceGap.v	19	14	202	0.064	lib/Reusable/YM01.v	written here	
 lib/U/Reusable/R/Cfg.v	0	0	0	0.000	-	written here	

@@ -3,8 +3,9 @@
 (* Modified by Theorem Labs, 2026-11: ported to the model, comments removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM09. Import SM09. Import SM09.Prelim. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM01. Import SM01. Import SM01.Monad. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import KInv. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import PState.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.Prelim. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM01. Import SM01. Import SM01.Monad. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KInv. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import PState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -157,7 +158,7 @@ Proof. intros L pbrk v mo K. destruct K. constructor; assumption. Qed.
 (* KL at the launch, from KL_resv_init and KL_vin_init. The one launch proof of
    this lineage's ledger: Spec/ModelInv GI_init and Spec/LB_Init QI_init both apply it. R is the ledger's reserved
    list, given as an equation so that callers can pass Lib/Image reservedZ (which unfolds to map wwZ). *)
-(* (B1): the launch's ledger may be any sub-list of the launch's whole vm_reserved; KL_init (the image's part, as
+(* the launch's ledger may be any sub-list of the launch's whole vm_reserved; KL_init (the image's part, as
    before) and KL_init_full (the image's part and the vDSO pair, end of file) are its two cases. *)
 Lemma KL_init_gen : forall segs brk0 mbase sp lim inp R atop pbrk,
   incl R (map wwZ (vm_reserved (m_vmmaps (init_model (segments_reserved segs) brk0 mbase sp lim inp)))) ->
@@ -237,7 +238,7 @@ Lemma KL_atop_lt : forall L pbrk mo, KL L pbrk mo -> 0 < ld_atop L < 2^63.
 Proof. intros L pbrk mo HK. pose proof (KL_atop_range _ _ _ HK). rewrite alloc_ceiling_val, alloc_ceiling_lo_val in *. lia. Qed.
 
 (* what the kernel ledger says about the vDSO
-   pair, exported for the run-level (A1) lift. Every mapping is free of vm_reserved (kl_mres) and the pair is part
+   pair, exported for the run-level lift. Every mapping is free of vm_reserved (kl_mres) and the pair is part
    of vm_reserved (kl_vin), so a mapping, and any non-empty range the mappings cover (an mprotect'd range may span
    several entries), misses the pair. kl_resv is unchanged: the pair stays out of the heap's ghost ledger. *)
 Lemma kl_map_off_vdso : forall L pbrk mo aw nw,

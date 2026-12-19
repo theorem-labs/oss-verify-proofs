@@ -5,7 +5,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZHooksS StrError GzErrorS GzReadM GzReadFuel GzRunFacts GzReadRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadRunL GzPathS GzReadRunPf.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadLoopD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -97,7 +97,7 @@ Qed.
  
 Lemma rhinv_eofres_errmsg : forall g e m, GzReadM.gz_rhinv g ->
   In e [ZIface.Z_OK; ZIface.Z_BUF_ERROR; ZIface.Z_ERRNO; ZIface.Z_STREAM_ERROR; ZIface.Z_DATA_ERROR; ZIface.Z_MEM_ERROR] ->
-  GzReadM.gz_rhinv (GzReadLoopD.eofres (gz_set_errmsg e m g)).
+  GzReadM.gz_rhinv (GzReadLoopDS.eofres (gz_set_errmsg e m g)).
 Proof.
   intros g e m R HE.
   destruct R as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & _ & H9 & H10 & _ & H12 & H13 & H14 & H15 & H16 & H17 & _ & H19).
@@ -107,7 +107,7 @@ Proof.
            (conj H12 (conj H13 (conj H14 (conj H15 (conj H16 (conj H17 (conj HE H19)))))))))))))))))).
 Qed.
 
-Lemma rhinv_eofres : forall g, GzReadM.gz_rhinv g -> GzReadM.gz_rhinv (GzReadLoopD.eofres g).
+Lemma rhinv_eofres : forall g, GzReadM.gz_rhinv g -> GzReadM.gz_rhinv (GzReadLoopDS.eofres g).
 Proof.
   intros g R.
   destruct R as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & _ & H9 & H10 & _ & H12 & H13 & H14 & H15 & H16 & H17 & H18 & H19).
@@ -118,12 +118,12 @@ Proof.
 Qed.
 
 Lemma INVW_eof : forall g, INVW g -> (negb (gz_eof g =? 0)) && (gz_avail_in g =? 0) = true ->
-  INVW (GzReadLoopD.eofres g).
+  INVW (GzReadLoopDS.eofres g).
 Proof. intros g [[R M] W] _. split; [split|]; [exact (rhinv_eofres g R) | exact M | exact W]. Qed.
 
 Lemma INVW_eof_err : forall g alloc, INVW g -> (negb (gz_eof g =? 0)) && (gz_avail_in g =? 0) = true ->
   (gz_how g =? GZIP) && (gz_err g =? Z_OK) = true ->
-  INVW (GzReadLoopD.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc)).
+  INVW (GzReadLoopDS.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc)).
 Proof.
   intros g alloc [[R _] W] _ _.
   pose proof (GzReadRunPf.msgok_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc) as M.
@@ -141,22 +141,22 @@ Qed.
 Lemma psiL_ge0 : forall g, 0 <= GzReadRunL.gz_psiL g.
 Proof. intros g. exact (proj1 (psiL_range g)). Qed.
 
-Lemma psiL_eofres : forall g, GzReadRunL.gz_psiL (GzReadLoopD.eofres g) = GzReadRunL.gz_psiL g.
+Lemma psiL_eofres : forall g, GzReadRunL.gz_psiL (GzReadLoopDS.eofres g) = GzReadRunL.gz_psiL g.
 Proof. intros g. reflexivity. Qed.
 
  
 Definition eof_err_res (g : gzst) (alloc : option N) : gzst :=
-  GzReadLoopD.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc).
+  GzReadLoopDS.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc).
 
 
 
 Lemma psiL_eof_err : forall g alloc, INVW g -> (negb (gz_eof g =? 0)) && (gz_avail_in g =? 0) = true ->
   (gz_how g =? GZIP) && (gz_err g =? Z_OK) = true ->
-  GzReadRunL.gz_psiL (GzReadLoopD.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc))
+  GzReadRunL.gz_psiL (GzReadLoopDS.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc))
   <= GzReadRunL.gz_psiL g.
 Proof.
   intros g alloc _ EE EG.
-  change (GzReadLoopD.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc))
+  change (GzReadLoopDS.eofres (gz_error_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) alloc))
     with (eof_err_res g alloc).
   assert (Ph : GzReadRun.gz_phi (eof_err_res g alloc) = GzReadRun.gz_phi g) by (destruct alloc; reflexivity).
   assert (Av : gz_avail_in (eof_err_res g alloc) = gz_avail_in g) by (destruct alloc; reflexivity).
@@ -200,7 +200,7 @@ Section SkipW.
   Theorem gz_skip_runW_of_PdL : GzReadRun.gz_skip_runW_stmt.
   Proof using PDL.
     intros g f HR HW.
-    pose proof (GzReadLoopD.gz_skip_loop_runL (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f
+    pose proof (GzReadLoopDS.gz_skip_loop_runL (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f
                   GzReadRunL.gz_psiL INVW (fetch_inst f) INVW_msgok INVW_path INVW_skip_have psiL_skip_have
                   psiL_nonneg psiL_eofmsg INVW_have_nonneg INVW_eof INVW_eof_err f g (conj HR HW)) as H.
     pose proof (psiL_range g) as PR.
@@ -211,12 +211,12 @@ Section SkipW.
   
 
   Theorem gz_skip_runWd_of_PdL : forall g f, GzReadRun.gz_rhinvE g -> GzReadRun.gz_rdW g ->
-    GzRunFacts.gz_runLd (GzReadLoopD.nsk GzReadRunL.gz_psiL g) (GzReadRunL.gz_psiL g + 1) ZHooksD.G0
+    GzRunFacts.gz_runLd (GzReadLoopDS.nsk GzReadRunL.gz_psiL g) (GzReadRunL.gz_psiL g + 1) ZHooksD.G0
       (fun hk => GzReadM.gz_skip_m strerr gzerr (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) hk f f g)
       (gz_blks g) (GzReadRun.rrelI INVW g).
   Proof using PDL.
     intros g f HR HW.
-    exact (GzReadLoopD.gz_skip_loop_runLd (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f
+    exact (GzReadLoopDS.gz_skip_loop_runLd (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f
              GzReadRunL.gz_psiL INVW (fetch_inst f) INVW_msgok INVW_path INVW_skip_have psiL_skip_have
              INVW_have_nonneg INVW_eof INVW_eof_err psiL_ge0 psiL_eofres psiL_eof_err f g (conj HR HW)).
   Qed.

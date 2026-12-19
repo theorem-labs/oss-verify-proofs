@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,9 +8,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac StoreOk Hoare WalkTac MmapSim As0StepLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.StoreOk S8.Hoare S8.WalkTac S8.MmapSim S8.As0StepLib.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem ArtRegs ArtAtomics ArtAtomics2 ArtTac ArtFxTac EbtLeaf EbtAllocG EbtPoison EbtInitCache ArtRuns ArtRunsMem EbtFp EbtPopulate1 EbtCls EbtClsRep EbtSecAllocPost EbtRecycle2C EbtRecycle3L EbtRecycle4S EbtRecycle5B EbrRcyTac EbrRcy3R EbrRcy3D EbrRcy3L EbrRcy4P EbrRcy5A EbrRcy5I EbrRcy5G EbrRcy5T.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S8.ArtRegs S8.ArtAtomics S8.ArtAtomics2 S8.ArtTac S8.ArtFxTac S9.EbtLeaf S9.EbtAllocG S9.EbtPoison S9.EbtInitCache S8.ArtRuns S8.ArtRunsMem S9.EbtFp S9.EbtPopulate1 S9.EbtCls S9.EbtClsRep S9.EbtSecAllocPost S9.EbtRecycle2C S9.EbtRecycle3L S9.EbtRecycle4S S9.EbtRecycle5B S9.EbrRcyTac S9.EbrRcy3R S9.EbrRcy3D S9.EbrRcy3L S9.EbrRcy4P S9.EbrRcy5A S9.EbrRcy5I S9.EbrRcy5G S9.EbrRcy5T.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia1.

@@ -159,6 +159,7 @@ Qed.
 
 Lemma uset_below : forall a, uset a -> a < ATOP.
 Proof.
+  clear D16.
   intros a U. atop_facts. destruct U as [->|[K|[K|[K|[K|K]]]]]; try (unfold A_OUTBUF in *; lia).
   destruct PAY as [(pd & PDI & _)|(N0 & _)]; [| exfalso; lia].
   pose proof (AI_block_bounds AI _ _ _ _ _ _ AH PDI) as (_ & _ & X). cbn [ab_addr ab_size] in X. lia.
@@ -183,6 +184,7 @@ Qed.
 Lemma uset_outside_fsh : forall F N a, ablk F (F + N) -> F mod 8 = 0 -> 0 <= N -> N mod 8 = 0 ->
   uset a -> ~ (Z.shiftr F 3 + 2147450880 <= a < Z.shiftr F 3 + 2147450880 + N / 8).
 Proof.
+  clear D16.
   intros F N a FBK F8 N0 N8 U. pose proof (ablk_lin _ _ FBK) as (K1 & K2 & K3 & K4). unfold AIMG_HI in K1.
   assert (SHB : 2148285440 <= Z.shiftr F 3 + 2147450880 /\ Z.shiftr F 3 + 2147450880 + N / 8 <= 0x10007fff8000).
   { rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8. Z.div_mod_to_equations. lia. }
@@ -193,6 +195,7 @@ Qed.
 
 Lemma client_outside_stk : forall a lo', ATOP <= lo' -> aclient_addr CI LB SP a -> ~ (lo' <= a < SP).
 Proof.
+  clear SP16.
   intros a lo' LO' [H|[(iv & Hiv & Hr)|[(b & Hb & Hr)|(a' & Ha' & ->)]]]; atop_facts.
   - lia.
   - pose proof (AI_aci_img AI iv Hiv) as X. unfold AIMG_HI in X. lia.

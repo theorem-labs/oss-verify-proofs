@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate InflA_Cl2p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6S/InflA_Cl2.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Link the shared inflate_table interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -291,7 +293,7 @@ Section SegB.
                   ltac:(unfold ITFR6p, IMG6P_TOP in *; clear - Csp; lia) ltac:(clear - Csp; lia) ltac:(clear - Csp47; lia)
                   ltac:(clear - Csp; replace (cv_sp v - 224) with (cv_sp v + (-14) * 16) by lia; rewrite Z.mod_add by lia; destruct Csp as (_ & _ & E); exact E)
                   ltac:(unfold ITFR6p; clear - CSb; lia))    
-        as (R3 & M3 & HmsT & T10 & Tret & T2 & Tfr & Tlens & Tcodes & Twork & Tnext & Tbits & TLt & TLw & TRt & TRw & Tsh & Tg & Tag).
+        as (R3 & M3 & HmsT & T10 & Tret & T2 & Tfr & Tlens & Tcodes & Twork & Tnext & Tbits & TLt & TLw & TRt & TRw & Tsh & Tg & TableFrame).
       { intros x Hx. apply Mmap_f. unfold ITFR6p in Hx. clear - Hx. lia. }
       { exact Mmap_S. }
       { exact Mrod. }
@@ -304,6 +306,7 @@ Section SegB.
       { intros X; discriminate X. }
       { intros _; clear - QD; lia. }
       { lia. } { clear - NX1; lia. } { cbn [it_room]; unfold ENOUGH_DISTS; clear - NX1; lia. }
+      pose proof (DecodeTable.Spec.read TableFrame) as Tag.
       change (inflate_table DISTS (is_lens s) (is_nlen s) (is_ndist s) (is_codes s) (is_next s) 6 (is_work s)) with (cd_call2 s) in *.
       set (r2 := cd_call2 s) in *.
        

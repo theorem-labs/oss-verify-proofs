@@ -397,10 +397,11 @@ Section Main.
         exact (stk_merge psegs m2 lo SP (bv_unsigned sp) ST2
                  (stk_merge psegs m2 SP (SP + 112) (bv_unsigned sp) SB SC ltac:(lia)) ltac:(lia)). }
       split; [exact ERR2|]. split; [exact AUX2|].
-      split; [replace (zlength (@nil Z)) with 0 by reflexivity; clear - DL; lia|]. split; [constructor|].
+      split; [change (0 <= dlen); clear - DL; lia|]. split; [constructor|].
       split.
       { pose proof (DST2G m2 PR2) as DST2.
-        replace (zlength (@nil Z)) with 0 by reflexivity. rewrite Z.sub_0_r.
+        change (rw_cells psegs m2 dst [CB 0 []; CB (Z.to_nat (dlen - 0)) junk]).
+        rewrite Z.sub_0_r.
         eapply rw_cells_recast; [exact DST2| | |].
         - destruct DST2 as [[W _] _]. split; [cbn; reflexivity|]. exact W.
         - cbn. reflexivity.

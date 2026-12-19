@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bignum/proofs/lib/BgA/D_tr1.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 92 of its 100 lines of code are new or changed and 391 lines of the source are left out. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS.
@@ -39,9 +41,11 @@ Definition dpostA (Σ : rts RT) (PMc : Model -> Prop) (ra sp gp tp s0 s1 s2 s3 s
     (lo : Z) (W : list (Z * Z)) (cost : Z) (m : mem) (K : word -> mem -> Prop) : config -> Prop :=
   fun c => exists Σ' : rts RT,
     ASTA RT Σ' PMc (fun ms => exists (v : word) (m' : mem), ret_stF ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 v m' ms
-         /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
-         /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) W m m'
-         /\ K v m') c
+         /\ ReturnFrame.post
+              (ReturnFrame.shadow (aclient (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp))
+                (outside W) m m' (rt_after RT Σ' (bv_unsigned sp) lo m m')
+                (rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) W m m') (fun H => H))
+              (K v m')) c
     /\ za_same RT Σ Σ' cost.
 
 Hypothesis AF : art_facts RT.

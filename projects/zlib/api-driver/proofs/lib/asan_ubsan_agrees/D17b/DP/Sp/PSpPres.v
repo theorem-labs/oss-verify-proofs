@@ -8,6 +8,7 @@
 
 
  *)
+(* Modified by Theorem Labs, 2026-12. Use the shared client memory frame. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require AddrP.
 (* tablify: table AddrP.v md5                                 , map                *)
@@ -18,6 +19,7 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Malloc Require Impor
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Spec Require Import Prelim PState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require Import DPImg RMallocRep RMallocTree RMalloc_iface.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Client.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -25,23 +27,24 @@ Open Scope Z_scope.
 Section Pres.
   Context {rc : runConstT}.
 
+  Local Abbreviation writable := (fun m x => wview psegs m x <> None).
+
   Definition rpres (LB : list block) (SP : Z) (X : Z -> Prop) (m m' : word -> option byte) : Prop :=
     forall a, 0 <= a < 2^64 -> rclient_addr LB SP a -> ~ X a ->
-      m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None).
+      Client.kept_cell wa psegs m m' a.
 
   Lemma rpres_refl : forall LB SP X m, rpres LB SP X m m.
-  Proof. intros LB SP X m a _ _ _. split; [reflexivity| intros W; exact W]. Qed.
+  Proof. intros LB SP X m. exact (Client.same writable (rclient_addr LB SP) X m). Qed.
 
   Lemma rpres_trans : forall LB SP X m1 m2 m3, rpres LB SP X m1 m2 -> rpres LB SP X m2 m3 -> rpres LB SP X m1 m3.
-  Proof.
-    intros LB SP X m1 m2 m3 H1 H2 a Ha HC HX. destruct (H1 a Ha HC HX) as [E1 W1]. destruct (H2 a Ha HC HX) as [E2 W2].
-    split; [congruence| auto].
-  Qed.
+  Proof. intros LB SP X m1 m2 m3. exact (Client.chain writable (rclient_addr LB SP) X m1 m2 m3). Qed.
 
   Lemma rpres_weaken : forall LB LB' SP SP' (X X' : Z -> Prop) m m',
     rpres LB SP X m m' -> SP <= SP' -> (forall b, In b LB' -> In b LB) -> (forall a, X a -> X' a) -> rpres LB' SP' X' m m'.
   Proof.
-    intros LB LB' SP SP' X X' m m' H HS HL HX a Ha HC NX. apply H; [exact Ha| | intros Xa; apply NX, HX, Xa].
+    intros LB LB' SP SP' X X' m m' H HS HL HX.
+    refine (Client.restrict writable (rclient_addr LB SP) X (rclient_addr LB' SP') X' m m' H _ HX).
+    intros a HC.
     destruct HC as [HC|[HC|(b & Hb & Hr)]]; [left; lia| right; left; exact HC| right; right].
     exists b. split; [apply HL; exact Hb| exact Hr].
   Qed.
@@ -49,11 +52,7 @@ Section Pres.
   (** composing fragments with different exclusion sets: the union *)
   Lemma rpres_trans_union : forall LB SP (X1 X2 : Z -> Prop) m1 m2 m3,
     rpres LB SP X1 m1 m2 -> rpres LB SP X2 m2 m3 -> rpres LB SP (fun a => X1 a \/ X2 a) m1 m3.
-  Proof.
-    intros LB SP X1 X2 m1 m2 m3 H1 H2. eapply rpres_trans.
-    - eapply rpres_weaken; [exact H1| lia| intros b Hb; exact Hb| intros a Xa; left; exact Xa].
-    - eapply rpres_weaken; [exact H2| lia| intros b Hb; exact Hb| intros a Xa; right; exact Xa].
-  Qed.
+  Proof. intros LB SP X Y m n p. exact (Client.union writable (rclient_addr LB SP) X Y m n p). Qed.
 
   (** a silent machine fragment: footprint [W]; every interval of W is inside X or strictly between the heap top and SP *)
   Lemma rpres_of_munch : forall s LB SP lo (X : Z -> Prop) W m m',
@@ -78,8 +77,9 @@ Section Pres.
   Proof.
     intros LB SP X m m' A bs HP (H0 & H1 & HB) HR NX. split; [exact H0|]. split; [exact H1|].
     intros i Hi. rewrite <- (HB i Hi). unfold mrd.
-    destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(eapply rclient_range_addr; [exact HR|lia]) ltac:(apply NX; lia)) as [E _].
-    rewrite E. reflexivity.
+    pose proof (Client.unchanged writable (rclient_addr LB SP) X m m' (A + Z.of_nat i)
+      HP ltac:(lia) ltac:(eapply rclient_range_addr; [exact HR|lia]) ltac:(apply NX; lia)) as E.
+    change (m' (wa (A + Z.of_nat i)) = m (wa (A + Z.of_nat i))) in E. rewrite E. reflexivity.
   Qed.
 
   Lemma rpres_wr_at : forall LB SP X m m' A n,
@@ -102,5 +102,6 @@ Section Pres.
   (** addresses whose bytes are unchanged keep [None] (the relro page stays pristine) *)
   Lemma rpres_none : forall LB SP X m m' a,
     rpres LB SP X m m' -> 0 <= a < 2^64 -> rclient_addr LB SP a -> ~ X a -> m (wa a) = None -> m' (wa a) = None.
-  Proof. intros LB SP X m m' a HP Ha HC NX E. destruct (HP a Ha HC NX) as [E' _]. rewrite E'. exact E. Qed.
+  Proof. intros LB SP X m m' a HP Ha HC NX E.
+    exact (eq_trans (Client.unchanged writable (rclient_addr LB SP) X m m' a HP Ha HC NX) E). Qed.
 End Pres.

@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import Contract.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK11 YM05.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0d YO0u YO10 YN03 YN2b.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO0u U.Reusable.YO10 U.Reusable.YN03 U.Reusable.YN2b.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable.R Require Import Cfg.
 Import ListNotations.
 Local Open Scope Z_scope.

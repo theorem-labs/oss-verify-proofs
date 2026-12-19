@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseAsan.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Arr Cells Frame Mem Step MState.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS GzOpenSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg SASpFrame ShadowA RTlsA LayoutA ArmStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA ASpKitSA ASpPresSA ArmFrameKitSA ArmLocalKitSA ShzArithA
-  DriverCallerFrameA DriverSyncUnwindA DriverStackOperationA DriverCloseSiteA PinnedGzipCloseA GzipInitNativeA GzipInitializeA.
+  DriverCallerFrameA DriverSyncUnwindA DriverStackOperationA DriverCloseSiteA GzipInitNativeA GzipInitializeA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipOpenOperationA BuildModePathStartA BuildModePathA GzipOpenArmA
   GzipOpenCarryA GzipOpenTraceA GzipOpenModeEntryA GzipOpenModeFrameA GzipOpenModeMemoryA GzipOpenModeResultA GzipWriterCompressionA SA_A37_proof.
 Import ListNotations.
@@ -99,7 +100,7 @@ Proof.
 Qed.
 Theorem operation : DriverStackOperationA.at_dispatch resv 35%N.
 Proof.
-  apply GzipOpenOperationA.operation,supplied. exact (PinnedGzipCloseA.close resv
+  apply GzipOpenOperationA.operation,supplied. exact (CloseAsan.close resv
     (GzipWriterCompressionA.remaining resv) (GzipInitializeA.initialize resv (GzipInitNativeA.initialize resv))).
 Qed.
 End Caller.

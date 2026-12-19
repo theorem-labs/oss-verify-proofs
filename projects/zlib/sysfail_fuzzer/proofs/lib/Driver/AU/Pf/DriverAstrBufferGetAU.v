@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require KeepDefsSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrQueryAU DriverAstrRepAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
@@ -124,7 +125,7 @@ Section Buffer.
       split; [rewrite EMS; unfold BufferContractAU.ret37, arm_regsSAU; do 16 eexists; reflexivity|].
       split; [exact FRM|]. split; [exact (conj FPA' (conj MC' (conj (ex_intro _ lo (ex_intro _ mid DF')) DK')))|].
       split; [exact PR'|]. split; [exact RM|]. split; [exact A0R|]. exists g.
-      unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.SA_A37_proof.src37. split; [lia|]. split; [exact SL|]. split; [exact HN|].
+      unfold ShadowGzipHandle.source. split; [lia|]. split; [exact SL|]. split; [exact HN|].
       split; [exact HK|]. split; [exact HG|]. split; [rewrite SAU_A54_cl.hg_dh54; symmetry; exact EE|reflexivity].
     - exists 0, fc, m', (set_pc c pc1).
       split; [rewrite EMS; unfold BufferContractAU.ret37, arm_regsSAU; do 16 eexists; reflexivity|].

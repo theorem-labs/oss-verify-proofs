@@ -195,7 +195,7 @@ Proof using HAF HAS HFS HHI HIMG HLb HPQD HRF HS8 HSPq Hcf Hhl Hsa LDP LFC RDP R
   destruct (HPQD F mem0 mem S p PBL ds ra sp sa t RNG FC DL HL HM DP BC OL SL MC R1 m1 m h n (zw QRET) SPq
               HH RFC RDP Hhl LFC LDP HC HZ HSBm HPQ HLh ltac:(lia) EVT HSPq A10 A11 A12
               ltac:(rewrite (Hfr1 2%bv eq_refl); exact P2) A1 RET)
-    as (R2 & m2 & Hms2 & HC2 & HP2 & HLh2 & W2 & Hfr2).
+    as (R2 & m2 & Hms2 & (HC2 & HP2 & HLh2) & W2 & Hfr2).
   assert (B9 : getr R2 9 = zw sa) by (rewrite (Hfr2 9%bv eq_refl), (Hfr1 9%bv eq_refl); exact P9).
   assert (B18 : getr R2 18 = zw n) by (rewrite (Hfr2 18%bv eq_refl); exact A18).
   assert (B19 : getr R2 19 = zw 1) by (rewrite (Hfr2 19%bv eq_refl), (Hfr1 19%bv eq_refl); exact P19).

@@ -10,7 +10,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import A
 (* tablify: table AddrEP.v md5                                  *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import PropExec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import CatExec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import CatSim. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import SeqExec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import StoreOk. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import Hoare. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import Frame. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import RefMemcpyLib. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import FuzzMem. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import D17b.P6AdlerBase. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import D17b.P6AdlerIface. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import D17b.P6Adler.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import PropExec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import CatExec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import CatSim. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import SeqExec. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import StoreOk. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import Hoare. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import Frame. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import RefMemcpyLib. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import FuzzMem. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import D17b.P6AdlerBase. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import D17b.P6AdlerIface.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require CombinedP.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.cks Require Import CkTables CkModel CkMathAdler.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel MemFill.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import ZIface ZChecksum ZChkAdl AdlerModel.
@@ -43,20 +44,21 @@ Proof.
     apply (rdn_nth _ mem (length d)); [exact Hrd | lia]. }
   destruct (rdn_bytes_at RSEGS mem (length d) P ltac:(lia) ltac:(lia) Hrd1) as (bs' & Hbs' & Hmap').
   unfold zw, DPImg.psegs in Hrd. rewrite Hrd in Hbs'. injection Hbs' as <-.
-  destruct (p6_adler32 regs mem s6p_rom ra usp adler P len len H1 Hret H2 H10 H11 H12
+  destruct (Contracts.Adler.CombinedP.call regs mem s6p_rom ra usp adler P len len H1 Hret H2 H10 H11 H12
               ltac:(lia) ltac:(apply Z.mod_small; lia) Ha HP ltac:(lia) ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia])
               Hbelow (ROM6p_img_ok _ HROM) Hrd1)
-    as (r & m' & Hms & Hv & Hk & Hfm).
+    as (r & m' & Hms & Hv & Hk & Hfm & Unchanged).
   exists r, m'. split; [|split; [|split; [|split; [|split]]]].
   - replace (zw A6P_ADLER32) with ((waddr! AddrP.f_adler32) : word) by (apply bv_eq; reflexivity). exact Hms.
-  - rewrite <- (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D6S.CalleeKits6_free.getr_nz r 10 eq_refl), Hv. subst len. rewrite Nat2Z.id, <- Hmap'.
+  - change (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr r 10 = Z_to_bv 64
+        (adler32_z_model adler (bytes_at RSEGS mem P (Z.to_nat len)))) in Hv.
+    rewrite <- (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D6S.CalleeKits6_free.getr_nz r 10 eq_refl), Hv. subst len. rewrite Nat2Z.id, <- Hmap'.
     change (map (fun b : byte => bv_unsigned b) d) with (bZ d).
     rewrite (adler32_z_model_exact adler (bZ d)) by first [lia | apply bZ_range]. reflexivity.
   - rewrite <- (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D6S.CalleeKits6_free.getr_nz r 2 eq_refl), <- H2. apply Hk. cbn. tauto.
   - apply (frame_of_keeps callee_saved c_clob regs r Hk). vm_compute. reflexivity.
-  - intros x Hx. apply (proj1 Hfm). cbn [outside]. split; [|exact I].
-    unfold in_rng. change (Z_to_bv 64 (usp - 32)) with (zw (usp - 32)). rewrite u_zw_small by lia. cbn in Hx. lia.
+  - intros x Hx. apply Unchanged. cbn in Hx |- *. lia.
   - exact (proj2 Hfm).
 Qed.
 End FXG.

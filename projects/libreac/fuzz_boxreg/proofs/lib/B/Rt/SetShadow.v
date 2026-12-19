@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the shadow-fill entries __asan_set_shadow_00 (0x546bc) and __asan_set_shadow_f5 (0x547c4) of libreac/fuzz_grant, over the asan-state definitions and the musl memset walk of the cgif_file_fuzzer proof as libreac/fuzz_grant holds them; one image instead of the two-image selector; addresses; module names; tfxsegs and TfxSyms become tfibsegs and GrantSyms. *)
 (* Modified by Theorem Labs, 2026-10: copied from libreac/fuzz_grant's lib/A/Rt/SetShadow.v for libreac/fuzz_boxreg: only __asan_set_shadow_f5 (0x54060; boxreg's program never calls __asan_set_shadow_00), its GOT slot 0x98ed8 and _ZN14__interception11real_memsetE 0x9ad28 (-> memset 0x92588), all read from fuzz_boxreg.asan; GrantSyms becomes BoxregSyms; module names. *)
 (* Modified by Theorem Labs, 2026-10: image B (fuzz_boxreg.asan-ubsan, pin 7620eb05e0adf5cb): this file's image-A text (lib/A/Rt/SetShadow.v) with modules lib.B and the four image values read from the asan-ubsan pin by decoding the stub: __asan_set_shadow_f5 0x540c0 (24 bytes; A 0x54060), its auipc+ld GOT slot 0x992f8 (A 0x98ed8) holding __interception::real_memset 0x9b148 (A 0x9ad28), which holds memset 0x929ac (A 0x92588); boxreg's B listing agrees (lib/B/Prog/BoxBAddr.v:31). The corollary at the end states it in the form of BoxBClose.v's row 16 (H_RT_SSF5_B). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import AB1v AB1w AE34 AF0l AF0m AF0x AE2y AE3d.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YN32.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

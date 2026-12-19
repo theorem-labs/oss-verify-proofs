@@ -2623,7 +2623,7 @@ Qed.
     ([root + curr <= MAXBITS]); here it is the premise that keeps the
     second-level drop from underflowing. *)
 (** RETIRED 2026-08-19 (chain repair; retention convention): the original
-    table-wide spelling, kept as the named target for farm-ported
+    table-wide spelling, kept as the named target for cluster-ported
     consumers/refutations.  FALSE at reachable states.  Consumed by
     NOTHING in this tree. *)
 Definition chain_fit_all (ch : Z -> bool) (t : ztbl) : Prop :=

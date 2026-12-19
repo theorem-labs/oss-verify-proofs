@@ -9,11 +9,11 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS DASImg GzC
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintShadowA.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipPinA.
 Local Open Scope Z_scope.
 Local Notation mem := (word -> option byte).
 Local Notation image := DASImg.psegsAS.
-Definition pin segs loc (m : mem) tp := GzCallA.gz_locale_pinA segs loc m tp /\
-  ro_cells segs m (loc+40) [C8 (Z_to_bv 64 0)] /\ GzipPrintShadowA.prefix_clean m.
+Definition pin := GzipPinA.pin.
 Lemma zero_pin segs loc m tp : pin segs loc m tp -> LocPin0SA.gz_locale_pin0A segs loc m tp.
 Proof. intros [original [zero _]]. exact (conj original zero). Qed.
 Lemma make_pin segs loc m tp : LocPin0SA.gz_locale_pin0A segs loc m tp -> GzipPrintShadowA.prefix_clean m -> pin segs loc m tp.

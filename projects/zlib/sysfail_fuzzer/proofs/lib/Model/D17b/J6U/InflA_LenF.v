@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate InflA_LenF to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6U/InflA_LenF.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the inflate_fast return layout and frame rules. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU Require AddrU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -319,7 +321,7 @@ Section LenFast.
     destruct (IF M1 (cv_sp v - 416) (zw (addr! (AddrU.f_inflate + 0x1b34))) (iset_head sR (cv_hd v)) cM r (cv_ZP v) (cv_S v) (cv_I0 v) (cv_P0 v) (cv_WB v) R3 PRE Hmsg
                 ltac:(clear - Rout Rlf0 PNO; lia) A1 ltac:(replace (cv_sp v - 416 + 160) with (cv_sp v - 256) by (clear; lia); exact A2) A10 A11 Hok')
       as (R4 & m' & Hms & B2 & Bkept & POST). clear IF.
-    unfold FPOST in POST. cbv zeta in POST.
+    unfold FPOST, FastResult.post, FastResult.with_output in POST. cbv zeta in POST.
     change (inflate_fast (mkW (iset_head sR (cv_hd v)) cM r)) with (inflate_fast (InflatePHead.whd (mkW sR cM r) (cv_hd v))) in POST.
     rewrite InflatePHead.hob_inflate_fast in POST. unfold InflatePHead.whd in POST. cbn [w_s w_c w_r] in POST.
     destruct POST as (Pr & Pin & (Pti & Pto & Pad & Pdt) & Plen & Pb & Pcells & Pz0 & Pz8 & Pz24 & Pz32 & Psc & Pmsg & Pag & Pgrow & Pnin & Pnout & Phold & Pbits).

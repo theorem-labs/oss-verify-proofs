@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDirect Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -52,7 +54,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA LblNo
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU GzStateAU ZtRepA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require BufferHeapPostAU BufferMachineAU GzErrorCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBufferS.
@@ -71,26 +73,30 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBoundS ZHook
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DirectBindingAU DirectEffectsAU DirectRepresentationAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DirectEffectsAU DirectRepresentationAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipDirectRun GzArmRdF2 GzReadRun GzReadM.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP SysCellsP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A55_H.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipDirectFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzDirectSAU GzReadSAUW2.
 Definition look_depth := ARM_STACK_A - SAU_DS_FRAME - 48.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzHeapCloseAU DriverAstrGzipAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LocPin0SAU PenvA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipRuntimePinAU GzipDirectPinnedBindingAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipRuntimePinAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require SAU_s0kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AciLocaleSAU.
+Definition runtime := GzipRuntimePinAU.pin DAUSImg.psegsAUS AciLocaleSAU.LOCP_SAU.
+
 Section Direct.
   Context {rc:runConstT}.
   Lemma call_at resv F FB RNG (d:DS) (s:PStateA) (m:mem) c sv i e g p (FR:bvmap 5 word) (fc:bv 32)
      (x1 x3 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31:word) :
+    GzipDirect.Spec.contract (GzipDirect.Combined.selected resv look_depth runtime p g d s) ->
 
     GzipInterceptorPointerAU.pointer m -> SysState.sysm_file_size (zt_sys (d_t d)) <= SysState.FILE_MAX -> SysAbsentOk.sys_absent_ok (zt_sys (d_t d)) ->
     1 <= d_steps d -> GzBoundS.gz_runU (d_steps d - 1) g -> d_alloc_n d + 4 < 2^31 ->
     actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> length sv=13%nat ->
     fpA F RNG -> MemInvAc librep hp AI (arm_ctxA F FB) RNG d s m c ->
-    (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> SA_A37_proof.src37 d c i e g p ->
+    (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> ShadowGzipHandle.source d c i e g p ->
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv -> bv_unsigned x1 mod 2=0 -> frm0 fc ->
     LocPin0SAU.gz_locale_pin0A psegsAUS AciLocaleSAU.LOCP_SAU m (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ATP) ->
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplA.implMDA RNG (ZHooksS.zliftS (amallocD resv) afreeD ZHooksD.G0 (fun hk=>GzqM.gzdirect_hm hk g) d) s
@@ -106,7 +112,7 @@ Section Direct.
       (MS (mkR x1 (wz (ac_s1 F)) x3 (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ATP) x5 x6 x7 x8 x9 (wz p) x11 x12 x13 x14 x15 x16 x17
         x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31) FR (wz AddrAUS.f_gzdirect) fc None m (seg_rom psegsAUS)).
   Proof.
-    intros live FILE ABS ST RUNB AC OK ESP BK LEN FP MC DF DK DI SRC RSV R2 FC locale_zero.
+    intros Service live FILE ABS ST RUNB AC OK ESP BK LEN FP MC DF DK DI SRC RSV R2 FC locale_zero.
     pose proof (proj1 locale_zero) as LOC.
     pose proof SRC as (PV & SL & HN & HK & HG & HE & PW). rewrite <-HE in HK,HG.
     destruct (proj1 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_minvA.MemInvAc_iff librep hp AI _ _ _ _ _ _) MC) as (LA & LBL & er & MO).
@@ -141,7 +147,7 @@ Section Direct.
     assert (steps : 1 <= d_steps d <= 65536).
     { pose proof (vw_steps _ WF). pose proof (vw_budget _ WF). pose proof (vw_step_max _ WF). lia. }
     assert (small : GzBoundS.gz_bndU g).
-    { apply (SU_A55_H.gz_bndU_of_runU55 (d_steps d - 1) g); [lia|exact RUNB]. }
+    { apply (GzipDirectFacts.gz_bndU_of_runU55 (d_steps d - 1) g); [lia|exact RUNB]. }
     assert (msg : GzReadRun.gz_msgok g) by (eapply DirectRepresentationAU.message; exact (proj1 HI)).
     assert (SW : SysState.sys_wf (zt_sys (d_t d))).
     { eapply SysCellsP.sys_cells_wf. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_minvA.MemInvAo in MO.
@@ -152,7 +158,7 @@ Section Direct.
     assert (env:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.PenvA.penvA RNG m) by (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_minvA.MemInvAo in MO;tauto).
     pose proof (GzipRuntimePinAU.make_pin _ _ m _ locale_zero
       (proj1 (SAU_s0kit.pfx_of_penv RNG m (proj1 env) (proj2 env))) live) as pinned.
-    pose proof (GzipDirectPinnedBindingAU.selected_at resv look_depth p g d s ltac:(unfold look_depth,ARM_STACK_A,SAU_DS_FRAME;lia) ltac:(apply Z.leb_le;reflexivity)) as GZD.
+    pose proof (GzipDirect.Combined.lower resv look_depth runtime p g d s Service) as GZD.
     specialize (GZD (ac_L F) RNG x1 (wz (ac_s1 F)) x3 (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ATP) x5 x6 x7 x8 x9 (wz p) x11 x12 x13 x14 x15 x16 x17
       x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 FR fc m (ac_lb F++LA) LBL (ac_fk (arm_ctxA F FB))
       pinned (ac_lo F) (ac_ab F) PTR (proj1 PV) (proj1 HI) IH).
@@ -170,7 +176,7 @@ Section Direct.
     eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplAKit.implMDA_mono.
     { eapply (DirectEffectsAU.facts resv RNG d s i g _ _ DI HG PB AC SW); [intro mr; destruct (proj1 (proj2 HI) mr) as (R & W & _); exact (conj R W)|exact msg|exact errno|exact CAL]. }
     intros [[v g'] d'] s' R' ms' (POST & EQ & GV & ZE & TK & ER' & SO & RF). cbn [fst snd] in *.
-    assert (VR : -2^31 <= v < 2^31) by (rewrite EQ; pose proof (SU_A55_H.gzdirect_m_range55 g'); lia).
+    assert (VR : -2^31 <= v < 2^31) by (rewrite EQ; pose proof (GzipDirectFacts.gzdirect_m_range55 g'); lia).
     destruct POST as (u5 & u6 & u7 & u11 & u12 & u13 & u14 & u15 & u16 & u17 & u28 & u29 & u30 & u31 & FR' & fc' & m' & LBL' & -> &
       POST & REP & IHP & RRD & KEEP & MAPS & BYTES & REX).
     pose proof (f_equal d_h ZE) as DH. cbn [d_h sd_alloc_n sd_t sd_blocks] in DH.

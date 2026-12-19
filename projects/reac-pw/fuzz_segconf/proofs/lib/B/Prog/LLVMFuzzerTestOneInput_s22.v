@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the assembly of the inlined words_of of LLVMFuzzerTestOneInput's ASan walk (plugin-hostd/fuzz_command, 0x86718 .. 0x8693c) from its segment lemmas, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh5.v (cl_A_okX: a function's statement from the CL_*_stmtX segment statements) and A/ACfj.v (a loop closed by well-founded induction over its segment lemmas). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_s47.v, with its module paths and module names changed; 21 of its 45 lines of code are new or changed and 61 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the walk of
    segment S14 (0x85b0c .. 0x85d00 with the "continue" join and latch 0x85b58 .. 0x85b94: the head of the inlined
    m_declared loop at turn i) of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0).
@@ -34,7 +35,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05 YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtSeg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa SegPaLib.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_c SegInstB LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_s22k.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require

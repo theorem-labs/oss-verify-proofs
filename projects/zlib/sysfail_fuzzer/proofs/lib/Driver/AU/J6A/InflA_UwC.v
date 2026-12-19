@@ -1,8 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_updwinStmtS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_UwB.
 Import ListNotations.
@@ -89,20 +89,20 @@ Lemma uw_out_uwc : forall (s : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.sp
   (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wsize s <> 0 -> 0 <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wnext s <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wsize s) -> 0 <= copy ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.A_updwinStmtS.uw_out (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wbits s) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wsize s) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_whave s) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wnext s) copy
       (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_UwB.fbytes (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.ZIface.arr_get (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_window s)) (2 ^ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wbits s)) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_UwB.fbytes (fun i => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.ZIface.arr_get src (e - copy + i)) copy)
-  = (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_whave (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc s src e copy), OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wnext (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc s src e copy),
-     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_UwB.fbytes (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.ZIface.arr_get (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_window (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc s src e copy))) (2 ^ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wbits s)).
+  = (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_whave (WindowUpdate.Core.uwc s src e copy), OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wnext (WindowUpdate.Core.uwc s src e copy),
+     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_UwB.fbytes (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.ZIface.arr_get (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_window (WindowUpdate.Core.uwc s src e copy))) (2 ^ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.is_wbits s)).
 Proof.
   intros s src e copy Hwb Hlen Hws Hwn Hc0.
   assert (Hp : 2 <= 2 ^ is_wbits s) by (replace 2 with (2 ^ 1) at 1 by reflexivity; apply Z.pow_le_mono_r; lia).
-  assert (E1 : is_wnext (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_wnext s)
-               /\ is_whave (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_whave s)
-               /\ is_window (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) = is_window s)
-    by (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1; destruct (is_wsize s =? 0); repeat split; reflexivity).
+  assert (E1 : is_wnext (WindowUpdate.Core.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_wnext s)
+               /\ is_whave (WindowUpdate.Core.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_whave s)
+               /\ is_window (WindowUpdate.Core.uw_s1 s) = is_window s)
+    by (unfold WindowUpdate.Core.uw_s1; destruct (is_wsize s =? 0); repeat split; reflexivity).
   destruct E1 as (Ewn & Ewh & Ewin).
   assert (Hwn0 : 0 <= (if is_wsize s =? 0 then 0 else is_wnext s) <= 2 ^ is_wbits s).
   { destruct (Z.eqb_spec (is_wsize s) 0) as [Z0|Z0]; [lia|]. destruct Hws as [H|H]; [contradiction|].
     specialize (Hwn Z0). lia. }
-  unfold A_updwinStmtS.uw_out, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_dist, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_ws. cbv zeta.
+  unfold A_updwinStmtS.uw_out, WindowUpdate.Core.uwc, WindowUpdate.Core.uw_dist, WindowUpdate.Core.uw_ws. cbv zeta.
   rewrite Ewn, Ewh, Ewin.
   set (ws := 2 ^ is_wbits s) in *.
   set (wn := if is_wsize s =? 0 then 0 else is_wnext s) in *.

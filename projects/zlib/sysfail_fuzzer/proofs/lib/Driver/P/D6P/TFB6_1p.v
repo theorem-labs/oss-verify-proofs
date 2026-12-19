@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TFB6_1p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/TFB6_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -40,21 +41,13 @@ Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropEx
  
 Lemma BR_self : forall F Fc mem0 S p PBL m s,
   BR6p F mem0 S p PBL m s -> BR6p Fc m S p PBL m s.
-Proof.
-  intros F Fc mem0 S p PBL m s (A & B & C & D & E & G & H & I & J). unfold BR.
-  repeat (split; [assumption|]). split; [apply agree_out_refl|]. split; [exact H|]. split; [exact I|]. intros x Hx; exact Hx.
-Qed.
+Proof. exact (Tree.Result.focus _ _ _ _). Qed.
 
  
 Lemma BR_back : forall F Fc mem0 S p PBL m m' s0 s,
   BR6p F mem0 S p PBL m s0 -> BR6p Fc m S p PBL m' s -> (forall x, in_franges Fc x -> in_franges F x) ->
   BR6p F mem0 S p PBL m' s /\ agree_out Fc m m'.
-Proof.
-  intros F Fc mem0 S p PBL m m' s0 s HB HB' HFc.
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
-  split; [| exact Hag].
-  eapply BR_rebase; [exact HB|]. eapply BR_weaken; [exact HB' | exact HFc].
-Qed.
+Proof. exact (Tree.Result.restore _ _ _ _). Qed.
 
  
 Definition Fmin (S PB PBL sp K : Z) : franges := [(S, dsl_SIZE); (PB, PBL); (sp - K, K)].
@@ -248,7 +241,7 @@ Proof.
                 (BRH_min F S p PBL SP 0 HLb) (Fmin_S _ _ _ _ _) Hret' (BR_self F _ mem0 S p PBL m X HB) P10 P1)
     as (R & m' & Hms & HB' & Hfr).
   unfold A6P_INIT_BLOCK in Hms. replace (zw AddrPS.f_init_block) with ((waddr! AddrPS.f_init_block) : word) in Hms by (apply bv_eq; reflexivity).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 0 HF ltac:(lia) HB' (rod_after m m' 0 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HC | exact Hfr].
 Qed.
@@ -300,7 +293,7 @@ Proof.
                 (tsb_src_min m X 32 ltac:(lia) (tsb_src_now m X HB EW Hb)) P10 P11 P12 P13 P2 P1)
     as (R & m' & Hms & HB' & Hfr).
   unfold A6P_TR_STORED_BLOCK in Hms. replace (zw AddrPS.f__tr_stored_block) with ((waddr! AddrPS.f__tr_stored_block) : word) in Hms by (apply bv_eq; reflexivity).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 32 HF ltac:(lia) HB' (rod_after m m' 32 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HC | exact Hfr].
 Qed.
@@ -336,7 +329,7 @@ Proof.
               sth_len := Hlen'; sth_dl := Hdl; sth_bc := Hbc; sth_bl := Hbl; sth_binv := HBI; sth_pbl := HPBL0 |}. }
   destruct (send_tree_run _ m m S p PBL X ra' SP t mc HH' regs P10 P11 P12 P2 P1 Hsafe)
     as (R & m' & Hms & HB' & HPU & Q2 & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 80 HF ltac:(lia) HB' (rod_after m m' 80 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HPU|]. split; [exact HC|]. split; [exact Q2 | exact Hfr].
 Qed.

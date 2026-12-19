@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R6.v, with its module names and numbers changed; 1086 of its 1232 lines of code are new or changed and 1651 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R7tail.v; 1150 of its 1202 lines of code are new or changed and 1180 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R7.v -- GLUE for stage seg_R7 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:674).
    Written by a Theorem Labs lane (piece W2a); single writer.  The pattern is
    glue-pattern.md (a working note, not in this delivery) (worked example lib/A/ACtlG/A5.v).
@@ -117,7 +118,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.Tac_slot A.Prog.S
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.KitMem A.ACtlG.Free81920.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldShadow.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisFrame A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisFrame B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.MemNormF A.MemNormTr.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_set_shadow_cF A.Prog.asan_set_shadowF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.memset.
@@ -987,7 +988,7 @@ Proof.
   rewrite <- E0 in E1.
   assert (Hv : Reusable.YA0n.w_H W3 (Z_to_bv 64 a) = false).
   { destruct (A.ProgBridge.img_vis_W W3) as (_ & _ & Hvis). apply Hvis.
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI. lia. }
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI. lia. }
   rewrite (A.ProgWorld.aview_vis_mrd W3 mem3 a Hv) in E1.
   revert E1. unfold LMem.wa.
   destruct (LMem.mrd A.Img0.rsegs mem3 (Z_to_bv 64 a)) as [x|];
@@ -1105,14 +1106,14 @@ Proof.
                   HAR Hin6) as V.
     rewrite <- Efr in V. change (Reusable.YG00.fs_frame_bytes 6) with 4096 in V.
     exact (proj1 (V ltac:(lia) ltac:(lia))). }
-  assert (VIMG : A.ProgBridge.range_visible (Reusable.YA0n.w_H W3) A.Prog.ImgBounds.IMG_LO
-                   (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO)) by exact (A.ProgBridge.img_vis_W W3).
+  assert (VIMG : A.ProgBridge.range_visible (Reusable.YA0n.w_H W3) B.Prog.ImgBounds.IMG_LO
+                   (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO)) by exact (A.ProgBridge.img_vis_W W3).
   assert (VR266 : LEF.rng RNG (SMo.mrow (ACtlCut.c_in cx) + 266) 8).
   { apply A.ProgBridge.rng_of_visible. apply (A.ProgBridge.range_visible_sub _ _ _ _ _ VIMG);
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   assert (VR56 : LEF.rng RNG (SMo.mrow (ACtlCut.c_in cx) + 56) 4).
   { apply A.ProgBridge.rng_of_visible. apply (A.ProgBridge.range_visible_sub _ _ _ _ _ VIMG);
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   assert (VF68 : LEF.rng RNG (ACtlCutP.Sfr fr + 68) 187).
   { apply A.ProgBridge.rng_of_visible.
     exact (r7t_frsh_vis ly3 S3 W3 mem3 md3 (ACtlCut.c_fpos cx) fr (ACtlCutP.Sfr fr + 68) 187 HAR Hin6 Efr

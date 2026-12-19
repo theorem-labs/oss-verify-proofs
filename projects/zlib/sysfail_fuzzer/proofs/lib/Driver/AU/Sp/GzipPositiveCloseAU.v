@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipCompress Require Spec Combined.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateS.
@@ -66,15 +67,38 @@ Section Branch.
       + eapply buffered; first [eassumption|split; assumption].
       + eapply (GzipDirectSuccessAU.execute resv 7 ok); first [eassumption|intros _; apply Z.leb_le; reflexivity].
   Qed.
-  Lemma complete : remaining -> compression (@PinnedWriteAtAU.zcomp_atAU rc) 8 /\
+  Local Lemma native_calls : remaining -> compression (@PinnedWriteAtAU.zcomp_atAU rc) 8 /\
                                compression (@PinnedWriteAtAU.zcomp_atAU_bufs rc) 7.
   Proof. intro other. exact (PinnedCompDirectAU.complete resv (remaining_direct other)). Qed.
-  Lemma writer_compression : remaining -> bind_depth (write_spec (@PinnedWriteAU.gz_comp_stmtAU rc) (GzCallInstSAU.gzc_aclientA AI)).
+
+  Lemma compress_link : remaining ->
+    GzipCompress.Spec.contract (GzipCompress.Combined.image resv GzipCompress.Combined.Stream) /\
+    GzipCompress.Spec.contract (GzipCompress.Combined.image resv GzipCompress.Combined.Buffered).
   Proof.
-    intro other. destruct (remaining_direct other) as [full _].
+    intro C. destruct (native_calls C) as [Full Short].
+    exact (conj (GzipCompress.Combined.lift resv GzipCompress.Combined.Stream Full)
+                (GzipCompress.Combined.lift resv GzipCompress.Combined.Buffered Short)).
+  Qed.
+
+  Lemma complete : remaining -> compression (@PinnedWriteAtAU.zcomp_atAU rc) 8 /\
+                               compression (@PinnedWriteAtAU.zcomp_atAU_bufs rc) 7.
+  Proof.
+    intro C. destruct (compress_link C) as [Full Short].
+    exact (conj (GzipCompress.Combined.lower resv GzipCompress.Combined.Stream Full)
+                (GzipCompress.Combined.lower resv GzipCompress.Combined.Buffered Short)).
+  Qed.
+
+  Lemma writer_link : remaining ->
+    GzipCompress.Spec.contract (GzipCompress.Combined.image resv GzipCompress.Combined.Writer).
+  Proof.
+    intro other. apply (GzipCompress.Combined.lift resv GzipCompress.Combined.Writer).
+    destruct (remaining_direct other) as [full _].
     intros until B. intros arg value flush_ok handle external_bytes empty request pin pre.
     destruct (PinnedCompDirectAU.direct_dec g) as [direct|elsewhere].
     - eapply (PinnedCompDirectAU.direct resv 8);eassumption.
     - eapply full;eassumption.
   Qed.
+
+  Lemma writer_compression : remaining -> bind_depth (write_spec (@PinnedWriteAU.gz_comp_stmtAU rc) (GzCallInstSAU.gzc_aclientA AI)).
+  Proof. intro H. exact (GzipCompress.Combined.lower resv GzipCompress.Combined.Writer (writer_link H)). Qed.
 End Branch.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipStage Require Spec Plain.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
@@ -14,11 +15,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzErrorSpecDP 
 Section GzAvailInstP.
   Context {rc : runConstT}.
 
-  Theorem gz_avail_instP :
-    @GzReadPW2C.gz_avail_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
-      GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
-      GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
-      GzCallConcP.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC AddrPS.f_gz_avail GzRocDS.GZAVAIL_DEPTH_P.
+  Theorem gz_avail_instP_machine : GzipStage.Plain.native GzipStage.Spec.Refill.
   Proof using.
     eapply (@GzAvailPfP.gz_avail_walkP rc GzCallConcP.gzc_RHEAP GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel
               GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP
@@ -51,4 +48,7 @@ Section GzAvailInstP.
                | exact strlen_spec_r2_proof.strlen_spec_r2 | exact RF_mallocE.rmalloc_spec_e
                | exact SnprintfDynSL_proof.snprintf_dyn_proofSL | exact RF_freeE.rfree_spec_e ].
   Qed.
+
+  Definition gz_avail_instP_contract := GzipStage.Plain.lift GzipStage.Spec.Refill gz_avail_instP_machine.
+  Definition gz_avail_instP := GzipStage.Plain.lower GzipStage.Spec.Refill gz_avail_instP_contract.
 End GzAvailInstP.

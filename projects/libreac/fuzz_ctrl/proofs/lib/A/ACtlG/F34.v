@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 1114 of its 1252 lines of code are new or changed and 873 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F34.v, with its module paths and module names changed; 702 of its 781 lines of code are new or changed and 1173 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F34.v -- GLUE for stage seg_F34 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    `Hypothesis seg_F34`, :658 at glue base, :660, :709 (a Theorem Labs lane's Batch3
    merged); the statement is unchanged).  Written by a Theorem Labs lane
@@ -164,7 +165,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v AE2k AF0m ACfn Img0 A
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACtlK ACtlCut ACtlCutP ShadowRwOn ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorldVisFrame ProgWorldVisWin.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss Mem Frame PropExec.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require SlotModel RcAsanFPLib ImgBounds rng_asan CtrlRo.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.RcAsanFPLib B.Prog.ImgBounds A.Prog.rng_asan A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require declaration_of_c declaration_ofF sh_word_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F34 F34F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG Require Kit.
@@ -727,7 +728,7 @@ Proof.
     pose proof (HROent (rr + Z.of_nat kk) (or_intror Hrel) Hown Herr) as Erom.
     rewrite Erom in Ejrn. clear Erom.
     rewrite (f34_aview_vis_mrd W3 mem3 (rr + Z.of_nat kk)
-               ltac:(apply (proj2 (proj2 VIMG)); unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia))
+               ltac:(apply (proj2 (proj2 VIMG)); unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia))
       in Ejrn.
     pose proof (f34_opt_inj _ _ Ejrn) as Ebyte.
     unfold LMem.wa. rewrite Ebyte.
@@ -777,7 +778,7 @@ Proof.
               ltac:(rewrite Elo; lia) ltac:(rewrite Ehi; lia) ltac:(lia)) as [Hc | VWS]; [lia|].
   assert (VR : A.ProgBridge.range_visible (Reusable.YA0n.w_H W3) rr 296).
   { apply (A.ProgBridge.range_visible_sub _ _ _ _ _ VIMG);
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   (* the row's 8-aligned shadow words: CtrlRo.ro_hull under IMG_SHADOW_VIS (every shadow byte of the image's read
      range is mapped); the zero-shadow row alone does not reach them on the record AF0m (see the header) *)
   assert (VRS : A.ProgBridge.range_visible (Reusable.YA0n.w_H W3) ((rr / 8 + A.AsanRT.ASAN_K) / 8 * 8)

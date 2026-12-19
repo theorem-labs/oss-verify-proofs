@@ -1,10 +1,10 @@
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.Lib.Tac A.Bz.Lib.ImageA B.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Bz.P.Str_tac B.Bz.P.Startup_glue.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

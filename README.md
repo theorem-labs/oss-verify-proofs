@@ -5,7 +5,7 @@
 
 OSS-Fuzz runs the fuzz targets of open-source projects to search for inputs that make them fail. This repository holds Rocq proofs that, for some of these fuzz targets, no such input exists within stated limits. Each proof is about compiled binaries, not source code. It shows that, on every input within the limits, the build with a sanitizer behaves like the plain build and the sanitizer never detects an error, or that every execution of a build ends with a status the statement allows. OSS Verify is a Theorem program; a maintainer enrolls a project at [theorem-labs/oss-verify](https://github.com/theorem-labs/oss-verify).
 
-104 entry points in 34 libraries have proofs. The proofs are checked with Rocq 9.2.0. They are stated in LPS, a formal model of a Linux process that runs a RISC-V binary.
+105 entry points in 34 libraries have proofs. The proofs are checked with Rocq 9.2.0. They are stated in LPS, a formal model of a Linux process that runs a RISC-V binary.
 
 **LPS is best effort and not complete.** It describes part of Linux, and it makes some assumptions that it does not check. A proof is only as good as LPS. [docs/semantics.md](docs/semantics.md) gives the design principles of LPS and its limits.
 
@@ -120,6 +120,7 @@ OSS-Fuzz runs the fuzz targets of open-source projects to search for inputs that
 | zlib | [example_large_fuzzer](projects/zlib/example_large_fuzzer/proofs/) | ASan, UBSan, ASan+UBSan |
 | zlib | [example_small_fuzzer](projects/zlib/example_small_fuzzer/proofs/) | ASan, UBSan, ASan+UBSan |
 | zlib | [gzio_fuzzer](projects/zlib/gzio_fuzzer/proofs/) | ASan, UBSan, ASan+UBSan |
+| zlib | [minigzip_fuzzer](projects/zlib/minigzip_fuzzer/proofs/) | UBSan |
 | zlib | [sysfail_fuzzer](projects/zlib/sysfail_fuzzer/proofs/) | ASan, UBSan, ASan+UBSan |
 | zlib | [zlib_uncompress2_fuzzer](projects/zlib/zlib_uncompress2_fuzzer/proofs/) | ASan, UBSan, ASan+UBSan |
 | zlib | [zlib_uncompress3_fuzzer](projects/zlib/zlib_uncompress3_fuzzer/proofs/) | ASan, UBSan, ASan+UBSan |
@@ -159,7 +160,7 @@ Each agreement and halts form in [theories/Shapes.v](theories/Shapes.v) is prove
 - It is about the code that one entry point reaches, not about the whole library.
 - It is about these binaries: static riscv64 programs, built with clang 20.1.8 against musl. It is not about the source code, and not about the x86-64 builds of OSS-Fuzz.
 - It is true in LPS. Where LPS differs from Linux, the proof may not apply ([docs/semantics.md](docs/semantics.md)).
-- An agreement statement does not exclude a run that never ends. Only a halts statement does. 306 of the proved statements are halts statements; [index/PROOFS.md](index/PROOFS.md) lists them.
+- An agreement statement does not exclude a run that never ends. Only a halts statement does. 311 of the proved statements are halts statements; [index/PROOFS.md](index/PROOFS.md) lists them.
 
 ## Versions
 | item | version |
@@ -203,9 +204,9 @@ Each project's published binaries are attached to the [release](https://github.c
 [docs/exploring.md](docs/exploring.md) points to what the proofs show beyond "no sanitizer error": properties that the harnesses check, and lemmas about what the library code computes. It also tells you how to find the machine-generated data in a proof.
 
 ## Statements for OSS-Fuzz fuzz targets
-This repository also states theorems about many OSS-Fuzz fuzz targets, proved or not. For each of the 1,381 projects in OSS-Fuzz there is a directory under [projects/](projects/). It also has project directories for [`libdiginet`](projects/libdiginet/), [`libreac`](projects/libreac/), [`omx-clap-core`](projects/omx-clap-core/), [`omx-dsp`](projects/omx-dsp/), [`plugin-hostd`](projects/plugin-hostd/), [`reac-pw`](projects/reac-pw/) and [`reac-repacer`](projects/reac-repacer/); OSS-Fuzz has no project for them. We can build the fuzz targets of 427 of these projects. 2,149 of their 5,290 fuzz targets have statements in this release; [index/STATUS.md](index/STATUS.md) says why the others do not. Each of these fuzz targets is compiled up to four ways (2,180 of the 2,187 harnesses have all four), and each build gets Rocq statements about those exact bytes. These are statements, not results: 795 are proved, 58 are known to be false, and proofs are added as they are found.
+This repository also states theorems about many OSS-Fuzz fuzz targets, proved or not. For each of the 1,381 projects in OSS-Fuzz there is a directory under [projects/](projects/). It also has project directories for [`libdiginet`](projects/libdiginet/), [`libreac`](projects/libreac/), [`omx-clap-core`](projects/omx-clap-core/), [`omx-dsp`](projects/omx-dsp/), [`plugin-hostd`](projects/plugin-hostd/), [`reac-pw`](projects/reac-pw/) and [`reac-repacer`](projects/reac-repacer/); OSS-Fuzz has no project for them. We can build the fuzz targets of 427 of these projects. 2,149 of their 5,290 fuzz targets have statements in this release; [index/STATUS.md](index/STATUS.md) says why the others do not. Each of these fuzz targets is compiled up to four ways (2,180 of the 2,187 harnesses have all four), and each build gets Rocq statements about those exact bytes. These are statements, not results: 801 are proved, 58 are known to be false, and proofs are added as they are found.
 
-In this release: 20,759 statements: 795 proved, 58 known false (56 counterexamples, 2 false (witnessed)), 9 suspected false, 478 blocked by the model, 0 withheld (0 waiting for their source bundle, 0 not published yet), 19,419 open. [analyses/known-issues.md](analyses/known-issues.md) lists every statement that is not open or proved, with the reason.
+In this release: 20,759 statements: 801 proved, 58 known false (56 counterexamples, 2 false (witnessed)), 9 suspected false, 478 blocked by the model, 0 withheld (0 waiting for their source bundle, 0 not published yet), 19,413 open. [analyses/known-issues.md](analyses/known-issues.md) lists every statement that is not open or proved, with the reason.
 
 There are five kinds of statement: a build halts; a sanitizer build agrees with the plain build; the two builds disagree on at most a fraction *b* of a stated input distribution; the inputs on which they agree are decidable; and a classifier program of a pair always answers yes, no or maybe, is right when it answers yes or no, and gives no firm answer, or an answer other than yes, on at most a fraction *b* of the stated input distribution ([docs/statements.md](docs/statements.md)). One example:
 

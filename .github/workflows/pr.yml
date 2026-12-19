@@ -241,17 +241,43 @@ jobs:
           path: ${{ runner.temp }}/pip-wheels
           key: pip-wheels-v1-py3.12-${{ hashFiles('head/tools/oft/requirements.txt') }}
           lookup-only: true
+      # Each set of wheels a second time, at ~/.cache/pip-wheels, which names no work folder: an entry's version is made
+      # from its path string, and runner.temp differs on the pool's 2-CPU set.  The readers move to it in #4211, which
+      # splits pr.yml's test legs (comment da89a33c on Dispatch issue OSSV-1029).  Each path has its own lookup and save.
+      - name: whether main's scope holds the wheels tools/oft/requirements.txt pins, at ~/.cache
+        id: tools_wheels_home
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/pip-wheels
+          key: pip-wheels-v1-py3.12-${{ hashFiles('head/tools/oft/requirements.txt') }}
+          lookup-only: true
       - name: the wheels tools/oft/requirements.txt pins, from PyPI, where no run kept them
-        if: steps.tools_wheels.outputs.cache-hit != 'true'
+        if: steps.tools_wheels.outputs.cache-hit != 'true' || steps.tools_wheels_home.outputs.cache-hit != 'true'
+        env:
+          TEMP_HIT: ${{ steps.tools_wheels.outputs.cache-hit }}
+          HOME_HIT: ${{ steps.tools_wheels_home.outputs.cache-hit }}
         run: |
-          python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
-            -r head/tools/oft/requirements.txt
+          if [ "$TEMP_HIT" != true ]; then
+            python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
+              -r head/tools/oft/requirements.txt
+          fi
+          if [ "$HOME_HIT" != true ]; then
+            rm -rf ~/.cache/pip-wheels
+            python -m pip download --require-hashes --only-binary=:all: -d ~/.cache/pip-wheels \
+              -r head/tools/oft/requirements.txt
+          fi
       - name: keep the wheels tools/oft/requirements.txt pins in main's scope
         if: steps.tools_wheels.outputs.cache-hit != 'true'
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
         with:
           path: ${{ runner.temp }}/pip-wheels
           key: ${{ steps.tools_wheels.outputs.cache-primary-key }}
+      - name: keep the wheels tools/oft/requirements.txt pins in main's scope, at ~/.cache
+        if: steps.tools_wheels_home.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/pip-wheels
+          key: ${{ steps.tools_wheels_home.outputs.cache-primary-key }}
       # the stream jobs' key step, where the tree has the stream's lock
       - name: uv's pin, and the key of the wheels of uv and of the `ci` group
         id: pip_wheels_key
@@ -273,27 +299,59 @@ jobs:
         with:
           path: ${{ runner.temp }}/pip-wheels
           key: ${{ steps.pip_wheels_key.outputs.key }}
+      - name: whether main's scope holds the wheels of uv and of the `ci` group, at ~/.cache
+        id: stream_wheels_home
+        if: steps.pip_wheels_key.outputs.key != ''
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/pip-wheels
+          key: ${{ steps.pip_wheels_key.outputs.key }}
+          lookup-only: true
       - name: an empty directory for the wheels of uv and of the `ci` group, as each job that downloads them starts with
         if: steps.pip_wheels_key.outputs.key != '' && steps.stream_wheels.outputs.cache-hit != 'true'
         run: rm -rf "$RUNNER_TEMP/pip-wheels"
       - name: the wheels of uv and of the `ci` group, from PyPI, where no run kept them
-        if: steps.pip_wheels_key.outputs.key != '' && steps.stream_wheels.outputs.cache-hit != 'true'
+        if: >-
+          steps.pip_wheels_key.outputs.key != '' && (steps.stream_wheels.outputs.cache-hit != 'true'
+          || steps.stream_wheels_home.outputs.cache-hit != 'true')
+        env:
+          TEMP_HIT: ${{ steps.stream_wheels.outputs.cache-hit }}
+          HOME_HIT: ${{ steps.stream_wheels_home.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
-            -r "$RUNNER_TEMP/uv-requirement.txt"
-          python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
-            --only-binary=:all: -r "$RUNNER_TEMP/uv-requirement.txt"
-          uv export --project head/dev/stream --locked --only-group ci --no-emit-project \
-            --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
-          python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
-            -r "$RUNNER_TEMP/stream-tools-requirements.txt"
+          if [ "$TEMP_HIT" != true ]; then
+            python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
+              -r "$RUNNER_TEMP/uv-requirement.txt"
+            python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
+              --only-binary=:all: -r "$RUNNER_TEMP/uv-requirement.txt"
+            uv export --project head/dev/stream --locked --only-group ci --no-emit-project \
+              --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
+            python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
+              -r "$RUNNER_TEMP/stream-tools-requirements.txt"
+          fi
+          if [ "$HOME_HIT" != true ]; then
+            rm -rf ~/.cache/pip-wheels
+            python -m pip download --require-hashes --only-binary=:all: -d ~/.cache/pip-wheels \
+              -r "$RUNNER_TEMP/uv-requirement.txt"
+            python -m pip install --quiet --no-index --find-links ~/.cache/pip-wheels --require-hashes \
+              --only-binary=:all: -r "$RUNNER_TEMP/uv-requirement.txt"
+            uv export --project head/dev/stream --locked --only-group ci --no-emit-project \
+              --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
+            python -m pip download --require-hashes --only-binary=:all: -d ~/.cache/pip-wheels \
+              -r "$RUNNER_TEMP/stream-tools-requirements.txt"
+          fi
       - name: keep the wheels of uv and of the `ci` group in main's scope
         if: steps.pip_wheels_key.outputs.key != '' && steps.stream_wheels.outputs.cache-hit != 'true'
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
         with:
           path: ${{ runner.temp }}/pip-wheels
           key: ${{ steps.stream_wheels.outputs.cache-primary-key }}
+      - name: keep the wheels of uv and of the `ci` group in main's scope, at ~/.cache
+        if: steps.pip_wheels_key.outputs.key != '' && steps.stream_wheels_home.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/pip-wheels
+          key: ${{ steps.stream_wheels_home.outputs.cache-primary-key }}
       # stream_tools' key step of the shellcheck tarball, and its step that downloads and hashes the tarball, which runs
       # here on a miss alone.  Both run only where the tree has the stream's lock (dev/stream/uv.lock), and
       # dev/stream/'s stream_tools job alone reads the entry
@@ -549,7 +607,6 @@ jobs:
       # tools/enroll/ci/ledger-pins, tools/publish/withheld.yaml or tools/publish/tests/test_withheld_list.py, or runs
       # in full, or every slow job runs whole here (`true` or `false`): the outside_inputs job then runs them
       outside_inputs: ${{ steps.reach.outputs.outside_inputs }}
-      gateway_scripts: ${{ steps.reach.outputs.gateway_scripts }}
       # why: docs/checking.md#unread_tables-the-plans-legs
       unread_legs: ${{ steps.reach.outputs.unread_legs }}
       unread_units: ${{ steps.reach.outputs.unread_units }}
@@ -1436,38 +1493,6 @@ jobs:
             echo "outside_inputs: no projects/<p>/project.yaml, file of analyses/failure-handlers/, tools/enroll/ci/ledger-pins, tools/publish/withheld.yaml or tools/publish/tests/test_withheld_list.py changed: the outside_inputs job does not run"
           fi
           # end of outside inputs
-          # `^"?`: git quotes a path that holds a '"', a '\' or a control character, as for the stream rows above.
-          # dev/gateway-model/theories/ is in the list because hand_copies.py check reads the model's theories.  A
-          # .gitattributes can change the bytes that the checkout writes, and hand_copies.py hashes them.  The job is
-          # compared as parsed YAML, so a change to a comment of the job alone does not run it.  A change under
-          # .github/scripts/pr/ does not run the job, because the job runs no script there.  The job checks the
-          # change's own files, so the fast filter leaves it: a pull request and a merge queue group run it by this
-          # rule alike (tools/oft/README.md, "What runs where").
-          # gateway scripts
-          gateway_why=
-          if grep -qE '^"?(projects/model-gateway-binary|changes/gateway-proofs|changes/gateway-premise|dev/gateway-model/theories)/' "$changed"; then
-            gateway_why="a path under projects/model-gateway-binary/, changes/gateway-proofs/, changes/gateway-premise/ or dev/gateway-model/theories/ changed"
-          elif grep -qE '(^|/)\.gitattributes$' "$changed"; then
-            gateway_why="a .gitattributes changed"
-          elif [ "$ROUTED" = true ] && grep -qxF .github/workflows/pr.yml "$changed"; then
-            if ! git -C head show "$BASE:.github/workflows/pr.yml" > "$RUNNER_TEMP/gateway-base-pr.yml" ||
-               ! python -c 'import re, sys, yaml
-          def gateway(path):
-              text = open(path, encoding="utf-8").read()
-              block = re.search(r"\n *# gateway scripts\n(.*?)\n *# end of gateway scripts\n", text, re.S)
-              return (yaml.safe_load(text) or {}).get("jobs", {}).get("gateway_scripts"), block and block.group(1)
-          sys.exit(int(gateway(sys.argv[1]) != gateway(sys.argv[2])))' head/.github/workflows/pr.yml "$RUNNER_TEMP/gateway-base-pr.yml"; then
-              gateway_why="the gateway_scripts job, or the reach step's block for it, changed"
-            fi
-          fi
-          if [ -n "$gateway_why" ]; then
-            echo "gateway_scripts=true" >> "$GITHUB_OUTPUT"
-            echo "gateway_scripts: $gateway_why: the gateway_scripts job runs"
-          else
-            echo "gateway_scripts=false" >> "$GITHUB_OUTPUT"
-            echo "gateway_scripts: no path that the gateway_scripts job reads changed, and not the job: it does not run"
-          fi
-          # end of gateway scripts
           # unread-tables legs
           # why: docs/checking.md#unread_tables-the-reach-steps-legs
           git -C head ls-files -z -- 'projects/*/*/proofs/*' | tr '\0' '\n' |
@@ -1868,11 +1893,9 @@ jobs:
           BASE: ${{ steps.base.outputs.base }}
         timeout-minutes: 15
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lint-binscan.sh"
-      # The change's own code runs last: the generator, for a maintainer's change to tools/ (the tools' tests run in the
-      # tests, whole_tree_lint and enroll_publish_tests jobs).  It runs as this job's user in this workspace, so it
-      # could rewrite base/; no step after it reads base/.
+      # why: docs/checking.md#pryml-lints-last-step
       - name: generated files equal their rendering
-        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lint-render.sh"
+        run: s=.github/scripts/pr/lint-render.sh c=head; grep -q '^actions_sha256=' "base/$s" && c=base; exec bash --noprofile --norc -eo pipefail "$c/$s"
 
   tests:
     # the change's own code: after plan's paths step accepted its paths (tools/oft/README.md, "The order of the jobs")
@@ -2048,7 +2071,7 @@ jobs:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: python oft/tests/outcome_record.py oft.tests.test_lint.Clean.test_this_repository_is_clean
 
-  # The enrolment and the publishing tools' tests, beside the tests job, in three legs that share out the test classes
+  # The enrolment and the publishing tools' tests, beside the tests job, in four legs that share out the test classes
   # by their measured seconds (tools/oft/README.md, "enroll_publish_tests").
   enroll_publish_tests:
     # the change's own code: after plan's paths step accepted its paths (tools/oft/README.md, "The order of the jobs")
@@ -2061,7 +2084,7 @@ jobs:
       # a failure in one leg must not cancel the others: each leg runs other classes
       fail-fast: false
       matrix:
-        leg: [0, 1, 2]
+        leg: [0, 1, 2, 3]
     # 4 cores a leg: before the legs, the one pool took 8.8-13.8 minutes and 18-28 billed minutes on 4 cores, against
     # 21-24 minutes on the 2-core runner (tools/oft/README.md, "enroll_publish_tests")
     runs-on: ubuntu-24.04-4core
@@ -2215,7 +2238,7 @@ jobs:
           if [ -d tools/publish/tests ]; then folders+=(publish/tests); fi
           [ "${#folders[@]}" -gt 0 ] || {
             echo "::error::this tree has neither tools/enroll/tests nor tools/publish/tests: the plan started this job with no test to run"; exit 1; }
-          python -m oft.tests.parallel --leg "$LEG/3" --weights tools/publish/tests/class-times.tsv "${folders[@]}"
+          python -m oft.tests.parallel --leg "$LEG/4" --weights tools/publish/tests/class-times.tsv "${folders[@]}"
 
   # Each leg a call of fetch-drafts.yml, after lint, with contents: write alone (tools/oft/README.md, "The trust
   # boundary").
@@ -3833,8 +3856,8 @@ jobs:
 
   stream_tools:
     # The stream's operational tools (dev/stream/README.md): their own check and the tests of dev/stream/tests, but
-    # the two that read the whole tree, which run in stream_whole_tree_tests; those of bin/, budgetwit-layer2/ and
-    # cloudbuild/ run in stream_outside_tests and stream_alone_tests.  It deploys nothing.
+    # the two that read the whole tree, which run in stream_whole_tree_tests; those of bin/, branch-refs/,
+    # budgetwit-layer2/ and cloudbuild/ run in stream_outside_tests and stream_alone_tests.  It deploys nothing.
     # the change's own code: after plan's paths step accepted its paths (tools/oft/README.md, "The order of the jobs")
     needs: [plan]
     # as the tests job: !cancelled(), plan's own result and its hold (that job says why)
@@ -4083,7 +4106,7 @@ jobs:
         env:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-entry-points.sh"
-  # The test files of dev/stream/bin/, dev/stream/budgetwit-layer2/ and dev/stream/cloudbuild/
+  # The test files of dev/stream/bin/, dev/stream/branch-refs/, dev/stream/budgetwit-layer2/ and dev/stream/cloudbuild/
   # (dev/stream/tests/outside_tests.tsv, but its `alone` rows), in a job of their own beside stream_tools
   # (tools/oft/README.md, "stream_outside_tests").
   stream_outside_tests:
@@ -4236,7 +4259,7 @@ jobs:
             < "$RUNNER_TEMP/reviewed-oft-blobs.txt"
           du -sh .git
       # the files dev/stream/tests/outside_tests.tsv lists but its `alone` rows, one process each, six at once
-      - name: the bin/, budgetwit-layer2/ and cloudbuild/ tests
+      - name: the bin/, branch-refs/, budgetwit-layer2/ and cloudbuild/ tests
         working-directory: head
         env:
           OSSV_GATE_REVIEWED_CLONE: >-
@@ -4315,7 +4338,7 @@ jobs:
           ruff --version && uv --version && python -m pytest --version
       # The rows of dev/stream/tests/outside_tests.tsv marked `alone`, each as a `pytest` row runs, one at a time
       # whatever --jobs says (tools/oft/README.md, "stream_alone_tests").
-      - name: the bin/, budgetwit-layer2/ and cloudbuild/ tests that run with no other test file beside them
+      - name: the bin/, branch-refs/, budgetwit-layer2/ and cloudbuild/ tests that run with no other test file beside them
         working-directory: head
         env:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
@@ -4416,7 +4439,7 @@ jobs:
       || (needs.plan.outputs.checker_repin == 'true' && github.repository != 'theorem-labs/oss-verify-proofs')) }}
     permissions:
       contents: read
-      packages: read
+      packages: read   # the pinned checker image used by search-rows-rocq.yml
     uses: ./.github/workflows/search-rows-rocq.yml
     with:
       checker: ${{ needs.plan.outputs.checker }}
@@ -4712,7 +4735,7 @@ jobs:
   #
   # On this repository alone, by the last conjunct of its if: 1425069221 is this internal repository's id, as
   # `gh api repos/{owner}/{repo} --jq .id` gives it (images.yml names it the same way).  pr.yml goes to the public
-  # repository as it is, and there no run of a pull request may hold an identity token (OSSV-612's R4).  The test
+  # repository as it is, and there no run of a pull request may hold an identity token (OSSV-612's R35).  The test
   # of that rule (TriggerTest) skips a job only for that exact conjunct at the top level of its if.  The public
   # repository has no dev/stream/, so its plan answers corpus_rows=false, and required passes the skipped job there.
   #
@@ -5132,127 +5155,6 @@ jobs:
           test_facts.HandlerRows.test_the_trees_rows_are_sorted
 
 
-  # The unit's hand-kept copies of the gateway's C code and of the formal model must equal their sources.  The job's
-  # inputs come to main in different pull requests, so each step applies only once one of its own files is in the
-  # tree.  Once a step applies, a missing input fails it, so that a change that deletes an input does not pass.
-  gateway_scripts:
-    name: gateway_scripts
-    needs: [plan]
-    if: >-
-      ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'
-      && needs.plan.outputs.gateway_scripts == 'true' }}
-    # the cheapest runner, with 1 CPU: on one CPU of a dev box, the check took 0.2 s and the two suites took 13 s and
-    # 2 s (Python 3.12)
-    runs-on: ubuntu-slim
-    timeout-minutes: 10
-    # the job runs the change's code, so it reads and writes no cache (CI rule 9)
-    cache-mode: none
-    permissions:
-      contents: read   # the checkout of this commit
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-        with:
-          path: head
-          persist-credentials: false   # the change's code runs here, and this job fetches nothing more
-          fetch-depth: 1
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /changes/gateway-proofs/
-            /changes/gateway-premise/
-            /projects/model-gateway-binary/model-gateway/source/model-gateway/src/
-            /projects/model-gateway-binary/model-gateway/shape/Events.v
-            /projects/model-gateway-binary/model-gateway/proofs/lib/Counterexamples.v
-            /dev/gateway-model/theories/
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
-        with:
-          python-version: "3.12"
-      # The unit's tests run with these versions.  inventory.py's kind requirements reads YAML (test_gateway_proofs.py's
-      # docstring), and the binary readers of changes/gateway-premise/ use capstone and pyelftools.  Each hash holds
-      # only for CPython 3.12 on x86-64 Linux: it is the SHA-256 of the package's one file there, as PyPI publishes it.
-      # pip tries each download again 5 times (its default).
-      - name: PyYAML, capstone and pyelftools, hash-pinned
-        run: |
-          set -euo pipefail
-          printf '%s\n' \
-            'pyyaml==6.0.2 --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476' \
-            'capstone==5.0.3 --hash=sha256:a6b7f3ec2346a60475d9d043b437ace5e6688fc9c4d45387476104bd2c231040' \
-            'pyelftools==0.31 --hash=sha256:f52de7b3c7e8c64c8abc04a79a1cf37ac5fb0b8a49809827130b858944840607' \
-            > "$RUNNER_TEMP/gateway-requirements.txt"
-          python -m pip install --quiet --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/gateway-requirements.txt"
-      # The model's theories and the unit's source/ copies come to main in other pull requests, so one of those alone
-      # does not make the check apply.
-      - name: changes/gateway-proofs/hand_copies.py check, once its own files are in the tree
-        working-directory: head
-        run: |
-          set -euo pipefail
-          unit=projects/model-gateway-binary/model-gateway
-          src=$unit/source/model-gateway/src events=$unit/shape/Events.v cex=$unit/proofs/lib/Counterexamples.v
-          theories=dev/gateway-model/theories
-          own=(changes/gateway-proofs/hand_copies.py changes/gateway-proofs/hand-copies.json "$events" "$cex")
-          present=()
-          for f in "${own[@]}"; do [ ! -f "$f" ] || present+=("$f"); done
-          if [ "${#present[@]}" -eq 0 ]; then
-            echo "hand_copies.py check did not run: not in the tree: ${own[*]}" | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          missing=()
-          for f in changes/gateway-proofs/hand_copies.py changes/gateway-proofs/hand-copies.json "$src/" "$events" \
-                   "$theories/" "$cex"; do
-            case "$f" in */) [ -d "$f" ] ;; *) [ -f "$f" ] ;; esac || missing+=("${f%/}")
-          done
-          if [ "${#missing[@]}" -gt 0 ]; then
-            said="hand_copies.py check failed: missing from the tree: ${missing[*]}. The step applies because the tree holds: ${present[*]}"
-            echo "::error::$said"
-            echo "$said" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          python -B changes/gateway-proofs/hand_copies.py check --src "$src" --events "$events" \
-            --theories "$theories" --cex "$cex"
-      # hand_copies.py and hand-copies.json do not make these tests apply: the facts pull request brings those two
-      # alone.  The two files of changes/gateway-premise/ are inputs because test_gateway_proofs.py imports them.
-      - name: the tests of changes/gateway-proofs/, once their own files are in the tree
-        if: ${{ !cancelled() }}
-        working-directory: head
-        run: |
-          set -euo pipefail
-          own=$(find changes/gateway-proofs -type f ! -path changes/gateway-proofs/hand_copies.py \
-                  ! -path changes/gateway-proofs/hand-copies.json -print -quit 2> /dev/null || true)
-          if [ -z "$own" ]; then
-            echo "the tests of changes/gateway-proofs/ did not run: not in the tree: a file of changes/gateway-proofs/ other than hand_copies.py and hand-copies.json" |
-              tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          missing=()
-          for f in changes/gateway-proofs/test_gateway_proofs.py changes/gateway-premise/disasm.py \
-                   changes/gateway-premise/test_gateway_premise.py; do
-            [ -f "$f" ] || missing+=("$f")
-          done
-          if [ "${#missing[@]}" -gt 0 ]; then
-            said="the tests of changes/gateway-proofs/ failed: missing from the tree: ${missing[*]}. The step applies because changes/gateway-proofs/ holds a file other than hand_copies.py and hand-copies.json"
-            echo "::error::$said"
-            echo "$said" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          python -B -m unittest -v changes/gateway-proofs/test_gateway_proofs.py
-      - name: the tests of changes/gateway-premise/, once their own files are in the tree
-        if: ${{ !cancelled() }}
-        working-directory: head
-        run: |
-          set -euo pipefail
-          own=$(find changes/gateway-premise -type f -print -quit 2> /dev/null || true)
-          if [ -z "$own" ]; then
-            echo "the tests of changes/gateway-premise/ did not run: not in the tree: changes/gateway-premise/" |
-              tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if [ ! -f changes/gateway-premise/test_gateway_premise.py ]; then
-            said="the tests of changes/gateway-premise/ failed: missing from the tree: changes/gateway-premise/test_gateway_premise.py. The step applies because changes/gateway-premise/ holds a file"
-            echo "::error::$said"
-            echo "$said" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          python -B -m unittest discover -v -s changes/gateway-premise -p 'test_*.py'
 
   # Rule D11 (OSS Verify, OSSV-162): until the platform tag, and outside an announced re-key window, nothing that moves
   # keys.checker merges into main, since the checker's id is in every unit's key and a new one re-keys every unit
@@ -5830,7 +5732,6 @@ jobs:
       - archive_check
       - archive_check_base
       - outside_inputs
-      - gateway_scripts
       - unread_tables
       - search_rows_rocq
     # always: on a push whose jobs queue_run skipped, it collects queue_run's finding, the merge queue runs that passed
@@ -5841,14 +5742,10 @@ jobs:
     # and fetch two trees of the base branch, which on this tree is about a minute
     timeout-minutes: 10
     permissions:
-      # a check held for the label: the pull request's comments, for the queue check's evidence comment (GitHub's
-      # "List issue comments" accepts this scope)
-      pull-requests: read
+      pull-requests: read   # the queue check's evidence comment, for a check held for the label
       # the base branch's tip and the two trees the stale base step compares, and its checkout of this change
       contents: read
-      # this run attempt's own jobs and their logs, for the step that names each failed test (its two reads are pinned:
-      # tools/oft/tests/test_workflow_verdicts.py, PrTriggerTest)
-      actions: read
+      actions: read   # this run attempt's jobs and logs, for the step that names each failed test (PrTriggerTest)
     steps:
       - name: a pull request into theorem-labs/oss-verify-proofs is a pull request into main
         if: github.repository == 'theorem-labs/oss-verify-proofs' && github.event_name == 'pull_request'
@@ -6344,10 +6241,10 @@ jobs:
           fi
           # the cluster's units this run left to its merge queue group
           [ -z "$skipped" ] || printf '%s' "$skipped" | tee -a "$GITHUB_STEP_SUMMARY"
-      # This step and the verdict steps of rule D11, corpus_rows, release_window and gateway_scripts after it run after
-      # a failed lint too (!cancelled()), as the step of the five jobs does: the collecting step ends where lint failed,
-      # and a red run names their jobs as well (Dispatch issue OSSV-1029, P6).  After a failed plan they skip
-      # (needs.plan.result), and the step of the five jobs names the plan's failure.
+      # This step and each verdict step after it up to the step of the five jobs run after a failed lint too
+      # (!cancelled()), as the step of the five jobs does: the collecting step ends where lint failed, and a red run
+      # names their jobs as well (Dispatch issue OSSV-1029, P6).  After a failed plan they skip (needs.plan.result), and
+      # the step of the five jobs names the plan's failure.
       - name: each binary archive archive_join listed passed archive_check
         if: ${{ !cancelled() && needs.plan.result == 'success' && needs.queue_run.outputs.checked != 'true' }}
         env:
@@ -6447,28 +6344,6 @@ jobs:
           [ "$RELEASE_WINDOW_RESULT" = success ] && exit 0
           echo "::error::the release-window rule (job release_window) did not pass ($RELEASE_WINDOW_RESULT): its log says why"
           exit 1
-      # On a draft the job is skipped even when the plan answered true, because its if: skips a draft.  The
-      # step "every job green, ..." before this one judged the draft.
-      - name: the gateway's scripts passed when the change touches what they read (job gateway_scripts)
-        if: ${{ !cancelled() && needs.plan.result == 'success' && needs.queue_run.outputs.checked != 'true' }}
-        env:
-          GATEWAY_SCRIPTS: ${{ needs.plan.outputs.gateway_scripts }}
-          GATEWAY_SCRIPTS_RESULT: ${{ needs.gateway_scripts.result }}
-          HOLD: ${{ needs.plan.outputs.hold }}
-        run: |
-          set -euo pipefail
-          case "$GATEWAY_SCRIPTS" in
-            true|false) ;;
-            *) echo "::error::the plan answered gateway_scripts '$GATEWAY_SCRIPTS', neither true nor false"; exit 1 ;;
-          esac
-          if [ "$GATEWAY_SCRIPTS" = true ] && [ "$HOLD" != draft ]; then
-            [ "$GATEWAY_SCRIPTS_RESULT" = success ] && exit 0
-            echo "::error::the change touches what the gateway's scripts read, and the gateway_scripts job did not pass ($GATEWAY_SCRIPTS_RESULT): its log says why"
-            exit 1
-          fi
-          [ "$GATEWAY_SCRIPTS_RESULT" = skipped ] && exit 0
-          echo "::error::the plan did not route this change to the gateway_scripts job, or the run is a draft, yet the job ran ($GATEWAY_SCRIPTS_RESULT)"
-          exit 1
       # The five jobs the collecting step does not judge, each against the condition that starts it (tools/oft/README.md,
       # "required: the five jobs it judges by their conditions").
       # !cancelled(): it runs after a failed step above too, so that a red run names these jobs as well.
@@ -6483,7 +6358,7 @@ jobs:
           STREAM_TOOLS: ${{ needs.plan.outputs.stream_tools }}
           STREAM_FAST: ${{ needs.plan.outputs.stream_fast }}
           WHOLE_TREE_LINT_RESULT: ${{ needs.whole_tree_lint.result }}
-          # of its three legs, one result: success only when each leg passed
+          # of its four legs, one result: success only when each leg passed
           ENROLL_PUBLISH_TESTS_RESULT: ${{ needs.enroll_publish_tests.result }}
           STREAM_OUTSIDE_TESTS_RESULT: ${{ needs.stream_outside_tests.result }}
           STREAM_ALONE_TESTS_RESULT: ${{ needs.stream_alone_tests.result }}

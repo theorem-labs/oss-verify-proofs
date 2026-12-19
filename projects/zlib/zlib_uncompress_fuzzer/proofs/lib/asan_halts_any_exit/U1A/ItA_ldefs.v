@@ -5,14 +5,16 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AsanW Require Import AImg.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel Require Import ZIface InflateState Inftrees ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.U2A Require Import U2AShadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.U2A Require Import U2AKit ItAKit ItAPure.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.U1A Require Import ItA_base.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -107,8 +109,7 @@ Section CANSEC1. Context {rc : runConstT}.
 Definition mst (SP SPA S F PB LP : Z) (gp tp : word) (FR : bvmap 5 word) (fc : bv 32) (rt mx : Z) (st : ItSt)
     (x1 y1 y2 x10 x11 x16 y7 x25 x28 x29 : word) (pc : Z) (m : amem) : machine_state :=
   (* 1.4's table loop keeps drop in a7 (1.3.1: t0), and its temporaries t1 / t2 / a7 of 1.3.1 are
-     t2 / t1 / t0 at 1.4 (tools/align_blocks_gr.py over inflate_table: 871 of 905 instructions aligned; a7 <-> t0 47 votes,
-     t1 <-> t2 31); the binders keep their 1.3.1 order, so every caller's argument keeps its meaning *)
+     t2 / t1 / t0 at 1.4; the binders keep their 1.3.1 order, so every caller's argument keeps its meaning *)
   bst SP SPA S F PB LP gp tp FR fc x1 y7 y2 y1 x10 x11 (Z_to_bv 64 (Z.shiftr PB 3 + 2147450880))
       (Z_to_bv 64 rt) (Z_to_bv 64 mx) (Z_to_bv 64 (t_len st)) x16 (Z_to_bv 64 (t_drop st)) (Z_to_bv 64 (t_huff st)) x25 x28 x29
       (Z_to_bv 64 (S + 1384 + 4 * t_next st)) (Z_to_bv 64 (t_sym st)) pc m.

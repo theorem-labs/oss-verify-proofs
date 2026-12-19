@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: cgif_file_fuzzer lib/A/AE6i.v:33 tfc_lit_unowned, restated for libreac/fuzz_disco over an arbitrary range whose disjointness from Tfib_owned_static and TFIB_ERRNO is a boolean check, so every S4 lane instantiates it for its own constants; module paths. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Rt/McUnowned.v for the asan-ubsan image of libreac/fuzz_disco: tfibsegs, Tfib_owned_static, TFIB_ERRNO and TfibSyms from lib/Reusable YB1v, YF0l, YF0m in place of lib/A AB1v, AF0l, AF0m. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YK04 YA0i Y
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YB1v YF0l YF0m YE39.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.Y.Rt Require Export McConsts.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Export A.Rt.McConsts.
 Import ListNotations.
 Open Scope Z_scope.
 Definition rng_unowned_chk (lo hi : Z) : bool :=

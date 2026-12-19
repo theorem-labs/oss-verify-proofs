@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rauxv_list now auxv_entries of the launch auxv record and the entry, uid, gid, hwcap, random and exec-name values, not a fixed ten-pair list; rauxv_ok restated over them, its span sized by auxv_count of the CONFIG_RSEQ flag, per-value range premises dropped; rauxv_list_length (2 * auxv_count) added; 2 recorded proofs replaced by written proofs (rauxv_ok_weaken, rauxv_ok_frame); imports StackLayout). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Malloc Require Export MallocTree.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Export RMallocRep.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout.
 Import ListNotations.
 Import ITree.Exc.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import PropExec M
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.LibA Require Import SysStepF StepF ExecF ITreeA.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import BImg AProto ABase ABytes ADepot_iface APoisonR_iface ARep ARepKit ARepFrame.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import AKit AKit2 AModelFacts APrimFacts ASecFacts F_apoison F_alarge F_aalloc F_aalloc2g F_aalloc_s F_aalloc3g F_amalloc_iseg F_amalloc_icpt F_aalloc2s F_aalloc3s.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import BothW.AKit BothW.AKit2 AsanW.AModelFacts AsanW.APrimFacts BothW.ASecFacts BothW.F_apoison BothW.F_alarge BothW.F_aalloc BothW.F_aalloc2g BothW.F_aalloc_s BothW.F_aalloc3g BothW.F_amalloc_iseg BothW.F_amalloc_icpt BothW.F_aalloc2s BothW.F_aalloc3s.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

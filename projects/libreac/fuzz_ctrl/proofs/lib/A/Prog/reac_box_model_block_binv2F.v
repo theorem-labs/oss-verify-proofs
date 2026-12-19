@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 731 of its 745 lines of code are new or changed and 234 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_model_block_binv2.v; 415 of its 921 lines of code are new or changed and 239 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Footprint (_F) re-run of reac_box_model_block_binv2.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF, from its proof scripts; the script edits include `hide_sec.`, rng and narrowed-shadow steps, and eleven declarations with a proof are new (five helpers, two OfF bounds and the four cl_*_of_F corollaries) with seven Lets.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -57,9 +58,9 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsa
 (* the shared footprint vocabulary and the shared _F callee contracts (a Theorem Labs lane), and the footprint twins of the
    files this one's original requires *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import RngBytes.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import ImgBounds asan_memset_cF asan_memcpy_cF
-  rng_asan sh_word_on asan_memset_c_on asan_memset_cF_on asan_memcpy_c_on asan_memcpy_cF_on reac_box_model_block_c_on
-  reac_box_model_block_cF reac_box_model_block_baseF reac_box_model_block_epiF reac_box_model_block_binvF.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Prog.ImgBounds A.Prog.asan_memset_cF A.Prog.asan_memcpy_cF
+  A.Prog.rng_asan A.Prog.sh_word_on A.Prog.asan_memset_c_on A.Prog.asan_memset_cF_on A.Prog.asan_memcpy_c_on A.Prog.asan_memcpy_cF_on A.Prog.reac_box_model_block_c_on
+  A.Prog.reac_box_model_block_cF A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epiF A.Prog.reac_box_model_block_binvF.
 (* Last: StepF's step / store_done / if_false (evtF goals) shadow Step's and Tac's (evt goals). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.

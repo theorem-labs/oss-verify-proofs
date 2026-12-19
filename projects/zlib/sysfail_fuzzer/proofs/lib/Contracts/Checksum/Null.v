@@ -1,0 +1,13 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Import Spatial.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require Export Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Adler Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Crc Require Spec.
+
+Inductive algorithm := Adler32 | Crc32.
+Definition digest a := match a with Adler32 => Adler.Spec.checksum | Crc32 => Crc.Spec.digest end.
+
+Definition initial a (_ : unit) : Z :=
+  match a with Adler32 => 1 | Crc32 => 0 end.
+Definition contract a (M : machine unit Z) := implements M (initial a).

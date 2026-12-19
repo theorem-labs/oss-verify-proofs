@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_catalogue_match_lib.v, with its module paths and module names changed; 717 of its 758 lines of code are new or changed and 110 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F31.v, with its module paths and module names changed; 753 of its 826 lines of code are new or changed and 685 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F32.v -- GLUE for stage seg_F32 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    Hypothesis seg_F32).  Written by a Theorem Labs lane; single writer.  rule 24: no function proved (stage
    glue of a walk; the released-proof position of LLVMFuzzerTestOneInput was settled for this unit: At (2026-10-31), no released proof of it outside this unit).
@@ -57,7 +58,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v AE2k Img0 AsanRT Asan
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACfn ACtlK ACtlCut ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorld ProgWorldVisWin ProgWorldVisFrame ProgWorldVisHeap.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds rng_asan SlotModel SlotInv.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel A.Prog.SlotInv.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Mem Frame PropExec Cells Step.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcParse RcIdentModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_box_catalogue_c reac_box_catalogueF.
@@ -561,7 +562,7 @@ Proof using LAWS.
   assert (Vimg : forall a n, 0x10000 <= a -> a + n <= 0x5fe000 -> 0 <= n -> LEF.rng RNG a n).
   { intros a n H1 H2 H3. apply A.ProgBridge.rng_of_visible.
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W3));
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   (* G4: the lift of the k = 9 arm (it writes memory: SRr_fevt_hid) *)
   eapply (CA0nR.SRr_fevt_hid segs A.ACtlG.Kit.kit_wx W3 _ md3 RNG _ (POST cx)).
   { apply A.ProgBridge.fevt_of_evtF.

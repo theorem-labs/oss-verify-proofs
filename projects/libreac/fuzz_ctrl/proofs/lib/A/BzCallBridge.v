@@ -4,13 +4,13 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
 Require Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memset_c.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.F_memset.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.R_m2s.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Frame.
+Module BzFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Frame.
 Module BzF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.F_memset.
 Module BzR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.R_m2s.
 

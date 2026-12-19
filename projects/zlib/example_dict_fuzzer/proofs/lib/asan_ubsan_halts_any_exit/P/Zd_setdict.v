@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Dictionary.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -66,7 +69,8 @@ Proof using.
 
     pose proof (zr_dD_setdict sa ds dict DR PT WRX ZO DRG DLEN) as SDF. cbv zeta in SDF.
     rewrite (sd_model_bad sa (dz_z ds) dict WR1 (zr_dD_check sa PT) BAD) in SDF. cbn [fst snd] in SDF.
-    unfold deflateSetDictionary_postD. rewrite RD. rewrite dd_setdict_eq.
+    unfold deflateSetDictionary_postD.
+    cbv beta iota delta [Dictionary.install Spatial.holds Private.direct Private.shadow]. rewrite RD. rewrite dd_setdict_eq.
     destruct (zdd_setdict ds dict) as [x' rc1]. cbv beta iota. destruct SDF as (DR' & EZ' & ERC & PTf & ZO').
     unfold zret_of_cs in EZ', ERC. cbn [zr_strm zr_rc] in EZ', ERC. subst rc1.
     assert (EZ : dz_z x' = dz_z ds).
@@ -128,7 +132,8 @@ Proof using.
     pose proof (zr_dD_setdict sa ds dict DR PT WRX ZO DRG DLEN) as SDF. cbv zeta in SDF.
     rewrite (sd_model_run sa (dz_z ds) dict DWF WR1 ST42 LA0 DLEN) in SDF.
     rewrite sd_fin_finP, sd_fin_rc in SDF. cbn [fst snd] in SDF.
-    unfold deflateSetDictionary_postD. rewrite RD. rewrite dd_setdict_eq.
+    unfold deflateSetDictionary_postD.
+    cbv beta iota delta [Dictionary.install Spatial.holds Private.direct Private.shadow]. rewrite RD. rewrite dd_setdict_eq.
     destruct (zdd_setdict ds dict) as [x' rc1]. cbv beta iota. destruct SDF as (DR' & EZ' & ERC & PTf & ZO').
     unfold zret_of_cs in EZ', ERC. cbn [zr_strm zr_rc] in EZ', ERC. subst rc1.
     destruct (sd_model_strm sa (dz_z ds) DD dict WR1 ZO DRG D0) as (Mo & Mao & Mto & Mmsg & Mdt & Mad & Min).

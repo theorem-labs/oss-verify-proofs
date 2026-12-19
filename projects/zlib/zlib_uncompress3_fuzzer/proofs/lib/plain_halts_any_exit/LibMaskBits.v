@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/LibMaskBits.v at 2afba80c0da4 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * LibMaskBits — word-level arithmetic facts for the mallocng summaries.
     Image-independent; pure Z / bv lemmas:
@@ -6,7 +9,8 @@
       [lw mask; sllw 1 idx; and] = 0  <-  bit idx of mask clear. *)
 From Stdlib Require Import ZArith Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import PropExec SeqExec StepTac.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StepTac.
 Open Scope Z_scope.
 
 (* Here we WANT lia to see div/mod. *)

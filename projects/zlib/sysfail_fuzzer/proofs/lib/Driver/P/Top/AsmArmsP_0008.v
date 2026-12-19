@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateInit Require StartDriverPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Plain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import ProgDeps.
@@ -18,8 +20,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepP ZtRepLa
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require A_hputLBS ZtRepArenaBackP ZdKillP ZiKillP AmKillGzX HdNewZSP ZdStmt2DP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdHzPswU ZdRdiSdU ZdRdiStmtU ZdRdiPostU ZdDeqCopy14U ZdRdiCopy14U.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd Require ZdRdiPostTPU ZdRdiRkU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_sitePS_proof zlibVersion_seg_r2_proof
-  zlibCompileFlags_seg_r2_proof compressBound_seg_r2_proof strlen_spec_r2_proof report_siteGPS_proof keep_siteOS_proof
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_sitePS_proof
+  strlen_spec_r2_proof report_siteGPS_proof keep_siteOS_proof
   note_msg_siteOS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require HdNewT Chk_HdNewT zalloc_siteAS zalloc_siteAS_proof
   LibRepDef2_r2 LibRepDef2_r2_proof LibRepDef_r2_proof LibRepCurDef_r2 LibRepCurDef_r2_proof LibRepBud_r2_proof
@@ -39,7 +41,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS LibBl
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZKillPendCS ZKillPendGzS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCloseS DPSImg RMalloc_iface RMallocTree RMallocRep SchedRepS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PSpPres KillSP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdInitClosedPE.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require deflateInit2_siteOS_proof want_def_site_stmtOS_proof
   want_def_tail_stmtOS_proof deflateParams_siteOS_proof deflateReset_siteOS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DP.Tr2.Sites Require blk_params_pm_r2.
@@ -110,7 +111,7 @@ Section ArmsP0008.
     | repkit
     | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZtTfpS.tfp_t_ok
     | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZtRepLawsP.trep_t_ok
-    | exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdInitClosedPE.init2_closedPE _)
+    | exact (@StartDriverPlain.lower _)
     | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzCompRunNoWf.gz_comp_run_L_nowf
     | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzCompRunNoWf.gz_comp_run_bufs_nowf
     | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzCompRunNoWf.gz_zero_run_fine_nowf
@@ -328,9 +329,9 @@ Section ArmsP0008.
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zalloc_siteAS.zalloc_siteAS_body => zb_t
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zalloc_siteAS.zalloc_siteAS_stmt => zb_t
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.hput_siteS.hput_siteS_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.hput_siteS_proof.hput_siteS_gen
-  | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zlibVersion_seg_r2.zlibVersion_seg_r2_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zlibVersion_seg_r2_proof.zlibVersion_seg_r2
-  | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zlibCompileFlags_seg_r2.zlibCompileFlags_seg_r2_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zlibCompileFlags_seg_r2_proof.zlibCompileFlags_seg_r2
-  | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.compressBound_seg_r2.compressBound_seg_r2_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.compressBound_seg_r2_proof.compressBound_seg_r2
+  | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zlibVersion_seg_r2.zlibVersion_seg_r2_stmt => eapply Plain.version
+  | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zlibCompileFlags_seg_r2.zlibCompileFlags_seg_r2_stmt => eapply Plain.flags
+  | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.compressBound_seg_r2.compressBound_seg_r2_stmt => eapply Plain.compress_bound
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.strlen_spec_r2.strlen_spec_r2_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.strlen_spec_r2_proof.strlen_spec_r2
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.u32_siteS.P_dsl_u32_S_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.u32_siteS_proof.P_dsl_u32_S
   | @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg.S_TAIL_REPORT.S_TAIL_REPORT_E1_stmt => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg.S_TAIL_REPORT_proof.S_TAIL_REPORT_E1_proof

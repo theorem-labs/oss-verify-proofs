@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* AS/AsanPlanSound = our text + 's own edits to theories/Common/AsanPlanSound.v, 3-way merged (proposal md5 ); the old text is kept aside *)
 (* AS/AsanPlanSound = our text + 's own edits to theories/Common/AsanPlanSound.v, 3-way merged (proposal md5 ); the old text is kept aside. r3: cs_ok + co_rdr, the channel reader *)
-(* r4 = the A1 split: Section variable VSEGS + VSEGS_nx after SEGS; srealizes and cfg_of over SEGSr = SEGS ++ VSEGS; run_block_sound's ROM over SEGSr and its restricted-step call gets the tail; every checker-side SEGS (SEGSc) is unchanged *)
+(* r4 = the split: Section variable VSEGS + VSEGS_nx after SEGS; srealizes and cfg_of over SEGSr = SEGS ++ VSEGS; run_block_sound's ROM over SEGSr and its restricted-step call gets the tail; every checker-side SEGS (SEGSc) is unchanged *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -11,9 +11,12 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg DivergeSim SpinAlg AgentLib
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import CatExec CatSim SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import StoreOk ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import DivergeSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import SpinAlg AgentLib AsanAcct AsanAcctShape.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanPlacement BackingAlgebra.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlan.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import LogDedupe.
 From Stdlib Require Import Zify.

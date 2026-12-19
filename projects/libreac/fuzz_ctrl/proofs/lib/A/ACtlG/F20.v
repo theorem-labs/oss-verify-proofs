@@ -81,7 +81,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YC5d Reusable.YCbq.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.ACfn A.AE2k A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisHeap A.ProgWorldVisFrame A.ProgWorldVisWin.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.rng_asan A.Prog.RcAsanFPLib A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F13 A.Prog.Seg.F20 A.Prog.Seg.F20F.
@@ -296,7 +296,7 @@ Proof.
   { intros lo len Hl Hh. apply A.ProgBridge.rng_of_visible.
     refine (proj1 (A.ProgWorldVisFrame.frame_vis B LAWS ly3 S3 W3 mem3 md3 6 (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCut.c_fpos cx) lo len
                      HAR Hin6 _ _)); rewrite Efr3, ?Efb; lia. }
-  assert (Vimg : forall lo len, A.Prog.ImgBounds.IMG_LO <= lo -> lo + len <= A.Prog.ImgBounds.IMG_HI ->
+  assert (Vimg : forall lo len, B.Prog.ImgBounds.IMG_LO <= lo -> lo + len <= B.Prog.ImgBounds.IMG_HI ->
                    0 <= len -> OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.rng RNGW lo len).
   { intros lo len Hl Hh Hlen. apply A.ProgBridge.rng_of_visible.
     exact (A.ProgBridge.range_visible_sub _ _ _ lo len (A.ProgBridge.img_vis_W W3) Hl Hlen ltac:(lia)). }
@@ -384,10 +384,10 @@ Proof.
     - (* asan_cells *) exact HACl.
     - (* addressable (phi + 18) 32 *) exact Hadr18.
     - (* rng (sp - 16) 16 *) apply Vwin; lia.
-    - (* rng GOT_CELL_K 8 *) apply Vimg; unfold A.AsanRT.GOT_CELL_K, A.Prog.ImgBounds.IMG_LO,
-                                           A.Prog.ImgBounds.IMG_HI; lia.
-    - (* rng CELL_K 8 *) apply Vimg; unfold A.AsanRT.CELL_K, A.Prog.ImgBounds.IMG_LO,
-                                      A.Prog.ImgBounds.IMG_HI; lia.
+    - (* rng GOT_CELL_K 8 *) apply Vimg; unfold A.AsanRT.GOT_CELL_K, B.Prog.ImgBounds.IMG_LO,
+                                           B.Prog.ImgBounds.IMG_HI; lia.
+    - (* rng CELL_K 8 *) apply Vimg; unfold A.AsanRT.CELL_K, B.Prog.ImgBounds.IMG_LO,
+                                      B.Prog.ImgBounds.IMG_HI; lia.
     - (* rng (phi + 18) 32 *) apply Vheap; lia.
     - (* the record's shadow bytes *)
       replace (phi + 49) with (phi + 18 + 32 - 1) by lia. apply (Vsh (phi + 18) 32); lia. }
@@ -429,7 +429,7 @@ Proof.
                    mem' off v).
   { intros off v Hs Ho0 Ho1. exists A. split; [reflexivity|].
     apply Kq; [exact (spill_q64 regs3 mem3 A off v Hr9 HA0 HA64 Ho0 Ho1 Hs) | lia | lia]. }
-  change (A.Reusable.YK11.seg_rom A.Img0.rsegs) with (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.seg_rom segs).
+  change (B.Reusable.YK11.seg_rom A.Img0.rsegs) with (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.seg_rom segs).
   rewrite <- A.ProgBridge.cfg_at_MS.
   apply (HX cx [Z.of_nat j] fr k ly3 S3 W3 _ mem' md2 HB).
   - (* the journal: the head materializes the model, the call writes [sp - 16, sp) *)
@@ -625,8 +625,8 @@ Proof.
     { exact (A.ShadowRwOnK.fl_shadow_rw_on _ _ mem3 mem' HIMGl MU WM HshOut). }
     (* ro_agree: the write is above the image, where no address is read-only *)
     intros a Ha.
-    assert (Hlow : bv_unsigned a < A.Prog.ImgBounds.IMG_HI).
-    { destruct (Z_lt_le_dec (bv_unsigned a) A.Prog.ImgBounds.IMG_HI) as [Hd|Hd]; [exact Hd|].
+    assert (Hlow : bv_unsigned a < B.Prog.ImgBounds.IMG_HI).
+    { destruct (Z_lt_le_dec (bv_unsigned a) B.Prog.ImgBounds.IMG_HI) as [Hd|Hd]; [exact Hd|].
       exfalso.
       pose proof (A.MemNormTr.ro_addr_above_img (bv_unsigned a)
                     (conj Hd (proj2 (bv_unsigned_in_range 64 a)))) as Hro.
@@ -634,7 +634,7 @@ Proof.
         by (unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.wa; symmetry; apply Z_to_bv_bv_unsigned).
       rewrite Ha in Hro. discriminate. }
     assert (Hoa : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.outside [(sp - 16, sp)] (bv_unsigned a))
-      by (apply OW; left; unfold A.Prog.ImgBounds.IMG_HI in Hlow; lia).
+      by (apply OW; left; unfold B.Prog.ImgBounds.IMG_HI in Hlow; lia).
     unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.mrd. rewrite (MU a Hoa).
     exact (HROl a Ha).
 Qed.

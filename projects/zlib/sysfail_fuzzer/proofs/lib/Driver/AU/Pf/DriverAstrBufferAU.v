@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require KeepDefsSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrOperationsAU DriverAstrRepAU GzipPrintfErrorCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
@@ -151,7 +152,7 @@ Section Buffer.
       apply EF.evtF_done. eapply (B.post37 librep hp AI F FB RNG RNG2 d d3 s2 m m3 sv _ _ DSL_SKIP 0);
         [exact FK2| exists c3;exact S3|exact FRM2|unfold DSL_SKIP;lia|exact PR03|exact RM3|lia].
     - intros PNZ q0 q1 q2. destruct w as [[slot e]|]; [|exfalso;exact (PNZ WRES)]. destruct WRES as (g & SRC).
-      assert (SRC3 : SA_A37_proof.src37 d3 c3 slot e g pv) by exact SRC.
+      assert (SRC3 : ShadowGzipHandle.source d3 c3 slot e g pv) by exact SRC.
       destruct (DriverAstrBufferLocalAU.sizes_table resv F FB RNG2 d3 s2 m3 c3 sv sel CTX S3 SELR) as (MIT & SZT & RT & RSH).
       destruct (SAU_A37_tab_sh.sa37_tab_shadow m3 sel SZT SELR) as (ks & RDS & AOKT).
       pose proof SAU_A37_tab_addr.sa37_tab_hi as TH.
@@ -166,7 +167,7 @@ Section Buffer.
       ret37 SA37_RET_GZB. apply EF.evtF_done.
       cbv beta iota zeta. pose proof SRC3 as (_ & _ & _ & _ & HP0 & _). rewrite HP0. cbv beta iota zeta.
       rewrite <- MODEL. cbv beta iota zeta.
-      set (d4:=SA_A37_proof.hs37 slot (h_n e) g1 d3) in *.
+      set (d4:=ShadowGzipHandle.store slot (h_n e) g1 d3) in *.
       eapply (B.implMDA_run_bind37 RNG2 _ _ d3 (tt,d4));[intros s0;reflexivity|]. cbv beta. cbn [fst snd].
       destruct (DriverAstrBufferLocalAU.open_slot resv F FB RNG2 d4 s2 m4 c3 sv CTX S4) as (sb4 & w4 & E4).
       pose proof (DriverAstrBufferLocalAU.slot_cells resv _ _ _ _ _ _ _ _ _ _ CTX E4)

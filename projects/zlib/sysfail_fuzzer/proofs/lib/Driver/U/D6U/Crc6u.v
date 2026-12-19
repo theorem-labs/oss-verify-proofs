@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Crc6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/CalleeKits6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12: use the shared null checksum contract. *)
+(* Modified by Theorem Labs, 2026-12: use the shared wide checksum contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require WideUbsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require NullUbsan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -70,7 +74,7 @@ Proof.
   unfold CRC_FR6U in *.
   rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 1 eq_refl) in H1. rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 2 eq_refl) in H2.
   rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S.CalleeKits6_free.getr_nz regs 11 eq_refl) in H11.
-  destruct (@CkStmtDU.ck_crc32_null fx (CkLibDU.ck_libDU_all fx) regs mem s6u_rom ra usp H1 Hret H2 H11 ltac:(lia)
+  destruct (Contracts.Checksum.NullUbsan.crc32_null (fx := fx) regs mem s6u_rom ra usp H1 Hret H2 H11 ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia]))
     as (r & m' & Hms & Hv & Hk & Hfm).
   exists r, m'. split; [|split; [|split; [|split; [|split]]]].
@@ -163,7 +167,7 @@ Proof.
     apply (rdn_nth _ mem (length d)); [exact Hrd | lia]. }
   destruct (rdn_bytes_at s6u_segs mem (length d) P ltac:(lia) ltac:(lia) Hrd1) as (bs' & Hbs' & Hmap').
   unfold zw in Hrd. rewrite Hrd in Hbs'. injection Hbs' as <-.
-  destruct (@CkStmtDU.ck_crc32_z fx (CkLibDU.ck_libDU_all fx) regs mem s6u_rom ra usp crc P len H1 Hret H2 H10 H11 H12
+  destruct (Contracts.Checksum.WideUbsan.crc32_z (fx := fx) regs mem s6u_rom ra usp crc P len H1 Hret H2 H10 H11 H12
               Hc HP ltac:(lia) ltac:(lia) ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia])
               Hbelow (HRI mem HROM) Hrd1)

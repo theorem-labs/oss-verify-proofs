@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState Mem Cells Step Frame Arr.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import ExecF.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import BImg ABase ADepot_iface ADepot ADepotKit ADepot_tabscan ARepInit_kit.   (* [comment removed for export] *)
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.BImg BothW.ABase BothW.ADepot_iface BothW.ADepot AsanW.ADepotKit BothW.ADepot_tabscan BothW.ARepInit_kit.   (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import MainExport MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 Import ListNotations.

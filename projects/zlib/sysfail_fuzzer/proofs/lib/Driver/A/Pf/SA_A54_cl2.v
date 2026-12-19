@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -26,7 +27,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import SASpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells VmRepA DslMonad DslPrimD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzqStmtSA GzHandleSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmGzLeafRetStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require EofBodyA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SA_A54_walk.
@@ -90,7 +90,7 @@ Section Arm54Cl2.
     { pose proof EOFC as (_ & _ & _ & S32P & _). unfold GzStateS.gz_s32 in S32P.
       unfold GzqS.gzeof_m. match goal with |- context [if ?b then _ else _] => destruct b end; lia. }
     unfold arm_regsSA in K |- *.
-    eapply (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.GzqLeafPfA.gzeof_stmtSA_proof rc RNG Q pv
+    eapply (@InspectAsan.eof rc RNG Q pv
               (GzStateS.gz_mode g) (GzStateS.gz_past g) (ac_lo F) m FR fc).
     - exact MI.
     - rewrite U2. exact STK.

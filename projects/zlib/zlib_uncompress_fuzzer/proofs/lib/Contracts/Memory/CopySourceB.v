@@ -1,0 +1,19 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require S9MemcpyBase S9Memcpy.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Memory Require Spec Direct.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require Import PropExec.
+Section Link.
+Context {fx : FPState}.
+#[local] Instance direct_fp : OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.plain_halts_any_exit.PropExec.FPState :=
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.plain_halts_any_exit.PropExec.mkFP fp_regs fp_csr.
+
+Definition image : Spec.layout := ltac:(Direct.derive (@S9Memcpy.ref_memcpy fx)).
+Theorem verified : Spec.contract image.
+Proof. unfold image. Direct.connect (@S9Memcpy.ref_memcpy fx). Qed.
+
+Definition ref_memcpy m d p n bs r (H : S9MemcpyBase.mcH m d p n bs) :=
+  Direct.lower _ _ _ verified m d p n bs r
+    (S9MemcpyBase.Hn _ _ _ _ _ H) (S9MemcpyBase.Hlen _ _ _ _ _ H) (S9MemcpyBase.Hsrc _ _ _ _ _ H)
+    (S9MemcpyBase.Hdst _ _ _ _ _ H) (S9MemcpyBase.Hdisj _ _ _ _ _ H)
+    (S9MemcpyBase.Hnws _ _ _ _ _ H) (S9MemcpyBase.Hnwd _ _ _ _ _ H).
+End Link.

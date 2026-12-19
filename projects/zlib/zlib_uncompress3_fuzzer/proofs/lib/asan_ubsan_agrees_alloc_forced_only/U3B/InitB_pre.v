@@ -5,15 +5,15 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BIface.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BKit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -39,7 +39,7 @@ Section S.
   Hypothesis RZ : rng RNG Zs 112.
   Hypothesis RSZ : rng RNG (Z.shiftr Zs 3 + 2147450880) 14.
 
-  (* [U14B] A2 2026-11-12: the 1.4 combined inflateInit_ has an 80-byte frame (0x8dea4 add sp,sp,-80; 1.3.1: 96): it
+  (* [U14B] the 1.4 combined inflateInit_ has an 80-byte frame (0x8dea4 add sp,sp,-80; 1.3.1: 96): it
      saves ra, s0 .. s8 (no s9, no unused slot) *)
   Definition init_W : list (Z * Z) := [(SP - 80, SP); (Zs, Zs + 112)].
 
@@ -50,9 +50,9 @@ Section S.
     rw_cells bsegs m Zs (strm_cells next_in avail_in total_in next_out avail_out total_out msg state
                                     (Z_to_bv 64 0) (Z_to_bv 64 0) opaque data_type adler reserved p1 p2 p3) ->
     shadow_bytes m (Z.shiftr Zs 3 + 2147450880) (Z.shiftr Zs 3 + 2147450880 + 14) (fun _ => 0) ->
-    (* [U14B] A2 2026-11-12: the version string "1.4" has 4 addressable bytes (U2BIface.ver_sh; 1.3.1 "1.3.1": 6) *)
+    (* [U14B] the version string "1.4" has 4 addressable bytes (U2BIface.ver_sh; 1.3.1 "1.3.1": 6) *)
     shadow_bytes m 2147468524 2147468525 (fun _ => 4) ->
-    (* [U14B] A2 2026-11-12: the state at malloc's entry, as the 1.4 code leaves it (measured: build c17's goal at the
+    (* [U14B] the state at malloc's entry, as the 1.4 code leaves it (measured: build c17's goal at the
        old closing step): s2 = 7176 (0x8dfcc addw s2,a1,-1016), s3 the caller's, s4 = strm (0x8dfac mv s4,a0), s5 the
        shadow base, s6 / s7 the shadows of strm + 72 / strm + 80; s9 is not touched *)
     evtF bsegs RNG (fun ms' => exists m',

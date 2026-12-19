@@ -2,12 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Spec/ProgDetLogic.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Monad Prog ProgDetIface.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ProgDetLogic () := "I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node00I4ELinuxProcessSemantics?LinuxProcessSem5State5Model00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5ITree4respI47Corelib4Init9Datatypes4list00I4ELinuxProcessSemantics?LinuxProcessSem5State5event00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec<ProgDetIface9no_enomemC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes5nstepC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec<ProgDetLogic6ans_okI47Corelib7Numbers7BinNums1Z00I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node01K47Corelib4Init5Logic4True01K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node02K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node03K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node04K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node05K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node06K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node07K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node08K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node09I47Corelib4Init5Logic2eq00C56Stdlib6ZArith6BinInt1Z4landC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec4Prog;MAP_FIXED_ZK47Corelib7Numbers7BinNums1Z01K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node0:K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Nodes4node0;".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -57,9 +60,7 @@ Qed.
 
 Lemma ans_ok_of_no_enomem : forall n mo rsp mo' evs, no_enomem n mo -> nstep n mo rsp mo' evs -> ans_ok n rsp.
 Proof.
-  intros n mo rsp mo' evs Hn Hst. destruct n; cbn in *; try exact I.
-  - intros Hf. exact (Hn Hf _ _ _ Hst).
-  - exact (Hn _ _ _ Hst).
+  ltac2:(KReplay.run1 (kr_t_ProgDetLogic ()) [] "p%1p'2g0000S10g001GS11g002=Q11g003RS12g0042O1g004hS13f4f3O2g006JS14f5f4f3f2f1O5Q10Q13f0f6O2Q14f1f7f6f5f4O5g007`S15f2f7O2i203HstpB1120i212HnpB1121f6g009?S16Q12Q12g009]g00:@g00:^S17Q17Q17g00;CO1O1O1O1O1O1S18O1Q13g00;hS19f1f0O2f9O2Q14Q19f2f1O2f:f9f8f7O5g00=?S1:Q15Q19f3f2O2f:O2epB0120pB0121i224bufspB0122i232fdpB0123f1f0O2Q18Q13g00=[S1;f0O1f7O2Q14Q1;f1O1f8f7f6f5O5Q1:Q15Q1;f2O1f8O2epB0120pB0121i244pathpB0124f0O1Q16Q16Q16Q13g00?2S1<f2f1f0O3f;O2Q14Q1<f3f2f1O3f<f;f:f9O5Q1:Q15Q1<f4f3f2O3f<O2epB0120pB0121i255countpB0125i263bufpB0126pB0123f2f1f0O3Q16Q13g00@IS1=f0O1f7O2Q14Q1=f1O1f8f7f6f5O5Q1:Q15Q1=f2O1f8O2epB0120pB0121pB0123f0O1Q16Q16Q13g00A`S1>f1f0O2f9O2Q14Q1>f2f1O2f:f9f8f7O5Q1:Q15Q1>f3f2O2f:O2epB0120pB0121i273reqpB0127pB0123f1f0O2Q13g00C7S1?f5O2Q14Q1?f6f5f4f3O5Q1:Q15Q1?f6O2epB0120pB0121Q16Q13g00DNS1@f0O1f7O2Q14Q1@f1O1f8f7f6f5O5Q1:Q15Q1@f2O1f8O2epB0120pB0121i284codepB0128f0O1Q16Q13g00EeS1Af0O1f7O2Q14Q1Af1O1f8f7f6f5O5Q1:Q15Q1Af2O1f8O2epB0120pB0121pB0127f0O1Q16Q16Q16Q16Q13g00G<S1Bf3f2f1f0O4f=O2Q14Q1Bf4f3f2f1O4f>f=f<f;O5g00HSQ16g00Hmf2g00IKO2g00JgO3f2f0f?f>f=f1O5i292HfpB0129Q15Q1Bf5f4f3f2O4f>O2epB0120pB0121i2:5flagspB012:i2;4protpB012;i2<3lenpB012<i2=4addrpB012=f3f2f1f0O4Q16Q16Q13g00KES1Cf1f0O2f9O2Q14Q1Cf2f1O2f:f9f8f7O5Q1:Q15Q1Cf3f2O2f:O2epB0120pB0121pB012<pB012=f1f0O2Q16Q16Q16Q13g00L\S1Df2f1f0O3f;O2Q14Q1Df3f2f1O3f<f;f:f9O5f1f<f;f:f0O4Q15Q1Df4f3f2O3f<O2epB0120pB0121pB012;pB012<pB012=f2f1f0O3i2>1nn0112>000;20123122101243012312612510123201231270010128101274012=12<12;12:2012=12<3012=12<12;f1f0O2pB0120pB0121i2?3evspB012?i2@3mo'pB012@i2A3rsppB012Ai2B2mopB012BpB012>o").
 Qed.
 
 Lemma stepR_ans_ok : forall sel n mo rsp mo' evs, stepR sel n mo rsp mo' evs -> ans_ok n rsp.

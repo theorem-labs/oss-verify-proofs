@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Fixed Require Contract.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -367,22 +368,24 @@ Section Switch.
 
   
 
-  Lemma type_sw_fixed : (hold / 2) mod 4 = 1 -> cell s6u_segs M (FR + 8) 8 STORED ->
-    (forall x : word, S + 120 <= bv_unsigned x < S + 144 -> M x <> None) ->
+  Definition type_sw_fixed_layout := Fixed.Store.bind S AddrUS.d_lenfix AddrUS.d_distfix
+    (Fixed.Store.arm (hold mod 2) LEN).
+  Definition type_sw_fixed_trace (n : word -> option byte) :=
     exists R', msteps s6u_segs (mkst R (zw sw_pc) M s6u_rom)
                   (mkst R' (zw pcb_disp)
-                     (wbytes (wbytes (wbytes (wbytes (wbytes M (zw (S + 12)) (Z_to_le_bytes 4 (hold mod 2)))
-                        (zw (S + 120)) (Z_to_le_bytes 8 AddrUS.d_infback__fixedtables__lenfix))
-                        (zw (S + 128)) (Z_to_le_bytes 8 AddrUS.d_infback__fixedtables__distfix))
-                        (zw (S + 136)) (Z_to_le_bytes 8 (5 * 2 ^ 32 + 9))) (zw (S + 8)) (Z_to_le_bytes 4 LEN)) s6u_rom)
+                     n s6u_rom)
       /\ getr R' 8 = zw (hold / 2 ^ 3) /\ getr R' 25 = zw (bits - 3) /\ getr R' 11 = zw LEN
-      
 
       /\ getr R' 10 = getr R 10
       /\ (forall q, reg_in q [1; 5; 6; 7; 8; 10; 11; 12; 13; 14; 15; 16; 17; 18; 25; 28; 29; 30; 31]%bv = false
                     -> getr R' q = getr R q).
+
+  Local Lemma type_sw_fixed_machine : (hold / 2) mod 4 = 1 -> cell s6u_segs M (FR + 8) 8 STORED ->
+    (forall x : word, S + 120 <= bv_unsigned x < S + 144 -> M x <> None) ->
+    (forall x : word, S + 8 <= bv_unsigned x < S + 16 -> M x <> None) ->
+    type_sw_fixed_trace (Fixed.Store.write type_sw_fixed_layout Fixed.Spec.model M).
   Proof.
-    intros Ht Cst WS2. unfold sw_pc, pcb_disp. symex_pc_lit. unfold STORED in Cst.
+    clear WS. intros Ht Cst WS2 WS. unfold type_sw_fixed_trace. unfold sw_pc, pcb_disp. symex_pc_lit. unfold STORED in Cst.
     assert (H10 : getr R 10 = zw (bv_unsigned (getr R 10)))
       by (first [symmetry; apply Z_to_bv_bv_unsigned | unfold zw; symmetry; apply Z_to_bv_bv_unsigned]).
     assert (B10 : 0 <= bv_unsigned (getr R 10) < 2 ^ 64)
@@ -409,6 +412,35 @@ Section Switch.
           | match type of Hfr with ?T => idtac "SWFIXED14 Hfr" T end; fail].
   Qed.
 
+
+  Lemma type_sw_fixed_contract : (hold / 2) mod 4 = 1 -> cell s6u_segs M (FR + 8) 8 STORED ->
+    Fixed.Contract.contract type_sw_fixed_layout M type_sw_fixed_trace.
+  Proof.
+    intros Ht Cst. apply Fixed.Contract.lift.
+    - unfold Fixed.Store.fits, type_sw_fixed_layout. cbn. lia.
+    - intros [[_ [Table Side]] _]. apply (type_sw_fixed_machine Ht Cst Table).
+      intros x X. apply Side. cbn. lia.
+  Qed.
+
+  Lemma type_sw_fixed : (hold / 2) mod 4 = 1 -> cell s6u_segs M (FR + 8) 8 STORED ->
+    (forall x : word, S + 120 <= bv_unsigned x < S + 144 -> M x <> None) ->
+    exists R', msteps s6u_segs (mkst R (zw sw_pc) M s6u_rom)
+                  (mkst R' (zw pcb_disp)
+                     (wbytes (wbytes (wbytes (wbytes (wbytes M (zw (S + 12)) (Z_to_le_bytes 4 (hold mod 2)))
+                        (zw (S + 120)) (Z_to_le_bytes 8 AddrUS.d_infback__fixedtables__lenfix))
+                        (zw (S + 128)) (Z_to_le_bytes 8 AddrUS.d_infback__fixedtables__distfix))
+                        (zw (S + 136)) (Z_to_le_bytes 8 (5 * 2 ^ 32 + 9))) (zw (S + 8)) (Z_to_le_bytes 4 LEN)) s6u_rom)
+      /\ getr R' 8 = zw (hold / 2 ^ 3) /\ getr R' 25 = zw (bits - 3) /\ getr R' 11 = zw LEN
+
+
+      /\ getr R' 10 = getr R 10
+      /\ (forall q, reg_in q [1; 5; 6; 7; 8; 10; 11; 12; 13; 14; 15; 16; 17; 18; 25; 28; 29; 30; 31]%bv = false
+                    -> getr R' q = getr R q).
+  Proof.
+    intros Ht Cst Table.
+    exact (Fixed.Contract.lower _ _ _ (type_sw_fixed_contract Ht Cst)
+      (Fixed.Contract.arm_ready _ _ _ _ _ _ WS Table)).
+  Qed.
   Lemma type_sw_bad : (hold / 2) mod 4 = 3 -> 0 < ZP < 2 ^ 63 -> ZP mod 8 = 0 ->
     (ZP + 56 <= FR \/ FR + 256 <= ZP + 48) -> (ZP + 56 <= S + 8 \/ S + 16 <= ZP + 48) ->
     cell s6u_segs M (FR + 72) 8 ZP -> cell s6u_segs M (FR + 64) 8 BAD ->
