@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Strategy.
 From Stdlib Require Import ZArith List Bool Lia Setoid.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import
   ZIface GzHeader DeflateState Trees TreesTab TreeModel ScanModel SendModel CompressModel BuildTreeModel GenBitlenModel
@@ -24,7 +25,7 @@ Section Gz.
   Hypothesis STAgz : forall Y f, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.DStA6a_YW.DSTORED_SAFEA (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.DeflateState.set_gzhead Y g) f <-> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.DStA6a_YW.DSTORED_SAFEA Y f.
   Theorem CSAFEA_gz : forall Y f, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.DeflSafeDefsA.CSAFEA (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.DeflateState.set_gzhead Y g) f <-> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.DeflSafeDefsA.CSAFEA Y f.
   Proof using STAgz.
-    intros Y f. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.DeflSafeDefsA.CSAFEA, DflA6a_F.strat_safeA. rewrite gzsw_ds_level, gzsw_ds_strategy.
+    intros Y f. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.DeflSafeDefsA.CSAFEA, DflA6a_F.strat_safeA, DeflateBlock.Strategy.ready. rewrite gzsw_ds_level, gzsw_ds_strategy.
     pose proof (fun s b l t => FBSAFE6u_gz s g b l t) as FBgz.
     destruct (ds_level Y =? 0); [exact (STAgz Y f)|].
     destruct (ds_strategy Y =? 2); [exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd.ZdGzkHuffU.huff_safe6u_gz g OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U.TFB6u_1.FBSAFE6u FBgz Y f)|].

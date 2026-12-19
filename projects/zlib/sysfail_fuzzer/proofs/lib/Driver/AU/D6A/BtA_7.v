@@ -278,7 +278,7 @@ Proof using HAF HAS HLb HPQD HRF HRS HS8 HSPq Hcf Hsa LDP LFC RDP RFC.
   assert (RET : ret_ok (zw SRET)) by (apply ret_ok_even; vm_compute; reflexivity).
   destruct (HPQD F mem0 mem S p PBL ds ra sp sa t RNG FC DL hl HM DP BC OL SL MC regs m1 m h 1 (zw SRET) SPq
               HH RFC RDP Hhl LFC LDP HC HZ HSBm HPQ HLh ltac:(lia) EVT HSPq A10 A11 A12 P2 A1 RET)
-    as (R2 & m2 & Hms2 & HC2 & HP2 & HLh2 & W2 & Hfr2).
+    as (R2 & m2 & Hms2 & (HC2 & HP2 & HLh2) & W2 & Hfr2).
   assert (EQR : zw SRET = ((waddr! (AddrAUS.f_build_tree + 0xa08)) : word))
     by (unfold SRET; apply bv_eq; vm_compute; reflexivity).
   rewrite EQR in Hms2.

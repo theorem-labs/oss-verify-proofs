@@ -10,7 +10,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World R
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Malloc Require Import F_malloc_free F_malloc_enframe.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Malloc Require Export MallocKit_B2.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RMallocKit_B.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import MallocCtrl Monad Prog.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
@@ -81,7 +82,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     destruct Hb as (_ & _ & HB). specialize (HB 0%nat ltac:(cbn; lia)). cbn in HB. rewrite Z.add_0_r in HB.
     unfold mrd in HB |- *. rewrite (AG h eq_refl).
     destruct (mX (wa (r_base r + snd q))) as [b|] eqn:EMX; [inversion HB; subst; reflexivity|].
-    exfalso. pose proof MR as ((_ & WR & _) & _). destruct (WR _ _ Hr) as (RB0 & _ & _ & RBC & RF). unfold OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RBC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+    exfalso. pose proof MR as ((_ & WR & _) & _). destruct (WR _ _ Hr) as (RB0 & _ & _ & RBC & RF). unfold OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in RBC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
     pose proof (rreserved_disjoint1 _ _ RF ltac:(lia)) as D.
     rewrite ref_seg_rom_none in HB; [discriminate|]. rewrite wa_unsigned by lia. lia.
 Qed.
@@ -164,7 +165,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   - intros b gh Hb. destruct (GR b gh Hb) as (w8 & R & Hw8). exists w8. split; [|exact Hw8].
     apply TC; [exact R |]. intros a H. cbn in H. eapply rrepfoot_group; [exact Hb|lia].
   - intros rid r Hr Hk. destruct (SH rid r Hr Hk) as [HWr HB].
-    destruct (WR rid r Hr) as (RB0 & _ & _ & RBC & _). unfold OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RBC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+    destruct (WR rid r Hr) as (RB0 & _ & _ & RBC & _). unfold OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.Malloc.MCEIL in RBC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
     split.
     + destruct HWr as (W0 & W1 & HW). split; [exact W0|]. split; [exact W1|].
       intros i Hi. apply WG; [lia| exists rid, r; repeat split; auto; lia| apply HW; exact Hi].

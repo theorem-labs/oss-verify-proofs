@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 914 of its 958 lines of code are new or changed and 409 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_hdrb.v, with its module paths and module names changed; 24 of its 72 lines of code are new or changed and 910 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, twin 80e82127e8ca; 0x86140), the segment S_MF_HDRB
    of its walk (HFIND 0x865c0 -> TAIL 0x86820; the image-B m_file segment table section 5, the image-B m_file cut map
    section 4): `S_MF_HDRB_ok : S_MF_HDRB B` of lib/B/Prog/m_file_m.v, chained from the pieces of mf_hdrb_5.v ..
@@ -71,10 +72,10 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP00 YP0i YP0j YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
@@ -84,7 +85,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YC5d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YL08 YN1f YN0d.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaRun PaShadow PaJournal SegSyms SegList SegAddr SegPa.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaLibG PaLibH PaSB PaDenot PaLibF PaCall PaCallRun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaNoChain PaArt PaFx SegObj SegGlob SegPgBase SegBase SegABase.

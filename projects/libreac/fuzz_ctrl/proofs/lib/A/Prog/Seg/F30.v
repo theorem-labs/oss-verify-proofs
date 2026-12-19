@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 2004 of its 2120 lines of code are new or changed and 895 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F30 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8275c-0x82794, the call of
    reac_ctrl_classify_box_frame (plan-asan section 2 row F30, section 4 CLS). rule 24: no function proved.
    v1.9.0: moved onto a Theorem Labs lane's v1.9 cut bundle (a working branch, 2026-10-28); the commit messages name the
@@ -32,13 +33,13 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation Setoid.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcParse RcClassify.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcLay reac_ctrl_classify_box_frame_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFP RcAsanFPLib
@@ -47,7 +48,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_parse_c bcm
   asan_stack_malloc_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_fs F29.
 Import ListNotations.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.StreamInflate Require PushPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import Malloc
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad PState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslMonad.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtHrepP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiInflClosePE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require SyncZsT TSyncT HReadT HdNewT LibRepCurInf_r2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require inflate_sitePS inflate_sitePS_proof.
 Open Scope Z_scope.
@@ -40,6 +41,6 @@ Section InflSiteClosed.
   Proof using CNT SYNC TSYNC HREAD TFP.
     exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.inflate_sitePS_proof.inflate_sitePS_proof librep hp
              OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiRepP.srep_inf trep tfp hfp
-             OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInflClosePE.inflate_stmtP_e_ok CNT SYNC TSYNC HREAD TFP).
+             PushPlain.lower CNT SYNC TSYNC HREAD TFP).
   Qed.
 End InflSiteClosed.

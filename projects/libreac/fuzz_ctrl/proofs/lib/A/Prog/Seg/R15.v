@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3817 of its 3853 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module paths, module names and numbers changed; 783 of its 813 lines of code are new or changed and 366 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R15 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): Inv_A817c8 -> Inv_A81924.
    At 0x817c8 the result register a0 of reac_ctrl_identity_fragment is 0, so the branch `beqz a0,8191c` is taken
    (0x817cc, the j to before_abort, is NOT reached); at 0x8191c `mv a0,s8` loads s8 = Phi_r into a0 and `jal
@@ -102,8 +103,8 @@ Proof.
 Qed.
 
 (* ===== The free-call continuation and seg_R15 ===== *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift.
@@ -115,7 +116,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Tac_cls.
 From Stdlib Require Import Permutation.
 (* Qualified: `Require BzBridge KindBGlue` above loads the image-independent lib/Reusable/YK11, after which the
    short name YK11 is that one, and its getr / mkst / FPState are NOT the ones the cuts are built over. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
@@ -300,7 +301,7 @@ Lemma r15_spill_A : forall (regs : bvmap 5 word) (m : word -> option byte) (off 
 Proof.
   intros regs m off w A0 Af HAf Hlo Hhi Hoff HA0 HQ.
   unfold rg in HAf, HA0. rewrite HAf in HA0.
-  apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit_wrap in HA0.
+  apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit_wrap in HA0.
   rewrite (Z.mod_small Af (2 ^ 64)) in HA0 by (unfold HIGHMEM_BEG in Hlo; lia).
   unfold q64 in HQ. apply bytes_at_bound in HQ. rewrite length_le8 in HQ.
   unfold HIGHMEM_BEG in Hlo. revert HA0 HQ. Z.div_mod_to_equations. lia.
@@ -465,7 +466,7 @@ Proof.
   { eapply fra_call_pre.
     - exact HFRA1.
     - exact HENT1.
-    - rewrite E1. apply YK0s.ret_ok_even. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. reflexivity.
+    - rewrite E1. apply YK0s.ret_ok_even. rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. reflexivity.
     - unfold FN_STACK, AF.SLOT_STACK, AC.AK_FREE; lia. }
   destruct (r15_law_mat_le (hb1 phi (rnb g b) ++ g_H g) mem md md1 Hmat)
     as (HAHm & _ & Hstkeq1 & _).
@@ -704,21 +705,21 @@ Proof.
       intros A0 HA0 HA0r.
       assert (EA0 : A0 = Af).
       { rewrite E9 in HA0. unfold rg in Hr9f. rewrite Hr9f in HA0.
-        apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in HA0 by lia. lia. }
+        apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in HA0 by lia. lia. }
       subst A0. unfold q64 in *. apply (r15_bkeep mem mem'); [|exact Hspill].
       rewrite length_le8. intros x Hx. exact (proj1 (KST x ltac:(lia) ltac:(lia))).
     - (* selector *)
       intros A0 HA0 HA0r v Hv.
       assert (EA0 : A0 = Af).
       { rewrite E9 in HA0. unfold rg in Hr9f. rewrite Hr9f in HA0.
-        apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in HA0 by lia. lia. }
+        apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in HA0 by lia. lia. }
       subst A0. unfold q64 in *. apply (r15_bkeep mem mem'); [|exact Hv].
         rewrite length_le8. intros x Hx. exact (proj1 (KST x ltac:(lia) ltac:(lia))).
     - (* fr reload spill at [A + 16] *)
       intros A0 HA0 HA0r.
       assert (EA0 : A0 = Af).
       { rewrite E9 in HA0. unfold rg in Hr9f. rewrite Hr9f in HA0.
-        apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in HA0 by lia. lia. }
+        apply (f_equal (@bv_unsigned 64)) in HA0. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in HA0 by lia. lia. }
       subst A0. unfold q64 in *. apply (r15_bkeep mem mem'); [|exact Hfr24].
       rewrite length_le8. intros x Hx. exact (proj1 (KST x ltac:(lia) ltac:(lia))).
     - (* shadow *)

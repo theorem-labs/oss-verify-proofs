@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate FlushPend6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/FlushPend6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -22,6 +23,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
  
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Output.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 Unset Lia Cache. Unset Nia Cache.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require LiaFastL.    
 #[local] Ltac Stdlib.micromega.Lia.lia ::= LiaFastL.lia_fast.
@@ -524,18 +527,15 @@ Qed.
 
  
 Definition fp_pre (X : deflate_state) : Prop :=
-  let X1 := tr_flush_bits X in
-  BINV PBL X /\ 0 <= ds_pending X1 <= PBL /\ ds_pending X1 < 2 ^ 31 /\ 0 <= ds_pending_out X1 /\ ds_pending_out X1 + fp_len X1 <= PBL
-  /\ 0 <= cs_avail_out (ds_strm X1) < 2 ^ 32 /\ 0 <= cs_total_out (ds_strm X1) < 2 ^ 64.
+  DeflateTransfer.Output.room PBL fp_len 32 X.
 
 Theorem call_fp : forall regs m1 m X (r : word),
   DI m1 m X -> getr regs 10 = zw strm -> getr regs 2 = zw SP -> getr regs 1 = r -> ret_ok r -> fp_pre X ->
-  exists R M,
-    msteps s6u_segs (mkst regs ((waddr! AddrUS.f_flush_pending) : word) m s6u_rom) (mkst R r M s6u_rom)
-    /\ DI m1 M (flush_pending X)
-    /\ getr R 2 = zw SP /\ getr R 1 = r
-    /\ (forall r' : reg, reg_in r' FP_CLOB6u = false -> getr R r' = getr regs r').
+  DeflateTransfer.Output.flush
+    (fun R M => msteps s6u_segs (mkst regs ((waddr! AddrUS.f_flush_pending) : word) m s6u_rom) (mkst R r M s6u_rom))
+    (DI m1) regs FP_CLOB6u X None (fun R => getr R 2 = zw SP) r.
 Proof using HFR0 HK48 HL HWF MEMCPY TFBITS.
+  cbv beta iota zeta delta [DeflateTransfer.Output.flush Tree.Result.post].
   intros regs m1 m X r HDI P10 P2 P1 Hret (HBI & Hp1 & Hp31 & Hpo0 & Hpo1 & Hav & Htot).
   pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
   pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF.

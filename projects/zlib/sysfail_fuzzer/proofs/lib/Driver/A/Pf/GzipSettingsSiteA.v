@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipParams Require Spec SiteAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import GzipSettingsEntryA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipSettingsModelA GzipRestoreA GzipSettingsBranchA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
@@ -42,17 +43,9 @@ Section Call.
   Local Notation ret := (w44 Entry.B.params_return).
   Local Notation state := Entry.State.st53c.
 
-  Definition native : Prop :=
-    forall L R ra sp gp tp t0 t1 t2 s0 s1 p level strategy a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
-      t3 t4 t5 t6 fr fc m s d LB LBL FK g lo top,
-    0 < p < 2^64 -> -2^31 <= level < 2^31 -> -2^31 <= strategy < 2^31 ->
-    Native.gzsp_handleA gd gi gr m d LBL p g ->
-    GzipRuntimePinA.pin psegsAS AciLocaleSA.LOCP_SA m tp ->
-    write_prekit44 AI resv depth GzSetparamsS.GZSETPARAMS_TICKS L R m s d LB LBL FK ra sp tp fc lo top ->
-    Impl.implMDA R (step g level strategy d) s
-      (native_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L R LB LBL FK p g lo m top d)
-      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (w44 p) (w44 level) (w44 strategy) a3 a4 a5 a6 a7
-        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) fr (w44 AddrAS.f_gzsetparams) fc None m (seg_rom psegsAS)).
+  Definition native := GzipParams.SiteAsan.provider resv depth.
+  Definition service := GzipParams.Spec.contract (GzipParams.SiteAsan.layout resv depth).
+  Definition link := GzipParams.SiteAsan.lift_site resv depth.
 
   Definition post F FB R d m sv slot (e:handle zobj) pv level strategy s9 s10 s11
       (res : (Z * g44) * ds44) sx Rx msx :=
@@ -65,7 +58,7 @@ Section Call.
       nthN slot (d_h updated) h_empty = {|h_kind:=K_GZ; h_p:=Some (ZO_gz g'); h_n:=h_n e|} /\ nthN slot (pws c) 0 = pv /\
       presFA AI (arm_ctxA F FB) (winArmSA F FB) m mx /\ ArmKitPA.mfSA 9 d updated.
 
-  Theorem invoke (callee:native) F FB R d s m c sv slot e pv g level strategy
+  Theorem invoke (callee : service) F FB R d s m c sv slot e pv g level strategy
       (t0 t1 t2 a3 a4 a5 a6 a7 s9 s10 s11 t3 t4 t5 t6:word) fr fc :
     Entry.State.ctx53 resv F FB sv -> state lr hp AI F FB R d s m c sv -> dinv d ->
     1 <= d_steps d -> d_alloc_n d+32 < 2^31 -> frm0 fc -> DriverRuntimeKitA.kit m ->
@@ -100,7 +93,9 @@ Section Call.
       + exact HG.
       + exact (proj1 (Entry.BL.LR_BLKS_lawA_ok Entry.DD.srep_defA Entry.ID.srep_infA Entry.TD.trepA Entry.TD.tfpA gd gi gr _ _ _ _ _ LR0)).
       + exact BUD.
-      + unfold arm_regsSA. eapply callee; [exact PV|lia|lia|exact HANDLE|exact PIN|exact PRE].
+      + unfold arm_regsSA. eapply (GzipParams.SiteAsan.lower_site resv depth callee);
+          [exact PV|change (-2^31 <= level < 2^31); lia|change (-2^31 <= strategy < 2^31); lia|
+           exact HANDLE|exact PIN|exact PRE].
     - intros [[r g'] dx] sx Rx msx (POST & RF & ZE & SO & TICK & MODE & LOW & GROW & RC & EN).
       destruct POST as (q0 & q1 & q2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & q3 & q4 & q5 & q6 & Fx & fcx & mx & Lx & -> & PC & BLOCK & KEEP & HINV & IH').
       pose proof REP as (pa & ma & ia & oa & nx & st & jk & hw & ef & rs & fn & ni & no & ao & pd1 & pd2 & zr1 & zr2 & SELF & _).

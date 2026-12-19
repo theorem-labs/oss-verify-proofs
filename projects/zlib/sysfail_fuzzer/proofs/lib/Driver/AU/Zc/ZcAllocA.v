@@ -1,4 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binders Ports Premises Leaf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require GzipShadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Allocator Require Shadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AProto AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_hookStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
@@ -103,7 +108,7 @@ Section ZcAllocAProof.
     eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ITreeAU2.implF_evtF; [exact H|]. intros ms' H'; exact H'.
   Qed.
 
-  Theorem zc_zalloc_hookA_ok : zc_zalloc_hookA AI RESV.
+  Theorem allocation_machine : zc_zalloc_hookA AI RESV.
   Proof.
     unfold zc_zalloc_hookA.
     intros L RNG d s LB m ra gp t0 t1 t2 s0 s1 a0 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc
@@ -130,5 +135,47 @@ Section ZcAllocAProof.
                | exact UNW | exact S0N | exact RA4 | exact RAN | exact RT | exact AEF | exact ERR | exact SCH | exact AN
                | exact CFG | exact FSTK | exact FIMG | exact FERR
                | (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.AREQMAX; rewrite RQ; lia) ].
+  Qed.
+
+  #[local] Abbreviation caller := (@Allocator.Shadow.site alayout ablock).
+  Definition allocation_valid (t : caller) : Prop.
+  Proof.
+    let ty := Allocator.Shadow.signature_at (zc_zalloc_hookA AI RESV) t in Binders.read_pre ty.
+  Defined.
+  Definition allocation_start (t : caller) : machine_state.
+  Proof.
+    let ty := Allocator.Shadow.signature_at (zc_zalloc_hookA AI RESV) t in GzipShadow.read_start ty.
+  Defined.
+  Definition allocation_post (t : caller) (out : Allocator.Shadow.result) : Prop.
+  Proof.
+    let ty := Allocator.Shadow.signature_at (zc_zalloc_hookA AI RESV) t in GzipShadow.read_post ty out.
+  Defined.
+
+  Definition allocation_layout : Allocator.Spec.layout.
+  Proof.
+    refine (Allocator.Spec.bind
+      (GzipShadow.image psegsAUS AProto.fstepS RESV
+        Allocator.Shadow.world Allocator.Shadow.range Allocator.Shadow.process allocation_start
+        (fun t => Leaf.mem (Allocator.Shadow.r t)) (fun _ => Allocator.Shadow.select)
+        Allocator.Shadow.input
+        (fun t => AMalloc_iface.aclient_addr (AMalloc_iface.aci AI)
+          (Allocator.Shadow.blocks t) (Allocator.Shadow.stack t))
+        (fun _ => tm_XA) allocation_valid allocation_post
+        ltac:(Allocator.Shadow.frame A_hookStmt.hpresA))
+      psegsAUS PAEF_BLOCK _ _).
+    - Allocator.Shadow.supply allocation_valid.
+    - Allocator.Shadow.recover.
+  Defined.
+
+  Theorem allocation_contract : Allocator.Spec.contract allocation_layout.
+  Proof.
+    apply Ports.lift. intros t V. pose proof allocation_machine as Run.
+    hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zalloc_hookA_ok : zc_zalloc_hookA AI RESV.
+  Proof.
+    intros until tr.
+    Allocator.Shadow.invoke allocation_contract alayout ablock L RNG d s LB sp lo items size tr.
   Qed.
 End ZcAllocAProof.

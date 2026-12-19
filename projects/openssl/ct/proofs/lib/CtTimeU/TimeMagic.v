@@ -1,8 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith Lia Bool.
-From OSSVerify.Proofs.openssl.ct.lib.CtPrnU Require Import MagicDiv.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtPrnP.MagicDiv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 

@@ -7,6 +7,7 @@
    DU/Sp/USpPres: what survives a run of writes confined to a footprint W (Lib/Frame.munch) when it lies outside W, for
    the conjuncts of MemInvAc that DUA/Sp/A_minvA's closing lemma takes as premises (stk, stdout_file, scratch_okA, the
    stack shadow), and presFA's laws (reflexive, transitive, weaker windows). *)
+(* Modified by Theorem Labs, 2026-12. Use the shared client memory frame. *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -28,6 +29,7 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Requir
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sp Require Import ShadowKitA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import VmCells VmRepA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Client.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -84,18 +86,18 @@ Section PresLaws.
   Variable AI : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW.AMalloc_iface.AMallocIface.
 
   Lemma presFA_refl : forall F W m, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ArmStmtA.presFA AI F W m m.
-  Proof. intros F W m a _ _. split; [reflexivity| intros X; exact X]. Qed.
+  Proof. intros F W m. exact (Client.refl (Client.Build_interpretation (aclientA AI F W) (fun m x => wview psegs m x <> None)) m). Qed.
 
   Lemma presFA_trans : forall F W m1 m2 m3, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ArmStmtA.presFA AI F W m1 m2 -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ArmStmtA.presFA AI F W m2 m3 -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ArmStmtA.presFA AI F W m1 m3.
-  Proof.
-    intros F W m1 m2 m3 H1 H2 a Ha HC. destruct (H1 a Ha HC) as [E1 W1]. destruct (H2 a Ha HC) as [E2 W2].
-    split; [congruence| auto].
-  Qed.
+  Proof. intros F W m n p.
+    exact (Client.trans (Client.Build_interpretation (aclientA AI F W) (fun m x => wview psegs m x <> None)) m n p). Qed.
 
   (** a larger window keeps less *)
   Lemma presFA_weaken : forall F (W W' : Z -> Prop) m m', OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ArmStmtA.presFA AI F W m m' -> (forall a, W a -> W' a) -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ArmStmtA.presFA AI F W' m m'.
   Proof.
-    intros F W W' m m' H HW a Ha HC. apply H; [exact Ha|].
+    intros F W W' m m' H HW.
+    refine (Client.smaller (fun m x => wview psegs m x <> None)
+      (aclientA AI F W) (aclientA AI F W') m m' H _). intros a HC.
     unfold aclientA in *.
     destruct HC as [[H1 H2]|[H3|[(b & Hb & Hr & NW)|[H4|(a' & Ha' & NW & E)]]]].
     - left. split; [exact H1| intros X; apply H2, HW, X].

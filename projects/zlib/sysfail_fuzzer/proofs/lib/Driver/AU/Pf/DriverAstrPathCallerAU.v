@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseCombined.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Arr Cells Frame Mem Step MState.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS GzOpenSA
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg SAUSpFrame ShadowA RTlsA LayoutA ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AInstanceFSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA ASpKitSAU ASpPresSAU ArmFrameKitSA ArmLocalKitSA ShzArithA
-  DriverCallerFrameA DriverCloseSiteA PinnedGzipCloseAU GzipInitNativeA GzipInitializeAU.
+  DriverCallerFrameA DriverCloseSiteA GzipInitNativeA GzipInitializeAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipOpenOperationAU BuildModePathStartAU BuildModePathAU DriverAstrOpenArmAU
   GzipOpenCarryAU GzipOpenTraceAU GzipOpenModeEntryAU GzipOpenModeFrameAU GzipOpenModeMemoryAU GzipOpenModeResultAU GzipWriterCompressionAU BufferContractAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrOperationsAU
@@ -109,7 +110,7 @@ Proof.
 Qed.
 Theorem operation : DriverAstrOperationsAU.at_dispatch resv 35%N.
 Proof.
-  apply DriverAstrGzipOpenAU.operation,supplied. exact (PinnedGzipCloseAU.close resv
+  apply DriverAstrGzipOpenAU.operation,supplied. exact (CloseCombined.close resv
     (GzipWriterCompressionAU.remaining resv) (GzipInitializeAU.initialize resv (GzipInitNativeA.initialize resv))).
 Qed.
 End Caller.

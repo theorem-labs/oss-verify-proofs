@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 741 of its 860 lines of code are new or changed and 892 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/R2.v, with its module paths, module names and addresses changed; 1878 of its 2027 lines of code are new or changed and 711 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R1 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x81414, 0x814f4] with the out-of-line
    stubs 0x82c14-0x82c24 and 0x82ca0-0x82ca8, Inv_A81414 -> Inv_A814f8 (R2) / Inv_A81b14 (P3).
    rule 24: no function proved (a slot segment).  R1 owns the our[] byte-scan loop: the inner fuzz_u8 arm
@@ -763,14 +764,14 @@ Qed.
    sl_fra_move.  No mem_inv anywhere (push 5b): the one callee, reac_box_catalogue, has no mem_inv premise.
    PRO (push 13B) is carried by Seg/RcPro.v's rc_pro_keep: every written byte is the frame body, its shadow or at
    or above sp - FN_STACK, hence rc_away (r1_away).  The loop is closed by well-founded induction on 5 - t. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_fs Tac_b5 RcPro.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 
 Module ACw := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AFw := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
@@ -990,7 +991,7 @@ Proof.
               mem' (Z_to_bv 64 x) = mem (Z_to_bv 64 x)).
     { intros x Hx Hnok.
       destruct (r1_out_dec W x) as [Ho|Hno].
-      - apply MU. rewrite A.Tk.UL.MState.unsigned_lit by exact Hx. exact Ho.
+      - apply MU. rewrite B.Tk.UL.MState.unsigned_lit by exact Hx. exact Ho.
       - exfalso. apply Hnok. destruct (HWcl x Hno) as [H|[H|H]].
         + right; left. pose proof (Hreal x ltac:(lia)). lia.
         + right; right; right. exists (fr + 8 * (x - Sfr fr)).
@@ -1013,7 +1014,7 @@ Proof.
     { intros q Hq (b & Hb).
       destruct (r1_out_dec W q) as [Ho|Hno].
       - exists b. unfold mbyte in *. rewrite (MU (Z_to_bv 64 q)); [exact Hb|].
-        rewrite A.Tk.UL.MState.unsigned_lit by exact Hq. exact Ho.
+        rewrite B.Tk.UL.MState.unsigned_lit by exact Hq. exact Ho.
       - destruct (HRD q Hno) as (b' & Hb'). exists b'. exact Hb'. }
     assert (Hmeta : forall q, fs_meta FS q -> LF.outside W q).
     { intros q Hq. pose proof (r1_fs_meta_range FS q Hq) as Hqr.
@@ -1031,7 +1032,7 @@ Proof.
               mem' (Z_to_bv 64 q) = mem (Z_to_bv 64 q)).
     { intros q Hq Hnok Hnfs Hnsh.
       destruct (r1_out_dec W q) as [Ho|Hno].
-      - apply MU. rewrite A.Tk.UL.MState.unsigned_lit by exact Hq. exact Ho.
+      - apply MU. rewrite B.Tk.UL.MState.unsigned_lit by exact Hq. exact Ho.
       - exfalso. destruct (HWcl q Hno) as [H|[H|H]].
         + apply Hnfs. unfold ACw.FS_SIZE in *. lia.
         + apply Hnsh. exists (fr + 8 * (q - Sfr fr)).
@@ -1068,7 +1069,7 @@ Proof.
                 ([] ++ g_H g) mem md HAH) as Hhigh.
   assert (HA64 : 0 <= A < 2 ^ 64) by (destruct Hwin as (Hw0 & Hw1 & _); unfold AFw.SLOT_STACK in *; lia).
   assert (HbvA : bv_unsigned (getr regs 9) = A)
-    by (unfold rg in Hr9; rewrite Hr9; apply A.Tk.UL.MState.unsigned_lit; exact HA64).
+    by (unfold rg in Hr9; rewrite Hr9; apply B.Tk.UL.MState.unsigned_lit; exact HA64).
   unfold ACw.GT in HGT. unfold HIGHMEM_BEG in Hhigh. unfold AFw.SLOT_STACK in Hstklo.
   rewrite HbvA, Haspz.
   split; [unfold ACw.GT; lia|]. split; [exact Happ|]. split; [exact Hfa|]. split; [exact HA416|].
@@ -1104,7 +1105,7 @@ Proof.
     Hsh & Hwin & Hsaved & Herrno & HAG & HWA & HSHI1 & HSHI2 & HSHI3 & Hhb & Hlive).
   assert (HA64 : 0 <= A < 2 ^ 64) by (destruct Hwin as (Hw0 & Hw1 & _); unfold AFw.SLOT_STACK in *; lia).
   assert (HbvA : bv_unsigned (getr regs 9) = A)
-    by (unfold rg in Hr9; rewrite Hr9; apply A.Tk.UL.MState.unsigned_lit; exact HA64).
+    by (unfold rg in Hr9; rewrite Hr9; apply B.Tk.UL.MState.unsigned_lit; exact HA64).
   rewrite HbvA in HWcl, HfrA, HA416, HspA. rewrite Haspz in HWcl, HspA, Hsplo, Hstklo4.
   pose proof (fra_frame B APIf ra g fr [] regs mem md HFRA) as (Hplace & _ & _ & _).
   pose proof (Hplace 16 ltac:(unfold FN_STACK, AFw.SLOT_STACK; lia)) as Hsep. rewrite Haspz in Hsep.
@@ -1135,14 +1136,14 @@ Proof.
   - intros x Hx. destruct (r1_out_dec W x) as [Ho|Hno]; [exact Ho|].
     exfalso. destruct (HWcl x Hno) as [H|[H|H]]; destruct Hsep as [Hs|Hs]; lia.
   - intros A0 HA0 HA0r x Hx.
-    assert (A0 = A) by (rewrite <- HbvA, HA0, A.Tk.UL.MState.unsigned_lit by lia; reflexivity).
+    assert (A0 = A) by (rewrite <- HbvA, HA0, B.Tk.UL.MState.unsigned_lit by lia; reflexivity).
     subst A0. destruct (r1_out_dec W x) as [Ho|Hno]; [exact Ho|].
     exfalso. destruct (HWcl x Hno) as [H|[H|H]]; destruct Hsep as [Hs|Hs]; lia.
   - intros x Hx. destruct (r1_out_dec W x) as [Ho|Hno]; [exact Ho|].
     exfalso. destruct (HWcl x Hno) as [H|[H|H]]; destruct Hsep as [Hs|Hs]; lia.
   - exact Hshout.
   - intros A0 HA0 HA0r x Hx.
-    assert (A0 = A) by (rewrite <- HbvA, HA0, A.Tk.UL.MState.unsigned_lit by lia; reflexivity).
+    assert (A0 = A) by (rewrite <- HbvA, HA0, B.Tk.UL.MState.unsigned_lit by lia; reflexivity).
     subst A0. destruct (r1_out_dec W x) as [Ho|Hno]; [exact Ho|].
     exfalso. destruct (HWcl x Hno) as [H|[H|H]]; destruct Hsep as [Hs|Hs]; lia.
   - apply (r1_stk_tr W mem mem' _ _ Hwin MU WM). intros x Hx.
@@ -1178,7 +1179,7 @@ Proof.
     Hsh & Hwin & Hsaved & Herrno & HAG & HWA & HSHI1 & HSHI2 & HSHI3 & Hhb & Hlive).
   assert (HA64 : 0 <= A < 2 ^ 64) by (destruct Hwin as (Hw0 & Hw1 & _); unfold AFw.SLOT_STACK in *; lia).
   assert (HbvA : bv_unsigned (getr regs 9) = A)
-    by (unfold rg in Hr9; rewrite Hr9; apply A.Tk.UL.MState.unsigned_lit; exact HA64).
+    by (unfold rg in Hr9; rewrite Hr9; apply B.Tk.UL.MState.unsigned_lit; exact HA64).
   rewrite HbvA in HfrA, HA416, HspA. rewrite Haspz in HspA, Hsplo, Hstklo4.
   unfold APPMEM_END in HSAPP.
   assert (Happout : forall x, app_mem x -> LF.outside W x).
@@ -1204,11 +1205,11 @@ Proof.
   - intros x Hx Hnfr Hnsh. destruct (r1_out_dec W x) as [Ho|Hno]; [exact Ho|].
     exfalso. pose proof (HWcl x Hno). apply Hnsh. lia.
   - intros A0 HA0 HA0r x Hx.
-    assert (A0 = A) by (rewrite <- HbvA, HA0, A.Tk.UL.MState.unsigned_lit by lia; reflexivity).
+    assert (A0 = A) by (rewrite <- HbvA, HA0, B.Tk.UL.MState.unsigned_lit by lia; reflexivity).
     subst A0. apply Happout. unfold app_mem, HIGHMEM_BEG, APPMEM_END. right. lia.
   - intros x Hx. apply Happout. unfold app_mem, HIGHMEM_BEG, APPMEM_END. right. lia.
   - intros A0 HA0 HA0r x Hx.
-    assert (A0 = A) by (rewrite <- HbvA, HA0, A.Tk.UL.MState.unsigned_lit by lia; reflexivity).
+    assert (A0 = A) by (rewrite <- HbvA, HA0, B.Tk.UL.MState.unsigned_lit by lia; reflexivity).
     subst A0. apply Happout. unfold app_mem, HIGHMEM_BEG, APPMEM_END. right. lia.
   - intros x Hx. left. apply Happout. unfold app_mem, HIGHMEM_BEG, APPMEM_END. right.
     unfold AFw.SLOT_STACK in Hx. lia.
@@ -1327,7 +1328,7 @@ Proof.
   assert (HKv : ASAN_K = 2147450880) by reflexivity.
   assert (HA64 : 0 <= A < 2 ^ 64) by (destruct Hwin as (Hw0 & Hw1 & _); lia).
   assert (HbvA : bv_unsigned (getr regs 9) = A)
-    by (unfold rg in Hr9; rewrite Hr9; apply A.Tk.UL.MState.unsigned_lit; exact HA64).
+    by (unfold rg in Hr9; rewrite Hr9; apply B.Tk.UL.MState.unsigned_lit; exact HA64).
   rewrite HbvA in HfrA, HA416, HspA. rewrite Haspz in HspA, Hsplo, Hstklo4, Hlo, Hstkw.
   pose proof (Hplace 16 ltac:(lia)) as Hsep16. rewrite Haspz in Hsep16.
   unfold APPMEM_END in HSAPP.

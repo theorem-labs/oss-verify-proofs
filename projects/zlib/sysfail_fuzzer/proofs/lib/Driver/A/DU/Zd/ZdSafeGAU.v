@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Strategy.
 From Stdlib Require Import ZArith List Bool Lia Setoid.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface GzHeader DeflateState Trees TreesTab TreeModel ScanModel SendModel CompressModel BuildTreeModel GenBitlenModel RefSendTree3 RefSendTree4 RefFlushBlk9 RefFlushBlk11 DeflateInvKeep OverlayFBS RefDeflFastOk FB6 DeflateGzSw0 DeflateGzSw1 DeflateGzSw2 DeflateGzSw3 DeflateGzSw4 DeflateInv DeflInvCore.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateHdrpDef.
@@ -19,7 +20,7 @@ Section Gz.
   Hypothesis STAgz : forall Y f, DStA6a_Y.DSTORED_SAFEA (set_gzhead Y g) f <-> DStA6a_Y.DSTORED_SAFEA Y f.
   Theorem CSAFEA_gz : forall Y f, DeflInstA.CSAFEA (set_gzhead Y g) f <-> DeflInstA.CSAFEA Y f.
   Proof.
-    intros Y f. unfold DeflInstA.CSAFEA, DflA6a_F.strat_safeA. rewrite gzsw_ds_level, gzsw_ds_strategy.
+    intros Y f. unfold DeflInstA.CSAFEA, DflA6a_F.strat_safeA, DeflateBlock.Strategy.ready. rewrite gzsw_ds_level, gzsw_ds_strategy.
     pose proof (fun s b l t => FBSAFE6u_gz s g b l t) as FBgz.
     destruct (ds_level Y =? 0); [exact (STAgz Y f)|].
     destruct (ds_strategy Y =? 2); [exact (ZdGzkHuffU.huff_safe6u_gz g TFB6u_1.FBSAFE6u FBgz Y f)|].

@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/A/Rt/Memchr.v (donor image sha256 c954b804786c), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/Memchr.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/Memchr.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -39,7 +40,7 @@ Require Import
 Require Import
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE3a
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE6y.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import MemchrDef WrapRo WrapRoM.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.MemchrDef A.Rt.WrapRo AU.Rt.WrapRoM.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import MemchrMusl.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require MemchrChk.
 Import ListNotations.

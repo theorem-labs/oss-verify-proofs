@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -572,6 +574,7 @@ Section U2.
                 POST (rev_append (u2_orev zc x') [], dlen - (u2_left zc x' + u2_aout zc x'), u2_rc zc err x') s6
                      (MS (mkR ra sp gp tp t0' t1' t2' S0 S1 (wint (u2_rc zc err x')) a1' a2' a3' a4' a5' a6' a7' S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 t3' t4' t5' t6') F6 (ret_pc ra) fc6 None m6 (seg_rom usegs))).
       { intros. unfold runcompress2_post.
+      cbv beta iota zeta delta [Codec.expanded Codec.destination].
         lazymatch type of PSC6 with rw_cells _ _ _ [C8 ?v] =>
           do 15 eexists; exists F6, fc6, m6, (u2_rc zc err x'), (bv_unsigned v) end.
         split; [reflexivity|].
@@ -582,7 +585,7 @@ Section U2.
                 first [change Z_OK with 0; lia | change Z_DATA_ERROR with (-3); lia | lia]|].
         cbn [fst snd]. split. { rewrite rev_append_rev', app_nil_r. rewrite zstore0_app by (rewrite length_rev; unfold zlength in *; lia). rewrite length_rev.
                                 unfold destc in UARR6. exact UARR6. }
-        split; [rewrite rev_append_rev', app_nil_r, zlength_rev'; exact OREV|]. split; [lia|].
+        split; [rewrite rev_append_rev', app_nil_r, length_rev; exact OREV|]. split; [lia|].
         split; [| unfold MallocRep.wz; rewrite Z_to_bv_bv_unsigned; exact PSC6].
         (* the 64-bit mask is already gone from PLC6 here: only avail_out's 32-bit read is left *)
         rewrite !Z.mod_small in PLC6 by lia. rewrite EL'.
@@ -789,6 +792,7 @@ Section U2.
       (* 1.4: bnez a0 -> 0x1edfc (the epilogue) *)
       zstep.
       eapply u2_epilogue; [exact I| exact STR2| exact FRH2| exact ST2| exact MI2|]. intros. unfold runcompress2_post.
+      cbv beta iota zeta delta [Codec.expanded Codec.destination].
       do 15 eexists. exists F2, fc2, m2, Z_MEM_ERROR, slen. split; [reflexivity|].
       split.
       { unfold lx_post_env. split; [exists errv2; eapply lx_env_sp; [exact ENV2| assumption| exact SPB]|]. split; [exact FRM2|].
@@ -799,7 +803,7 @@ Section U2.
       split; [first [ (unfold Z_MEM_ERROR; lia) | lia
                     | (match goal with |- ?g => idtac "K3-B4 SHAPE: K8 range" g end; fail) ]|].
       cbn [fst snd]. split; [rewrite zstore_nil; exact UARR2|].
-      split; [change (zlength (@nil Z)) with 0; lia|].
+      split; [change (Z.of_nat (length (@nil Z))) with 0; lia|].
       split; [first [ lia | (match goal with |- ?g => idtac "K3-B4 SHAPE: K8 dlen" g end; fail) ]|].
       split; [exact PLC2| exact PSC2]. }
 

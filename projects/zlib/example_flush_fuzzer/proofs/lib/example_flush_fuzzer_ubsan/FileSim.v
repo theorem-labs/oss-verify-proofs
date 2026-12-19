@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0p.v at , lines 6-9, 11-12, 16-16, 55-56, 62-67, 218-227, 241-245, 378-407, 890-890, 899-931, 1141-1141, 1387-1390, 1397-1397, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0p.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-12, 16-16, 55-56, 62-67, 218-227, 241-245, 378-407, 890-890, 899-931, 1141-1141, 1387-1390, 1397-1397, comments removed. *)
 
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.

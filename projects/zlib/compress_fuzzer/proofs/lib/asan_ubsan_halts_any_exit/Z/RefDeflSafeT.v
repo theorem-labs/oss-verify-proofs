@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflSafeT.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -15,6 +16,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Trees.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateLz.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateBlk.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RefDeflSafeT () := "C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface3arrI47Corelib7Numbers7BinNums1Z00I47Corelib4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK47Corelib7Numbers7BinNums1Z01C56Stdlib6ZArith6BinInt1Z2ltC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_getK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03C47Corelib4Init5Logic8eq_ind_rI47Corelib4Init9Datatypes4bool00C47Corelib4Init9Datatypes4andbC56Stdlib6ZArith6BinInt1Z3eqbC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_inbC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface5wrap8C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface;wrap8_rangeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_setC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface;arr_get_set".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -30,7 +33,7 @@ Lemma arr_set_range8 : forall (a : arr) i v nn,
   (forall j, 0 <= j < nn -> 0 <= arr_get a j < 256) ->
   forall j, 0 <= j < nn -> 0 <= arr_get (arr_set a i (wrap8 v)) j < 256.
 Proof.
-  intros a i v nn H j Hj. rewrite arr_get_set. destruct (_ && _); [apply wrap8_range | apply H; exact Hj].
+  ltac2:(KReplay.run1 (kr_t_RefDeflSafeT ()) [] "p%1p'2g0000g001CS10Q10Q10Q10g001aS11g002<S12g002XS13f0O2S14g0036S15f0f1O2O2Q11Q12Q13g003RS16Q10f5f1O3S17O2Q15Q17g004ig005GS18Q18Q18Q18Q18Q18Q18Q18g005lO1O1O1O1O1O1O1O1O1S19O2O2pB1000i201jpB1120Q10Q11Q14Q15f0f2O2O2g006QQ10g006oS1:Q10g007Og007mf5f1O2g008JQ10f6f5O3O2S1;g009aS1<f4O1Q16Q10f6f1O3n0100000020000Q10Q11Q14Q15f0Q19O2O2i211zpB0121Q1;Q1:Q1:Q11Q12Q13Q1:Q10f0Q1<f6O1Q16Q10f8f3O3n0100000020000S1=O2Q15Q1=Q19O2O2f0g00;6f5O1f3f2f1O2i221bn0112200020000pB2122Q16Q10g00<QQ10f6f5Q1<f4O1O4f1O3g00=hQ10f6f5f1Q1<f4O1O5O6i232HjpB0123pB0120i241HpB0124i252nnpB0125i261vpB0126i271ipB0127i281apB0128o").
 Qed.
 
 Definition tally_keep (a b : deflate_state) : Prop :=

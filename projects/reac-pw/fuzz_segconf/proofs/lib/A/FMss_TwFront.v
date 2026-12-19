@@ -6,7 +6,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwSearchPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch U.Spec.TwSearchPf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import twoway_strstr_c TwFrame1 TwFrame2.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import FMss_TwAsan FMss_twoway_strstr_c FMss_TwFrame3 FMss_TwSetup_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require TacDiet2.

@@ -2,16 +2,32 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Dictionary.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep Arr Ceiling FP.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import FP.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Prog ZApiD ZHarnessD ZTargetD ZInstD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApiD ZHarnessD ZTargetD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInstD.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Startup_glue Z_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Zlib_iface Z_dview Zp_drep Zp_dkit Zp_zrd Zp_defl_iface Zp_slow_model Zp_slow_kit Zp_tr_kit Zp_fw_model Zp_fw_kit Zgp_fw_model Zp_ukit Zgp_defl_iface Zg_adler32_iface Zgp_dend2 Zd_zrd Zd_h_iface Zd_sdkit Zd_sdpre Zd_sdfill Zd_sdloop Zd_sdexit Zd_sdmodel Zd_sdouter.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface ZChkAdl DeflateState DeflateLz Deflate DeflateSafe FillWinModel LmatchModel RefDeflateRel RefDeflSafeG RefDeflSafeI1 RefDeflSafeW RefDeflSafeLW0 RefDeflSafeI5 RefDeflateDictM ZApiInst ZApiInstD ZTaint ZTaintDD DeflateTaintRel DeflPatD AdlerModel HarnessSmall ZSetDictFrameD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface ZChkAdl DeflateState DeflateLz Deflate DeflateSafe FillWinModel LmatchModel RefDeflateRel RefDeflSafeG RefDeflSafeI1 RefDeflSafeW RefDeflSafeLW0 RefDeflSafeI5 RefDeflateDictM.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZApiInst ZApiInstD ZTaint ZTaintDD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel DeflPatD AdlerModel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import HarnessSmall.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZSetDictFrameD.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -72,7 +88,8 @@ Proof using.
 
     pose proof (zr_dD_setdict sa ds dict DR PT WRX ZO DRG DLEN) as SDF. cbv zeta in SDF.
     rewrite (sd_model_bad sa (dz_z ds) dict WR1 (zr_dD_check sa PT) BAD) in SDF. cbn [fst snd] in SDF.
-    unfold deflateSetDictionary_postD. rewrite RD. rewrite dd_setdict_eq.
+    unfold deflateSetDictionary_postD.
+    cbv beta iota delta [Dictionary.install Spatial.holds Private.direct Private.shadow]. rewrite RD. rewrite dd_setdict_eq.
     destruct (zdd_setdict ds dict) as [x' rc1]. cbv beta iota. destruct SDF as (DR' & EZ' & ERC & PTf & ZO').
     unfold zret_of_cs in EZ', ERC. cbn [zr_strm zr_rc] in EZ', ERC. subst rc1.
     assert (EZ : dz_z x' = dz_z ds).
@@ -134,7 +151,8 @@ Proof using.
     pose proof (zr_dD_setdict sa ds dict DR PT WRX ZO DRG DLEN) as SDF. cbv zeta in SDF.
     rewrite (sd_model_run sa (dz_z ds) dict DWF WR1 ST42 LA0 DLEN) in SDF.
     rewrite sd_fin_finP, sd_fin_rc in SDF. cbn [fst snd] in SDF.
-    unfold deflateSetDictionary_postD. rewrite RD. rewrite dd_setdict_eq.
+    unfold deflateSetDictionary_postD.
+    cbv beta iota delta [Dictionary.install Spatial.holds Private.direct Private.shadow]. rewrite RD. rewrite dd_setdict_eq.
     destruct (zdd_setdict ds dict) as [x' rc1]. cbv beta iota. destruct SDF as (DR' & EZ' & ERC & PTf & ZO').
     unfold zret_of_cs in EZ', ERC. cbn [zr_strm zr_rc] in EZ', ERC. subst rc1.
     destruct (sd_model_strm sa (dz_z ds) DD dict WR1 ZO DRG D0) as (Mo & Mao & Mto & Mmsg & Mdt & Mad & Min).

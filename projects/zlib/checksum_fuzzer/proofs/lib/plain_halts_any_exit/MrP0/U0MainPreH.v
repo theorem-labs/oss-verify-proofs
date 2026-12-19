@@ -6,7 +6,7 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Impo
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* the vDSO pair's page counts *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec SeqExec StepTac StoreOk StreamSim WsegFast Frame MemSplit StartupTac ArgvEnv RefLayout DrawDefs
   U0StartupDefs U0Startup U0StartupFacts U0ExitBase.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Malloc Require MM02. Import MM02. Import MM02.Malloc_ifaceP.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst FP.
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA Drive
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipRestoreAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 Import ListNotations. Open Scope Z_scope.
 Local Notation librep := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LibRepFullA.librepFullA.
@@ -31,7 +32,7 @@ Section Close.
  Lemma prepare resv F FB RNG d s m c LA LBL er i e g p ra fc :
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> fpA F RNG ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_minvA.MemInvAo librep hp AI (arm_ctxA F FB) RNG d s m c LA LBL er ->
-  dinv d -> SA_A37_proof.src37 d c i e g p -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
+  dinv d -> ShadowGzipHandle.source d c i e g p -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
   bv_unsigned ra mod 2=0 -> frm0 fc -> DriverRuntimeKitA.kit m -> d_alloc_n d+GZCLOSE_TICKS_S<2^31 ->
   DriverCloseEntryA.close_pre resv (ac_L F) RNG m s d (ac_lb F++LA) LBL (ac_fk (arm_ctxA F FB)) p g
     ra (wz (ac_s1 F)) (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ATP) fc (ac_lo F) (ac_ab F).

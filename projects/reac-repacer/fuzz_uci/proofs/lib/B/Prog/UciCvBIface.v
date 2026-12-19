@@ -7,6 +7,7 @@
    continuation form (lib/Prog/check_value.v, Section Ev, ev_block / KFIN). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCvIface.v, with its module paths and addresses changed; 9 of its 101 lines of code are new or changed and 11 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* UciCvBIface: what the pieces of the image-B walk of check_value (fuzz_uci.asan-ubsan 0x7f6b0 = uci_sigma
    US_check_value) share, for the caller-journal statement lib/B/Prog/check_value_cg.v. The image-B twin of
    lib/A/Prog/UciCvIface.v's form (itself in the form of proofs/libreac/fuzz_decode/lib/A/Prog/crtA_iface.v at recipes),
@@ -36,7 +37,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Cells Frame.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require ExecF.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import Img0 AsanCells.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 Import ListNotations.
 Open Scope Z_scope.

@@ -1,5 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image Arr ITree Nodes MonadX.
@@ -77,6 +79,7 @@ Section DINIT.
       rewrite df_init_F.
       split; [unfold dsf_tin; rewrite (dzC_init_scalars 6 ltac:(lia)); reflexivity|].
       split; [unfold dsf_tout; rewrite (dzC_init_scalars 6 ltac:(lia)); reflexivity|].
+      cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
       rewrite RD. rewrite (blk5_zd_blocks b S As Aw Ap Ah Ab 0 0).
       set (L0 := Z_drep.mkDL S As Aw Ap Ah Ab 0 0) in *.
       replace S with (dl_S L0) by reflexivity.

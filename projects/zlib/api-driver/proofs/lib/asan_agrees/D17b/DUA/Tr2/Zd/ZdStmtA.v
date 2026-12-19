@@ -18,6 +18,8 @@
    zlib 1.4 (                 ; STATEMENT CHANGE on the lead's 1.4 model row, board       ): deflateSetDictionary is
    stated over                                           , which is what the 1.4 binary computes (the U twin
    DU/Zd/ZdStmt2DU names the same row); the 1.3.1 row Deflate.deflateSetDictionary_m is false at 1.4. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -79,13 +81,12 @@ Definition zd_fpA (RNG : footprint) (m : mem) (L : N -> option ablk3) (pv : Z) (
     only inside [W] and the stack below sp; the runtime's cells and the stack window's zero shadow kept *)
 Definition zd_retA (F : bvmap 5 word) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (lo : Z)
     (W : list (Z * Z)) (STK : Z) (m : mem) (rcv : Z) (P : mem -> Prop) (ms' : machine_state) : Prop :=
-  exists (t0' t1' t2' a1 a2 a3 a4 a5 a6 a7 t3' t4' t5' t6' : word) (fc' : bv 32) (m' : mem),
-    ms' = MS (mkR ra sp gp tp t0' t1' t2' s0 s1 (Z_to_bv 64 rcv) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
-             F (ret_pc ra) fc' None m' (seg_rom psegs)
-    /\ frm0 fc' /\ -2^31 <= rcv < 2^31
-    /\ munch (W ++ [(lo, bv_unsigned sp)]) m m' /\ wmono psegs m m' /\ mem_inv psegs m' /\ rt_cellsA m'
-    /\ stk psegs m' lo (bv_unsigned sp) /\ stk_shz0 psegs m' (bv_unsigned sp) STK
-    /\ P m'.
+  Result.returning MS mkR ret_pc frm0 F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+    (Z_to_bv 64 rcv) (seg_rom psegs)
+    (fun n => -2^31 <= rcv < 2^31 /\ Result.framed munch (wmono psegs) (mem_inv psegs) W lo sp m
+       (fun m' => rt_cellsA m'
+          /\ stk psegs m' lo (bv_unsigned sp) /\ stk_shz0 psegs m' (bv_unsigned sp) STK
+          /\ P m') n) ms'.
 
 Section ZdStmtA.
 Context {rc : runConstT}.
@@ -106,9 +107,10 @@ Definition deflateSetDictionary_stmtA : Prop :=
     (forall a, dp - 1 <= a < dp + zlength d -> ~ LibRepA.fp_strmA pv a /\ ~ LibRepA.fp_blksA L (LibRepA.def_blksA ds) a) ->
     slice_okA RNG m dp (Z.max 1 (zlength d)) ->
     evtF psegs RNG
-      (fun ms' => let '(ds', zr) := Api14.deflateSetDictionary14_m ds (mkZCall [] 0 z) d in
-         zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (strm_ivlsA L pv ds) SD_STACK_A m (zr_rc zr)
-           (fun m' => ZdRepA.srep_defA m' L HA pv (zr_strm zr) ds') ms')
+      (Result.stream (Api14.deflateSetDictionary14_m ds (mkZCall [] 0 z) d)
+         (zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (strm_ivlsA L pv ds) SD_STACK_A m)
+         zr_rc zr_strm (fun n => ZdRepA.srep_defA n L HA pv))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 dp) (Z_to_bv 64 (zlength d)) a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATESETDICTIONARY) fc None m (seg_rom psegs)).

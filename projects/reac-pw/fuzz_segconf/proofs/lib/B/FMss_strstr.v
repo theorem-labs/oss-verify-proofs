@@ -11,9 +11,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0 AsanRT.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require AsanRTFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrStr.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrFun StrFun2.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrBytes.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrStr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun U.Spec.StrFun2.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrBytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrWin.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import strchr_wrap_c fourbyte_strstr_c twoway_strstr_c strstr_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMss_shv FMss_TwAsan FMss_twoway_strstr_c FMss_strstr_c FMss_strchr_wrap_c.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeam.v, with its module paths and module names changed; 957 of its 1025 lines of code are new or changed and 440 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamReady.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 8 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), plus the first zero-shadow range's top 0x20d00 -> 0x20cc0 at :753 (comment), :761 and :765 by hand, where the tool gives NO-PREDICTION (.str+0x0 "prefix"): the value is boxreg's own, FMgxaSeamShadow.v:150 zsh_rodata_of_tfib In (0x10000, 0x20cc0 - 0x10000) (as_zero_shadow B); name TfibSyms -> BoxregSyms (2x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison -> lib.A.Rt; RT_IImgA -> lib.B; FMgxaSeamBase, FMgxaSeamShadow -> lib.B.Rt. New file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* READINESS OF THE THREE INTERCEPTORS FROM LOCAL SHADOW FACTS, for the GXA seam at musl vfprintf
    (FMgxaSeam.v READY, :317-328).
 
@@ -92,17 +93,17 @@ Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GX.G_printf_core_common.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_printf_core_common.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_vfprintf_snf.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.AsanFacts.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.CopyCall.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.SetCall.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.StrnlenCall.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
@@ -110,8 +111,8 @@ Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_memcpyw.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec.StrFun.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamNormG.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMgxaSeamNormG.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamNorm.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxa_bzcj.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.RT_gxa_calls_mem.
@@ -126,7 +127,7 @@ Module GAF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.AsanFacts.
 Module GCC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.CopyCall.
 Module GSC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.SetCall.
 Module GNC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.StrnlenCall.
-Module BSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Module BSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
@@ -135,24 +136,24 @@ Module BSW := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strnlenw.
 Module NM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamNorm.
-Module NG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMgxaSeamNormG.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
 Module RSt := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.Reloc.RStep.
 Module BC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxa_bzcj.
 Module FMM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.RT_gxa_calls_mem.
 Module RSN := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.RT_gxa_calls.
 Module SG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamGuard.
-Module BSF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Spec.StrFun.
 Module MN := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.MemNorm.
 Module CJF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Frame.
 Module GXI := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GCA := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GV := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module BzPE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
+Module BzPE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
 Module BzI := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Module BzCl := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Module BzCl := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
 (* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_calls.v:100) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 

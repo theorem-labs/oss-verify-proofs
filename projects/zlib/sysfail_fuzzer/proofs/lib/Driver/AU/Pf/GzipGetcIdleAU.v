@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AIns
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require FrameOccA RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA ArmFrameEntSA LibRepA DriverRuntimeKitA GzRhinvCAU LibLawsStateA LibRepAP LblNoDupA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipLocaleAU GzArmCallSAU GzipRestoreAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 Import ListNotations.
 Local Open Scope Z_scope.
 Module C := GzCallInstSAU.
@@ -49,7 +50,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzHeapWriteAU
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZliftSRefileA.
 Local Open Scope Z_scope.
 Local Notation handle := (GzWriteSAU.gz_ahandleAU gd gi rh).
-Local Notation filed := SA_A37_proof.hs37.
+Local Notation filed := ShadowGzipHandle.store.
 Lemma bounded s g : gz_ranges g -> 0<gz_have g -> GzBoundS.gz_runU s g -> GzBoundS.gz_runU s (GzRdOpsM.gz_take1 g).
 Proof.
   intros ranges have initial. pose proof (GzRdOpsMF.take1_pos g ranges have) as pos.
@@ -71,7 +72,7 @@ Lemma restore F FB R d s m mm c la lib sv idx e p g g' D fc :
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> M.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  SA_A37_proof.src37 d c idx e g p -> handle m d lib p g -> handle mm d lib p g' -> gz_mode g'=gz_mode g -> gz_blks g'=gz_blks g ->
+  ShadowGzipHandle.source d c idx e g p -> handle m d lib p g -> handle mm d lib p g' -> gz_mode g'=gz_mode g -> gz_blks g'=gz_blks g ->
   GzBoundS.gz_runU (d_steps d) g' -> 0<D<=ARM_STACK_A-SAU_DS_FRAME ->
   GzHeapWriteAU.call_post D (wz (ac_s1 F)) (wz RATP_A) (ac_L F) R (ac_lb F++la) lib (ac_fk (arm_ctxA F FB))
     (fun a=>p<=a<p+24) (ac_lo F) m s d mm lib fc (ac_ab F) R ->

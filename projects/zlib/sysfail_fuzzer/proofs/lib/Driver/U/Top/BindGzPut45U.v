@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFwrite Require Spec Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -152,13 +153,13 @@ Local Ltac p3arith := lazymatch goal with
 Local Ltac p3leafS := first [ p3law | assumption | p3arith ].
 
 Definition P_45_GZFWRITE {rc : runConstT} : Prop :=
-  forall F LA, @GzPutCallsU.gzfwrite_stmtU rc GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU (GzCallConcU.gzc_str_outU F LA) GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_rclientU GzCallConcU.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC.
+  forall F LA, @GzipFwrite.Ubsan.native rc F LA.
 Definition P_45_GZFW_RUN {rc : runConstT} : Prop :=
   GzPutRun.gzfwrite_run_stmt.
 
 Section ArmU45.
   Context {rc : runConstT}.
-  Hypothesis H_GZFWRITE : P_45_GZFWRITE.
+  Hypothesis H_GZFWRITE : forall F LA, GzipFwrite.Spec.contract (@GzipFwrite.Ubsan.image rc F LA).
   Hypothesis H_GZFW_RUN : P_45_GZFW_RUN.
   Lemma arm_45_U : arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 45%N.
   Proof.
@@ -178,7 +179,7 @@ Section ArmU45.
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.stage_sitePSU_io_proof.stage_sitePSU_io_gen | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.stage_sitePSU_io_proof.stage_sitePSU_io_gen; p3leafS) ].
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.dsl_flag_spec_r2_proof.dsl_flag_spec_r2 | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.dsl_flag_spec_r2_proof.dsl_flag_spec_r2; p3leafS) ].
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof; p3leafS) ].
-    - exact H_GZFWRITE.
+    - exact (fun F LA => GzipFwrite.Ubsan.lower F LA (H_GZFWRITE F LA)).
     - exact H_GZFW_RUN.
   Qed.
 End ArmU45.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate SendTree6_5p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/SendTree6_5.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -525,12 +526,12 @@ Qed.
 Theorem send_tree_run : forall regs,
   getr regs 10 = zw S -> getr regs 11 = zw T -> getr regs 12 = zw mc -> getr regs 2 = zw sp -> getr regs 1 = ra ->
   send_tree_safe ->
-  exists R m',
-    msteps DPSImg.psegsS (mkst regs ((waddr! AddrPS.f_send_tree) : word) mem s6p_rom) (mkst R ra m' s6p_rom)
-    /\ BRm m' (send_tree ds t mc)
-    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.D6P.SendTree6_5p.FXG.Walk.PURE (send_tree ds t mc)
-    /\ getr R 2 = getr regs 2
-    /\ (forall r : reg, reg_in r ST_CLOB = false -> getr R r = getr regs r).
+  Tree.Result.post
+    (fun R m' => msteps DPSImg.psegsS (mkst regs ((waddr! AddrPS.f_send_tree) : word) mem s6p_rom) (mkst R ra m' s6p_rom))
+    BRm (send_tree ds t mc)
+    (fun R m' => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.D6P.SendTree6_5p.FXG.Walk.PURE (send_tree ds t mc)
+      /\ getr R 2 = getr regs 2
+      /\ Tree.Result.saved regs ST_CLOB R).
 Proof using HBR0 HLb Hbinv Hdl Hfr80 Hlen Hmc.
   intros regs P10 P11 P12 P2 P1 Hsafe.
   pose proof PURE0 as HP0. pose proof Hmc as Hmc'.

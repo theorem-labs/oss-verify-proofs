@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_ctrl image A: glue from ctrl's footprint runs (Lib/ExecF.v mstepsF / evtF over A/Img0 rsegs) to the kit's
    fsteps (Reusable/YK04R.v), and the footprint a call site chooses: RNG_W H, every range of visible bytes.
    With it, a callee contract `<f>_contract_F` (forall RNG, ExecF.rng RNG lo len premises -> evtF rsegs RNG P ms)
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YA0n.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AsanRT.
 Import ListNotations.
 Open Scope Z_scope.

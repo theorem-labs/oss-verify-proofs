@@ -10,7 +10,7 @@
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Export ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Export B.Prog.ImgBounds.
 Open Scope Z_scope.
 
 Notation IMG_LEN := (IMG_HI - IMG_LO).

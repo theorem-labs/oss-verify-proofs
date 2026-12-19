@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateReset Require CursorUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import SymAddrR2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
@@ -1807,6 +1808,6 @@ Section SyncU.
     intros FREE. pose proof (@ZiResetCurWU.zi_resetH_cur_e_hW rc ZRepU.HK_FA req_fa) as T.
     repeat first [ specialize (T HZA_fa) | specialize (T HZF_fa) | specialize (T HHDR_fa) | specialize (T HZF2_fa)
                  | specialize (T (HookRawUProof.zfree_hook_raw_ok FREE)) ].
-    exact (zi_sync_U_eW T).
+    exact (zi_sync_U_eW (CursorUbsan.reset T)).
   Qed.
 End SyncU.

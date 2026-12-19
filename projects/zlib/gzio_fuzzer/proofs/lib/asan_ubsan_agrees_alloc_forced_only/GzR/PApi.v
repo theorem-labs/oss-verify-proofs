@@ -342,7 +342,7 @@ Proof.
       split; [rewrite Hm1; exact (eq_sym Hm)| split; [exact Hfd1|]].
       split; [eapply Z.le_trans; [exact Hused| apply Z.add_le_mono_r, Z.le_max_r]| lia].
     + eapply bytes_at_transport; [exact Hb2| exact MU3|]. cbn [disjoint_from]. split; [|exact I].
-      unfold gz_bytes. rewrite length_map. unfold zlen in Hgl. lia.
+      unfold gz_bytes. rewrite length_map. cbn [snd]. unfold zlen in Hgl. lia.
 Qed.
 
 (* ------------------------------------------------------------------------- *)
@@ -551,7 +551,7 @@ Proof.
         split; [rewrite Hm1; exact (eq_sym Hm)| split; [exact Hfd1|]].
         split; [eapply Z.le_trans; [exact Hused| apply Z.add_le_mono_r, Z.le_max_r]| lia].
       * eapply bytes_at_transport; [exact Hb2| exact MU3|]. cbn [disjoint_from]. split; [|exact I].
-        unfold gz_bytes. rewrite length_map. unfold zlen in Hgl. lia.
+        unfold gz_bytes. rewrite length_map. cbn [snd]. unfold zlen in Hgl. lia.
 Qed.
 
 End Api.

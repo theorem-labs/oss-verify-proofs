@@ -20,8 +20,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB1v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Lib.Mem B.Bz.Lib.Bytes B.Bz.Lib.Cells B.Bz.Lib.Step A.Bz.Lib.ImageA.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.A.Shadow A.Bz.A.I_qck A.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

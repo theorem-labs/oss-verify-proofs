@@ -8,12 +8,14 @@ From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
-  FuzzLib FuzzZ FuzzCk FuzzMem U0FuzzBase U0Fuzz_code U0FuzzIface U0FuzzStmt U0Fuzz_crc U0Fuzz_cop U0FuzzA.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac FuzzLib FuzzZ FuzzCk FuzzMem U0FuzzBase U0Fuzz_code U0FuzzIface U0FuzzStmt U0FuzzA.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Contracts.Checksum Require Import CombineUbsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Contracts.Crc Require Import Ubsan.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.cks Require Import CkTables CkModel CkMathCrc CkMathAdler CkHarness.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel CkMathCrc CkMathAdler CkHarness.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -140,8 +142,8 @@ Context {RCa1 : RunCtx}.
         apply mst_refl.
       - unfold hk. post. }
     destruct S3 as (r3 & M3 & B1 & B10 & B11 & B12 & B2' & B8' & B9' & B18' & B19' & B20' & B22' & B24' & B26' & B27' & B25' & K3).
-    destruct (cop_run m2 rom (0x14304%bv : word) ltac:(retok) r3 C crc3 OPv
-                B1 B10 B11 B12 HCr ltac:(lia) ltac:(lia) HOPnz) as (r4 & M4 & V4 & K4).
+    destruct (u0_crc32_combine_op r3 m2 rom (0x14304%bv : word) C crc3 OPv
+                B1 ltac:(retok) B10 B11 B12 HCr ltac:(lia) ltac:(lia) HOPnz) as (r4 & M4 & V4 & K4).
     set (crc4 := crc32_combine_op C crc3 OPv) in V4.
     assert (Hc4 : 0 <= crc4 < two32) by (subst crc4; apply crc32_combine_op_range; lia).
     xfer K4 B2' C2. xfer K4 B8' C8. xfer K4 B9' C9. xfer K4 B18' C18. xfer K4 B19' C19. xfer K4 B20' C20.

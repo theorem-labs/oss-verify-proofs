@@ -6,6 +6,7 @@
    and the two facts the check_step and reac_ctrl_parse walks take as blanket hypotheses over every AR state,
    `img_shadow_vis` and `globs_marked`, proved here as lemmas of B. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   Copied by method from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v (a working branch),
    sections "computable checks over the image" (:46-92), "generic lemmas over the checks" (:112-170),
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YG00 YG0a YG01 YG0f YG0n YG0d YG0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YF0l YF0m.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneRo.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.SceneRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

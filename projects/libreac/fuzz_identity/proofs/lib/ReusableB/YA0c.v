@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YA0c.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's CONFIG_RSEQ flag [rz], given to node_pnscan, node_layout and init_acs_of); check_coll added, the check run once over a plan handing each state it reaches at a hand-off to a collector (ReusableB/PlanRegen.v). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -10,7 +11,7 @@ BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK0c.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Export YK09.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Export Reusable.YK09.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Export YA01.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v; 57 of its 93 lines of code are new or changed and 1103 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcCut.v, with its module paths, module names and addresses changed; 8 of its 99 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The image-B twin of this unit's lib/A/Prog/UciCcCut.v, for fuzz_uci.asan-ubsan: the B core and the lib/B/Prog listing modules, and image B's offsets (the release piece starts at +0x24c, eight bytes later than image A's, because of the UBSan alignment guard at +0x124 / +0x128, which image B's compares piece refutes from the premise pin mod 4 = 0). *)
 (* UciCcCut: the cut at check_clamp + 0x24c, between the five field comparisons and the release of the
    class-1 fake frame. `cc_rel_stmt` is what the walk needs from the release-and-return piece:
@@ -44,8 +45,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YImgTop.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16 YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable PaSym PaStep PaRun PaShadow.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import
-UciPSyms UciPList UciPAddr UciPPa UciPImg UciPPaLib UciPCJ.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import
+A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa B.Prog.UciPImg B.Prog.UciPPaLib B.Prog.UciPCJ.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k AsanCells.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import Cells Step Frame ExecF.

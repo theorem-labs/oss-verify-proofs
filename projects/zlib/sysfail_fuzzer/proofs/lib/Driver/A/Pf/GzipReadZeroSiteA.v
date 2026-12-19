@@ -69,6 +69,7 @@ Proof.
     ltac:(exists m;split;[exact kit|apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ASpPresSA.presFA_refl])) as [pre _].
   eapply (After.join F FB R d m g p 0 s6 s10 s11 resv d0 s m0 c sv idx e 4448 la lib);
     try solve [eassumption|apply Site.handles|lia].
+  apply After.reader_lift.
   apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD resv) ModelA.afreeD R _ ZHooksD.G0 _
     (Public.answer (gz_err g),([]:list Z),g) d s).
   { apply model;assumption. }

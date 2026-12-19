@@ -1,11 +1,12 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import Tac ITree Nodes SysStep Decode.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import MM_syscalls.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import PImg F_syscalls.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope bv_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

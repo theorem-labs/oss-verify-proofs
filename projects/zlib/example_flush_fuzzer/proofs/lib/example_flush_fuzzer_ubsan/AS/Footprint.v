@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0q.v at , lines 6-7, 9-52. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0q.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-7, 9-52. *)
 (** * Common.Footprint — concrete address regions and their disjointness.
 
     EXPLORATION / PROTOTYPE.

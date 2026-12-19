@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Call.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require GzipOutputLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipDecompStaticOutputA.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,7 +17,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. Fr
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowE1.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require CalleeF6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require CalleeR6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_updwinStmtS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbRt6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbStk6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require IbA_LenTaba.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipOutputCtxA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipOutputMemA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipOutputStateA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipOutputStackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_Lv5a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_UwA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_UwB. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_UwC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipOutputUwDA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_UwE.
@@ -43,9 +44,9 @@ Proof.
 Qed.
 
  
-Lemma uwc_wsize : forall s src e copy, is_wsize (UpdWin6.uwc s src e copy) = is_wsize (UpdWin6.uw_s1 s).
+Lemma uwc_wsize : forall s src e copy, is_wsize (WindowUpdate.Core.uwc s src e copy) = is_wsize (WindowUpdate.Core.uw_s1 s).
 Proof.
-  intros s src e copy. unfold UpdWin6.uwc. cbv zeta.
+  intros s src e copy. unfold WindowUpdate.Core.uwc. cbv zeta.
   repeat (match goal with |- context [if ?b then _ else _] =>
             lazymatch b with context [if _ then _ else _] => fail | _ => destruct b end end; cbv beta iota).
   all: reflexivity.
@@ -260,8 +261,9 @@ Section Uw.
       CalleeF6a.win_shad_rng RNG WB WN -> (0 < copy -> CalleeF6a.win_shad_rng RNG (P0 + ir_put r - copy) copy) ->
       (P0 + NO <= CSP - IA_CSTK \/ CSP <= P0) -> rng RNG (P0 + ir_put r - copy) copy ->
       (forall (m' : word -> option byte) (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word),
-         LMEMA v (mkW (UpdWin6.uwc s (ic_outbuf c) (ir_put r) copy) c r) m' ->
-         agree_out FU M m' -> (forall x, M x <> None -> m' x <> None) ->
+         WindowUpdate.Spec.updated
+           (WindowUpdate.Spec.input s (ic_outbuf c) (ir_put r) copy)
+           (fun u => LMEMA v (mkW u c r)) (fun x => in_franges FU (bv_unsigned x)) M m' ->
          Q (MS (mkR (zw lv5_RU) (zw CSP) x3 x4 t0 t1 t2 x8 x9 (zw 0) a1 a2 a3 a4 a5 a6 a7
                     x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 t3 t4 t5 t6)
                F (ret_pc (zw lv5_RU)) fc None m' (seg_rom psegsAS))) ->
@@ -434,7 +436,7 @@ Section Uw.
     intros m' t0 t1 t2 a1 a2' a3' a4 a5 a6 a7 t3 t4 t5 t6 wh0 wn0 bs0 Hout Mu2 Wm2 Inv2 Rt2 Stk2 Stks2 RS2 RW2.
     unfold Callee6a.AM_STK in Mu2, Stks2. rewrite <- HWb in Mu2.
      
-    remember (UpdWin6.uwc s (ic_outbuf c) (ir_put r) copy) as X eqn:EXd.
+    remember (WindowUpdate.Core.uwc s (ic_outbuf c) (ir_put r) copy) as X eqn:EXd.
     pose proof (uw_out_uwc s (ic_outbuf c) (ir_put r) copy Hwb ltac:(lia) ltac:(lia)
                   ltac:(intros _; lia) ltac:(lia)) as Huw.
     rewrite <- EXd in Huw.
@@ -447,7 +449,7 @@ Section Uw.
                   (is_whave X) (is_wnext X) (fbytes (arr_get (is_window X)) (2 ^ is_wbits s))
                   ltac:(lia) ltac:(lia) Hwh Hwn ltac:(lia) Huw) as (Xwh & Xwn).
     assert (Xws : is_wsize X = 2 ^ is_wbits s).
-    { rewrite Xws0. unfold UpdWin6.uw_s1, UpdWin6.uw_ws.
+    { rewrite Xws0. unfold WindowUpdate.Core.uw_s1, WindowUpdate.Core.uw_ws.
       destruct (Z.eqb_spec (is_wsize s) 0) as [Zz|Zz]; cbn [is_wsize iset_whave iset_wnext iset_wsize]; lia. }
     assert (Ews : is_wsize X = ws') by (rewrite EX; reflexivity).
     assert (Ewh' : is_whave X = wh') by (rewrite EX; reflexivity).
@@ -525,7 +527,13 @@ Section Uw.
     { eapply cell_agree_out; [exact HA | | lia | lia | exact (la_retc _ _ _ HM)]. apply (dj_F C); lia. }
     pose proof (lmemA_wgen v (mkW s c r) (mkW X c r) M m' FU C HM HA HG Inv2 (uw_dj C HW) Hstk eq_refl
                   (fun M0 H => H) Cwin Csc Cl Cw Ct Co Cpu Cnx Cou Cre) as HL.
-    exact (K m' t0 t1 t2 a1 a2' a3' a4 a5 a6 a7 t3 t4 t5 t6 HL HA HG).
+    apply (K m' t0 t1 t2 a1 a2' a3' a4 a5 a6 a7 t3 t4 t5 t6).
+    apply WindowUpdate.Call.finish.
+    - eapply WindowUpdate.Call.ready; [exact HWb|clear - Hwb; lia|exact Hws|
+        clear - Hwn; lia|clear - Hwh; lia|exact Hc].
+    - rewrite EXd in HL. exact HL.
+    - exact HG.
+    - apply Footprint.lift. exact HA.
   Qed.
 End Uw.
 End FXG.

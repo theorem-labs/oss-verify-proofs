@@ -10,6 +10,8 @@
    runcompress2_stmtR (the destination block may be larger than dlen: U kU; dlen = 0 allowed), and
    runcompress2_stmtW (NEW, at the wrapper ZC_UNCOMPRESS2W with ZC_U2W_STACK). *)
 
+(* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -80,10 +82,9 @@ Definition rcompress2_postR (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom usegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(C, C + cl); (PL, PL + 8)] fc'
     /\ a0 = wint (fst (fst r))
-    /\ u8arr usegs m' C (to_bytes (zstore oldc 0 (snd (fst r))))
-    /\ snd r = zlength (snd (fst r)) /\ zlength (snd (fst r)) <= cl /\ Forall (fun c => 0 <= c < 256) (snd (fst r))
-    /\ rw_cells usegs m' PL [C8 (wz (snd r))]
-    /\ c2_rcr cl src lv r.
+    /\ Codec.packed Codec.Writable (seg_rom usegs) usegs zstore m' C oldc (snd (fst r)) (snd r) cl
+       (rw_cells usegs m' PL [C8 (wz (snd r))]
+    /\ c2_rcr cl src lv r).
 
 Definition rcompress2_stmtR : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -154,11 +155,10 @@ Definition runcompress2_postR (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
              F' (ret_pc ra) fc' None m' (seg_rom usegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(U, U + dlen); (PL, PL + 8); (PS, PS + 8)] fc'
     /\ a0 = wint rc
-    /\ u8arr usegs m' U (to_bytes (zstore uc 0 out))
-    /\ zlength out <= dlen /\ 0 <= tout < 2^64
-    /\ rw_cells usegs m' PL [C8 (wz tout)]
+    /\ Codec.expanded Codec.Writable (seg_rom usegs) usegs zstore m' U uc out tout dlen
+       (rw_cells usegs m' PL [C8 (wz tout)]
     /\ rw_cells usegs m' PS [C8 (wz slen')]
-    /\ u2_rcsr dlen src slen0 r.
+    /\ u2_rcsr dlen src slen0 r).
 
 Definition runcompress2_stmtR : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

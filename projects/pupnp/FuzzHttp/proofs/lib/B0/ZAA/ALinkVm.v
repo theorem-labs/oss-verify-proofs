@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap's cut). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.ASN Require Import BackingAlgebra.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ NodesLZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require LZPages NodesLZMm.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import LJ ALinkPg.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.LJ A0.ZAA.ALinkPg.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrint Require Spec Asan.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Frame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA.
@@ -14,10 +15,13 @@ Local Notation AI := AInstanceFSA.AI_SA.
 Local Open Scope Z_scope.
 
 Theorem operation_fixed {rc : runConstT} resv :
-  GzipPrintfInvokeA.fixed_native resv ->
+  GzipPrint.Spec.contract (GzipPrint.Asan.image resv GzipPrintfInvokeA.image_string) ->
   DriverOperationsA.operation resv 48%N.
 Proof.
-  intro callee. pose proof (GzipPrintfSiteA.site_fixed resv callee) as printf. unfold DriverOperationsA.operation.
+  intro callee.
+  pose proof (GzipPrintfSiteA.site_fixed resv
+    (GzipPrint.Asan.lower resv GzipPrintfInvokeA.image_string callee)) as printf.
+  unfold DriverOperationsA.operation.
   eapply GzipPrintfDriverA.SA_A48_proof.
   all: try solve [reflexivity | operation_frame | operation_cell | exact printf
                 | exact (StringOperationA.call resv) | exact (GzipPrintfDriverNoteA.driver_note resv)].
@@ -30,4 +34,5 @@ Proof.
 Qed.
 
 Definition operation {rc : runConstT} resv (callee : GzipPrintfInvokeA.native resv) :=
-  operation_fixed resv (GzipPrintfInvokeA.restrict_native resv callee).
+  operation_fixed resv (GzipPrint.Asan.lift resv GzipPrintfInvokeA.image_string
+    (GzipPrintfInvokeA.restrict_native resv callee)).

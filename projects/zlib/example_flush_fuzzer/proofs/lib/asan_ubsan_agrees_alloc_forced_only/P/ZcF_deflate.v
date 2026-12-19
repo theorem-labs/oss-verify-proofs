@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zlib_iface.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67 for the binaries of zlib/example_flush_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private Segment.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image Arr Frame Mem MState.
@@ -34,7 +37,9 @@ Section CLOSE.
   Proof.
     intros R RD. unfold deflate_stmtF. intros until B.
     intros ZP ZR PB PF PNI PNI2 CO CL CNO CNO2 HIL HAO T1 T2 T3 T4 HFL SEPO SEPI CIMG SBO SBI SIO ZLS SIF STK CEIL GLO LOSP SP16 SPB B63 MI -> ->.
-    rewrite RD in ZR. unfold deflate_postF. rewrite RD.
+    rewrite RD in ZR. unfold deflate_postF.
+    cbv beta iota delta [Segment.push Spatial.holds Private.direct Private.shadow].
+    rewrite RD.
     unfold dsf_tin, dsf_tout in *. cbn [dc_deflate the_zapiC ZApiInstC.zinstC] in *.
     unfold Prelim.zlength, ZIface.zlength in *.
     destruct ZR as (L & sa & b & ELB & ES & DQ & DR & PT & DCL & ZOK). subst LBz.

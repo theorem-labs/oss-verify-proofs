@@ -6,6 +6,8 @@
     [iframeF504] (iframeF with slot 504 open, 488 at home).  inflate_fast never touches the caller's frame; LEN's fast
     path calls it with CODELENS's dirty 504 (note-0155).               proves it in Zg_inffastA.  It is kept out of
     Zg_infl_ifaceA (frozen in          ) so that text and its citers do not change. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -93,12 +95,11 @@ Definition inflate_fast_postA504 (X : ictx) (Σ : rts RT) (s : inflate_state) (c
     ms' = MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17
                  x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
              F' (ret_pc ra) fc' None m' (seg_rom asegs)
-    /\ IMEMF504 X (LOAD (inflate_fast (mkW s c r))) m' /\ ART RT Σ m'
-    /\ munch (ffWA X) m m' /\ wmono asegs m m'
-    /\ (let c2 := w_c (inflate_fast (mkW s c r)) in
-        ic_input c2 = ic_input c /\ arr_len (ic_outbuf c2) = arr_len (ic_outbuf c)
-        /\ ic_next_out c <= ic_next_out c2 <= arr_len (ic_outbuf c)
-        /\ (forall i, 0 <= i < ic_next_out c2 -> 0 <= arr_get (ic_outbuf c2) i < 256)).
+    /\ FastEvent.post
+       (FastEvent.shadow (IMEMF504 X) m (outside (ffWA X))
+         (ART RT Σ) (wmono asegs m))
+       LOAD w_c (FastEvent.progress ic_input ic_outbuf ic_next_out arr_len arr_get)
+       c (inflate_fast (mkW s c r)) m'.
 
 Definition inflate_fast_specA504 : Prop :=
   forall (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)

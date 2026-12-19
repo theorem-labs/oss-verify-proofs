@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMsnprintfSx.v, with its module paths and module names changed; 112 of its 159 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on the grammar now says RtPFPf.v is carried verbatim, RtPFShared.v and RtPFSx.v with only module paths changed and YA0n, YG0f, YG0n and YG0d required from lib/B, and RtPFCmd.v's code also at this image's numbers, CMD_IMG_HI as kImgEnd, where it said all four are carried verbatim; the comment on the vsnprintf wrapper adds that its two GXA VfprintfCall.v references give this unit's line numbers, not the Ua text's. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf's snprintf and vsnprintf contracts for image B (fuzz_segconf.asan-ubsan): the image-B twin of
    lib/A/Rt/RtPFSeg.v (sha256 5fcabfce1726; rows 4 and 5 of
    proofs/reac-pw/fuzz_segconf/provenance/evidence/interceptors/INTERFACE-A-interceptors.md), over a grammar
@@ -64,7 +65,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFCmd.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFCmd.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtDefs.
 Import ListNotations.
 Local Open Scope Z_scope.

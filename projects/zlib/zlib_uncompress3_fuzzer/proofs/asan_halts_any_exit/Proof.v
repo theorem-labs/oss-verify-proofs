@@ -4,7 +4,7 @@
     repository's image of the same build, which [world_*_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.zlib_uncompress3_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_halts_any_exit.World Require Tgt_zlib_uncompress3_fuzzer_asan.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_zlib_uncompress3_fuzzer_asan.
 Require OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_halts_any_exit.BaseAsanU3.
 
 Lemma world_asan_is_images :

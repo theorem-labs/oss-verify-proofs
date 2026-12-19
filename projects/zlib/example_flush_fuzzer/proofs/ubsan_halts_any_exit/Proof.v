@@ -4,7 +4,7 @@
     repository's image of the same build, which [world_*_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.example_flush_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.World Require Tgt_example_flush_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.World Require Tgt_example_flush_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.FO.Thm_halts_ubsan_fo.
 
 Lemma world_ubsan_is_images :

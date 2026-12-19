@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaSB.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/PaSB.v for fuzz_segconf.asan-ubsan: module paths. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0s YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI09 YN3v YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaRun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaRun.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

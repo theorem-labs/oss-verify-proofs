@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
 
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Adler Require Asan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ImageA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import RT_iface Zlib_iface ZA_kit Z_zriA Z_infl_ifaceA Z_itabA
-  Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_adler32A Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_haveA Zg_inflate_topA
+  Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_haveA Zg_inflate_topA
   Zg_infl_arms_codeA Zg_infl_a_codelensA Zg_infl_a_copyA Zg_updwA3 Z_iimgA Zg_inffastA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Zg_infl_a_lenA504 Zg_infl_a_lenfastA504 Zg_infl_a_distA504 Zg_infl_a_matchA504.   (* [c69] the K504 chain *)
@@ -33,11 +34,11 @@ Let CLCORE : codelens_coreG RT 0 :=
 
 Lemma arms_okG_closed : arms_okG RT 0.
 Proof.
-  exact (arms_okG_0 RT AF ITAB adler32_gA CLCORE CPCORE
+  exact (arms_okG_0 RT AF ITAB Asan.adler32_gA CLCORE CPCORE
            (aG_LEN__ok RT AF INFFAST 0) (aG_LEN_ok RT AF INFFAST 0) (aG_LENEXT_ok RT AF 0)
            (aG_DIST_ok RT AF 0) (aG_DISTEXT_ok RT AF 0) (aG_MATCH_ok RT AF 0)).
 Qed.
 
 Theorem inflate_closedG : forall R : zrepsA, Zlib_iface.zr_iA R = Z_zriA.zr_iA -> inflate_cpsG RT R.
-Proof. exact (inflate_proofG RT AF (rc_stack_malloc_0 RT RC) UPDW adler32_gA arms_okG_closed). Qed.
+Proof. exact (inflate_proofG RT AF (rc_stack_malloc_0 RT RC) UPDW Asan.adler32_gA arms_okG_closed). Qed.
 End WithRT.

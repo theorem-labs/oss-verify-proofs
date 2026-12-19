@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require FlushCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverCloseDepthA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFlush Require Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrFlushByteAU DriverAstrFlushSiteAU DriverAstrOperationsAU DriverAstrQueryAU DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
 From Stdlib Require Import NArith ZArith List Lia.
@@ -39,7 +42,8 @@ Section Operation.
     - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.FlushFrameAU.FB49_cl.
     - apply lookup.
     - apply DriverAstrFlushByteAU.choice_read.
-    - exact (DriverAstrFlushSiteAU.run resv compress initialize).
+    - exact (DriverAstrFlushSiteAU.run resv
+        (GzipFlush.Combined.lift resv DriverCloseDepthA.depth (FlushCallAU.call resv compress initialize))).
     - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.FlushSlotAU.RF49_cl;first [DriverAstrCallsAU.operation_frame|operation_cell].
     - eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.FlushErrnumAU.GZERR49_cl;first [DriverAstrCallsAU.operation_frame|operation_cell|exact DriverAstrWriteLawsAU.slot].
     - apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.FlushNoteAU.NOTE49_cl;first [exact DriverAstrCallsAU.literal|lia].

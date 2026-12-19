@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrSmall6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrSmall6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -175,10 +176,10 @@ Definition bi_windup_run6u : Prop :=
     BRH F S p PBL -> sub_franges F (S + 5944) 4 -> ret_ok ra -> BR6u F mem0 S p PBL mem ds -> BINV PBL ds ->
     ds_pending (bi_windup ds) <= PBL -> UBT S p ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw A6U_BI_WINDUP') mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ BR6u F mem0 S p PBL m' (bi_windup ds)
-      /\ (forall r : reg, reg_in r BW_CLOB6u = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps s6u_segs (mkst regs (zw A6U_BI_WINDUP') mem s6u_rom) (mkst R ra m' s6u_rom))
+      (BR6u F mem0 S p PBL) (bi_windup ds)
+      (Tree.Result.stack None regs BW_CLOB6u).
 
 Section WalkBW.
 Variables (F : franges) (mem0 mem : word -> option byte).
@@ -565,7 +566,7 @@ Proof.
   lazymatch goal with |- BR _ _ _ _ _ _ _ _ _ ?M2 ?s1 =>
     lazymatch goal with H1 : fields s6u_segs M2 S dsl_layout ?vs |- _ =>
     assert (Ev : vs = dsR_vals6u s1 p S)
-      by (destruct d as [[[[[d1 d2] d3] d4] d5] d6]; unfold dvals6u, dsl_vals; cbn [list_upd]; dsred; reflexivity);
+      by (destruct d as [[[[[d1 d2] d3] d4] d5] d6]; unfold dvals6u, Tree.Result.initial_values, dsl_vals; cbn [list_upd]; dsred; reflexivity);
     rewrite Ev in H1; rename H1 into HFt
     end
   end.

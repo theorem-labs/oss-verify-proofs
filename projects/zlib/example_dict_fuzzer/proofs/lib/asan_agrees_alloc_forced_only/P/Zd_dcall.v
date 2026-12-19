@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Segment.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image Arr Frame Mem MState.
@@ -94,7 +97,8 @@ Section CLOSE.
   Proof.
     intros R RD. unfold deflate_stmtD. intros until B.
     intros ZP ZR PB PF PNI PNI2 CO CL CNO CNO2 HIL HAO T1 T2 T3 T4 HFL GUARD SEPO SEPI CIMG SBO SBI SIO ZLS SIF STK CEIL GLO LOSP SP16 SPB B63 MI -> ->.
-    rewrite RD in ZR. unfold deflate_postD. rewrite RD. rewrite dd_deflate_eq in GUARD |- *. clear GUARD.
+    rewrite RD in ZR. unfold deflate_postD.
+    cbv beta iota delta [Segment.push Spatial.holds Private.direct Private.shadow]. rewrite RD. rewrite dd_deflate_eq in GUARD |- *. clear GUARD.
     unfold dsd_tin, dsd_tout in *. change (DSD the_zapiD) with dstream in *.
     unfold Prelim.zlength, ZIface.zlength in *.
     destruct (zr_dD_facts _ _ _ _ ZR) as (L & sa & b & ELB & ES & DQ & DR & PT & DCL & ZOK & _ & _ & _ & _ & _ & WS & HS & LBSZ & _). subst LBz.

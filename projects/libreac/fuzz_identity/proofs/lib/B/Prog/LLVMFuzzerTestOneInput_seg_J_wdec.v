@@ -5,6 +5,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACes.v:251-253 [Apache-2.0]. The [Apache-2.0 OR MIT] text is used under
    Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_fits.v, with its addresses changed; 260 of its 348 lines of code are new or changed and 709 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment J of LLVMFuzzerTestOneInput's build-B walk (fuzz_identity.asan-ubsan), the piece +0x1388 .. +0x13ec
    (0x81afc .. 0x81b60): j_wdec_stmt of lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_pre.v, from inv_I_end to the cut
    jc0. The width decision reads mf+176 = t_in and mf+160 = t_out (0x81b08, 0x81b0c) and writes nothing; a0 ends
@@ -47,7 +48,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv LLVMFuzzerTestOneInput_seg_J_loops_stmt.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require LLVMFuzzerTestOneInput_seg_J_model.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require put_dec.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import LLVMFuzzerTestOneInput_seg_J_pre.
 Import ListNotations.

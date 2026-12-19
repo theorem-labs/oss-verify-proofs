@@ -3,15 +3,28 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the deflateBound calculation. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require DeflateLength.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep Arr Ceiling FP.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import FP.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Prog ZApiD ZHarnessD ZTargetD ZInstD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Target Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApiD ZHarnessD ZTargetD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInstD.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd Layout Zlib_iface Z_kit Z_dview Zp_drep Zp_dkit Zp_zrd Zgp_dend2 Zd_zrd Zd_h_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel ZApiInst ZApiInstD ZTaint ZTaintDD DeflateTaintRel DeflPatD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZApiInst ZApiInstD ZTaint ZTaintDD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel DeflPatD.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -26,14 +39,7 @@ Qed.
 Lemma deflateStateCheck_status : forall s s', ds_status s = ds_status s' -> deflateStateCheck s = deflateStateCheck s'.
 Proof. intros s s' E. unfold deflateStateCheck. rewrite E. reflexivity. Qed.
 
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ModelRel.
-Lemma zd14_wrap_small : forall x, 0 <= x < 2 ^ 64 -> wrap64 x = x.
-Proof. intros x Hx. apply ModelRel.wrap64_small. unfold two64. exact Hx. Qed.
-Lemma zd14_sat_bound : forall n v, 0 <= n <= v -> v < 2 ^ 64 -> sat_bound64 n v = v.
-Proof. intros n v H1 H2. unfold sat_bound64. rewrite zd14_wrap_small by lia. destruct (Z.ltb_spec v n); [lia | reflexivity]. Qed.
-Lemma zd14_sat_add : forall b k, 0 <= b -> 0 <= k -> b + k < 2 ^ 64 -> sat_add64 b k = b + k.
-Proof. intros b k H1 H2 H3. unfold sat_add64. rewrite zd14_wrap_small by lia. destruct (Z.ltb_spec (b + k) b); [lia | reflexivity]. Qed.
-
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ModelRel.
 Definition wraplen_of (wrap ss : Z) : Z :=
   if Z.abs wrap =? 0 then 0 else if Z.abs wrap =? 1 then 6 + (if negb (ss =? 0) then 4 else 0) else 18.
 
@@ -85,16 +91,11 @@ Proof using.
      wrap64 (if negb (ds_w_bits sa =? 15) || negb (ds_hash_bits sa =? 15)
              then (if (ds_w_bits sa <=? ds_hash_bits sa) && negb (ds_level sa =? 0) then FIX else STO) + wraplen_of (ds_wrap sa) (ds_strstart sa)
              else n + 7 + Z.shiftr n 12 + (Z.shiftr n 14 + Z.shiftr n 25) + wraplen_of (ds_wrap sa) (ds_strstart sa))).
-  { cbn [dd_bound the_zapiD zinstD]. unfold zdd_bound, deflateBound_m, wraplen_of. cbv zeta.
-    rewrite (deflateStateCheck_status (dz_s ds) sa (eq_sym Est)), CHK. rewrite <- Ewr, <- Ess, <- Ewb, <- Ehb, <- Elv.
-    change (8 + 7) with 15. subst FIX STO.
-    destruct (p3_wrap _ PT) as [Ew|[Ew _]]; rewrite Ew.
-    all: cbn [Z.abs] in *.
-    all: rewrite ?zd14_sat_bound by lia.
-    all: repeat match goal with |- context [if ?c then _ else _] => destruct c eqn:?HC end.
-    all: repeat (rewrite ?Z.ltb_lt, ?Z.ltb_ge, ?Z.leb_le, ?Z.leb_gt, ?Z.eqb_eq, ?Z.eqb_neq, ?andb_true_iff, ?andb_false_iff, ?orb_true_iff, ?orb_false_iff, ?negb_true_iff, ?negb_false_iff in *).
-    all: rewrite ?zd14_sat_bound, ?zd14_sat_add, ?zd14_wrap_small by lia.
-    all: lia. }
+  { cbn [dd_bound the_zapiD zinstD]. unfold zdd_bound, deflateBound_m. cbv zeta.
+    rewrite (deflateStateCheck_status (dz_s ds) sa (eq_sym Est)), CHK. cbv iota.
+    rewrite <- Ewr, <- Ess, <- Ewb, <- Ehb, <- Elv.
+    exact (DeflateLength.agree n (ds_w_bits sa) (ds_hash_bits sa)
+      (ds_level sa) (ds_wrap sa) (ds_strstart sa) ltac:(lia)). }
   unfold ZD_DBOUND.
 
   zstep. do 14 zstep. do 6 zstep.

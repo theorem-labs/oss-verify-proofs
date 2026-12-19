@@ -1,6 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzPutArmsS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CharModelA CharCallA CharEntryA CharSlotA CharDriverA SA_A46_walk GzipRestoreA GzSlotUpdatesA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require CharCallA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CharModelA CharEntryA CharSlotA CharDriverA SA_A46_walk GzipRestoreA GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverRuntimeKitA DriverCloseDepthA PinnedGzipCloseA LibRepAP SA_s0kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA PenvA ZliftSRefileA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA.
@@ -53,7 +55,7 @@ Section Call.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.GzRhinvCA.gz_rhinvCA.
   Local Notation Kit := DriverRuntimeKitA.kit.
   Local Notation depth := DriverCloseDepthA.depth.
-  Variable native : CharCallA.spec RESV.
+  Variable service : GzipPutc.Spec.contract (GzipPutc.Asan.image RESV).
   Local Notation block_law := (LibLawsStateA.LR_BLKS_lawA_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.srep_infA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.trepA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.tfpA gd gi gr).
   Local Notation slot_law := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepAP.LR_GZ_REP_LAW_A_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.srep_infA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.trepA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.tfpA gd gi gr).
   Theorem run : CharDriverA.GZPUTC46_stmt RESV librep hp AI Kit (CharSlotA.PS46c librep hp AI) 16.
@@ -85,7 +87,7 @@ Section Call.
     assert (HND:GzWriteSA.gz_ahandleA gd gi gr m d LBL pv g) by exact (conj (conj REP (conj RD WR)) IH).
     assert (W:write_rwant44 gr).
     { intros m0 L p gg [INV _] _ _. destruct (GzReadM.gz_rhinv_want gg INV) as [[_ HW] _]. change (2*GzStateS.gz_want gg<=536805376);lia. }
-    pose proof (native ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F)) (w44 (ac_s1 F))
+    pose proof (GzipPutc.Asan.lower RESV service ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F)) (w44 (ac_s1 F))
       (w44 pv) (w44 fl) a2 a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 (V_A F)) (w44 (FB+160)) (w44 fl) (w44 pv)
       s8 s9 s10 (w44 SHB) t3 t4 t5 t6 FR fc m (ac_L F) R s d (ac_lb F++LA) LBL (ac_fk(arm_ctxA F FB)) pv fl g
       GzPutArmsS.GZ_ADDR_ANY (ac_lo F) (ac_ab F) ltac:(apply unsigned_lit;lia) (proj1 PV) eq_refl ltac:(lia) HND

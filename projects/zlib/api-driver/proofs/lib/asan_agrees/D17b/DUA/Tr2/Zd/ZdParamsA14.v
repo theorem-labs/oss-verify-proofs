@@ -16,6 +16,8 @@
    flush, D2's empty window (ZdParamsModelU.d2_window) and GSN_PA; after it, Params' own check and ZBLK0 (zblk0_ok) on the
    input, with GSN_PA in its first case. GSN_PA (the guard's fact on the input state) is the one input the guard
    settles. *)
+(* Modified by Theorem Labs, 2026-12. Open the shared output condition at the model step. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -453,6 +455,7 @@ Qed.
 Theorem deflateParams_stmtA_ok : ZdParamsStmtA.deflateParams_stmtA AI.
 Proof.
   unfold ZdParamsStmtA.deflateParams_stmtA.
+  unfold Result.output, Result.prefix. cbv beta iota zeta delta [ZIface.zlength].
   intros RNG L HA LA t m AL st LBk F fc ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
     t3 t4 t5 t6 lo pv level strategy outp oc z ds junk
     SR TR (MI & RTC & ST & SPL & LIH & LHM & SP47 & SP16 & SSH & RA2 & FRM) SAP (RI & RS & RF & RV & RB) DCF

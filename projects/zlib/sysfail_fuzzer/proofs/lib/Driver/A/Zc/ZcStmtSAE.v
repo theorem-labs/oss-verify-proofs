@@ -69,6 +69,12 @@ Definition ZC_VER_C : Z := AddrAS.d_compress____str.
 Definition ZC_VER_U : Z := AddrAS.d_uncompr____str.
 
 Definition UNZ_FREE_RAS : list Z := [AddrAS.f_inflateEnd + 0x128; AddrAS.f_inflateEnd + 0x15c].
+Definition unz_window_sites (L : alayout) (slc : option Z) : Prop :=
+  forall ri, In ri [AddrAS.f_uncompress2_z + 0x3a8; AddrAS.f_uncompress2_z + 0x3ec] ->
+         In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC; AddrAS.f_updatewindow + 0xd8; ri;
+             match slc with Some _ => AddrAS.f_uncompress2 + 0x68 | None => AddrAS.f_uncompress + 0x48 end]
+            (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+
 
 Definition zcXA (dst dcap dlc slc a : Z) : Prop :=
   (dst <= a < dst + dcap) \/ (dlc <= a < dlc + 8) \/ (slc <> 0 /\ slc <= a < slc + 8)
@@ -261,10 +267,7 @@ Section ZcStmtSAE.
 
       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameOccA.sm_free L (map to_ablock (LB ++ LBL) ++ FK) 0 ->
 
-      (forall ri, In ri [AddrAS.f_uncompress2_z + 0x3a8; AddrAS.f_uncompress2_z + 0x3ec] ->
-         In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC; AddrAS.f_updatewindow + 0xd8; ri;
-             AddrAS.f_uncompress2 + 0x68]
-            (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L)) ->
+      unz_window_sites L (Some slc) ->
       implMDA RNG
         (zliftD (amallocD RESV) afreeD req_zc G0
            (fun hk => InflateHead.uncompress2_hm ivar_16 hk dlen inb (zlength inb)) d) s
@@ -301,10 +304,7 @@ Section ZcStmtSAE.
 
       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameOccA.sm_free L (map to_ablock (LB ++ LBL) ++ FK) 0 ->
 
-      (forall ri, In ri [AddrAS.f_uncompress2_z + 0x3a8; AddrAS.f_uncompress2_z + 0x3ec] ->
-         In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC; AddrAS.f_updatewindow + 0xd8; ri;
-             AddrAS.f_uncompress + 0x48]
-            (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L)) ->
+      unz_window_sites L None ->
       implMDA RNG
         (zliftD (amallocD RESV) afreeD req_zc G0
            (fun hk => InflateHead.uncompress2_hm ivar_16 hk dlen inb (zlength inb)) d) s

@@ -4,8 +4,9 @@
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM09. Import SM09. Import SM09.Prelim. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM01. Import SM01. Import SM01.Monad. Import SM01.MSafe. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import KInv. Import SM01.KStep. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import PState. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import KLink.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.Prelim. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM01. Import SM01. Import SM01.Monad. Import SM01.MSafe. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KInv. Import SM01.KStep. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import PState. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import KLink.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Malloc Require MM15. Import MM15. Import MM15.ProgDeps.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Spec Require SM06.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import SM06.
@@ -461,7 +462,7 @@ Lemma KL_resv_in : forall L pbrk mo x, KL L pbrk mo -> In x (ld_resv L) ->
   exists e, wwZ e = x /\ In e (vm_reserved (m_vmmaps mo)).
 Proof.
   intros L pbrk mo x HK Hx. destruct (kl_resv _ _ _ HK) as (R0 & rx & ER & EL & _).
-  (* (B1): the ledger is included in the whole vm_reserved (image part and, where reserved, the vDSO pair) *)
+  (* the ledger is included in the whole vm_reserved (image part and, where reserved, the vDSO pair) *)
   apply EL in Hx. apply in_map_iff in Hx as (e & E & He). exists e. split; [exact E|].
   rewrite ER. exact He.
 Qed.
@@ -484,7 +485,7 @@ Lemma KL_vm_eq : forall L pbrk mo mo',
   vm_only mo mo' ->
   KL L pbrk mo'.
 Proof.
-  (* + vm_only (as CHANGE-LIST row 17 for the dhc1 lineage): kl_vin reads the kernel build
+  (* + vm_only (as CHANGE-LIST row 17 for this lineage): kl_vin reads the kernel build
      and vdso_top, which vm_only keeps (Lib/Nodes vm_only_kernel, vm_only_vdso_top). *)
   intros L pbrk mo mo' K Hmi Hh H1 H2 H3 H4 H5 H6 Hvo. kl_open K; constructor; rewrite ?H1, ?H2, ?H3, ?H4, ?H5; auto.
   - rewrite (alloc_top_of_init_sp _ _ H6). exact Katop.

@@ -10,7 +10,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memchr.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memcpy.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_musl.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Spec.StrFun.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcmp_c.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcmp.
@@ -25,7 +25,7 @@ Module SLc := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.strlen_c.
 Module SLp := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.strlen.
 Module MHc := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memchr_c.
 Module MHp := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memchr.
-Module BzSF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Spec.StrFun.
+Module BzSF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Spec.StrFun.
 Module BzMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_memchrw.
 Module MCc := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcmp_c.
 Module MCp := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcmp.

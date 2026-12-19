@@ -7,6 +7,7 @@
    relocated core are parameters of the Section, and the measured needs of this build's entry (events, live
    bytes, stack) are stated beside it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput.v; 2146 of its 2207 lines of code are new or changed and 166 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment G of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B): +0x1128 .. +0x11c4 (0x8189c .. 0x81938).
    seg_G of lib/B/Prog/LLVMFuzzerTestOneInput_inv.v: from inv_F_end (the slot of the first buf_of call) to
    inv_G_end. Pieces g_p1 .. g_p7 walk +0x1128 .. +0x11b4 (the two heap buffers, their formatters, check_str and
@@ -38,7 +39,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_seg_G_hand2_stmt LLVMFuzzerTestOneInput_seg_G_hand_stores.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 buf_of check_str reac_identity_fw_str reac_identity_reac_ver_str.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require reac_identity_fw_str_c reac_identity_reac_ver_str_c.
 Import ListNotations.

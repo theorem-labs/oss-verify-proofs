@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require GzipRepAU.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
@@ -7,8 +8,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA KeepD
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU.
 Local Open Scope Z_scope.
 
-Definition rep {rc : runConstT} m d ps arena library :=
-  LibRepFullA.librepFullA m d ps arena library /\ KeepDefsSAU.astr_okSAU m.
+Definition rep {rc : runConstT} := @GzipRepAU.rep rc.
 
 Local Notation ordinary := LibRepFullA.librepFullA.
 Local Notation invariant := KeepDefsSAU.astr_okSAU.

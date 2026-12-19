@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DeflCallFwF6a to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/DeflSlow6u_8.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate window contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require DAUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -196,13 +199,14 @@ Proof using HA HKF HFR0 AMEMCPY AMEMSET HF.
     repeat (split; [assumption|]). exact FNw. }
   
 
-  destruct (FillWinF6aG.fill_window_correctA m S SP p zp X ra' regs ROM RNG Hret HFW HFWF
+  destruct (DeflateWindow.Spec.invoke (FillWinF6aG.fill_window_correctA m S SP p zp X ra' regs ROM RNG Hret HFW HFWF
               (zrh_HD _ _ _ _ _ _ _ HL) (zrh_PV _ _ _ _ _ _ _ HL) HRD HRL ltac:(destruct UBP_dsAF; constructor; assumption) HSHW HAM AMEMCPY AMEMSET
               (UBT_d _ _ _ _ _ _ _ _ _ _ _ HH)
               ltac:(rewrite Ein; exact (zrh_I _ _ _ _ _ _ _ HL))
               (ReadBufB6aW.read_buf_run6aF_ok AMEMCPY CkBridgeA.adler32_run6aF_okD CkBridgeA.crc32_run6aF_okD)
-              HLFI P1 P2 P10 HBS)
-    as (R & m' & Hms & R2 & Hfr & Hzst & HWF' & HK & HBS' & Hag & HGR' & HROM').
+              HLFI P1 P2 P10 HBS))
+    as (R & m' & Hms & R2 & Hfr & Hzst & HWF' & HK & HBS' & Outside & HGR' & HROM').
+  pose proof (DeflateBlock.Spec.outside Outside) as Hag.
   exists R, m'. split; [exact Hms|].
   set (X' := fill_window X) in *.
   pose proof (fw_rest_fill_window X) as EK. fold X' in EK. unfold fw_rest in EK.

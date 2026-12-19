@@ -39,7 +39,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Import Keeps 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.PrintfL Require Import Printf_model Printf_pieces Printf_sn Printf_lines.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCloseSU GzCallConcU GzRepsC tr_hget_SU tr_hget_SU_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require U_slot_forget_SU U_slot_forget_SU_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSU GzArmCallSUf Pf_iface GzCloseLeafPfU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSU GzArmCallSUf Pf_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipMismatch Require Ubsan Spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A35_proof SU_A35_note SU_A35_lib SU_A36_proof SU_A37_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzRheapLawsU SchedRepSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require A_hset.
@@ -80,6 +81,8 @@ Section SU58K3W.
   Variable zser_fd : DslZlibS.zt -> Z -> list Z.
   Variable librep : mem -> DS -> list Z -> list block -> list block -> Prop.
   Variable hp : option DslZlibS.zobj -> Z -> Prop.
+  Hypothesis reject : GzipMismatch.Spec.contract
+    (GzipMismatch.Ubsan.image OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC false).
 
   Hypothesis LR_FRAME : LR_FRAME_lawSU librep.
   Hypothesis LR_FRAME_S : LR_FRAME_S_lawSU librep.
@@ -135,7 +138,7 @@ Section SU58K3W.
                x16 x17 (Z_to_bv 64 (nthN slot (pws c3) 0)) x19 (Z_to_bv 64 (h_n e)) x21 x22 x23 x24 x25 x26 x27 x28 x29
                x30 x31)
           FR (Z_to_bv 64 AddrUS.f_gzclose_w) fc None m3 (seg_rom psegsUS)).
-  Proof using LR_FRAME LR_FRAME_S LR_KINDS LR_VM LR_ZTINV NFDS NOTE.
+  Proof using reject LR_FRAME LR_FRAME_S LR_KINDS LR_VM LR_ZTINV NFDS NOTE.
     intros F d d3 st m m3 c3 sv lc slot e g x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x19 x21 x22 x23 x24 x25 x26 x27 x28 x29
            x30 x31 FR fc AOK MC3 SL EE HPG HN2 HNR LSV FRM3 PRA3 MF3 ROOM FC.
     pose proof AOK as (A16 & ALO & ARS & ATR & AB47 & INB & PKC).
@@ -182,7 +185,7 @@ Section SU58K3W.
                 ltac:(unfold SU_DS_FRAME, ARM_STACK_SU in *; clear - ARS; lia)) as [STa _].
     apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.PA_fr_lib.implM_prefix'.
     eapply evt_mono.
-    { eapply (GzCloseLeafPfU.gzclose_w_mis_walkU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC)
+    { eapply (GzipMismatch.Ubsan.lower _ _ _ false reject)
         with (L := LibBlkMap.bmap (d_blocks d3) LBL3) (p := pv) (g := g) (lo := ac_lo F).
       - apply unsigned_lit. exact PVB.
       - exact PV8.
@@ -256,7 +259,7 @@ Section SU58K3W.
 
    
   Lemma core58U_K3W : forall (F : actxSU) (d : DS), SU_A58_case.case58U_k3w d -> arm58U_body F d.
-  Proof using LR_FRAME LR_FRAME_S LR_HP_NZ LR_KINDS LR_VM LR_ZTINV Z58S NFDS NOTE.
+  Proof using reject LR_FRAME LR_FRAME_S LR_HP_NZ LR_KINDS LR_VM LR_ZTINV Z58S NFDS NOTE.
     intros F d CASE. unfold SU_A58_k0.arm58U_body.
     intros st ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 sv loc FR fc m
            AOK [c MC] DI ROOM NB0 LSV SV LOC -> -> FRM FSZ GR XK.

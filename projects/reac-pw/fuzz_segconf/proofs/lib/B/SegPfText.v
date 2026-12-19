@@ -18,16 +18,16 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require Import Printf_mo
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_common.
 Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require Printf_text.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFSeg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFSeg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import SegPfStep.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.FMpfStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
 Module PT := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.Printf_text.
-Module PFS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMpfStep.
+Module PFS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMpfStep.
 
 Local Ltac szl := unfold zlength in *; cbn [length] in *; lia.
 

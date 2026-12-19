@@ -24,6 +24,7 @@
 
 
  *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Length LengthSite.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP Require AddrP.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Lib Require Import AddrEval.
@@ -125,12 +126,7 @@ Proof. intros until x31. intros K. unfold P_ZLIBFLAGS, zlibCompileFlags_m in *. 
 (* ===================================================================== *)
 Lemma compressBound_small : forall n, 0 <= n < 2^20 ->
   compressBound_m n = n + Z.shiftr n 12 + Z.shiftr n 14 + Z.shiftr n 25 + 13 /\ 0 <= compressBound_m n < 2^21.
-Proof.
-  intros n Hn. unfold compressBound_m, wrap64. rewrite !Z.shiftr_div_pow2 by lia.
-  change (2^12) with 4096. change (2^14) with 16384. change (2^25) with 33554432.
-  change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. change (2^64) with 18446744073709551616.
-  rewrite Z.mod_small by lia. lia.
-Qed.
+Proof. exact Length.small. Qed.
 
 Lemma compressBound_seg : forall (Q : machine_state -> Prop) (n : Z) (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
     (x1 x2 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
@@ -141,25 +137,7 @@ Lemma compressBound_seg : forall (Q : machine_state -> Prop) (n : Z) (m : word -
   evt psegs Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 (Z_to_bv 64 n) x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
         F (Z_to_bv 64 P_COMPRESSBOUND) fc None m (seg_rom psegs)).
 Proof.
-  intros until x31. intros NR K. unfold P_COMPRESSBOUND in *.
-  pose proof (compressBound_small n NR) as [E R].
-  (* 1.4: the sum goes to a1, then sltu / neg / or answer -1 on a wrapped sum (            's Z_cbound template);
-     under n < 2^20 the sum does not wrap, so a0 is the sum *)
-  do 10 zstep.
-  lazymatch goal with |- evt _ _ (MS ?r _ _ _ _ _ _) =>
-    lazymatch r with
-    | context [Z_to_bv 64 (Z.lor ?x ?y)] => replace (Z.lor x y) with (compressBound_m n)
-    | _ => idtac "PILOT-PROBE P_zmisc compressBound regs:"; idtac r; fail 1
-    end end.
-  2:{ rewrite E.
-      assert (SB : n <= n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 < 18446744073709551616).
-      { rewrite !Z.shiftr_div_pow2 by lia. cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. lia. }
-      change 18446744073709551615 with (Z.ones 64). rewrite ?Z.land_ones by lia.
-      rewrite ?(Z.mod_small (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13)) by (cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]; lia).
-      replace (n + n ≫ 12 + (n ≫ 14 + n ≫ 25) + 13 <? n) with false by (symmetry; apply Z.ltb_ge; lia).
-      change (0 + - Z.b2z false) with 0. rewrite ?Z.mod_0_l by (cbn; lia). rewrite ?Z.lor_0_l, ?Z.lor_0_r.
-      rewrite ?Z.shiftr_div_pow2 by lia. lia. }
-  zstep. apply K.
+  LengthSite.prove ltac:(unfold P_COMPRESSBOUND; do 10 zstep) ltac:(fun _ => zstep).
 Qed.
 
 (* ===================================================================== *)

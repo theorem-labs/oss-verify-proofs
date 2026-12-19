@@ -2,7 +2,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.U Require Import Img0.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import RcModel RcLeaf RcParse CtrlParsed disco_classify_c.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.U.Prog Require Import disco_table_c disco_table.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.U.Prog Require Import reac_frame_clean_len_c reac_disco_table_observe_c reac_disco_table_observe.

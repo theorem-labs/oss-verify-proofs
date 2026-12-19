@@ -2,15 +2,25 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Segment.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image Arr Frame Mem MState.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim ZApi ZHarness ZInst ZApiD ZHarnessD ZInstD Stdio.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Zlib_iface Startup_glue Z_kit Z_dview Zp_drep Zp_dkit Zp_zrd Zp_defl_iface Zgp_defl_iface Zgp_defl_path3 Zgp_defl_pathi3 Zgp_defl_iface3 Zp_dinit_kit Zd_zrd Zd_h_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 BoundFw BoundCall ZApiInst ZApiInstD ZTaint ZTaintD ZTaintDD DeflPatD.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApiD ZHarnessD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInstD Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Zlib_iface Startup_glue Z_kit Z_dview Zp_drep Zp_dkit Zp_zrd Zp_defl_iface Zgp_defl_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Zgp_defl_path3 Zgp_defl_pathi3.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Zgp_defl_iface3 Zp_dinit_kit Zd_zrd Zd_h_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 BoundFw BoundCall.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZApiInst ZApiInstD ZTaint ZTaintD ZTaintDD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflPatD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -94,7 +104,8 @@ Section CLOSE.
   Proof.
     intros R RD. unfold deflate_stmtD. intros until B.
     intros ZP ZR PB PF PNI PNI2 CO CL CNO CNO2 HIL HAO T1 T2 T3 T4 HFL GUARD SEPO SEPI CIMG SBO SBI SIO ZLS SIF STK CEIL GLO LOSP SP16 SPB B63 MI -> ->.
-    rewrite RD in ZR. unfold deflate_postD. rewrite RD. rewrite dd_deflate_eq in GUARD |- *. clear GUARD.
+    rewrite RD in ZR. unfold deflate_postD.
+    cbv beta iota delta [Segment.push Spatial.holds Private.direct Private.shadow]. rewrite RD. rewrite dd_deflate_eq in GUARD |- *. clear GUARD.
     unfold dsd_tin, dsd_tout in *. change (DSD the_zapiD) with dstream in *.
     unfold Prelim.zlength, ZIface.zlength in *.
     destruct (zr_dD_facts _ _ _ _ ZR) as (L & sa & b & ELB & ES & DQ & DR & PT & DCL & ZOK & _ & _ & _ & _ & _ & WS & HS & LBSZ & _). subst LBz.

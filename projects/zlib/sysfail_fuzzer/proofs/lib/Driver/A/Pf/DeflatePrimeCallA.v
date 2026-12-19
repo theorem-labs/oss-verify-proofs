@@ -7,7 +7,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CoreCallsA DeflatePrimeNativeA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sites Require deflatePrime_siteSA_proof deflatePrime_siteSA.
 Local Open Scope Z_scope.
-Theorem prime {rc:runConstT} : deflatePrime_siteSA.deflatePrime_siteSA_stmt LibRepFullA.librepFullA LibRepA.hpA AInstanceFSA.AI_SA.
+Theorem prime {rc:runConstT} : deflatePrime_siteSA.deflatePrime_siteSA_stmt LibRepFullA.librepFullA Driver.A.Sp.LibRepA.hpA AInstanceFSA.AI_SA.
 Proof.
   apply deflatePrime_siteSA_proof.deflatePrime_siteSA_proof;
     first [exact DeflatePrimeNativeA.prime

@@ -8,7 +8,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 Require LinuxProcessSemantics.LinuxProcessSem.Run LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Require OSSVerify.Core.Shapes OSSVerify.Core.ClassifierShapes.
 From OSSVerify.zlib.checksum_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Cla_checksum_fuzzer_both W_aefw2_zlib_checksum_fuzzer.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Cla_checksum_fuzzer_both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require W_aefw2_zlib_checksum_fuzzer.
 Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ClsW.Rows.R_checksum_fuzzer_both.
 
 Definition b_checksum_fuzzer_both_bound_good : Q := 0%Q.

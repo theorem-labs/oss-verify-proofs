@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree Mallo
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Malloc Require Import Malloc_fp F_malloc_bigw.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RMallocRep RMallocTree RF_get_meta RMallocKit_B RMallocKit_B2 RMallocKit_B3 RF_mm_syscalls RMallocKit_A RMalloc_fp RF_enframe RMallocKit_A2.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

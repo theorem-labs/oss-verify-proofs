@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -28,7 +29,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RMalloc_ifaceP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP TrampSysStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require TrampSysStmtSU GzHandleSU GzqStmtSU GzRepsC LawTsysSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU HStoreKitSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require HStoreKitSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Startup_kit.      
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit.
@@ -496,7 +497,7 @@ Section Arm53SU.
          
         apply PA_fr_lib.implM_prefix'.
         eapply (su53_s1 _ (ac_sp F - SU_DS_FRAME) pv m2 FR fc); [exact A0R| intros PZ; exfalso; lia|]. intros _.
-        eapply (GzqLeafPfU.gzoffset_stmtSU_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
+        eapply (InspectUbsan.offset _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
                   (DslZlibS.zt_sys (d_t d2)) (Z_to_bv 64 (DslZlibS.zt_errno (d_t d2))) (ac_lo F)).
         { exact MEMI2. }
         { right. split; [exact GO| unfold GzHandleSU.gz_ptrU; exact PTR]. }
@@ -592,7 +593,7 @@ Section Arm53SU.
             first [solve [clear - HA1 HA2 SPA AL AH ALO ARS; split; [lia| split; [lia| split; [lia| exact I]]]] | (split; [lia| split; [lia| split; [lia| exact I]]])].
           - cbn [disjoint_from]. first [solve [clear - HA1 HA2 SPA AL AH ALO ARS; split; [lia| exact I]] | (split; [lia| exact I])]. }
         destruct GE as (GE1 & GE2 & GE3 & GE4 & GE5 & GE6 & GE7 & GE8).
-        eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
+        eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
         { exact MI4. }
         { right. split; [| unfold GzHandleSU.gz_ptrU; exact PTR].
           split; [exact GE1|]. split; [exact GE2|]. split; [exact GE3|]. split; [exact GE4|]. split; [exact GE5|].
@@ -735,7 +736,7 @@ Section Arm53SU.
         assert (NVALID : GzqLeaf.gz_mode_ok (GzStateS.gz_mode g) = false) by exact GV.
         apply PA_fr_lib.implM_prefix'.
         eapply (su53_s1 _ (ac_sp F - SU_DS_FRAME) pv m2 FR fc); [exact A0R| intros PZ; exfalso; lia|]. intros _.
-        eapply (GzqLeafPfU.gzoffset_stmtSU_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
+        eapply (InspectUbsan.offset _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
                   (DslZlibS.zt_sys (d_t d2)) (Z_to_bv 64 (DslZlibS.zt_errno (d_t d2))) (ac_lo F)).
         { exact MEMI2. }
         { right. split; [exact GO| unfold GzHandleSU.gz_ptrU; exact PTR]. }
@@ -779,7 +780,7 @@ Section Arm53SU.
           eapply (rw_cells_transport psegsUS); [| exact MU4| exact WM4|].
           - eapply (rw_cells_transport psegsUS); [exact RC| exact MU3| exact WM3|]. cbn [disjoint_from]. unfold SU_DS_FRAME in *. split; [clear - HA1 SPA ALO ARS; lia| exact I].
           - cbn [disjoint_from]. unfold SU_DS_FRAME in *. split; [clear - HA1 SPA ALO ARS; lia| exact I]. }
-        eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
+        eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
         { exact MI4. }
         { right. split; [| unfold GzHandleSU.gz_ptrU; exact PTR].
           split; [exact GE1|]. split; [exact GE2|]. split; [exact GE3|]. split; [exact GE4|]. split; [exact GE5|].

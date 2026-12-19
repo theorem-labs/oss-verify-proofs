@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFwrite Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipDriverInputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRestoreA GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverRuntimeKitA DriverCloseDepthA PinnedGzipCloseA LibRepAP SA_s0kit.
@@ -57,11 +58,9 @@ Section Call.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.GzRhinvCA.gz_rhinvCA.
   Local Notation Kit := DriverRuntimeKitA.kit.
   Local Notation depth := ItemEntryA.depth.
-  Variable compress : PinnedGzipCloseA.compress RESV.
-  Variable initialize : PinnedGzipCloseA.initialize RESV.
+  Variable service : GzipFwrite.Spec.contract (GzipFwrite.Asan.image RESV).
   Local Notation block_law := (LibLawsStateA.LR_BLKS_lawA_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.srep_infA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.trepA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.tfpA gd gi gr).
   Local Notation slot_law := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepAP.LR_GZ_REP_LAW_A_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.srep_infA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.trepA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZtRepA.tfpA gd gi gr).
-  Variable errors : GzipErrorResultA.either_allocation RESV.
   Theorem run : SA_A45_proof.GZFW45_stmt RESV librep hp AI Kit SA_A45_sites.io45 (ItemSlotA.PS45c librep hp AI) 8.
   Proof.
     intros F FB R d0 d s m c sv zw bs slot e g pv size ni sz na ov t0 t1 t2 a4 a5 a6 a7 s6 s8 s9 s10 t3 t4 t5 t6 FR fc
@@ -100,7 +99,7 @@ Section Call.
     pose proof (GzSlotLeafSA.gzrepA_boundsA gd gi _ _ _ _ REP) as (_ & _ & RG).
     set (ret := w44 SA_A45_walk.SA45_RET_GZFW).
     pose proof write_scio_range44 as (BP & BE & BH).
-    pose proof (ItemWriteCallA.call RESV compress initialize errors ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2
+    pose proof (GzipFwrite.Asan.lower RESV service ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2
       (w44 (ac_sp F)) (w44 (ac_s1 F)) (w44 AddrAS.d_sc_io) (w44 sz) (w44 na) (w44 pv) a4 a5 a6 a7
       (w44 FB) (w44 (shadow_of FB)) (w44 (V_A F)) (w44 (FB+176)) s6 (w44 pv) s8 s9 s10 (w44 SHB) t3 t4 t5 t6
       FR fc m (ac_L F) R s d (ac_lb F++LA) LBL (ac_fk(arm_ctxA F FB)) pv g AddrAS.d_sc_io sz na bs (ac_lo F) (ac_ab F)

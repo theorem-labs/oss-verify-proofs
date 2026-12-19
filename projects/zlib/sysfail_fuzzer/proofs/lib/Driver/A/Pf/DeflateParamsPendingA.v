@@ -1,10 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Pending Require ReadPendingAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA SA_A04_walk SA_A04_walk3.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DeflateParamsBodyA DeflateParamsBoundA DeflateParamsRegionA
   DeflateParamsPendingWritesA DeflateParamsPendingCellsA DeflateParamsScopeA DeflateParamsFrameA PrimeSlotA PrimeUpdateA CoreCallsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sites Require deflatePending_siteSA deflatePending_siteSA_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA ArmFrameKitSA ArmLocalKitSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdPendingA2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require FrameAlignment.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import DeflateApi2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
@@ -64,7 +64,7 @@ Proof.
   assert (even:bv_unsigned (wz SA4_RET_PEND) mod 2=0) by (vm_compute;reflexivity).
   unfold arm_regsSA. eapply ExecF.evtF_mono.
   { rewrite <-ptr. eapply (DeflateParamsPendingWritesA.pending_writes _ _ _ _ _ _ _ HP AI
-      ZdPendingA2.deflatePending_stmtA_ok ltac:(intros;reflexivity) LibRepFullA.lib_lawsA_full
+      ReadPendingAsan.lower ltac:(intros;reflexivity) LibRepFullA.lib_lawsA_full
       ltac:(CoreCallsA.operation_frame) ltac:(CoreCallsA.operation_frame) ltac:(CoreCallsA.operation_frame)
       (arm_ctxA F FB) true FB R (ac_s1 F) (FB+416) (FB+432) d s m c slot z ds hn (wz 0) (wz 0));
       [exact site|exact fp|exact inv|exact space|exact sp16|exact depth|exact small|exact at_slot|exact fake_at|

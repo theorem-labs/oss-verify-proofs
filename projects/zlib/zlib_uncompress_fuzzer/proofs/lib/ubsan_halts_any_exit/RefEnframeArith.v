@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/RefEnframeArith.v at 2afba80c0da4 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * RefEnframeArith — pure arithmetic for the [enframe] summary
     (no machine semantics beyond PropExec's value shapes).
@@ -11,7 +14,8 @@
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import PropExec SeqExec AgentLib MallocDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import PropExec SeqExec AgentLib.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.plain_halts_any_exit Require Import MallocDefs.
 Import ListNotations.
 Open Scope Z_scope.
 

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/RepModel2cf.v (file sha256 1bf9e3508481) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepModel2cf.v (cf refill round 3; file sha256 6161557ead7e) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, RepF1Leaf): model lemmas of the class-full report arm, at the MODEL
    level only (itree / astate): no machine, no symbolic execution, no address.
    rule 24: proves no function (kind: model lemma).
@@ -28,7 +29,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGcfInstRefill.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG01cf YG06cf YG0ncf YGcfXs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require Import RepModelcf RepIFcf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.RepModelcf AU.RepIFcf.
 (* stdpp, through the LPS modules, shadows several list names; the lemmas here are Stdlib's. *)
 From Stdlib Require Import List.
 Import ListNotations.

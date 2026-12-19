@@ -24,6 +24,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require ZI
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require ZRepro.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngModel Require Chunk.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_IBoundary () := KReplay.lz_vm "##8[I47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?1!sD@2!sD=8positive!si?!sK,!spH3K!uX19Datatypes4list01I4!u]&9micromega:ZM!s1';!ur%Proof!vL4!sr30K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F5!sJF4K!uHL!tA77EnvRing5PExpr!sI8!st13Op203!spE2K!v>A1!sF<6option02!utF6!t~I1!x:<8B!sq&C!{'@CZ!sT$Checker_soundK!~W72eq01!y1=bool00K!sFA1I!t$;0!ttA=!tt0C!|;<4f!z~5!t3&or00C99OSSVerify6!}n$s4zlib?compress_fuzzer3libDplain_halts_any_exit1Z6ZIface<zs_total_out!s}f8ZApiInst4dz_z!swf9!sw'C8zdc_initC!v678eq_ind_r".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
@@ -121,9 +123,7 @@ Qed.
 
 Lemma total0 : forall L, 0 <= L <= 9 -> ZIface.zs_total_out (ZApiInst.dz_z (ZApiInstC.zdc_init L)) = 0.
 Proof.
-  intros L HL.
-  assert (H : L = 0 \/ L = 1 \/ L = 2 \/ L = 3 \/ L = 4 \/ L = 5 \/ L = 6 \/ L = 7 \/ L = 8 \/ L = 9) by lia.
-  repeat (destruct H as [->|H]; [vm_compute; reflexivity|]). subst. vm_compute. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_IBoundary ()) [] "##`hp%1p'2g0000S10g000NS11g000iS12g001ES13f0O2Q12f0g001cS14g002AS15g002fS16Q16g003KS17O1O1S18!s,%9O2O2S1:Q!t&$4!s'$PS1;O1g005<Q!s0'\Q10f1O2g006:Q10!s<$6Xg007<S1<!s8'7gS1=g008FS1>Q1>g008fS1?g009FQ!sN&Q1=Q!sD$Q!s?%jS1@!sB::NS1A!tj%;9S1BQ10Q13O2S1Cg00;\S1Dg00<C!s>$7O2S1EO4g00<fS1FO7Q!t#9Q!sz$Q1EQ1DQ!s{&9O2S1GO4Q1FO7O7g00=FQ1>!uL$=hS1H!so9!t-Ag00>LS1IQ1C!t$&Q!soYQ1I!tw'4Q!x1$2!swo6Q!y,'J!t#q5!t#+K!t#q8O1S1L!t{t!v#'O1S1M!w&t5!t+-N!u2t!t+/O!u2t!#36%P!t#-!shF!|_,!s$48g00?3!si,?O2g00?Uf0f2g00@GS1Qg00@aS1Rg00AAS1S!sI$AaS1TQ!s;$B;f0f2O2Q1SO3dg00Bg!tK$3f1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2i234__x1pB0123!so$:g00CFS1UQ1TQ10f1Q13O3Q!s6/!}F&!s;1J!s62K!s62L!s62M!s62N!s62O!s62PO3!s3,9O3O2!s$3S1VpB1000pB1123f0f2f1O2i247__arith!uk$4Q1V!t$,2!uU22!uU72!uU22!uU22!uU22!uU22!uU22!uU22!uU/2!uU8!sC%g00C`S1Wg00E7S1Xg00FHS1Yf3!{m%!uC$f0!sp&3!s5$g00G^S1Z!y=%!xR%!sG%Q1WQ1XQ1Yf1!se-i252HL!vb$5i261L!y3$6S1[Q11Q12!sk$3O2!s1'9O2S1\O2Q1Q!t1%O2S1]!t02Q1!tp/d!sy$5f4f0f3O7i271H!s9$7f!|#$U!u7,!wS53!wS23!wS23!wS23!wS23!wS23!wS23!wS/3!wS:!sS'4!tp74!tp24!tp24!tp24!tp24!tp24!tp24!tp/4!tp6!sA%!xM,5!y475!u1/Z!#5N&7O1Q!xX0!#<k&!s6$!sG'9!t4%!xT54!#78'!xY26f0f5O7!xT75!vM25!vM25!vM25!vM25!vM25!vM25!vM/5!vM8!sQ'6!tY26!tY26!tY26!tY26!tY26!tY26!tY/6!tY4!s?%!w~,7!w~77!tr&!wy%J!wt1J!wo&J!wj>J!we68f0f7!we97!uz27!uz27!uz27!uz27!uz27!uz/7!uz6!sO'8!tG28!tG28!tG28!tG28!tG28!tG/8!tG2!vD2f9!wA79!t`&!wA%K!wA1K!wA&K!wA>K!wA6:f0f9!wA99!uh29!uh29!uh29!uh29!uh/9!uh4!sM':!t52:!t52:!t52:!t52:!t5/:!t50!vu3;!vu7;!tN&!vu%L!vu1L!vu&L!vu>L!vu6<f0f;!vu9;!uV2;!uV2;!uV2;!uV/;!uV2!sK'<!s{2<!s{2<!s{2<!s{/<!s{-!vQ3=!vQ7=!t<&!vQ%M!vQ1M!vQ&M!vQ>M!vQ6>f0f=!vQ9=!uD2=!uD2=!uD/=!uD0!sI'>!si2>!si2>!si/>!si+!v,3?!v,7?!t&&!v,%N!v,1N!v,&N!v,>N!v,6@f0f?!v,9?!u22?!u2/?!u2-!sG'@!sW2@!sW/@!sW&!ua3A!ua7A!sp&!ua%O!ua1O!ua&O!ua>O!ua6Bf0fA!ua9A!tx/A!tx+!sE'B!sE/B!sE$!u=3C!u=7C!s^&!u=%P!u=1P!u=&P!u=>P!u=6Df0fC!u=1!t;'9!t;,9!t;'\!t3$9!t3>9!t3Gn20010!s#$211000!s'$!sF~!sF51!sF~!sF\212!vD%5!s+$6o").
 Qed.
 
 (** The harness's compress2 loop, when its first call ends the stream (pair D6): the loop

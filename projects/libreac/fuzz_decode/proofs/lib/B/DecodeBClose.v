@@ -5,6 +5,7 @@
    (proofs/libreac/fuzz_pcap/lib/A/PcapClose.v, a working branch), for libreac/fuzz_decode's
    ASan+UBSan image: one named Section hypothesis per remaining part, module paths and names changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed HS_ok, H_STARTUP, RO_IN, H_DRIVER, decode_srealizesX_rc, decode_TFIB_TB_of_parts). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The closing side of fuzz_decode's two ASan+UBSan statements (rule 24: no function proved; this file is assembly).
 
    TFIB_TB (lib/A/DecodeTFIB.v:28) is closed in the donor's two steps: cgif_file_fuzzer's lib/YD1q.v:79-98
@@ -56,7 +57,7 @@ reac_decode_plain_le_F_nosh reac_braid_encode_F_nosh.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B.Prog Require LLVMFuzzerTestOneInput_walk.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YE00.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.A.Prog Require PaBase.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require YD2l YB1n YCfn YCeg YE2k YE01.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib Require B.YD2l B.YB1n B.YCfn B.YCeg B.YE2k Reusable.YE01.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require YD1q.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require DecodeBStartupH DecodeBDriver DecodeBRtWalks
 DecodeBRtMem DecodeBRtStackMalloc DecodeBCallocTp DecodeBPcs DecodeBCrtFacts DecodeBSinkRo DecodeBLaws
@@ -107,7 +108,7 @@ Module BB1n := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YB1n.
 Module BCfn := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YCfn.
 Module BCeg := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YCeg.
 Module BE2k := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YE2k.
-Module BE01 := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YE01.
+Module BE01 := OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable.YE01.
 Module DStart := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.DecodeBStartupH.
 Module DDrv := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.DecodeBDriver.
 Module DRtW := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.DecodeBRtWalks.

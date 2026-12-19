@@ -12,6 +12,7 @@
       section hypothesis [crc32_stmtU].
     GzCrcA.CrcA_top / CrcA_wrap are the ASan twins. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Crc Require Entry Models.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -211,12 +212,21 @@ Proof.
   split; [reflexivity|]; split; [eassumption|]; split; [eassumption|]; split; [eassumption| eassumption].
 Qed.
 
-Lemma crc32_specU : crc32_stmtU.
+Local Lemma crc32_native : crc32_stmtU.
 Proof.
   unfold crc32_stmtU. intros until m. intros RC PB BH L32 BY MI STK LO SP63 DJ.
   unfold Z_CRC32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply crc32_z_specU; eassumption.
 Qed.
+
+Definition crc32_abi : Crc.Entry.abi :=
+  ltac:(Checksum.Entry.ordinary_layout usegs 128 Z_CRC32 msteps stk bytes_at mem_inv adler32_postS).
+
+Theorem crc32_verified : Crc.Entry.framed crc32_abi.
+Proof. Crc.Entry.ubsan_proof crc32_native Crc.Models.halt. Qed.
+
+Lemma crc32_specU : crc32_stmtU.
+Proof. Crc.Entry.ubsan_link crc32_abi crc32_verified Crc.Models.halt. Qed.
 
 Lemma crc32_null_specU : crc32_null_stmtU.
 Proof.

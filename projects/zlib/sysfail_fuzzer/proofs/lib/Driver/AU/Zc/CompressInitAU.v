@@ -1,10 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateEnd Require ReleaseDeflateCombined.
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipInitLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require ZcHkStmtA ZcHkStmtAE
-  CompressClientHeapAU CompressEndStmtA CompressEndA.
+  CompressClientHeapAU CompressEndStmtA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdInitTopZcA2.
 
 Section Initialization.
@@ -24,7 +25,7 @@ Section Initialization.
   Theorem release entry : CompressEndStmtA.deflateEnd_hkA
     (CompressClientHeapAU.allocator entry) resv ZcHkStmtA.HKA_ZC ZHooksD.req_zc.
   Proof.
-    apply CompressEndA.deflateEnd_zcA.
+    apply ReleaseDeflateCombined.finish.
     - apply CompressClientHeapAU.free_stdout.
     - exact GzipInitLayoutA.errno.
   Qed.

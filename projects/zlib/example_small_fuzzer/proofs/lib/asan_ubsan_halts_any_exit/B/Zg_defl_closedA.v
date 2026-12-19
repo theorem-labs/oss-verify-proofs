@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
 
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout RT_iface D_defs Zlib_iface ZA_kit Z_trees_iface Z_defl_iface Z_trees_closedA Z_flushpendA2
-  Zg_adler32_ifaceA Zg_adler32A Zg_defl_ifaceA Zg_readbufA Zg_fwA Zg_slowA Zg_stoA Zg_deflA.
+  Zg_adler32_ifaceA Zg_defl_ifaceA Zg_readbufA Zg_fwA Zg_slowA Zg_stoA Zg_deflA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -27,13 +28,13 @@ Theorem flush_pending_closedG : flush_pending_cpsA RT.
 Proof. exact (flush_pending_proofA RT AF (tr_flush_bits_closedA RT RC) MCPY). Qed.
 
 Theorem fill_window_closedG : fill_window_cpsG RT.
-Proof. exact (fill_window_proofG RT AF MCPY MSET adler32_gA). Qed.
+Proof. exact (fill_window_proofG RT AF MCPY MSET Combined.adler32_gA). Qed.
 
 Theorem read_buf_out_closedG : read_buf_out_cpsB RT.
-Proof. exact (read_buf_out_proofB RT AF adler32_gA MCPY). Qed.
+Proof. exact (read_buf_out_proofB RT AF Combined.adler32_gA MCPY). Qed.
 
 Theorem read_buf_win_closedG : read_buf_win_cpsB RT.
-Proof. exact (read_buf_win_proofB RT AF adler32_gA MCPY). Qed.
+Proof. exact (read_buf_win_proofB RT AF Combined.adler32_gA MCPY). Qed.
 
 Theorem deflate_stored_closedG : deflate_stored_cpsA RT.
 Proof. exact (deflate_stored_proofB RT AF tr_stored_block_closedG flush_pending_closedG MCPY read_buf_out_closedG read_buf_win_closedG). Qed.

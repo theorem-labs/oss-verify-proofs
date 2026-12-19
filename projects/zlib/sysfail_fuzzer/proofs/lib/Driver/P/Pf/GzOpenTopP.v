@@ -1,11 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require OpenInnerPlain.
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS GzCallConcP GzRepsC GzOpenWrapSB GzRheapApartP GzRocDS RMalloc_iface.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require F_tramp_sys_open F_tramp_sys_fcntl.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require GzRheapAl16P.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzCalleeFP GzOpenWalkP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS GzCallConcP GzRepsC GzOpenWrapSB GzRocDS RMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import ArmStmtS.
 Open Scope Z_scope.
 
@@ -27,8 +25,6 @@ Section GzOpenTop.
              GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp GzCallConcP.gzc_rauxv_ok
              (GzCallConcP.gzc_str_out F LA) GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
              GzCallConcP.gzc_bmap OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_infrepC GzRocDS.GZOPEN_DEPTH_P
-             (@GzOpenWalkP.gz_open_walkP_conc rc (GzCallConcP.gzc_str_out F LA) OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_infrepC
-                GzRocDS.GZOPEN_DEPTH_P HD GzCalleeFP.malloc_spec_zSPF GzCalleeFP.free_spec_zSPF GzRheapAl16P.gz_rheap_al16P
-                GzRheapApartP.gz_rheap_imgP F_tramp_sys_open.tramp_sys_open_spec F_tramp_sys_fcntl.tramp_sys_fcntl_spec)).
+             (OpenInnerPlain.enter (GzCallConcP.gzc_str_out F LA) GzRocDS.GZOPEN_DEPTH_P HD)).
   Qed.
 End GzOpenTop.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: libreac/fuzz_grant's adaptation carried (commits: the line diff of fuzz_grant's own A/AD1u.v, numerals masked, placed by provenance/core-reloc/B/pgcarry/pgcarry_b.py): the sink's path, mode, "rwa" and trailer strings are removed from tfib_AIL, FINV_IVS and finv_img_ivs, tfib_AIL's icell cases are the four rows this image keeps, and tfib_AIL, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned). *)
 (* Modified by Theorem Labs, 2026-10: YC5d and YCbq are Required from lib/Reusable: the lib/B copies were the Reusable files' text under lib.B (so lib/B had a second ameter_ops type beside the statement's), and they are deleted. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -13,7 +14,7 @@ From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK00 YK0s YK15 YK18 YP0m YP09 YI04 YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YG0p.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YCbq. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YE01 YE2k. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YE00.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YCbq. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YE01 B.YE2k. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YE00.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YB1v YF0m YD1y.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YM05.
 Import ListNotations.

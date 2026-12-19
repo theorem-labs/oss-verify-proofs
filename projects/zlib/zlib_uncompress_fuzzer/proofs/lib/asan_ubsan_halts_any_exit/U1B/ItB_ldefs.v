@@ -4,14 +4,16 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.BothW Require Import BImg.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.zspec.zmodel Require Import ZIface InflateState Inftrees ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AShadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AKit ItAKit ItAPure.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import ItB_base.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,10 +22,10 @@ Local Ltac solve_load ::= first [ solve_load_base | solve_load_sh0 | solve_load_
 Local Ltac acc_hint ::= acc_hint_sh.
 
 Definition lowS (z : Z) : Z := if z =? 4294967295 then -1 else z.
-(* [U14B] A2 2026-11-12: zlib 1.4's CODES case stores null base / extra (0x97058 sd zero,48(s1); 0x97060 sd zero,16(s1);
+(* [U14B] zlib 1.4's CODES case stores null base / extra (0x97058 sd zero,48(s1); 0x97060 sd zero,16(s1);
    1.3.1 stored the work pointer, 0x96b68 / 0x96b6c), and a new frame word, XFL, the UBSan "extra is not null" flag
    (slot 56: 0x9705c sd zero for CODES, 0x9704c / 0x9709c sd 1 for LENS / DISTS). CODES never reads base / extra
-   (every code-length symbol is below match = 20; G's U1A cure C48). *)
+   (every code-length symbol is below match = 20; the U1A cure C48). *)
 Definition EXA (ty : codetype) (S : Z) : Z := match ty with CODES => 0 | LENS => 149312 | DISTS => 149504 end.
 Definition BSA (ty : codetype) (S : Z) : Z := match ty with CODES => 0 | LENS => 149216 | DISTS => 149408 end.
 Definition XFL (ty : codetype) : Z := match ty with CODES => 0 | _ => 1 end.
@@ -108,9 +110,9 @@ Section CANSEC1. Context {rc : runConstT}.
 
 Definition mst (SP SPA S F PB LP TY : Z) (gp tp : word) (FR : bvmap 5 word) (fc : bv 32) (rt mx : Z) (st : ItSt)
     (x5 x6 x7 x11 x16 x29 x30 x31 : word) (pc : Z) (m : amem) : machine_state :=
-  (* [U14B] A2 2026-11-12: the 1.4 combined table loop keeps drop in t0 (1.3.1 a7: 0x9712c li t0,0), len in t1 (1.3.1 s9:
+  (* [U14B] the 1.4 combined table loop keeps drop in t0 (1.3.1 a7: 0x9712c li t0,0), len in t1 (1.3.1 s9:
      0x97164 mv t1,a2) and huff in t4 (1.3.1 t3: 0x97128 li t4,0); the 1.3.1 temporaries t0 / t1 / t2 / t4 / t5 / t6 are
-     a7 / t2 / t3 / t5 / t6 / s9 at 1.4. The binders keep their 1.3.1 order and meaning (as G's U1A mst). *)
+     a7 / t2 / t3 / t5 / t6 / s9 at 1.4. The binders keep their 1.3.1 order and meaning (as the U1A mst). *)
   bst SP SPA S F PB LP TY gp tp FR fc (Z_to_bv 64 (S + 1384 + 4 * t_next st)) (Z_to_bv 64 (t_drop st)) (Z_to_bv 64 (t_len st)) x6
       (Z_to_bv 64 (S + 808 + 2 * t_sym st)) x11
       (Z_to_bv 64 (t_len st - t_drop st)) (Z_to_bv 64 (Z.shiftr PB 3 + 2147450880))
@@ -118,7 +120,7 @@ Definition mst (SP SPA S F PB LP TY : Z) (gp tp : word) (FR : bvmap 5 word) (fc 
 
 Definition minv (SPA S F PB : Z) (m1 m : amem) (ty : codetype) (rt nx bits : Z) (lf w1 : Z -> Z) (st : ItSt)
     (v0 v8 v16 v56 v128 v136 : word) (of : Z -> Z) : Prop :=
-  (* [U14B] A2 2026-11-12: the 1.4 combined frame: extra in slot 16 (1.3.1 48), base in 48 (1.3.1 64), the flag XFL in 56,
+  (* [U14B] the 1.4 combined frame: extra in slot 16 (1.3.1 48), base in 48 (1.3.1 64), the flag XFL in 56,
      and the spill v56 of 1.3.1's slot 56 in 64 (0x97270 sd a2,64(s1)). The binder v16 stays (unused: slot 16 is extra). *)
   itb_inv SPA S F PB m1 m v0 v8 (Z_to_bv 64 (EXA ty S)) (Z_to_bv 64 (Z.shiftr (S + 160) 3 + 2147450880))
           (Z_to_bv 64 (2 ^ rt - 1)) (Z_to_bv 64 (t_used st)) (Z_to_bv 64 (BSA ty S)) (Z_to_bv 64 (XFL ty)) v56 (Z_to_bv 64 (it_match ty))

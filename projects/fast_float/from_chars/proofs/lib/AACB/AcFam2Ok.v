@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's reservations with the vDSO pair). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec S
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxSound FxMem FxSubst FxEnt FxCall.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxWvC FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcHA AcFam AcPri AcConvA AcNPop AcNEnq AcNPopG.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcHA AACB.AcFam AACB.AcPri AACB.AcConvA AACB.AcNPop AACB.AcNEnq AACB.AcNPopG.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFam2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFam2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNPopN.
@@ -30,8 +31,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import AxMng.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChSep FxChFix FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_np AXG_nf1 AXG_npf.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcHA AcFacts AcMALlib AcPri AcPriStep AcNPop AcNPopN AcNPopF.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFacts OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopF.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcHA AACB.AcFacts AACB.AcMALlib AACB.AcPri AACB.AcPriStep AACB.AcNPop AACB.AcNPopN AACB.AcNPopF.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFacts OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopF.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -94,8 +95,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxC
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_np AXG_nf1 AXG_npf AXG_gp AXG_gf1.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcUnwApp.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcHA AcFacts AcMALlib AcPri AcPriStep AcNPop AcNPopG.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.AcPutApp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFacts OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopG.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcHA AACB.AcFacts AACB.AcMALlib AACB.AcPri AACB.AcPriStep AACB.AcNPop AACB.AcNPopG.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.AcPutApp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFacts OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopG.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNPopGLib.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNPopGF.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNPopGF.
@@ -173,14 +174,14 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec A
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import AxMng.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChSep FxChFix.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_np AXG_nf1 AXG_npf.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcDenW AcPri AcHA.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AAC.AcDenW AACB.AcPri AACB.AcHA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcMALlib AcDepDen.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriSepOk.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriSepOk.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcConvA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNEnq.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA.AcPriDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnq.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA.AcPriDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnq.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -341,13 +342,13 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import AxMng.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChSep FxChFix FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_np AXG_nf1 AXG_npf.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcHA AcFacts AcMALlib AcPri AcPriStep AcNPop AcNEnq.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcHA AACB.AcFacts AACB.AcMALlib AACB.AcPri AACB.AcPriStep AACB.AcNPop AACB.AcNEnq.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require NqStepZ AcNEnqLib.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNEnqF.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNEnqF.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNEnqF.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcNEnqF.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFacts OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnq OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcBatchOut OSSVerify.Proofs.fast_float.from_chars.lib.AACB.NqStepZ OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqLib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.AcNEnqN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.AcNEnqD OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.AcNEnqD2 OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFacts OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnq OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcBatchOut OSSVerify.Proofs.fast_float.from_chars.lib.AACB.NqStepZ OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqLib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.AcNEnqN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.AcNEnqD OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.AcNEnqD2 OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnqF.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -408,13 +409,13 @@ From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec ShapeSet RealizesCfg FxLin FxCore FxSound FxMem FxFacts FxSubst FxEnt FxDrv.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriSepOk.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriSepOk AcPriStep AcMALp AcMALlib AcNPop.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFam2.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -549,7 +550,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcDepDen.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriHA.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriSepOk.
@@ -558,8 +559,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChMprot.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcMALp AcMALlib AcNPop.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFam2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcConvA.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcDenW AcPriStep AcUnwApp.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriHA.AcPriGrant OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChMprot.AcAddOwn OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA.AcPriDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcDenW AACB.AcPriStep AACB.AcUnwApp.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriHA.AcPriGrant OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChMprot.AcAddOwn OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA.AcPriDen OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -693,7 +694,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcDepDen.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriHA.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcHA AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPriSepOk.
@@ -702,8 +703,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChMprot.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcMALp AcMALlib AcNPop.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFam2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcConvA.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcDenW AcPriStep AcUnwApp.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriHA.AcPriGrant OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChMprot.AcAddOwn OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA.AcPriDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcDenW AACB.AcPriStep AACB.AcUnwApp.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriHA.AcPriGrant OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChMprot.AcAddOwn OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALp OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA.AcPriDen OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriStep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcFrameLive.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -870,7 +871,7 @@ End GiveX.
 (* [comment removed for export] *)
 End AcGiveX.
 
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnq OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopG OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2 OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopN.AcConvAN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcNPopAll OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcNPopGAll OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcNEnqAll OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcExtN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcGiveX.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPop OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNEnq OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopG OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2.AcExt OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2 OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcNPopN.AcConvAN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcNPopAll OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcNPopGAll OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcNEnqAll OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcExtN OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFam2Ok.AcGiveX.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

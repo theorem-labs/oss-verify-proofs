@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_adler32.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 293 of its 389 lines of code are new or changed and 191 lines of the source are left out. *)
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -227,7 +228,9 @@ Proof.
   change (983265 * 4294967296 + 221234637) with 4223091239536077 in *.
   do 6 zs. do 4 zs. rewrite (P.Z_adler32.csub_mask a) by lia.
   do 8 zs. rewrite ?Z.add_opp_r. fold (P.Zg_adler32_loops.azq b). rewrite ?P.Zg_adler32_loops.az_red1, ?P.Zg_adler32_loops.az_red2 by (unfold RLIM; lia).
-  change (DeflateLz.adler_csub a) with (csub a). rewrite csub_mod by (unfold ABASE; lia). unfold ABASE.
+  assert (Reduce : OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z.DeflateLz.adler_csub a = a mod ABASE).
+  { exact (AdlerModel.csub_mod a Ha). }
+  erewrite Reduce. unfold ABASE.
   pose proof (Z.mod_pos_bound a 65521 ltac:(lia)) as Ma. pose proof (Z.mod_pos_bound b 65521 ltac:(lia)) as Mb.
   do 2 zs. rewrite P.Zg_adler32_loops.shl16_small by lia.
   zs. eapply az_epiA; eassumption.
@@ -413,10 +416,12 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_gA : adler32_specA.
+Local Lemma adler32_native : adler32_specA.
 Proof.
   unfold adler32_specA. intros until m. intros ST LO LOS SPH HA HB HBL HL SEP BY ACC CC MI.
   unfold ZA_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_gA; eassumption.
 Qed.
 
+Lemma adler32_gA : adler32_specA.
+Proof. exact (Combined.link (Combined.verified adler32_native)). Qed.

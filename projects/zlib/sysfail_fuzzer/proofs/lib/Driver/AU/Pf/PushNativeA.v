@@ -1,10 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.StreamDeflate Require PumpCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.Sp Require A10_topDA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import DeflateResetContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DeflateParamsNativeA PushScratchA PushMarginA DeflateParamsBufferA DeflateParamsCallStackA DeflateParamsTablesA DeflateParamsModelA DeflateDictionaryCallPreA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require ArmFrameEntSA LibRepA LibRepAP ShadowKitA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require DeflateParamsCalleeA ZdStmtA ZdRepA ZdDeflRepA ParamsDeflateHookA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdStmtA ZdRepA ZdDeflRepA ParamsDeflateHookA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AMalloc_iface AFake_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require DeflPremA FrameA GlobRelroA GlobShzA FakeOkA RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require ZcDeflStmtA.
@@ -29,7 +30,7 @@ Let AL:=ac_L F. Let LB:=H.LBa F LA LBL. Let in_count:=zlength bytes.
 Let writes:=Foot.strm_rngsA L pv ds.
 Definition effects sp m' :=
  MemRel.agree_out (writes++[(so,oc);(sp-Foot.DEFL_STACK_A,Foot.DEFL_STACK_A)]++Frame.fake_out AL) m m' /\
- Frame.fk_keep_out (writes++[(so,oc)]) LB m m' /\ (forall x:word,m x<>None -> m' x<>None) /\ mem_inv psegsAUS m' /\ RtCellsA.rt_cellsA m' /\
+ Frame.fk_keep_out (writes++[(so,oc)]) LB m m' /\ (forall x:word,m x<>None -> m' x<>None) /\ mem_inv psegsAUS m' /\ Driver.AU.D6A.RtCellsA.rt_cellsA m' /\
  stk psegsAUS m' (ac_lo F) sp /\ stk_shz0 psegsAUS m' sp Foot.DEFL_STACK_A /\ I.AHEAP AI AL RNG (psa_m s) LB m' /\
  Def.srep_defA m' L HA pv (zr_strm zr) ds' /\ ds_gzhead ds'=ds_gzhead ds /\ DeflateHdrpDef.HDRP g ds' /\
  Cursors.zs_cursorsA m' pv (si+zr_consumed zr) (in_count-zr_consumed zr) (so+zlength (zr_output zr)) (oc-zlength (zr_output zr)) /\
@@ -77,7 +78,7 @@ Proof.
   pose proof (I.AI_rtcells AI _ _ _ _ m heap) as art.
   pose proof heap as concrete. rewrite AInstanceFSAU.AI_SA_E in concrete.
   pose proof (AInstanceFSAU.AHI_fake_geo _ _ _ _ _ concrete) as (f4096 & fake_blk & fake_end & _).
-  assert (fake_away:forall p b n,In (p,b,n) (ac_lb F++LA++LBL) -> b+n<=B.al_fake AL \/ B.al_fake AL+AFake_iface.FAKESZ<=b).
+  assert (fake_away:forall p b n,In (p,b,n) (ac_lb F++LA++LBL) -> b+n<=B.al_fake AL \/ B.al_fake AL+Driver.AU.AsanW.AFake_iface.FAKESZ<=b).
   { intros p b n inside. exact (AInstanceFSAU.AHI_hb_fake _ _ _ _ m p b n concrete (H.In_LBa_l _ _ _ _ inside)). }
   pose proof (@ATOP_hi rc) as atop_hi. pose proof (@ATOP_lo rc) as atop_lo.
   assert (sp64:0<=sp<2^64) by (unfold ARM_STACK_A in *;lia).
@@ -99,7 +100,7 @@ Proof.
  assert (short_write:stk_shw psegsAUS m (bv_unsigned (wz sp)) Foot.DEFL_STACK_A).
  { rewrite MState.unsigned_lit by lia. unfold stk_shw in writable|-*. eapply (ShadowKitA.shw_sub psegsAUS m (ac_sp F-ARM_STACK_A) ARM_STACK_A);
      [change Foot.DEFL_STACK_A with 45056;unfold ARM_STACK_A in *;lia ..|exact writable]. }
- pose proof (DeflateParamsCalleeA.header_deflate ZRepA.HKA_FA ltac:(vm_compute;easy) ltac:(vm_compute;easy) ltac:(vm_compute;easy)) as call.
+ pose proof PumpCombined.lower as call.
  eapply ExecF.evtF_mono.
  - eapply (call AL RNG (psa_m s) LB m L HA (d_t d) LA g FR fc) with
     (lo:=ac_lo F) (pv:=pv) (flush:=flush) (inp:=si) (outp:=so) (out_cap:=oc) (inb:=bytes) (z:=z) (ds:=ds) (junk:=junk).
@@ -118,7 +119,7 @@ Proof.
    + exact heap.
    + eapply ArmFrameEntSA.lb_ablk_LBa;[exact heap|exact fake_blocks].
    + exact fake_rng.
-   + unfold amem_rng,SHB,HIGHMEM_LO;unfold B.ablk,B.AIMG_HI,B.KLS in fake_blk. unfold AL,AFake_iface.FAKESZ in *. destruct fake_blk as [lo|hi];[left|right];lia.
+   + unfold amem_rng,SHB,HIGHMEM_LO;unfold B.ablk,B.AIMG_HI,B.KLS in fake_blk. unfold AL,Driver.AU.AsanW.AFake_iface.FAKESZ in *. destruct fake_blk as [lo|hi];[left|right];lia.
    + unfold AL;clear -f4096;Z.div_mod_to_equations;lia.
    + exact mi.
    + exact rtc.
@@ -132,8 +133,8 @@ Proof.
    + reflexivity.
    + exact ret.
    + exact fc_ok.
-   + exact (GlobShzA.trees_tab_shz_bodyA m (proj1 globals) art).
-   + split;[intros i hi;exact (I.AI_relro AI _ _ _ _ m heap i hi)|exact (GlobRelroA.cfg_shz_artA m art)].
+   + exact (Driver.AU.D6A.GlobShzA.trees_tab_shz_bodyA m (proj1 globals) art).
+   + split;[intros i hi;exact (I.AI_relro AI _ _ _ _ m heap i hi)|exact (Driver.AU.D6A.GlobRelroA.cfg_shz_artA m art)].
    + exact (DeflateDictionaryCallPreA.ck_tabs_of_globSA m (proj1 globals)).
    + lia.
    + pose proof (H.blkA_range AI _ _ _ F LA LBL m _ heap stream_live) as (_ & _ & lim);change (a+size<=ATOP) in lim;lia.
@@ -165,7 +166,7 @@ Proof.
    + exact (proj1 (proj2 (proj2 (proj2 footprint)))).
    + right;exists (to_ablock (op,so-16,16400));split;[apply H.In_LBa_l;exact out_live|];change (so-16<=so /\ so+oc<=so-16+16400);lia.
    + apply A10_topDA.blk_rngs_forall10;intros i [[p b] k] used hit;exact (fake_away p b k (allocated _ (lookup i _ hit))).
-   + pose proof (fake_away bp a size stream_live) as af;unfold FakeOkA.fake_okA;cbn [fst snd];destruct af as [af|af];[left;lia|right;left;lia].
+   + pose proof (fake_away bp a size stream_live) as af;unfold Driver.AU.D6A.FakeOkA.fake_okA;cbn [fst snd];destruct af as [af|af];[left;lia|right;left;lia].
    + exact stack_rng.
    + exact shadow_rng.
    + exact img_rng.

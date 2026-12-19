@@ -32,7 +32,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import GEbase GE_row 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm MemNormTr.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcLay RcFin RcEmit RcEmitLib RcSynth RcBox.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds asan_memset_cF asan_memcpy_cF.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_memset_cF A.Prog.asan_memcpy_cF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ctrl_emit_asF2.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

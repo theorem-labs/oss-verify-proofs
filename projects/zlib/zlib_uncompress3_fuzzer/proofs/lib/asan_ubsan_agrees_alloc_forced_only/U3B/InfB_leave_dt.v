@@ -5,18 +5,18 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem StoreFast.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import AsanCtrl.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem StoreFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2AArr U2AStore InfAGlue InfPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2AArr U2AStore InfAGlue InfPure.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BClient U2BIface InfBBase InfBKit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BKit U2BKit_p04 InfBTraps.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -51,14 +51,14 @@ Section S.
       inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m1 ->
       evtF bsegs RNG POST
         (MS (mkR (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 (l_SPA ly)) gp tp y5 y6 y7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
-                 (* [U14B] A2 2026-11-12: the 1.4 homes at 0x93b24 (build c2's goal of inf_leave_dt, tools/regtree.py):
+                 (* [U14B] the 1.4 homes at 0x93b24 (build c2's goal of inf_leave_dt):
                     s5 = shadow base, s8 = shadow(F0), s10 = the return value (1.3.1: s9, s4, s6); s4 / s6 / s7 / s9 free *)
                  y10 y11 y12 y13 y14 y15 y16 (Z_to_bv 64 (c_n cx - t_cin st)) (Z_to_bv 64 (l_Zs ly)) (Z_to_bv 64 0)
                  y21 (Z_to_bv 64 2147450880) y23 y24 (Z_to_bv 64 (Z.shiftr (l_F0 ly) 3 + 2147450880)) y26 (Z_to_bv 64 rv) (Z_to_bv 64 (l_F0 ly)) y28 y29 y30 y31)
             FR (Z_to_bv 64 0x93aec) fc None m1 (seg_rom bsegs)).
   Definition LV_K2 (cx : ictx) (ly : ilay) (st : ist) (rv : Z) (lf cf wf fo : Z -> Z)
       (v0 v8 v16 v24 v240 v328 v512 j544 j552 zti zto zmsg zopq zadl zres zp1 zp2 zp3 havedict dmax check total back was pad : word) : Prop :=
-    (* [U14B] A2 2026-11-12: at 1.4 the updatewindow call site saves avail_in in s5 (0x93ab4 mv s5,a7; 1.3.1: 0x935e0
+    (* [U14B] at 1.4 the updatewindow call site saves avail_in in s5 (0x93ab4 mv s5,a7; 1.3.1: 0x935e0
        mv s7,a7), so NO register holds the shadow base at the call: the 1.3.1 s9 = shadow base becomes the free binder
        y25. The 1.4 file at the call (0x93ac4 jal 0x94950): a2 = s4 = out - avail_out, s5 = avail_in, s8 = shadow(F0),
        s10 = the return value; s6 / s7 / s9 free. *)
@@ -84,7 +84,7 @@ Section S.
     LV_K2 cx ly st rv lf cf wf fo v0 v8 v16 v24 v240 v328 v512 j544 j552 zti zto zmsg zopq zadl zres zp1 zp2 zp3 havedict dmax check total back was pad ->
     evtF bsegs RNG POST
       (MS (mkR (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 (l_SPA ly)) gp tp x5 x6 x7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
-               (* [U14B] A2 2026-11-12: a3 is free at 1.4 (0x939d0 ld a3,336(s1) reloads it; 1.3.1 kept S + 12 in a3) *)
+               (* [U14B] a3 is free at 1.4 (0x939d0 ld a3,336(s1) reloads it; 1.3.1 kept S + 12 in a3) *)
                x10 x11 x12 x13 x14 x15 x16 (Z_to_bv 64 (c_n cx - t_cin st)) (Z_to_bv 64 (l_Zs ly)) x19
                (Z_to_bv 64 (t_out st - (c_osz cx - t_cout st))) (Z_to_bv 64 2147450880) x23 x24 (Z_to_bv 64 (Z.shiftr (l_F0 ly) 3 + 2147450880))
                x26 (Z_to_bv 64 rv) (Z_to_bv 64 (l_F0 ly)) x28 x29 x30 x31)

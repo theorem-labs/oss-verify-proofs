@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Dictionary.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -219,8 +221,10 @@ Section TI.
     assert (PRES3 : lx_pres LB usp [LXW_STDERR] m0 m3).
     { eapply lx_pres_trans; [exact PRES2|]. eapply lx_pres_weaken; [apply (lx_pres_of_heap_pres LB _ [LXW_STDERR]); exact HPR3'| lia| auto| auto]. }
     assert (ZR3 : zr_i R m3 SS (iblocks None 0 pst As) (i_init za)).
-    { eapply (zr_i_frame R); [exact ZR2|]. intros a Ha Hin. apply AG3; [exact Ha|].
-      destruct Hin as [Hin|(b & Hb & Hr)]; [left; unfold ZS_PUB, ZS_SIZEOF in Hin; lia| right; right; exists b; split; [apply in_or_app; left; exact Hb| exact Hr]]. }
+    { refine (Private.keep SS (in_block (iblocks None 0 pst As))
+        (Private.direct in_block (zr_i R) psegs (zr_i_frame R) SS (iblocks None 0 pst As) (i_init za)) m2 m3 (fun _ H => H) ZR2 _).
+      intros a Ha Hin. refine (proj1 (AG3 a Ha _)).
+      destruct Hin as [Hin|(b & Hb & Hr)]; [left; change (SS + 48 <= a < SS + 112) in Hin; lia| right; right; exists b; split; [apply in_or_app; left; exact Hb| exact Hr]]. }
     assert (UZ3' : u8arr psegs m3 U (to_bytes (zrepeat 0 n))) by (rewrite to_bytes_zrepeat0; apply (u8arr_of_rw_cells psegs _ _ (Z.to_nat n)); exact UZ3).
 
     assert (LUZ : Z.of_nat (length (to_bytes (zrepeat 0 n))) = n) by (rewrite to_bytes_len; unfold zrepeat; rewrite repeat_length; lia).

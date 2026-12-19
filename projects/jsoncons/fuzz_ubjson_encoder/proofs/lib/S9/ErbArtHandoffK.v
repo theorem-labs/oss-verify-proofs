@@ -1,21 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the SIGPIPE disposition as a launch variable; the new launch (process input, auxv, group id, exec file name); the reserved-range ledger; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0ArtHandoffK.v, lines 231-241, 748, 1159-1160, 1176-1180. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec AgentLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.AgentLib.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import BackingAlgebra.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanPlacement.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanPlacement.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import AsanCeil.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AxSymExec3K AxSymExec3SoundK AxSymRun3K AsanPlanCoreK AsanPlanK AsanPlanSoundK AsanInitK Eb0DefsK Eb0PlanImagesK HandoffBridgeK HandoffLedgerK HandoffBInvK HandoffCellsK HandoffRolesK Eb0HandoffK Eb0ArtCellsK Eb0BssZeroK AsanNodesLibEK AsanNodesMmLibK HandoffLazyK.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import HeapIface HeapIfaceA HeapIfaceAEx.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AxSymExec3K S8.AxSymExec3SoundK S8.AxSymRun3K S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanSoundK S8.AsanInitK S9.Eb0DefsK S9.Eb0PlanImagesK S8.HandoffBridgeK S8.HandoffLedgerK S8.HandoffBInvK S8.HandoffCellsK S8.HandoffRolesK S9.Eb0HandoffK S9.Eb0ArtCellsK S9.Eb0BssZeroK S8.AsanNodesLibEK S8.AsanNodesMmLibK S8.HandoffLazyK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem ArtRunsMem EbtLeaf EbtPoison EbtRzLog EbtAllocA EbtCls EbtDepotA EbtDepot ArtRuns ArtBridge EbtInitCache EbrInv EbrFsInv.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S8.ArtRunsMem S9.EbtLeaf S9.EbtPoison S9.EbtRzLog S9.EbtAllocA S9.EbtCls S9.EbtDepotA S9.EbtDepot S8.ArtRuns S8.ArtBridge S9.EbtInitCache S9.EbrInv S9.EbrFsInv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia2.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import EbrCreditT.

@@ -9,7 +9,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require AsanRTFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwMaxSuf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrFun U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch U.Spec.TwMaxSuf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import twoway_strstr_c memchr_c memcmp_c memchr_wrap_c memcmp_wrap_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import twoway_loops_c twoway_loops TwFrame1 TwFrame2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMss_shv FMss_TwAsan FMss_twoway_strstr_c FMss_memchr_wrap_c FMss_memcmp_wrap_c FMss_TwFrame3 FMss_TwSetup_c.

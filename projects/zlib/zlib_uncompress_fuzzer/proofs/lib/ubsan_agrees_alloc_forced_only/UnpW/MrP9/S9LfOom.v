@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -25,7 +27,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
 Ltac2 kr_t_S9LfOom () := KReplay.lz_vm "#%%PI47Corelib7Numbers7BinNums1Z00!sD,4Init9Datatypes4list00I45stdpp9bitvector;definitions2bv00K!t/=N02!sD=8positive!sKI3C4ELinuxProcessSemantics5Riscv7Prelude5bvmap!swG1!ur<6option!v<45Logic2or!s@;eq!v,@Z02!tB<3nat00C!ta<lengthK!se@2!sEA1C89OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libNubsan_agrees_alloc_forced_only6SymRun7vals_evC9!t/s=SymExec2Sound4SX2S7regs_okC;!t;s4UnpW4MrP9;S9LfReadErr>S0!s0&_tail3ENVC:!tI}7S9LfOom6srOOM0!vq~!vq-know_ok!|q;?!s<23Run<run_segments!v/u5WorldVSrcO_!sk$!sp9_repro1M?loaded!t_,!{QuRunCtx6rc_inp!t-|5rc_s!t,~rc_mb!z~~98S9LfBase5knLF0C56Stdlib6ZArith6BinInt1Z2leC!#9S?;bv_unsigned!v-u8ShapeAlg4TSet!~/~!~/+3srA!t6~!t6,knAI!vN}8realizes00K!#35M6config!#9{v8PropExec4mkst!t-~3fx0!zrA7Z_to_bv!tS~7seg_romC!#?h68eq_ind_rK!#C^@2I!#9Ms8!#9M&3SX26kentry00K!t6~!t6-1!t6~3SX25saddr!t5~!t5%4expr01!#Dq?!tR~!tR-2!tR@3!xE~!xE/5!t6~!t6/6!t6~!t6/7!t6~!t6/4!~]B!#7'vSymDrive6rz_run!#;0~@!#Hl,_defs4FUEL!t@~!t@55STOPS!u[~!u[6scr!#6N~3SX29sym_state01I!#3n~!#3n&0!#4|~!#4|'3K!#V:?5Instr5aluop!un~!un%6s!#;a~!#;a,!t6&!uF~!uF$8sidecond!uH~!uH%7scripts!#ZX=4bool!#Yz-!#Z<1!s`>prod00I!|n~!|n1!t9~!t9$!vL+0K!ujA1C!y7~!y7$ym_execK!w|A!tV~!tV$5carry!t3~!t3$s_log!u`,5Lists7ListDef6Foral!uax!#Zt58sc_denot!uj~!#3p$_regs!uJ~!uJ,9mem!uK~!uK,4s_pc!#A]t4Spec5t_die!t'z7msg_oom!#`ZJ5State4m_f!x0v4UnpW>S9LibStdioCall@stdio_call_sound!#Ec}8blobs_ev!#Yo~!#Yo&4resB!#]@}6t_exit!yNz9exit_code!#VX;transI!y;~!y;,9!y;%res00!zU~!zU-:!zU,!#:G;!#rw&1!vA87f_equal!z&~!z&+7resB_eq!#@x74Tru!#u64!sB/0I4!#em%9micromega:ZM!s1';!#f&$!u2$00K!sR56VarMap1t02I!sD?!sb75Tauto8GFormula04!sh6=Ring!t]+7!sQ'0C!su;5eKind!#Cd<uni!t\?4kind01K!tXL!sQ77EnvRing5PE!#Y9%!stB3Op203K!u'A1!uj<8B!t\&C!x;@CZ!sT$Checker!#6q%!sX@=!sX0C!xO<4find!#?C~SX26edenot!#Jy~SX23env!#Btv!#3o65sc_wb!t:~!t:3p!zjE4!zjI!{\F1!#rO;3sub!sC<6of_nat!#{4~!#{4+u_small!#5-?1!#4hE5!vTI5!vTE7!#7R73and0!#v@>t!w3=pow!yy~!yy-4sc_l!uXE3!ty=add!#T_8or!#O{~!#3e$a!#Jk$!u659SatDivModCZ_mod_nonneg!s,&!{/=modulo!yTF8!#?MC2!us~!us%_base!#Rq~SX25a_off!#F4t9!#I[&X>!#8r$_add_lit!#6Y~!#6Y0sp!|r~!|r2s!#O7P9TASK_SIZE!#{W~rdn!uxz:S9PilotOOM;!#R0%_img!y]~X8kimg_rdn!~l+!#Z\$4List9nth_errorI!wNP7FdE!#fn$!x-Rfd_lookup!s^Q5m_fds!{i~!{i2fdK!v-Y1!uNQ@m_channel_reader!seQ8m_halted!wLRm_vm_lazy!z7whapeLaws>!#U/$_has_nil!ywQ5even!$D%>3app!#YY}9junk_vals!tP23Nat3add!}i~X@!tK+_!$F_$!}q7:!sA%_!u~x!tZ,=!$FC%_app_l!#Ux2Peano2l!#?P6;ZifyClasses;rew_iff_rev!sQB5mkrel!#?o24Znat5Nat2Z6inj_ltK!#]$|!$7r+3!#^6~t_em!#^6{1W!$79@6bv_a!#REv4UnpW6S9Exit:ref!~b%Z!#;$~8know_nth!#M~~!#M~'9!$,d$_ok!#w69x!#]:92ex!#uuv!w7$;S9StdioDefs;!#cy%mmon!#bE{:!xP%Base:file_clean!uT~!uT'>stdout_pending!uWw!#I^/2evK!#Q|;!$9lu!x=A!#PG~!#uK$r_getK!$]vC!$F/~4getr!t-u!$Z4&reg_val!#AiJ>Riscv!sE+8store_ok!#5$~<kwr_!t7+!z=76!$FQ$!u;Z@word_to_le_bytes!#B$~kread_rdn!$5'~!$5''7!$&nA2!ua~5!ua$I!#AZ8e!#^24!#@d3e!#:`~!#:`'4flat!z}~X;!#\m$_lit!#7E~3SX27ext!~+%!#4`>C!$Q7%_!$Y3~!#3g&=!ta&_zx_id!#^qE3C!#9<~!#9<$5atx_U!t7~!t70R!#Pf~<exit_leaf_eq!#^T~!#^T1r!t:~!t:2kn!t:~!t:-6sc_ret!#DR|ReadBase@!$n\%_by_index!#:s+!$8Z03!#I=w!t]38all!$7D$!$G$?3Sem5alu64!#@|}5v_add!$z-=N0!$_EA5bv_eq!$_iAbv_wrap!#T+'!#9y'divAZplus_mod_idemp_r!uf~=!tX&64_mod!u+A@!#7^&!$ih}!$ax'alu_add!#WFA7!#Wq%!#WmDapp!#>/=8inj_succ!sJ>9is!#qOB>pow_po!sND:pow!sJ&!#xo?3".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.PropExec.fx0.
 
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool Stdlib.Strings.String.
@@ -148,7 +150,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
       unfold t_die, W;
       apply (stdio_call_sound vals ebs sr kn R M model res [] msg_oom
                (t_exit (exit_code 2) fs) HR HK (eq_trans (f_equal (fun n => stdio_call n sr kn) HL) RES_EQ));
-      (* a worker (A1): [res] is now an application of a threaded definition; unfold its head constant *)
+      (* [res] is now an application of a threaded definition; unfold its head constant *)
       (let rec hd t := lazymatch t with ?f _ => hd f | _ => constr:(t) end in
        let h := hd res in cbn [sc_f sc_fd sc_ret sc_wb sc_wp sc_bufp sc_bufsz sc_s sc_l sc_sp sc_sr sc_kn h]);
       change (Z.of_nat (length msg_oom)) with 19%Z; change (Z.of_nat (@length byte [])) with 0%Z;
@@ -169,7 +171,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
                    _ _ 0x10320 19 HK eq_refl) by (cbn; lia);
         apply S9PilotOOM.msg_oom_img
       | apply FD2
-      | (* a worker port727 (): LibWritev's channel-reader premise (the section's Hrdr) *)
+      | (* LibWritev's channel-reader premise (the section's Hrdr) *)
         first [reflexivity | assumption]
       | first [reflexivity | assumption]
       | first [reflexivity | assumption]
@@ -197,7 +199,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
 (* [comment removed for export] *)
 
 Section OomTail.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable sp0 : word.
   Variable BL : list (list byte).
   Variable model : Model.
@@ -205,7 +207,7 @@ Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
   Hypothesis Hh : m_halted model = None.
   Hypothesis Hlazy : m_vm_lazy model = [].
   Hypothesis Hfd2 : fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)).
-  (* a worker port727 (): the launch's channel reader (LibWritev's premise), form (B). *)
+  (* the launch's channel reader (LibWritev's premise), form (B). *)
   Hypothesis Hrdr : m_channel_reader model = true.
 
   Let SPlo : (0x7fff80000000 <= bv_unsigned sp0)%Z := proj1 Hvsp.

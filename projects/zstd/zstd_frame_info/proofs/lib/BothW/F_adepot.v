@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import StrFun.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import Shadow.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import ZBridge.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg ABase AKit ShadowTac ADepot_iface ADepot ADepotKit F_adepot1.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.ABase BothW.AKit AsanW.ShadowTac BothW.ADepot_iface BothW.ADepot AsanW.ADepotKit BothW.F_adepot1.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope bv_scope.

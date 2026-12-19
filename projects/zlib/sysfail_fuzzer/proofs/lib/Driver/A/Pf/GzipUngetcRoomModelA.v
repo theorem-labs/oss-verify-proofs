@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Mem Walk Cells FP ZBridge RunConst.
@@ -20,9 +21,10 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA LibLawsStateA GzRhinvCA A_minvA DriverRuntimeKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetcIdleA GzipGetcCallerA GzipUngetcReplayA GzipUngetcSiteA
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetcIdleA GzipGetcCallerA GzipUngetcReplayA
   GzipUngetcDiagnosticFrameA GzipUngetcDiagnosticFiledA GzipUngetcRoomServiceA GzUngetcWalkA GzUngetcCutsA
-  GzRdOpsNrLeafPfA SA_A37_proof SA_A42_walk.
+  GzRdOpsNrLeafPfA SA_A42_walk.
 Local Open Scope Z_scope.
 Module C := GzCallInstSA.
 Module Site := GzipUngetcSiteA.
@@ -61,7 +63,7 @@ Lemma call F FB R d s m c sv idx e g p ch low
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk FB (FB+1024) ->
   length sv=13%nat -> fpA F R -> MemInvAc LR hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d ->
-  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> SA_A37_proof.src37 d c idx e g p ->
+  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> ShadowGzipHandle.source d c idx e g p ->
   1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
   (exists m0,OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.DriverRuntimeKitA.kit m0 /\

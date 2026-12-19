@@ -12,7 +12,7 @@ Checks one property, a round trip: deflate then inflate with 1-byte in/out buffe
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-- deflate then inflate with 1-byte in/out buffers; output memcmp-compared with the input; a mismatch prints "bad inflate" and returns 0 ([lines 89-92](source/example_small_fuzzer.c#L89-L92)): prints only; not confirmed in the binary.
+- deflate then inflate with 1-byte in/out buffers; output memcmp-compared with the input; a mismatch prints "bad inflate" and returns 0 ([lines 101-104](source/example_small_fuzzer.c#L101-L104)): prints only; not confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 

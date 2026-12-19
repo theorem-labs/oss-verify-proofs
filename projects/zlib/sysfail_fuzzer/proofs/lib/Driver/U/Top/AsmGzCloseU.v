@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require Spec Ubsan.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
@@ -16,7 +17,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require strlen_spec
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzCloseTopWU GzCompGenU GzCompAtU GzDeflInstU GzDinitBridgeSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzErrorSpecDSU Gz_initAt5SU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0fU GzF2G8DrainU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCloseSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzCloseRInstU GzCloseWInstU GzCloseDispU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require Import AsmBindU.
 Open Scope Z_scope.
@@ -93,21 +93,17 @@ Section GzClose.
       end.
   Qed.
 
-  Lemma gzclose_read_U :
-    @GzCloseSU.gzclose_r_spec_sU_stmt rc GzCallConcU.gzc_psegsU GzCallConcU.gzc_SYS_BU AddrUS.f_gzclose_r
-      GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU
-      GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U
-      GzCallConcU.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC.
-  Proof. exact (GzCloseRInstU.gzclose_r_instU F_tramp_sys_close.tramp_sys_closeSU_spec). Qed.
-
-  Lemma gzclose_write_U :
-    @GzCloseSU.gzclose_w_spec_sU_stmt rc GzCallConcU.gzc_psegsU GzCallConcU.gzc_SYS_BU AddrUS.f_gzclose_w GzCallConcU.gzc_RHEAPU
-      GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU
-      GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_bmapU
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC.
+  Theorem read_link : GzipClose.Spec.contract GzipClose.Spec.Read
+      (GzipClose.Ubsan.image GzipClose.Spec.Read).
   Proof.
+    apply GzipClose.Ubsan.lift.
+    exact (GzCloseRInstU.gzclose_r_instU F_tramp_sys_close.tramp_sys_closeSU_spec).
+  Qed.
+
+  Theorem write_link : GzipClose.Spec.contract GzipClose.Spec.Write
+      (GzipClose.Ubsan.image GzipClose.Spec.Write).
+  Proof.
+    apply GzipClose.Ubsan.lift.
     eapply (GzCloseWInstU.gzclose_w_instU F_tramp_sys_close.tramp_sys_closeSU_spec 20448 15 20000 8 7).
     - numconj.
     - exact d6_zero.
@@ -115,13 +111,17 @@ Section GzClose.
     - eapply GzCompAtU.zcomp_at5U_bufs_c; d6lib.
   Qed.
 
-  Lemma gzclose_U :
-    @GzCloseSU.gzclose_spec_sU_stmt rc GzCallConcU.gzc_psegsU GzCallConcU.gzc_SYS_BU AddrUS.f_gzclose GzCallConcU.gzc_RHEAPU
-      GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU
-      GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_bmapU
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC
-      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC.
-  Proof. exact (GzCloseDispU.gzclose_dispU gzclose_read_U gzclose_write_U). Qed.
+  Definition gzclose_read_U := GzipClose.Ubsan.lower GzipClose.Spec.Read read_link.
+  Definition gzclose_write_U := GzipClose.Ubsan.lower GzipClose.Spec.Write write_link.
+
+  Theorem dispatch_link : GzipClose.Spec.contract GzipClose.Spec.Dispatch
+      (GzipClose.Ubsan.image GzipClose.Spec.Dispatch).
+  Proof.
+    apply GzipClose.Ubsan.lift.
+    exact (GzCloseDispU.gzclose_dispU gzclose_read_U gzclose_write_U).
+  Qed.
+
+  Definition gzclose_U := GzipClose.Ubsan.lower GzipClose.Spec.Dispatch dispatch_link.
 
   Lemma kill_U : kill_stmtSU.KILL_SU_stmt KD KI KG LIBU HPU 20480.
   Proof. exact (KillSUI.KILL_SU_PI gzclose_U). Qed.

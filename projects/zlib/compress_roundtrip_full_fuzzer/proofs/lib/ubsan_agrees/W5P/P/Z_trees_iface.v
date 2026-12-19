@@ -4,6 +4,8 @@
 (* [comment removed for export] *)
 (* reloc_lits: moved to the unpatched link *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -32,8 +34,11 @@ Definition tr_init_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wor
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(dl_As L, dl_As L + DS_SIZE)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ DST m' L (tr_init s).
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(dl_As L, dl_As L + DS_SIZE)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (DST m' L (tr_init s)).
 
 Definition tr_init_stmt : Prop :=
   forall (L : dlay) (s : deflate_state)
@@ -50,8 +55,11 @@ Definition tr_flush_bits_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ DST m' L (tr_flush_bits s).
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (DST m' L (tr_flush_bits s)).
 
 Definition tr_flush_bits_stmt : Prop :=
   forall (L : dlay) (s : deflate_state)
@@ -72,10 +80,12 @@ Definition tr_flush_block_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s1
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] m m'
-    /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ stk psegs m' lo (bv_unsigned sp)
-    /\ DREP m' L (tr_flush_block s buf len last).
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (stk psegs m' lo (bv_unsigned sp) /\
+        DREP m' L (tr_flush_block s buf len last)).
 
 Definition tr_flush_block_stmt : Prop :=
   forall (L : dlay) (s : deflate_state) (buf : option Z) (len last lo : Z)

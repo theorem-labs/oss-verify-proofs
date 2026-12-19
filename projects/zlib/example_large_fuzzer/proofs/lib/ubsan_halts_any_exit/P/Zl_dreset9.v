@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Adler Require ShortPlain.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.P Require Import InitMem Zlib_iface Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_adler32 F_memset Z_dinit_kit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.P Require Import InitMem Zlib_iface Z_kit Z_dview Z_drep Z_dkit Z_trees_iface F_memset Z_dinit_kit.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -144,7 +145,7 @@ Section RESET.
     zstep. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia; [exfalso; lia|]. clear K.
     zs. zs. zs.
     lazymatch goal with |- evt ?segs _ (MS _ _ _ _ _ ?mm _) =>
-      eapply evt_cut; [eapply adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption] | post_call segs mm] end.
+      eapply evt_cut; [eapply ShortPlain.adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption] | post_call segs mm] end.
     (* 1.4: j; li s2,0; lw a1,level; sd adler; li a0,-2; sd zero,gzhead; sw last_flush; bnez a1 (level 6: taken); mv a0,s0 *)
     zs. zs. zs. zs. zs. zs. zs.
     (* every level (compress2's deflateInit takes 0..9). level <> 0: bnez taken, s2 stays 0;

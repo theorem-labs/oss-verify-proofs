@@ -1,9 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Header Require HeaderAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA SA_A18_wkit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require HeaderHeapA HeaderCellsA HeaderWritesA HeaderPreparedA StreamAccessA SA_A18_proof DeflateDictionaryCallA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA LibRepAP ShadowKitA ShzArithA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ighA A_ighStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ighStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require CalleeF6a RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanEmbed.
@@ -48,7 +49,7 @@ Proof.
  assert (hi:In (to_ablock(p,hb-16,96)) (LBa G la lb)) by (apply In_LBa_l,in_or_app;right;apply in_or_app;left;unfold la;apply in_or_app;right;now left).
  pose proof (AMalloc_iface.AI_block AI _ _ _ _ _ _ _ _ heap hi) as (_ & (hbase & _ & _ & _) & _).
  pose proof (ABase.ablk_lin _ _ hbase) as (img & _). change (ABase.AIMG_HI<=hb-16) in img.
- unfold arm_regsSA. eapply (A_ighA.igh_okA AI (ac_L G) R s live (ac_fk G) lm ha m).
+ unfold arm_regsSA. eapply (HeaderAsan.header AI (ac_L G) R s live (ac_fk G) lm ha m).
  all:try rewrite sb.
  - exact heap.
  - exact mi.

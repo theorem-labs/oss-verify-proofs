@@ -8,9 +8,10 @@ From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep SFModel ITree Nodes Decode Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_example_dict_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_example_dict_fuzzer_repro.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require Import F_malloc_free F_malloc_fast F_malloc_entry F_malloc_enframe MallocTree MallocFacts_A MallocHINV MallocKit_A MallocKit_AB MallocKit_A2 MallocKit_A3 MallocKit_B MallocKit_B3 MallocModel_B.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad Prog.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require Import Malloc_fp MallocNat MallocFacts_AS ASlot_W0 ASlot_W1 ASlot_W9 ASlot_W11 ASlot_W14 ASlot_W15 ASlot_W16 ASlot_W17 ASlot_W18 ASlot_I ASlot_M0 ASlot_M4P ASlot_M4 F_malloc_bigw F_malloc_big.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RF_get_meta RMallocKit_B RMallocKit_B2 RMallocKit_B3 RF_mm_syscalls RMallocKit_A RMallocKit_A2 RMallocKit_A3 RMalloc_fp RAllocSlot_iface RASlot_I RASlot_W2 RASlot_W4 RASlot_W11 RASlot_W14 RASlot_W15 RASlot_W16 RASlot_W17 RASlot_W18 RASlot_W19 RASlot_M0 RASlot_M2 RASlot_M3 RASlot_M5D RASlot_M5F RASlot_M5S RF_malloc_big.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require MallocFacts_inv4.
@@ -18,9 +19,9 @@ Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import CeilWin.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -85,7 +86,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
   intros st1 st2 mm m3 s' errv' junk oo cnt1 t0' t1' t2' a6' a7' t3' t4' t5' t6' CT C1R BIGc.
   destruct CT as (TF & TR & ACT0 & LF & IS2 & ER2 & AC2 & REL & G0 & MSL & MR3 & TK3 & UA3 & MI3 & ST3 & FR3 & ERR3 & AUX3 & PE03 & BL2 & PSM & PSF & PSO).
   pose proof (bv_unsigned_in_range 64 sp) as SPR. change (bv_modulus 64) with (2^64) in SPR.
-  pose proof (RAS_STACK_ge sc) as ASG. pose proof CLO as CLO'. unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in CLO'; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+  pose proof (RAS_STACK_ge sc) as ASG. pose proof CLO as CLO'. unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in CLO'; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
   pose proof (rerrno_lit5 tp TP) as EA.
   pose proof (MallocFacts_inv4.ist_facts_proof st0 LB st2 AR IS2) as F2. pose proof (isf_mf _ _ F2) as MF2.
   pose proof (mf_usage _ _ MF2) as URall. change (fact_usage (strip st2)) with (fact_usage st2) in URall.
@@ -177,7 +178,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (FR6 : rw_cells psegs m6 (bv_unsigned sp + -144) (rFRM ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 junk)).
     { eapply rw_cells_transport; [exact FR4| exact MU6| exact WM6|]. cbn. lia. }
     assert (MR6 : rmrep stS m6).
-    { eapply (rwrapper_munch_keeps stS m4 m6 (bv_unsigned sp - 144) lo MR4); [| exact WM6| unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
+    { eapply (rwrapper_munch_keeps stS m4 m6 (bv_unsigned sp - 144) lo MR4); [| exact WM6| unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
       eapply munch_weaken; [| exact MU6]. intros y; cbn; lia. }
 
     pose proof (lf_freelist _ (isf_lf _ _ F2)) as FFL. change (fact_freelist (strip st2)) with (fact_freelist st2) in FFL.
@@ -234,7 +235,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
       - intros rid r Hk Hr. rewrite PF1, REGS in Hr. exact Hr.
       - intros b. rewrite PF3, GRS. split; intros X; exact X.
       - intros rid r off h Hr Hk Ho Hc NG.
-        pose proof MR3 as (WF3 & _). pose proof WF3 as (_ & WR3 & DJ3 & _). destruct (WR3 _ _ Hr) as (R0 & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+        pose proof MR3 as (WF3 & _). pose proof WF3 as (_ & WR3 & DJ3 & _). destruct (WR3 _ _ Hr) as (R0 & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
         destruct (rregion_facts st2 m3 rid r MR3 Hr) as (_ & _ & _ & RI1 & RI2). specialize (RI1 ltac:(lia)). specialize (RI2 ltac:(lia)).
         transitivity (m6 (wa (r_base r + off))).
         { apply MU7. rewrite wa_unsigned by lia. eapply (avoid_outside _ (fun y => y = r_base r + off)); [| reflexivity]. intros lo' hi' a' HI Ha ->.
@@ -274,7 +275,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (FR6 : rw_cells psegs m6 (bv_unsigned sp + -144) (rFRM ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 junk)).
     { eapply rw_cells_transport; [exact FR4| exact MU6| exact WM6|]. cbn. lia. }
     assert (MR6 : rmrep stS m6).
-    { eapply (rmrep_transport_high stS m4 m6); [exact MR4| exact MU6| exact WM6| intros lo' hi' [E|[]]; inversion E; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia]. }
+    { eapply (rmrep_transport_high stS m4 m6); [exact MR4| exact MU6| exact WM6| intros lo' hi' [E|[]]; inversion E; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia]. }
 
     unfold new_region.
     set (rid := s_next_rid stS). set (r0 := {| r_kind := RKGroup; r_base := xa; r_len := nd |}).
@@ -286,7 +287,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
       eapply ptrs_in_mono; [|exact PT0]. intros r Hr. cbn in Hr. subst rid. rewrite NRS. intros ->. lia. }
     destruct (FRESH0 rid ltac:(subst rid; rewrite NRS; lia)) as [FRr FRs].
     unfold F_mm_syscalls.mmap_raw in ST6 |- *. cbn [negb] in ST6 |- *. rewrite mmap_len_round_up, RU in ST6 |- *.
-    unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in XC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+    unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in XC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
     set (mz := apply_zeros m6 [(wa xa, Z_to_bv 64 nd)]) in *.
     assert (ZO : forall a, 0 <= a < 2^64 -> (a < xa \/ xa + nd <= a) -> mz (wa a) = m6 (wa a)).
     { intros a Ha Ho. unfold mz. apply (zeros_outside m6 xa nd); rewrite ?wa_unsigned by lia; lia. }
@@ -294,7 +295,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     { intros a Ha. unfold mz. apply (zeros_inside m6 xa nd); rewrite ?wa_unsigned by lia; lia. }
     assert (MRz : rmrep stN mz).
     { rewrite EstN. eapply (rmrep_new_region stS m6 mz xa nd RKGroup MR6 PT1 ltac:(rewrite SHS; exact FRs) X0 XA ltac:(lia));
-        rewrite ?mmap_len_round_up, ?RU; [unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; exact XC| exact XRF| exact ZO| intros _; exact ZI]. }
+        rewrite ?mmap_len_round_up, ?RU; [unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; exact XC| exact XRF| exact ZO| intros _; exact ZI]. }
     pose proof MR6 as (WF6 & _). pose proof WF6 as (RS6 & WR6 & DJ6 & _).
     assert (XI : xa + nd <= 0x10000 \/ 0x5c000 <= xa).
     { assert (RFimg : ranges_free ref_reserved xa nd = true).
@@ -321,7 +322,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     riprefixT.
     eapply evt_cut.
     { rewrite <- GCN. subst sp'.
-      eapply (rmm_ret_ok_walk (CE__:=CE__) stN sc c size nd xa (c_mmap_counter (ctx st2)) mm SC ltac:(lia) SZ ltac:(lia) NDM X0 ltac:(unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia) MSLN RECN CTRN FC1);
+      eapply (rmm_ret_ok_walk (CE__:=CE__) stN sc c size nd xa (c_mmap_counter (ctx st2)) mm SC ltac:(lia) SZ ltac:(lia) NDM X0 ltac:(unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia) MSLN RECN CTRN FC1);
         [exact MRz| exact MIz]. }
     cbv beta. intros ms' (xa3 & xa4 & m8 & -> & MU8 & WM8 & MI8 & MR8 & CTR8).
     set (stT := mm_st4 stN nd mm) in *.
@@ -356,11 +357,11 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (PT : conc stT (rid, 0) = xa) by (rewrite (conc_region stT rid 0 r0 HrT); cbn [r_base r0]; lia).
 
     assert (FR9 : rw_cells psegs m9 (bv_unsigned sp + -144) (rFRM ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 junk)).
-    { eapply rw_cells_transport; [| exact MU9| exact WM9| unfold rtailW; rewrite GT, PT; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
-      eapply rw_cells_transport; [exact FRz| exact MU8| exact WM8|]. rewrite GCN. unfold RCTX. cbn. unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia. }
+    { eapply rw_cells_transport; [| exact MU9| exact WM9| unfold rtailW; rewrite GT, PT; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
+      eapply rw_cells_transport; [exact FRz| exact MU8| exact WM8|]. rewrite GCN. unfold RCTX. cbn. unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia. }
     assert (ST9 : stk psegs m9 lo (bv_unsigned sp + -144)).
-    { eapply stk_transport_disjoint; [| exact MU9| exact WM9| unfold rtailW; rewrite GT, PT; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
-      eapply stk_transport_disjoint; [exact STz| exact MU8| exact WM8| rewrite GCN; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia]. }
+    { eapply stk_transport_disjoint; [| exact MU9| exact WM9| unfold rtailW; rewrite GT, PT; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
+      eapply stk_transport_disjoint; [exact STz| exact MU8| exact WM8| rewrite GCN; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia]. }
     eapply evt_cut. { unfold rFRM in FR9. eapply (ras_ret0 sp gp tp); [exact MR9| exact MI9| exact FR9| exact ST9| exact CLO| lia]. }
     cbv beta. intros ms' (a1y & a2y & -> & ST10). apply evt_done.
     rewrite (ag_tail_kq_eq sc k bail stT mm (rid, 0) c (mm_ai c size)); [| rewrite RECT; reflexivity| rewrite RECT; reflexivity| exact ACTT].
@@ -406,7 +407,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (FRESH : forall a, xa <= a < xa + nd -> fresh_addr st0 a).
     { intros a Ha. eapply (fresh_addr_anti st0 stS); [| exact MREL0S|].
       - rewrite RS6, <- RS0. exact (mrel_reserved _ _ (er_mrel _ _ ER)).
-      - split; [unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia|]. eapply (ranges_free_sub _ xa nd); [exact XRF| lia| lia| lia]. }
+      - split; [unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia|]. eapply (ranges_free_sub _ xa nd); [exact XRF| lia| lia| lia]. }
     assert (HFP2 : forall a, rmalloc_fp st0 st2 lo (bv_unsigned sp) a -> rmalloc_fp st0 stF lo (bv_unsigned sp) a).
     { intros a Ha. eapply rmalloc_fp_mono; [| exact Ha]. intros q rq Hq. exists rq. split; [apply (proj1 (HOLD q rq Hq))|]. repeat split; auto. lia. }
 
@@ -414,7 +415,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
               m9 (wa (r_base rq + off)) = m3 (wa (r_base rq + off))).
     { intros q rq off Hq Hk Ho.
       assert (HqS : (s_regions stS) !! q = Some rq) by (rewrite REGS; exact Hq).
-      destruct (WR6 _ _ HqS) as (R0 & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
+      destruct (WR6 _ _ HqS) as (R0 & _ & _ & RC & _). unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in RC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
       destruct (rregion_facts st2 m3 q rq MR3 Hq) as (_ & _ & _ & RI1 & RI2). specialize (RI1 ltac:(lia)). specialize (RI2 ltac:(lia)).
       destruct (rmeta_chunk_facts st2 m3 mm MR3 MSL) as (_ & _ & _ & _ & _ & GRG & _). pose proof (GRG q rq Hq Hk) as GRq.
       pose proof (In_live_ranges stS q rq HqS) as HIq. unfold region_live_range in HIq. rewrite Hk in HIq.

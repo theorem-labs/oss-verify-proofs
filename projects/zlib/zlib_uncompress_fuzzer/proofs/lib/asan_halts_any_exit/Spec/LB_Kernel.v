@@ -4,8 +4,14 @@
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim Monad MSafe STree Malloc Prog KInv KStep KLink KEv.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad MSafe.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prog.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import KInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Spec Require Import KStep KLink KEv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -242,7 +248,7 @@ Proof.
   assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
   { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
   assert (Hrf : region_free (vm_reserved h) aw nw = true).
-  { (* port727: kl_resv_top is two-sided now (the vDSO pair sits 4 pages or more above start_brk) *)
+  { (* kl_resv_top is two-sided now (the vDSO pair sits 4 pages or more above start_brk) *)
     apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
     destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia]. }
   assert (Hmc : map_contains (vm_maps h) aw nw = true).
@@ -356,7 +362,7 @@ Proof.
   (* LPS : the injected errno arm answers before the kept arm, so the
      node's own refusal filter has to be discharged first.  The granting
      witness is the 0-return exact unmap at the same input and model. *)
-  (* port727 (forced-only kit of this lineage): the node relation already carries the not-spurious
+  (* (forced-only kit of this lineage): the node relation already carries the not-spurious
      conjunct for munmap (Hns_fo); the 0-return exact unmap is not a refusal. *)
   assert (Hgr : nstep (NMunmap a len) mo (mkEffectU (Z_to_bv 64 0) [] [] [(aw, nw)] [] [])
                   (with_mmap_destroyed aw nw (mmap_fixed_destroyed_next h aw nw) mo) []).

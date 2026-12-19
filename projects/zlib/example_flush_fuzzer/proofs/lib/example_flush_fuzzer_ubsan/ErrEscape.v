@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0m.v at , lines 6-8, 10-10, 15-15, 23-23, 35-35, 41-69, 72-85, 90-135, 137-191, 194-206, 211-252, 255-271, 275-276, 278-290, 292-315, 323-327, 334-338, 345-348, 355-360, 367-370, 377-380, 389-392. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0m.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-8, 10-10, 15-15, 23-23, 35-35, 41-69, 72-85, 90-135, 137-191, 194-206, 211-252, 255-271, 275-276, 278-290, 292-315, 323-327, 334-338, 345-348, 355-360, 367-370, 377-380, 389-392. *)
 (** * Common.ErrEscape — the SOURCE-ERROR ESCAPE glue.
 
     TRUST BOUNDARY: image-INDEPENDENT proof library (like Common.ExitSim),

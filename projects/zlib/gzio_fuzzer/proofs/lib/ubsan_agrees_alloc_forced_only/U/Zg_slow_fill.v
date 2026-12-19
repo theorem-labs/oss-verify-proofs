@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_slow_fill.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and addresses changed; 30 of its 115 lines of code are new or changed and 27 lines of the source are left out. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -65,7 +67,7 @@ Proof using HFW CTX.
     1:{ rewrite ESP. exact STK. } 1:{ first [rewrite ESP | idtac]. first [unfold Z_FILLWIN_STACKG, Z_FILLWIN_STACK | idtac]. lia. } 1:{ rewrite ESP. pose proof (unbox _ SP16). Z.div_mod_to_equations. lia. }
     1:{ rewrite ?ESP. below_close. } 1:{ exact IO. } 1:{ apply FWOK. lia. } 1:{ exact AIN. } 1:{ exact BLK. } 1:{ reflexivity. }
     name_mem mA. rewrite ESP in PC.
-    lazymatch goal with H : DREP _ _ (fill_window X) |- _ => rename H into DR1 end.
+    lazymatch goal with H : ReturnFrame.window _ (Some _) (fill_window X) |- _ => destruct H as [DR1 ?] end.
     assert (SI1 : SINV L flush rest0 lo r fj me (fill_window X) mA).
     { split; [exact DR1|]. split; [unfold dout, outv; rewrite EO; exact DOUT|]. split; [rewrite EO; exact ROOM|].
       split; [exact RW|]. split; [exact PC|]. split; [exact MU|]. split; [exact WM| eassumption]. }

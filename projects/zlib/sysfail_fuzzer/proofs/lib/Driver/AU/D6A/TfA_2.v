@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TfA_2 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TFB6u_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -35,20 +36,12 @@ Local Abbreviation Fmin := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U
 
  
 Lemma BR_selfA : forall F Fc mem0 S p PBL m s, BR6a F mem0 S p PBL m s -> BR6a Fc m S p PBL m s.
-Proof using .
-  intros F Fc mem0 S p PBL m s (A & B & C & D & E & G & H & I & J). unfold BR.
-  repeat (split; [assumption|]). split; [apply agree_out_refl|]. split; [exact H|]. split; [exact I|]. intros x Hx; exact Hx.
-Qed.
+Proof using . exact (Tree.Result.focus _ _ _ _). Qed.
 
 Lemma BR_backA : forall F Fc mem0 S p PBL m m' s0 s,
   BR6a F mem0 S p PBL m s0 -> BR6a Fc m S p PBL m' s -> (forall x, in_franges Fc x -> in_franges F x) ->
   BR6a F mem0 S p PBL m' s /\ agree_out Fc m m'.
-Proof using .
-  intros F Fc mem0 S p PBL m m' s0 s HB HB' HFc.
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
-  split; [| exact Hag].
-  eapply BR_rebase; [exact HB|]. eapply BR_weaken; [exact HB' | exact HFc].
-Qed.
+Proof using . exact (Tree.Result.restore _ _ _ _). Qed.
 
 Lemma BRH_app : forall G H S p PBL, BRH G S p PBL -> BRH (G ++ H) S p PBL.
 Proof using .
@@ -257,7 +250,7 @@ Proof using HAM HFH HIB HLb HUB.
               ltac:(apply rng_frame; unfold IB_FRAME6a, Callee6a.AM_STK, TFB_FRAME6a, BT_FRAME6a; lia)
               (tfa_rS HH) (tfa_rSs HH) (tfa_wS HH))
     as (R & m' & Hms & HB' & _ & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   pose proof (BtA_23.grows_of RNG _ _ _ _ _ _ Hms) as HG.
   pose proof (trees_rod_clearA_agree _ m m' HRC Hag (fmin_mapped IB_FRAME6a m1 m X HK HF)) as HRC'.
   destruct (callee_after _ m1 m m' X (init_block X) HF (fmin_gc IB_FRAME6a HK) (fmin_off IB_FRAME6a HK) HB' HRC' HG)
@@ -299,7 +292,7 @@ Proof using HFH HLb HST HUB.
               ltac:(apply rng_frame; unfold ST_FRAME6a, TFB_FRAME6a, BT_FRAME6a; lia)
               (tfa_rS HH) (tfa_rSs HH) (tfa_rP HH) (tfa_rPs HH))
     as (R & m' & Hms & HB' & Q2 & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   pose proof (BtA_23.grows_of RNG _ _ _ _ _ _ Hms) as HG.
   pose proof (trees_rod_clearA_agree _ m m' HRC Hag (fmin_mapped ST_FRAME6a m1 m X HK HF)) as HRC'.
   destruct (callee_after _ m1 m m' X (send_tree X t mc) HF (fmin_gc ST_FRAME6a HK) (fmin_off ST_FRAME6a HK) HB' HRC' HG)
@@ -349,7 +342,7 @@ Proof using HCB HFH HLb HUB.
               ltac:(apply rng_frame; unfold CB_FRAME6a, TFB_FRAME6a, BT_FRAME6a; lia)
               (tfa_rS HH) (tfa_rSs HH) (tfa_rP HH) (tfa_rPs HH) (tfa_rT HH) RLs RDs RL RD)
     as (R & m' & Hms & HB' & HRC' & Q2 & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   pose proof (BtA_23.grows_of RNG _ _ _ _ _ _ Hms) as HG.
   destruct (callee_after _ m1 m m' X _ HF (fmin_gc CB_FRAME6a HK) (fmin_off CB_FRAME6a HK) HB' HRC' HG)
     as (HF' & _ & HC).
@@ -423,7 +416,7 @@ Proof using HAC HFH HLb HTSB HUB.
               ltac:(apply rng_frame; unfold SB_FRAME6a, Callee6a.AM_STK, TFB_FRAME6a, BT_FRAME6a; lia)
               (tfa_rS HH) (tfa_rSs HH) (tfa_rP HH) (tfa_wP HH) (fun NZ => rb_someA buf _ (tfa_rB HH) (Hb NZ) NZ))
     as (R & m' & Hms & HB' & _ & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   pose proof (BtA_23.grows_of RNG _ _ _ _ _ _ Hms) as HG.
   pose proof (trees_rod_clearA_agree _ m m' HRC Hag (fmin_mapped _ m1 m X HK HF)) as HRC'.
   destruct (callee_after _ m1 m m' X _ HF (fmin_gc _ HK) (fmin_off _ HK) HB' HRC' HG) as (HF' & _ & HC).

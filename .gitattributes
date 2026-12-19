@@ -3,3 +3,5 @@ counterexamples/**/*.bin binary
 projects/*/*/counterexamples/**/*.bin binary
 # Harness copies are the bytes as built: never normalise their line ends.
 projects/*/*/source/** -text
+
+.github/workflows/*.lock.yml linguist-generated=true

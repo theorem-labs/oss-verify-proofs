@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* reloc_lits: moved to the unpatched link (asan) *)
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -386,10 +387,12 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_gA : adler32_specA.
+Local Lemma adler32_native : adler32_specA.
 Proof.
   unfold adler32_specA. intros until m. intros ST LO LOS SPH HA HB HBL HL SEP BY ACC CC MI.
   unfold ZA_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_gA; eassumption.
 Qed.
 
+Lemma adler32_gA : adler32_specA.
+Proof. exact (Asan.link (Asan.verified adler32_native)). Qed.

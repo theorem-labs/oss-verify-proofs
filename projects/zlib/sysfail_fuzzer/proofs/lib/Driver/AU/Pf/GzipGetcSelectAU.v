@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk RunConst PropExec MState ZBridge.
@@ -48,7 +49,7 @@ Theorem select_state {T:Type} F FB R (d:DS) s m c sv
     presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx ->
     ArmKitPA.mfSA 0 d dx -> dinv dx -> frm0 fy ->
     d_h dx=d_h d -> d_t dx=d_t d -> d_nbits dx=d_nbits d ->
-    (match w with None=>p=0 | Some (i,e)=>exists g,SA_A37_proof.src37 dx cx i e g p end) ->
+    (match w with None=>p=0 | Some (i,e)=>exists g,ShadowGzipHandle.source dx cx i e g p end) ->
     let target:=if p=?0 then 0x3c1c else if bit=?0 then 0x17d8 else 0x314c in
     impl Rx (body w (Z.to_N bit) dx) s Q (MS (arm_regsSAU F FB (if p=?0 then wz 2 else wz bit) ry
       (wz (ac_gp F)) (wz RATP_A) u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 (wz p) s7 s8 s9 (wz ShadowA.SHB) (wz (V_A F))
@@ -102,7 +103,7 @@ Theorem select {T:Type} F FB R (d:DS) s m c sv
     (exists lo mid,dframeA F FB lo mid sv mx) -> dfkA FB mx ->
     presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx ->
     ArmKitPA.mfSA 0 d dx -> dinv dx -> frm0 fy ->
-    (match w with None=>p=0 | Some (i,e)=>exists g,SA_A37_proof.src37 dx cx i e g p end) ->
+    (match w with None=>p=0 | Some (i,e)=>exists g,ShadowGzipHandle.source dx cx i e g p end) ->
     let target:=if p=?0 then 0x3c1c else if bit=?0 then 0x17d8 else 0x314c in
     impl Rx (body w (Z.to_N bit) dx) s Q (MS (arm_regsSAU F FB (if p=?0 then wz 2 else wz bit) ry
       (wz (ac_gp F)) (wz RATP_A) u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 (wz p) s7 s8 s9 (wz ShadowA.SHB) (wz (V_A F))

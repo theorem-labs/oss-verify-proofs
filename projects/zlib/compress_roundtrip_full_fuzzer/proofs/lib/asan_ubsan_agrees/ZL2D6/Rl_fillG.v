@@ -12,6 +12,7 @@
     to the scan at        , anything else to the literal (        reloads a1 = sym_next, then [RKLG]).  The model
     is [DA_Model.rl_fill] and the first step of [rl_scan]. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -158,8 +159,8 @@ Proof using L WS HS LB flush inp rest0 lo r F fc me CTX HFW.
     1:{ exact AIN. } 1:{ reflexivity. }
     name_mem mA.
     lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-    lazymatch goal with H : DREPG _ _ (fill_window X) |- _ => rename H into DR1 end.
-    lazymatch goal with H : dszG (fill_window X) _ _ _ |- _ => rename H into SZ1 end.
+    lazymatch goal with H : ReturnFrame.window _ (Some _) (fill_window X) |- _ =>
+      destruct H as [DR1 [SZ1 ?]] end.
     assert (SI1 : RINVG L WS HS LB rest0 lo r me (fill_window X) mA).
     { split; [exact DR1|]. split; [exact SZ1|]. split; [unfold dout, outv; rewrite EO; exact DOUT|]. split; [rewrite EO; exact ROOM|].
       split; [exists j0; exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption]. }

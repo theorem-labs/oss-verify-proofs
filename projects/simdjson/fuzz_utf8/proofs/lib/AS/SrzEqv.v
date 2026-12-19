@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: srealizes_eqv carries the node's RomBase.sys_rob to an equivalent state (sys_rob_eqv); taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/A/SrzEqv.v, lines 11-12, 289-298. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import SimInv ShapeAlg DivergeSim SpinAlg.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RegsEqv0.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Instance srz_fx_as : OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS.PropExec.FPState := OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS.PropExec.fx0.

@@ -5,7 +5,7 @@
     the repository's image of the plain build, which [world_plain_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.example_flush_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.World Require Src_zlib_example_flush_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.World Require Src_zlib_example_flush_fuzzer_repro.
 Require OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.plain_halts.OkrThm.
 
 Lemma world_plain_is_images :

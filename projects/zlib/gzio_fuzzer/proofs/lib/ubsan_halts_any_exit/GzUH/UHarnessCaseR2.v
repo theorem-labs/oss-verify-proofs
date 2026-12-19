@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Read.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -168,7 +169,9 @@ Proof.
                | exact STKB | exact AL | exact FRM ] |].
   intros [r' rr] s' ms' POST.
   destruct POST as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc'
-                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ((RES' & RNG' & STEP' & API') & RD')).
+                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ANSWER).
+  apply Read.take in ANSWER.
+  destruct ANSWER as ((RES' & RNG' & STEP' & API') & RD' & _).
   subst ms'. cbn [fst snd] in ENV', RES', RNG', STEP', API', RD'.
   pose proof (gzf_after _ _ _ _ _ _ (r', rr) _ _ GZF RES' STEP') as GZF'. cbn [fst] in GZF'.
   replace (ret_pc (wz 94072)) with (wz 94072) by (apply bv_eq; vm_compute; reflexivity).
@@ -200,7 +203,9 @@ Proof.
                | exact STKB | exact AL | exact FRM ] |].
   intros [r' rr] s' ms' POST.
   destruct POST as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc'
-                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ((RES' & RNG' & STEP' & API') & RD')).
+                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ANSWER).
+  apply Read.take in ANSWER.
+  destruct ANSWER as ((RES' & RNG' & STEP' & API') & RD' & _).
   subst ms'. cbn [fst snd] in ENV', RES', RNG', STEP', API', RD'.
   pose proof (gzf_after _ _ _ _ _ _ (r', rr) _ _ GZF RES' STEP') as GZF'. cbn [fst] in GZF'.
   replace (ret_pc (wz 94020)) with (wz 94020) by (apply bv_eq; vm_compute; reflexivity).
@@ -232,7 +237,9 @@ Proof.
                | exact STKB | exact AL | exact FRM ] |].
   intros [r' rr] s' ms' POST.
   destruct POST as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc'
-                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ((RES' & RNG' & STEP' & API') & RD')).
+                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ANSWER).
+  apply Read.take in ANSWER.
+  destruct ANSWER as ((RES' & RNG' & STEP' & API') & RD' & _).
   subst ms'. cbn [fst snd] in ENV', RES', RNG', STEP', API', RD'.
   pose proof (gzf_after _ _ _ _ _ _ (r', rr) _ _ GZF RES' STEP') as GZF'. cbn [fst] in GZF'.
   replace (ret_pc (wz 93900)) with (wz 93900) by (apply bv_eq; vm_compute; reflexivity).
@@ -274,7 +281,9 @@ Proof.
                | exact STKB | exact AL | exact FRM ] |].
   intros [r' rr] s' ms' POST.
   destruct POST as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc'
-                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ((RES' & RNG' & STEP' & API') & RD')).
+                    & m' & E & FRM' & ENV' & FRAME' & KEEP' & ANSWER).
+  apply Read.take in ANSWER.
+  destruct ANSWER as ((RES' & RNG' & STEP' & API') & RD' & _).
   subst ms'. cbn [fst snd] in ENV', RES', RNG', STEP', API', RD'.
   pose proof (gzf_after _ _ _ _ _ _ (r', rr) _ _ GZF RES' STEP') as GZF'. cbn [fst] in GZF'.
   pose proof (mode_after _ _ _ _ _ _ _ _ GZF GZF' STEP' (hw_mode _ _ _ _ _ _ _ _ _ _ _ _ _ HW)) as MOK'.

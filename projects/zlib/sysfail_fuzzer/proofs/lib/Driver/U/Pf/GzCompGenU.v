@@ -18,8 +18,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS GzCallConc
   RMalloc_ifaceP RMallocTree GzReadFrameHU GzRpresFreshU GzFpResultU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require USpPres GzRpresLawsU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Gz_compWalkSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC1U GzZrC1bU GzZrC3U GzZrC5U GzZrC5dU GzZrC8mU
-  GzZrC9aU GzZrC9hU GzZrC0fU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC1U GzZrC1bU GzZrC5U GzZrC5dU GzZrC8mU GzZrC9aU GzZrC9hU GzZrC0fU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrC3.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP TrampSysStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState ZBridge SysStep RunConst Frame.
@@ -85,7 +85,7 @@ Lemma sbind_run : forall {A B} (m : ZIface.SM ZHooksS.zgS A) (f : A -> ZIface.SM
   m gh = Prog.MRet (a, gh') -> ZIface.sbind m f gh = f a gh'.
 Proof. intros A B m f gh a gh' H. unfold ZIface.sbind. rewrite H. reflexivity. Qed.
 
-Local Ltac sb H := apply GzZrC3U.sbind_mret in H; let x := fresh "x" in let y := fresh "gh" in let E := fresh "E" in
+Local Ltac sb H := apply GzZrC3.sbind_mret in H; let x := fresh "x" in let y := fresh "gh" in let E := fresh "E" in
   destruct H as (x & y & E & H); cbv beta in H.
 
  
@@ -100,13 +100,13 @@ Lemma gz_error_h_avail : forall {G} (hk : ZHooksS.gzhooks G) (g : gzst) (err : Z
   GzErrorS.gz_error_h hk g err msg gh = Prog.MRet (x, gh') -> gz_avail_in x = gz_avail_in g.
 Proof.
   intros G hk g err msg gh x gh' H. unfold GzErrorS.gz_error_h in H.
-  apply GzZrC3U.sbind_mret in H. destruct H as (u & gh1 & _ & H).
+  apply GzZrC3.sbind_mret in H. destruct H as (u & gh1 & _ & H).
   destruct msg as [s|].
   - revert H. destruct (err =? Z_MEM_ERROR); intro H.
-    + apply GzZrC3U.sret_mret in H. destruct H as [-> _]. apply gz_error_m_avail.
-    + apply GzZrC3U.sbind_mret in H. destruct H as (r & gh2 & _ & H).
-      apply GzZrC3U.sret_mret in H. destruct H as [-> _]. apply gz_error_m_avail.
-  - apply GzZrC3U.sret_mret in H. destruct H as [-> _]. apply gz_error_m_avail.
+    + apply GzZrC3.sret_mret in H. destruct H as [-> _]. apply gz_error_m_avail.
+    + apply GzZrC3.sbind_mret in H. destruct H as (r & gh2 & _ & H).
+      apply GzZrC3.sret_mret in H. destruct H as [-> _]. apply gz_error_m_avail.
+  - apply GzZrC3.sret_mret in H. destruct H as [-> _]. apply gz_error_m_avail.
 Qed.
 
  
@@ -116,18 +116,18 @@ Proof.
   intros G hk g gh a gh' H. unfold gz_init_m in H. cbv zeta in H.
   sb H. destruct x as [[bi fi]|].
   - destruct (negb (gz_direct g =? 0)).
-    + apply GzZrC3U.sret_mret in H. destruct H as [-> _]. reflexivity.
+    + apply GzZrC3.sret_mret in H. destruct H as [-> _]. reflexivity.
     + sb H. destruct x as [[bo fo]|].
       * sb H. destruct x as [od zr]. destruct od as [ds|].
         -- lazymatch type of H with context [if ?c then _ else _] => destruct c end.
-           ++ apply GzZrC3U.sret_mret in H. destruct H as [-> _]. reflexivity.
-           ++ sb H. sb H. sb H. apply GzZrC3U.sret_mret in H. destruct H as [-> _]. cbn [snd].
+           ++ apply GzZrC3.sret_mret in H. destruct H as [-> _]. reflexivity.
+           ++ sb H. sb H. sb H. apply GzZrC3.sret_mret in H. destruct H as [-> _]. cbn [snd].
               eapply gz_error_h_avail; eassumption.
-        -- sb H. sb H. sb H. apply GzZrC3U.sret_mret in H. destruct H as [-> _]. cbn [snd].
+        -- sb H. sb H. sb H. apply GzZrC3.sret_mret in H. destruct H as [-> _]. cbn [snd].
            eapply gz_error_h_avail; eassumption.
-      * sb H. sb H. apply GzZrC3U.sret_mret in H. destruct H as [-> _]. cbn [snd].
+      * sb H. sb H. apply GzZrC3.sret_mret in H. destruct H as [-> _]. cbn [snd].
         eapply gz_error_h_avail; eassumption.
-  - sb H. apply GzZrC3U.sret_mret in H. destruct H as [-> _]. cbn [snd].
+  - sb H. apply GzZrC3.sret_mret in H. destruct H as [-> _]. cbn [snd].
     eapply gz_error_h_avail; eassumption.
 Qed.
 
@@ -165,7 +165,7 @@ Proof.
   assert (SW0 : SysState.sys_wf (ZHooksS.gs_sys (ZHooksS.gs0 d))) by exact SW.
   destruct (GzWriteRunPf.gz_init_runL g WW Hs0 (ZHooksS.gs0 d) SW0)
     as ([r g1] & gh1 & es & Erun & _ & Esch & Ecfg & Hev & Etk & Ent & _ & _ & SW1 & Hw).
-  pose proof (GzZrC3U.gz_init_res _ _ g _ _ _ Erun) as R01. cbn [fst] in R01.
+  pose proof (GzZrC3.gz_init_res _ _ g _ _ _ Erun) as R01. cbn [fst] in R01.
   pose proof (GzZrC8mU.gz_init_res0 _ _ g _ _ _ Erun) as R0. cbn [fst snd] in R0.
   pose proof (gz_init_avail_all _ g _ _ _ Erun) as RAV. cbn [snd] in RAV.
   cbn [ZHooksS.gs_tick ZHooksS.gs0] in Hev.

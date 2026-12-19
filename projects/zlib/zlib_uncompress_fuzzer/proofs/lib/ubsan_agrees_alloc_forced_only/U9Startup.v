@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Memory Require StartupTargetU.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunHit.
 
@@ -17,11 +18,11 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import
   ShapeAlg Nodes RefNodes FileSim
   StartupTac ArgvEnv RefLayout MemSplit StoreOk U9Img U9StartupDefs
-  U9Startup1 U9Memset U9Startup2 U9Startup3 U9Startup4
+  U9Startup1 U9Startup2 U9Startup3 U9Startup4
  U9_code_14730_15000 U9_code_19000_1a000 U9_code_1a000_1b000       .
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import LiaFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 
@@ -146,7 +147,7 @@ Section Assembly.
       as [regs1 (R1 & A1 & A2 & A3 & A4 & A8 & A9 & A10 & A11 & A12 & A18 & Az)].
     eapply rz_msteps; [exact Hh | exact Hlazy | exact R1 |].
     assert (A1' : getr regs1 1 = (0x19bf4 : word)) by (rewrite A1; apply bv_eq; reflexivity).
-    destruct (memset304_run regs1 (cmem sp (wrap_mem inp mbase RPH ENT sp draw) (J1 sp inp J0) (fun _ => None))
+    destruct (StartupTargetU.memset304_run regs1 (cmem sp (wrap_mem inp mbase RPH ENT sp draw) (J1 sp inp J0) (fun _ => None))
                 (seg_rom (run_segments SEGS rc_inp rc_sp rc_mb)) (Z_to_bv 64 (bv_unsigned sp - 368)) (0x19bf4 : word) A1')
       as [regs2 [mem2 (R2 & M2 & G2)]].
     { unfold ret_ok. apply bv_eq. vm_compute. reflexivity. }

@@ -42,6 +42,7 @@
        TKNOWN check_known 0x80aa4 (0x8090c), TCROW check_row 0x80acc (0x8091c), TCLAB check_label 0x80aec (0x80928);
      the read-only objects' durable fact FCAT : pin_ro_law (PPgCSpec F-RO-LAW). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -56,8 +57,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgSat.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require PPgLib.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrlenDef MemchrDef.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgMainCall PPgMainRt PPgMainSt.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrlenDef A.Rt.MemchrDef.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.PPgMainCall AU.PPgMainRt AU.PPgMainSt.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgMain0 PPgMain1 PPgMain2 PPgMain3 PPgMain4 PPgMain5.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

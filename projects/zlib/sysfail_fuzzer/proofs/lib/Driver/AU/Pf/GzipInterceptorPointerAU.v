@@ -8,10 +8,11 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AMalloc_if
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GlobalShadowAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require GzipPinAU.
 Local Open Scope Z_scope.
 Local Notation img := DAUSImg.psegsAUS.
 Local Notation slot := AddrAUS.d__ZN14__interception13real_strerrorE.
-Definition pointer m := rw_cells img m slot [C8 (Z_to_bv 64 AddrAUS.f_strerror)].
+Definition pointer := GzipPinAU.pointer.
 Definition byte_at a := slot <= a < slot + 8.
 
 Section Laws.

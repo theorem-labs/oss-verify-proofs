@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R7.v, with its module names changed; 329 of its 397 lines of code are new or changed and 1134 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/P1_70.v, with its addresses changed; 44 of its 89 lines of code are new or changed and 352 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/P1.v -- GLUE for stage seg_P1 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:711):
      glue_seg_P1 : forall POST, CF POST C_A81b10 -> CF POST C_A81ac0
    with ACtl.v's own CF notation (SK := A.AE2k.tfib_sink_head, FP := []), i.e. exactly ACtl.v's Section hypothesis
@@ -50,7 +51,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG0d Reusable.YC5d 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YK04 Reusable.YK04R.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 A.AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.P1F.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.

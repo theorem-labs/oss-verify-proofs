@@ -1,10 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.StreamInflate Require PushUbsan.
 From Stdlib Require Import NArith ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd Require ZdLawsHAU ZdLawsU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require ArmStmtSU report_ihdr_siteSU_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require A_noteGOU A_reportGOU ZtHrepU HReadTPU TSyncTPU SyncZsTPU ZtRepArenaBackU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiLawsU ZiInflCloseUE ZiInflFaPfUE ZiLib2U.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiLawsU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require LibRepRih_r2_proof LibRepCurInf_r2_proof inflate_sitePSU_proof
   note_counters_siteASU_proof keep_cur_infOSU_P.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require Import AsmBindU.
@@ -29,8 +30,7 @@ Proof. eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.LibRepCurI
 Lemma inf_site_U : @AsmArmsU_20.P_20_INFL rc.
 Proof.
   eapply inflate_sitePSU_proof.inflate_sitePSU_proof;
-    first [ exact (ZiInflCloseUE.inflate_stmtU_e_top ZiLib2U.cb_c_ok
-                     ZiInflFaPfUE.zalloc_hook_granted_gE_fa_closed ZiInflFaPfUE.zalloc_hook_denied_gE_fa_closed)
+    first [ exact PushUbsan.lower
           | exact cur_count_U | exact HReadTPU.hread_tU_ok
           | exact (TSyncTPU.tsync_tU_ok ZtHrepU.hrep ClosedArmsU20Head.asm_hrep_head_rep_ex)
           | solve [eapply SyncZsTPU.lr_slotsync_zs_okU; first [repkit | exact ZdLawsHAU.srep_def_HA_ok | exact asm_srep_inf_mono]] | repkit ].

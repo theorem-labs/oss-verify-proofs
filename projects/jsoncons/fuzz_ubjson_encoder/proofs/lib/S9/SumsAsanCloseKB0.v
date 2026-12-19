@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the CONFIG_RSEQ flag; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/SumsAsanCloseKB0.v, lines 53-56, 66. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec StoreOk Hoare AgentLib.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AxSymExec3K AxSymExec3SoundK AxSymRun3K AsanPlanCoreK AsanPlanK AsanPlanSoundK.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanPopFree AsanPlanSoundSumsK SumsAsanSpecsKB0 AsanIStrncpyKB0 AsanPopFreeAsanKB0 Eb0PlanImagesK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.StoreOk S8.Hoare S8.AgentLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AxSymExec3K S8.AxSymExec3SoundK S8.AxSymRun3K S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanSoundK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanPopFree S8.AsanPlanSoundSumsK S9.SumsAsanSpecsKB0 S9.AsanIStrncpyKB0 S9.AsanPopFreeAsanKB0 S9.Eb0PlanImagesK.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 From LinuxProcessSemantics.LinuxProcessSem Require Import Run.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DeflCallLmF6a to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/DeflSlow6_4.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate window contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS DASImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -115,7 +118,7 @@ Proof.
   pose proof (zrh_PV _ _ _ _ _ _ _ HL) as HPV2.
   apartF 0%nat 1%nat A01. apartF 0%nat 2%nat A02. apartF 0%nat 3%nat A03. apartF 1%nat 2%nat A12. apartF 1%nat 3%nat A13.
   destruct (BoundInv.longest_match_shape X cur) as [ms Ems].
-  destruct (LMR RNG m S SP p X ra' regs cur Hret Hsc
+  destruct (DeflateWindow.Spec.find (LMR RNG m S SP p X ra' regs cur Hret Hsc
               ltac:(unfold ds6a_windowA; exact Cw) ltac:(unfold ds6a_prevA; exact Cp)
               ltac:(rewrite Lw; exact Hwb) ltac:(rewrite Lp; exact Hpb)
               ltac:(cbv [ds6a_SIZE]; lia_min)
@@ -136,8 +139,9 @@ Proof.
               ltac:(rewrite Lw; exact FW)
               ltac:(rewrite Lw; exact (wsr_shzK RNG W (2 * ws) ltac:(lia) ltac:(lia) FWw))
               ltac:(rewrite Lp; exact FP)
-              ltac:(rewrite Lp; exact (wsr_shzK RNG PV (2 * ws) ltac:(lia) ltac:(lia) FPw)))
-    as (R & m' & Hms & R10 & Hfr & Hsc' & Hag & HGR').
+              ltac:(rewrite Lp; exact (wsr_shzK RNG PV (2 * ws) ltac:(lia) ltac:(lia) FPw))))
+    as (R & m' & Hms & R10 & Hfr & Hsc' & Outside & HGR').
+  pose proof (DeflateBlock.Spec.outside Outside) as Hag.
   replace (zw LmatchApi6a.A6A_LONGEST_MATCH) with ((waddr! AddrAS.f_longest_match) : word) in Hms
     by (apply bv_eq; reflexivity).
   unfold LmatchApi6a.LM_FRAME6a in Hag.

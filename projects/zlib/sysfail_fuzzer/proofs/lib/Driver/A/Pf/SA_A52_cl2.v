@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -26,7 +27,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import SASpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells VmRepA DslMonad DslPrimD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzqStmtSA GzHandleSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmGzLeafRetStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require TellBodyA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SA_A52_walk.
@@ -108,7 +108,7 @@ Section Arm52Cl2.
     assert (U2 : bv_unsigned (wz (ac_s1 F)) = ac_s1 F) by exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.MState.unsigned_lit (ac_s1 F) S1R).
     assert (RPC : ret_pc (wz SA52_RET_TELL) = wz SA52_RET_TELL) by (apply bv_eq; vm_compute; reflexivity).
     unfold arm_regsSA in K |- *.
-    eapply (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.GzqLeafPfA.gztell_stmtSA_proof rc RNG Q pv
+    eapply (@InspectAsan.tell rc RNG Q pv
               (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g) (GzStateS.gz_skip g) (ac_lo F) m FR fc).
     - exact MI.
     - rewrite U2. exact STK.

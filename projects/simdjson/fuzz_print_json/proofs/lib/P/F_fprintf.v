@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,7 +9,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import SFModel Arr SysStep Image FP ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Bytes PropExec.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Spec Require Import Prelim Monad PrintfModel PrintfFormats Stdio Driver.
-From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.P Require Import Printf_lib F_memset F_memcpy F_fwritex F_pop_arg Printf_mlib F_printf_iface F_printf_core F_printf_snsink F_towrite F_vfprintf F_vsnprintf Printf_pieces Printf_stdio_iface F_vfprintf_stdout.
+From OSSVerify.Proofs.simdjson.fuzz_print_json.lib Require Import P.Printf_lib P.F_memset P.F_memcpy P.F_fwritex P.F_pop_arg U.Printf_mlib P.F_printf_iface P.F_printf_core P.F_printf_snsink P.F_towrite P.F_vfprintf P.F_vsnprintf U.Printf_pieces P.Printf_stdio_iface P.F_vfprintf_stdout.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.P Require Import Printf_bridge.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Spec Require Import PrintfModel.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import StoreFast.

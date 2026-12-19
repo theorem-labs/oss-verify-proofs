@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names and numbers changed; 1392 of its 1502 lines of code are new or changed and 901 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R14.v, with its module paths, module names and addresses changed; 1390 of its 1547 lines of code are new or changed and 1345 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R18 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x81858, 0x818d0], Inv_A81858 -> Inv_A818d0
    (turn b = 0).  0x81858 s2 := [s1+200] (= decl_slot fr); `beqz a0,81864` taken (a0 = 0, so the abort edge 0x81860
    is not reached); a4 := [s1+8] (= m + 16, the catalogue row of the round trip); a3 := the byte at (a4 >> 3) + s10,
@@ -26,8 +27,8 @@
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YK1j.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 B.Reusable.YK1j.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge Image.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
@@ -46,7 +47,7 @@ Open Scope Z_scope.
 
 Module ACx := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AFx := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
-Module YKa := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module YKa := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 
 (* Two `munch` / `wmono` constants are in scope here: Lib.Frame's (the callee contracts' and this file's
    statements') and A.Tk.UL.Frame's (the one Tac_slot's transports are stated with).  They have the same

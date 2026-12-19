@@ -1192,6 +1192,7 @@ Section UGen.
     split; [exact OL2|]. split; [exact OB2|].
     split.
     {
+      change (rw_cells psegs m3 dst [CB (length out) (Stdio.to_bytes out); CB (Z.to_nat (dlen - zlength out)) junk']).
       eapply (ShadowKitA.rw_cells_agree psegs _ m2 m3); [exact OUT2| exact AG3'|]. intros x Hx Hin.
       cbn [in_franges] in Hin. cbn [Cells.cells_size Cells.csize] in Hx.
       rewrite Nat.add_0_r, Nat2Z.inj_add, Z2Nat.id in Hx by lia.

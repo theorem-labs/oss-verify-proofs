@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Bulk.
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst SysStep FP.
@@ -129,9 +130,8 @@ Section GzPutIdleA.
     unfold GzRdOpsNrLeafPfAU.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
     unfold GzPutSAU.gzfwrite_zAU.
     apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (0, g) d st).
-    { unfold GzPut_m.gzfwrite_m, GzPut_m.gz_guard_w. cbv beta.
-      replace (gz_mode g =? GZ_WRITE) with false by (symmetry; apply Z.eqb_neq; exact NW).
-      reflexivity. }
+    { exact (Bulk.no_items g size nitems src buf (ZHooksS.hooksS ZHooksD.G0)
+        (ZHooksS.gs0 d) (Bulk.denied g (or_introl NW))). }
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned a3 p Ha3) as E0. subst a3.
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned sp _ eq_refl) as SPE.
     remember (bv_unsigned sp) as spz eqn:Espz in *.
@@ -197,11 +197,8 @@ Section GzPutIdleA.
     unfold GzRdOpsNrLeafPfAU.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
     unfold GzPutSAU.gzfwrite_zAU.
     apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (0, g) d st).
-    { unfold GzPut_m.gzfwrite_m. cbv beta.
-      match goal with |- (if ?c then _ else _) _ = _ => replace c with true end; [reflexivity |].
-      symmetry. unfold GzPut_m.gz_guard_w. rewrite HM, AG0, !Z.eqb_refl.
-      replace (gz_err g =? Z_OK) with false by (symmetry; apply Z.eqb_neq; exact EN).
-      reflexivity. }
+    { exact (Bulk.no_items g size nitems src buf (ZHooksS.hooksS ZHooksD.G0)
+        (ZHooksS.gs0 d) (Bulk.denied g (or_intror (conj EN AG0)))). }
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned a3 p Ha3) as E0. subst a3.
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned sp _ eq_refl) as SPE.
     remember (bv_unsigned sp) as spz eqn:Espz in *.

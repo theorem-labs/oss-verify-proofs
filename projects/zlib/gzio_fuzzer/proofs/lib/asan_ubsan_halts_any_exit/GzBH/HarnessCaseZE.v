@@ -20,6 +20,7 @@
     - Section hypotheses beside HarnessCaseZ's: the env laws ([env_laws]) and the stream relations' keep laws
       ([zrd_keep_law], [zri_keep_law]), all instance laws plain's harness instance proves. *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require ErrorTable.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -70,29 +71,15 @@ Lemma zerrmsg_rom : forallb (fun i => match seg_rom bsegs (wa (ZERRMSG_A + Z.of_
   (seq 0 80) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Lemma mrd_image : forall (m : mem) a, seg_rom bsegs a <> None ->
-  mrd bsegs m a = Some (match mrd bsegs m a with Some b => b | None => z8 end).
-Proof. intros m a H. unfold mrd. destruct (m a); [reflexivity|]. destruct (seg_rom bsegs a); [reflexivity | congruence]. Qed.
-
 (** An entry of [z_errmsg] reads whatever the memory holds there (the image's bytes, or bytes written since). *)
 Lemma zerrmsg_entry : forall (m : mem) (idx : Z), 0 <= idx < 10 ->
   exists bs, ro_cells bsegs m (ZERRMSG_A + 8 * idx) [CB 8 bs].
 Proof.
   intros m idx Hi.
-  set (A := ZERRMSG_A + 8 * idx).
-  set (f := fun i : nat => match mrd bsegs m (wa (A + Z.of_nat i)) with Some b => b | None => z8 end).
-  exists (map f (seq 0 8)).
-  assert (HR : forall i, (i < 8)%nat -> seg_rom bsegs (wa (A + Z.of_nat i)) <> None).
-  { intros i Hi8. pose proof zerrmsg_rom as R. rewrite forallb_forall in R.
-    specialize (R (Z.to_nat (8 * idx) + i)%nat ltac:(apply in_seq; lia)).
-    replace (ZERRMSG_A + Z.of_nat (Z.to_nat (8 * idx) + i)) with (A + Z.of_nat i) in R by (unfold A; lia).
-    destruct (seg_rom bsegs (wa (A + Z.of_nat i))); [discriminate | discriminate R]. }
-  split; [cbn [cells_wf cell_wf]; split; [rewrite length_map, length_seq; reflexivity | exact I]|].
-  cbn [cells_bytes cbytes]. rewrite app_nil_r.
-  split; [unfold A, ZERRMSG_A; lia|]. split; [rewrite length_map, length_seq; unfold A, ZERRMSG_A; lia|].
-  intros i Hi8. rewrite length_map, length_seq in Hi8.
-  rewrite nth_error_map, (nth_error_nth' _ 0%nat) by (rewrite length_seq; lia). rewrite seq_nth by lia.
-  cbn [option_map Nat.add]. exact (mrd_image m _ (HR i Hi8)).
+  destruct (ErrorTable.entry (seg_rom bsegs) ZERRMSG_A m idx zerrmsg_rom
+    ltac:(unfold ZERRMSG_A; lia) ltac:(unfold ZERRMSG_A; lia) Hi) as (bs & L & B).
+  exists bs. split; [cbn [cells_wf cell_wf]; split; [exact L|exact I]|].
+  cbn [cells_bytes cbytes]. rewrite app_nil_r. exact B.
 Qed.
 
 (** An entry's shadow byte is 0 (the table's zero shadow, [zsh]). *)

@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Arr.v at , lines 7-23, 26-126, 132-135, 140-141, 145-146, 154-154, 159-163, 168-279, 283-284, 293-325, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Arr.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 7-23, 26-126, 132-135, 140-141, 145-146, 154-154, 159-163, 168-279, 283-284, 293-325, comments removed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

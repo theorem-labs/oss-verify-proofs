@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.openssl.pem.lib.Lib Require Import ImageA Tac RzCPS NodesA
 From OSSVerify.Proofs.openssl.pem.lib.Malloc Require Import LhPure.
 From OSSVerify.Proofs.openssl.pem.lib.P Require Import Th_kit Fz_T_kit.
 From OSSVerify.Proofs.openssl.pem.lib.A Require Import Shadow RT_cg.
-From OSSVerify.Proofs.openssl.pem.lib.B Require Import Layout RT_iface RT_iface_pem D_defs D_kit D_agree D_clx R_cache_defs Fz_kit I_ut I_lkit Fz_chk Fz_fkit Fz_G_kit Th_mutex Fz_T_lock Fz_env Fz_M_malloc Fz_T_sk Fz_K_hash Fz_K_rep Fz_K_getrn Fz_K_retrieve Fz_K_skw Fz_K_sk Fz_I2_ppis Fz_K_pstw Fz_ukit.
+From OSSVerify.Proofs.openssl.pem.lib Require Import B.Layout B.RT_iface B.RT_iface_pem B.D_defs B.D_kit B.D_agree B.D_clx B.R_cache_defs B.Fz_kit B.I_ut B.I_lkit B.Fz_chk B.Fz_fkit B.Fz_G_kit B.Th_mutex B.Fz_T_lock B.Fz_env B.Fz_M_malloc B.Fz_T_sk B.Fz_K_hash B.Fz_K_rep B.Fz_K_getrn B.Fz_K_retrieve B.Fz_K_skw B.Fz_K_sk B.Fz_I2_ppis B.Fz_K_pstw A.Fz_ukit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

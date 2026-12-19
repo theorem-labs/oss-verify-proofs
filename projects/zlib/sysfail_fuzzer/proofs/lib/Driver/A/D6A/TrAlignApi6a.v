@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -30,9 +31,9 @@ Definition tr_align_run6aF : Prop :=
     rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) -> rng RNG (sp - FB_FRAME6a) FB_FRAME6a ->
     rng RNG S dsl_SIZE -> rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) ->
     rng RNG (p_pending_buf p) PBL -> rng RNG (shadow_of (p_pending_buf p)) (Z.of_nat (nshz (p_pending_buf p) PBL)) ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_ALIGN) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (tr_align ds)
-      /\ (forall r : reg, reg_in r TA_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_ALIGN) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (tr_align ds)
+      (Tree.Result.stack None regs TA_CLOB6a).
 
 End FXG.

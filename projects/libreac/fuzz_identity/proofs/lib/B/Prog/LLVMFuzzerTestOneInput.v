@@ -7,6 +7,7 @@
    relocated core are parameters of the Section, and the measured needs of this build's entry (events, live
    bytes, stack) are stated beside it. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput (fuzz_identity.asan-ubsan 0x80774 = BASE + AF_LLVMFuzzerTestOneInput, 0x208c bytes, 2083
    slots): the ASan+UBSan-build contract of the harness entry, and the Section the walk is proved in. No walk here.
 
@@ -55,7 +56,7 @@ reac_box_name reac_identity_fw_str reac_identity_init reac_identity_ingest reac_
 (* The plain model of reac_box_name: the stem strings (bn_STEM). *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require disco_box_name_model.
 (* The wrappers' and the shadow fill's contracts. *)
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3b.v, with its module paths, module names and numbers changed; 884 of its 966 lines of code are new or changed and 1993 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F13.v; 542 of its 570 lines of code are new or changed and 938 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F14.v -- GLUE for stage seg_F14 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:784).  Written by a Theorem Labs lane (piece W4c); single writer.  rule 24: no function
    proved (stage glue of a walk).  Pattern: glue-pattern.md (a working note, not in this delivery).
@@ -91,13 +92,13 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG0n 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG0d Reusable.YC5d Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge B.Prog.ImgBounds.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.SlotInv Prog.RcFrag Prog.RcFragLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ctrl_identity_fragment_c A.Prog.bcmp_wrap_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F13 A.Prog.Seg.F14 A.Prog.Seg.F15.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F14F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit A.ACtlG.KitMem.
@@ -296,7 +297,7 @@ Proof.
   destruct (Z.eq_dec v280 0) as [Hv0 | Hvn].
   - (* ===== [A+280] = 0: the bcmp wrapper call, exit cut C_A82174_at (Seg/F14.v:415-784) ===== *)
     rewrite Hv0 in H280, Hv280b, Hv280s.
-    destruct (A.Spec.StrFun.memcmp_model_total (A.Prog.SlotModel.t_FG (ACtlCut.c_in cx) j)
+    destruct (B.Spec.StrFun.memcmp_model_total (A.Prog.SlotModel.t_FG (ACtlCut.c_in cx) j)
                 (ACtlCutP.frrec cx j fr phi) 72
                 ltac:(rewrite A.Prog.Seg.F13.t_FG_length; lia)
                 ltac:(rewrite Hrlen; lia)) as (vcmp & Hmm).
@@ -404,7 +405,7 @@ Proof.
             unfold A.ACfn.LLVMF_STK; lia.
         - exact (A.ProgBridge.rng_bytes_RNG_W _).
         - apply A.ProgBridge.rng_of_visible. pose proof (A.ProgBridge.img_vis_W W3) as HI.
-          unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in HI. exact HI.
+          unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in HI. exact HI.
         - apply (A.ACtlG.KitMem.kitmem_rng_win B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HJ);
             unfold A.ACfn.LLVMF_STK, A.Prog.bcmp_wrap_c.BCMP_WRAP_K; lia.
         - apply (A.ACtlG.KitMem.kitmem_rng_frame B LAWS ly3 S3 W3 mem3 md3 6 (ACtlCut.c_fpos cx) _ _ HAR Hin);
@@ -477,7 +478,7 @@ Proof.
                             A.Prog.reac_ctrl_identity_fragment_c.REAC_CTRL_IDENTITY_FRAGMENT_K; lia)) as (_ & ST2).
         apply (A.ACtlG.KitMem.kitmem_grows_munch_stk (Reusable.YA0n.w_H W3) mem3 m'
                  (sp - A.Prog.bcmp_wrap_c.BCMP_WRAP_K) sp MU ST2).
-        unfold A.Prog.ImgBounds.IMG_HI, A.Prog.bcmp_wrap_c.BCMP_WRAP_K. lia.
+        unfold B.Prog.ImgBounds.IMG_HI, A.Prog.bcmp_wrap_c.BCMP_WRAP_K. lia.
       * exact Hhid'.
       * exact Hsbm.
       * intros a Ha. apply A.ACtlG.KitMem.kitmem_awr_win. unfold A.ACfn.LLVMF_STK, A.Prog.bcmp_wrap_c.BCMP_WRAP_K in *.

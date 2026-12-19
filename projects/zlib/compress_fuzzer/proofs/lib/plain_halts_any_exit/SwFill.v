@@ -26,6 +26,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngMode
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import
   GtAdlerChunk GtCrcChunk SwWin.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_SwFill () := KReplay.lz_vm "##LMI:9OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit4Spec8PngModel5Chunk8DeflGeom00I47Corelib7Numbers7BinNums1Z00!tLr7Deflate3LSt!t'|5ZStrm00C56Stdlib6ZArith6BinInt1Z3leb!sC=addC!w:w9dg_w_size!t,x;dg_max_distC!vwy;ls_strstart!yM,4Init9Datatypes4bool!ym/!sF$5Logic2eq!s@4!s`-prod!w}?eqb!vYx4zlen!vRz5zs_inK!|s?1K!v0A!sF>!w2$1C!sF;3f!xz|:slide_hash!|v>tb!tMz?setL_block!zM$!tR=su!tR{=ls!tP/!t3z!u_$!}+'!vl~L_match!uB~!vO$!t3~!t3%;!uB$window!t1z8win_mov!#7or4Base3u32!wF~!v7%!#9|u!t3'<ls_lookahead!t2z9!u?+!t/~inse!zd~etL!t1&!#8,A!x|{7fw_see!wj{>!uX$!xx~!xx$!}A$bli!#?v=list00!tN{read_buf!#<r<sndK!#AC:1!xJ~stepC8!t,b6SwFill7fwp_pre!svk8fwp!w}$".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -89,10 +91,7 @@ Lemma fw_step_shape : forall g wrap l st,
                               (fst (fwp_pre g l))),
           snd (read_buf wrap (snd (fwp_pre g l)) st)).
 Proof.
-  intros g wrap l st.
-  unfold fw_step, fwp_pre, fwp_slide, fwp_blit. cbv zeta.
-  destruct (Z.leb (dg_w_size g + dg_max_dist g) (ls_strstart l));
-    destruct (Z.eqb (zlen (zs_in st)) 0); reflexivity.
+  ltac2:(KReplay.run1z (kr_t_SwFill ()) [] "##I8p%1p%2p'2g0000g001PS1!s-$nS11g003KS12g004jg005GS13g005dS14f3O1g007Cf3O1O2g008dS15f1O1O2S16g00:GS17Q17g00:gS18g00;AS19Q19Q17Q1!sO$:Q12O2S1;!s9$;g00;aS1<g00<>S1=g00=XS1>f2O1!t?$?5S1?!t>$?SS1@Q!sg$Q1@!sx%g00@3S1Ag00@SS1BQ11Q10!sB$9!s2%O2S1Cf0!sX$1Q!uc$A0S1Df5!sh+BRS1EQ15g00BoS1Fg00DVS1Gg00E3S1Hg00FXS1IQ1G!sL%H=S1JQ!sG$IdS1Kg00KIS1Lg00LlS1MQ1?Q14f5O1!sY$!s0$g00NLS1N!s8$Gg00OdS1O!vt&QIS1P!vw%Q15!s/%O1S1Q!uo$RmS1R!s;$4f3O2S1SO1!s|&O2Q1SO2S1T!s90TO2S1U!s90UO2S1VO1S1Wg00TNS1XQ1V!x9&UoS1YQ1WQ1VO2Q1Vn010!s#$2010!se$3Q1Q!st+O4S1Z!vp+f3Q1QO4S1[!s]00S1\O3S1]O4f2O4Q!x&7WRS1^g00X2S1_f5g00YQS1`!t=$PQ!vo$[7S1aQ1Bg00\WS1bQ10O1Q!zc$]7S1cf4g00^WS1d!xj'\O3f2O3S1eO3S1f!ss$5Q1]O1!s{$]!v-%R!s0%3Q1]O2S1gO1Q1=Q1f!sD%gO2O!u'$dQ!tA,Q1eO3O4!v;1S1hQ1hO3f0Q1<!si$>!{z$1Q1?O2S1i!uc$7Q18Q!{Z'!zL&!v'0Q1AQ!z},!vx&Q1Df6!sF'E!u<$F!yV$HQ!zL'Q!zG$Q1KQ1LQ!z8+6!z8+!s0$!z3&Q1Of4!u|$f4!z%'4!z%'j!v3$!s6$4f4O2S1k!yV%6!sQ%kO2S1l!s90lO2S1m!s90mO2S1nO1S1oQ1XQ1n!s=%YQ1oQ1nO2Q1n!yr8j!sj+O4S1pO3S1q!{T$!yN6Q1^Q1_f6Q!y?-Q!y:$!wr0cf5Q!y',pO3f3O3S1rO3S1s!y''q!y'&q!y'+q!y'%qO2S1t!y'&s!sD%t!y'9r!y'7uQ1uO3f0g00_4S1v!xk$!xcAZO3S1w!|<%O2Q!sZ<!ut$5!utD4!ut-Z!{y'xO3S1y!ut'w!ut&w!ut+w!ut%wO2S1z!ut&y!sD%z!ut9xO3O4O2i201bn0112001!u{%pB2120Q!{h`f4Q1jO4S1{O3S1|!y%p{!y%'}O3S1~!v3'|!v3&|!v3+|!v3%|O2S20!v3&~!sD$20!v39}!y%2001S21Q21!#3-$!x|G[O3S22!x|x[!x|&23O3S24!uo&22!uo%22!uo'!s0$3Q22O2S25!uo%2!#3@$25!uo823!x|%!xw-0!xw'!y39!y&,!#6=+0!#6=+26!vFC7Q1CQ16!yH+Q1Df3!#62V3O!#62&!s0$!#62,!t\$P!#@x$Q!#A%&O1S27!#62$1O1O4f1O2S28O1!sh&O2Q28O2S29!s909O2S2:!s90:O2S2;O1S2<Q1XQ2;!#62&2<Q2;O2Q2;!#62627!sj+!{y&!|?$1Q27!#4=10S2=O3S2>O4f0!|M>3!y\D2!y\,2=O3f0O3S2?O3S2@!y\'>!y\&>!y\+>!y\%>O2S2A!y\&@!uq%A!y\9?!#6P52BQ2BO3e!yI%g00_Nf3f2f1!uI%!yX$!yDCg00`mf3!wq%CO3S2D!v1Cg00b=!v#AC!v#'EO3Q2D!uI9E!~p40O3ei212stpB0121i221l!s1$2i234wrap!s4$3i241g!s1$4o").
 Qed.
 
 (** ** 3. Frame lemmas: the hash bookkeeping never touches the region *)

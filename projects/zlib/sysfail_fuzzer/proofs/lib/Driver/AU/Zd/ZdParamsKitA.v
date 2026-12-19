@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Slide Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface DeflateState Deflate DeflateLz.
@@ -21,11 +22,7 @@ Definition dp_rowA (X : deflate_state) (nl : Z) : deflate_state :=
 Lemma slide_loop_getA : forall a n ws i, n = arr_len a -> 0 <= ws ->
   (forall j, 0 <= j < arr_len a -> 0 <= arr_get a j < 65536) -> 0 <= i < n ->
   arr_get (slide_hash_loop (Z.to_nat n) a n ws) i = (if ws <=? arr_get a i then arr_get a i - ws else 0).
-Proof.
-  intros a n ws i En Hws R Hi. rewrite (DeflateInvHash.slide_hash_loop_get (Z.to_nat n) a n ws i) by first [lia | exact R].
-  replace ((0 <=? i) && (i <? n)) with true by (symmetry; apply andb_true_iff; split; [apply Z.leb_le | apply Z.ltb_lt]; lia).
-  reflexivity.
-Qed.
+Proof. exact Slide.Spec.model. Qed.
 #[local] Abbreviation mem := (word -> option byte).
 Lemma kitp_cell_eqmodA : forall (m : mem) a (w : nat) v v',
   MemRel.cell Segs6a.s6a_segs m a w v -> v mod 2 ^ (8 * Z.of_nat w) = v' mod 2 ^ (8 * Z.of_nat w) ->

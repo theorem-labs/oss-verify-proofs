@@ -21,6 +21,7 @@
     top (am6c, d58b8a81) and unit-d's rgAS (e3fd14c1) both tops take the F contract, so SM0 is
     stack_malloc_contractVF RT 0 (W5A/A/RT_ifaceVF,           ) in place of stack_malloc_contractV RT 0. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Input Private.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.SliaPin.S_W5N_P_Z_infl_defs.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Permutation.
@@ -175,10 +176,11 @@ Definition inflG_post (R : zrepsA) (fl : Z) (Σ : rts RT) (ra sp gp tp s0 s1 s2 
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (Q, Q + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksN w As (i_wszA is))) m m'
-         /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (Q + zlength bs) ao' (i_total_out za is') p1' p2')
-         /\ ni' = P + (zlength inp - ai')
-         /\ Zlib_iface.zr_iA R m' S (i_chunksN w' As (i_wszA is')) is'
-         /\ bytes_at asegs m' Q (to_bytes (zstore old 0 bs)))
+         /\ Input.receive
+              (fun i b t o c z => rw_cells asegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunksN w' As (i_wszA is')) is') m'
+              P (zlength inp) ni' ai' (i_total_in za is') Q (zlength bs) ao' (i_total_out za is')
+              (fun xs => bytes_at asegs m' Q (to_bytes xs)) zstore old bs)
        /\ Permutation (rt_live RT Σ') (i_chunksN w' As (i_wszA is') ++ base) /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_vsh RT Σ' = rt_vsh RT Σ
        /\ rt_credit RT Σ - (if i_wantsPA_fl fl inp is aout w then mcost (i_wszPA fl inp is aout) else 0)

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface DeflateState.
@@ -27,14 +28,7 @@ Definition ds6a_scalarsI (m : mem) (S : Z) (p : ds_ptrs) (ds : deflate_state) : 
 
 Lemma scalarsI_ofA : forall (m : mem) S p ds, DS6a.ds6a_scalars m S p ds -> ds6a_scalarsI m S p ds.
 Proof.
-  intros m S p ds H.
-  exists (nth 37 (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc ds p S) 0,
-          nth 39 (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc ds p S) 0,
-          nth 40 (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc ds p S) 0,
-          nth 42 (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc ds p S) 0,
-          nth 43 (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc ds p S) 0,
-          nth 45 (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc ds p S) 0).
-  unfold TrInitApi6a.dvals6a. cbv beta iota zeta. rewrite !OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd.ZdResetA2.list_upd_sameA. exact H.
+  intros m S p ds H. exact (Tree.Result.forget_scalars _ _ _ _ S p m ds H).
 Qed.
 
  

@@ -8,6 +8,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamDef.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* THE SEAM'S FAMILY, and why the seam's statement has the shape it has.
 
    The statement, `sh_avfprintf_icpt_realizesUx`, has one home: omx-clap-core/fuzz_manifest's lib/A/FMsnprintfSx.v,
@@ -52,7 +53,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0n YG0d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf B.Rt.RtPFShared.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeamBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require Mem.

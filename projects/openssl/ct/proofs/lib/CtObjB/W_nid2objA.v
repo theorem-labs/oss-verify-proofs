@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -16,11 +17,11 @@ From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Malloc Prog Prelim BnBa
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import Layout RT_iface RT_client_kit D_defs D_cs I_lkit GDesc.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnMem BnTacX.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
-From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import AsKit AsLoop.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import BnAsan.AsKit BnAsan.AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitB Require Import RT_iface2 LibKitA ARun BnHeapA ImplA ImplAX BnIfaceA AsStruct RtCallA UnwindA AsStruct2 AsByte.
 From OSSVerify.Proofs.openssl.ct.lib.CtFrameB Require Import AFrameKit AFrameCall AFrameTac.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require ApObjRep.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApRepDefs ApRep ApIface ApFrame ApObjRep Fr_OBJ_nid2obj.
 From OSSVerify.Proofs.openssl.ct.lib.CtObjB Require Import ObjLookupStmtA ObjTabA.

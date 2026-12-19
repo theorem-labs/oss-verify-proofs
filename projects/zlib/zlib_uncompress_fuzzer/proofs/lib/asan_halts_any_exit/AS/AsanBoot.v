@@ -2,18 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* AS/AsanBoot = our text + 's own edits to theories/Common/AsanBoot.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Boot gains VSEGS + VSEGS_nx + VSEGS_res; asan_boot(_shape) over the run's list ASEGS ++ VSEGS; the node lemmas get the tail *)
+(* split: Section Boot gains VSEGS + VSEGS_nx + VSEGS_res; asan_boot(_shape) over the run's list ASEGS ++ VSEGS; the node lemmas get the tail *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.World Require Import Tgt_zlib_uncompress_fuzzer_asan.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import
-  PropExec ShapeAlg SpinAlg AgentLib AsanAcct AsanAcctImages AxSymExec3 AxSymExec3Sound AxSymRun3
-  AsanPlanCore AsanPlan AsanPlanSound AsanPlanSound2 AsanPlanImages AsanInit
-  AsanNodesIface AsanNodesMmA AsanNodesMmB SumsAsanClose AsanNodesStartX AsanNodesStartXAsan AsanNodesWJoin AsanStartup
-  StartupPlanAsan StartupHSAsan AsanStartupCert AsanStartupCertB AsanStartupCertC AsanStartupCertD
-  StartupPlan2Asan StartupHS2Asan AsanStartupCert2 AsanRenum StartupHSAsan727.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress_fuzzer_asan.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import ShapeAlg SpinAlg AgentLib AsanAcct AsanAcctImages AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound AsanPlanSound2 AsanPlanImages AsanInit AsanNodesIface AsanNodesMmA AsanNodesMmB SumsAsanClose AsanNodesStartX AsanNodesStartXAsan AsanNodesWJoin AsanStartup StartupPlanAsan StartupHSAsan AsanStartupCert AsanStartupCertB AsanStartupCertC AsanStartupCertD StartupPlan2Asan StartupHS2Asan AsanStartupCert2 AsanRenum StartupHSAsan727.
 Unset Lia Cache.
 Import ListNotations.
 Import AX2. Import AX2S. Import AP. Import APS.

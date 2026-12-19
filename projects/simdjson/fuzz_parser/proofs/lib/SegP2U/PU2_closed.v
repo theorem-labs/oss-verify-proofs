@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Import AxSymExec3.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegA Require Import MuslMemU.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegN Require Import SFPU_sum PFFU_sum.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegU2 Require Import U2_defs.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegN Require Import SFPCU_sum PFFCU_sum.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import Plain.RunDraw.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require PC_s12iface ROpNew_nt RF_malloc_spec RF_free_spec.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegP2U Require PU2_main.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegN Require NUMU_sound.

@@ -834,6 +834,8 @@ End GzInitProofU.
 
 
 
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrepare Require Spec Ubsan.
+
 Section GzInitProofUPlaced.
   Context {rc : runConstT}.
   Variable str_out : Z -> Z -> Prop.
@@ -841,17 +843,24 @@ Section GzInitProofUPlaced.
     (forall x, a <= x < a + n -> Mem.ro_addr psegsUS (Z_to_bv 64 x) = true) -> str_out a n.
   Hypothesis GZE : @GzOpenSU.gz_error_spec_sU_stmtD rc psegsUS AddrUS.d_fabsent CC.gzc_RHEAPU CC.gzc_rpresU
                      CC.gzc_lbl_relU CC.gzc_sched_repU CC.gzc_sched_fpU CC.gzc_rauxv_okU str_out CC.gzc_RATPU
-                     CC.gzc_prelro0U CC.gzc_rclientU AddrUS.f_gz_error CC.gzc_bmapU GzRepsC.gz_defrepC GzRepsC.gz_infrepC
+                     CC.gzc_prelro0U CC.gzc_rclientU AddrUS.f_gz_error CC.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC
                      GzWriteDSU.GZERROR_DEPTH_U.
   Hypothesis DINIT : @GzDeflInitCalleeS.dinit_gz_spec_zS_stmt rc psegsUS AddrUS.d_fabsent CC.gzc_RHEAPU CC.gzc_rpresU
                        CC.gzc_lbl_relU CC.gzc_sched_repU CC.gzc_sched_fpU CC.gzc_rauxv_okU CC.gzc_RATPU CC.gzc_prelro0U
-                       CC.gzc_bmapU GzRepsC.gz_defrepC AddrUS.f_deflateInit2_ ZdStmtDU.U_ZLIB_VERSION_STR
+                       CC.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC AddrUS.f_deflateInit2_ ZdStmtDU.U_ZLIB_VERSION_STR
                        ZdStmtDU.ZD_STACK_U.
+
+  Theorem init_link : GzipPrepare.Spec.contract GzipPrepare.Spec.Initialize
+      (GzipPrepare.Ubsan.image GzWriteDSU.GZINIT_DEPTH_U GzWriteDS.GZINIT_TICKS_D GzipPrepare.Spec.Initialize).
+  Proof using DINIT GZE GZ_STR_OUT_RO rc str_out.
+    apply (GzipPrepare.Ubsan.lift GzWriteDSU.GZINIT_DEPTH_U GzWriteDS.GZINIT_TICKS_D GzipPrepare.Spec.Initialize).
+    exact (gz_init_proofU_loc str_out GZ_STR_OUT_RO GZE DINIT).
+  Qed.
 
   Theorem gz_init_proofU :
     @GzWriteSUc.gz_init_stmtU rc CC.gzc_RHEAPU CC.gzc_rpresU CC.gzc_lbl_relU CC.gzc_bmapU CC.gzc_sched_repU
-      CC.gzc_sched_fpU CC.gzc_rauxv_okU CC.gzc_RATPU CC.gzc_prelro0U GzRepsC.gz_defrepC GzRepsC.gz_infrepC.
+      CC.gzc_sched_fpU CC.gzc_rauxv_okU CC.gzc_RATPU CC.gzc_prelro0U OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC.
   Proof using DINIT GZE GZ_STR_OUT_RO rc str_out.
-    exact (gz_init_proofU_loc str_out GZ_STR_OUT_RO GZE DINIT).
+    exact (GzipPrepare.Ubsan.lower GzWriteDSU.GZINIT_DEPTH_U GzWriteDS.GZINIT_TICKS_D GzipPrepare.Spec.Initialize init_link).
   Qed.
 End GzInitProofUPlaced.

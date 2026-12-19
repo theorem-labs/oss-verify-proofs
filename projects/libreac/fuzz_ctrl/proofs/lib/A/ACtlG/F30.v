@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F34.v, with its module paths and module names changed; 702 of its 781 lines of code are new or changed and 1173 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F34.v, with its module paths and module names changed; 768 of its 850 lines of code are new or changed and 699 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F30.v -- GLUE for stage seg_F30 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    `Hypothesis seg_F30`, :836 (at head; :648 at a working branch, ACtl.v blob 84ef756918c)).  Written by
    a Theorem Labs lane, one writer.  Pattern: glue-pattern.md (a working note, not in this delivery)
@@ -152,7 +153,7 @@ Local Notation getrC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.get
 Local Notation fpR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_regs.
 Local Notation fpC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_csr.
 Local Notation romC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.seg_rom.
-Local Notation romA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom.
+Local Notation romA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom.
 Local Notation reg_get := LinuxProcessSemantics.Riscv.Sem.reg_get.
 
 (* ---------------------------------------------------------------------------------------------------------

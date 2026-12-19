@@ -1,4 +1,4 @@
-(** PORTED 2026-08-19 (Q4, zlib-rt) from the libpng-quiet-w8 farm,
+(** PORTED 2026-08-19 (Q4, zlib-rt) from the libpng-quiet-w8 cluster,
     GtLenProv.v, source md5 — verbatim except
     the [From Gw] require rewrite at the landing note's direction. *)
 

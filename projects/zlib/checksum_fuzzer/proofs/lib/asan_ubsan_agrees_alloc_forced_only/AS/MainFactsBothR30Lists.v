@@ -3,8 +3,10 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* s7: the lists and constants of AS/MainFactsBoth.v AS GRADED, under names with the suffix _g30: read only by that text's 10 lemmas against the earlier-form states; made by a tool from the graded bytes; no number of this text is ever relocated *)
 From Stdlib Require Import ZArith NArith List Bool.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlan MainExport MainHint StartupHS2Both.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import StartupHSBoth727 AsanRenum.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlan MainExport MainHint.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import StartupHS2Both.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import StartupHSBoth727.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanRenum.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.

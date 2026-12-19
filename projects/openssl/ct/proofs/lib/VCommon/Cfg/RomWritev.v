@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from openssl/punycode's writev_rob (Lib/Nodes.v) and the read lemmas of openssl/hashtable's Common/Cfg/RomWritev.v, with this unit's module paths, to show that writev's check is the same over a larger read-only backing when the reads it makes succeed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-11 (LPS 08b1429): writev's check is the same for a larger read-only
    backing, when the reads it makes succeed.
 
@@ -19,7 +20,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import SimInv CatSim FileSim.
+From OSSVerify.Proofs.openssl.ct.lib Require Import AS.SimInv VCommon.CatSim VCommon.FileSim.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon Require LibWritev.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require RelSpec.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Cfg Require Import RomBase.

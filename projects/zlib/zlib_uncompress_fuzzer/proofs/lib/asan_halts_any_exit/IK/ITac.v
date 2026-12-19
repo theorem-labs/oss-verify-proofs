@@ -138,7 +138,7 @@ Ltac zlia_pairs_go G p q ob u w :=
   zpairs_conj G p q ob u w romlo;
   lazymatch goal with
   | _ : zsepmark _, _ : zsepmark _, _ : zsepmark _, _ : zsepmark _ |- _ => fail "zlia_pairs: more than 3 facts"
-  | _ : zsepmark _ |- _ => zpairs_revert; OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK.ZPrune.zlia_t1
+  | _ : zsepmark _ |- _ => zpairs_revert; OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1
   | _ => fail "zlia_pairs: no pair in the goal"
   end.
 Ltac zlia_pairs :=
@@ -152,7 +152,7 @@ End FXG.
 Ltac zlia ::=
   first
   [ zlia_pairs
-  | solve [ OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK.ZPrune.zlia_t1 ]
+  | solve [ OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1 ]
   | zfastfail;
     first
     [ zlia_sep_guess
@@ -169,7 +169,7 @@ Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan
 End FXG.
 Ltac zlia_chk :=
   lazymatch goal with
-  | |- ?G => tryif (let X := fresh in assert (X : ~ G) by OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK.ZPrune.zlia_t1) then fail else zlia
+  | |- ?G => tryif (let X := fresh in assert (X : ~ G) by OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1) then fail else zlia
   end.
 Ltac zlia_nodisj := lia.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.PropExec.FPState}.
@@ -213,8 +213,8 @@ Ltac zstore_ok_solve ::=
       match goal with
       | H : mem_wr segs M ?a ?len |- _ =>
           solve [ apply (store_ok_of_mem_wr segs M a len A k H);
-                  [ OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK.ZPrune.zlia_t1
-                  | cbn [Z.of_nat]; OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK.ZPrune.zlia_t1 ] ]
+                  [ OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1
+                  | cbn [Z.of_nat]; OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1 ] ]
       end
     | match goal with
       | H : mem_wr segs M ?a ?len |- _ =>

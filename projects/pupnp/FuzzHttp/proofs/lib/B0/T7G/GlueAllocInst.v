@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the 27- or 29-pair auxv; the launch's input, mmap base and entry draw). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -10,7 +11,7 @@ From OSSVerify.pupnp.FuzzHttp.images Require Import AsanUbsan.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.ASN Require Import MainExport MainFactsBoth B0Img MainEntryBoth B0Handoff B0LZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import ALayout AFakeInst.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7 Require Import RealizeS SeamA0 A0Prog.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import A0.T7.RealizeS B0.T7.SeamA0 B0.T7.A0Prog.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7A0 Require Import RDriverA_ctx.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7G Require Import GlueKit GlueA0 GlueAllocLay GlueAllocInit.
 Import ListNotations.

@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F36.v, with its module names and numbers changed; 315 of its 421 lines of code are new or changed and 2983 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F38.v, with its module paths and module names changed; 98 of its 187 lines of code are new or changed and 332 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -44,8 +45,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts.
@@ -57,7 +58,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
 (* The plain lib/Prog files also load lib/Reusable/YK11, so the short name YK11 is the plain one here; the slot's
    cuts are stated with the image-A one, which this alias names (Seg/F38.v's own text). *)
-Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Import AYK.
 (* ExecF/StepF re-open bv_scope on Import; our Z arithmetic needs Z_scope on top (as in Seg/F31F.v). *)
 Open Scope Z_scope.
@@ -165,11 +166,11 @@ Proof.
     x26 x27 x28 x29 x30 x31 Fr fcs m A aa bb cc jv -> -> -> Hj HA0 HA1 R216 R224 Hbb Hcc Haa Hne
     RG216 RG224.
   step. step. if_cases HC1; [f38_bad HC1|].
-  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia. step.
+  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia. step.
   step.
-  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia. step.
+  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia. step.
   step. step.
-  rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. rewrite ?f38_swrap by lia.
+  rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. rewrite ?f38_swrap by lia.
   step. if_cases HC2; [apply evtF_done; reflexivity | f38_bad HC2].
 Qed.
 
@@ -228,11 +229,11 @@ Proof.
     x26 x27 x28 x29 x30 x31 Fr fcs m A aa bb cc jv -> -> -> Hj HA0 HA1 R216 R224 Hbb Hcc Haa Heq
     RG216 RG224.
   step. step. if_cases HC1; [f38_bad HC1|].
-  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia. step.
+  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia. step.
   step.
-  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia. step.
+  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia. step.
   step. step.
-  rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. rewrite ?f38_swrap by lia.
+  rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. rewrite ?f38_swrap by lia.
   step. if_cases HC2; [f38_bad HC2|].
   step. apply evtF_done. reflexivity.
 Qed.

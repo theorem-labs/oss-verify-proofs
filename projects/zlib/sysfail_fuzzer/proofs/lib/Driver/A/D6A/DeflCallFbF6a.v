@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -147,15 +148,15 @@ Definition tfb_run9
     | None => True
     | Some _ => (stored_len <> 0 -> rng RNG bufp stored_len /\ win_shad_rng RNG bufp stored_len)
     end ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw TreesApiF6a.A6A_TR_FLUSH_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (tr_flush_block ds buf stored_len last)
-      /\ cell s6a_segs m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
-      /\ trees_rod_clearA m' /\ AHEAPa L RNG st LB m'
-      /\ stk_shz0 s6a_segs m' sp TreesApiF6a.TFB_FRAME6a
-      /\ (forall r : reg, reg_in r TreesApiF6a.TFB_CLOB6a = false -> getr R r = getr regs r)
-      /\ FrameA.fk_keep_out [(S, dsl_SIZE); (p_pending_buf p, PBL); (sp - TreesApiF6a.TFB_FRAME6a, TreesApiF6a.TFB_FRAME6a);
-                             (p_strm p + 88, 4)] LB mem m'.
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw TreesApiF6a.A6A_TR_FLUSH_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (tr_flush_block ds buf stored_len last)
+      (fun R m' => cell s6a_segs m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
+        /\ trees_rod_clearA m' /\ AHEAPa L RNG st LB m'
+        /\ stk_shz0 s6a_segs m' sp TreesApiF6a.TFB_FRAME6a
+        /\ (forall r : reg, reg_in r TreesApiF6a.TFB_CLOB6a = false -> getr R r = getr regs r)
+        /\ FrameA.fk_keep_out [(S, dsl_SIZE); (p_pending_buf p, PBL); (sp - TreesApiF6a.TFB_FRAME6a, TreesApiF6a.TFB_FRAME6a);
+                             (p_strm p + 88, 4)] LB mem m').
 
 Lemma shrng_subB : forall RNG P n P' n', rng RNG (shadow_of P) (Z.of_nat (nshz P n)) -> 0 <= P <= P' -> 0 < n' ->
   P' + n' <= P + n -> rng RNG (shadow_of P') (Z.of_nat (nshz P' n')).

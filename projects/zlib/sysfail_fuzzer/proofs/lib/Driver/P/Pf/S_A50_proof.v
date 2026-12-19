@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -41,7 +42,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRunNoWf GzBo
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzGrowArmsS GzGrowArmsS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require BudKeepD.
 From Stdlib Require Import Permutation.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqLeafPf GzqRepCellsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzSeekPSK.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzSeekRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_siteGS hget0_siteS hgetN_siteS hgetN_siteS_proof.
@@ -1728,7 +1729,7 @@ Section Arm50S.
       pose proof (GzqRepCellsP.gzrep_bounds psegsS GzRepsC.gz_defrepC GzRepsC.gz_infrepC m6 _ pv g1 GREP6) as (_ & _ & GR6).
       destruct (GzqLocalsP.gzrep_gzerror_cells psegsS GzRepsC.gz_defrepC GzRepsC.gz_infrepC m6 _ pv g1 GREP6 P0) as (ma & GE).
       destruct GE as (GE1 & GE2 & GE3 & GE4 & GE5 & GE6 & GE7 & GE8).
-      eapply (GzqLeafPf.gzerror_stmtPS_proof _ pv (ac_sp F - 336 + 64) (GzStateS.gz_mode g1) (GzStateS.gz_err g1) ma m7 F6 fc6).
+      eapply (InspectPlain.error _ pv (ac_sp F - 336 + 64) (GzStateS.gz_mode g1) (GzStateS.gz_err g1) ma m7 F6 fc6).
       { exact MI7. }
       { right. split; [exact GE1|]. split; [exact GE2|]. split; [exact GE3|]. split; [exact GE4|]. split; [exact GE5|].
         split; [apply TRH7; [exact GE6| cbn [cells_size csize]; clear - PVR; lia]|].
@@ -2523,7 +2524,7 @@ Section Arm50S.
           rewrite (proj2 (Z.eqb_neq pv 0)) by lia.
           destruct ((GzStateS.gz_mode g =? GzStateS.GZ_READ) || (GzStateS.gz_mode g =? GzStateS.GZ_WRITE)); cbn [negb]; [|reflexivity].
           rewrite <- (Z_to_bv_mod64 (SysState.s64 _)), <- (Z_to_bv_mod64 (GzStateS.gz_pos g + _)). rewrite s64_mod64_50. reflexivity. }
-        eapply (GzqLeafPf.gztell_stmtPS_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g)
+        eapply (InspectPlain.tell _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g)
                   (GzStateS.gz_skip g) m5 FR fc); [exact MEMI5| right; exact GC|].
         intros y11'' y12'' y13''. rewrite EV.
         rewrite (ret_pc_even S50_RET_TELL) by (unfold S50_RET_TELL; vm_compute; first [reflexivity | split; [discriminate | reflexivity]]).

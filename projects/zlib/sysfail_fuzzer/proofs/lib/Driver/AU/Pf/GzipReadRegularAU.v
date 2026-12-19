@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReader Require Results.
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF.
@@ -11,35 +12,20 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS GzRea
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZliftDexitA GzWriteSAU GzRepsCAU GzReadSAUW2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzRhinvCAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipReadAfterAU GzipReadPublicZeroAU GzipGetcReadTraceAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipGetcReadTraceAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 Import ListNotations. Local Open Scope Z_scope.
 Local Notation handle := (GzWriteSAU.gz_ahandleAU GzRepsCAU.gz_defrepCA GzRepsCAU.gz_infrepCA GzRhinvCAU.gz_rhinvCA).
 Local Notation DS := (DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj).
 Local Notation impl := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplA.implMDA).
-Definition public n g f sf := fun hk:ZHooksS.gzhooks ZHooksS.zgS=>GzReadM.gzread_m StrError.strerror_m
-    (@GzErrorS.gz_error_h) (@GzReadFuel.rd_look StrError.strerror_m) (@GzReadFuel.rd_decomp StrError.strerror_m f) hk f sf f n g.
-Definition result (a:list Z*gzst) :=
-  let '(bytes,g):=a in (GzipReadAfterAU.value (Z.of_nat (length bytes)) (gz_err g),bytes,g).
-Definition ordinary (bytes:list Z) g :=
-  bytes=[] -> GzReadM.gz_serious g=false -> gz_again g=0.
+Definition public := GzipReader.Results.public.
+Definition result := GzipReader.Results.result.
+Definition ordinary := GzipReader.Results.ordinary.
 Lemma model n g f sf start bytes g' final :
   gz_mode g=GZ_READ -> gz_again g=0 -> (GzReadM.gz_serious g && (gz_have g=?0))%bool=false -> 0<=n<=32768 ->
   GzipGetcReadTraceAU.read_n n g f sf (ZHooksS.hooksS ZHooksD.G0) start=Prog.MRet ((bytes,g'),final) ->
   ordinary bytes g' -> public n g f sf (ZHooksS.hooksS ZHooksD.G0) start=Prog.MRet (result (bytes,g'),final).
-Proof.
-  intros reading idle enter width run regular. unfold public,GzReadM.gzread_m.
-  rewrite reading,idle,!Z.eqb_refl,Bool.andb_true_r,enter.
-  cbn [negb ZIface.sbind ZIface.sret Prog.mbind fst snd].
-  rewrite (proj2 (Z.leb_gt 2147483648 n) ltac:(lia)). unfold ZIface.sbind.
-  unfold GzipGetcReadTraceAU.read_n in run. rewrite run. cbn [Prog.mbind fst snd].
-  destruct bytes as [|b rest];[|reflexivity].
-  unfold result,GzipReadAfterAU.value,GzipReadPublicZeroAU.answer. cbn [length Z.of_nat Nat.eqb].
-  unfold GzReadM.gz_serious in *. change ZIface.Z_OK with 0 in *. change ZIface.Z_BUF_ERROR with (-5) in *.
-  destruct ((gz_err g'=?0) || (gz_err g'=?(-5)))%bool eqn:err;[|reflexivity].
-  assert (idle':gz_again g'=0) by (apply regular;[reflexivity|unfold GzReadM.gz_serious;rewrite err;reflexivity]).
-  rewrite idle',Z.eqb_refl. reflexivity.
-Qed.
+Proof. exact (GzipReader.Results.regular n g f sf (ZHooksS.hooksS ZHooksD.G0) start bytes g' final). Qed.
 
 Section Replay.
 Context {rc:runConstT} (resv:list (Z*Z)).

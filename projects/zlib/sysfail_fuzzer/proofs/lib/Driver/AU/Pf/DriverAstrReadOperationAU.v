@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrOperationsAU DriverAstrReadCallAU DriverAstrReadOutputAU DriverAstrReadSelectAU DriverAstrRepAU GzipReadCallAU GzipReadOperationAU.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState SysAb
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA ZArmsModelSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipModel FrameAlignment.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A39_row SA_A39_model SA_A39_steps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A39_row SA_A39_model SA_A39_steps.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import D_DISPATCH_proofSAU DAUSImg ArmStmtSAU SAUSpFrame RTlsA ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU AFpZone ABase AMalloc_iface.
@@ -47,7 +48,7 @@ Definition site_for (request:Z) (domain:SysState.sysS->gzst->Prop)
   presFA AI (arm_ctxA F FB) (winArmSAU F FB) m0 m -> ArmKitPA.mfSA 0 d0 d -> d_pc d<=d_fe d ->
   d_out_bytes d0+239*64<2^63 -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit m -> 1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g ->
-  0<zlength (d_prog d) -> SA_A37_proof.src37 d c idx e g p -> domain (zt_sys (d_t d)) g ->
+  0<zlength (d_prog d) -> ShadowGzipHandle.source d c idx e g p -> domain (zt_sys (d_t d)) g ->
   result F FB R0 d0 m0 sv R d s m idx e g p keep
     (MS (arm_regsSAU F FB (wz 2) (pc 9952) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2
      (wz p) (wz AddrAUS.d_sc_io) (wz request) a3 a4 a5 a6 a7 (wz (Z.b2z keep)) (wz request)

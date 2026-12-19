@@ -3,8 +3,8 @@
 From Stdlib Require Import NArith ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.World Require Import Src_zlib_example_flush_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.IK Require Import ZStep.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.World Require Import Src_zlib_example_flush_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.IK Require Import ZStep.
 Import ListNotations.
 Open Scope bv_scope.
 
@@ -16,7 +16,7 @@ Ltac vm_refl :=
   | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
   end.
 
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Lemma RF_124772 : fetch_word R_segs (w64 124868) = Some 3105261203. Proof. vm_refl. Qed.
 Lemma RE_124772 : is_ecall 3105261203 = false. Proof. reflexivity. Qed.
 Lemma RD_124772 : decode_any 3105261203 = Some (OpImm ALU_ADD 13 13 2961, 4%Z). Proof. vm_refl. Qed.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the new launch (process input, auxv, group id, exec file name); addresses and numbers; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DrvE2.v, lines 38, 293, 574-576, 595, 619. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -8,12 +9,12 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import LibIfaceAE.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk StreamSim ShapeAlg SpinAlg Hoare AsanAcctShape FileSim SymExec2 SymExec2Sound SymRun SymDrive SymDriveX SymDriveH4
-  RefNodes RefPrintfLib HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 LibIface LibIfaceAB DrvKitA DrvNodesLazyK As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvA
-  Eb0DrvG_defs Eb0DrvG Eb0DrvC_defs Eb0DrvC Eb0DrvD_defs Eb0DrvLibL Eb0DrvD Eb0DrvE_defs Eb0DrvStdio ErbDrvPrintfK ErbDrvPrintf1 ErbDrvExit Eb0DrvLibInit ErbDrvPfKeep ErbDrvE.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ShapeLaws AgentLib Spec.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.LibIfaceAE.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.StreamSim S8.ShapeAlg S8.SpinAlg S8.Hoare S8.AsanAcctShape S8.FileSim S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX S8.SymDriveH4
+  S8.RefNodes S8.RefPrintfLib S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.LibIface S8.LibIfaceAB S8.DrvKitA S8.DrvNodesLazyK S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvA
+  S9.Eb0DrvG_defs S9.Eb0DrvG S9.Eb0DrvC_defs S9.Eb0DrvC S9.Eb0DrvD_defs S9.Eb0DrvLibL S9.Eb0DrvD S9.Eb0DrvE_defs S9.Eb0DrvStdio S9.ErbDrvPrintfK S9.ErbDrvPrintf1 S9.ErbDrvExit S9.Eb0DrvLibInit S9.ErbDrvPfKeep S9.ErbDrvE.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ShapeLaws S8.AgentLib S8.Spec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia2.

@@ -120,7 +120,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCut.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCutP.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12F.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12Fs.
@@ -156,7 +156,7 @@ Module LFR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module SMO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
-Module SFN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SFN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 Module SX12 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12.
 Module X12F := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12F.
 Module X12Fs := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12Fs.
@@ -468,8 +468,8 @@ Proof.
         intros a Ha.
         assert (Hva : RA0n.w_H W3 (Z_to_bv 64 a) = false).
         { destruct (PB.img_vis_W W3) as (_ & _ & Hiv). apply Hiv.
-          unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO,
-                 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI. lia. }
+          unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO,
+                 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI. lia. }
         rewrite (x1_aview_vis W3 mem3 a Hva).
         assert (Hroa : LMM.ro_addr A.Img0.rsegs (LMM.wa a) = true).
         { apply x1_ro_first. rewrite LMM.wa_unsigned by lia. lia. }

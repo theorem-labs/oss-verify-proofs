@@ -19,15 +19,15 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Prog.strlen_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Prog.strlen.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Prog.memchr_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Prog.memchr.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.I_musl.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.Mem.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib.ImageA.
 Module BzU := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A.I_musl.
 Module SLc := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Prog.strlen_c.

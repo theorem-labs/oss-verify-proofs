@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate InflHd6Rp to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6S/Infl6C.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared updatewindow result and its frame rule. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Call.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Prog.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -354,7 +356,8 @@ Section CallR.
                       ltac:(rewrite Fwh, Fws, Y12, Y11; clear - Wwh Wle; split; [lia | intros E; apply (Wle E)])
                       ltac:(rewrite Fws, Fwh, Fwn, Y11, Y12, Y13; exact Weq) ltac:(clear - Hout; lia) ltac:(clear - Hout; lia)
                       ltac:(rewrite K7, Q6; exact Coutb) eq_refl JUW4)
-            as (R5 & M5 & Hms5 & HM5 & B10 & B8 & B9 & B18 & B19 & B20 & B2 & Hfr5 & UWFR5).
+            as (R5 & M5 & Hms5 & B10 & B8 & B9 & B18 & B19 & B20 & B2 & Hfr5 & Updated).
+            destruct (WindowUpdate.Call.direct Updated) as (HM5 & UWFR5).
           rewrite K7, Q6 in HM5.
           set (s5 := uwc sX (ic_outbuf c') (ir_put r') (ir_out r' - ir_left r')) in *.
           

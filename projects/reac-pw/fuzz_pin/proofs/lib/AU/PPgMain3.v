@@ -51,6 +51,7 @@
    obl_cur and lib/A/APgMain2.v rt_region_kept_eq; the call follows APgMain2.v's
    journal-threaded call (SRr_bind, reseatL); pin_row_site gives the callee's premises. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -67,7 +68,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgSat PPgMainCall PPgMainRt PPgMainSt.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import AU.PPgSat A.PPgMainCall AU.PPgMainRt AU.PPgMainSt.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

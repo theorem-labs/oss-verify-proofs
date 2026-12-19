@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F13.v, with its module names changed; 426 of its 465 lines of code are new or changed and 927 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R8.v, with its addresses and numbers changed; 234 of its 320 lines of code are new or changed and 379 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R5.v -- GLUE for stage seg_R5 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:487,
    `Hypothesis seg_R5 : forall POST, CF POST (ix_cut C_A815cc_at [Z.of_nat 0]) -> CF POST C_A81588`).  Written by
    a Theorem Labs lane's glue lane (piece W0/W1); single writer.  The pattern is
@@ -105,7 +106,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
@@ -113,7 +114,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Cells.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Step.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YA0n Reusable.YA0nR Reusable.YG00 Reusable.YG01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG0f Reusable.YG0n Reusable.YG0d.
@@ -122,7 +123,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 (* route (C): the cut's runtime conjunct, its producer from AR, the symbol record it takes *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AF0m A.ShadowRwOn A.ACtlRtC A.ProgWorldCtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.R5Fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit A.ACtlG.KitMem.
 Import ListNotations.
@@ -133,7 +134,7 @@ Module CK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
 Module CK1b := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Module CM05 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Module CO09 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
-Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Module LMState := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LRegs := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Module LMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
@@ -141,7 +142,7 @@ Module LFrame := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LCells := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Cells.
 Module LStep := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Step.
 Module LEF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
-Module ULMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
+Module ULMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
 Module SM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module KM := A.ACtlG.KitMem.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_inffast_defs.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and addresses changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 
@@ -12,6 +13,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Z_ikit Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_c_tab Zg_infl_iface.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem RefInffast17 RefInffast_run.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Zg_inffast_defs () := "I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<InflateState=inflate_state00I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<InflateState5icall00I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<InflateState5iregs00K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4prod00I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z;InflateFast3ffs00I47Corelib4Init9Datatypes6option00I47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1P?Zg_inffast_defs3ffLC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z:InffastCtx6ffx_ofC56Stdlib6ZArith6BinInt1Z3addC56Stdlib6ZArith6BinInt1Z3mulK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<InflateState;ic_avail_inC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<InflateState<ic_avail_outK47Corelib7Numbers7BinNums8positive01C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z:InffastCtx6ff0_of".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -200,7 +203,8 @@ Proof. intros n f Hn. unfold loop_ok. rewrite iterZ_le0 by exact Hn. reflexivity
 End Pure.
 
 Lemma ff_loop_ffL : forall s c r, ff_loop s c r = ffL (ffx_of s c r) s (8 * ic_avail_in c + ic_avail_out c + 80) (ff0_of s c).
-Proof. intros. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_Zg_inffast_defs ()) [] "p%1p'2g0000g001Tg0030g004Lg004fS10g005Fg006_S11Q10g007AS12Q11Q12O1O2O1O2g007_g009:f2f1f0O3f2g00:SS13Q13g00;0g00;MS14g00;kS15Q15Q15g00<PS16O1O1O1O1g00=5f1O1O2g00>Uf1O1O2Q14Q15Q15Q15Q15g00@6Q15Q16O1O1O1O1O1O1O1O2g00@[f2f1O2O4O2i201rpB0120i211cpB0121i221spB0122o").
+Qed.
 Lemma ff_ok_loop_ok : forall s c r, ff_ok s c r = loop_ok (ffx_of s c r) s (arr_len (ic_input c)) (arr_len (ic_outbuf c)) (arr_len (is_window s))
                                                        (8 * ic_avail_in c + ic_avail_out c + 80) (ff0_of s c).
 Proof. intros. reflexivity. Qed.

@@ -2,6 +2,7 @@
 (* reloc_lits: moved to the unpatched link (v14-ubsan-dry) *)
 
 (* gp-strip (                  ): live W5V/U/Zg_defl_blocks2.v md5                                 , record proofs -> DEV STUB (record-base) *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -272,9 +273,8 @@ Proof using All.
     1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
     name_mem mA.
     lazymatch goal with H : stk usegs mA lo _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-    lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end.
-    lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
-    lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+    lazymatch goal with H : ReturnFrame.block (DREPG mA L) _ None _ |- _ =>
+      ReturnFrame.read_block H; destruct H as (DRA & SZA & ? & DOA) end.
     zstep. apply AFTER.
     split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [first [exact STKA | exact (stk_merge usegs _ lo (bv_unsigned (r_sp r) + -64) (bv_unsigned (r_sp r) + -56) STKA STKB1 ltac:(lia))]|]. split; [exact MU|]. split; [exact WM| eassumption].
   -
@@ -309,9 +309,8 @@ Proof using All.
       1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ exact FBX. } 1:{ exact FEX. } 1:{ reflexivity. } 1:{ reflexivity. }
       name_mem mA.
       lazymatch goal with H : stk usegs mA lo _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-      lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end.
-      lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
-      lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+      lazymatch goal with H : ReturnFrame.block (DREPG mA L) _ None _ |- _ =>
+        ReturnFrame.read_block H; destruct H as (DRA & SZA & ? & DOA) end.
       apply AFTER.
       split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [first [exact STKA | exact (stk_merge usegs _ lo (bv_unsigned (r_sp r) + -64) (bv_unsigned (r_sp r) + -56) STKA STKB2 ltac:(lia))]|]. split; [exact MU|]. split; [exact WM| eassumption].
 
@@ -333,9 +332,8 @@ Proof using All.
       1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ exact FBX. } 1:{ exact FEX. } 1:{ reflexivity. } 1:{ reflexivity. }
       name_mem mA.
       lazymatch goal with H : stk usegs mA lo _ |- _ => rename H into STKA end. rewrite ESP in STKA.
-      lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end.
-      lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
-      lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+      lazymatch goal with H : ReturnFrame.block (DREPG mA L) _ None _ |- _ =>
+        ReturnFrame.read_block H; destruct H as (DRA & SZA & ? & DOA) end.
       apply AFTER.
       split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [first [exact STKA | exact (stk_merge usegs _ lo (bv_unsigned (r_sp r) + -64) (bv_unsigned (r_sp r) + -56) STKA STKB3 ltac:(lia))]|]. split; [exact MU|]. split; [exact WM| eassumption].
 Qed.

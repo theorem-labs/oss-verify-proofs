@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 3 numerals changed. *)
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's delta to proofs/cgif/cgif_file_fuzzer/lib/MemnormDmid.v (-> a working branch, file sha256 cf594a16c154) applied at A' by the 3-way merge of record (the internal file p2merge.sh): the call memory MP and DMiface's 0 <= a < 2^64 guard on the qhdr presence clause. 0 conflicts; the added lines equal the source delta's; no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (task MEMNORM): the two Deallocate arms that call QuarantineCache::Enqueue (the mid arm,
    DGg2, and the drain arm, DGfz), with errno and memnorm kept on the raw memory.
    rule 24: no function proved (kind: arm twins, frame corollaries over the callees' memnorm-kept contracts).
@@ -47,7 +48,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import ADIfaceA.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import DIfaceR.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require DGg1.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoG.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require DGleafE.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Reusable.DGleafE.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoApart.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import DMiface.

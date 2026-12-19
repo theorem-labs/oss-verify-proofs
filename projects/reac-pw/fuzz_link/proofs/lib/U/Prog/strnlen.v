@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes Tac.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import A.Spec.StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import memchr_c strnlen_c.
 Import ListNotations.
 Open Scope Z_scope.

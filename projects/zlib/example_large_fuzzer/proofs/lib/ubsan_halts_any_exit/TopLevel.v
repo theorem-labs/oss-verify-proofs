@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Import ListNotations.
 Open Scope bv_scope.
 
@@ -46,16 +46,16 @@ Qed.
 Lemma mo0_not_halted : forall segs lim en inp, m_halted (mo0 segs lim en inp) = None.
 Proof. reflexivity. Qed.
 
-(* port727: [with_vdso] rebuilds the VM subsystem's vDSO field only; [minv] does not read it. *)
+(* [with_vdso] rebuilds the VM subsystem's vDSO field only; [minv] does not read it. *)
 Lemma minv_with_vdso : forall v m, minv m -> minv (with_vdso v m).
 Proof. intros v m H. unfold minv in *. exact H. Qed.
 
-(* port727: [minv] carries the launch fact [m_channel_reader = true],
+(* [minv] carries the launch fact [m_channel_reader = true],
    which [Run.valid_input] pins ([Run.valid_input_channel_reader]). *)
 Lemma mo0_minv : forall segs lim en inp, in_channel_reader inp = true -> minv (mo0 segs lim en inp).
 Proof. intros segs lim en inp Hrdr. unfold mo0. apply minv_with_vdso, minv_init. exact Hrdr. Qed.
 
-(* port727: the same launch fact from [Run.valid_input_either] (the consumers that quantify over it). *)
+(* the same launch fact from [Run.valid_input_either] (the consumers that quantify over it). *)
 Lemma valid_input_either_channel_reader : forall inp, valid_input_either inp -> in_channel_reader inp = true.
 Proof.
   intros inp H. red in H.
@@ -396,7 +396,7 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
 
-(* port727: the run's initial configuration over the run's list: the same model [mo0]. *)
+(* the run's initial configuration over the run's list: the same model [mo0]. *)
 Lemma init_config_run_eq : forall segs pc ph lim en inp,
   init_config (run_segments segs inp (en_sp en) (en_mmap_base en)) pc ph (en_sp en) (en_brk en) (en_mmap_base en)
               (en_draw en) lim inp
@@ -408,7 +408,7 @@ Proof.
   rewrite run_segments_reserved. reflexivity.
 Qed.
 
-(* port727: the run reads the run's list [segs ++ vdso_segments ...]; the model is [mo0]. *)
+(* the run reads the run's list [segs ++ vdso_segments ...]; the model is [mo0]. *)
 Lemma run_eq : forall segs pc ph lim en inp,
   run (mkImage segs pc ph) lim en inp =
   let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
@@ -439,7 +439,7 @@ Qed.
 
 (** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
     configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg].
-    port727: the tree over [segs] is carried to the run's list by [impl_lift]; [nodes_sound_fo] holds for every
+: the tree over [segs] is carried to the run's list by [impl_lift]; [nodes_sound_fo] holds for every
     list.  New premise: the launch's channel reader ([mo0_minv]). *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   in_channel_reader inp = true ->
@@ -506,8 +506,8 @@ Qed.
 
 
 
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_example_large_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.World Require Import Tgt_example_large_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Src_zlib_example_large_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Tgt_example_large_fuzzer_ubsan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Module SrcP := Src_zlib_example_large_fuzzer_repro.
 

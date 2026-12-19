@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** * HaltsFO — example_small_fuzzer plain halts over the filtered run (twin of [Halts.halts_plain])
 
     [Halts.halts_plain] proved the may-fail statement over the patch-04 spec, through
@@ -19,7 +22,7 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit Require
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prog ModelInv.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.P Require Zlib_iface Zlib_closed Impl_closed.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 

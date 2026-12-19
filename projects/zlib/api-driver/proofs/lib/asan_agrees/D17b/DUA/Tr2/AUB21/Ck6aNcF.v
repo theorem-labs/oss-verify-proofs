@@ -3,10 +3,11 @@
    the 11-15 values). *)
 (*                    (g-residue        ask, G6: inflate's inf_leave calls adler32 with state->check, which need not be
    canonical): adler32 in the footprint form with NO canonical premise, same post as Ck6aStmtF.adler32_run6aF.
-   The walk (AdlA_closed.adler32_A) never needed it: only the last model step did. Here that step goes through
+   The walk (Contracts.Adler.Asan.adler32_A) never needed it: only the last model step did. Here that step goes through
    adler32_z_model_exact, the kit's C model against InflateState.iadler32_upd for ANY adler value (each half starts
    below 2^16 < 2 * BASE, so the code's conditional subtracts and its NMAX block reductions are exact), and then
    pc-inflate's InflAdlerExact.iadler32_upd_spec. Ck6aStmtF / Ck6aProofF are unchanged. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -211,7 +212,7 @@ Proof.
   pose proof (stk_of_mapped mem (usp - 160) 160 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 160 + 160) with usp in ST by lia.
   pose proof (Ck6aProofF.kit_bufF RNG mem P d HP ltac:(lia) Hrd SZB FB FBs) as CB.
-  pose proof (AdlA_closed.adler32_A RNG
+  pose proof (Contracts.Adler.Asan.adler32_A RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

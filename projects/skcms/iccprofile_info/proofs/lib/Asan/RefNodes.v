@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the grant lemmas read the model's Linux placement for the call's hint (linux_place_is, grant_ok_na_pin_unpack), the brk growth lemma reads whole pages (brk_page_range, brk_grow_bytes), the ledger allows the vDSO pair (vdso_reserved, vdso_top), and the node lemmas take the read-only-backing premise (RomBase.sys_rob). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -19,7 +20,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
   SimInv ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim AllocSim FileSim
   ShapeAlg Nodes StoreOk AgentLib AgentNodes SpecConsts.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase.
 From Stdlib Require Import Zify.
 Unset Lia Cache. Unset Nia Cache.  (* [comment removed for export] *)
 (* [comment removed for export] *)

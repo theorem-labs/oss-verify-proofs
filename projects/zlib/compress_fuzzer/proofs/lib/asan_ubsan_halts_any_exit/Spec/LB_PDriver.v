@@ -2,11 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/LB_PDriver.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Prelim Monad MSafe Stdio Driver Prog KStep LB_Logic.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_LB_PDriver () := "I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8LB_Logic6mspecLI47Corelib4Init9Datatypes4unit00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver6s_diagI47Corelib4Init9Datatypes4list00I47Corelib7Numbers7BinNums1Z00C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec:LB_PDriver6StdioL@stderr_fprintf_LC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5Stdio<pieces_usageK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5StdioBpieces_cannot_openK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg02C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5StdioApieces_read_errorK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg03C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec:LB_PDriver6StdioL?stderr_fwrite_LC46Stdlib5Lists4List6concatC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5Stdio:pieces_oomK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg04C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5Stdio>pieces_too_bigK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg05C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5Stdio@pieces_short_hdrK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg06C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5StdioBpieces_cfg_overrunK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec6Driver8diag_msg07".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -329,7 +332,8 @@ Lemma stderr_fwrite_L : forall s, mspecL B I (stderr_fwrite (St:=St) s) (fun _ =
 Proof. intros s. unfold stderr_fwrite. apply mspecL_if; intros _; [apply stdio_writev_L| apply mspecL_ret; auto]. Qed.
 
 Lemma s_diag_L : forall d, mspecL B I (s_diag d) (fun _ => I).
-Proof. intros d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_L | apply stderr_fwrite_L]. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_LB_PDriver ()) [] "p%1p'2g0000S10Q10g001MS11p,2Stp,1Bg002hS12p,1Ig003HS13p,2Stf0O2Q12p,1IpB0000O6f0g004aS14g005AS15O1g005_S16g007Mf0O1O1Q11p,2Stp,1BQ12p,1IQ13p,2Stg008kf0O1O2Q12p,1IpB0000O6ei205argv0pB0120f0O1Q14Q15O1Q16g00:Hf0O1O1Q11p,2Stp,1BQ12p,1IQ13p,2Stg00;lf0O1O2Q12p,1IpB0000O6ei214pathpB0121f0O1Q14Q15O1Q16g00=If0O1O1Q11p,2Stp,1BQ12p,1IQ13p,2Stg00>lf0O1O2Q12p,1IpB0000O6epB0121f0O1g00@IS17g00B6S18Q15g00BQO2O1Q11p,2Stp,1BQ12p,1IQ13p,2Stg00CmO2Q12p,1IpB0000O6eQ16g00EJO1Q11p,2Stp,1BQ12p,1IQ13p,2Stg00FjO2Q12p,1IpB0000O6eQ17Q18Q15g00HGO2O1Q11p,2Stp,1BQ12p,1IQ13p,2Stg00IiO2Q12p,1IpB0000O6eQ17Q18Q15g00KFO2O1Q11p,2Stp,1BQ12p,1IQ13p,2Stg00LjO2Q12p,1IpB0000O6ei221dn01122000710120101211012100000000pB0122o").
+Qed.
 End StdioL.
 
 Section StartupL.

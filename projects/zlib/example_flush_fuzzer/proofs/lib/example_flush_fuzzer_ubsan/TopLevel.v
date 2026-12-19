@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP InitMem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITreeFO RegsEquivFO.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -390,7 +390,7 @@ Proof.
   rewrite (wview_app segs tail _ _ _ E) in Hw. discriminate Hw.
 Qed.
 
-(* port727 (a worker): the donor's case patterns (this lineage's at_node, Lib/Nodes , has the donor's
+(* the donor's case patterns (this lineage's at_node, Lib/Nodes , has the donor's
    conjuncts), with the eight list-free nodes closed by a goal selector: the donor's `- ... all: exact H` left them
    open in our build. *)
 Lemma at_node_lift : forall segs tail n ms,
@@ -466,7 +466,7 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   set_rom (seg_rom (segs ++ tail)) (ms0 segs pc ph en inp)
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
-(* port727 (a worker, merge3 CONFLICT resolved): our lineage states run_eq for the plain run and run_scfg_eq for
+(* (merge3 CONFLICT resolved): our lineage states run_eq for the plain run and run_scfg_eq for
    every configuration; both over the run's list, as the donor's port states its run_eq. *)
 Lemma run_eq : forall segs pc ph lim en inp,
   run (mkImage segs pc ph) lim en inp =
@@ -498,7 +498,7 @@ Qed.
 
 (** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
     configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg]. *)
-(* port727 (a worker, merge3 CONFLICT resolved): the donor's port over our forced-only kit: run_scfg_eq,
+(* (merge3 CONFLICT resolved): the donor's port over our forced-only kit: run_scfg_eq,
    init_behaviour_eqv_cfg, nodes_sound_fo and the impl_run_*2_cfg lemmas (no pending-call premise). *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   valid_entry (mkImage segs pc ph) en inp ->
@@ -545,7 +545,7 @@ Proof. intros T1 T2 H tr. symmetry. apply H. Qed.
 
 Lemma trace_equiv_trans : forall T1 T2 T3, trace_equiv T1 T2 -> trace_equiv T2 T3 -> trace_equiv T1 T3.
 Proof. intros T1 T2 T3 H1 H2 tr. rewrite (H1 tr). apply H2. Qed.
-(* port727 (a worker, merge3 CONFLICT resolved): the donor's port; our only edit was ACFG -> alloc_forced_cfg. *)
+(* (merge3 CONFLICT resolved): the donor's port; our only edit was ACFG -> alloc_forced_cfg. *)
 
 Theorem runs_of_trees_gen :
   forall {RS RT : Type}

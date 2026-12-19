@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start ledger's reserved entries beyond the image's, at most two of at most 20 pages, kept apart from the mappings). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Lib Require Import Tac Ceiling VmGap.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.ASN Require Import AsanAcct BackingAlgebra MainExport MainFactsBoth B0Img MainEntryBoth B0LZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ NodesLZ BridgeLZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import LJ ALinkPg ALinkVm ALink.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.LJ A0.ZAA.ALinkPg B0.ZAA.ALinkVm B0.ZAA.ALink.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

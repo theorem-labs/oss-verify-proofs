@@ -6,6 +6,7 @@
    with total_in counted across deflate pieces). The model call is mkZCall inp aout (the stream's zstrm); at
    comprc := (total_in zeros) ++ inp it is Zr_infl_fl's (zi_inflateP_fl). NEW file, no frozen W5R text changes. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Input Private.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -141,10 +142,11 @@ Definition inflate_postGR_P (fl : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 
     /\ lx_post_env m m' s s' (iblk_list (i_windowP fl inp is aout w rb) Aw' (i_wsz is') sp_ As) LB sp tp B lo canary
                    [(S, S + ZS_SIZEOF); (Q, Q + aout)] fc'
     /\ a0 = wint rc
-    /\ rw_cells psegs m' S (zs_pub ni' ai' (i_total_in the_zapi is') (Q + zlength bs) ao' (i_total_out the_zapi is') p1' p2')
-    /\ ni' = P + (ZIface.zlength inp - ai')
-    /\ zr_i R m' S (iblk_list (i_windowP fl inp is aout w rb) Aw' (i_wsz is') sp_ As) is'
-    /\ u8arr psegs m' Q (to_bytes (zstore old 0 bs)).
+    /\ Input.receive
+              (fun i b t o c z => rw_cells psegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S (iblk_list (i_windowP fl inp is aout w rb) Aw' (i_wsz is') sp_ As) is') m'
+              P (ZIface.zlength inp) ni' ai' (i_total_in the_zapi is') Q (zlength bs) ao' (i_total_out the_zapi is')
+              (fun xs => u8arr psegs m' Q (to_bytes xs)) zstore old bs.
 
 (** the region post, G form (the window address an existential) *)
 Definition inflate_postG_P (fl : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word)
@@ -159,10 +161,11 @@ Definition inflate_postG_P (fl : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s
                    [(S, S + ZS_SIZEOF); (Q, Q + aout)] fc'
     /\ (w <> None -> Aw' = Aw)
     /\ a0 = wint rc
-    /\ rw_cells psegs m' S (zs_pub ni' ai' (i_total_in the_zapi is') (Q + zlength bs) ao' (i_total_out the_zapi is') p1' p2')
-    /\ ni' = P + (ZIface.zlength inp - ai')
-    /\ zr_i R m' S (iblk_list (i_windowP fl inp is aout w r) Aw' (i_wsz is') sp_ As) is'
-    /\ u8arr psegs m' Q (to_bytes (zstore old 0 bs)).
+    /\ Input.receive
+              (fun i b t o c z => rw_cells psegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S (iblk_list (i_windowP fl inp is aout w r) Aw' (i_wsz is') sp_ As) is') m'
+              P (ZIface.zlength inp) ni' ai' (i_total_in the_zapi is') Q (zlength bs) ao' (i_total_out the_zapi is')
+              (fun xs => u8arr psegs m' Q (to_bytes xs)) zstore old bs.
 
 Lemma postGR_P_of_postG_P_None : forall fl ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s LB S P Q inp old is aout
                                         w Aw sp_ As lo B canary m s' ms',

@@ -16,7 +16,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_k
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRep.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_kit2 gzgets_siteP_loop GzArmCallP GzArmCallPf GzLiftSeqP GzLiftDropP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadLoopD GzReadReadW GzReadP SpineGlueS ExitKitP ZliftSExitP GzOpenS GzCallP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadReadW GzReadP SpineGlueS ExitKitP ZliftSExitP GzOpenS GzCallP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PSpPres.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadRunPd GzErrorRun GzReadLfrS GzReadCP0 GzReadKeepS SysReach GzRdSFuel.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_runW.
@@ -109,8 +110,8 @@ Definition eofres_rep_stmt : Prop :=
     GzStateP.gz_apart L g p -> GzReadM.gz_rhinv g ->
     Frame.munch [(p, p + 248)] m m' -> Frame.wmono psegsS m m' ->
     rw_cells psegsS m' p
-      (GzStateP.gz_cells (GzReadLoopD.eofres g) pa ma ia oa nx st0 jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2) ->
-    GzStateP.gzrep psegsS drC irC m' L p (GzReadLoopD.eofres g).
+      (GzStateP.gz_cells (GzReadLoopDS.eofres g) pa ma ia oa nx st0 jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2) ->
+    GzStateP.gzrep psegsS drC irC m' L p (GzReadLoopDS.eofres g).
  
 Definition fetch_ps_stmt (f : nat) : Prop :=
   forall g gh rc g1 gh1, gzgets_siteP_kit.fetch_m f g hk0 gh = Prog.MRet ((rc, g1), gh1) ->
@@ -172,7 +173,7 @@ Lemma run_skl : forall f n g, INVW g ->
   GzRunFacts.gz_runL (psiL g) (psiL g) ZHooksD.G0 (skl f n g) (gz_blks g) (GzReadRun.rrelI INVW g).
 Proof.
   intros f n g HI.
-  exact (GzReadLoopD.gz_skip_loop_runL (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f psiL INVW
+  exact (GzReadLoopDS.gz_skip_loop_runL (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f psiL INVW
            (GzReadSkipW.fetch_inst GzReadRunPd.gz_fetch_runPdL f) GzReadSkipW.INVW_msgok GzReadSkipW.INVW_path
            GzReadSkipW.INVW_skip_have GzReadSkipW.psiL_skip_have GzReadSkipW.psiL_nonneg GzReadSkipW.psiL_eofmsg
            GzReadSkipW.INVW_have_nonneg GzReadSkipW.INVW_eof GzReadSkipW.INVW_eof_err n g HI).
@@ -846,8 +847,8 @@ Section Prefix.
    
   Lemma gzs_214 : forall g d st m LBL fc (FR : bvmap 5 word)
       (y1 x5 x6 x7 y10 y11 y12 y13 y14 y15 y16 y17 y19 y20 y21 y22 y23 y24 y25 y26 y28 y29 y30 y31 : word),
-    LIZ g d st m LBL fc -> INVW (GzReadLoopD.eofres g) -> d_alloc_n d + psiL (GzReadLoopD.eofres g) + 1 <= TMAX ->
-    implM psegsS (ZHooksS.zliftS raw_malloc raw_free ZHooksD.G0 (LTm len f (GzReadLoopD.eofres g)) d) st POST
+    LIZ g d st m LBL fc -> INVW (GzReadLoopDS.eofres g) -> d_alloc_n d + psiL (GzReadLoopDS.eofres g) + 1 <= TMAX ->
+    implM psegsS (ZHooksS.zliftS raw_malloc raw_free ZHooksD.G0 (LTm len f (GzReadLoopDS.eofres g)) d) st POST
       (MS (mkR y1 (wz SP) (wz (ac_gp F)) (wz RATP) x5 x6 x7 (wz S_SC_IO) (wz len) y10 y11 y12 y13 y14 y15 y16 y17
                (wz p) y19 y20 y21 y22 y23 y24 y25 y26 x27 y28 y29 y30 y31)
           FR (wz gzgets_siteP_walk.S_GG_214) fc None m (seg_rom psegsS)).
@@ -863,7 +864,7 @@ Section Prefix.
     eapply (gzgets_siteP_walk.gzw6_214 _ p len m FR fc g pa ma ia oa nx st0 jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2);
       [exact MEMI | exact P0 | exact P1 | exact Hc | exact Lp1 | exact Lp2 | exact Lp3 | exact Lp4 | lia | |];
       intros EZ m' MU WM MI' Hc'; apply evt_done.
-    all: assert (LI2 : LIZ (GzReadLoopD.eofres g) d st m' LBL fc)
+    all: assert (LI2 : LIZ (GzReadLoopDS.eofres g) d st m' LBL fc)
       by (apply (li_store g _ d st m m' LBL fc HI MU WM MI'
                    (EOFREP m m' _ p g pa ma ia oa nx st0 jk hw ef rs fn ni no ao pad1 pad2 zr1 zr2 BIS Hc Lp1 Lp2 Lp3 Lp4 RG RST
                       BF APT RH MU WM Hc')
@@ -1002,13 +1003,13 @@ Section Prefix.
           destruct (RUNE (ZHooksS.gs0 d) (proj1 (proj2 F2S))) as (ge & ghe & ese & EE & _). cbv beta in EE.
           apply (gzgets_siteP_loop.zliftS_congr _
                    (fun hk => ZIface.sbind (gzgets_siteP_kit2.err_m g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof) hk)
-                                (fun a => LTm len f (GzReadLoopD.eofres a) hk))).
+                                (fun a => LTm len f (GzReadLoopDS.eofres a) hk))).
           { unfold SKm, skl. cbn [GzReadM.gz_skip_loop]. cbv zeta. rewrite HB0, EEb, GOb.
             rewrite (sbind_assoc_ret _ _ _ _ _ _ EE). reflexivity. }
           unfold gzgets_siteP_walk.S_GG_ERR.
           eapply (gzs_error_callG F d st m c LA LBL SP p g ZIface.Z_BUF_ERROR (Some GzReadM.msg_unexpected_eof)
-                    (fun a hk => LTm len f (GzReadLoopD.eofres a) hk) (fun _ => 1) 1 1 _ 7 7
-                    (fun a => gz_blks (GzReadLoopD.eofres a)) (fun _ => TT) POST);
+                    (fun a hk => LTm len f (GzReadLoopDS.eofres a) hk) (fun _ => 1) 1 1 _ 7 7
+                    (fun a => gz_blks (GzReadLoopDS.eofres a)) (fun _ => TT) POST);
             [exact AOK | exact MI | exact LBR | exact NDB | exact IDS | first [solve [clear - BUD TMR; lia] | lia]
         | first [solve [clear; unfold GzOpenS.GZERROR_TICKS; lia] | (unfold GzOpenS.GZERROR_TICKS; lia)]
         | first [solve [intros; clear; cbv beta; lia] | (intros; lia)]
@@ -1034,7 +1035,7 @@ Section Prefix.
           assert (GOb : (gz_how g =? GZIP) && (gz_err g =? ZIface.Z_OK) = false).
           { destruct NG as [X|X]; [apply andb_false_intro1 | apply andb_false_intro2]; apply Z.eqb_neq; exact X. }
           apply evt_done.
-          apply (gzgets_siteP_loop.zliftS_congr _ (LTm len f (GzReadLoopD.eofres g))).
+          apply (gzgets_siteP_loop.zliftS_congr _ (LTm len f (GzReadLoopDS.eofres g))).
           { unfold SKm, skl. cbn [GzReadM.gz_skip_loop]. cbv zeta. rewrite HB0, EEb, GOb. reflexivity. }
           apply (gzs_214 g d st m LBL fc FR); [exact HI | exact (GzReadSkipW.INVW_eof g INV EEb) |].
           rewrite GzReadSkipW.psiL_eofres. lia.
@@ -1048,7 +1049,7 @@ Section Prefix.
         apply (li_store g _ d st m m' LBL fc HI MU WM MI'
                  (SKHREP m m' _ p g pa ma ia oa nx st0 jk hw ef rs fn ni no ao nx' pad1 pad2 zr1 zr2 BIS Hc Lp1 Lp2 Lp3 Lp4
                     RG RST BF APT RH ltac:(lia) SK0 MU WM Hc')
-                 (GzReadLoopD.lpd_skip_have_blks g) (GzReadLoopD.lpd_skip_have_self g)
+                 (GzReadLoopDS.lpd_skip_have_blks g) (GzReadLoopDS.lpd_skip_have_self g)
                  (GzReadSkipW.INVW_skip_have g INV ltac:(lia)) CP0 eq_refl eq_refl); [| reflexivity | reflexivity | reflexivity].
         cbn [length Z.of_nat] in SUM. unfold GzBoundS.GZ_BND, GzBoundS.GZ_STEP in SUM.
         rewrite skip_have_ps by (clear - SUM RHv RPs SK0 LEN; lia). lia. }

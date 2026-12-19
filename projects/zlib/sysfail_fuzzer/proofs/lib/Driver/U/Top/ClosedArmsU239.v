@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipRead Require Spec Ubsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReader Require Spec Ubsan.
 From Stdlib Require Import ZArith NArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
@@ -52,7 +54,12 @@ Proof.
           | solve [unfold GZ_STR_OUT_RO_lawSU.GZ_STR_OUT_RO; intros; exact I] ].
 Qed.
 
-Lemma arm_39_of_read (read : GzReadTopU.GZ_READ_U) :
+Definition verify (read : GzipRead.Spec.contract GzipRead.Ubsan.image) :
+    GzipReader.Spec.contract GzipReader.Ubsan.image :=
+  GzipReader.Ubsan.lift (gzread_U (GzipRead.Ubsan.lower read)).
+Definition reader := verify ClosedArmsU40Read.read_contract.
+
+Lemma arm_39_of_read (read : GzipReader.Spec.contract GzipReader.Ubsan.image) :
   ArmStmtSU.arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 39%N.
 Proof.
   apply AsmArmsU_39.arm_39_U.
@@ -61,7 +68,7 @@ Proof.
   - exact A_noteGOU.note_siteGSU_proof.
   - eapply KeepGzRdS.bud_keep_rdS; lia.
   - eapply KeepGzRdS.blk_keep_rdS; lia.
-  - exact (gzread_U read).
+  - exact (GzipReader.Ubsan.lower read).
   - exact gzread_nr_U.
   - exact A_reportGOU.report_siteGPSU_proof.
   - eapply keep_siteOSU_static_proof.keep_siteOSU_static_proof;
@@ -78,7 +85,5 @@ Proof.
   - exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsCWQ.GZSZ0_inst.
   - exact GzReadGzreadCS.gzread_run.
 Qed.
-Definition arm_39_U := arm_39_of_read
-  (ClosedArmsU40Read.read_U ClosedArmsU40Read.fetch_U ClosedArmsU40Read.decomp_user_U
-                            ClosedArmsU40Read.load_U).
+Definition arm_39_U := arm_39_of_read reader.
 End ReadArm.

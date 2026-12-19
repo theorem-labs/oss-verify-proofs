@@ -5,7 +5,7 @@
     the repository's image of the UBSan build, which [world_ubsan_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.example_flush_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.World Require Tgt_example_flush_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.World Require Tgt_example_flush_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.ubsan_halts.OkrThm.
 
 Lemma world_ubsan_is_images :

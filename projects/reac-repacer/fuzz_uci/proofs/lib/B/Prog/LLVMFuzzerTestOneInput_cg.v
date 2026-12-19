@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/LLVMFuzzerTestOneInput_cg.v (itself Section h of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_cg.v at recipes) for reac-repacer/fuzz_uci's image B: the slot is the B core's lib/B/YCfn.v tfib_lib_contract_x_all, the sink names the B core's lib/B/YE2k.v, the journal and sink files lib/B/YCbq.v / YC5d.v / YE01.v, the listing modules lib/B/Prog's; the three return addresses and every address in the comments measured on fuzz_uci.asan-ubsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput_cg: the statement of the walk of fuzz_uci.asan-ubsan's LLVMFuzzerTestOneInput (uci_text of
    lib/B/Prog/UciPAddr.v, AF_LLVMFuzzerTestOneInput = 0 of lib/B/Prog/UciPList.v; YCfn.A_LLVMF = 0x7f2e8), as a
    STATEMENT only (no proof): the callee contracts give the core's slot.
@@ -31,7 +32,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YCfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require ZTraceSpec.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaBase UciPSyms UciPAddr UciPList UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaBase A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciPList B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cg check_no_overread_cg check_value_cg check_clamp_cg.
 Import ListNotations.
 Open Scope Z_scope.

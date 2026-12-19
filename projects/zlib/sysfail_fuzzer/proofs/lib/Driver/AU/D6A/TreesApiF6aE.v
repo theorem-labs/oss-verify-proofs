@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TreesApiF6aE to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrApi6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -70,11 +71,10 @@ Definition init_block_run6aF : Prop :=
     getr regs 10 = zw S -> getr regs 1 = ra -> getr regs 2 = zw sp ->
     rng RNG AddrAUS.img_lo (AddrAUS.img_hi - AddrAUS.img_lo) -> rng RNG (sp - IB_FRAME6a) IB_FRAME6a ->
     rng RNG S dsl_SIZE -> rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) -> win_shad_rng RNG S dsl_SIZE ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_INIT_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (init_block ds)
-      /\ stk_shz0 s6a_segs m' (sp - 16) AM_STK
-      /\ (forall r : reg, reg_in r IB_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_INIT_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (init_block ds)
+      (Tree.Result.stack (Some (fun m' => stk_shz0 s6a_segs m' (sp - 16) AM_STK)) regs IB_CLOB6a).
 Definition tr_init_run6aF : Prop :=
   forall (RNG : footprint) (F : franges) (mem0 mem : word -> option byte) (S : Z) (p : ds_ptrs) (PBL : Z)
          (ds : deflate_state) (ra : word) (regs : bvmap 5 word) (sp : Z),
@@ -89,11 +89,10 @@ Definition tr_init_run6aF : Prop :=
     getr regs 10 = zw S -> getr regs 1 = ra -> getr regs 2 = zw sp ->
     rng RNG AddrAUS.img_lo (AddrAUS.img_hi - AddrAUS.img_lo) -> rng RNG (sp - IB_FRAME6a) IB_FRAME6a ->
     rng RNG S dsl_SIZE -> rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) -> win_shad_rng RNG S dsl_SIZE ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_INIT) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (tr_init ds)
-      /\ stk_shz0 s6a_segs m' (sp - 16) AM_STK
-      /\ (forall r : reg, reg_in r IB_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_INIT) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (tr_init ds)
+      (Tree.Result.stack (Some (fun m' => stk_shz0 s6a_segs m' (sp - 16) AM_STK)) regs IB_CLOB6a).
 Definition CB_CLOB6a : list reg := [5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%bv.
 Definition CB_FRAME6a : Z := 144.
 Definition A6A_COMPRESS_BLOCK : Z := AddrAUS.f_compress_block.
@@ -122,12 +121,12 @@ Definition compress_block_run6aF : Prop :=
     rng RNG TAB_SH_LO (TAB_SH_HI - TAB_SH_LO) ->
     rng RNG (shadow_of LT) (Z.of_nat (nshz LT 1144)) -> rng RNG (shadow_of DT) (Z.of_nat (nshz DT 120)) ->
     rng RNG LT 1144 -> rng RNG DT 120 ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_COMPRESS_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (compress_block ds lfc ldl dfc ddl)
-      /\ trees_rod_clearA m'
-      /\ getr R 2 = getr regs 2
-      /\ (forall r : reg, reg_in r CB_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_COMPRESS_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (compress_block ds lfc ldl dfc ddl)
+      (fun R m' => trees_rod_clearA m'
+        /\ getr R 2 = getr regs 2
+        /\ Tree.Result.saved regs CB_CLOB6a R).
 Definition ST_CLOB6a : list reg := [5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%bv.
 Definition ST_FRAME6a : Z := 192.
 Definition A6A_SEND_TREE : Z := AddrAUS.f_send_tree.
@@ -149,11 +148,11 @@ Definition send_tree_run6aF : Prop :=
     rng RNG AddrAUS.img_lo (AddrAUS.img_hi - AddrAUS.img_lo) -> rng RNG (sp - ST_FRAME6a) ST_FRAME6a ->
     rng RNG S dsl_SIZE -> rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) ->
     rng RNG (p_pending_buf p) PBL -> rng RNG (shadow_of (p_pending_buf p)) (Z.of_nat (nshz (p_pending_buf p) PBL)) ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_SEND_TREE) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (send_tree ds t mc)
-      /\ getr R 2 = getr regs 2
-      /\ (forall r : reg, reg_in r ST_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_SEND_TREE) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (send_tree ds t mc)
+      (fun R m' => getr R 2 = getr regs 2
+        /\ Tree.Result.saved regs ST_CLOB6a R).
 Section BT.
 Variable AHEAPa : ABase.alayout -> footprint -> AsanCtrl.astate -> list ABase.ablock -> (word -> option byte) -> Prop.
 Definition BT_CLOB6a : list reg := [1; 5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%bv.
@@ -186,14 +185,14 @@ Definition build_tree_run6aF (SAFE : deflate_state -> tree_id -> Prop) : Prop :=
     rng RNG S dsl_SIZE -> rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) -> win_shad_rng RNG S dsl_SIZE ->
     AFake_iface.afake_rng L RNG ->
     rng RNG TAB_SH_LO (TAB_SH_HI - TAB_SH_LO) -> rng RNG DESC_SH_LO (DESC_SH_HI - DESC_SH_LO) ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_BUILD_TREE) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (build_tree ds t)
-      /\ trees_rod_clearA m' /\ AHEAPa L RNG st LB m'
-      /\ FrameA.fk_keep_out [(S, dsl_SIZE)] LB mem m'
-      /\ stk_shz0 s6a_segs m' sp BT_FRAME6a
-      /\ getr R 2 = getr regs 2
-      /\ (forall r : reg, reg_in r BT_CLOB6a = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_BUILD_TREE) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (build_tree ds t)
+      (fun R m' => trees_rod_clearA m' /\ AHEAPa L RNG st LB m'
+        /\ FrameA.fk_keep_out [(S, dsl_SIZE)] LB mem m'
+        /\ stk_shz0 s6a_segs m' sp BT_FRAME6a
+        /\ getr R 2 = getr regs 2
+        /\ Tree.Result.saved regs BT_CLOB6a R).
 Definition TFB_CLOB6a : list reg := [5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%bv.
 Definition TFB_FRAME6a : Z := 128 + BT_FRAME6a.
 Definition A6A_TR_FLUSH_BLOCK : Z := AddrAUS.f__tr_flush_block.
@@ -261,14 +260,14 @@ Definition tr_flush_block_run6aF (SAFE : deflate_state -> option Z -> Z -> Z -> 
     rng RNG TAB_SH_LO (TAB_SH_HI - TAB_SH_LO) -> rng RNG DESC_SH_LO (DESC_SH_HI - DESC_SH_LO) ->
     rng RNG (p_strm p + 88) 4 -> rng RNG (shadow_of (p_strm p + 88)) 1 ->
     match buf with None => True | Some _ => (stored_len <> 0 -> rng RNG bufp stored_len /\ win_shad_rng RNG bufp stored_len) end ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_FLUSH_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ BR6a F mem0 S p PBL m' (tr_flush_block ds buf stored_len last)
-      /\ cell s6a_segs m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
-      /\ trees_rod_clearA m' /\ AHEAPa L RNG st LB m'
-      /\ stk_shz0 s6a_segs m' sp TFB_FRAME6a
-      /\ (forall r : reg, reg_in r TFB_CLOB6a = false -> getr R r = getr regs r)
-      /\ FrameA.fk_keep_out [(S, dsl_SIZE); (p_pending_buf p, PBL); (sp - TFB_FRAME6a, TFB_FRAME6a);
-                             (p_strm p + 88, 4)] LB mem m'.
+    Tree.Result.post
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_TR_FLUSH_BLOCK) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (BR6a F mem0 S p PBL) (tr_flush_block ds buf stored_len last)
+      (fun R m' => cell s6a_segs m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
+        /\ trees_rod_clearA m' /\ AHEAPa L RNG st LB m'
+        /\ stk_shz0 s6a_segs m' sp TFB_FRAME6a
+        /\ Tree.Result.saved regs TFB_CLOB6a R
+        /\ FrameA.fk_keep_out [(S, dsl_SIZE); (p_pending_buf p, PBL); (sp - TFB_FRAME6a, TFB_FRAME6a);
+                             (p_strm p + 88, 4)] LB mem m').
 End BT.
 End FXG.

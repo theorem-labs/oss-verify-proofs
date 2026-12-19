@@ -1,6 +1,7 @@
 (*                      (claim AU_A21): the frame facts the AU arm-21 proof threads through its sites' presFA posts (   ,
    mine): cells all of whose bytes are client addresses of [aclientA F W] ride through [presFA F W]; the arm's slots (the real
    frame [s1, s1 + 536)) and its scratch (pscratchA r4) ride through a site's post window when that window misses them. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared client memory frame. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import Tac Image Walk Arr RunConst Frame.
@@ -14,6 +15,7 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA Require ModelA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA Require ExecF ITreeAU2.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Client.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -202,10 +204,8 @@ Section FrameF.
   (** presFA: transitivity and widening (    copies of this seat's sites/au/acct_post_r2_proof.v Section PresF, so the arm
       proof does not wait on that site proof's placement) *)
   Lemma presFA_trans : forall F W m1 m2 m3, presFA AI F W m1 m2 -> presFA AI F W m2 m3 -> presFA AI F W m1 m3.
-  Proof.
-    intros F W m1 m2 m3 P12 P23 a Ha C. destruct (P12 a Ha C) as [E1 W1]. destruct (P23 a Ha C) as [E2 W2].
-    split; [congruence| intros H; apply W2, W1, H].
-  Qed.
+  Proof. intros F W m n p.
+    exact (Client.trans (Client.Build_interpretation (aclientA AI F W) (fun m x => wview psegs m x <> None)) m n p). Qed.
 
   Lemma aclientA_anti : forall F (W W' : Z -> Prop) a, (forall x, W x -> W' x) -> aclientA AI F W' a -> aclientA AI F W a.
   Proof.

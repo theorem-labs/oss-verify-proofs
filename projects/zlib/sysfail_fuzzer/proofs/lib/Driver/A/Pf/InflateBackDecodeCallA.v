@@ -25,7 +25,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require FrameAlignment.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsGen.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InfBack.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import RTlsA StackA ShadowWrA SASpFrame.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require InflateBackDecoderA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Back Require DecodeAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA ArmFrameKitSA ArmFrameEntSA ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABytes.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require InflateBackNativeFrameA InflateBackFillA InflateBackBuffersA InflateBackCallbackCellsA.
@@ -54,7 +54,6 @@ Module C := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.InflateBackCall
 Module N := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.InflateBackNativeFrameA.
 Module LK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmLocalKitSA.
 Module SK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ShadowKitA.
-Module Lib := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.InflateBackDecoderA.
 Section Call.
 Context {rc:runConstT}.
 Variables (F:actxA) (fb:Z) (sv:list word) (base:list (N*(AsanCtrl.aptr*Z))) (count:nat).
@@ -160,7 +159,7 @@ Proof.
  assert (in_top:input+zlength bytes<=ac_lo F /\ input+zlength bytes<2^47) by (clear - lo input_top cap ah;lia).
  assert (nx:forall x,input<=x<input+zlength bytes -> ~I.zbXA bm st cb win ist x) by (intros x hit;apply ia;lia).
  assert (nz:~I.zbXA bm st cb win ist input) by (apply ia;lia).
- eapply (Lib.inflateBack (ac_L F) R (psa_m s) (ac_lb G++la++lbl) (ac_fk G) bm m FR fc)
+ eapply (DecodeAsan.lower (ac_L F) R (psa_m s) (ac_lb G++la++lbl) (ac_fk G) bm m FR fc)
     with (j1:=j1) (j2:=j2) (lo:=ac_lo F); rewrite ?spval.
  - exact state.
  - exact listed.

@@ -69,7 +69,7 @@ Section Driver.
     destruct mf; constructor; try assumption; unfold ARM_OUT_MAX, ARM_NOTES_MAX, ARM_TICKS_MAX; lia.
   Qed.
 
-  Theorem operation : S.native resv -> DriverOperationsA.operation resv 38%N.
+  Theorem operation : S.service resv -> DriverOperationsA.operation resv 38%N.
   Proof.
     intros callee F FB R0 d0 s0 lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7
       s7 s8 s9 s10 t3 t4 t5 t6 fr fc m0 OK SP BK FP (c0 & MC0) LS DF DK DI0 ROOM NB RSV -> -> FC CAP GR KIT.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Combined.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
@@ -6,8 +7,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverGzipFram
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStackDepthsSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverCloseDepthA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrScopedOperationAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrGetcSiteAU DriverAstrGetcIndexedSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipGetcInvokeAU GzipGetcIndexedInvokeAU
-  GzipGetcRegistrationAU DriverAstrGetcSiteAU DriverAstrGetcIndexedSiteAU
+  GzipGetcRegistrationAU
   DriverAstrGetcIndexedRegistrationAU DriverAstrGetcIndexedOperationAU.
 Local Open Scope Z_scope.
 Module Reg:=DriverAstrGetcIndexedRegistrationAU.
@@ -39,7 +41,8 @@ Proof.
     s6 s7 s8 s9 t3 t4 t5 t6 fr fc m ok top block fp mem len frame fake inv
     [room table] bits reserved gp0 tp0 form cap gzip kit.
   destruct frame as [frame [slot caller]]. destruct gzip as [gzip absent]. pose proof (conj (cap ltac:(lia)) absent) as file.
-  eapply (DriverAstrGetcIndexedOperationAU.getc_with_scope resv scope (read_call read));try eassumption.
+  eapply (DriverAstrGetcIndexedOperationAU.getc_with_scope resv scope
+    (GzipGetc.Combined.lift resv scope GzipGetc.Combined.Indexed (read_call read)));try eassumption.
   - exact (conj ok slot).
   - split;[exact gzip|exact (conj file table)].
 Qed.

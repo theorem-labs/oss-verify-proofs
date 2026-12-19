@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -29,7 +30,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA GzStateBlkA GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import GzHandleSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA GzqStmtSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShzArithA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LblNoDupA GzSlotLeafSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA ArmSlotCallSA.
@@ -168,7 +168,7 @@ Section ErrorCall.
       by (rewrite !shadow_of_div; clear - F64 O8; Z.div_mod_to_equations; lia).
     assert (WSL : LK.slot_winA FB (FB + off) (FB + off + 4))
       by (unfold LK.slot_winA; left; unfold SA_DS_LOC, SA_DS_FKN; lia).
-    eapply (GzqLeafPfA.gzerror_stmtSA_proof RNG _ pv (FB + off) (GzStateS.gz_mode g) (GzStateS.gz_err g) msg (ac_lo F) m fr fc); rewrite ?US.
+    eapply (InspectAsan.error RNG _ pv (FB + off) (GzStateS.gz_mode g) (GzStateS.gz_err g) msg (ac_lo F) m fr fc); rewrite ?US.
     - exact MI.
     - exact STL.
     - lia.

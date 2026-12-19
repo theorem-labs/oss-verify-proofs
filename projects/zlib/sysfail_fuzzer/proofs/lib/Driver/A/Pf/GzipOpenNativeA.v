@@ -24,6 +24,17 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState GzPathS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipOpenReplayA GzipOpenCopyA GzipOpenCopiedA GzipOpenFileA
   GzipOpenTailA GzipPrintShadowA GzipOpenAllocateA GzipOpenSyscallA GzipOpenPlainA GzipOpenPathRouteA GzipOpenFinishA GzipOpenLayoutA GzipOpenLengthA GzipOpenHandleA GzipOpenSelectA GzipOpenPrepareA GzipOpenResetA GzipOpenFdStoreA GzipOpenStringA GzipModeTableA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Import Spatial Leaf Binders Premises.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Hooked Ports Granular.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Preserve Operation.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require Import Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require Import Shadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require GzipShadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AProto.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require Site Strings Inner Marshal.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Resource Factor.
+
 Import ListNotations.
 Local Open Scope Z_scope.
 Module C := GzCallInstSA.
@@ -55,7 +66,7 @@ Context {rc : runConstT} (resv : list (Z*Z)).
   C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA
   C.gzc_rt_cellsA C.gzc_glob_shzA GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA).
 
-Lemma state D T L R m st d lb lbl fk lo B path mode pid base capacity c slot room
+Lemma core D T L R m st d lb lbl fk lo B path mode pid base capacity c slot room
   ra sp gp tp t0 t1 t2 s0 s1 pathw fd fdw modew a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc :
   let n:=Z.of_nat (length (mode++[0])) in
   32944<=D -> 2<=T -> bv_unsigned pathw<>0 -> bv_unsigned modew<>0 -> bv_unsigned s0<>bv_unsigned sp-176+8 ->
@@ -89,6 +100,63 @@ Proof.
   - eapply (GzipOpenCopiedA.copy resv D T L R m st d lb lbl fk lo B pid base capacity);eassumption.
   - intros ms3 copied. eapply grant; eassumption.
 Qed.
+
+Section InnerEntry.
+Import Site.ShadowSite.
+#[local] Abbreviation caller := (@entry ABase.alayout ABase.ablock).
+
+Definition native : Prop := ltac:(let ty := type of core in exact ty).
+
+Definition input (t : caller) := Inner.open_file (name t) (fd t) (mode t).
+
+Definition valid (t : caller) : Prop.
+Proof. let ty := Marshal.Checked.specialize_entry native t in read_pre ty. Defined.
+
+Definition reply (t : caller) (out : @response Spec.result) : Prop.
+Proof. let ty := Marshal.Checked.specialize_entry native t in GzipShadow.read_post ty out. Defined.
+
+Definition initial (t : caller) : machine_state.
+Proof. let ty := Marshal.Checked.specialize_entry native t in GzipShadow.read_start ty. Defined.
+
+Definition state_bytes (t : caller) :=
+  C.gzc_aclientA AI (GzCallA.gz_blocksA (blocks t) (owned t) (frames t)) (bv_unsigned (x2 (r t))).
+Definition changes (t : caller) a :=
+  False \/ GzCallA.gz_xsysA C.gzc_sched_fpA C.gzc_errno_addrA C.gzc_sys_fpA (x4 (r t)) a.
+
+Definition machine : Hooked.layout Inner.request program.
+Proof.
+  refine (GzipShadow.image DASImg.psegsAS AProto.fstepS
+    resv world range process initial (fun t => mem (r t))
+    (fun _ (p : program) => p) input
+    state_bytes changes valid reply _).
+  intros t [[[[value d] st] rng] ms] H.
+  hnf in H.
+  cbn [fst snd] in H.
+  Operation.expose_memory H ms. apply Preserve.preserve. intros a Range Client Outside.
+  match goal with K : context [GzOpenSA.cpostA] |- _ =>
+    destruct (proj1 K) as (_ & _ & _ & _ & _ & _ & Keep & _);
+    exact (proj1 (Keep a Range Client Outside)) end.
+Defined.
+
+Definition image : Inner.layout.
+Proof.
+  refine (Inner.bind machine (fun t => bv_unsigned (x10 (r t)))
+    (fun t => bv_unsigned (x12 (r t))) (fun t => Granular.interpret psegsAS (range t) LayoutA.amem_rng) _).
+  intro t.
+  Marshal.inputs (valid t) psegsAS (mem (r t)) (x10 (r t)) (x12 (r t)) (name t) (mode t)
+    (Granular.interpret psegsAS (range t) LayoutA.amem_rng).
+  unfold valid. Strings.shadow.
+Defined.
+
+Theorem verified : Inner.contract image.
+Proof.
+  apply Ports.lift. intros t Valid.
+  pose proof core as Run. cbv zeta in Run. apply_premises Run Valid.
+Qed.
+
+Theorem state : native.
+Proof. Marshal.Checked.enter verified. Qed.
+End InnerEntry.
 
 Lemma pathname D T L R m st d lb lbl fk lo B path mode pid base capacity c slot room
   ra sp gp tp t0 t1 t2 s0 s1 pathw modew a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc :

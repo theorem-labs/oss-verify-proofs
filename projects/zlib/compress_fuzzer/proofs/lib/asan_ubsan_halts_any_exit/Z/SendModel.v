@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/SendModel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -15,6 +16,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import BitsModel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import TreeModel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ScanModel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_SendModel () := "I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=deflate_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3ltbC56Stdlib6ZArith6BinInt1Z3subC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState8Buf_sizeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_bi_validI47Corelib4Init9Datatypes4bool00I47Corelib4Init5Logic2eq00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<set_bi_validC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:set_bi_bufC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;set_pendingC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState?set_pending_bufC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface6wrap16C56Stdlib6ZArith6BinInt1Z3lorC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_bi_bufC56Stdlib6ZArith6BinInt1Z6shiftlC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_setC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>ds_pending_bufC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:ds_pendingC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface5wrap8C56Stdlib6ZArith6BinInt1Z4landK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums8positive03C56Stdlib6ZArith6BinInt1Z3addC56Stdlib6ZArith6BinInt1Z6shiftrK47Corelib7Numbers7BinNums8positive02K47Corelib4Init5Logic2eq01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z5Trees9send_bitsC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z9SendModel4upd4".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -26,8 +29,7 @@ Lemma send_bits_shape : forall s v l,
   send_bits s v l = upd4 s (ds_pending_buf (send_bits s v l)) (ds_pending (send_bits s v l))
                            (ds_bi_buf (send_bits s v l)) (ds_bi_valid (send_bits s v l)).
 Proof.
-  intros s v l. unfold send_bits, put_short, put_byte, upd4.
-  destruct (Buf_size - l <? ds_bi_valid s); reflexivity.
+  ltac2:(KReplay.run1 (kr_t_SendModel ()) [] "p%1p'2g0000S10g001US11Q11g0023g002PS12g002mS13f0O2g004KS14f2O1O2g005lS15Q15g006LS16Q10Q15Q10f0g006fS17g008HS18g009hS19g00;IS1:Q19Q1:Q18f4g00<nS1;g00>DS1<g00>aS1=f4O1g00@@S1>Q1;f3O1Q14f4O1O2O2O1O2S1?g00@`S1@Q11g00B7S1AQ1?O1g00C[S1BQ1?O1g00E;S1Cg00FPS1DQ1=Q1?O1S1Eg00FnS1Fg00GLS1GQ1GQ1GQ1GQ1GQ1GQ1Gg00H1S1HO1O1O1O1O1O1O1O1S1IO2O1O4O2S1Jg00HVS1KQ1BQ1JO1Q1FQ1HO1O2O2S1LQ1@Q11Q1AQ1LO1Q1BQ1LO1Q1Cg00I3S1MQ1;Q1EO1Q1Fg00ISS1NQ1NQ1NQ1HO1O1O1O1S1OO2O1O4O2S1PQ1KQ1BQ1PO1Q1FQ1HO1O2O2S1QQ1MQ1;f3O1Q12Q13Q14Q1QO1O2O2O2S1RQ12Q1KQ14Q1RO1f2O2Q13O2O2Q17Q1?Q1KQ14Q1?O1f2O2O2n0100000020100S1SQ17Q18Q19Q1:f4Q1AQ1SO1O2Q1BQ1SO1O2Q1=Q1SO1O2Q14Q1SO1O2O3f0g00J8S1TQ10Q17Q18Q19Q1:f3Q1AQ17Q18Q19Q1:Q19Q1:Q18f3Q1;Q1<Q1=f3O1Q1>Q1;f2O1Q14f3O1O2O2O1O2S1UQ1@Q11Q1AQ1UO1Q1BQ1UO1Q1CQ1DQ1=Q1UO1S1VQ1IO2O1O4O2S1WQ1KQ1BQ1WO1Q1FQ1HO1O2O2S1XQ1@Q11Q1AQ1XO1Q1BQ1XO1Q1CQ1MQ1;Q1VO1Q1OO2O1O4O2S1YQ1KQ1BQ1YO1Q1FQ1HO1O2O2S1ZQ1MQ1;f2O1Q12Q13Q14Q1ZO1O2O2O2S1[Q12Q1KQ14Q1[O1f1O2Q13O2O2S1\O1O2Q1BQ1\O1O2Q1=Q1\O1O2Q14Q1\O1O2O2Q1TQ10Q17Q18Q19Q1:f3Q1AQ17Q1UQ1KQ14Q1UO1f1O2O2S1]O1O2Q1BQ1]O1O2Q1=Q1]O1O2Q14Q1]O1O2O2i201bn0112001020101pB2120Q16Q10g00JRf2f1f0O3S1^g00Kjf2Q1AQ1^O1Q1BQ1^O1Q1=Q1^O1Q14Q1^O1O5O3ei211lpB0121i221vpB0122i231spB0123o").
 Qed.
 
 Lemma upd4_tree_fc : forall s pb pd bb bv t, tree_fc (upd4 s pb pd bb bv) t = tree_fc s t.

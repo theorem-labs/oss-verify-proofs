@@ -6,17 +6,17 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.World Require Import Src_zlib_example_flush_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg StreamSim WsegFast.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.zspec.zmodel Require ZIface InflateState Inftrees.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.IK Require Export ZSysLite ZCall ZCallL TSet ZArr ZRd ZRom.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.World Require Import Src_zlib_example_flush_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg StreamSim WsegFast.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require ZIface InflateState Inftrees.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.IK Require Export ZSysLite ZCall ZCallL TSet ZArr ZRd ZRom.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.I6S Require Export i6s_code.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Abbreviation R := R_segs (only parsing).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 Definition ROM_LO : Z := 65536.
 Definition ROM_HI : Z := 167936.
@@ -70,7 +70,7 @@ Ltac rom_fact_tac :=
               vm_cast_no_check (@eq_refl bool true)
     end ].
 Tactic Notation "rom_fact" constr(P) "as" ident(H) := assert (H : P) by rom_fact_tac.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 Lemma rom_ok_magree : forall M0 M lo1 hi1 lo2 hi2,
   rom_ok M0 -> magree M0 M lo1 hi1 lo2 hi2 -> (ROM_HI <= lo1 \/ hi1 <= ROM_LO) -> (ROM_HI <= lo2 \/ hi2 <= ROM_LO) -> rom_ok M.
@@ -102,7 +102,7 @@ Ltac zreattachL_extra HA Mo Mn ::=
               clear H; rename H' into H
             | idtac "zreattachL: dropped rom_ok"; clear H ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 End FXG.
 Ltac zmem_transport_zero M a n ::=
@@ -194,7 +194,7 @@ Ltac zmem_transport M a bs ::=
             | idtac "WARNING: framedL fact dropped at store" a; clear H ]
   | H : rdn ?segs M _ _ = Some _ |- _ => clear H
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_ubsan.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
 
 

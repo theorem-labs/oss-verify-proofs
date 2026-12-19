@@ -4,16 +4,17 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure UbFit2.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import UbFit2.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import ItBTac ItB_base ItB_ldefs ItB_switch ItB_here ItB_fill ItB_cnt2 ItB_sub.
-(* [U14B] A2 2026-11-12: the CODES bound of zlib 1.4's table loop (NEW text, the U3B twin of G's U1A/ItA_safe20) *)
+(* [U14B] the CODES bound of zlib 1.4's table loop (NEW text, the U3B twin of the U1A/ItA_safe20) *)
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import ItB_safe20.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -63,8 +64,8 @@ Section P.
 
   Definition break_post (st' : ItSt) (v0 v8 v16 v128 v136 : word) (of : Z -> Z) : machine_state -> Prop :=
     fun ms' => exists (m : amem) (q5 q6 q7 q10 q11 q12 q16 q17 q25 q29 q30 q31 : word),
-      (* [U14B] A2 2026-11-12: huff is in t4 (x29) at 1.4 (1.3.1 t3 = x28).  The bound is 81920 = 65536 + 16384
-         (tr_huff_range), as at 1.3.1: the mover had moved it as an address (0x14000 -> 0x13ff4 = 81908; G's U1A note). *)
+      (* [U14B] huff is in t4 (x29) at 1.4 (1.3.1 t3 = x28).  The bound is 81920 = 65536 + 16384
+         (tr_huff_range), as at 1.3.1: the mover had moved it as an address (0x14000 -> 0x13ff4 = 81908; the U1A note). *)
       ms' = BST (Z_to_bv 64 (S + 1384 + 4 * t_next st')) q5 q6 q7 q10 q11 q12 SHPB (Z_to_bv 64 rt) (Z_to_bv 64 mx) q16 q17 q25
                 q29 (Z_to_bv 64 (t_huff st')) q30 q31 0x979b8 m
       /\ MINV m st' v0 v8 v16 (Z_to_bv 64 (Z.shiftl (t_len st' - t_drop st') 8)) v128 v136 of /\ SPU st'
@@ -78,7 +79,7 @@ Section P.
   Lemma it_trip : forall (st : ItSt) (m : amem) (v0 v8 v16 v56 v128 v136 : word) (of : Z -> Z)
       (x5 x6 x7 x11 x16 x29 x30 x31 : word),
     MINV m st v0 v8 v16 v56 v128 v136 of -> SPU st -> it_trip_ok X 288 320 1444 st = true -> 1 <= mx ->
-    (* [U14B] A2 2026-11-12: one step's CODES bound (U3B/ItB_safe20), for here's null-table arm (G's U1A cure C48) *)
+    (* [U14B] one step's CODES bound (U3B/ItB_safe20), for here's null-table arm (the U1A cure C48) *)
     it_w20 X st = true ->
     evtF bsegs RNG (trip_post st v0 v8 v16 v128 v136 of)
       (MST st x5 x6 x7 x11 x16 x29 x30 x31 0x9750c m).
@@ -89,7 +90,7 @@ Section P.
     pose proof TOK as TOK'. trip_facts TOK'. unbox Fwm. unbox Flook.
     pose proof (mx_range cntAr) as MXR. fold mx in MXR.
     eapply evtF_cut; [eapply (it_here RNG FR fc gp tp SP SPA S F PB top m1 ty lf wf cf lo codes nx bits CX C st m v0 v8 v16 v56 v128 v136 of); [exact INV | exact HP | exact Fsym | exact Fw | exact Fwm | exact Fw20]|].
-    clear Fw20 W20.   (* used by here only; a codetype premise in the context defeats lia below (G's U1A note) *)
+    clear Fw20 W20.   (* used by here only; a codetype premise in the context defeats lia below (the U1A note) *)
     cbv beta. intros ms1 (q5 & q11 & q16 & ->).
     destruct (op_val_range st WK Fw Fwm) as [Rop Rval].
     eapply evtF_cut; [eapply (it_fill RNG FR fc gp tp SP SPA S F PB top m1 ty lf wf cf lo codes nx bits CX C st m v0 v8 v16 v56 v128 v136 of);
@@ -128,7 +129,7 @@ Section P.
   Lemma it_main_loop : forall (k : nat) (st : ItSt) (m : amem) (v0 v8 v16 v56 v128 v136 : word) (of : Z -> Z)
       (x5 x6 x7 x11 x16 x29 x30 x31 : word),
     it_loop_ok k X 288 320 1444 st = true -> 1 <= mx ->
-    (* [U14B] A2 2026-11-12: the loop's CODES bound (U3B/ItB_safe20) *)
+    (* [U14B] the loop's CODES bound (U3B/ItB_safe20) *)
     it_loop20 k X st = true ->
     MINV m st v0 v8 v16 v56 v128 v136 of -> SPU st ->
     evtF bsegs RNG (loop_post (Z.of_nat k) st v0 v8 v16 v128 v136 of)

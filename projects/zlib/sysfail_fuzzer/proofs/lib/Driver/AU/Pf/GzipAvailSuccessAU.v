@@ -27,8 +27,8 @@ Module G:=GzLoadWalkPfAU.
 Local Notation site:=(wz (AddrAUS.f_gz_avail+436)).
 Module K:=GzipAvailFinishAU.
 Section Success.
-Context {rc:runConstT} (resv:list (Z*Z)) (D T:Z) (L:ABase.alayout) (R:footprint) (st:ModelA.PStateA)
-    (d:DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj) (lb lib:list ablk3) (fk:list ABase.ablock).
+Context {rc:runConstT} (resv:list (Z*Z)) (D T:Z) (L:AU.AsanW.ABase.alayout) (R:footprint) (st:ModelA.PStateA)
+    (d:DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj) (lb lib:list ablk3) (fk:list AU.AsanW.ABase.ablock).
 Local Notation sys:=(DslZlibS.zt_sys (DState.d_t d)). Local Notation errno0:=(DslZlibS.zt_errno (DState.d_t d)).
 Theorem cases ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 f fc lo B p g table bi obj self nin old ms m1 j r got sy er :
   let top:=bv_unsigned sp in let inner:=top-80 in let q:=inner-128 in let H:=top-68 in let base:=ab3_addr obj in let ai:=gz_avail_in g in

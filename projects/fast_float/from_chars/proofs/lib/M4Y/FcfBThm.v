@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -42,9 +43,9 @@ From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn.
 From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.M4B_kfn.M4B_tmpl OSSVerify.Proofs.fast_float.from_chars.lib.M4B_kfn.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FcfBD.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FxConstGen.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import LM.FxConstGen.
 From Stdlib Require Import PrimString.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FxGdCodec.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import LM.FxGdCodec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
@@ -68,7 +69,7 @@ Set Default Proof Mode "Classic".
 End FcfB.
 
 Import OSSVerify.Proofs.fast_float.from_chars.lib.M4Y.FcfBD OSSVerify.Proofs.fast_float.from_chars.lib.M4Y.FcfBThm.FcfB.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FxConstGen.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import LM.FxConstGen.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

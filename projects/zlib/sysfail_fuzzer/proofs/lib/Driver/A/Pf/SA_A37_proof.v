@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -76,9 +77,6 @@ Proof.
 Qed.
 
  
-Definition hs37 (slot : N) (n : Z) (g1 : gzst) (d : DS) : DS :=
-  sd_h d (set_nthN slot (d_h d) {| h_kind := K_GZ; h_p := Some (ZO_gz g1); h_n := n |}).
-
 Section Arm37SA.
   Context {rc : runConstT}.
   Variable RESV : list (Z * Z).
@@ -131,11 +129,6 @@ Section Arm37SA.
       ms' = MS (arm_regsSA F FB rcw ra (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                FR' (wz RET) fc' None m' (seg_rom psegsAS).
    
-  Definition src37 (d : DS) (c : vmc) (slot : N) e (g : gzst) (pv : Z) : Prop :=
-    0 < pv < 2^64 /\ (slot < 16)%N /\ 0 <= h_n e < 2^64
-    /\ h_kind e = K_GZ /\ h_p e = Some (ZO_gz g)
-    /\ nthN slot (d_h d) h_empty = e /\ nthN slot (pws c) 0 = pv.
-   
   Definition rd_ok37 (F : actxA) (RNG : footprint) (m : mem) (c : vmc) (P : list byte) : Prop :=
     VAT psegsAS m (V_A F) c /\ u8ro psegsAS m (mv_prog c) P /\ mem_inv psegsAS m /\ u8_pre (V_A F) c P
     /\ 0 < mv_prog_len c
@@ -157,7 +150,7 @@ Section Arm37SA.
          /\ 0 <= pv < 2^64
          /\ match w with
             | None => pv = 0
-            | Some (slot, e) => exists g : gzst, src37 d' c' slot e g pv
+            | Some (slot, e) => exists g : gzst, ShadowGzipHandle.source d' c' slot e g pv
             end.
    
   Definition gb_post37 (F : actxA) (FB : Z) (RNG : footprint) (d0 d : DS) (s : PStateA) (m : mem) (c : vmc) (sv : list word)
@@ -166,10 +159,10 @@ Section Arm37SA.
       ret37 F FB (sx32 (wz (sz37 sel))) SA37_RET_GZB (wz (fst (gzbuffer_m g (sz37 sel)))) (wz pv) (wz (FB + 304))
             s8 s9 s10 (wz SHB) fc' m' ms'
       /\ frm0 fc' /\ -2^31 <= fst (gzbuffer_m g (sz37 sel)) < 2^31
-      /\ st37c F FB RNG (hs37 slot n (snd (gzbuffer_m g (sz37 sel))) d) s m' c sv
+      /\ st37c F FB RNG (ShadowGzipHandle.store slot n (snd (gzbuffer_m g (sz37 sel))) d) s m' c sv
       /\ presFA AI (arm_ctxA F FB) (winArmSA F FB) m m'
-      /\ room37 d0 0 (hs37 slot n (snd (gzbuffer_m g (sz37 sel))) d)
-      /\ src37 (hs37 slot n (snd (gzbuffer_m g (sz37 sel))) d) c slot
+      /\ room37 d0 0 (ShadowGzipHandle.store slot n (snd (gzbuffer_m g (sz37 sel))) d)
+      /\ ShadowGzipHandle.source (ShadowGzipHandle.store slot n (snd (gzbuffer_m g (sz37 sel))) d) c slot
                {| h_kind := K_GZ; h_p := Some (ZO_gz (snd (gzbuffer_m g (sz37 sel)))); h_n := n |}
                (snd (gzbuffer_m g (sz37 sel))) pv.
    
@@ -237,7 +230,7 @@ Section Arm37SA.
   Hypothesis GZB37 : forall (F : actxA) (FB : Z) (RNG : footprint) (d0 d : DS) (s : PStateA) (m : mem) (c : vmc)
       (sv : list word) (slot : N) e (g : gzst) (pv sel : Z)
       (t0 t1 t2 a2 a3 a4 a5 a6 a7 s8 s9 s10 t3 t4 t5 t6 : word) (FR : bvmap 5 word) (fc : bv 32),
-    ctx37 F FB sv -> st37c F FB RNG d s m c sv -> room37 d0 0 d -> src37 d c slot e g pv -> 0 <= sel < 21 -> frm0 fc ->
+    ctx37 F FB sv -> st37c F FB RNG d s m c sv -> room37 d0 0 d -> ShadowGzipHandle.source d c slot e g pv -> 0 <= sel < 21 -> frm0 fc ->
     evtFA psegsAS RNG
       (gb_post37 F FB RNG d0 d s m c sv slot (h_n e) g pv sel s8 s9 s10)
       (MS (arm_regsSA F FB (sx32 (wz (sz37 sel))) (wz SA37_RET_GZB) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz pv)
@@ -248,7 +241,7 @@ Section Arm37SA.
   Hypothesis GZE37 : forall (F : actxA) (FB : Z) (RNG : footprint) (d : DS) (s : PStateA) (m : mem) (c : vmc)
       (sv : list word) (slot : N) e (g1 : gzst) (pv : Z)
       (rcw t0 t1 t2 a2 a3 a4 a5 a6 a7 s8 s9 s10 t3 t4 t5 t6 : word) (FR : bvmap 5 word) (fc : bv 32),
-    dinv d -> ctx37 F FB sv -> E37 F FB RNG d s m c sv (Z_to_bv 8 4) (wz 0) -> src37 d c slot e g1 pv -> frm0 fc ->
+    dinv d -> ctx37 F FB sv -> E37 F FB RNG d s m c sv (Z_to_bv 8 4) (wz 0) -> ShadowGzipHandle.source d c slot e g1 pv -> frm0 fc ->
     evtFA psegsAS RNG
       (ge_post37 F FB RNG d s m c sv g1 pv rcw s8 s9 s10)
       (MS (arm_regsSA F FB rcw (wz SA37_RET_GZERR) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz pv) (wz (FB + 304))
@@ -452,10 +445,10 @@ Section Arm37SA.
       intros PNZ q12. destruct w as [[slot e]|]; [| exfalso; exact (PNZ WRES)].
       destruct WRES as (g & SRC).
       pose proof SRC as (PVP & SL16 & HNR & HK & HPE & NTH & PWS).
-      assert (SRC3 : src37 d3 c3 slot e g pv).
+      assert (SRC3 : ShadowGzipHandle.source d3 c3 slot e g pv).
       { repeat (split; [assumption|]). split.
         - first [ rewrite DH1; exact NTH | dbgP "SA37_SRC3DH"; fail 1 ].
-        - first [ rewrite PW1; exact PWS | dbgP "SA37_SRC3PW"; fail 1 ]. }
+        - change (nthN slot (pws c3) 0 = pv). rewrite PW1. exact PWS. }
       eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.evtF_mono.
       { eapply (GZB37 F FB RNG2 d d3 s2 m3 c3 sv slot e g pv sel);
           [exact CTX| exact S3| exact RM3| exact SRC3| exact SELR| exact FRM2]. }
@@ -467,11 +460,11 @@ Section Arm37SA.
       remember (gzbuffer_m g (sz37 sel)) as rg eqn:EG. destruct rg as [r g1].
       cbn [fst snd] in RR, S4, RM4, SRC4.
       cbv beta iota zeta.
-      first [ eapply (implMDA_run_bind37 RNG2 _ _ d3 (tt, hs37 slot (h_n e) g1 d3)); [intros s0; reflexivity|]
+      first [ eapply (implMDA_run_bind37 RNG2 _ _ d3 (tt, ShadowGzipHandle.store slot (h_n e) g1 d3)); [intros s0; reflexivity|]
             | dbgP "SA37_MODIFY"; fail 1 ].
       cbv beta. cbn [fst snd].
        
-      destruct (FOPEN37 F FB RNG2 (hs37 slot (h_n e) g1 d3) s2 m4 c3 sv CTX S4) as (sb4 & w4 & E4).
+      destruct (FOPEN37 F FB RNG2 (ShadowGzipHandle.store slot (h_n e) g1 d3) s2 m4 c3 sv CTX S4) as (sb4 & w4 & E4).
       pose proof (FCELL37 _ _ _ _ _ _ _ _ _ _ CTX E4)
         as (MI4 & _ & CSB4 & CER4 & RS4 & RE4 & _).
        
@@ -485,7 +478,7 @@ Section Arm37SA.
       intros m6 MU6 WM6 MI6 CS6.
       destruct (FER37 _ _ _ _ _ _ _ _ _ _ _ _ CTX E5 MU6 WM6 MI6 CS6) as (E6 & PR56).
       eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.evtF_mono.
-      { eapply (GZE37 F FB RNG2 (hs37 slot (h_n e) g1 d3) s2 m6 c3 sv slot _ g1 pv);
+      { eapply (GZE37 F FB RNG2 (ShadowGzipHandle.store slot (h_n e) g1 d3) s2 m6 c3 sv slot _ g1 pv);
           [exact (proj1 (proj2 (proj2 (proj2 RM4))))| exact CTX| exact E6| exact SRC4| exact FRM4]. }
       cbv beta. intros ms7 PO7. unfold ge_post37 in PO7.
       destruct PO7 as (y7 & fc7 & m7 & RT7 & FRM7 & ER7 & E7 & PR67).
@@ -503,7 +496,7 @@ Section Arm37SA.
                     (presFA_trans37 _ _ _ _ _ PR56 (presFA_trans37 _ _ _ _ _ PR67 PR78))))) as PR08.
       apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.evtF_done.
       eapply implMDA_bindD37.
-      { eapply (NOTE37 F FB RNG2 d (hs37 slot (h_n e) g1 d3) s2 m8 sv sel r g1);
+      { eapply (NOTE37 F FB RNG2 d (ShadowGzipHandle.store slot (h_n e) g1 d3) s2 m8 sv sel r g1);
           [exact CTX| exists c3; exact S8| exact RM4| exact SELR| exact RR| exact ER7| exact FRM7]. }
       cbv beta. intros [] d9 s9' RNG9 ms9 PO9. cbn [fst snd] in PO9. unfold nt_post37 in PO9.
       destruct PO9 as (FK9 & y9 & fc9 & m9 & RT9 & FRM9 & S9 & PR9 & RM9).

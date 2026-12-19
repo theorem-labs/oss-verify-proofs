@@ -4,7 +4,7 @@
     repository's image of the same build, which [world_*_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.compress_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Src_zlib_compress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Src_zlib_compress_fuzzer_repro.
 Require OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.FO.Thm_halts_fo.
 
 Lemma world_plain_is_images :

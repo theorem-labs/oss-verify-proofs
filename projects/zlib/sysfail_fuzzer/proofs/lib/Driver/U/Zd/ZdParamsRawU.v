@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Slide Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.    
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.    
@@ -669,7 +670,7 @@ Qed.
 Definition slid (ws v : Z) : Z := if ws <=? v then v - ws else 0.
 
 Lemma slid_range : forall ws v, 1 <= ws -> 0 <= v < 2^16 -> 0 <= slid ws v < 2^16.
-Proof. intros ws v Hw Hv. unfold slid. destruct (Z.leb_spec ws v); lia. Qed.
+Proof. exact Slide.Spec.bounded. Qed.
 
 Lemma swrap_small32 : forall x, -2^31 <= x < 2^31 -> bv_swrap 32 x = x.
 Proof.
@@ -715,32 +716,6 @@ Proof.
 Qed.
 
  
-Lemma slide_cells_step : forall (m m' : mem) P hs n ws (f : Z -> Z),
-  MemRel.cells psegsUS m P 2 2 hs (fun i => if i <? n then f i else slid ws (f i)) ->
-  munch [(P + 2 * (n - 1), P + 2 * (n - 1) + 2)] m m' -> 1 <= n <= hs -> 0 <= P -> P + 2 * hs <= 2^64 ->
-  MemRel.cell psegsUS m' (P + 2 * (n - 1)) 2 (slid ws (f (n - 1))) ->
-  MemRel.cells psegsUS m' P 2 2 hs (fun i => if i <? n - 1 then f i else slid ws (f i)).
-Proof.
-  intros m m' P hs n ws f C MU Hn HP HPH C1 i Hi.
-  destruct (Z.eq_dec i (n - 1)) as [->|Ni].
-  - rewrite (proj2 (Z.ltb_ge (n - 1) (n - 1)) ltac:(lia)). exact C1.
-  - replace (if i <? n - 1 then f i else slid ws (f i)) with (if i <? n then f i else slid ws (f i))
-      by (destruct (Z.ltb_spec i n), (Z.ltb_spec i (n - 1)); first [reflexivity | lia]).
-    eapply cell_munch; [apply (C i Hi) | exact MU | lia | cbn; lia | cbn [disjoint_from]; split; [lia | exact I]].
-Qed.
-
-Lemma slide_cells_all : forall (m : mem) P hs ws (f : Z -> Z),
-  MemRel.cells psegsUS m P 2 2 hs (fun i => if i <? 0 then f i else slid ws (f i)) ->
-  MemRel.cells psegsUS m P 2 2 hs (fun i => slid ws (f i)).
-Proof.
-  intros m P hs ws f C i Hi. specialize (C i Hi). cbv beta in C. rewrite (proj2 (Z.ltb_ge i 0) ltac:(lia)) in C. exact C.
-Qed.
-
-Lemma slide_cells_none : forall (m : mem) P hs ws (f : Z -> Z),
-  MemRel.cells psegsUS m P 2 2 hs f -> MemRel.cells psegsUS m P 2 2 hs (fun i => if i <? hs then f i else slid ws (f i)).
-Proof.
-  intros m P hs ws f C i Hi. cbv beta. rewrite (proj2 (Z.ltb_lt i hs) ltac:(lia)). exact (C i Hi).
-Qed.
 
  
 Lemma cells2_munch : forall W (m m' : mem) P n (f : Z -> Z), MemRel.cells psegsUS m P 2 2 n f -> munch W m m' ->
@@ -790,10 +765,10 @@ Proof.
   zstep. zstep. name_mem m2.
   pose proof (slid_range ws (fh (n - 1)) ltac:(lia) FRn) as SR1.
   assert (C' : MemRel.cells psegsUS m2 ph 2 2 hs (fun i => if i <? n - 1 then fh i else slid ws (fh i))).
-  { subst pa. eapply slide_cells_step; [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cell; eassumption]. }
+  { subst pa. eapply (Slide.Spec.step psegsUS); [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cell; eassumption]. }
   destruct (Z.eq_dec n 1) as [E1|N1].
   - ubf B2. try clear B2. eapply KX; [eassumption | eassumption | eassumption |].
-    apply slide_cells_all. replace 0 with (n - 1) by lia. exact C'.
+    apply (Slide.Spec.finish psegsUS). replace 0 with (n - 1) by lia. exact C'.
   - ubt B2. try clear B2. subst pa.
     eapply (IH (Z.to_nat (n - 1)) ltac:(lia) Q m0 m2 F fc ra sp gp tp t0 t1 t2 s0 s1 _ _ s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
               s ws hs ph (n - 1) fh); first [reflexivity | lia | eassumption].
@@ -840,10 +815,10 @@ Proof.
   zstep. zstep. name_mem m2.
   pose proof (slid_range ws (fp (n - 1)) ltac:(lia) FRn) as SR1.
   assert (C' : MemRel.cells psegsUS m2 pp 2 2 ws (fun i => if i <? n - 1 then fp i else slid ws (fp i))).
-  { subst pa. eapply slide_cells_step; [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cell; eassumption]. }
+  { subst pa. eapply (Slide.Spec.step psegsUS); [exact C | exact MU1 | lia | lia | lia | apply rw_C2_cell; eassumption]. }
   destruct (Z.eq_dec n 1) as [E1|N1].
   - ubf B2. try clear B2. eapply KX; [eassumption | eassumption | eassumption |].
-    apply slide_cells_all. replace 0 with (n - 1) by lia. exact C'.
+    apply (Slide.Spec.finish psegsUS). replace 0 with (n - 1) by lia. exact C'.
   - ubt B2. try clear B2. subst pa.
     eapply (IH (Z.to_nat (n - 1)) ltac:(lia) Q m0 m2 F fc ra sp gp tp t0 t1 t2 s0 s1 _ _ s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
               s ws pp (n - 1) fp); first [reflexivity | lia | eassumption].
@@ -857,10 +832,7 @@ Definition slide_post (F : bvmap 5 word) (fc : bv 32)
   exists (a0' a1' a2' a3' a4' a5' a6' a7' : word) (m' : mem),
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0' a1' a2' a3' a4' a5' a6' a7' s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegsUS)
-    /\ munch [(ph, ph + 2 * hs); (pp, pp + 2 * ws); (s + 5960, s + 5964)] m m' /\ wmono psegsUS m m' /\ mem_inv psegsUS m'
-    /\ MemRel.cells psegsUS m' ph 2 2 hs (fun i => slid ws (fh i))
-    /\ MemRel.cells psegsUS m' pp 2 2 ws (fun i => slid ws (fp i))
-    /\ rw_cells psegsUS m' (s + 5960) [C4 (Z_to_bv 64 1)].
+    /\ Slide.Spec.post psegsUS None s ws hs ph pp fh fp m m' Frame.munch.
 
 Lemma slide_hash_spec : forall (m : mem) (F : bvmap 5 word) (fc : bv 32)
     (ra sp gp tp t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -896,7 +868,7 @@ Proof.
    
   eapply (sh_loop1 (Z.to_nat hs) _ m m F fc ra sp gp tp t0 t1 t2 s0 s1 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
             s ws hs ph hs fh eq_refl ltac:(lia) ltac:(lia) WSR PH0 PH2 PHH HFR MI (munch_refl _ m) (wmono_refl psegsUS m) HW
-            (slide_cells_none m ph hs ws fh HC)).
+            ((Slide.Spec.start psegsUS) m ph hs ws fh HC)).
   intros m1 b2 b3 b6 b7 MI1 MU1 WM1 HC1.
    
   pose proof (ro_cells_transport psegsUS _ m m1 _ _ CPV MU1
@@ -912,7 +884,7 @@ Proof.
    
   eapply (sh_loop2 (Z.to_nat ws) _ m1 m1 F fc ra sp gp tp t0 t1 t2 s0 s1 _ _ s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
             s ws pp ws fp eq_refl ltac:(lia) WSR PP0 PP2 PPH PFR MI1 (munch_refl _ m1) (wmono_refl psegsUS m1)
-            (wr_at_transport psegsUS m m1 _ _ PW WM1) (slide_cells_none m1 pp ws ws fp PC1)).
+            (wr_at_transport psegsUS m m1 _ _ PW WM1) ((Slide.Spec.start psegsUS) m1 pp ws ws fp PC1)).
   intros m2 c2 c5 c6 c7 MI2 MU2 WM2 PC2.
    
   assert (HC2 : MemRel.cells psegsUS m2 ph 2 2 hs (fun i => slid ws (fh i))).

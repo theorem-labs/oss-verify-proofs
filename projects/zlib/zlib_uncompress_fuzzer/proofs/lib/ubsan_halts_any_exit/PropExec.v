@@ -19,11 +19,11 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import PlacementSearch.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PlacementSearch.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Import ListNotations.
 Open Scope bv_scope.
-(* port727 (a worker): this copy's own header lines, kept verbatim *)
+(* this copy's own header lines, kept verbatim *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Ltac bvwf_has_var t := match t with context [?x] => is_var x end.
 Ltac solve_BvWf_fast :=

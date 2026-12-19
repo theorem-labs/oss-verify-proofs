@@ -4,7 +4,14 @@
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Prelim Monad MSafe STree Malloc Stdio ZApi ZHarness ZInst ZTarget Target TargetSafe Driver Prog KInv KStep.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Prelim.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Monad MSafe.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require STree Malloc.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require ZInst.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require ZTarget.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Target TargetSafe Driver Prog KInv KStep.
 
 Module KStepC.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -13,7 +20,10 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require MState.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require MState ITree Nodes Decode.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Decode.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim Monad MSafe STree Malloc Prog KInv KStep.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad MSafe.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prog KInv KStep.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require MI_Contracts.
 Import ListNotations.
 Import ITree.Exc.
@@ -84,7 +94,7 @@ Qed.
 End WithCeiling.
 End KStepC.
 
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Prelim OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Monad OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.MSafe OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.STree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Malloc OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Stdio OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ZApi OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ZHarness OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ZInst OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ZTarget OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Target OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.TargetSafe OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Driver OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Prog OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.KInv OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.KStep OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ModelInv.KStepC.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.Prelim OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Monad OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.MSafe OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.STree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.Malloc OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Stdio OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.ZApi OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.ZHarness OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ZInst OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec.ZTarget OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Target OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.TargetSafe OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Driver OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.Prog OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.KInv OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.KStep OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec.ModelInv.KStepC.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit Require Import TopLevel.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require Import Image.
 Import ListNotations.
@@ -132,7 +142,7 @@ Lemma own_after_node : forall X s mo n rsp mo' evs,
 Proof.
   intros X s mo n rsp mo' evs Ho Hsafe Hst Hvm. destruct (Hown_minv _ _ _ Ho) as [Hmi Hh].
   destruct (minv_preserved n mo rsp mo' evs Hmi Hh Hsafe Hst) as [Hh' Hmi'].
-  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk. (* TRIAL sem727 *)
+  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk.
   eapply Hown_fds; eauto.
 Qed.
 
@@ -339,7 +349,7 @@ Lemma GI_after_node : forall X s mo n rsp mo' evs,
 Proof.
   intros X s mo n rsp mo' evs Ho Hsafe Hst Hvm. destruct (GI_minv _ _ _ Ho) as [Hmi Hh].
   destruct (minv_preserved n mo rsp mo' evs Hmi Hh Hsafe Hst) as [Hh' Hmi'].
-  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk. (* TRIAL sem727 *)
+  pose proof (nstep_kernel n mo rsp mo' evs Hsafe Hst) as Hk.
   eapply GI_fds; eauto.
 Qed.
 

@@ -5,6 +5,7 @@
    libreac/fuzz_scene's walk of LLVMFuzzerTestOneInput, module paths changed. STATEMENTS ONLY (rule 24): no function is
    proved here, and the donor's two short lemmas are stated as Props for the walk to prove. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   This is the asan-ubsan tree's copy: the text of lib/A/P_LLVMFuzzerTestOneInput_ctx.v, except that YCbq and YE01
    (modules outside the trunk's lib/Reusable whose closure reaches YCbq, which differs between the two images) are
@@ -46,10 +47,10 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a Y
 (* ameter_ops (YC5d.v:17) is used by the pre and the post; gate 6o puts YC5d in lib.AU for this image, and
    `Require Export YCbq` does not re-export it (a Theorem Labs lane, build-20261029T015757Z.log:3280). *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YC5d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Export YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Export Reusable.YCbq.
 (* the shape (LIBK), the sink names (sink_path) and arodata_okS; a Theorem Labs lane's glue stages YO09 / YE00 / YE01. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Namei.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 Import ListNotations.

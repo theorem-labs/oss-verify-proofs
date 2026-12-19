@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Malloc Prog LibProg CtSizes CtWire.
@@ -11,9 +12,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Frame Cells Step Mem SFModel.
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface Malloc_ifaceP.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_kit Printf_lib.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit W_crypto.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApWalkTac.
-From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncPure EncStmt.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit CtBnP.W_crypto.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApWalkTac.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtEncU.EncPure CtEncP.EncStmt.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

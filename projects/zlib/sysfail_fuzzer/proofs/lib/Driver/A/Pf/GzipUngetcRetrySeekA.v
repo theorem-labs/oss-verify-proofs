@@ -22,8 +22,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Top Require MokGzLiftSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSKitP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import CoreCallsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzRdOpsNrLeafPfA GzipGetcCallerA GzErrorCallA
-  GzipUngetcDriverA GzipUngetcSiteA SA_A37_proof SA_A42_walk.
+  GzipUngetcDriverA SA_A37_proof SA_A42_walk.
 Import ListNotations. Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation DS := (dstate AsanCtrl.aptr zt zobj).

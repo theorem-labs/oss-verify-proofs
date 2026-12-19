@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate CompressBlk6_4p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/CompressBlk6_4.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -659,12 +660,12 @@ Qed.
 
 Theorem compress_block_run : forall regs,
   getr regs 10 = zw S -> getr regs 11 = zw LT -> getr regs 12 = zw DT -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-  exists R m',
-    msteps DPSImg.psegsS (mkst regs ((waddr! AddrPS.f_compress_block) : word) mem s6p_rom) (mkst R ra m' s6p_rom)
-    /\ BRm m' (compress_block ds lfc ldl dfc ddl)
-    /\ trees_rod_clear6p m'
-    /\ getr R 2 = getr regs 2
-    /\ (forall r : reg, reg_in r CLOB = false -> getr R r = getr regs r).
+  Tree.Result.post
+    (fun R m' => msteps DPSImg.psegsS (mkst regs ((waddr! AddrPS.f_compress_block) : word) mem s6p_rom) (mkst R ra m' s6p_rom))
+    BRm (compress_block ds lfc ldl dfc ddl)
+    (fun R m' => trees_rod_clear6p m'
+      /\ getr R 2 = getr regs 2
+      /\ Tree.Result.saved regs CLOB R).
 Proof.
   intros regs P10 P11 P12 P2 P1.
   destruct Hok as (HBI & HPB & Hcb & Hendl & Hend).

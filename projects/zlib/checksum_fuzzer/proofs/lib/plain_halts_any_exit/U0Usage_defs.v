@@ -6,7 +6,7 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Impo
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import
   PropExec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX RefMemcpyLib U0MainEntry SymDriveH4
   U0LibStdioCall U0OpenFail_defs.

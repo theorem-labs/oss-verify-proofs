@@ -5,7 +5,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe STree Malloc KInv KStep PState KLink.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv KStep PState KLink.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require MI_Contracts.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require NodesMm04.
@@ -158,7 +160,7 @@ Proof.
   intros maps lo hi x [Hb _] Hlo Hhi Hx. destruct (maps_subtract_In _ _ _ _ Hx) as (e & He & Hx').
   pose proof (Hb e He) as B. unfold elo, ehi in B.
   destruct (iv_subtract_sub (fst e) (snd e) lo hi x ltac:(lia) Hlo Hhi Hx') as (X1 & X2 & _).
-  (* a worker port727: this lineage's lia does not unfold elo / ehi (the donor's redefined lia did) *)
+  (* this lineage's lia does not unfold elo / ehi (the donor's redefined lia did) *)
   exists e. split; [exact He|]. unfold elo, ehi in *. split; lia.
 Qed.
 
@@ -449,10 +451,10 @@ Proof.
     rewrite errno_of_lit by (unfold PGSZ in *; lia). reflexivity.
 Qed.
 
-(* a worker port727: KL (this lineage's Spec/KLink, the donor's port) has two more fields, kl_mres and kl_vin. *)
+(* KL (this lineage's Spec/KLink, the donor's port) has two more fields, kl_mres and kl_vin. *)
 Ltac kl_open HK := destruct HK as [Kminv Khalt Kwf Kresv Krt Kstart Kgr Kme Kdis Kreg Kph Katop Kmres Kvin].
 
-(* a worker port727: kl_resv is the donor's R0 ++ rx form (the vDSO pair joins vm_reserved at launch); the
+(* kl_resv is the donor's R0 ++ rx form (the vDSO pair joins vm_reserved at launch); the
    ledger's reserved entries are R0's, and R0 is a prefix of vm_reserved. *)
 Lemma KL_resv_in : forall L pbrk mo x, KL L pbrk mo -> In x (ld_resv L) ->
   exists e, wwZ e = x /\ In e (vm_reserved (m_vmmaps mo)).
@@ -480,7 +482,7 @@ Lemma KL_vm_eq : forall L pbrk mo mo',
   vm_only mo mo' ->
   KL L pbrk mo'.
 Proof.
-  (* + vm_only (as CHANGE-LIST row 17 for the dhc1 lineage): kl_vin reads the kernel build
+  (* + vm_only (as CHANGE-LIST row 17 for this lineage): kl_vin reads the kernel build
      and vdso_top, which vm_only keeps (Lib/Nodes vm_only_kernel, vm_only_vdso_top). *)
   intros L pbrk mo mo' K Hmi Hh H1 H2 H3 H4 H5 H6 Hvo. kl_open K; constructor; rewrite ?H1, ?H2, ?H3, ?H4, ?H5; auto.
   - rewrite (alloc_top_of_init_sp _ _ H6). exact Katop.
@@ -651,7 +653,7 @@ Proof.
       rewrite Z_to_bv_bv_unsigned in Hrf.
       assert (Hn : bv_unsigned (Z_to_bv 64 (req - bv_unsigned (vm_brk h))) = 2 * PGSZ) by (rewrite unsigned_lit; unfold PGSZ in *; lia).
       split; [|exact HPG].
-      (* a worker port727: the donor's KL adds kl_mres and kl_vin; both are proved at the end of this branch. *)
+      (* the donor's KL adds kl_mres and kl_vin; both are proved at the end of this branch. *)
       kl_open HK. constructor; rewrite ?Emo', ?m_vmmaps_with_vmmaps; cbn [set_brkph ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop];
         rewrite ?P1, ?P2, ?P3, ?P4, ?P5; auto.
       all: try (katop Katop).
@@ -1003,7 +1005,7 @@ Proof.
     assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
     { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
     assert (Hrf : region_free (vm_reserved h) aw nw = true).
-    { (* a worker port727: kl_resv_top is the donor's two-sided form (the vDSO pair sits 4 pages or more above
+    { (* kl_resv_top is the donor's two-sided form (the vDSO pair sits 4 pages or more above
          start_brk), so the guard page [start_brk, start_brk + PGSZ) misses every reserved entry *)
       apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
       destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia]. }

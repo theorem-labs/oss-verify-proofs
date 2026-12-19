@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WriteAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require PutsCallA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPuts Require Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzRepsCA ZtRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepAP GzRhinvCA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA.
@@ -44,7 +47,8 @@ Section Operation.
     - apply lookup.
     - apply PutsStringA.CSTR47_cl;[exact (StringOperationA.call resv)| |lia].
       intros F FB R d s m mx c ok _ mem keep fake. exact (SA_A53_sites.site_dfk53 LR HP AI F FB R d s m c mx ok mem fake keep).
-    - exact (PutsDriverBridgeA.run resv compress initialize).
+    - exact (PutsDriverBridgeA.run resv
+        (GzipPuts.Asan.lift resv (PutsCallA.call resv (WriteAsan.verified resv compress initialize)))).
     - exact (PutsAfterA.length_call resv).
     - apply PutsSlotA.RF47_cl;operation_frame.
     - eapply PutsErrorA.GZERR47_cl;first [operation_frame|exact (LibRepAP.LR_GZ_REP_LAW_A_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA GzRhinvCA.gz_rhinvCA)].

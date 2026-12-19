@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipStage Require Spec Asan.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst PropExec MState Mem Frame Cells Step ZBridge.
@@ -50,23 +51,12 @@ Local Notation pre := (@GzCallA.gz_call_preA rc image AddrAS.img_lo AddrAS.img_h
 Local Notation post := (@GzCallA.gz_call_postA rc image heap (C.gzc_apresA AI) C.gzc_sched_repA C.gzc_sched_fpA
   C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_rt_cellsA C.gzc_glob_shzA).
 Local Notation lift := (ZHooksS.zliftS (ModelA.amallocD resv) ModelA.afreeD ZHooksD.G0).
-Local Notation rd:=(W.rdo_contractBKDHA heap (C.gzc_apresA AI) C.gzc_sched_repA C.gzc_sched_fpA
-  C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_RATPA
-  C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA (fun L=>H.aresv_ok L resv) (C.gzc_aclientA AI)
-  resv GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA).
-Theorem call {Context:Type} (resource:(word->option byte)->Context->Prop)
-   (local:LazyCallRegion.local_to image GzipGetsNativeFetchA.destination resource) (ghost:Context) D p g a1 a2 :
+Theorem native {Context:Type} (resource:(word->option byte)->Context->Prop)
+   (local:LazyCallRegion.local_to image GzipGetsNativeFetchA.destination resource) (ghost:Context) D :
   frame_size+176+GzStackDepthsSA.GZERROR_STACK_SA<=D ->
-  rd D GzReadP.GZLOOK_TICKS_S AddrAS.f_gz_look (fun hk=>GzReadFuel.rd_look StrError.strerror_m hk g) fst p g
-    (fun a0 b c _=>bv_unsigned a0=p /\ b=a1 /\ c=a2)
-    (fun h=>GzReadM.gz_rinv h /\ GzReadRun.gz_wq h /\ GzReadRun.gz_ui h /\ GzReadRun.gz_msgok h /\ GzReadRun.gz_rdWB h /\ gz_how h=LOOK /\
-       GzBoundS.gz_sum h<=GzBoundS.GZ_BND+GzBoundS.GZ_STEP)
-    (W.rd_f2sA g) (fun m _ tp=>pin m tp /\ resource m ghost) GzReadP.no_buf snd
-    (fun r dx=>W.rd_f2sA (snd r) dx)
-    (fun r _ table0 mx table1=>W.rd_hpostW2A gd gi snd p r mx table1 /\ W.blk_mkeepA g (snd r) table0 table1 /\
-       GzReadRun.gz_msgok (snd r) /\ GzReadRun.gz_rdWB (snd r) /\ resource mx ghost).
+  GzipStage.Asan.native resv D (fun m => resource m ghost) GzipStage.Spec.Inspect.
 Proof.
-  intros deep L R d st lb lib fk m ra sp gp tp t0 t1 t2 s0 s1 a0 b c a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+  intros deep p g a1 a2 L R d st lb lib fk m ra sp gp tp t0 t1 t2 s0 s1 a0 b c a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
     t3 t4 t5 t6 fr fc lo B args pre0 physical owned fields file runtime apart clients.
   destruct fields as [read [wq [ui [msg [wb [how bound]]]]]].
   pose proof (proj1 read) as (_ & _ & [[zero _]|[size _]] & _).
@@ -76,5 +66,16 @@ Proof.
   - eapply (GzipLookAllocatedA.call resv resource local ghost D p g a1 a2 deep size L R d st lb lib fk m);
       first [eassumption|exact (conj read (conj wq (conj ui (conj msg (conj wb (conj how bound))))))].
 Qed.
+
+Definition stages {Context:Type} (resource:(word->option byte)->Context->Prop)
+   (local:LazyCallRegion.local_to image GzipGetsNativeFetchA.destination resource) (ghost:Context) D (depth : frame_size+176+GzStackDepthsSA.GZERROR_STACK_SA<=D) :=
+  GzipStage.Asan.lift resv D (fun m => resource m ghost) GzipStage.Spec.Inspect
+    (native resource local ghost D depth).
+
+Definition call {Context:Type} (resource:(word->option byte)->Context->Prop)
+   (local:LazyCallRegion.local_to image GzipGetsNativeFetchA.destination resource) (ghost:Context) D (p : Z) (g : gzst) (a1 a2 : word) (depth : frame_size+176+GzStackDepthsSA.GZERROR_STACK_SA<=D) :=
+  GzipStage.Asan.lower resv D (fun m => resource m ghost) GzipStage.Spec.Inspect
+    (stages resource local ghost D depth) p g a1 a2.
+
 Definition with_read_buffer:=call GzipGetsNativeFetchA.read_buffer GzipGetsNativeFetchA.read_buffer_local.
 End Caller.

@@ -22,7 +22,7 @@ Checks 2 properties (listed below); the first, a round trip: deflateInit2 (level
 | `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/plain_halts/) |
 | `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/ubsan_halts/) |
 | `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/asan_halts/) |
-| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
+| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/asan_ubsan_halts/) |
 | `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/plain_halts_any_exit/) |
 | `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/ubsan_halts_any_exit/) |
 | `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/asan_halts_any_exit/) |

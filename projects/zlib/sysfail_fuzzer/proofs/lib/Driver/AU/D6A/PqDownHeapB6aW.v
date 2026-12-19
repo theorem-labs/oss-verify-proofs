@@ -1499,9 +1499,10 @@ Proof using.
   unfold PqDownHeapB6a.pqdownheap_run6aB.
   intros F mem0 mem S p PBL ds ra sp sa t RNG FC DL HL HM DP BC OL SL MC regs m1 m h k raq SPq
          HH RFC RDP Hhl LFC LDP HC HZ HSB HPQ HLh Hk Hev HSPq P10 P11 P12 P2 P1 Hrq.
-  first [ exact (pq_runB F mem0 mem S p PBL ds ra sp sa t RNG HH FC DL HL HM DP BC OL SL MC RFC RDP Hhl LFC LDP
+  destruct (pq_runB F mem0 mem S p PBL ds ra sp sa t RNG HH FC DL HL HM DP BC OL SL MC RFC RDP Hhl LFC LDP
                    SPq HSPq regs m1 m h k raq HC HZ HSB HPQ HLh Hk P10 P11 P12 P2 P1 Hrq)
-        | eapply pq_runB; eassumption ].
+    as (R & m' & Run & State & Indices & Length & SP & Saved).
+  exists R, m'. exact (conj Run (conj (conj State (conj Indices Length)) (conj SP Saved))).
 Qed.
 
 End FXG.

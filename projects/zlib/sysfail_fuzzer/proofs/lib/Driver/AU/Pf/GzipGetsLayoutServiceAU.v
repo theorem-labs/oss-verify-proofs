@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGets Require Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipFetchIndexedAU GzipFetchLayoutAU.
  
 From Stdlib Require Import List ZArith Lia.
@@ -46,6 +47,7 @@ Proof.
   intros args chosen payload kind ctx state room slot bound width form runtime entry.
   pose proof outside as (j & f & h & picked & stored & _ & allowed & many & unavailable).
   rewrite chosen in picked;injection picked as <- <-;rewrite payload in stored;injection stored as <-.
+  change (Input.length_arg d0 = (b,d)) in args.
   rewrite args in many,unavailable;cbn [fst] in many,unavailable.
   pose proof room as (_ & previous & effect & inv).
   destruct (proj1 (DriverAstrRepAU.cells _ _ _ _ _ _) (proj1 (proj2 state))) as [ordinary format].
@@ -86,7 +88,7 @@ Proof.
   - eapply (Site.early resv d item start);eassumption.
   - eapply (Site.one resv d single);eassumption.
   - eapply (Site.buffered resv d line);eassumption.
-  - eapply (Site.from_call_for resv _ reached d);try eassumption.
+  - eapply (Site.from_call_for resv _ (GzipGets.Combined.lift resv _ reached) d);try eassumption.
     intros i e g picked payload. destruct (GzipGetsCallModel.reached_reader d i e g table outside picked payload) as (mode & conditions & positive).
     exact (conj outside (conj mode (conj conditions (conj positive (conj (cap ltac:(lia)) (proj2 gzip)))))).
 Qed.

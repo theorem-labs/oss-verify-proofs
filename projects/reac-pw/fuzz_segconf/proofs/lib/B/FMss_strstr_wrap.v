@@ -9,7 +9,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf Require Import lib.MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0 AsanRT AsanRTFacts BzBridge FMss_shv.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrStr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrStr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import strstr_wrap_c wrap_kit.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMss_TwAsan FMss_strstr_wrap_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMss_strstr_c.

@@ -16,6 +16,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMstrstr.v, with its module paths and module names changed; 266 of its 409 lines of code are new or changed and 297 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Rt/RtLStrstr.v, with its module paths, module names and numbers changed; 142 of its 201 lines of code are new or changed and 350 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Rt/RtLStrchr.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Row 6 of the interceptor interface (provenance/evidence/interceptors/INTERFACE-A-interceptors.md): strchr at
    SegRtPC.PC_strchr = 0x43ab4, the one-instruction trampoline in front of __interceptor_strchr 0x45b70, stated as
    RtSeg.astrchr_realizes.
@@ -48,7 +49,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import
 RtDefs RtBzHBase RtBzLift RtBzPre RtBzClean RtBzAdapt RtBzAdaptP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtSeg SegRtPC.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Spec.StrFun.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strchrw.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMss_strchr_wrap.
@@ -57,7 +58,7 @@ Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Spec.StrFun.
 Module BCH := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strchrw.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMss_strchr_wrap.

@@ -1,5 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Read.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame.
@@ -112,12 +114,12 @@ Definition rd_after (file : Z) (f' : option G) (s' : St) (m' : mem) : Prop :=
     overwrites). *)
 Definition rd_buf (c : Cl) (s : St) (m : mem) (sp : word) (Bf n : Z) : Prop :=
   0 < Bf /\ Bf + n < 2 ^ 63 /\ client c s sp Bf n
-  /\ exists bs : list byte, Z.of_nat (length bs) = n /\ u8arr segs m Bf bs.
+  /\ Spatial.holds (Read.array (seg_rom segs) segs Bf n) m.
 
 (** After the call the caller's buffer is still an array of its [n] bytes (readable and writable), so a
     caller that pops a stack cell gets its stack back. *)
 Definition rd_arr (m : mem) (Bf n : Z) : Prop :=
-  exists bs : list byte, Z.of_nat (length bs) = n /\ u8arr segs m Bf bs.
+  Spatial.holds (Read.array (seg_rom segs) segs Bf n) m.
 
 (* ------------------------------------------------------------------------- *)
 (* The API                                                                   *)

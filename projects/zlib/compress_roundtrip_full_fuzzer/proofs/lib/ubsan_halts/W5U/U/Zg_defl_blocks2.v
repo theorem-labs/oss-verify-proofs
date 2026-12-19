@@ -4,6 +4,7 @@
 (* kreplay: replayed numerals moved to the unpatched link *)
 (* reloc_lits: moved to the unpatched link (ubsan) *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -112,8 +113,8 @@ Proof using HSLOW HFAST HSTO HTFB CTX.
     name_mem mA.
     lazymatch goal with H : stk usegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
       assert (STKM : stk usegs mA lo (bv_unsigned (r_sp r) + -56)) by (eapply stk_merge; [exact STKA | exact STKB | lia]).
-    lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-    lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+    lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+      ReturnFrame.read_block H; destruct H as [DRA DOA] end.
     zstep. apply AFTER.
     split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKM|]. split; [exact MU|]. split; [exact WM| eassumption].
   -
@@ -143,8 +144,8 @@ Proof using HSLOW HFAST HSTO HTFB CTX.
       name_mem mA.
       lazymatch goal with H : stk usegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
       assert (STKM : stk usegs mA lo (bv_unsigned (r_sp r) + -56)) by (eapply stk_merge; [exact STKA | exact STKB | lia]).
-      lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-      lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+      lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+        ReturnFrame.read_block H; destruct H as [DRA DOA] end.
       apply AFTER.
       split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKM|]. split; [exact MU|]. split; [exact WM| eassumption].
     +
@@ -162,8 +163,8 @@ Proof using HSLOW HFAST HSTO HTFB CTX.
       name_mem mA.
       lazymatch goal with H : stk usegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
       assert (STKM : stk usegs mA lo (bv_unsigned (r_sp r) + -56)) by (eapply stk_merge; [exact STKA | exact STKB | lia]).
-      lazymatch goal with H : DREP mA L _ |- _ => rename H into DRA end.
-      lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+      lazymatch goal with H : ReturnFrame.block (DREP mA L) _ _ _ |- _ =>
+        ReturnFrame.read_block H; destruct H as [DRA DOA] end.
       apply AFTER.
       split; [exact DRA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKM|]. split; [exact MU|]. split; [exact WM| eassumption].
 Qed.

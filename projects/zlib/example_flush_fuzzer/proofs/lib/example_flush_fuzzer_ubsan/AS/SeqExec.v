@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v at , lines 6-9, 11-14, 16-279, 290-290, 296-306, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-519, 539-565, 575-685, 691-691, 693-693, 695-696, 702-702, 715-715, 740-815, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-14, 16-279, 290-290, 296-306, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-519, 539-565, 575-685, 691-691, 693-693, 695-696, 702-702, 715-715, 740-815, comments removed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.

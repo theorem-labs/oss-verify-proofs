@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Memory Require CopySourceAHalt.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
@@ -11,7 +12,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit Require PropExec CatExec CatSim SeqExec StoreOk ShapeAlg.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S Require SBase S_Entry S_ZA.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit Require Frame Hoare.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit Require RefMemcpyLib FuzzMem S9MemcpyBase S9Memcpy S9AdlerBase S9AdlerIface S9Adler.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit Require RefMemcpyLib FuzzMem S9MemcpyBase S9AdlerBase S9AdlerIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Adler Require SourceAHalt.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit Require S9LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel Require Inftrees InftreesCoverage ItableModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S Require Base.
@@ -42,7 +44,7 @@ Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxP
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel.InflateInv.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.CatSim OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.ShapeAlg OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Frame OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Hoare.
-Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.RefMemcpyLib OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.FuzzMem OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9MemcpyBase OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9Memcpy OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9AdlerBase OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9AdlerIface OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9Adler.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.RefMemcpyLib OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.FuzzMem OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9MemcpyBase OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9AdlerBase OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9AdlerIface.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.S9LibStmt.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S.SBase OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S.S_ZA.S_LeaveA OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S.S_ZAw.S_U2A OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S.S_ZA.S_U2B OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.I9S.S_ZA.S_U2C S_It7 S_Fast1 S_Fast7.
 Import ListNotations.
@@ -60,7 +62,7 @@ Lemma msteps_memcpy_S9 : msteps_memcpy R_segs A_MEMCPY.
 Proof.
   intros mem0 dst src n bs rom Hn Hlen Hsrc Hdst Hdisj Hnws Hnwd regs ret Hret H1 H10 H11 H12.
   unfold A_MEMCPY. rewrite (w64_lit 131432 (0x20168%bv : word)) by reflexivity.
-  apply (ref_memcpy mem0 dst src n bs rom); try assumption.
+  apply (CopySourceAHalt.ref_memcpy mem0 dst src n bs rom); try assumption.
   constructor; assumption.
 Qed.
 Theorem memcpy_ok : memcpy_spec_s.
@@ -76,7 +78,7 @@ Qed.
 Lemma msteps_adler32_S9 : msteps_adler32 R_segs A_ADLER32 FR_AD rom_ok.
 Proof.
   intros regs m rom retw usp a adr v len. unfold A_ADLER32, FR_AD. rewrite (w64_lit 95704 (0x175d8%bv : word)) by reflexivity.
-  intros. eapply (s9_adler32 regs m rom retw usp a adr v len); try eassumption. apply img_ok_of_rom_ok. assumption.
+  intros. eapply (SourceAHalt.s9_adler32 regs m rom retw usp a adr v len); try eassumption. apply img_ok_of_rom_ok. assumption.
 Qed.
 Theorem adler32_ok : adler32_spec_s.
 Proof. unfold adler32_spec_s. apply adler32_glue; [cbv [FR_AD]; lia_std | apply msteps_adler32_S9]. Qed.
@@ -84,7 +86,7 @@ Proof. unfold adler32_spec_s. apply adler32_glue; [cbv [FR_AD]; lia_std | apply 
 Lemma msteps_adler32_null_S9 : msteps_adler32_null0 R_segs A_ADLER32.
 Proof.
   intros regs m rom retw. unfold A_ADLER32. rewrite (w64_lit 95704 (0x175d8%bv : word)) by reflexivity.
-  exact (s9_adler32_null regs m rom retw).
+  exact (SourceAHalt.s9_adler32_null regs m rom retw).
 Qed.
 Theorem adler32_null_ok : adler32_null_spec_s.
 Proof. unfold adler32_null_spec_s. apply adler32_null0_glue. apply msteps_adler32_null_S9. Qed.

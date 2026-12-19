@@ -24,6 +24,7 @@
 (* Modified by Theorem Labs, 2026-10: a restatement for fuzz_preset image A (route (a) P2, PcomLookupCheck CONFIRM) of omx-clap-core/fuzz_manifest lib/A/RT_pf_shU.v (file sha256 04e1bb900849; donor not released): pcom_shz becomes pcom_shz_x, sh_apcommon_realizes_xz (PSnpSx.v) over the engine's ARx with the ghost list Hp passed through unchanged, for the widened family FF_pcom_x TFIB_IMG_END (PSnpPfFam.v: literals, %c, %04x, %s, %.*s; PSnpPcGram.v pcomx_pre), at preset A's printf_common 0x4560c (PSnpPcTbl.v). U sites: ecall_preU -> ecall_pre_x (a flat conjunction), ARU -> ARx, ARU_frame / al_stack -> the AR_laws_x fields alx_frame / alx_stack, stk_kHighMemBeg -> stk_bounds_x, am_layout -> alx_layout_ok, ARm's cells (m2s_of_ARm with ARU_mem_low and the agree step) -> PSnpRtPre.m2s_of_x over alx_const_cells, rom_eq_of_views -> PSnpBzClean.rom_eq_of_consts; ck_args_fm -> ck_args_pre with the %c / %04x arms; pf_fm_pc_of left out (the family already states pf_pcom_piece). The walk is the relocated Bz closure under lib/A/PSnpBz (alreloc). CROSS-CHECK TEMPLATE ONLY, not used: I_pchead.v:80 (sha256 28c86c9624b9; internal record) (Bk framework, no %04x arm, no bridge into sh_apcommon_realizes_xz, stopped 10-28 19:27Z); its head / setup / scan / end / dint / dstr segments at rebuilt A name the same pcs as PSnpBz (0x4560c, 0x45720, 0x4574c, 0x45b3c) and the same S_FLAGS register value 86766. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpPcom.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): module paths lib/A/PSnpBz -> lib/AU/PSnpBz (alreloc's image-B relocation), the image-A core A<x> -> image B's Y<x> (lib/Reusable), lib/A/Img0 -> lib/B/Img0, the PSnp glue lib/A -> lib/AU. Sentences above that name image A describe the A twin. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -38,15 +39,15 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YCbq
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnorm PSnpKeep.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YE2y YFl3.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require PSnpBzStr PSnpBzBridge PSnpBzClean PSnpRtPre.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require PSnpPcTbl PSnpPcBz PSnpPcGram.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require AU.PSnpPcTbl AU.PSnpPcBz A.PSnpPcGram.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.MState.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Frame.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Step.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.Shadow.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.MState.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Step.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.Shadow.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.R_m2s.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_consts.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_qck.
@@ -56,7 +57,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pck.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcbits.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcrr.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pchead.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcxgram.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.I_pcxgram.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcxlist.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.K.I_vprintfw.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
@@ -67,13 +68,13 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.ImageA.
-Module BzMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.MState.
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.Shadow.
+Module BzMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.MState.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
+Module BzC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Cells.
+Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Step.
+Module BzSh := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.Shadow.
 Module BzR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_qck.
@@ -83,7 +84,7 @@ Module BzP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pck.
 Module BzB := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcbits.
 Module BzRR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcrr.
 Module BzH := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pchead.
-Module BzG := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcxgram.
+Module BzG := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.K.I_vprintfw.
 Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
@@ -93,7 +94,7 @@ Module BZS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBzStr.
 Module PRE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpRtPre.
 Module RTB := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpPcBz.
 Module RTT := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpPcTbl.
-Module RTS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpPcGram.
+Module RTS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpPcGram.
 
 (* every read-only byte of fm's image: the non-writable segments *)
 Definition PCM_CR : list (Z * Z) :=

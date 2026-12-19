@@ -4,19 +4,21 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.Lib Require Import PropExec MState Mem Cells Exec ITree Nodes Decode RegsEquiv Image CTree.
-Require OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain Require Import ExFlushIface FL4Inst FlLibStmt FlLibIface.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.Plain Require Import PImg RMalloc_iface RF_malloc_spec RF_free_spec F_calloc
-  F_printf_iface Stdio_iface F_fprintf_fl F_fwritex_stderr F_stdio_flush F_fwrite F_vfprintf Harness_iface FlLinks FlLinksM FlSafeM Fuzz_bridge_fl PlainMain_asm.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.Spec Require Import PState Monad Stdio Driver Prog ProgC.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain Require Import TopLevel.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState Mem Cells Exec ITree Nodes Decode RegsEquiv Image CTree.
+Require OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExFlushIface FL4Inst FlLibStmt.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain Require Import FlLibIface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import PImg RMalloc_iface RF_malloc_spec RF_free_spec F_calloc F_printf_iface Stdio_iface F_fprintf_fl F_fwritex_stderr F_stdio_flush F_fwrite F_vfprintf Harness_iface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.Plain Require Import FlLinks FlLinksM FlSafeM Fuzz_bridge_fl.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import PlainMain_asm.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import PState Monad Stdio Driver Prog ProgC.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import TopLevel.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.D6S Require TFlDfl TFlDI.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain Require FlLibIfaceII FlLibIfaceInf FlLibIfaceIsy.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.J6S Require ICall6 Sync6.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.Plain Require Import RunDraw.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.zspec.zmodel Require Import ZIface DeflateState InflateState HarnessSmallFacts Prog.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.zspec Require Import FlushStages.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState InflateState HarnessSmallFacts Prog.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec Require Import FlushStages.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -25,19 +27,19 @@ Open Scope Z_scope.
 Section CLOSE.
   Definition FL_TW : bvmap 5 word -> bvmap 5 word -> iptrs -> Z -> Z -> inflate_state -> ZCall -> Z -> (word -> option byte) -> Prop := ICall6.TWF.
   Definition FL_SSAFE : inflate_state -> ZCall -> Prop := Sync6.SSAFE6.
-  Definition TW_LOCAL6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition TW_LOCAL6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with ?A -> _ => exact A end).
-  Definition L_DI6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition L_DI6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with _ -> ?A -> _ => exact A end).
-  Definition L_DFL6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition L_DFL6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with _ -> _ -> ?A -> _ => exact A end).
-  Definition L_II6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition L_II6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with _ -> _ -> _ -> ?A -> _ => exact A end).
-  Definition L_INF6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition L_INF6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with _ -> _ -> _ -> _ -> ?A -> _ => exact A end).
-  Definition L_INB6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition L_INB6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with _ -> _ -> _ -> _ -> _ -> ?A -> _ => exact A end).
-  Definition L_ISY6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : Prop :=
+  Definition L_ISY6_T (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : Prop :=
     ltac:(match type of (@fl_lib_ok fx FL_TW FL_SSAFE) with _ -> _ -> _ -> _ -> _ -> _ -> ?A -> _ => exact A end).
   Let TW_LOCAL6 : forall fx, TW_LOCAL6_T fx := fun _ => @FlLibIfaceInf.TW_LOCAL6_ok.
   Let L_DI6 : forall fx, L_DI6_T fx := fun fx => @TFlDI.L_DI6_ok fx.
@@ -47,7 +49,7 @@ Section CLOSE.
   Let L_INB6 : forall fx, L_INB6_T fx := fun fx => @FlLibIfaceInf.L_INB6_ok fx.
   Let L_ISY6 : forall fx, L_ISY6_T fx := fun fx => @FlLibIfaceIsy.L_ISY6_ok fx.
 
-  Definition FLIB (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.zlib_example_flush_fuzzer_halts_plain.PropExec.FPState) : @fl_lib fx :=
+  Definition FLIB (fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState) : @fl_lib fx :=
     @fl_lib_ok fx FL_TW FL_SSAFE (TW_LOCAL6 fx) (L_DI6 fx) (L_DFL6 fx) (L_II6 fx) (L_INF6 fx) (L_INB6 fx) (L_ISY6 fx).
 
   Let SSAFE_IN : forall (s : inflate_state) (zc : ZI.ZCall),

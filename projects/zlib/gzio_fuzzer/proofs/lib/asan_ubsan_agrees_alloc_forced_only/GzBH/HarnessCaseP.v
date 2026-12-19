@@ -11,6 +11,7 @@
       entries on the patched image, and the instance's [wr_ok] / [rd_eof] from the env (plain HarnessCaseR's
       [L_rd_env], and [L_wr_env]). *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Read.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -310,6 +311,7 @@ Ltac after_callRE kk pcR putc_or_ungetc_tail :=
     destruct (ASTA_unpack RT Σ' _ _ cf' HA') as (ms' & (POST & AFT) & HA''); clear HA';
     destruct POST as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc'
                       & m' & -> & FRM' & EN' & FRAME' & KEEP' & RES');
+    apply Read.take in RES';
     cbn [fst] in RES';
     let RD := fresh "RD'" in let PK := fresh "PK" in let HE' := fresh "HE'" in destruct RES' as (RES' & RD & PK & HE');
     let RF := fresh "RF" in let RNG := fresh "RNG" in let STEP := fresh "STEP" in let API' := fresh "API'" in

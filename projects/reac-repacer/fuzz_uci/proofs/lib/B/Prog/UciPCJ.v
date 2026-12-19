@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/UciPCJ.v (itself from proofs/libreac/fuzz_decode/lib/A/Prog/DecodeCJ.v, the caller-journal shapes of proofs/cgif/cgif_file_fuzzer/lib/YC20.v:311-365, tcj_kept, twr_ok, tsrc_ok, tdst_ok and ajournal_sub_awr, as libreac/fuzz_boxreg's lib/A/Prog/BoxCJ.v carries them) for reac-repacer/fuzz_uci's image B: the listing's names are usym of lib/B/Prog/UciPSyms.v (uci_listing of lib/B/Prog/UciPList.v), the per-image import YCbq is the B core's lib/B/YCbq.v, and the image-generic Pa files stay lib/A/Prog's. No image numeral occurs in this file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* A callee whose writes may land in a frame of its caller (or of its caller's caller) states its contract in
    the caller-journal form: the premise is the caller's journal, the right to write each byte is the caller's
    premise (twr_ok), and the post extends the same journal and says what the call kept (tcj_kept).
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG00 YG0
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YCbq.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable PaSym.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPList UciPPa.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPPa.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

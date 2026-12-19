@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout R_sizeclass R_cache_defs R_prim_defs R_popfree R_popfree_B R_popfree_T
-  R_getfrom R_prim_lists RT_state RT_rep RT_malstate RT_refillstmt.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout B.R_sizeclass A.R_cache_defs A.R_prim_defs A.R_popfree A.R_popfree_B A.R_popfree_T
+  A.R_getfrom A.R_prim_lists A.RT_state A.RT_rep A.RT_malstate A.RT_refillstmt.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

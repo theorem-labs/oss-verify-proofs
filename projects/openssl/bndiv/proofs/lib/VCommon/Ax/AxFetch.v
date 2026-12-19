@@ -2,16 +2,17 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (three new bullets close the three vDSO step arms of [sstep_cfg]: the vDSO call, its materialization fault and its unmodeled case). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord FastWordSem ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxZZ AxLin AxVal AxBytes AxMem AxState AxAcc AxMat AxAmo AxStep AxFetchFast AxDecFast AxDecInt AxFetchFast2.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.Ax.AxZZ VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxBytes VCommon.Ax.AxMem VCommon.Ax.AxState VCommon.Ax.AxAcc VCommon.Ax.AxMat VCommon.Ax.AxAmo VCommon.Ax.AxStep Common.Ax.AxFetchFast VCommon.Ax.AxDecFast Common.Ax.AxDecInt Common.Ax.AxFetchFast2.
 Import ListNotations.
 
 Local Open Scope Z_scope.

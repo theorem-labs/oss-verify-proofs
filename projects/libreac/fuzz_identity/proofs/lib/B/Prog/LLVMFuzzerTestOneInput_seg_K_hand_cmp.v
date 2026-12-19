@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/A/AC8w.v:289-290, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_K_hand_cat.v, with its addresses changed; 437 of its 501 lines of code are new or changed and 212 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Piece k_cmp of seg_K of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B), +0x19dc .. +0x19f8
    (fuzz_identity.asan-ubsan 0x82150 .. 0x8216c, the n_r = 0 path). The slots: 0x82150 a0 := s2 (nm),
    0x82154 a1 := s9 (SF + 528, exp_nm), 0x82158 the call of the strcmp wrapper (0x421fc, k_strcmp_at),
@@ -41,7 +42,7 @@ LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 check_str reac_box_catalogue reac_box_catalogue_defect.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require AStrcmpDef.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_seg_K_hand_stmt LLVMFuzzerTestOneInput_seg_K_base.

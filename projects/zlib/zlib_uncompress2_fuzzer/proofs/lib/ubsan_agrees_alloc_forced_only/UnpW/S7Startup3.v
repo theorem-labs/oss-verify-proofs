@@ -5,21 +5,21 @@
    inputs: elf , front , img own, defs ,
    statements (TEMPLATE; synthesized from the run), context , conventions ;
    valtac4: 'reflexivity' from 'WalkTac.v stepld_pc value side; S0Startup2.v F_152d4'; split-rseq all. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import SrcO_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import StartupTac ArgvEnv RefLayout. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import S7StartupDefs S7_code_18000_19000 S7_code_20000_20a30.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import LiaFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import StartupTac ArgvEnv RefLayout. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import S7StartupDefs S7_code_18000_19000 S7_code_20000_20a30.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
 #[local] Existing Instance PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require L10Walk.
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require L10Walk.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step.
 Abbreviation SEGS := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments.
 Abbreviation RPH := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -121,7 +121,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18c90 TD_18c90.  (* 0x18c90 addiw t3, t3, 0x551 *)
       sn TF_18c94 TD_18c94.  (* 0x18c94 mv t4, a5 *)
       sn TF_18c98 TD_18c98.  (* 0x18c98 j 0x18cb0 <static_init_tls+0x88> *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -156,7 +156,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18c90 TD_18c90.  (* 0x18c90 addiw t3, t3, 0x551 *)
       sn TF_18c94 TD_18c94.  (* 0x18c94 mv t4, a5 *)
       sn TF_18c98 TD_18c98.  (* 0x18c98 j 0x18cb0 <static_init_tls+0x88> *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -224,7 +224,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18ca4 TD_18ca4.  (* 0x18ca4 addi a3, a3, -0x1 *)
       sn TF_18ca8 TD_18ca8.  (* 0x18ca8 add t4, t4, a0 *)
       stepb_ft TF_18cac TD_18cac ltac:(pin; cond_compute).  (* 0x18cac beqz a3, 0x18d00 <static_init_tls+0xd8> *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -285,7 +285,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18ca4 TD_18ca4.  (* 0x18ca4 addi a3, a3, -0x1 *)
       sn TF_18ca8 TD_18ca8.  (* 0x18ca8 add t4, t4, a0 *)
       stepb_ft TF_18cac TD_18cac ltac:(pin; cond_compute).  (* 0x18cac beqz a3, 0x18d00 <static_init_tls+0xd8> *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -360,7 +360,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18ca4 TD_18ca4.  (* 0x18ca4 addi a3, a3, -0x1 *)
       sn TF_18ca8 TD_18ca8.  (* 0x18ca8 add t4, t4, a0 *)
       stepb_tk TF_18cac TD_18cac ltac:(pin; cond_compute).  (* 0x18cac beqz a3, 0x18d00 <static_init_tls+0xd8> *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -428,7 +428,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18ca4 TD_18ca4.  (* 0x18ca4 addi a3, a3, -0x1 *)
       sn TF_18ca8 TD_18ca8.  (* 0x18ca8 add t4, t4, a0 *)
       stepb_tk TF_18cac TD_18cac ltac:(pin; cond_compute).  (* 0x18cac beqz a3, 0x18d00 <static_init_tls+0xd8> *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -499,7 +499,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18e78 TD_18e78.  (* 0x18e78 li a7, 0x60 *)
       sn TF_18e7c TD_18e7c.  (* 0x18e7c addi a0, a1, 0x118 *)
       sn TF_18e80 TD_18e80.  (* 0x18e80 addi a1, s1, 0x38 *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -563,7 +563,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       sn TF_18e78 TD_18e78.  (* 0x18e78 li a7, 0x60 *)
       sn TF_18e7c TD_18e7c.  (* 0x18e7c addi a0, a1, 0x118 *)
       sn TF_18e80 TD_18e80.  (* 0x18e80 addi a1, s1, 0x38 *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -595,7 +595,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       ld_step TF_18ecc TD_18ecc (word_to_le_bytes 8 (Z_to_bv 64 0)) (Z_to_bv 64 0) ltac:(rewrite rdn_cmem_win by region_side; rd_hit8) ltac:(apply bytes_le_to_Z_8).  (* 0x18ecc ld s5, 0x8(sp) *)
       sv TF_18ed0 TD_18ed0 (Z_to_bv 64 (bv_unsigned sp0 - 416)).  (* 0x18ed0 addi sp, sp, 0x40 *)
       stepret TF_18ed4 TD_18ed4 (0x18a60 : word) ltac:(pin; first [reflexivity | bveq]).  (* 0x18ed4 ret *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }
@@ -620,7 +620,7 @@ Local Notation CM := (cmem sp0 (wrap_mem inp mbase RPH (Z_to_bv 64 (Z.of_N SrcO_
       ld_step TF_18ecc TD_18ecc (word_to_le_bytes 8 (Z_to_bv 64 0)) (Z_to_bv 64 0) ltac:(rewrite rdn_cmem_win by region_side; rd_hit8) ltac:(apply bytes_le_to_Z_8).  (* 0x18ecc ld s5, 0x8(sp) *)
       sv TF_18ed0 TD_18ed0 (Z_to_bv 64 (bv_unsigned sp0 - 416)).  (* 0x18ed0 addi sp, sp, 0x40 *)
       stepret TF_18ed4 TD_18ed4 (0x18a60 : word) ltac:(pin; first [reflexivity | bveq]).  (* 0x18ed4 ret *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk; try (gres; pin; first [reflexivity | f_equal; lia | bveq]).
     ra_chain.
     }

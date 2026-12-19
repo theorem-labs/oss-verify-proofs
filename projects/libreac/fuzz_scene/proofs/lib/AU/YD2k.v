@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD2k.v, with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build; the sink's path, mode, "rwa" and trailer strings are removed from finv_check and tfib_finv_handoff, with finv_img_garr8, which only they used, as fuzz_scene.asan-ubsan holds none of the strings; finv_check carries no kn_img conjunct for fuzz_scene's five registered globals either, as in fuzz_grant's adapted A/AD2k.v:27-33, because astdio_env no longer reads any string; the mmap page floor in the hand-off check is IMG_TOP / 4096 (1529 for fuzz_scene: image top 0x5f9000), where the released file states cgif_file's 1531; and the ofl head that tfib_finv_handoff reads is fuzz_scene's ofl_head (0x5f7190). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed e254, finv_check, finv_check_all, hw, argH, LIM and 3 more; added inst; removed SINV); the start-up variables its driver data names renumbered by the map read from this unit's start-up and hand-off probes. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,7 +13,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_scene.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YB12 YB1h YB13 YB01r YF0m YD1g YD2i.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YP09 YK00 YK04 YA0i YA0n YK0g YK0c YK0d YK0e YK0f YK09 YA01 YA0c YA0e YA0d YA02 YA0j YG00 YG01 YG0f YG0v YG0n YG0r YG0b YM05 YD1h.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01 YB1v YE2k.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01 AU.YB1v AU.YE2k.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0d YI04 YI00 YE00.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

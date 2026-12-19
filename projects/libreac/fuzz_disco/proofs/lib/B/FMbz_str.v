@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 96 of its 255 lines of code are new or changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_str.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v. *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:31) - what the
@@ -21,8 +22,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YB1v.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step B.Bz.Lib.ImageA.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.Shadow B.Bz.A.I_qck B.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

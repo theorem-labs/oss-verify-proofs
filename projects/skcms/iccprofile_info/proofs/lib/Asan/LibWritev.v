@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the writev lemmas take the channel reader (m_channel_reader), the check is derived once for any state with the same view of the iovec array (writev_check_gen), so the node is robust to a larger backing (writev_rob), and one iovec entry's ledger is iovec_entry_accesses; writev_check_gen and writev_rob are taken from projects/leptonica/bilateral_fuzzer/proofs/lib/Common/LibWritev.v as in the LPS 727298f3 update, lines 292-376, with this file's indentation. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -18,7 +19,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
   SimInv ExitSim CatSim CatExec PropExec SeqExec Hoare ShapeAlg Nodes FileSim AgentLib AgentNodes.
 Unset Lia Cache. Unset Nia Cache.  (* [comment removed for export] *)
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWritev.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWritev.
 Import ListNotations.
 Open Scope bv_scope.
 Section WithFP1. Context {FP : PropExec.FPState}.

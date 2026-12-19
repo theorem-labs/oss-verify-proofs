@@ -14,6 +14,8 @@
    (l.24 below); AImg.asegs / AImg.rng_aimg for the 11-15 CkAImg.asegs / CkAImg.rng_aimg; Spec.AsanEmbed.ASHOFF for the 11-15
    AU21e.Spec.AsanEmbed.ASHOFF. Statements unchanged: adler32_run6aF_ok / crc32_run6aF_ok state the placed AU Ck6aStmtF's
    adler32_run6aF / crc32_run6aF. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Combined.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -37,6 +39,9 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 Module OP := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.
+Module NativeExec := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.PropExec.
+Module Shadow := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA.Shadow.
+Module ExecF := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA.ExecF.
 
 (** * The run equivalence, keeping the footprint *)
 Lemma mstepsF_eqv0F : forall segs RNG ms1 ms1', ExecF.mstepsF segs RNG ms1 ms1' ->
@@ -79,7 +84,7 @@ Lemma bridge_postAF : forall (FRAME : Z) (regs : bvmap 5 word) (pc : word) (m : 
        (reg_get regs 9) (reg_get regs 18) (reg_get regs 19) (reg_get regs 20) (reg_get regs 21) (reg_get regs 22)
        (reg_get regs 23) (reg_get regs 24) (reg_get regs 25) (reg_get regs 26) (reg_get regs 27)
        (@OP.fp_regs fx) (@OP.fp_csr fx) res lo m)
-    (MState.MS (REGS regs) (@OP.fp_regs fx) pc (@OP.fp_csr fx) None m (Lib.PropExec.seg_rom AImg.asegs)) ->
+    (MState.MS (REGS regs) (@OP.fp_regs fx) pc (@OP.fp_csr fx) None m (NativeExec.seg_rom AImg.asegs)) ->
   exists r m',
     ExecF.mstepsF AImg.asegs RNG (OP.mkst regs pc m da_rom) (OP.mkst r (reg_get regs 1) m' da_rom)
     /\ OP.getr r 10 = Z_to_bv 64 res /\ RefMemcpyLib.keeps_cs regs r
@@ -87,7 +92,7 @@ Lemma bridge_postAF : forall (FRAME : Z) (regs : bvmap 5 word) (pc : word) (m : 
     /\ Frame.wmono AImg.asegs m m' /\ Mem.mem_inv AImg.asegs m' /\ Frame.stk AImg.asegs m' lo (bv_unsigned (reg_get regs 2)).
 Proof.
   intros FRAME regs pc m RNG res lo Hret K.
-  pose proof (mkst_eqv0_MS fx regs pc m (Lib.PropExec.seg_rom AImg.asegs)) as E0.
+  pose proof (mkst_eqv0_MS fx regs pc m (NativeExec.seg_rom AImg.asegs)) as E0.
   destruct (evtF_eqv0F AImg.asegs _ _ _ _ K E0) as (ms1 & ms2 & Q & RUN & E1).
   unfold CkAIface.ck_postA in Q.
   destruct Q as (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & m' & -> & MU & WM & MI & ST).
@@ -95,7 +100,7 @@ Proof.
   destruct E1 as (ER & _).
   exists (ms_regs ms2), m'. split; [| split; [| split; [| split; [exact MU | split; [exact WM | split; [exact MI | exact ST]]]]]].
   - rewrite ret_pc_of_ret_ok in EQ by exact Hret.
-    change da_rom with (Lib.PropExec.seg_rom AImg.asegs).
+    change da_rom with (NativeExec.seg_rom AImg.asegs).
     rewrite <- EQ. exact RUN.
   - rewrite getr_nz0 by reflexivity. rewrite <- (ER 10%bv eq_refl). reflexivity.
   - intros k Hk. cbn [RefMemcpyLib.callee_saved In] in Hk.
@@ -117,7 +122,7 @@ Lemma finish_frame6aF : forall (FR : Z) (regs : bvmap 5 word) (pcz : Z) (m : wor
        (reg_get regs 23) (reg_get regs 24) (reg_get regs 25) (reg_get regs 26) (reg_get regs 27)
        (@OP.fp_regs fx) (@OP.fp_csr fx) res (usp - FR) m)
     (MState.MS (REGS regs) (@OP.fp_regs fx) (Z_to_bv 64 pcz) (@OP.fp_csr fx) None m
-       (Lib.PropExec.seg_rom AImg.asegs)) ->
+       (NativeExec.seg_rom AImg.asegs)) ->
   exists regs' m',
     ExecF.mstepsF s6a_segs RNG (mkst regs (zw pcz) m s6a_rom) (mkst regs' ra m' s6a_rom)
     /\ reg_get regs' 10 = zw res /\ reg_get regs' 2 = zw usp
@@ -170,7 +175,7 @@ Proof.
   pose proof (stk_of_mapped mem (usp - 176) 176 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 176 + 176) with usp in ST by lia.
   pose proof (kit_bufF RNG mem P d HP ltac:(lia) Hrd SZB FB FBs) as CB.
-  pose proof (AdlA_closed.adler32_A RNG
+  pose proof (Contracts.Adler.Combined.adler32_A RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)
@@ -205,7 +210,7 @@ Proof.
   pose proof (stk_of_mapped mem (usp - 144) 144 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 144 + 144) with usp in ST by lia.
   pose proof (kit_bufF RNG mem P d HP ltac:(lia) Hrd SZB FB FBs) as CB.
-  pose proof (CrcA_z.crc32_proofA RNG
+  pose proof (Contracts.Crc.Combined.crc32_A RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

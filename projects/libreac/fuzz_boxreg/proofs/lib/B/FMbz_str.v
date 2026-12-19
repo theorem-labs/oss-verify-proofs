@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths changed; 96 of its 255 lines of code are new or changed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:31) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
@@ -19,8 +20,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import AB1v.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step B.Bz.Lib.ImageA.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.Shadow B.Bz.A.I_qck B.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

@@ -4,7 +4,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Spec Require Import CType CTypeFacts.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import U.Spec.CType U.Spec.CTypeFacts.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Prog Require Import __intscan_c __shlim_c __errno_location_c.
 Import ListNotations.
 Open Scope Z_scope.

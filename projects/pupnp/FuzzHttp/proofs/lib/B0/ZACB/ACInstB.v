@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -11,18 +12,18 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require Import AllocIF Realize Safe
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.ASN Require Import AsanAcct.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ BridgeLZ NodesLZ NodesLZSound NodesLZMm.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0 ATac.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim LJ PEnv APrimSpec APrimSpec2 ASec AQuar AQuarM AHeap F_quar_E F_quar_P F_free_icpt F_free_null F_malloc_icpt F_realloc_icpt F_alloc_A F_alloc_P F_alloc_S1 F_sec_A AMallocP AMallocL8 AAllocL8 AMallocGL8 AReallocL8 AAllocSL8 ABudgetL8 ABudgetInst AUsedStatic AVaOfM AHeapPg ALinkSec ALinkAvoid AFsEnv
-                        ALedger AHeap2 AHeapB AFreeL8 ALinkPg ALinkVm ALink ALinkPrim ALinkFree ALinkFreeIn AVaOf AHeapLaws AHeapInst APureInv ASecPlace ARoom.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim ATacA ACells LJ LJU PEnv APrimSpec APrimSpec2 APrimLem AFrame APrimPop APrimPopR APrimPopLens APrimQ APrimFrame AFrameM
-                        APrimDealloc APrimCover ASec ASecD AQuar AQuarM AHeap AFoot F_prim_refill F_prim_cdealloc F_poison F_quar_Ep F_quar_E F_quar_A AQuarR AQuarS AQuarP ATacFix
-                        F_quar_M F_quar_DR F_quar_R F_quar_D F_sec_A F_sec_B F_quar_P AQuarT AQuarU F_gct F_depot F_depot_C F_quar_C F_prim_L0 F_hooks F_dealloc
-                        F_ialloc F_unwind F_stacktrace F_free_icpt F_free_null F_alloc_env F_alloc_A F_alloc_B F_alloc_C AAllocInv AAllocCarve AAllocEnvF F_alloc_P F_alloc_M
-                        F_malloc_icpt F_realloc_icpt F_memcpy ALedger AHeap2 AHeapB AFreeF AFreeZ AFreeL8 AAllocF AMallocP AMallocL8 AAllocL8 AHeapLaws.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim B0.ZAA.LJ B0.ZAA.PEnv B0.ZAA.APrimSpec B0.ZAA.APrimSpec2 B0.ZAA.ASec B0.ZAA.AQuar B0.ZAA.AQuarM B0.ZAA.AHeap B0.ZAA.F_quar_E B0.ZAA.F_quar_P B0.ZAA.F_free_icpt B0.ZAA.F_free_null B0.ZAA.F_malloc_icpt B0.ZAA.F_realloc_icpt B0.ZAA.F_alloc_A B0.ZAA.F_alloc_P B0.ZAA.F_alloc_S1 B0.ZAA.F_sec_A B0.ZAA.AMallocP B0.ZAA.AMallocL8 B0.ZAA.AAllocL8 B0.ZAA.AMallocGL8 B0.ZAA.AReallocL8 B0.ZAA.AAllocSL8 B0.ZAA.ABudgetL8 B0.ZAA.ABudgetInst B0.ZAA.AUsedStatic B0.ZAA.AVaOfM B0.ZAA.AHeapPg B0.ZAA.ALinkSec B0.ZAA.ALinkAvoid B0.ZAA.AFsEnv
+                        B0.ZAA.ALedger B0.ZAA.AHeap2 B0.ZAA.AHeapB B0.ZAA.AFreeL8 A0.ZAA.ALinkPg B0.ZAA.ALinkVm B0.ZAA.ALink B0.ZAA.ALinkPrim B0.ZAA.ALinkFree B0.ZAA.ALinkFreeIn B0.ZAA.AVaOf B0.ZAA.AHeapLaws B0.ZAA.AHeapInst B0.ZAA.APureInv B0.ZAA.ASecPlace B0.ZAA.ARoom.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim A0.ZAA.ATacA B0.ZAA.ACells B0.ZAA.LJ B0.ZAA.LJU B0.ZAA.PEnv B0.ZAA.APrimSpec B0.ZAA.APrimSpec2 B0.ZAA.APrimLem B0.ZAA.AFrame B0.ZAA.APrimPop B0.ZAA.APrimPopR B0.ZAA.APrimPopLens B0.ZAA.APrimQ B0.ZAA.APrimFrame B0.ZAA.AFrameM
+                        B0.ZAA.APrimDealloc B0.ZAA.APrimCover B0.ZAA.ASec B0.ZAA.ASecD B0.ZAA.AQuar B0.ZAA.AQuarM B0.ZAA.AHeap B0.ZAA.AFoot B0.ZAA.F_prim_refill B0.ZAA.F_prim_cdealloc B0.ZAA.F_poison B0.ZAA.F_quar_Ep B0.ZAA.F_quar_E B0.ZAA.F_quar_A B0.ZAA.AQuarR B0.ZAA.AQuarS B0.ZAA.AQuarP B0.ZAA.ATacFix
+                        B0.ZAA.F_quar_M B0.ZAA.F_quar_DR B0.ZAA.F_quar_R B0.ZAA.F_quar_D B0.ZAA.F_sec_A B0.ZAA.F_sec_B B0.ZAA.F_quar_P B0.ZAA.AQuarT B0.ZAA.AQuarU B0.ZAA.F_gct B0.ZAA.F_depot B0.ZAA.F_depot_C B0.ZAA.F_quar_C B0.ZAA.F_prim_L0 B0.ZAA.F_hooks B0.ZAA.F_dealloc
+                        B0.ZAA.F_ialloc B0.ZAA.F_unwind B0.ZAA.F_stacktrace B0.ZAA.F_free_icpt B0.ZAA.F_free_null B0.ZAA.F_alloc_env B0.ZAA.F_alloc_A B0.ZAA.F_alloc_B B0.ZAA.F_alloc_C B0.ZAA.AAllocInv B0.ZAA.AAllocCarve B0.ZAA.AAllocEnvF B0.ZAA.F_alloc_P B0.ZAA.F_alloc_M
+                        B0.ZAA.F_malloc_icpt B0.ZAA.F_realloc_icpt B0.ZAA.F_memcpy B0.ZAA.ALedger B0.ZAA.AHeap2 B0.ZAA.AHeapB B0.ZAA.AFreeF B0.ZAA.AFreeZ B0.ZAA.AFreeL8 B0.ZAA.AAllocF B0.ZAA.AMallocP B0.ZAA.AMallocL8 B0.ZAA.AAllocL8 B0.ZAA.AHeapLaws.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AReallocL8 ASecPlace ARoom APureInv.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import F_malloc_top F_free_top.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAC Require ACInst.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZACM Require ACInstM.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7 Require Import RealizeS A0Prog SeamA0.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import A0.T7.RealizeS B0.T7.A0Prog B0.T7.SeamA0.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

@@ -24,8 +24,8 @@ From Stdlib Require Import ZArith List Bool PrimString.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxEnt FxSubst.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChain FxChMain.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require Import AsanLit AsanLitCodec AsanLitFast AsanPhT1.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import FXG.AsanLit FXG.AsanLitCodec FXG.AsanLitFast FXGB.AsanPhT1.
 Import ListNotations.
 Open Scope Z_scope.
 

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBg.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require Import BnHeap W_small W_s
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require BnRep BnLeaves BnAssoc.
 From OSSVerify.Proofs.openssl.bignum.lib.BgHXP Require HxpCall.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRep Require Import BgRepDefs BgRep BgLayer BgIface BgPlace.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require Import BgLeaves BnCall W_calls W_cmp W_bin2bn FuzzKit.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnRU.BgLeaves BgBnR.BnCall BgBnR.W_calls BgBnR.W_cmp BgBnR.W_bin2bn BgBnR.FuzzKit.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require W_new W_free W_ctx_free.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnE Require W_mod_exp.
 From OSSVerify.Proofs.openssl.bignum.lib.Lib Require Import Ceiling.

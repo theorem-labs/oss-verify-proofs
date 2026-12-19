@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipDriverInputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzRepsCA LibRepFullA ZtRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzRhinvCA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require InitMem.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require PublicWriteCallA GzipPrintShadowA WriterDirectA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintShadowA WriterDirectA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzSlotLeafSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require SysCellsP GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
@@ -37,7 +38,7 @@ Section Call.
   #[local] Abbreviation gd := GzRepsCA.gz_defrepCA.
   #[local] Abbreviation gi := GzRepsCA.gz_infrepCA.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.GzRhinvCA.gz_rhinvCA.
-  Hypothesis GZWRITE44 : PublicWriteCallA.entry RESV.
+  Hypothesis GZWRITE44 : GzipPublic.Spec.contract (GzipPublic.Asan.image RESV).
   Hypothesis LR_GZ44 : SA_A53_slot.slot_rep53_law librep gr gd gi.
   Hypothesis LR_BLKS44 : write_blocks44 librep.
   Hypothesis ACI_DSLC : write_aci44 AI.
@@ -85,7 +86,7 @@ Section Call.
     assert (LEN : 0 <= len < 2^32) by (unfold len, write_len44; destruct sent; [unfold GzWriteArmS.GZW_SENT_LEN|]; lia).
     assert (LGOOD : 0 < len < 2^31 -> len = n) by (unfold len, write_len44; destruct sent; [unfold GzWriteArmS.GZW_SENT_LEN; lia|reflexivity]).
     pose proof write_scio_range44 as (BP & BE & BH).
-    assert (READY := GZWRITE44 (w44 SA_A44_pc.SA44_RET_GZW) (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A)
+    assert (READY := GzipPublic.Asan.lower RESV GZWRITE44 (w44 SA_A44_pc.SA44_RET_GZW) (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A)
       t0 t1 t2 (w44 (ac_sp F)) (w44 (ac_s1 F)) (w44 pv) (w44 SA_A44_pc.SA44_SCIO)
       (w44 (if Z.b2z sent =? 0 then n else -2^31)) a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 (V_A F))
       (w44 (FB+192)) (w44 n) (w44 pv) (w44 (Z.b2z sent)) s9 s10 s11 t3 t4 t5 t6 FR fc m (ac_L F) RNG s d

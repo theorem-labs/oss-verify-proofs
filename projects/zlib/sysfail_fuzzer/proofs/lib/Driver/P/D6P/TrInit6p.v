@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrInit6p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/TrInit6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -106,20 +107,9 @@ Abbreviation dsR_vals6p := (dsl_vals AddrPS.d_static_l_desc AddrPS.d_static_d_de
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
 
  
-Definition dvals6p (ds : deflate_state) (p : ds_ptrs) (S : Z) (d : Z * Z * Z * Z * Z * Z) : list Z :=
-  let '(d1, d2, d3, d4, d5, d6) := d in
-  list_upd (list_upd (list_upd (list_upd (list_upd (list_upd (dsR_vals6p ds p S) 37 d1) 39 d2) 40 d3) 42 d4) 43 d5) 45 d6.
+Definition dvals6p := Tree.Result.initial_values AddrPS.d_static_l_desc AddrPS.d_static_d_desc AddrPS.d_static_bl_desc.
 
-Definition BRi6p (F : franges) (mem0 : word -> option byte) (S : Z) (p : ds_ptrs) (PBL : Z)
-           (m : word -> option byte) (s : deflate_state) : Prop :=
-  (exists d, fields DPSImg.psegsS m S dsl_layout (dvals6p s p S d))
-  /\ dsl_arrays DPSImg.psegsS m S s
-  /\ tree_lens s
-  /\ cells DPSImg.psegsS m (p_pending_buf p) 1 1 PBL (arr_get (ds_pending_buf s))
-  /\ arr_len (ds_pending_buf s) = PBL
-  /\ agree_out F mem0 m
-  /\ mapped m S dsl_SIZE /\ mapped m (p_pending_buf p) PBL
-  /\ (forall x, mem0 x <> None -> m x <> None).
+Definition BRi6p := Tree.Result.initial DPSImg.psegsS AddrPS.d_static_l_desc AddrPS.d_static_d_desc AddrPS.d_static_bl_desc.
 
  
 
@@ -233,7 +223,7 @@ Proof using HFS HLb.
   end.
   lazymatch goal with H1 : fields DPSImg.psegsS ?M S dsl_layout ?vs |- BR _ _ _ _ _ _ _ _ _ ?M2 ?s1 =>
     assert (Ev : vs = dsR_vals6p s1 p S)
-      by (destruct d as [[[[[d1 d2] d3] d4] d5] d6]; unfold dvals6p, dsl_vals; cbn [list_upd]; dsred; reflexivity);
+      by (destruct d as [[[[[d1 d2] d3] d4] d5] d6]; unfold dvals6p, Tree.Result.initial_values, dsl_vals; cbn [list_upd]; dsred; reflexivity);
     rewrite Ev in H1
   end.
    
@@ -493,20 +483,20 @@ Definition init_block_run6p : Prop :=
          (ds : deflate_state) (ra : word) (regs : bvmap 5 word),
     BRH F S p PBL -> sub_franges F S dsl_SIZE -> ret_ok ra -> BR6p F mem0 S p PBL mem ds ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw A6P_INIT_BLOCK) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ BR6p F mem0 S p PBL m' (init_block ds)
-      /\ (forall r : reg, reg_in r IB_CLOB = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps DPSImg.psegsS (mkst regs (zw A6P_INIT_BLOCK) mem s6p_rom) (mkst R ra m' s6p_rom))
+      (BR6p F mem0 S p PBL) (init_block ds)
+      (Tree.Result.stack None regs IB_CLOB).
 
 Definition tr_init_run6p : Prop :=
   forall (F : franges) (mem0 mem : word -> option byte) (S : Z) (p : ds_ptrs) (PBL : Z)
          (ds : deflate_state) (ra : word) (regs : bvmap 5 word),
     BRH F S p PBL -> sub_franges F S dsl_SIZE -> ret_ok ra -> BRi6p F mem0 S p PBL mem ds ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw A6P_TR_INIT) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ BR6p F mem0 S p PBL m' (tr_init ds)
-      /\ (forall r : reg, reg_in r TI_CLOB = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps DPSImg.psegsS (mkst regs (zw A6P_TR_INIT) mem s6p_rom) (mkst R ra m' s6p_rom))
+      (BR6p F mem0 S p PBL) (tr_init ds)
+      (Tree.Result.stack None regs TI_CLOB).
 
 Theorem init_block_run6p_ok : init_block_run6p.
 Proof.

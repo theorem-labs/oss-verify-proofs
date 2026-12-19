@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 (* [comment removed for export] *)
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import Layout RT_iface RT_clien
 From OSSVerify.Proofs.openssl.ct.lib.BnAsan Require Import AsKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import LibKitA ARun BnHeapA ImplA RT_iface2 UnwindA EdgesInstA.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require BnRepDefs BnRepA BnIfaceA.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require ApIface.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import ApRepDefs ApRep ApIface LibaAp W_get_objectA CtFuzzStmtA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

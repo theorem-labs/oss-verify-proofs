@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Memory Require Instrumented Combined FillInstrumented FillCombined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase I_asan_memset I_asan_memcpy.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -56,9 +57,15 @@ Lemma asan_memset_callz :
            F (Z_to_bv 64 0x5d3a0) fc None m (seg_rom bsegs)).
 Proof.
   intros until junk. intros RS D0 DN N0 C0. intros.
-  eapply evtF_mono; [eapply (asan_memset_spec RNG _ (Z_to_bv 64 SPV) _ _ _ _ _ _ _ (Z_to_bv 64 D) (Z_to_bv 64 c) (Z_to_bv 64 n));
-                     rewrite ?unsigned_lit by lia; eassumption|].
-  cbv beta. unfold asan_memset_post, amemset_postz. rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
+  eapply evtF_mono.
+  - refine (FillInstrumented.lower _ FillCombined.verified
+      (Instrumented.Build_args RNG ra (Z_to_bv 64 SPV) gp tp t0 t1 t2 s0 s1
+        (Z_to_bv 64 D) (Z_to_bv 64 c) (Z_to_bv 64 n) a3 a4 a5 a6 a7
+        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m lo junk RLO2 RHI2 RLO2 RHI2) _).
+    unfold FillCombined.image. FillInstrumented.expose.
+    rewrite !unsigned_lit by lia. repeat first [assumption | split].
+  - unfold FillCombined.image, amemset_postz. FillInstrumented.expose.
+    rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
 Qed.
 
 Definition amemcpy_postz (ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -97,9 +104,16 @@ Lemma asan_memcpy_callz :
            F (Z_to_bv 64 0x5cf04) fc None m (seg_rom bsegs)).
 Proof.
   intros until junk. intros RS D0 DN S0 SN N0. intros.
-  eapply evtF_mono; [eapply (asan_memcpy_spec RNG _ (Z_to_bv 64 SPV) _ _ _ _ _ _ _ (Z_to_bv 64 D) (Z_to_bv 64 S) (Z_to_bv 64 n));
-                     rewrite ?unsigned_lit by lia; eassumption|].
-  cbv beta. unfold asan_memcpy_post, amemcpy_postz. rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
+  eapply evtF_mono.
+  - refine (Instrumented.lower _ Combined.verified
+      (Instrumented.Build_args RNG ra (Z_to_bv 64 SPV) gp tp t0 t1 t2 s0 s1
+        (Z_to_bv 64 D) (Z_to_bv 64 S) (Z_to_bv 64 n) a3 a4 a5 a6 a7
+        s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m lo junk RLO1 RHI1 RLO2 RHI2)
+      src _).
+    unfold Combined.image. Instrumented.expose.
+    rewrite !unsigned_lit by lia. repeat first [assumption | split].
+  - unfold Combined.image, amemcpy_postz. Instrumented.expose.
+    rewrite !unsigned_lit by lia. intros ms' PO. exact PO.
 Qed.
 
 End CANSEC1.

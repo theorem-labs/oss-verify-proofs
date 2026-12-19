@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGets Require Spec Asan EntryAsan.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst ITree Walk.
@@ -26,25 +27,8 @@ Import ListNotations. Local Open Scope Z_scope.
 #[local] Abbreviation AI := AInstanceFSA.AI_SA.
 #[local] Abbreviation wz := (Z_to_bv 64).
 
-Definition returned {rc:runConstT} F FB R d0 m sv i serial p len
-    (r:(option (list Z)*gzst)*DS) sy Ry ms :=
-  let '((out,g),dy):=r in let filed:=SA_A43_proof.hs43 dy i g serial in
-  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.fpk (ac_L F) R Ry /\ exists c my k fc s9 s10 s11,
-    SA_A43_proof.st43c lr hp AI F FB Ry filed sy my c sv /\ SA_A43_proof.room43 d0 k filed /\ 0<=k<=60 /\
-    SA_A43_proof.gzslot43 filed c i g p /\ (gz_mode g=GZ_READ \/ gz_mode g=GZ_WRITE) /\
-    presFA AI (arm_ctxA F FB) (winArmSA F FB) m my /\ GzipGetsLineA.line my out /\ frm0 fc /\
-    SA_A43_proof.ret43 F FB (wz 2) SA_A43_walk.SA43_RET_GETS (wz (match out with None=>0 | Some _=>AddrAS.d_sc_io end))
-      (wz p) (wz (FB+208)) (wz len) s9 s10 s11 fc my ms.
-
-Definition call_for {rc:runConstT} resv (domain:DS->gzst->Prop) := forall F FB R d0 d s m c sv i e g p b fc ms,
-  domain d0 g -> GzipGetsOneModelA.Input.length_arg d0=(b,d) ->
-  fst (GzipGetsOneModelA.Calc.hgetDA K_GZ d0)=Some (i,e) -> h_p e=Some (ZO_gz g) -> h_kind e=K_GZ ->
-  SA_A43_proof.ctx43 resv F FB sv -> SA_A43_proof.st43c lr hp AI F FB R d s m c sv -> SA_A43_proof.room43 d0 0 d ->
-  SA_A43_proof.hslot43 d c i e p -> GzBoundS.gz_runU (d_steps d-1) g -> 0<Z.of_N b<=32768 -> frm0 fc ->
-  (exists mx,OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.DriverRuntimeKitA.kit mx /\
-             presFA AI (arm_ctxA F FB) (winArmSA F FB) mx m) -> GzipGetsPublicEntryA.callsite F FB p (Z.of_N b) fc m ms ->
-  implMDA R (SA_A43_proof.mGG43 resv (Z.of_N b) g d) s (returned F FB R d0 m sv i (h_n e) p (Z.of_N b)) ms.
-
+Definition returned {rc:runConstT} := @EntryAsan.returned rc.
+Definition call_for {rc:runConstT} := @EntryAsan.call_for rc.
 Definition call {rc:runConstT} resv := call_for resv (fun d _=>GzipGetsCasesA.outside_loop d).
 Definition reached_call {rc:runConstT} resv := call_for resv (fun d g=>GzipGetsCasesA.outside_loop d /\
   gz_mode g=GZ_READ /\ GzipGetcInvokeA.conditions g /\ 0<gz_want g).
@@ -60,11 +44,13 @@ Definition files (d:DS) := SysState.sysm_file_size (zt_sys (d_t d))<=SysState.FI
 Definition reached_files {rc:runConstT} resv := call_for resv (fun d g=>GzipGetsCasesA.outside_loop d /\
   gz_mode g=GZ_READ /\ GzipGetcInvokeA.conditions g /\ 0<gz_want g /\ files d).
 
-Local Lemma on_input_for {rc:runConstT} resv domain (gets:call_for resv domain) d :
+Local Lemma on_input_for {rc:runConstT} resv domain
+    (service : GzipGets.Spec.contract (GzipGets.Asan.image resv domain)) d :
   (files d -> forall i e g, fst (GzipGetsOneModelA.Calc.hgetDA K_GZ d)=Some (i,e) -> h_p e=Some (ZO_gz g) -> domain d g) ->
   GzipGetsCasesA.outside_loop d ->
   GzipReadOperationA.at_input resv 43%N d.
 Proof.
+  pose proof (GzipGets.Asan.lower resv domain service) as gets.
   intros active outside F FB R s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7
     s7 s8 s9 s10 t3 t4 t5 t6 fr fc m ok top block fp (c & mc) saved real fake inv room bits reserved -> -> form cap gzip kit.
   pose proof (proj1 outside) as (i & e & g & chosen & payload & positive & _).
@@ -94,7 +80,7 @@ Qed.
 
 Theorem on_input {rc:runConstT} resv (gets:call resv) d : GzipGetsCasesA.outside_loop d ->
   GzipReadOperationA.at_input resv 43%N d.
-Proof. intros outside. eapply on_input_for;[exact gets|intros;exact outside|exact outside]. Qed.
+Proof. intros outside. eapply on_input_for;[apply GzipGets.Asan.lift; exact gets|intros;exact outside|exact outside]. Qed.
 
 Theorem at_reached_files {rc:runConstT} resv (gets:reached_files resv) :
   DriverScopedOperationA.at_dispatch resv DriverGzipFrames.slots 43%N.
@@ -103,7 +89,7 @@ Proof.
     s7 s8 s9 s10 t3 t4 t5 t6 fr fc m ok top block fp mem len frame fake inv [room table]
     bits reserved gp0 tp0 form cap gzip kit.
   assert (rest:GzipGetsCasesA.outside_loop d -> GzipReadOperationA.at_input resv 43%N d).
-  { intro outside. apply (on_input_for resv _ gets d);[|exact outside].
+  { intro outside. apply (on_input_for resv _ (GzipGets.Asan.lift resv _ gets) d);[|exact outside].
     intros file i e g picked payload. destruct (GzipGetsCallModel.reached_reader d i e g table (proj1 outside) picked payload) as (mode & condition & positive).
     exact (conj outside (conj mode (conj condition (conj positive file)))). }
   eapply (GzipGetsCasesA.remaining_at resv d rest);first [eassumption|exact (proj1 kit)].

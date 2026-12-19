@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.U Require Import Img0.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.U.Prog Require Import disco_table_c disco_table memset_c bcmp_c memcpy_c reac_rival_kind_of_c reac_arbitrate_c.
 Import ListNotations.
 Open Scope Z_scope.

@@ -4,6 +4,7 @@
 
 
 
+(* Modified by Theorem Labs, 2026-12. Expose the private stream before changing its representation. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -285,7 +286,7 @@ Proof.
   pose proof CELLS7 as PUB7. apply rw_cells_app in PUB7 as (PUB7 & PRIV7).
   split; [exact PUB7|].
 
-  rewrite RD. unfold zs_pub in PRIV7. cbn [cells_size csize Nat.add] in PRIV7. change (Z.of_nat 48) with 48 in PRIV7.
+  Zlib_iface.expose_stream_state. rewrite RD. unfold zs_pub in PRIV7. cbn [cells_size csize Nat.add] in PRIV7. change (Z.of_nat 48) with 48 in PRIV7.
   assert (LOK : ilay_okA haII (Z_irep.mkIL S A 0 0 0) (iinit_of (orc junk))).
   { unfold ilay_okA, ichunk_ok, istrm_ok, apart, sh_apart. cbn [Z_irep.il_S Z_irep.il_As Z_irep.il_Aw ii_top haII]. unfold ZA_SEGTOP.
     unfold USTACK_TOP, SEGTOP_A in *.

@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v at , lines 6-8, 11-90, 99-101, 108-110, 112-312, 319-338. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-8, 11-90, 99-101, 108-110, 112-312, 319-338. *)
 (** * StoreOk — discharging the machine-store bound
 
     [RiscvSemantics.store_ok segs m a n] is the premise every machine

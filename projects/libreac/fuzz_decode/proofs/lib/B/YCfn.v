@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: added the slot with the float state at return left open (tfib_lib_contract_xP), cgif's exists-fx' form of it (tfib_lib_contract_xf, lib/YL0g.v:58-64) and the two lemmas that carry tfib_lib_contract_x and tfib_lib_contract_xf into it. *)
 (* Modified by Theorem Labs, 2026-10: the images module is image B's AsanUbsan; the donor's line Required image A's Asan (cgif lib/YCfn.v:11), which no name in this file uses (ACfn.v Requires Asan, its A twin). *)
 (* Modified by Theorem Labs, 2026-10: YC5d and YCbq are Required from lib/Reusable: the lib/B copies were the Reusable files' text under lib.B (so lib/B had a second ameter_ops type beside the statement's), and they are deleted. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YG00 YG0a 
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YO09.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YB1v.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YI16 YE00. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YE01 YE2k. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YC5d.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YI16 YE00. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YE01 B.YE2k. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YC5d.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0o.
 Import ListNotations.

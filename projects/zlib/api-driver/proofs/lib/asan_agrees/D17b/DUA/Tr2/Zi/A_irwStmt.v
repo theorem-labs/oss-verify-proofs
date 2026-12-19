@@ -41,6 +41,8 @@
    __asan_memset` at + 0x2f0. The 1.4 reset restores wbits / wrap from reqbits / reqwrap, which InflateCarDef.CAR
    does not bound: the statement takes InflateCarReq.CARq ist (TEAM BOARD        /       ) and its post keeps r1's
    CAR line and CARq. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface InflateState Inflate InflateApi2 InflateCarDef InflateSync InflateCarReq.
@@ -128,13 +130,12 @@ Definition zi_fpA (RNG : footprint) (m : mem) (L : N -> option ablk3) (pv : Z) (
     frm0; memory changed only inside [W] and the stack below sp; the runtime's cells and the window's zero shadow kept *)
 Definition zi_retA (F : bvmap 5 word) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (lo : Z)
     (W : list (Z * Z)) (STK : Z) (m : mem) (rcv : Z) (P : mem -> Prop) (ms' : machine_state) : Prop :=
-  exists (t0' t1' t2' a1 a2 a3 a4 a5 a6 a7 t3' t4' t5' t6' : word) (fc' : bv 32) (m' : mem),
-    ms' = MS (mkR ra sp gp tp t0' t1' t2' s0 s1 (wz rcv) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
-             F (ret_pc ra) fc' None m' (seg_rom psegs)
-    /\ frm0 fc' /\ -2^31 <= rcv < 2^31
-    /\ munch (W ++ [(lo, bv_unsigned sp)]) m m' /\ wmono psegs m m' /\ mem_inv psegs m' /\ RtCellsA.rt_cellsA m'
-    /\ stk psegs m' lo (bv_unsigned sp) /\ stk_shz0 psegs m' (bv_unsigned sp) STK
-    /\ P m'.
+  Result.returning MS mkR ret_pc frm0 F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+    (wz rcv) (seg_rom psegs)
+    (fun n => -2^31 <= rcv < 2^31 /\ Result.framed munch (wmono psegs) (mem_inv psegs) W lo sp m
+       (fun m' => RtCellsA.rt_cellsA m'
+          /\ stk psegs m' lo (bv_unsigned sp) /\ stk_shz0 psegs m' (bv_unsigned sp) STK
+          /\ P m') n) ms'.
 
 (* TEAM BOARD        /               (             ): the hooked reset takes `InflateCarReq.CARq ist` (the requested
    pair's carrier) as a premise, and its post gives r1's CAR line again (CAR ist -> CAR ist': wbits / wrap come back

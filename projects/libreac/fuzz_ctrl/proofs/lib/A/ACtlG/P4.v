@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F13.v, with its module names changed; 426 of its 465 lines of code are new or changed and 927 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R8.v, with its module paths and module names changed; 288 of its 337 lines of code are new or changed and 416 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/P4.v -- GLUE for stage seg_P4 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:719):
      glue_seg_P4 : forall POST, CF POST C_A81b90 -> CF POST C_A81b80
    with ACtl.v's own CF notation (SK := A.AE2k.tfib_sink_head, FP := []), i.e. exactly ACtl.v's Section hypothesis
@@ -80,7 +81,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YK04 Reusable.YK04R
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorldVisWin A.ProgWorldVisFrame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.Prog.rng_asan A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.Prog.rng_asan B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memset_c A.Prog.asan_memset_cF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memsetF_on A.Prog.memset.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.P4F_on.
@@ -189,7 +190,7 @@ Proof.
     unfold Reusable.YG0f.frame_addr. rewrite EF. reflexivity. }
   assert (HFB6 : Reusable.YG00.fs_frame_bytes 6 = 4096) by reflexivity.
   rewrite <- Efr, HFB6 in Hfceil. rewrite <- Efr in Hfimg, Hf4096.
-  unfold A.Prog.ImgBounds.IMG_HI in Hfimg.
+  unfold B.Prog.ImgBounds.IMG_HI in Hfimg.
   pose proof HFRAC as (Af & spf & F2 & F16 & FspZ & _ & _ & F9 & _ & _ & _ & Ffr32 & FA32 & FAc & FspA & FfrA &
     FA416 & Fc4096 & Fapp & _).
   assert (EA : Af = A).
@@ -227,7 +228,7 @@ Proof.
   assert (Gstk : LExecF.rng RNG (spv - 2208) 2208).
   { exact (A.ACtlG.KitMem.kitmem_rng_win (SK := A.AE2k.tfib_sink_head) B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
              (spv - 2208) 2208 HJ ltac:(unfold A.ACfn.LLVMF_STK; lia) ltac:(lia)). }
-  assert (Gimg : LExecF.rng RNG A.Prog.ImgBounds.IMG_LO (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO))
+  assert (Gimg : LExecF.rng RNG B.Prog.ImgBounds.IMG_LO (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO))
     by exact (A.ProgBridge.rng_of_visible _ _ _ (A.ProgBridge.img_vis_W W3)).
   destruct (A.ProgWorldVisFrame.frame_vis B LAWS ly3 S3 W3 mem3 md3 6 (ACtlCut.c_fpos cx) D 72 HAR Hin6
               ltac:(rewrite <- Efr; lia) ltac:(rewrite <- Efr, HFB6; lia)) as (VD & VshD).

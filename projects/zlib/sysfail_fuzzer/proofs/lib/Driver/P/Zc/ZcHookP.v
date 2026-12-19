@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Release Require Direct.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binders Premises.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
@@ -106,6 +109,29 @@ Section Discharge.
   Context {rc : runConstT}.
   Hypothesis FREE : rfree_stmt.
 
-  Theorem zc_zfree_raw_ok : zc_zfree_raw.
+  Theorem release_machine : zc_zfree_raw.
   Proof. apply zc_zfree_raw_proof. intros. unfold rfree_stmt in FREE. eapply FREE; eassumption. Qed.
+
+  Definition release_valid (t : Release.Direct.site) : Prop.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw t in Binders.read_pre ty. Defined.
+  Definition release_start (t : Release.Direct.site) : machine_state.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw t in Release.Direct.read_start ty. Defined.
+  Definition release_post (t : Release.Direct.site) (r : Release.Direct.result) : Prop.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw t in Release.Direct.read_post ty r. Defined.
+
+  Definition release_layout : Release.Spec.layout :=
+    Release.Direct.image psegsS rclient_addr release_start release_valid release_post ltac:(Release.Direct.frame).
+
+  Theorem release_contract : Release.Spec.contract release_layout.
+  Proof.
+    apply Release.Spec.lift.
+    - intros t [Heap [Member _]]. apply Release.Direct.remove_one.
+      + exact (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ Heap).
+      + exact Member.
+    - intros t V. pose proof release_machine as Run.
+      hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zfree_raw_ok : zc_zfree_raw.
+  Proof. intros until n. Release.Direct.invoke release_contract st LB lo ab errv p A n. Qed.
 End Discharge.

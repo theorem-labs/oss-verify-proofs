@@ -11,7 +11,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memchr.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.asan_memcpy.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_musl.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Spec.StrFun.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp.
@@ -27,7 +27,7 @@ Module SLc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.strlen_c.
 Module SLp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.strlen.
 Module MHc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memchr_c.
 Module MHp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memchr.
-Module BzSF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Spec.StrFun.
+Module BzSF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Spec.StrFun.
 Module BzMC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_memchrw.
 Module MCc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp_c.
 Module MCp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp.

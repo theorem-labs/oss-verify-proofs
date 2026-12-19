@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrInitApi6a to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/TrInit6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -23,20 +24,9 @@ Abbreviation dsR_vals6a := (dsl_vals AddrAUS.d_static_l_desc AddrAUS.d_static_d_
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
 
  
-Definition dvals6a (ds : deflate_state) (p : ds_ptrs) (S : Z) (d : Z * Z * Z * Z * Z * Z) : list Z :=
-  let '(d1, d2, d3, d4, d5, d6) := d in
-  list_upd (list_upd (list_upd (list_upd (list_upd (list_upd (dsR_vals6a ds p S) 37 d1) 39 d2) 40 d3) 42 d4) 43 d5) 45 d6.
+Definition dvals6a := Tree.Result.initial_values AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc.
 
-Definition BRi6a (F : franges) (mem0 : word -> option byte) (S : Z) (p : ds_ptrs) (PBL : Z)
-           (m : word -> option byte) (s : deflate_state) : Prop :=
-  (exists d, fields s6a_segs m S dsl_layout (dvals6a s p S d))
-  /\ dsl_arrays s6a_segs m S s
-  /\ tree_lens s
-  /\ cells s6a_segs m (p_pending_buf p) 1 1 PBL (arr_get (ds_pending_buf s))
-  /\ arr_len (ds_pending_buf s) = PBL
-  /\ agree_out F mem0 m
-  /\ mapped m S dsl_SIZE /\ mapped m (p_pending_buf p) PBL
-  /\ (forall x, mem0 x <> None -> m x <> None).
+Definition BRi6a := Tree.Result.initial s6a_segs AddrAUS.d_static_l_desc AddrAUS.d_static_d_desc AddrAUS.d_static_bl_desc.
 
 Definition TI_CLOB6a : list reg := [10; 11; 12; 13; 14; 15; 16; 17]%bv.
 Definition TI_FRAME6a : Z := 16.

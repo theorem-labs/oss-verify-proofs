@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import StrFun Stdi
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import ZBridge.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg RtCells ShadowTac F_irt F_rip F_tryinit I_printf_lib I_printf_common I_printf_formats.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.RtCells AsanW.ShadowTac BothW.F_irt BothW.F_rip BothW.F_tryinit BothW.I_printf_lib BothW.I_printf_common BothW.I_printf_formats.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import LiaTier0U.

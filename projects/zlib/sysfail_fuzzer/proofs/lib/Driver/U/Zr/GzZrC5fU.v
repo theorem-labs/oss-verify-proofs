@@ -13,7 +13,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZl
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzWrite_m.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzWriteS ZliftSKitP ZliftSeqDP GzKeepSeqP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC2fU GzZrC3U GzZrC4cU GzZrC5U GzZrC0dU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC2fU GzZrC4cU GzZrC5U GzZrC0dU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrC3.
 Import ListNotations.
 Open Scope Z_scope.
 #[local] Abbreviation DS := (DState.dstate bptr DslZlibS.zt DslZlibS.zobj).
@@ -58,8 +59,8 @@ Proof.
   { intros Hr0. exact (F2G8 gc (ZHooksS.gs0 d) (r, g2) gh1 WWc ltac:(rewrite Esc; exact Hs8) SW0 Erun Hr0). }
   assert (Ent1 : Z.of_nat (GzRunS.gz_ntick es) <= 1)
     by (pose proof Ent as E'; unfold GzZrC0U.ntz in E'; cbn [fst] in E'; destruct (r =? -1); lia).
-  unfold gz_comp_m in Erun. apply GzZrC3U.sbind_mret in Erun. destruct Erun as (x & ghx & Ex & Eret).
-  destruct x as [[r' g2'] e']. cbv beta iota in Eret. apply GzZrC3U.sret_mret in Eret. destruct Eret as [Erg Egh].
+  unfold gz_comp_m in Erun. apply GzZrC3.sbind_mret in Erun. destruct Erun as (x & ghx & Ex & Eret).
+  destruct x as [[r' g2'] e']. cbv beta iota in Eret. apply GzZrC3.sret_mret in Eret. destruct Eret as [Erg Egh].
   injection Erg as <- <-. subst ghx.
   apply (GzZrC5U.zliftS_run_eq _
            (fun hk => ZIface.sbind (gz_comp_x hk (GzErrorS.gz_error_h hk) StrError.strerror_m gc [] ZW_NO_FLUSH)

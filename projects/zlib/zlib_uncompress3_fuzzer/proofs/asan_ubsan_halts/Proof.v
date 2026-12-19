@@ -5,7 +5,7 @@
     of the ASan+UBSan build. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.zlib_uncompress3_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.zlib_uncompress3_fuzzer_asan_ubsan.World Require Tgt_zlib_uncompress3_fuzzer_both.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_zlib_uncompress3_fuzzer_both.
 Require OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_halts.Thm_both_okr.
 
 Lemma world_asan_ubsan_is_images :

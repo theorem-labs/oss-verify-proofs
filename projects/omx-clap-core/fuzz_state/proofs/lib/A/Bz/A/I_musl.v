@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/bzip2/bzip2_compress_target/lib/K/A/F_memchr.v, with its module paths, module names and addresses changed; 36 of its 60 lines of code are new or changed and 576 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* copied by path from a working branch, unchanged except line 12, where the scrub of record replaced a lane name in a comment *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz Require BvWfKernel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require B.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import Tac ImageA.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Lib.Tac A.Bz.Lib.ImageA.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Spec.StrFun.
 Import ListNotations.
 Open Scope Z_scope.
 

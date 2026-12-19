@@ -5,6 +5,8 @@
    which EXCLUDES zlib's own z_stream / internal state and the ASan runtime's cells (RtCellsA). dsl_serialize passes
    dp = ser_win there, a dsl.c static inside the image (DslcBandA.ser_win_in_dslcA). deflateGetDictionary_stmtA2_to gives deflateGetDictionary_stmtA back.
    The ASan twin (          ) is the same text over AddrA. Statement only, plus the one lemma. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -43,14 +45,11 @@ Definition deflateGetDictionary_stmtA2 : Prop :=
     ZdStmtA.slice_okA RNG m dp dcap -> ZdStmtA.slice_okA RNG m lp 4 ->
     ds_strstart ds + ds_lookahead ds <= ds_high_water ds ->   (* U's DEQs r3: patch 13x's guard, false at the call *)
     evtF psegs RNG
-      (fun ms' => let '(rcv, d) := DeflateApi2.deflateGetDictionary_m ds in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           [(dp, dp + dcap); (lp, lp + 4)] GETDICT_STACK_A m rcv
-           (fun m' => ZdRepA.srep_defA m' L HA pv z ds
-                      /\ rw_cells psegs m' lp [C4 (if rcv =? Z_OK then Z_to_bv 64 (zlength d) else jl)]
-                      /\ zlength d <= dcap /\ Forall (fun b => 0 <= b < 256) d
-                      /\ exists junk', rw_cells psegs m' dp [CB (length d) (Stdio.to_bytes d);
-                                                            CB (Z.to_nat (dcap - zlength d)) junk']) ms')
+      (Result.dictionary (DeflateApi2.deflateGetDictionary_m ds)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         [(dp, dp + dcap); (lp, lp + 4)] GETDICT_STACK_A m)
+         (fun n => ZdRepA.srep_defA n L HA pv z ds) (rw_cells psegs) C4 CB
+         zlength Stdio.to_bytes (Z_to_bv 64) Z_OK dp dcap lp jl)
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 dp) (Z_to_bv 64 lp) a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATEGETDICTIONARY) fc None m (seg_rom psegs)).

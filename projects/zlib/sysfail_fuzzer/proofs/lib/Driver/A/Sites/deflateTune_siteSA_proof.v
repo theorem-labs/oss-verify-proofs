@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Update Require AdjustAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -36,7 +37,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU.Sp Require A_deffU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU.Zd Require ZdHdrpApiU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.    
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sites Require Import deflateTune_siteSA_proof_call deflateTune_siteSA_proof_agree deflateTune_siteSA_proof_slot.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sites Require deflateTune_calleeSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AFpZone AciLocaleSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AciRowsSA RelroCellsAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBoundS.
@@ -95,8 +95,8 @@ Section TuneSite.
       (wview psegsAS m (Mem.wa (shadow_of a)) <> None -> wview psegsAS m' (Mem.wa (shadow_of a)) <> None)) -> glob_shzSA m'.
   Proof. intros m m' H K. apply (AciRowsSA.gs_frameL m m' H). intros a (iv & Hin & Hx).
     apply K. exists iv. split; [apply CI_ROWS; exact Hin|exact Hx]. Qed.
-  Local Definition TUNE : deflateTune_calleeSA.deflateTune_calleeSA_stmt :=
-    deflateTune_calleeSA.deflateTune_calleeSA_ok.
+  Local Definition TUNE : deflateTune_calleeSA_contract.deflateTune_calleeSA_stmt :=
+    AdjustAsan.tune.
   Theorem deflateTune_siteSA_ok : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sites.deflateTune_siteSA.deflateTune_siteSA_stmt LIB hpA AI.
   Proof.
     intros F RNG sp d s m c slot z ds hnv good lazy nice chain

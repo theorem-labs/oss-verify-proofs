@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD ZLif
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree Startup_kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzqStmtSU GzCallConcU GzRepsC GzRepsCFrame GzHandleSU GzRocDSU GzDirectKeepU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU GzArmCallSU GzArmCallSUf GzRefileMachSU HStoreKitSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSU GzArmCallSUf GzRefileMachSU HStoreKitSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A37_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzDirectSU.
@@ -40,7 +41,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require OIdef.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadPW2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require ArmsGzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Import SU_A55_walk.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A55_H SU_A55_note.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A55_note.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipDirectFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require hget0_siteSU u8_pre_ofA_r2 note_siteGSU towrite_proof_r2_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Seg Require SU_A55.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibDS.
@@ -215,32 +217,32 @@ Section SU55.
         pose proof (vw_step_max _ WF2) as W3. rewrite DS2 in W1. lia. }
       assert (RU0 : GzBoundS.gz_runU (d_steps d - 1) g) by (destruct GR as [_ G2]; rewrite <- DH2 in G2; exact (G2 slot g SL HPG2)).
       assert (RU2 : GzBoundS.gz_runU (d_steps d2) g) by exact (GZB2 slot g SL HPG2).
-      assert (BND : GzBoundS.gz_bndU g) by (eapply SU_A55_H.gz_bndU_of_runU55; [| exact RU2]; lia).
+      assert (BND : GzBoundS.gz_bndU g) by (eapply GzipDirectFacts.gz_bndU_of_runU55; [| exact RU2]; lia).
        
       apply evt_done.
       cbv iota. rewrite HPG. rewrite bindD_retD. cbv iota zeta.
        
       assert (SW2 : SysState.sys_wf (DslZlibS.zt_sys (d_t d2))) by exact (SysCellsP.sys_cells_wf _ _ _ _ SYS2).
-      assert (MO : GzReadRun.gz_msgok g) by exact (SU_A55_H.gz_msgok_of_rep55 _ _ _ _ _ _ _ GRP).
+      assert (MO : GzReadRun.gz_msgok g) by exact (GzipDirectFacts.gz_msgok_of_rep55 _ _ _ _ _ _ _ GRP).
       assert (RIE : GzqS.gzdirect_looks g = true -> GzReadRun.gz_rinvE g).
       { intros LK. unfold GzqS.gzdirect_looks in LK. apply andb_prop in LK as [LK H0]. apply andb_prop in LK as [HR _].
         apply Z.eqb_eq in HR. apply Z.eqb_eq in H0.
         split; [| exact MO]. split; [exact (proj1 (GRD HR)) | exact H0]. }
-      assert (KS : GzqS.gzdirect_looks g = true -> SU_A55_H.kp55 g g).
+      assert (KS : GzqS.gzdirect_looks g = true -> GzipDirectFacts.kp55 g g).
       { intros LK. pose proof (RIE LK) as ((RH & H0) & _).
         unfold GzqS.gzdirect_looks in LK. apply andb_prop in LK as [LK _]. apply andb_prop in LK as [HR _].
         apply Z.eqb_eq in HR. pose proof (GRD HR) as (_ & WQ & _).
-        pose proof (SU_A55_H.rhinv_have_le55 g RH) as (_ & AV).
-        apply SU_A55_H.kp55_self; [exact AV | lia | exact WQ]. }
-      pose proof (SU_A55_H.gzdirect_runB55 g RIE MO) as RUN.
+        pose proof (GzipDirectFacts.rhinv_have_le55 g RH) as (_ & AV).
+        apply GzipDirectFacts.kp55_self; [exact AV | lia | exact WQ]. }
+      pose proof (GzipDirectFacts.gzdirect_runB55 g RIE MO) as RUN.
       destruct (RUN (ZHooksS.gs0 d2) SW2) as ([r g'] & gh' & es & E & _ & _ & _ & _ & TK & NT & _ & _ & _ & HR).
       cbv beta in E.
-      destruct (SU_A55_H.gzdirect_keeps55 (ZHooksS.hooksS ZHooksD.G0) g KS (ZHooksS.gs0 d2) (r, g') gh' I E)
+      destruct (GzipDirectFacts.gzdirect_keeps55 (ZHooksS.hooksS ZHooksD.G0) g KS (ZHooksS.gs0 d2) (r, g') gh' I E)
         as ((ER0 & KP) & _). cbn [fst snd] in ER0, KP.
       assert (MOD' : GzStateS.gz_mode g' = GzStateS.gz_mode g).
-      { destruct KP as [(_ & ->)|(_ & g0 & (K1 & _) & ->)]; [reflexivity | rewrite SU_A55_H.skip_have_mode55; exact K1]. }
+      { destruct KP as [(_ & ->)|(_ & g0 & (K1 & _) & ->)]; [reflexivity | rewrite GzipDirectFacts.skip_have_mode55; exact K1]. }
       eapply implMD_bind.
-      { refine (@ZliftSRefileP.zliftS_refile _ raw_malloc raw_free psegsUS _ ZHooksD.G0 _ snd (SU_A55_H.rdir55 g) 4 4 d2
+      { refine (@ZliftSRefileP.zliftS_refile _ raw_malloc raw_free psegsUS _ ZHooksD.G0 _ snd (GzipDirectFacts.rdir55 g) 4 4 d2
                   slot g st _ _ RUN _ SW2 HPG2 PB2 ND2 LT2 _ _ _).
         - intros ax kept (PK0 & _). exact PK0.
         - pose proof (vw_alloc_n _ WF2) as WA. lia.
@@ -392,13 +394,13 @@ Section SU55.
         - exact (proj1 (Forall_forall _ _) FH' x Hx'). }
       assert (RU' : GzBoundS.gz_runU (d_steps d') g').
       { rewrite ES', DS2.
-        destruct KP as [(_ & ->)|(LK' & g0 & K0 & ->)]; [exact (SU_A55_H.gz_runU_same55 (d_steps d) g ltac:(lia) RU0)|].
+        destruct KP as [(_ & ->)|(LK' & g0 & K0 & ->)]; [exact (GzipDirectFacts.gz_runU_same55 (d_steps d) g ltac:(lia) RU0)|].
         unfold GzqS.gzdirect_looks in LK'. apply andb_prop in LK' as [LK' H0]. apply andb_prop in LK' as [HRd _].
         apply Z.eqb_eq in HRd. apply Z.eqb_eq in H0.
         assert (MR' : GzStateS.gz_mode (GzReadM.gz_skip_have_m g0) = GzStateS.GZ_READ)
-          by (rewrite SU_A55_H.skip_have_mode55; destruct K0 as (K1 & _); rewrite K1; exact HRd).
-        pose proof (SU_A55_H.rhinv_have_le55 _ (proj1 (GRH' MR'))) as (HB & _).
-        exact (SU_A55_H.gz_runU_look55 (d_steps d) g g0 STB RU0 H0 K0 (proj2 HB)). }
+          by (rewrite GzipDirectFacts.skip_have_mode55; destruct K0 as (K1 & _); rewrite K1; exact HRd).
+        pose proof (GzipDirectFacts.rhinv_have_le55 _ (proj1 (GRH' MR'))) as (HB & _).
+        exact (GzipDirectFacts.gz_runU_look55 (d_steps d) g g0 STB RU0 H0 K0 (proj2 HB)). }
       assert (GZB4 : forall i g0, (i < 16)%N -> h_p (nthN i HS4 h_empty) = Some (ZO_gz g0) ->
                        GzBoundS.gz_runU (d_steps d') g0).
       { intros i g0 Hi Hg. unfold HS4 in Hg. rewrite nthN_nth, set_nthN_set_nth in Hg.
@@ -435,7 +437,7 @@ Section SU55.
         split; [eapply (rw_cells_transport psegsUS); [exact C2| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]|].
         eapply (rw_cells_transport psegsUS); [exact C3| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]. }
        
-      eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
+      eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
                 m5 _ _).
       { exact MI5. }
       { right. split; [exact GEC5| unfold GzHandleSU.gz_ptrU; exact PTR]. }
@@ -519,7 +521,7 @@ Section SU55.
           replace A with (ac_sp F - SU_DS_FRAME + SU_DS_SAVES_OFF) by (cbn [cells_size csize]; unfold SU_DS_SAVES_OFF; clear; lia) end.
         exact SV6. }
        
-      assert (RCR : -2^31 <= r < 2^31) by (rewrite ER0; pose proof (SU_A55_H.gzdirect_m_range55 g'); lia).
+      assert (RCR : -2^31 <= r < 2^31) by (rewrite ER0; pose proof (GzipDirectFacts.gzdirect_m_range55 g'); lia).
       assert (EERR : GzqS.gz_errnum g' = GzStateS.gz_err g').
       { unfold GzqS.gz_errnum, GzqS.gz_valid. destruct GMODE' as [-> | ->]; reflexivity. }
       rewrite EERR.

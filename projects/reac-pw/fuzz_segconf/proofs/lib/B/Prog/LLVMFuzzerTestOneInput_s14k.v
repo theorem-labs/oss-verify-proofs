@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: lemmas the segments of LLVMFuzzerTestOneInput's ASan walk (plugin-hostd/fuzz_command) share: the live bytes the recorder owns, the payload bytes and the stack kept along the walk's journal, the events and meter left (non-negative; each callee's meter at most its events times one unit), the joined size of a message's words (words_acc_need copied from fuzz_command's plain lib/Prog/SlotRec.v); in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh7.v and ACh8.v (the keep lemmas of cgif_close's segments). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_s01.v, with its module paths and module names changed; 709 of its 809 lines of code are new or changed and 276 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the kit of the walk
    of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0), segment S04 (K85110 f -> K85210 f,
    0x85110 .. 0x8520c), LLVMFuzzerTestOneInput_s14.v.
@@ -38,7 +39,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05 YI16
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YP03.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa SegGlob.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaCall PaArt.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase SegRo SegRecBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q YF0m.

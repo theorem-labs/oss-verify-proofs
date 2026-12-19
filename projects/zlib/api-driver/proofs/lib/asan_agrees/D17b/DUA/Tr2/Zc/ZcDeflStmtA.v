@@ -11,6 +11,8 @@
    What the call keeps: everything off the stream and its blocks, the output, the stack below sp, the fake region and
    the stack's shadow; and inside the fake region every frame of the caller (FrameA.fk_keep_out, the interface item
    filed       ), which is how compress2 keeps its own stream frame. Statement only. NEW. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream output conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface DeflateState Deflate.
@@ -129,8 +131,7 @@ Section ZcDeflStmtA.
              /\ ds_gzhead ds' = 0
              /\ ZdDeflRepA.zs_cursorsA m' pv (inp + zr_consumed zr) (zlength inb - zr_consumed zr)
                   (outp + zlength (zr_output zr)) (out_cap - zlength (zr_output zr))
-             /\ rw_cells psegs m' outp [CB (length (zr_output zr)) (Stdio.to_bytes (zr_output zr));
-                                         CB (Z.to_nat (out_cap - zlength (zr_output zr))) junk']
+             /\ Result.prefix (rw_cells psegs) CB Stdio.to_bytes zlength m' outp out_cap (zr_output zr) junk'
              /\ 0 <= zr_consumed zr <= zlength inb /\ zlength (zr_output zr) <= out_cap
              /\ Forall (fun b => 0 <= b < 256) (zr_output zr))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz pv) (wz flush) a2 a3 a4 a5 a6 a7

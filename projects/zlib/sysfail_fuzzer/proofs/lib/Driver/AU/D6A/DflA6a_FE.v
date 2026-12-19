@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DflA6a_FE to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/Defl6_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share compression strategy selection. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Strategy.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -509,10 +511,7 @@ Hypothesis ARL : lz_armA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Addr
 Hypothesis AFA : lz_armA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_fast deflate_fast SFA.
 Hypothesis ASL : lz_armA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_slow deflate_slow SSL.
 Definition strat_safeA (X : deflate_state) (f : Z) : Prop :=
-  if ds_level X =? 0 then SST X f
-  else if ds_strategy X =? 2 then SHU X f
-  else if ds_strategy X =? 3 then SRL X f
-  else if ds_level X <=? 3 then SFA X f else SSL X f.
+  DeflateBlock.Strategy.ready SST SFA SSL SHU SRL X f.
 Lemma gb_callA : forall (regs regs0 : bvmap 5 word) m1 m X,
   DI m1 m X -> AF m -> FRMSD sp m regs0 -> SPLD S p flush sp m -> HEAP m -> GCALL m -> GBR regs ->
   getr regs 4 = zw RTlsA.RATP_A -> DflA6a_8E.GBD X m -> strat_safeA X flush ->
@@ -542,24 +541,22 @@ Proof using AFA AHU ARL ASL AST FREL HF HH SMALLOC.
     exists R, M, m1', m0. split; [eapply mstepsF_trans; [exact Hms | exact Hms2]|].
     split; [exact Q10|]. split; [exact QG|].
     split; [rewrite Q3; exact (Hfr1 3%bv eq_refl)|]. split; [rewrite Q4; exact (Hfr1 4%bv eq_refl) | exact Qrest]. }
-  unfold DflA6a_8E.gb_disp_pc, DflA6a_8E.gb_disp_ra in Hms1, D1. unfold strat_safeA in HSS. unfold run_compress_func.
-  unfold Z_HUFFMAN_ONLY, Z_RLE.
-  destruct (Z.eq_dec (ds_level X) 0) as [V0|V0].
-  - assert (E : (ds_level X =? 0) = true) by (apply Z.eqb_eq; exact V0). rewrite E in Hms1, D1, HSS |- *.
+  unfold DflA6a_8E.gb_disp_pc, DflA6a_8E.gb_disp_ra in Hms1, D1.
+  pose proof (DeflateBlock.Strategy.choose SST SFA SSL SHU SRL X flush HSS) as Choice. clear HSS.
+  destruct Choice as [(L0 & HSS & Result) | (L0 & More)]; rewrite L0 in Hms1, D1.
+  - rewrite Result.
     apply (FIN _ _ _ _ AST HSS D1); [replace (zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_stored) with ((waddr! OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_stored) : word)
                                        by (apply bv_eq; reflexivity); exact Hms1 | right; left; reflexivity].
-  - assert (E : (ds_level X =? 0) = false) by (apply Z.eqb_neq; exact V0). rewrite E in Hms1, D1, HSS |- *.
-    destruct (Z.eq_dec (ds_strategy X) 2) as [T2|T2].
-    + assert (E2 : (ds_strategy X =? 2) = true) by (apply Z.eqb_eq; exact T2). rewrite E2 in Hms1, D1, HSS |- *.
+  - destruct More as [(S2 & HSS & Result) | (S2 & More)]; rewrite S2 in Hms1, D1.
+    + rewrite Result.
       apply (FIN _ _ _ _ AHU HSS D1); [replace (zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_huff) with ((waddr! OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_huff) : word)
                                          by (apply bv_eq; reflexivity); exact Hms1 | right; right; left; reflexivity].
-    + assert (E2 : (ds_strategy X =? 2) = false) by (apply Z.eqb_neq; exact T2). rewrite E2 in Hms1, D1, HSS |- *.
-      destruct (Z.eq_dec (ds_strategy X) 3) as [T3|T3].
-      * assert (E3 : (ds_strategy X =? 3) = true) by (apply Z.eqb_eq; exact T3). rewrite E3 in Hms1, D1, HSS |- *.
+    + destruct More as [(S3 & HSS & Result) | (S3 & More)]; rewrite S3 in Hms1, D1.
+      * rewrite Result.
         apply (FIN _ _ _ _ ARL HSS D1); [replace (zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_rle) with ((waddr! OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_rle) : word)
                                            by (apply bv_eq; reflexivity); exact Hms1 | right; right; right; reflexivity].
-      * assert (E3 : (ds_strategy X =? 3) = false) by (apply Z.eqb_neq; exact T3). rewrite E3 in Hms1, D1, HSS |- *.
-        destruct (Z.leb (ds_level X) 3) eqn:L3; try rewrite L3 in Hms1; try rewrite L3 in HSS.
+      * destruct More as [(L3 & HSS & Result) | (L3 & HSS & Result)];
+          rewrite L3 in Hms1; rewrite Result.
         -- apply (FIN _ _ _ _ AFA HSS D1); [replace (zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_fast) with ((waddr! OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_fast) : word)
                                               by (apply bv_eq; reflexivity); exact Hms1 | left; reflexivity].
         -- apply (FIN _ _ _ _ ASL HSS D1); [replace (zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_slow) with ((waddr! OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AddrAUS.f_deflate_slow) : word)

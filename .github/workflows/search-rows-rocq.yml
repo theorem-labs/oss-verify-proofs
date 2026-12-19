@@ -33,7 +33,9 @@ jobs:
         with:
           path: head
           persist-credentials: false
-          sparse-checkout: dev/stream
+          sparse-checkout: |
+            dev/stream
+            tools/oft
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -51,6 +53,11 @@ jobs:
           python -m pip install --quiet --require-hashes --only-binary=:all: --python-version 3.12 \
             --target "$RUNNER_TEMP/pytest" -r "$RUNNER_TEMP/pytest-requirements.txt"
           PYTHONPATH="$RUNNER_TEMP/pytest" python -m pytest --version
+      # why: docs/checking.md#search_rows_rocq-the-tools-dependencies
+      - name: the tools' dependencies (PyYAML, idna), pinned and hashed, for the checker image's Python
+        run: |
+          python -m pip install --quiet --require-hashes --only-binary=:all: --python-version 3.12 \
+            --target "$RUNNER_TEMP/oft-deps" -r head/tools/oft/requirements.txt
       - name: the checker image release.yaml pins, by digest (fail closed)
         id: image
         env:
@@ -77,3 +84,26 @@ jobs:
             -v "$RUNNER_TEMP/pytest:/opt/pytest:ro" -v "$GITHUB_WORKSPACE/head/dev/stream:/work/dev/stream:ro" \
             -w /work/dev/stream "$IMAGE" python3 -m pytest -p no:cacheprovider -q -rs \
             tests/test_search_rows_{compiled,check_unit,verify}.py
+      # why: docs/checking.md#search_rows_rocq-the-rocq-cases
+      - name: the Rocq cases of the lint test and of the warm check's test in the checker image, with Rocq required
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: |
+          set -euo pipefail
+          # checker DIR PYTHONPATH ARGS...: pytest ARGS from /work/DIR in the checker image
+          checker() {
+            docker run --rm --network none -u "$(id -u):$(id -g)" \
+              -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OSSV_ROCQ_REQUIRED=1 -e PYTHONPATH="$2" \
+              -v "$RUNNER_TEMP/pytest:/opt/pytest:ro" -v "$RUNNER_TEMP/oft-deps:/opt/oft-deps:ro" \
+              -v "$GITHUB_WORKSPACE/head:/work:ro" -w "/work/$1" "$IMAGE" \
+              python3 -m pytest -p no:cacheprovider -q -rs "${@:3}"
+          }
+          failed=0
+          checker tools /opt/pytest:/opt/oft-deps \
+            oft/tests/test_lint.py::Proofs::test_module_type_token_boundary_variants_compile || failed=1
+          checker dev/stream /opt/pytest bin/test_ossv_check_pod.py::Scan::test_spans_match_rocq_time \
+            bin/test_ossv_check_pod.py::{Loop,Goals,ServeRocq} \
+            tests/test_search_rows_identity.py::test_the_compiled_rows_are_the_same_bytes_under_the_file_before_its_move \
+            tests/test_search_rows_identity.py::test_planted_two_blocks_that_import_one_notation_two_ways_fail_the_old_dump_and_dump_on_retry \
+            || failed=1
+          exit "$failed"

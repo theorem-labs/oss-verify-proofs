@@ -837,6 +837,8 @@ End GzInitProofP.
 
 
 
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrepare Require Spec Plain.
+
 Section GzInitProofPPlaced.
   Context {rc : runConstT}.
   Variable str_out : Z -> Z -> Prop.
@@ -851,10 +853,17 @@ Section GzInitProofPPlaced.
                        CC.gzc_bmap GzRepsC.gz_defrepC AddrPS.f_deflateInit2_ ZdStmtDP.P_ZLIB_VERSION_STR
                        ZdStmtDP.ZD_STACK_P.
 
+  Theorem init_link : GzipPrepare.Spec.contract GzipPrepare.Spec.Initialize
+      (GzipPrepare.Plain.image GzipPrepare.Spec.Initialize).
+  Proof using DINIT GZE GZ_STR_OUT_RO rc str_out.
+    apply (GzipPrepare.Plain.lift GzipPrepare.Spec.Initialize).
+    exact (gz_init_proofP_loc str_out GZ_STR_OUT_RO GZE DINIT).
+  Qed.
+
   Theorem gz_init_proofP :
     @GzWriteDS.gz_init_stmtD rc psegsS AddrPS.d_fabsent CC.gzc_RHEAP CC.gzc_rpres CC.gzc_lbl_rel CC.gzc_bmap
       CC.gzc_sched_rep CC.gzc_sched_fp CC.gzc_rauxv_ok CC.gzc_RATP CC.gzc_prelro0 GzRepsC.gz_defrepC GzRepsC.gz_infrepC.
   Proof using DINIT GZE GZ_STR_OUT_RO rc str_out.
-    exact (gz_init_proofP_loc str_out GZ_STR_OUT_RO GZE DINIT).
+    exact (GzipPrepare.Plain.lower GzipPrepare.Spec.Initialize init_link).
   Qed.
 End GzInitProofPPlaced.

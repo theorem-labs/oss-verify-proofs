@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the library nodes give or pass on the read-only-backing premise (RomBase.sys_rob), and the munmap node also covers its refused answers (munmap_errnos). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AsanCeil.
 Unset Lia Cache. Unset Nia Cache.  (* [comment removed for export] *)  (* [comment removed for export] *)
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWrite RomWritev.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWrite Asan.RomWritev.
 Import ListNotations.
 Open Scope bv_scope.
 Section WithFP1. Context {FP : PropExec.FPState}.

@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -503,8 +505,9 @@ Qed.
   Lemma zrd_pub : forall m m' LBz ds, (forall b, In b LBz -> rblock_range (blk_addr b) (blk_size b)) ->
     zr_d R m SS LBz ds -> munch [(SS, SS + 48)] m m' -> wmono psegs m m' -> zr_d R m' SS LBz ds.
   Proof.
-    intros m m' LBz ds LBZR ZR MU WM. eapply (zr_d_frame R); [exact ZR|]. intros a Ha Hin.
-    apply (agree_on_of_munch _ _ _ MU WM a Ha). cbn [outside]. split; [| exact I].
+    intros m m' LBz ds LBZR ZR MU WM. refine (Private.keep SS (in_block LBz)
+      (Private.direct in_block (zr_d R) psegs (zr_d_frame R) SS LBz ds) m m' (fun _ H => H) ZR _).
+    intros a Ha Hin. refine (proj1 (agree_on_of_munch _ _ _ MU WM a Ha _)). cbn [outside]. split; [| exact I].
     destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in *; lia|].
     destruct (LBZR b Hb) as (_ & _ & _ & BC & _). unfold ZF_FLUSH_STACK, ZH_TEST_STACK, LX_PRINTF_STACK, ZS_PUB in *. lia.
   Qed.
@@ -741,8 +744,9 @@ Qed.
   Lemma zrd_keep : forall m m' LBz ds W, zr_d R m SS LBz ds -> munch W m m' -> wmono psegs m m' ->
     (forall a, (SS + ZS_PUB <= a < SS + ZS_SIZEOF \/ in_block LBz a) -> outside W a) -> zr_d R m' SS LBz ds.
   Proof.
-    intros m m' LBz ds W ZR MU WM HO. eapply (zr_d_frame R); [exact ZR|]. intros a Ha Hin.
-    apply (agree_on_of_munch _ _ _ MU WM a Ha). apply HO. exact Hin.
+    intros m m' LBz ds W ZR MU WM HO. refine (Private.keep SS (in_block LBz)
+      (Private.direct in_block (zr_d R) psegs (zr_d_frame R) SS LBz ds) m m' (fun _ H => H) ZR _).
+    intros a Ha Hin. refine (proj1 (agree_on_of_munch _ _ _ MU WM a Ha _)). apply HO. exact Hin.
   Qed.
 
   (* the program's pure twin (Spec/ZHarnessF test_flush_pure) in terms of the walk's two deflate results; with

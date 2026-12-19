@@ -77,6 +77,7 @@
      a Section Variable until the start-up's globals transform is exported as a fact);
    - U's urelro_cells0 is not carried (on ASan the RELRO page holds the .got, which ShadowA.shbase_ok reads).
    Statements only. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared client memory frame. *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -106,6 +107,7 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Requir
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA.Sp Require ASpPure.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require DslMonad DslRunD BudDef.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Export DslZlibDA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Client.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -268,7 +270,8 @@ Section ArmStmtA.
                                     + OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW.ABase.ab_size b))
                    /\ ~ W a' /\ a = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.ShadowA.shadow_of a').
   Definition presFA (F : actxA) (W : Z -> Prop) (m m' : mem) : Prop :=
-    forall a, 0 <= a < 2^64 -> aclientA F W a -> m' (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.Mem.wa a) = m (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.Mem.wa a) /\ (wview OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.DAUImg.psegs m (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.Mem.wa a) <> None -> wview OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.DAUImg.psegs m' (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.Mem.wa a) <> None).
+    forall a, 0 <= a < 2^64 -> aclientA F W a ->
+      Client.kept_cell OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib.Mem.wa OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.DAUImg.psegs m m' a.
   Definition winVA (F : actxA) (a : Z) : Prop := V_A F <= a < V_A F + A_V_SIZE.
 
   (** r12: two distinct free slots of a fake-stack class (FrameOccA.sm_free gives one) *)

@@ -1,4 +1,5 @@
-(* my PlainS9 twin of a worker's (A1) miss kit PlainS8/PImgRun.v (md5 ), the import and the image's bounds from PlainS9/PImg.v substituted (AgentSubmission.PlainS8 Require Import PImg. -> AgentSubmission.PlainS9 Require Import PImg.: 1; 0x74000 -> 0x74000: 6; 0x21000 -> 0x21000: 2). *)
+(* SPDX-License-Identifier: MIT *)
+(* the PlainS9 twin of the miss kit PlainS8/PImgRun.v (md5 ), the import and the image's bounds from PlainS9/PImg.v substituted (AgentSubmission.PlainS8 Require Import PImg. -> AgentSubmission.PlainS9 Require Import PImg.: 1; 0x74000 -> 0x74000: 6; 0x21000 -> 0x21000: 2). *)
 (* PImg's six image-MISS facts over the
    RUN's segments.  PImg itself stays over the image.  Over the run a miss also needs the address OFF the vDSO pair
    ([RunHit.off_vdso]), except for the writable view: the pair is read-only, so [wview] still answers the overlay.
@@ -6,7 +7,7 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import PropExec MState Mem Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Image.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.PlainS9 Require Import PImg.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

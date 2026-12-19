@@ -3,6 +3,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers Segment Progress.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
@@ -97,9 +99,9 @@ Definition deflateInit9_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells asegs m' S (zs_pub ni ai (dsl_tin (dl_init9 za)) no ao (dsl_tout (dl_init9 za)) p1 p2)
-         /\ dsl_tin (dl_init9 za) = 0 /\ dsl_tout (dl_init9 za) = 0
-         /\ zr_dL R m' S (d_chunksL As Aw Ap Ah Ab) (dl_init9 za)) c
+         /\ Progress.start (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.shadow in_live (zr_dL R) (zr_dL_frame R) S (d_chunksL As Aw Ap Ah Ab) (dl_init9 za)) m'
+             ni ai (dsl_tin (dl_init9 za)) no ao (dsl_tout (dl_init9 za)) true) c
        /\ rt_live RT Σ' = d_chunksL As Aw Ap Ah Ab ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_credit RT Σ - ZA_DINIT9_COST <= rt_credit RT Σ').
 
@@ -128,9 +130,11 @@ Definition deflate_cpsL : Prop :=
               ([(S, S + ZS_SIZEOF); (NO, NO + zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
          /\ 0 <= consumed <= zlength inp /\ zlength bs <= ao /\ Forall (fun c => 0 <= c < 256) bs
          /\ 0 <= dsl_tin ds' <= dsl_tin ds + zlength inp /\ 0 <= dsl_tout ds' <= dsl_tout ds + ao
-         /\ rw_cells asegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (dsl_tin ds') (NO + zlength bs) (ao - zlength bs) (dsl_tout ds') p1' p2')
-         /\ zr_dL R m' S ch ds'
-         /\ bytes_at asegs m' NO (to_bytes (zstore oldc 0 bs))) c
+         /\ Segment.push
+          (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live (zr_dL R) (zr_dL_frame R) S ch ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (dsl_tin ds') (dsl_tout ds')
+          (fun xs => bytes_at asegs m' NO (to_bytes xs)) zstore oldc bs) c
        /\ za_same RT Σ Σ' (ZA_DEFL_COSTL (zlength inp))).
 
 Definition deflateParams_cpsA : Prop :=
@@ -159,9 +163,11 @@ Definition deflateParams_cpsA : Prop :=
               ([(S, S + ZS_SIZEOF); (NO, NO + zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
          /\ 0 <= consumed <= zlength inp /\ zlength bs <= ao /\ Forall (fun c => 0 <= c < 256) bs
          /\ 0 <= dsl_tin ds' <= dsl_tin ds + zlength inp /\ 0 <= dsl_tout ds' <= dsl_tout ds + ao
-         /\ rw_cells asegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (dsl_tin ds') (NO + zlength bs) (ao - zlength bs) (dsl_tout ds') p1' p2')
-         /\ zr_dL R m' S ch ds'
-         /\ bytes_at asegs m' NO (to_bytes (zstore oldc 0 bs))) c
+         /\ Segment.push
+          (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live (zr_dL R) (zr_dL_frame R) S ch ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (dsl_tin ds') (dsl_tout ds')
+          (fun xs => bytes_at asegs m' NO (to_bytes xs)) zstore oldc bs) c
        /\ za_same RT Σ Σ' (ZA_DEFL_COSTL (zlength inp))).
 
 Definition deflateEnd_cpsL : Prop :=
@@ -178,7 +184,7 @@ Definition deflateEnd_cpsL : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint (dl_end za ds)) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j : list byte, rw_cells asegs m' S [CB 112 j])) c
+         /\ Buffers.released (rw_cells asegs m' S) CB) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 
@@ -197,8 +203,9 @@ Definition inflateInit_cpsL : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells asegs m' S (zs_pub ni ai (il_total_in za (il_init za)) no ao (il_total_out za (il_init za)) p1 p2)
-         /\ zr_iL R m' S (i_chunksL None As) (il_init za)) c
+         /\ Progress.start (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.shadow in_live (zr_iL R) (zr_iL_frame R) S (i_chunksL None As) (il_init za)) m'
+             ni ai (il_total_in za (il_init za)) no ao (il_total_out za (il_init za)) false) c
        /\ rt_live RT Σ' = i_chunksL None As ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_credit RT Σ - ZA_IINIT_COSTL <= rt_credit RT Σ').
 
@@ -231,11 +238,13 @@ Definition inflate_cpsL : Prop :=
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (U, U + N)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksL w As)) m m'
          /\ zlength bs <= N
-         /\ rw_cells asegs m' S (zs_pub ni' ai' (il_total_in za is') (U + zlength bs) (N - zlength bs) (il_total_out za is') p1' p2')
-         /\ (rc = Z_OK -> ni' = C + il_total_in za is' /\ ai' = cl - il_total_in za is' /\ 0 <= il_total_in za is' <= cl)
-         /\ (rc = Z_OK \/ rc = Z_STREAM_END -> il_total_out za is' = il_total_out za is + zlength bs)
-         /\ zr_iL R m' S (i_chunksL w' As) is'
-         /\ bytes_at asegs m' U (to_bytes (zstore uc 0 bs))) cf
+         /\ Progress.inflate
+          (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live (zr_iL R) (zr_iL_frame R) S (i_chunksL w' As) is') m'
+          C cl U N ni' ai' (il_total_in za is') (il_total_out za is)
+          (il_total_out za is') (il_total_in za is') (il_total_out za is')
+          (zlength bs) rc Z_OK Z_STREAM_END
+          (fun xs => bytes_at asegs m' U (to_bytes xs)) zstore uc bs) cf
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ rt_live RT Σ' = i_chunksL w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - (if wants then mcost (zl_wsize za) else 0) - ZA_INFLATE_COSTL (cl - il_total_in za is) N <= rt_credit RT Σ').
@@ -254,7 +263,7 @@ Definition inflateEnd_cpsL : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint (il_end za is)) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j : list byte, rw_cells asegs m' S (zs_pub ni ai ti no ao to p1 p2 ++ [CB 64 j]))) c
+         /\ Segment.close_input (rw_cells asegs m' S) CB (zs_pub ni ai ti no ao to p1 p2)) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 

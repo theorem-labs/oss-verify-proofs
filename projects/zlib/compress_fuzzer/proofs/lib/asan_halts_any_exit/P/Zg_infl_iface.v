@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
 (* reloc_lits: moved to the unpatched link *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -47,11 +49,11 @@ Definition inflate_fast_post (X : ictx) (s : inflate_state) (c : icall) (r : ire
     ms' = MS (mkR ra (wz (bv_unsigned (ix_sp X) + -224)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17
                  x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
              (ix_F X) (ret_pc ra) (ix_fc X) None m' (seg_rom psegs)
-    /\ IMEM X (LOAD (inflate_fast (mkW s c r))) m'
-    /\ (let c2 := w_c (inflate_fast (mkW s c r)) in
-        ic_input c2 = ic_input c /\ arr_len (ic_outbuf c2) = arr_len (ic_outbuf c)
-        /\ ic_next_out c <= ic_next_out c2 <= arr_len (ic_outbuf c)
-        /\ (forall i, 0 <= i < ic_next_out c2 -> 0 <= arr_get (ic_outbuf c2) i < 256)).
+    /\ FastEvent.post
+       (FastEvent.direct (IMEM X) (ix_m0 X) (outside (ix_W X))
+         (fun _ _ H => proj1 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 H))))))))
+       LOAD w_c (FastEvent.progress ic_input ic_outbuf ic_next_out arr_len arr_get)
+       c (inflate_fast (mkW s c r)) m'.
 
 Definition inflate_fast_stmt : Prop :=
   forall (X : ictx) (s : inflate_state) (c : icall) (r : iregs)

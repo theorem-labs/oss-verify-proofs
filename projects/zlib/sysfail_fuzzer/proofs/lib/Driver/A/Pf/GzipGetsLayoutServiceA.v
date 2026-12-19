@@ -41,6 +41,7 @@ Proof.
   intros args chosen payload kind ctx state room slot bound width form runtime entry.
   pose proof (proj1 outside) as (j & f & h & picked & stored & _ & allowed & many & unavailable).
   rewrite chosen in picked;injection picked as <- <-;rewrite payload in stored;injection stored as <-.
+  change (Input.length_arg d0 = (b,d)) in args.
   rewrite args in many,unavailable;cbn [fst] in many,unavailable.
   pose proof room as (_ & previous & effect & inv).
   destruct (GzipGetsOneInputsA.selected_handle F FB R d s m c i e g p (proj1 (proj2 state)) inv slot payload)

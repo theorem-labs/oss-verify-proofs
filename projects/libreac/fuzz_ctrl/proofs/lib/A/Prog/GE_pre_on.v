@@ -21,7 +21,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import GEbase GE_row 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm MemNormTr.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcLay RcFin RcEmit RcEmitLib RcSynth RcBox.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds asan_memset_cF_on asan_memcpy_cF_on.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_memset_cF_on A.Prog.asan_memcpy_cF_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require sh_word_on ctrl_emit_asF2_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ShadowRwOnT.
 Import ListNotations.

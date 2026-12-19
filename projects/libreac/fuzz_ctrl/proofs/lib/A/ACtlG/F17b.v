@@ -94,7 +94,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF RngBytes Regs6ss M
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Img0 A.AsanRT A.AsanRTFacts A.MemNorm A.RoAdapt.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNormTr A.BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.SlotInv A.Prog.RcAsanFPLib.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.asan_memcpy_c A.Prog.asan_memcpyF_on.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_memcpy_c A.Prog.asan_memcpyF_on.
 (* Route (C): the cut's runtime form, the region predicate and its transports, the call's region. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlRtC A.ShadowRwOn A.ShadowRwOnT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.sh_word_on A.Prog.asan_memcpy_c_on.
@@ -119,7 +119,7 @@ Module SI := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotInv.
 Module FL := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFPLib.
 Module RF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcFrag.
 Module ACPY := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memcpy_c.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 
 (* ---- Helpers over ACtlCutP's vocabulary (proof-internal). ---- *)
 

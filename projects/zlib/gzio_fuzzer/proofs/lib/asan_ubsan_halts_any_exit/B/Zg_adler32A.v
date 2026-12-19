@@ -227,7 +227,9 @@ Proof.
   change (983265 * 4294967296 + 221234637) with 4223091239536077 in *.
   do 6 zs. do 4 zs. rewrite (P.Z_adler32.csub_mask a) by lia.
   do 8 zs. rewrite ?Z.add_opp_r. fold (P.Zg_adler32_loops.azq b). rewrite ?P.Zg_adler32_loops.az_red1, ?P.Zg_adler32_loops.az_red2 by (unfold RLIM; lia).
-  change (DeflateLz.adler_csub a) with (csub a). rewrite csub_mod by (unfold ABASE; lia). unfold ABASE.
+  change (OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z.DeflateLz.adler_csub a)
+    with (OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z.AdlerModel.csub a).
+  rewrite OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z.AdlerModel.csub_mod by (unfold ABASE; lia). unfold ABASE.
   pose proof (Z.mod_pos_bound a 65521 ltac:(lia)) as Ma. pose proof (Z.mod_pos_bound b 65521 ltac:(lia)) as Mb.
   do 2 zs. rewrite P.Zg_adler32_loops.shl16_small by lia.
   zs. eapply az_epiA; eassumption.
@@ -413,10 +415,14 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_gA : adler32_specA.
+Local Lemma adler32_native : adler32_specA.
 Proof.
   unfold adler32_specA. intros until m. intros ST LO LOS SPH HA HB HBL HL SEP BY ACC CC MI.
   unfold ZA_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_gA; eassumption.
 Qed.
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Adler Require CombinedHalt.
+
+Lemma adler32_gA : adler32_specA.
+Proof. exact (CombinedHalt.link (CombinedHalt.verified adler32_native)). Qed.

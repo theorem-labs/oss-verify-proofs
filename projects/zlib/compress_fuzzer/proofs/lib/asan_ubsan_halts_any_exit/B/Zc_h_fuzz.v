@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Zl_h_deflate.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 1547 of its 1581 lines of code are new or changed and 981 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -809,7 +811,11 @@ Proof using ALLG.
   { rewrite LV2. cbn [length]. unfold LIVE_MAX. lia. }
   { rewrite CR2, CR1. unfold mcost, ZHC_C2_COST, ZCA_BLK_COST, ZA_DEFL_COSTC, ZA_END_COST. destruct (cl <=? 64512); destruct (n3 <=? 64512); ul. }
   intros cf12 (Σ3 & Hc12 & LV3 & FRS3 & SP3 & CR3).
-  destruct (ASTA_unpack RT Σ3 _ _ cf12 Hc12) as (ms12 & (m12 & RS12 & (ART12 & MI12 & ST12) & PRES12 & BO12 & OLEN & TOUT & OFB & F64_12 & LIB12) & Hc12'). clear Hc12.
+  destruct (ASTA_unpack RT Σ3 _ _ cf12 Hc12) as (ms12 & (m12 & RS12 & (ART12 & MI12 & ST12) & PRES12 & Packed) & Hc12'). clear Hc12.
+  apply Codec.compress_size in Packed.
+  destruct Packed as (BO12 & OLEN & TOUT & OFB & F64_12 & LIB12).
+  change (bytes_at bsegs m12 p1 (to_bytes (zstore (zrepeat 0 cl) 0 out))) in BO12.
+  symmetry in OLEN. change (zlength out = tout) in OLEN.
   destruct RS12 as (g0 & g1 & g2 & k1 & k2 & k3 & k4 & k5 & k6 & k7 & g3 & g4 & g5 & g6 & F12 & fc12 & ->).
   rewrite ESPA in ST12, PRES12. rewrite LV2, FRS2 in PRES12. rewrite LV2 in LV3. rewrite FRS2 in FRS3. rewrite SP2 in SP3.
   assert (AG12 : forall P : Z -> Prop, (forall x, P x -> aclient ((p2, n3) :: (p1, cl) :: live0) [(Fr, 1%nat)] spa x /\ ~ (p1 <= x < p1 + cl) /\ ~ (Fr + 64 <= x < Fr + 72)) -> agree_on P m11 m12).
@@ -880,7 +886,10 @@ Proof using ALLG.
   { pose proof CR3 as X. rewrite CR2, CR1 in X. unfold mcost, ZHC_C2_COST, ZHC_U2_COST, ZCA_BLK_COST, ZA_DEFL_COSTC, ZA_INFL_COSTC, ZA_END_COST in *.
     destruct (cl <=? 64512); destruct (n3 <=? 64512); ul. }
   intros cf14 (Σ4 & Hc14 & LV4 & FRS4 & SP4 & CR4).
-  destruct (ASTA_unpack RT Σ4 _ _ cf14 Hc14) as (ms14 & (m14 & RS14 & (ART14 & MI14 & ST14) & PRES14 & BU14 & ULEN & ULR & F96_14) & Hc14'). clear Hc14.
+  destruct (ASTA_unpack RT Σ4 _ _ cf14 Hc14) as (ms14 & (m14 & RS14 & (ART14 & MI14 & ST14) & PRES14 & Decoded) & Hc14'). clear Hc14.
+  apply Codec.expand_size in Decoded.
+  destruct Decoded as (BU14 & [_ ULEN] & ULR & F96_14).
+  change (zlength uout <= n3) in ULEN.
   destruct RS14 as (g0' & g1' & g2' & k1' & k2' & k3' & k4' & k5' & k6' & k7' & g3' & g4' & g5' & g6' & F14 & fc14 & ->).
   rewrite ESPA in ST14, PRES14. rewrite LV3, FRS3 in PRES14. rewrite LV3 in LV4. rewrite FRS3 in FRS4. rewrite SP3 in SP4.
   assert (AG14 : forall P : Z -> Prop, (forall x, P x -> aclient ((p2, n3) :: (p1, cl) :: live0) [(Fr, 1%nat)] spa x /\ ~ (p2 <= x < p2 + n3) /\ ~ (Fr + 96 <= x < Fr + 104)) -> agree_on P m12 m14).

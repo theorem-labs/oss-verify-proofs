@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,9 +11,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.openssl.bignum.lib.VCommon Require Import
-  PropExec SimInv CatSim CatExec SeqExec FileSim ShapeAlg ShapeAlgCfg AgentLib AgentNodes Nodes NodesCfg
-  NodesOpenCfg StoreOk.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import
+  VCommon.PropExec AS.SimInv VCommon.CatSim VCommon.CatExec VCommon.SeqExec VCommon.FileSim VCommon.ShapeAlg VCommon.ShapeAlgCfg VCommon.AgentLib VCommon.AgentNodes VCommon.Nodes VCommon.NodesCfg
+  VCommon.NodesOpenCfg VCommon.StoreOk.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.BootWitness Require Import BootDefs BootStep.
 From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import AsanWLazy AsanWAcc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

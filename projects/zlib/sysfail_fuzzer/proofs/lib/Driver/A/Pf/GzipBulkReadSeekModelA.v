@@ -9,7 +9,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzState
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBoundS GzReadM GzReadRun GzReadRunL GzRunFacts ZHooksS
   DslZlibS GzipUngetcSeekModel GzReadDecompBPf GzReadSzPf GzGrowS GzGrowS_proof GzipGetsSkipResult StrError.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzipReadTicks.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadSkipW GzReadLoopD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadSkipW.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzReadModelFactsP GzReadComposeP gzgets_siteP_prefix gzgets_siteP_closePf GzLiftSeqP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzLiftSeqA GzWriteSA GzRepsCA GzReadSAW2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzRhinvCA.

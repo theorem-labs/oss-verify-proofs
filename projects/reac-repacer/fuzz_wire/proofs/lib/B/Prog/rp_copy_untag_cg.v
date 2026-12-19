@@ -47,7 +47,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YG00 YG01 YG0f YG0v YG0n YG0d YI00 YP09.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import YB1v.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt Require Import MemmoveDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib Require Import A.Rt.MemmoveDef.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WirePSyms WirePAddr WireCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require is_tagged_reac_cg reac_frame_is_reac_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_copy_untag_c.

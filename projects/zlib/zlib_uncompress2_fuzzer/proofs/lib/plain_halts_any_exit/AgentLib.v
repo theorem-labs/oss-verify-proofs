@@ -14,8 +14,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import
-  PropExec CatExec CatSim SeqExec StreamExec ShapeAlg StoreOk.  (* no FileSim: it drags Checks.ExecutableSpecs into the coqchk closure of every importer and nothing here needs it *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StreamExec ShapeAlg StoreOk.  (* no FileSim: it drags Checks.ExecutableSpecs into the coqchk closure of every importer and nothing here needs it *)
 Import ListNotations.
 Open Scope bv_scope.
 

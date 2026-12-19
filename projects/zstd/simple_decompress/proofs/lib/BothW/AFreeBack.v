@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,9 +13,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import ExecF ITreeA StepF SysStepF.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg AProto ABase ABytes AQConst AKitQ AMalloc_iface ADepot_iface ARep ARepQ ARepQP ARepQR ARepQD ALayout AHeapP ARepKit ARepFrame
-     AKit AKit2 AModelFacts ASec AFreeModel AFreeRep AFreeGeo AFreeRead F_afree_iseg F_afree_tail F_afree_icpt F_afreeC_iface F_afree_arep ARecGeo F_adorec AQrecP
-     AFrameD AFreeC_kit_iface.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AQConst BothW.AKitQ BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ARepQR BothW.ARepQD BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame
+     BothW.AKit BothW.AKit2 AsanT.AModelFacts BothW.ASec AsanT.AFreeModel BothW.AFreeRep BothW.AFreeGeo BothW.AFreeRead BothW.F_afree_iseg BothW.F_afree_tail BothW.F_afree_icpt BothW.F_afreeC_iface BothW.F_afree_arep BothW.ARecGeo BothW.F_adorec BothW.AQrecP
+     BothW.AFrameD BothW.AFreeC_kit_iface.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

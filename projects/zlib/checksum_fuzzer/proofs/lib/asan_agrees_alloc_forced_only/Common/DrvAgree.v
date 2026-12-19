@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12. Apply the client frame to byte arrays and write permissions. *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Contracts.Framework Require Client Protected Permission.
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -57,16 +59,17 @@ Lemma bytes_at_magree : forall P m m' A bs,
   magree P m m' -> bytes_at segs m A bs -> (forall a, A <= a < A + Z.of_nat (length bs) -> P a) ->
   bytes_at segs m' A bs.
 Proof.
-  intros P m m' A bs HP (H0 & H1 & HB) HR. split; [exact H0|]. split; [exact H1|].
-  intros i Hi. rewrite <- (HB i Hi). unfold mrd.
-  destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(apply HR; lia)) as [E _]. rewrite E. reflexivity.
+  intros P m m' A bs HP H Range.
+  exact (Client.retain (Client.Build_interpretation P (fun m x => wview segs m x <> None))
+    m m' (Protected.contents (seg_rom segs) A bs) HP (fun x => Range (bv_unsigned x)) H).
 Qed.
 
 Lemma wr_at_magree : forall P m m' A n,
   magree P m m' -> wr_at segs m A n -> (forall a, A <= a < A + n -> P a) -> wr_at segs m' A n.
 Proof.
-  intros P m m' A n HP (H0 & H1 & HW) HR. split; [exact H0|]. split; [exact H1|].
-  intros i Hi. destruct (HP (A + i) ltac:(lia) ltac:(apply HR; lia)) as [_ W]. apply W. apply HW. exact Hi.
+  intros P m m' A n HP H Range.
+  exact (Client.retain (Client.Build_interpretation P (fun m x => wview segs m x <> None))
+    m m' (Permission.writable segs A n) HP (fun x => Range (bv_unsigned x)) H).
 Qed.
 
 Lemma rw_cells_magree : forall P m m' A cs,

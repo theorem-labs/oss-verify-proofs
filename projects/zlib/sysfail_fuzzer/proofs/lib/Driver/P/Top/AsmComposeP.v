@@ -1,4 +1,19 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require OpenPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require ClosePlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipMismatch Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipParams Require Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFlush Require Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPuts Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFwrite Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDirect Require Spec Plain QueryPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGets Require Spec Plain GetsPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipUngetc Require Spec Plain UngetcPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Spec Plain GetcPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFread Require Spec Plain FreadPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipReader Require Spec Plain ReaderPlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require MallocBlocks.
@@ -15,7 +30,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top Require AsmArmsP_0008
   AsmArmsP_2557 AsmArmsP_3758 AsmArmsP_3951 AsmArmsP_4042 AsmArmsP_4355 AsmArmsP_44 AsmArmsP_45 AsmArmsP_47 AsmArmsP_49
   AsmArmsP_5051 AsmArmsP_33 AsmArmsP_3536 AsmArmsP_39 AsmArmsP_46 KeepCurDefBindP AsmClosersP AsmGlueP49 AsmGlueP38
   AsmClosersP2 AsmClosersP3 AsmSitesP AsmCloserGzsP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzCloseTopP_c G_putc_Cinst GzOpenTopP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_putc_Cinst.
 Open Scope Z_scope.
 
  
@@ -33,23 +48,23 @@ Section ComposeP.
 
    
   #[local] Ltac cglue rc := lazymatch goal with
-    | |- forall _ : runConstT, _ => exact (fun r : runConstT => @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_top_c r)
+    | |- forall _ : runConstT, _ => exact (fun r : runConstT => @ClosePlain.close r)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.kill_stmtS.KILL_S_stmt] =>
         eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmArmsP_0008.asm_kill_P;
-        exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_top_c rc)
+        exact (@ClosePlain.close rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.want_def_site_stmtOS.want_def_site_stmtOS_stmt] =>
         eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmArmsP_0008.asm_wd_P;
-        exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_top_c rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_r_mis_spec_s_stmt] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzclose_r_mis rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_w_mis_spec_s_stmt] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzclose_w_mis rc)
+        exact (@ClosePlain.close rc)
+    | |- GzipMismatch.Spec.contract (GzipMismatch.Plain.image ?dr ?ir ?rh true) =>
+        exact (GzipMismatch.Plain.lift dr ir rh true (AsmClosersP.cl_gzclose_r_mis rc))
+    | |- GzipMismatch.Spec.contract (GzipMismatch.Plain.image ?dr ?ir ?rh false) =>
+        exact (GzipMismatch.Plain.lift dr ir rh false (AsmClosersP.cl_gzclose_w_mis rc))
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_r_spec_s_stmt] =>
         exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzclose_r rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_w_spec_s_stmt] =>
-        exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_w_inst_c rc)
+        exact (@ClosePlain.writer rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCloseS.gzclose_spec_s_stmt] =>
-        exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_top_c rc)
+        exact (@ClosePlain.close rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.dcopy_call_siteS.dcopy_call_siteS_stmt] =>
         exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmSitesP.st_dc rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.deflate_push_siteOS.deflate_push_siteOS_stmt] =>
@@ -62,41 +77,37 @@ Section ComposeP.
         exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmSitesP.st_init_ rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.keep_cur_defO_stmtS.keep_cur_defO_stmtS_stmt] =>
         exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.KeepCurDefBindP.keep_cur_defO_bound rc
-                 (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzCloseTopP_c.gzclose_top_c rc))
+                 (@ClosePlain.close rc))
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.LibRepCurDef_r2.LibRepCur_def_cells_r2_stmt] =>
         exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_lrc_cells rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.LibRepCurDef_r2.LibRepCur_def_frame_r2_stmt] =>
         exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_lrc_frame rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzSetparamsS.gzsetparams_stmtP] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP2.cl_gzsp rc)
+    | |- context [GzipParams.Plain.image] =>
+        exact (GzipParams.Plain.lift _ (AsmClosersP2.cl_gzsp rc))
     | |- 0 <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmGlueP38.SP38_P <= _ =>
         exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP2.cl_gzsp_le
     | |- 0 <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmGlueP49.DF49_P <= _ =>
         exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmGlueP49.hdf_49_P
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRdOpsP.gzfread_stmtWRK] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP3.cl_gzfr rc)
+    | |- GzipFread.Spec.contract GzipFread.Plain.image => exact (@FreadPlain.verified rc)
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzReadP.rep] =>
         exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP2.cl_gzrf rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzReadPW2.gz_read_stmtPW2] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzread rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRdOpsP.gzungetc_stmtWRK] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzu rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.gzgets_siteP.gzgets_siteP_stmt] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmCloserGzsP.cl_gzs rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPSK.gzdirect_stmtPSK] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzd rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzWriteSc.gzwrite_stmtPc] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzw rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzPutStmtPS.gzfwrite_stmtPS] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzfw rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzPutStmtPS.gzputs_stmtPS] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmClosersP.cl_gzputs rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzPutStmtPS.gzputc_stmtPS] =>
-        exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.G_putc_Cinst.gzputc_closerP rc)
+    | |- GzipReader.Spec.contract GzipReader.Plain.image => exact (@ReaderPlain.verified rc)
+    | |- GzipGetc.Spec.contract GzipGetc.Plain.image => exact (@GetcPlain.verified rc)
+    | |- GzipUngetc.Spec.contract GzipUngetc.Plain.image => exact (@UngetcPlain.verified rc)
+    | |- GzipGets.Spec.contract GzipGets.Plain.image => exact (@GetsPlain.verified rc)
+    | |- GzipDirect.Spec.contract GzipDirect.Plain.image => exact (@QueryPlain.verified rc)
+    | |- GzipPublic.Spec.contract GzipPublic.Plain.image =>
+        exact (GzipPublic.Plain.lift (AsmClosersP.cl_gzw rc))
+    | |- context [GzipFwrite.Plain.image] =>
+        exact (fun F LA => GzipFwrite.Plain.lift F LA (AsmClosersP.cl_gzfw rc F LA))
+    | |- context [GzipPuts.Plain.image] =>
+        exact (fun F LA => GzipPuts.Plain.lift F LA (AsmClosersP.cl_gzputs rc F LA))
+    | |- context [GzipPutc.Plain.image] =>
+        exact (GzipPutc.Plain.lift (@G_putc_Cinst.gzputc_closerP rc))
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmArmsP_3536.H_GZOPEN_T] =>
-        exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzOpenTopP.gzopen_spec_s_Ptop rc)
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzFlushPS5K.gzflush_spec_s5K_stmt] =>
-        exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top.AsmGlueP49.gzfl_49_P rc)
+        exact (@OpenPlain.pathname rc)
+    | |- context [GzipFlush.Plain.image] =>
+        exact (GzipFlush.Plain.lift _ (AsmGlueP49.gzfl_49_P rc))
     | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg.S_A48.S_A48_stmt] => exact (ARM48 rc)
     end.
 

@@ -26,8 +26,8 @@ AsanFacts CopyCall SetCall StrnlenCall G_printf_core_common G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require Import RecAsanVfBR.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnFF.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxaSeamGuard.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require
-FMgxaSeamNorm FMgxaSeamPf FMgxaSeam FMgxaSeamFm RT_gxa_strnlen FMH_Base FMsnprintfImg.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require
+AU.FMgxaSeamNorm A.FMgxaSeamPf AU.FMgxaSeam AU.FMgxaSeamFm AU.RT_gxa_strnlen AU.FMH_Base AU.FMsnprintfImg.
 Import ListNotations.
 Local Open Scope Z_scope.
 

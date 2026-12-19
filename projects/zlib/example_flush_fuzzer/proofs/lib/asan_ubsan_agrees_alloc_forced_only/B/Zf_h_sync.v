@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -765,7 +767,9 @@ Proof.
   split; [exact MI'|].
   split. { apply (stk_agree_nw bsegs m m' _ _ ST). eapply agree_sub; [exact AG|]. intros y Hy. cbv beta. clear - Hy G_Flo G_room. ul. }
   split; [exact LV|]. split; [exact FRS|]. split; [exact SP0|]. split; [exact GCH|].
-  split. { apply (zr_iAF_frame m m' SS _ _ ZR). eapply agree_sub; [exact AG|]. intros y [Hy|(q & k & Hin & Hy)]; cbv beta; [unfold ZS_PUB, ZS_SIZEOF in Hy; lia|].
+  split. { refine (@Segment.retain (Private.shadow in_live zr_iAF zr_iAF_frame SS (i_chunks w As) is)
+             m m' (fun y => ~ (SS <= y < SS + 48)) ZR AG _).
+           intros y [Hy|(q & k & Hin & Hy)]; cbv beta; [lia|].
            destruct (GCH q k Hin) as ((_ & _ & _ & A & _) & _). clear - Hy A. lia. }
   split. { exists uc. split; [| exact UL]. apply (D_kit.bytes_at_agree bsegs m m' _ _ UB). eapply agree_sub; [exact AG|]. intros y Hy. cbv beta.
            rewrite ts_to_bytes_length in Hy. unfold zlength in UL. rewrite UL in Hy. destruct (G_live0 U n G_U) as (_ & _ & _ & A & _). clear - Hy A. lia. }

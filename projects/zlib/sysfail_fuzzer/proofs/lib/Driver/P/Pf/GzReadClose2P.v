@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDecompress Require Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipStage Require Spec Plain.
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallConcP GzRepsC GzReadPW2 GzReadPW2C GzRocDS AddrPS GzWriteDS
@@ -13,11 +15,8 @@ Section Close2.
   Context {rc : runConstT}.
 
    
-  Hypothesis H_LOOK :
-    @GzReadPW2C.gz_look_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
-      GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
-      GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
-      GzCallConcP.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC AddrPS.f_gz_look GzRocDS.GZLOOK_DEPTH_P.
+  Hypothesis H_LOOK : GzipStage.Plain.stages GzipStage.Spec.Inspect.
+
    
   Lemma avail_hyp_P :
     GzReadPW2C.gz_avail_stmtPW2 (rc:=rc) GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B
@@ -37,7 +36,7 @@ Section Close2.
   Local Ltac inflrun := unfold GzDcC.INFLRUN_stmt; exact (ZHookAgreeS.inflrun _).
 
    
-  Lemma dout_hyp_P :
+  Lemma dout_hyp_P_machine :
     @GzReadPW2C.gz_decomp_out_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
       GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
       GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
@@ -47,13 +46,19 @@ Section Close2.
     all: first [ exact avail_hyp_P | exact ZiInflZcPEQ.dinf0_zcPEQ | inflrun | gzerr_dc | depth ].
   Qed.
 
+  Definition dout_hyp_P_contract := GzipDecompress.Plain.lift_buffer dout_hyp_P_machine.
+  Definition dout_hyp_P := GzipDecompress.Plain.lower_buffer dout_hyp_P_contract.
+
    
-  Lemma decu_hyp_P : GzReadLoopInvP.DECU_HYP (rc:=rc).
+  Lemma decu_hyp_P_machine : GzReadLoopInvP.DECU_HYP (rc:=rc).
   Proof using.
     unfold GzReadLoopInvP.DECU_HYP.
     eapply (@GzDcT.gz_decomp_user_topP rc GzRocDS.GZDECOMP_DEPTH_P GzWriteDS.GZERROR_DEPTH_P GzRocDS.GZAVAIL_DEPTH_P).
     all: first [ exact avail_hyp_P | exact ZiInflZcPEQWM.dinf0_zcPEQW | inflrun | gzerr_dc | depth ].
   Qed.
+
+  Definition decu_hyp_P_contract := GzipDecompress.Plain.lift_caller decu_hyp_P_machine.
+  Definition decu_hyp_P := GzipDecompress.Plain.lower_caller decu_hyp_P_contract.
 
    
   Lemma fetch_hyp_P : GzReadLoopInvP.FETCH_HYP (rc:=rc).

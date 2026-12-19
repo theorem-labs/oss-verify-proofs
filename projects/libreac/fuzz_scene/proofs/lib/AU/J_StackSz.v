@@ -6,6 +6,7 @@
    Prop `<name>_stmt`; the lemma `<name> : <name>_stmt segs B` is proved in this Section under its hypotheses, as
    cgif_rgb_fuzzer proves it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   Source text (proofs/cgif/cgif_rgb_fuzzer/lib/):
      - YC05.v:143-160 aj_stack_malloc_sz_at   -> aj_stack_malloc_sz_at_stmt
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YI04.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YI16.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 (* A Theorem Labs lane: the size-dependent stack-malloc contract astack_malloc_sz_realizes (AsStackSz.v:31), which this file's malloc step consumes. *)
@@ -56,7 +57,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import AsStackSz.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import SetShadowDef.
 (* Proved by one Theorem Labs lane and landed through another: astack_free_realizes and its journal step aj_stack_free_at. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import StackFreeDef.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import StackFreeJournal.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.StackFreeJournal.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

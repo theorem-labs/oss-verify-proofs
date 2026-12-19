@@ -4,8 +4,8 @@
     repository's image of the same build, which [world_*_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.zlib_uncompress2_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_halts_any_exit.World Require Tgt_zlib_uncompress2_fuzzer_both.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_halts_any_exit.BaseBothU2.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_zlib_uncompress2_fuzzer_both.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BaseBothU2.
 
 Lemma world_asan_ubsan_is_images :
   mkImage Tgt_zlib_uncompress2_fuzzer_both.M.loaded_segments Tgt_zlib_uncompress2_fuzzer_both.M.init_pc Tgt_zlib_uncompress2_fuzzer_both.M.phdrs = Images.asan_ubsan.
@@ -14,5 +14,5 @@ Proof. reflexivity. Qed.
 Theorem asan_ubsan_halts_any_exit_holds : Statements.asan_ubsan_halts_any_exit.
 Proof.
   unfold Statements.asan_ubsan_halts_any_exit. rewrite <- world_asan_ubsan_is_images.
-  exact ((OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_halts_any_exit.BaseBothU2.halts_both_u2)).
+  exact ((OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BaseBothU2.halts_both_u2)).
 Qed.

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtBzStr.v; module paths changed to reac-pw/fuzz_headamp; 0 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/RtBzStr.v of this library by derive_y.py b7b132fb12a7: module paths lib.A -> lib.AU, the image module Asan -> AsanUbsan and Img0 -> Img0U, addresses moved from fuzz_headamp's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/RtBzStr.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
@@ -25,8 +26,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step AU.Bz.Lib.ImageA.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import A.Bz.A.Shadow AU.Bz.A.I_qck AU.Bz.A.I_consts.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Open Scope Z_scope.

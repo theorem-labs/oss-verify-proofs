@@ -6,7 +6,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Mem Cells
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import PState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrRng2U.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrRng2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU GzRepsC GzReadFrameHU RMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC2U GzZrC2bU.
@@ -68,7 +68,7 @@ Section GzZrC2cU.
       cbn [gz_cells cells_size csize c4 c8] in Har. apply HA; [lia|].
       pose proof (Hap b k0 (in_owned_in g b bs Ein) Ek0). lia. }
     do 4 (split; [assumption|]).
-    split; [exact (GzZrRng2U.ranges_set_in g b bs s1 Hr Ein HB1)|].   
+    split; [exact (GzZrRng2.ranges_set_in g b bs s1 Hr Ein HB1)|].
     split.
     { split; [exact Hpb|]. split.
       { destruct Hpb as (kp & Ekp & Hpa & Hpn).

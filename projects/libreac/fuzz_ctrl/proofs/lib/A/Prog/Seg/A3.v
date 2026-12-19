@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3817 of its 3853 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module paths and module names changed; 785 of its 828 lines of code are new or changed and 353 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment A3 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A, libreac v1.9.0): 0x80f88-0x810e0 and the shadow
    fill call at 0x810e0 (slot-plan-asan.md FP.2-FP.4). seg_A3 : Hcut Inv_A810e4 -> Hcut Inv_A80f88. The run lemma
    a3_evt steps the 87 instructions and calls meta_fill_f8 (v1.9 0x55008) through asan_set_shadow_f8_contract
@@ -22,11 +23,11 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Fpu Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge Exec Step Cells.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
@@ -36,17 +37,17 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel Slot
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_fs.
 Import ListNotations.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
 Module BzB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.BzBridge.
-Module UF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.
-Module US := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Step.
-Module UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
-Module UM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
-Module UCl := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Cells.
+Module UF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.
+Module US := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Step.
+Module UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
+Module UM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
+Module UCl := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Cells.
 Module LMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Module LFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LEx := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.

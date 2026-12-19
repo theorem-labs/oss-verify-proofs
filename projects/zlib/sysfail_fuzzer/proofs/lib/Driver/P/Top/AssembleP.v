@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Dictionary Require DictPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsPlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -16,12 +19,12 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require F_tramp_sysm_rese
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ser_def_siteS_proof ser_inf_siteS_proof ser_gz_siteS_proof
   ser_fd_siteS_proof ser_rawz_siteS_proof ser_bad_siteS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdRepP ZdLawsP ZdLibDP ZdLib3DPok ZdParamsP ZdPblSmallP ZdCopyClosedP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiLawsP ZiMarkPE ZiInit2PB ZiApiP ZiGetDictP ZiMarkP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiLawsP ZiInit2PB.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepP ZtRepLawsP ZtTfpS LibRepNoWin13 LR_FD_RANGE_P A_noteGO ZiStmtDP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdHzPswU ZdRdiSdU ZdRdiStmtU ZdRdiPostU ZdDeqCopy14U ZdRdiCopy14U.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd Require ZdRdiPostTPU ZdRdiRkU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_sitePS_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_fprintf F_vfprintf GzqLeafPf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_fprintf F_vfprintf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_S01_TK_proof S_S02_RK_proof S_S09_EK_proof S_S10_SREK_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_S06_VOP_proof S_S08_TD_proof S_S08_TD_proof2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_V2_SUB0_proof S_V3_SUB1_proof S_V3_SUB23_proof S_V4_SUB14_proof
@@ -86,14 +89,14 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top Require Import AsmBin
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.F_tramp_sysm_fd_info.tramp_sysm_fd_info_spec
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.A_noteGO.note_siteGS_proof
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.note_sitePS_proof.note_sitePS_proof
-  | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzqLeafPf.gzeof_stmtPS_proof
-  | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzqLeafPf.gztell_stmtPS_proof
-  | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzqLeafPf.gzerror_stmtPS_proof
+  | exact InspectPlain.eof
+  | exact InspectPlain.tell
+  | exact InspectPlain.error
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLawsP.srep_def_zs_ok
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiLawsP.srep_inf_zs_ok
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.LibRepNoWin13.srep_def_rdi_P
   | exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLibDP.zd_libDP_ok _)
-  | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiMarkPE.mark_P_e
+  | exact BitsPlain.mark_e
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdParamsP.gsn_okP
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdPblSmallP.pbl_small0_P
   | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdPblSmallP.pbl_smallG_P
@@ -110,9 +113,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top Require Import AsmBin
   | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLib3DPok.zd_lib3DP_ok
   | (eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmtDP.mkZiLibDP;
      [ eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInit2PB.init2_P_ok
-     | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiApiP.prime_P
-     | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiGetDictP.getdict_P
-     | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiMarkP.mark_P ])
+     | eapply BitsPlain.prime
+     | eapply DictPlain.dictionary
+     | eapply BitsPlain.mark ])
   | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.ser_def_siteS_proof.ser_def_siteS_gen
   | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.ser_inf_siteS_proof.ser_inf_siteS_gen
   | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.ser_gz_siteS_proof.ser_gz_siteS_gen

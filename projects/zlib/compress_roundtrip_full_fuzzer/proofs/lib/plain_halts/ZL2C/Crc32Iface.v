@@ -12,6 +12,7 @@
       submission 5's [crc32_upd] ([crc32_spec_upd] below). *)
 
 (* L1a (            ,           ,           s2): the two-world form. The original plain image is named only as SrcO_zlib_compress_roundtrip_full_fuzzer_repro.M and by position (ImgOS.ReproOSegs), so this file builds at mat-gz1 and at the patched materials alike *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Crc Require Entry.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.ZL2C.RtROSegs.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -195,7 +196,7 @@ Proof.
     + exists b. exact Rb.
 Qed.
 
-Theorem crc32_call : crc32_stmt.
+Local Lemma crc32_native : crc32_stmt.
 Proof.
   intros until d. intros HC HB HBL HL BY MI STK LOSP SP63 BLO RAE.
   pose proof STK as (Hlo0 & Hhi & _).
@@ -261,6 +262,15 @@ Proof.
     pose proof (bv_unsigned_in_range 64 ra) as Hr. unfold bv_modulus in Hr. cbn in Hr. lia. }
   rewrite RP. reflexivity.
 Qed.
+
+Definition crc32_abi : Crc.Entry.abi :=
+  ltac:(Crc.Entry.source_layout psegs Z_CRC32 msteps stk bytes_at mem_inv crc32_postS).
+
+Theorem crc32_verified : Crc.Entry.framed crc32_abi.
+Proof. Crc.Entry.source_proof crc32_native (eq_refl crc32_upd). Qed.
+
+Theorem crc32_call : crc32_stmt.
+Proof. Crc.Entry.source_link crc32_abi crc32_verified (eq_refl crc32_upd). Qed.
 
 (** [crc32_call] with the model arguments first (the order submission 5's call sites give, as its
     [P.Zg_sto_rdo.adler32_call]) *)

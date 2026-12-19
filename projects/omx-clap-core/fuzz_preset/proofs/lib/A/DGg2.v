@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 16 numerals changed. *)
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's MP delta to proofs/cgif/cgif_file_fuzzer/lib/DGg2.v (-> a working branch, file sha256 442fe8c864ce) applied at A' by the 3-way merge of record (the internal file p2merge.sh): the DIface record and the call rules take the call memory MP, as lib/Reusable/MnEnq.v and lib/A/DGleafE.v now do. 0 conflicts; the added lines equal the source delta's; no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The MID arm of the frame-generic Deallocate walk: QuarantineCache::Enqueue opens a new batch and the thread
    cache stays within its bound, so Quarantine::Put returns without draining.  Over the interface DGif0.DIface.
 
@@ -48,7 +49,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import ADIfaceA.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import DIfaceR.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require DGg1.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoG.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require DGleafE.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Reusable.DGleafE.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoApart.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
 (* ErrnoG Requires YA09, whose non-local [Ltac ... ::=] turns lia's euclidean-division conversion off for every file

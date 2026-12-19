@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateEnd Require ReleaseInflateCombined.
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require PropExec.
@@ -22,7 +23,7 @@ Module Layout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc.Uncompres
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AMalloc_iface AImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Frame.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require CompressClientHeapAU UncompressMarkedRuntimeA UncompressModesA UncompressInitA UncompressInitStmtA UncompressEndA UncompressEndStmtA UncompressHookStmtA ZcHkStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require CompressClientHeapAU UncompressMarkedRuntimeA UncompressModesA UncompressInitA UncompressInitStmtA UncompressEndStmtA UncompressHookStmtA ZcHkStmtA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require AsanCalleeF6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require CompressClientShadowAU.
@@ -70,5 +71,5 @@ Section Decode.
   Proof. apply UncompressInitA.inflateInit__zcA_ok; first [exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.AsanCalleeF6a.asan_memset_run6aF_ok | exact Layout.errno | exact (CompressClientHeapAU.free_stdout entry)]. Qed.
 
   Lemma finish : UncompressEndStmtA.inflateEnd_hkA AI reservations ZcHkStmtA.HKA_ZC ZHooksD.req_zc.
-  Proof. apply UncompressEndA.inflateEnd_zcA; first [exact Layout.errno | exact (CompressClientHeapAU.free_stdout entry)]. Qed.
+  Proof. apply ReleaseInflateCombined.finish; first [exact Layout.errno | exact (CompressClientHeapAU.free_stdout entry)]. Qed.
 End Decode.

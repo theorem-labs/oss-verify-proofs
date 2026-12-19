@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate GzipIffrun to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6S/If6_run.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the inflate_fast return layout and frame rules. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipDecompStaticOutputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipFastWrites GzipOutputMemory.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -455,7 +457,7 @@ Proof.
     destruct mm as [[md [msg|]]|];unfold If6_6.exit_mem6;cbn [xmemA brk_memA];
       repeat (eapply GzipFastWrites.store_other; [|lia|rewrite length_Z_to_le_bytes;cbn;lia
                                                  |rewrite length_Z_to_le_bytes;cbn;lia]);exact writes. }
-  unfold FPOST, If6_run.ff_post.
+  unfold FPOST, FastResult.post, FastResult.with_output, If6_run.ff_post.
   assert (COMMON :
     arr_len (f_ob f) = ON /\ (forall i, 0 <= i < ON -> 0 <= arr_get (f_ob f) i < 256)
     /\ cells s6a_segs (EXM (xmemA m0 mm) (f_in f) (f_out f) (f_hold f) (f_bits f)) P0 1 1 ON (arr_get (f_ob f))

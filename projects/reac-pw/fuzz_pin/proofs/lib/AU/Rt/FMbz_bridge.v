@@ -17,6 +17,7 @@
    The shadow half of the bridge (chk_ok from the donor's range facts) is RtStr's, in FMbz_str.v. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMbz_bridge.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image); by hand, one comment: Hwx_tfa is lib/AU/YF0x.v's. The comment lines above describe how lib/A/Rt/FMbz_bridge.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -25,7 +26,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK04 YK0
 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib Require Import ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib Require Exec Mem Frame.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require A.Bz.Lib.Exec A.Bz.Lib.Mem A.Bz.Lib.Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMbz_str.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

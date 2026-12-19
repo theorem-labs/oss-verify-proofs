@@ -23,7 +23,8 @@ Open Scope Z_scope.
 #[local] Abbreviation rh := GzRhinvCAU.gz_rhinvCA.
 #[local] Abbreviation wh := (GzCallAU.gz_whinvA psegsAUS).
 
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzBufferWalkSAU GzHandleSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipBuffer Require BufferCombined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzHandleSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzBufferStmtP Pf.GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBufferS GzBoundS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require BufferRepresentationAU.
@@ -87,7 +88,7 @@ Section Call.
   Proof.
     intros MI ST SL LOT SFP IFP SZ CAP HP PT SH GB GF HI IH HB POST.
     pose proof (@ATOP_hi rc) as AH; unfold ATOP_MAX in AH.
-    eapply (GzBufferWalkSAU.gzbuffer_walkAU RNG _ p (gz_mode g) (gz_size g) sz lo m fr fc);
+    eapply (BufferCombined.lower RNG _ p (gz_mode g) (gz_size g) sz lo m fr fc);
       [exact MI|exact ST|exact SL|exact LOT|exact SFP|exact IFP|lia| | |].
     - right; split; [apply (buffer_cells m L p g (proj1 HI) HP);lia|].
       split; [exact SH|]. split; [exact GB|]. split;[exact GF|left;lia].

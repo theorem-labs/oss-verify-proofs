@@ -4,9 +4,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.libreac.fuzz_ctrl Require Statements Images.
 From OSSVerify.libreac.fuzz_ctrl.images Require Import Ubsan.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o
-  YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YL0j YN03 YN2b YN33 YP09 DriverSlots YO0d_cf YL0i_cfw.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+  U.Reusable.YK11 U.Reusable.YK15 U.Reusable.YM05 U.Reusable.YM02 U.Reusable.YM0b A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0x U.Reusable.YO0d U.Reusable.YO05 U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO03 U.Reusable.YO09 U.Reusable.YO06 U.Reusable.YO04 U.Reusable.YO0o
+  U.Reusable.YH00 U.Reusable.YH02 U.Reusable.YI06 U.Reusable.YI14 U.Reusable.YI16 U.Reusable.YI5b U.Reusable.YI5c U.Reusable.YL01 U.Reusable.YL0g U.Reusable.YL0i U.Reusable.YL0k U.Reusable.YL0s U.Reusable.YL0j U.Reusable.YN03 U.Reusable.YN2b U.Reusable.YN33 U.Reusable.YP09 U.Reusable.DriverSlots U.Reusable.YO0d_cf U.Reusable.YL0i_cfw.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import
   ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
   SlotAgree AllocCf Agree AgreeWalk AgreeZlib.

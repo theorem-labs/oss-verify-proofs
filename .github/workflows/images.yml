@@ -112,6 +112,9 @@
 # entries on pull_request_target and saves no such key.
 # So what the jobs of pr.yml restore is what a run of this file saved on main.
 name: images
+# A dispatch's request_id, which `legion gh` sends once cybermonklabs/legion#9592 lands, and finds this run by after a
+# lost answer; a run of any other start keeps GitHub's own title.
+run-name: ${{ inputs.request_id && format('{0} · {1}', github.workflow, inputs.request_id) || '' }}
 on:
   push:
     branches: [main]
@@ -131,6 +134,11 @@ on:
           with image checker or both, the 40-hex model commit whose checker alone is built, from its line of
           tools/oft/model.yaml (empty: every model a checker is pinned for)
         type: string
+        default: ""
+      request_id:
+        description: The id `legion gh` gives a dispatch, which this run's title carries; leave it empty
+        type: string
+        required: false
         default: ""
 permissions: {}
 # Only git_objects, which sets its own cache-mode, writes the Actions cache; every other job may read it at most

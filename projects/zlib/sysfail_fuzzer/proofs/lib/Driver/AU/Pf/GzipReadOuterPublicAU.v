@@ -78,6 +78,7 @@ Proof.
   set (Q:=GzipReadFiledAU.returned_at F FB R d m g p keep_flag n D la lib).
   eapply (GzipReadFiledAU.join_at F FB R d m g p keep_flag n width resv s c sv idx e D la lib);
     try solve [eassumption|unfold ARM_TICKS_MAX in alloc;lia].
+  apply GzipReadFiledAU.reader_lift.
   pose proof (reads g (conj mode active) cond) as spec.
   unfold GzipGetcRegistrationAU.read_handle in spec.
   destruct (Z.eq_dec (gz_again g) 0) as [idle|retry].

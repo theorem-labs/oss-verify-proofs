@@ -66,7 +66,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG0d YC5d YCbq.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v AE2k ACfn Img0 AsanRT AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ACtlK ACtlCut ACtlCutP ProgBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F28b F28bF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG Require Kit.
@@ -237,7 +237,7 @@ Proof.
     [| exact (lib.Lib.Regs6ss.xregs_eqv_sym _ _ (lib.Lib.Regs6ss.mkR_of_eqv regs3))].
   (* G4: the lift, at the footprint of every visible range *)
   pose proof (@A.Prog.Seg.F28bF.f28b_run_F
-                (A.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr)
+                (B.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr)
                 (A.ProgBridge.RNG_W (lib.Reusable.YA0n.w_H W3)) regs3 mem3 fr Asp phi _ _ _ _ _ _
                 (nth 7 (A.Prog.SlotModel.t_pbs (A.ACtlCut.c_in cx) j) (Z_to_bv 8 0)) b25
                 H7 H20 R9' H13 H12 H11 H17 H22 R26

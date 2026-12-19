@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import Layout RT_iface RT_clien
 From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import R_unwind_chain.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import RT_iface2 LibKitA ARun BnHeapA BnRepDefs BnRepA ImplA ImplAX BnIfaceA AsStruct RtCallA W_cryptoA UnwindA EdgesA UnwindX.
 From OSSVerify.Proofs.openssl.ct.lib.CtFrameA Require Import AFrameKit.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApErrKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApErrKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require ApIface.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepU Require Import ApUTac.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import I_strcpyA ApATac ApATacX ApBImg ApWalkTac ApRepDefs ApRep ApIface ApFrame W_akit W_obj_free ApErrKitA2 W_prefix_create W_get_objectA W_get_object_walkA.

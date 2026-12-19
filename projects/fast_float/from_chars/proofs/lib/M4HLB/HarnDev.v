@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType RiscvSemantics State Run Specs Fs.
@@ -18,11 +19,11 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanImgScan AsanImg
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanTMain2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanTMain2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainSF.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainSF AsanMainWF AsanLit.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanLit.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXGB.AsanMainSF FXGB.AsanMainWF FXG.AsanLit.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF OSSVerify.Proofs.fast_float.from_chars.lib.FXG.AsanLit.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcMALlib.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcFam AcSubst AcSteps AcPri AcConvA AcNPop AcFam2.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require Import AsanPNodes FxPNodesX AsanBNodes AsanQcsX AsanTblH2 AsanBodyE AsanBodyP.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcFam AACB.AcSubst AACB.AcSteps AACB.AcPri AACB.AcConvA AACB.AcNPop AACB.AcFam2.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import FXDB.AsanPNodes FXD.FxPNodesX FXDB.AsanBNodes FXDB.AsanQcsX FXDB.AsanTblH2 FXDB.AsanBodyE FXDB.AsanBodyP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChSplitS.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HXH Require Import HxBaseH HxRebyte HxRecell.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HXHB Require Import HxPay.
@@ -31,7 +32,7 @@ Import OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanTblH2.HarnTblX.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HLB Require Export HarnEnt.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require AcFam3.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require HarnTblL.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require Import M4Pure HxSurg HxDerive HxLow HarnFam HarnFcdT.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import M4H.M4Pure M4HB.HxSurg M4HB.HxDerive M4HB.HxLow M4HB.HarnFam M4HB.HarnFcdT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HLB Require Import HarnLoop HarnSite HarnFk HarnChain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require FcfBD.
 From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn.

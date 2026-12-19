@@ -3,6 +3,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Dictionary.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -10,10 +12,18 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RMalloc_iface RCalloc_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Driver Prog ZApiD ZHarnessD ZTargetD ZInstD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Driver Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApiD ZHarnessD ZTargetD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInstD.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Layout Exit Startup_glue Printf_lib F_vsnprintf Printf_pieces F_fprintf Printf_stdio_iface Zlib_iface Driver_iface Drv_kit Zh_kit Zd_stderr Zd_h_iface Zd_h_ikit Zd_h_arith Zd_h_dkit.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState InflateState Inflate HarnessSmall ZApiInst ZApiInstD.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import Inflate HarnessSmall ZApiInst ZApiInstD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -358,11 +368,12 @@ Section TD.
       assert (PUB5 : rw_cells psegs m5 SS pubc)
         by (eapply rw_cells_agree; [exact AG5| exact PUB3|]; intros a Ha; cbn in Ha; left; lia) end.
     assert (ZR5 : zr_d R m5 SS LBz ds1).
-    { eapply (zr_d_frame R); [eapply (zr_d_frame R); [exact ZR3|]|].
-      - intros a Ha Hin. apply AG4; [exact Ha|]. cbn [outside].
-        destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in Hin; lia|]. destruct (LBZR b Hb) as (_ & _ & _ & BC & _). lia.
-      - intros a Ha Hin. apply AG5; [exact Ha|].
-        destruct Hin as [Hin|(b & Hb & Hr)]; [left; unfold ZS_PUB, ZS_SIZEOF in Hin; lia| right; right; exists b; split; [apply in_or_app; left; exact Hb| exact Hr]]. }
+    { refine (Private.keep SS (in_block LBz) (Private.direct in_block (zr_d R) psegs (zr_d_frame R) SS LBz ds1) m4 m5 (fun _ H => H)
+        (Private.keep SS (in_block LBz) (Private.direct in_block (zr_d R) psegs (zr_d_frame R) SS LBz ds1) m3 m4 (fun _ H => H) ZR3 _) _).
+      - intros a Ha Hin. refine (proj1 (AG4 a Ha _)). cbn [outside].
+        destruct Hin as [Hin|(b & Hb & Hr)]; [change (SS + 48 <= a < SS + 112) in Hin; lia|]. destruct (LBZR b Hb) as (_ & _ & _ & BC & _). lia.
+      - intros a Ha Hin. refine (proj1 (AG5 a Ha _)).
+        destruct Hin as [Hin|(b & Hb & Hr)]; [left; change (SS + 48 <= a < SS + 112) in Hin; lia| right; right; exists b; split; [apply in_or_app; left; exact Hb| exact Hr]]. }
     assert (PRES5 : lx_pres LB usp [(PC, PC + 16); LXW_ZD; LXW_STDERR] m0 m5).
     { eapply lx_pres_trans; [exact PRES3|]. eapply lx_pres_trans.
       - eapply lx_pres_of_munch; [exact MUp| exact WMp|]. intros a [HXc _]. cbn [outside]. cbn [rin_ivs fst snd] in HXc. lia.
@@ -398,8 +409,9 @@ Section TD.
     { eapply (zl_statics_zh _ m5 m6); [exact ZLS5| exact AG6| | unfold ZH_STATICS; exact ZH6].
       intros a Ha. cbn [outside]. unfold ZL_RELRO_LO, ZL_RELRO_HI, ZL_GOT_LO, ZL_GOT_HI, ZL_MREPL in Ha. lia. }
     assert (ZR6 : zr_d R m6 SS LBz ds1).
-    { eapply (zr_d_frame R); [exact ZR5|]. intros a Ha Hin. apply AG6; [exact Ha|]. cbn [outside].
-      destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in Hin; lia|]. destruct (LBZR b Hb) as (_ & _ & _ & BC & BI). lia. }
+    { refine (Private.keep SS (in_block LBz) (Private.direct in_block (zr_d R) psegs (zr_d_frame R) SS LBz ds1) m5 m6 (fun _ H => H) ZR5 _).
+      intros a Ha Hin. refine (proj1 (AG6 a Ha _)). cbn [outside].
+      destruct Hin as [Hin|(b & Hb & Hr)]; [change (SS + 48 <= a < SS + 112) in Hin; lia|]. destruct (LBZR b Hb) as (_ & _ & _ & BC & BI). lia. }
     pose proof ENV6 as (HP6 & _ & _ & _ & _ & _ & _ & _ & ST6 & _ & _ & _ & _ & MI6). rewrite ?E160 in ST6.
 
     eapply evt_cut.

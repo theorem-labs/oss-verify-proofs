@@ -8,6 +8,7 @@
    (AU21e/CkA: AdlA_comb, AdlA_z, AdlA_wrap, CrcA_z), through AUB21/RegsEqv0 and CkBridgeB2's bridge_postA. As in
    CkBridgeB2 the memory premises and frame facts are still the KIT's; ck_buf (the buffer read) is spelled out as its
    parts: the bytes (Lib.Mem.bytes_at), their range, and the kit's per-granule shadow form (LibA.Shadow.unpoisoned). *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -178,7 +179,7 @@ Proof.
   rewrite getr_nz0 in H1, H10, H11, H12 by reflexivity. rewrite !getr_nz0 in * by reflexivity. subst retw.
   pose proof (bv_unsigned_in_range 64 (reg_get regs 2)) as BS. change (bv_modulus 64) with (2 ^ 64) in BS.
   pose proof ST as (Hlo & _). pose proof LO as LO0. cbv [CkAIface.CK_ADLER32Z_STACK CkAIface.CK_CRC32Z_STACK] in LO0.
-  pose proof (CrcA_z.crc32_z_proofA (fun _ _ => True)
+  pose proof (Contracts.Crc.Asan.crc32_z_A (fun _ _ => True)
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

@@ -330,7 +330,7 @@ Proof using HAF HAS HFS HLb HPQD HRF HRS HS8 HSPq Hcf Hsa LDP LFC RDP RFC.
               (arr_set h 1 (arr_get h hl)) 1 (zw RRET) SPq
               HH RFC RDP ltac:(lia) LFC LDP HC2 HZ HSB3 HPQ1 HL1 ltac:(lia) EVT HSPq A10 A11 A12
               ltac:(rewrite (Hfr2 2%bv eq_refl), (Hfr1 2%bv eq_refl); exact P2) A1 RET)
-    as (R3 & m4 & Hms3 & HC3 & HP3 & HL3 & W2 & Hfr3).
+    as (R3 & m4 & Hms3 & (HC3 & HP3 & HL3) & W2 & Hfr3).
   assert (EQR : zw RRET = ((waddr! (AddrAUS.f_build_tree + 0x780)) : word))
     by (unfold RRET; apply bv_eq; vm_compute; reflexivity).
   rewrite EQR in Hms3.

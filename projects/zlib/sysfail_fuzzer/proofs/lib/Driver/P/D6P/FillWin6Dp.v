@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate FillWin6Dp to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/FillWin6D.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate window contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec High.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -718,23 +720,6 @@ Qed.
  
  
 
-Lemma fill_window_high_wf : forall s, fw_wf ws hs s -> fw_wf ws hs (fill_window_high s).
-Proof.
-  intros s HW. pose proof (wf_wsr _ _ _ HW) as Lws. pose proof (wf_sl _ _ _ HW) as Vsl. pose proof (wf_look _ _ _ HW) as Vlook.
-  pose proof (wf_wsz _ _ _ HW) as Vwsz. pose proof (wf_ins _ _ _ HW) as Vins. pose proof (wf_hw _ _ _ HW) as Vhw.
-  unfold fill_window_high, WIN_INIT, MAX_MATCH. rewrite Vwsz. pose proof HW as HW'.
-  destruct (Z.ltb_spec (ds_high_water s) (2 * ws)); [|exact HW]. cbv zeta.
-  destruct (Z.ltb_spec (ds_high_water s) (ds_strstart s + ds_lookahead s)).
-  - destruct HW; constructor; dsred; try assumption.
-    + rewrite arr_len_fill. assumption.
-    + destruct (Z.ltb_spec 258 (2 * ws - (ds_strstart s + ds_lookahead s))); lia.
-    + intros i Hi. rewrite arr_get_fill. destruct (_ && _); [lia | match goal with Hb : forall j, _ -> 0 <= arr_get (ds_window s) j < 256 |- _ => apply Hb; exact Hi end].
-  - destruct (Z.ltb_spec (ds_high_water s) (ds_strstart s + ds_lookahead s + 258)); [|exact HW].
-    destruct HW; constructor; dsred; try assumption.
-    + rewrite arr_len_fill. assumption.
-    + destruct (Z.ltb_spec (2 * ws - ds_high_water s) (ds_strstart s + ds_lookahead s + 258 - ds_high_water s)); lia.
-    + intros i Hi. rewrite arr_get_fill. destruct (_ && _); [lia | match goal with Hb : forall j, _ -> 0 <= arr_get (ds_window s) j < 256 |- _ => apply Hb; exact Hi end].
-Qed.
 
 Lemma reg_in_true_In : forall (r : reg) l, reg_in r l = true -> In r l.
 Proof using .
@@ -753,12 +738,9 @@ Qed.
  
 Theorem fill_window_correct :
   getr regs0 1 = ra -> getr regs0 2 = zw sp -> getr regs0 10 = zw S ->
-  exists R m', msteps DPSImg.psegsS (mkst regs0 ((waddr! AddrPS.f_fill_window) : word) mem s6p_rom) (mkst R ra m' s6p_rom)
-    /\ getr R 2 = zw sp
-    /\ (forall r : reg, reg_in r c_clob = false -> getr R r = getr regs0 r)
-    /\ zstR m' S p zp (fill_window ds)
-    /\ fw_wf ws hs (fill_window ds) /\ CSTL (fill_window ds)
-    /\ agree_out LF mem m' /\ (forall x, mem x <> None -> m' x <> None) /\ ROM m'.
+  DeflateWindow.Spec.fill
+    (fun R m' => msteps DPSImg.psegsS (mkst regs0 ((waddr! AddrPS.f_fill_window) : word) mem s6p_rom) (mkst R ra m' s6p_rom))
+    (fun n => zstR n S p zp) regs0 sp c_clob ds mem false LF ROM agree_out.
 Proof.
   intros H1 H2 H10. pose proof (fp_wf _ _ _ _ _ _ _ _ _ _ _ HFW) as HW. pose proof (fp_look _ _ _ _ _ _ _ _ _ _ _ HFW) as Hlook.
   pose proof (wf_look _ _ _ HW) as Vlook.
@@ -789,11 +771,8 @@ Proof.
   destruct HRI3 as (Hz3 & _ & _ & _ & _ & _ & _ & _ & Hag3 & Hgr3 & Hrom3).
   unfold fill_window. cbv zeta.
   split; [exact Hz3|].
-  split; [apply fill_window_high_wf; exact HW2|].
-  split.
-  { revert HK2. unfold FillWin6Ap.CSTL, fill_window_high. cbv zeta.
-    destruct (_ <? _); [|tauto]. destruct (_ <? _); [dsred; rewrite arr_len_fill; tauto|].
-    destruct (_ <? _); [dsred; rewrite arr_len_fill; tauto | tauto]. }
+  split; [apply DeflateWindow.High.well_formed; exact HW2|].
+  split; [apply DeflateWindow.High.stable; exact HK2|].
   split; [exact Hag3|]. split; [exact Hgr3 | exact Hrom3].
 Qed.
 

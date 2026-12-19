@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -25,7 +27,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.MrP9 Require U9HeapPre U9RdTop U9RdDir U9RdAI U9RdLeaf U9RdLeafHdr.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
 Ltac2 kr_t_U9MainH () := KReplay.lz_vm "#$BSI89OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libNubsan_agrees_alloc_forced_only6RunCtx!s,&00I9!t0s3Lib8RunConst9r!s/&T00C:!t9s4UnpW4MrP99U9HeapPreCtarget_phase_h_stmtI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I4ELinuxProcessSemantics?!s<2;StackLayout9EntryDraw00!sfK5State9ProcInput00C!s`J3Run8valid_sp!s[O9!s[%brk!xX~97U9MainH5rsegs!tnO:!tn%argvC!vdP7in!s\P!t;-envp!t;U!s\O2Fs!wt&fs!t8Q5in!sZN3Run<!t7%launch!s_OBentry!s_&_ok_vaK!tzP6VaSiz!|s$!zONExec!|J$01I!}S+4Init5Logic2eq00!s@29Datatypes4bool!|FM!tw%Ain_channel_readerK!t-A1C9!|;x9U9Startup;ref_s!s2%!t;z:U9PilotOOM3LIMC!#:Us4Spec4spec!wU;5Riscv7Prelude5bvmap!#78F1!xn<6option!y84!yR%3and00C56Stdlib6ZArith6BinInt1Z2lt!#9I=Z01C!#:2?;bv_unsigned!t2<3pow!t3@2I!yr~!yr$:main_!~<$!#=w~!#8E-c_of!}j=list!#=d-!~L21!#B0t8ShapeAlg8realizes!#<ZP<run_segments!vau5WorldQTgtO_!sk9_!sg$1M?loaded!tZ+!#6iN6config01!~Yu8PropExec4mkst!t-~3fx0K!#DXC1!yr84True!ut~ec7seg_rom!#:,P8with_tid!s]Q9!s]$vdso!s^K4Vdso=vdso_run_init!saK!#Fi-7ed!tEP!t}%:init_model!}0OA!{P'_reservedK!#3^@!#=Bz7U9Usage;ref_usage_wC!y}79eq_rect_r!sE88eq_ind!sD:3not!#67;3nat00C!#;R;lengthK!se@2!sEA1C4!#:g%9micromega;ZifyClasses;rew_iff_revI!#:u>0!soB9not_morph!sOB5mkrel!#<N;6of_nat!vk87iff_sym!sc34Znat5Nat2Z7inj_iffI!tS5:ZM!t^,!s^$!yc$00K!sR56VarMap1t01I!sD?!sb75Tauto8GFormula07!sh6=Ring!t]+7!sQ'!w'7!su%5eKind!#<q<uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op2!#8-3!uO31!v6<8B!t\&C!x_@CZ!sT$Checker_sound!sXA=!sX0C!xs<4f!w^5!zl%5False00C!#\>{rc_inp!#5v~age7RC_a1_1!u=|5rc_sp!t,~c_mb!#Ip@4BvWf!vf~sage6model0!#Ney5t_die!t'z9msg!#;i$!{n+5Lists4List2hd!vY~sage3fs0!#8_76!#<j$!#?$A2!#8~'5Arith8PeanoNat3Nat9leb_spec!#W:<7reflect!#QK4!so$2le!#QJ,!t163lebC!#Lq|4TSet!xhz?msg_cannot_open!t5z=list_byte_eqb!t3z8dot_path!wR~6t_alt2!u8z<!wK%ed_dir!#c2M9fs_lookup!vy{!tg'!#^%|OpenFailGref!t;$_fail_toolong_w!#XV~!#XV&Dref_!zi0_eq!ui~!ui&E!ui1empty_w!#ciA2!#?z7!#S9$!#6K89False_!#@]/!#qN50!#<9@5bv_eq!sJA7Z_to_bv!wz~97U9RdDir;dir!#tF&C!#vv~st3CAN!t1~onst6SECRET!t4~onst4ATOP!wc~96U9RdAI2AI!t4~!t4'Grule_m!sO&irst_proof!z<~!z<+!#Gc&!}c<!#if&!#]\vModelAmb6amb_ofI!t0}5AmbIn!#h[~!vq&Top<read!~0+!#ly<e!#U|=6inj_le!#WPA7!#Xj%!so>9is_nonneg!tX<>pow_po!sND:pow!sJ&!#E`;:comparison!#om=7!sL%e!#W~?2!#UbE8!#TlH3!#U^D2!{gD2!~h~!~h'3AIm!za~!za+!#S9'!uI~!uI&F!#53-grow!#52~!#52$!tH&D!tH$free!tF~!tF68AIm_perm!t:~!t:'5AI_v!t7~!t7+6AI_end!t8~98U9RdLeaf9leaf_oom1!t=~!t=,8!t='!t<~!t<,<!t<$refuse!vm~P9;!t@'Hdr:!tC$short!tA~!tA0!u^%overrun!#KI~!#KI$F!#KI0absent_w!$%\<add!#lvDapp!#<J=8inj_succ!#9UD3".
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -54,12 +56,12 @@ Proof.
 Defined.
 
 (* [comment removed for export] *)
-(* a worker port727 (): the launch premises (valid_launch, LOK, the channel reader) replace entry_stack_fits;
-   ref_startup (a worker's S0 form) hands main the start model with_tid (with_vdso (vdso_run_init (ed_vdso draw))
+(* the launch premises (valid_launch, LOK, the channel reader) replace entry_stack_fits;
+   ref_startup (the S0 form) hands main the start model with_tid (with_vdso (vdso_run_init (ed_vdso draw))
    (init_model ..)), which is every branch's model0 by conversion. No ProcInput destructuring: the read chain's AmbIn
-   and file system are the launch's (ModelAmb.amb_of inp (the run's vDSO run inside) and in_fs inp, a worker's form). *)
+   and file system are the launch's (ModelAmb.amb_of inp (the run's vDSO run inside) and in_fs inp, the form). *)
 Theorem u9_realizes_spec_tp :
-  (forall (RCx : RunCtx) (rc : RunConst.runConstT), @U9HeapPre.target_phase_h_stmt RCx rc) ->  (* a worker (A1): the target phase for every run *)
+  (forall (RCx : RunCtx) (rc : RunConst.runConstT), @U9HeapPre.target_phase_h_stmt RCx rc) ->  (* the target phase for every run *)
   forall sp brk mbase (draw : EntryDraw) (inp : ProcInput),
     valid_sp sp -> valid_brk rsegs brk ->
     valid_argv (in_argv inp) -> valid_envp (in_envp inp) -> valid_fs (in_fs inp) ->

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim CtTime.
@@ -10,10 +11,10 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Frame Cells Step Mem.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_kit F_memset.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApWalkTac.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import MagicDiv.
-From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeDefs TimeKit TimeMagic W_posix_to_tm W_gmtime W_tm_to_posix.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtTimeP.TimeDefs CtTimeU.TimeKit CtTimeU.TimeMagic CtTimeP.W_posix_to_tm CtTimeP.W_gmtime CtTimeP.W_tm_to_posix.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

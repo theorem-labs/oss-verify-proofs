@@ -2,7 +2,7 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require UpdWin6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_updwinStmtS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_UwB.
 Import ListNotations.
@@ -86,20 +86,20 @@ Lemma uw_out_uwc : forall (s : inflate_state) (src : arr) (e copy : Z),
   (is_wsize s <> 0 -> 0 <= is_wnext s <= is_wsize s) -> 0 <= copy ->
   A_updwinStmtS.uw_out (is_wbits s) (is_wsize s) (is_whave s) (is_wnext s) copy
       (fbytes (arr_get (is_window s)) (2 ^ is_wbits s)) (fbytes (fun i => arr_get src (e - copy + i)) copy)
-  = (is_whave (UpdWin6.uwc s src e copy), is_wnext (UpdWin6.uwc s src e copy),
-     fbytes (arr_get (is_window (UpdWin6.uwc s src e copy))) (2 ^ is_wbits s)).
+  = (is_whave (WindowUpdate.Core.uwc s src e copy), is_wnext (WindowUpdate.Core.uwc s src e copy),
+     fbytes (arr_get (is_window (WindowUpdate.Core.uwc s src e copy))) (2 ^ is_wbits s)).
 Proof.
   intros s src e copy Hwb Hlen Hws Hwn Hc0.
   assert (Hp : 2 <= 2 ^ is_wbits s) by (replace 2 with (2 ^ 1) at 1 by reflexivity; apply Z.pow_le_mono_r; lia).
-  assert (E1 : is_wnext (UpdWin6.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_wnext s)
-               /\ is_whave (UpdWin6.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_whave s)
-               /\ is_window (UpdWin6.uw_s1 s) = is_window s)
-    by (unfold UpdWin6.uw_s1; destruct (is_wsize s =? 0); repeat split; reflexivity).
+  assert (E1 : is_wnext (WindowUpdate.Core.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_wnext s)
+               /\ is_whave (WindowUpdate.Core.uw_s1 s) = (if is_wsize s =? 0 then 0 else is_whave s)
+               /\ is_window (WindowUpdate.Core.uw_s1 s) = is_window s)
+    by (unfold WindowUpdate.Core.uw_s1; destruct (is_wsize s =? 0); repeat split; reflexivity).
   destruct E1 as (Ewn & Ewh & Ewin).
   assert (Hwn0 : 0 <= (if is_wsize s =? 0 then 0 else is_wnext s) <= 2 ^ is_wbits s).
   { destruct (Z.eqb_spec (is_wsize s) 0) as [Z0|Z0]; [lia|]. destruct Hws as [H|H]; [contradiction|].
     specialize (Hwn Z0). lia. }
-  unfold A_updwinStmtS.uw_out, UpdWin6.uwc, UpdWin6.uw_dist, UpdWin6.uw_ws. cbv zeta.
+  unfold A_updwinStmtS.uw_out, WindowUpdate.Core.uwc, WindowUpdate.Core.uw_dist, WindowUpdate.Core.uw_ws. cbv zeta.
   rewrite Ewn, Ewh, Ewin.
   set (ws := 2 ^ is_wbits s) in *.
   set (wn := if is_wsize s =? 0 then 0 else is_wnext s) in *.

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -7,7 +8,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import SFModel Arr SysStep ImageA FP ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Bytes PropExec.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim Monad PrintfModel.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_mlib.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import U.Printf_mlib.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import Fe_pop_arg Fe_printf_iface Fe_printf_core.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import FX_lib F_memset F_memcpy F_fwritex.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_sn.

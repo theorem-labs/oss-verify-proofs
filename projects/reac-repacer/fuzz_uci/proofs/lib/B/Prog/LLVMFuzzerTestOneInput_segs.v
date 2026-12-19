@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the interface of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v (the context record, a state predicate per cut point, one statement per segment, the composition by SRr_bind / SRr_mono and the srealizes entry of cgif's lib/A/ACfh.v): the cut points, the registers and the frame are fuzz_uci.asan's, the slot is the core's lib/A/ACfn.v tfib_lib_contract_x_all, and the loop of five turns is composed by an induction on the turn. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v, with its module paths, module names and addresses changed; 12 of its 203 lines of code are new or changed and 11 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput_segs: the INTERFACE of the image-B walk of fuzz_uci.asan-ubsan's LLVMFuzzerTestOneInput
    (0x7f2e8, lib/B/Prog/UciPList.v AF_LLVMFuzzerTestOneInput; the statement uci_llvmf_holds_stmt of
    lib/B/Prog/LLVMFuzzerTestOneInput_cg.v). It holds no stepping:
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YCfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require ZTraceSpec.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaBase UciPSyms UciPAddr UciPList UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaBase A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciPList B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import LLVMFuzzerTestOneInput_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cg check_no_overread_cg check_value_cg check_clamp_cg.
 Import ListNotations.

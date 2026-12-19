@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Itab6p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6S/Itab6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Link the shared inflate_table interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
  
@@ -76,7 +78,7 @@ Qed.
 
 Theorem itable_run6p_ok : itable_run6p.
 Proof using.
-  unfold itable_run6p. intros M R ty S lo codes nx bits pb usp ra lens tbl work.
+  unfold itable_run6p, DecodeTable.Spec.call, DecodeTable.Spec.post. intros M R ty S lo codes nx bits pb usp ra lens tbl work.
   intros G10 G11 G12 G13 G14 G15 G2 G1 RET Hpb HS0 HS1 HS16 HoS Husp0 Husp1 Husp47 Husp16 HSb MF MS ROD Llen Ltbl Lwork
          Clens Ccodes Cwork Cnx Cpb Blens Btbl Bwork Hlo0 Hloc Hc0 Hl15 HtyC HtyD Hbits Hnx0 Hroom.
   cbv zeta. unfold ITFR6p, IMG6P_TOP in *. unfold offimg, IMG6P_TOP in HoS.
@@ -219,6 +221,7 @@ Proof using.
     split; [exact B1|]. assert (2 <= 2 ^ b) by (change 2 with (2 ^ 1) at 1; apply Z.pow_le_mono_r; lia). lia. }
   split; [pose proof (msteps_mem_grows DPSImg.psegsS _ _ RUN) as G; cbn [ms_mem] in G; exact G|].
    
+  apply DecodeTable.Spec.direct.
   intros x N1 N2 N3 N4. destruct Q7 as [AG _]. apply AG. unfold it_fp14, o_next, o_work, o_codes, N_WORK, N_CODES. cbn [outside_all].
   repeat split; lia.
 Qed.

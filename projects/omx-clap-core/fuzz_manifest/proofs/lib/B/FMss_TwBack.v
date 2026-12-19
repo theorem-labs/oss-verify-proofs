@@ -10,8 +10,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require AsanRTFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr StrBytes TwoWay TwSearch TwMaxSuf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch U.Spec.TwMaxSuf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import twoway_strstr_c memchr_c memcmp_c memchr_wrap_c memcmp_wrap_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import twoway_loops_c twoway_loops TwFrame1 TwFrame2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMss_shv FMss_TwAsan FMss_twoway_strstr_c FMss_memchr_wrap_c FMss_memcmp_wrap_c FMss_TwFrame3 FMss_TwSetup_c.

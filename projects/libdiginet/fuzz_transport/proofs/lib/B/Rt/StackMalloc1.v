@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: ported from h-cmd-a7's proofs/libreac/fuzz_ctrl/lib/B/Rt/StackMalloc6.v to __asan_stack_malloc_1 at 0x3d868 of the same image, with its table StackMalloc1Tbl.v: the class-1 text of its image-A twin lib/A/Rt/StackMalloc1.v with that file's module paths moved as in the class-6 pair (lib.A.Rt -> lib.B.Rt, AF0x -> YF0x, AE2y -> YE2y, the image-A core AB1v AE34 AF0l AF0m AF0x AE2y -> lib/Reusable's YB1v YE34 YF0l YF0m YF0x YE2y): class-1 frame constants (8192 frames of 128 bytes, 16 shadow bytes, hint at +8, the hint cell's index 1, flags at +0x5000, frames at +0x109000, frame alignment pos * 2 lines of 64 bytes), the probe loop's mask in a4 (class 6: a5) and flag pointer in a5 (class 6: a4), the frame address in s1 (class 6: a0) at the frame's first store, the shadow address in a1 (class 6: a0, with the fill loop's end in a2) at the shadow's first store; the theorems named ctrl_stack_malloc1*, tfib_stack_malloc1_at; the statement shape of disco_stack_malloc6 with class 1. Every address is cited from the Tbl file. *)
 (* Modified by Theorem Labs, 2026-10: relocated to libdiginet/fuzz_transport's asan-ubsan image by this unit's provenance/evidence/class1/run.sh (alreloc with the resolve lines of clscmp.py); CtrlTSyms becomes TransportSyms. The donor's image-B core modules YB1v YE2y YE34 YF0l YF0m YF0x are Required from this unit's lib/B (class0/bpaths.py). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1v YE34 Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN32 YG0q.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Rt Require Import StackMalloc1Tbl.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Rt Require Import StackMallocRawDef.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Rt Require Import StackRawKept.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Rt.StackRawKept.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

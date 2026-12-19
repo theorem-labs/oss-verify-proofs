@@ -7,6 +7,7 @@
     statements are [CrcA_kit]'s at crc32's address, with len < 2^32.  deflate's gzip header and deflateResetKeep
     (wrap 2) call it with buf = NULL; read_buf's wrap-2 arm calls it on the bytes it copied. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Crc Require Entry.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -73,13 +74,24 @@ Definition crc32_null_stmtA : Prop :=
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (wz ZA_CRC32) fc None m (seg_rom asegs)).
 
-Lemma crc32_specA : crc32_stmtA.
+Local Lemma crc32_native : crc32_stmtA.
 Proof using AF.
   unfold crc32_stmtA. intros until m. intros MI CC HA LOW STK LO TOP RC PB BH L32 DJ BY ACC -> -> ->.
   unfold ZA_CRC32. zstep. zstep. zstep.
   rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply (crc32_z_specA RT AF Σ lo crc B d); try eassumption; reflexivity.
 Qed.
+
+Definition crc32_abi : Crc.Entry.abi :=
+  ltac:(Crc.Entry.shadow_layout asegs ZA_CRC32_STACK ZA_CRC32 msteps stk bytes_at mem_inv
+    client_consts acc (fun m lo => exists s : rts RT, ART RT s m /\ rt_sp0 RT s - STACK_WIN <= lo)
+    (af_sp0_win RT AF) USTACK_TOP crc32_z_postA).
+
+Theorem crc32_verified : Crc.Entry.framed crc32_abi.
+Proof using AF. Crc.Entry.shadow_proof crc32_native (eq_refl crc32_upd). Qed.
+
+Lemma crc32_specA : crc32_stmtA.
+Proof using AF. Crc.Entry.shadow_link crc32_abi crc32_verified (eq_refl crc32_upd). Qed.
 
 Lemma crc32_null_specA : crc32_null_stmtA.
 Proof using AF.

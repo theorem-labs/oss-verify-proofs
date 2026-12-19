@@ -5,6 +5,8 @@
     footprint and in BINV.  The post keeps [DSTG] of [tr_align s] (its sizes are s's: _tr_align writes only the
     pending buffer and the bit buffer).  [Z_TR_ALIGN] is Fl_stmt's.  NEW. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -29,8 +31,11 @@ Definition tr_align_postG (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : w
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + 4 * LB)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ DSTG m' L (tr_align s).
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + 4 * LB)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (DSTG m' L (tr_align s)).
 
 Definition tr_align_stmtG : Prop :=
   forall (L : dlay) (WS HS LB : Z) (s : deflate_state)

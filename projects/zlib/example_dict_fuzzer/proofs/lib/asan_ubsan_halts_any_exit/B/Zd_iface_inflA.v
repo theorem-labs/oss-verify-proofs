@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Dictionary.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -53,8 +55,8 @@ Definition inflateSetDictionary_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) (map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
-         /\ rw_cells bsegs m' S (zs_pub ni ai ti no ao to p1 p2)
-         /\ zr_iA R m' S (i_chunks w' As) is') cf
+         /\ Dictionary.install (fun i a t o b z => rw_cells bsegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.shadow in_live (zr_iA R) (zr_iA_frame R) S (i_chunks w' As) is') m' ni ai ti no ao to) cf
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ rt_live RT Σ' = i_chunks w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - (if wants then mcost (z_wsize za) else 0) - ZA_ISETDICT_COST <= rt_credit RT Σ').

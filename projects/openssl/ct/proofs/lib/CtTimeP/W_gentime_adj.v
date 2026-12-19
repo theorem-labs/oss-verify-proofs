@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -12,11 +13,11 @@ From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlock
 From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMallocTree RMalloc_iface RAligned_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim STree Malloc Monad Prog LibProg ProgG PrintfModel PrintfModelX CtSizes CtWire CtTime.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit Printf_lib.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit BnHeap BnRep W_crypto.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit CtBnP.BnHeap CtBnP.BnRep CtBnP.W_crypto.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpFacts.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApWalkTac W_bio_push W_bio_write W_bio_printf W_prefix_create W_asn1_string.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApWalkTac CtRepP.W_bio_push CtRepP.W_bio_write CtRepP.W_bio_printf CtRepP.W_prefix_create CtRepP.W_asn1_string.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import PrnTimeIface.
-From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeDefs TimeKit TimeKit2 W_posix_to_tm W_gmtime W_tm_to_posix W_gmtime_adj W_time_from_tm.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtTimeP.TimeDefs CtTimeU.TimeKit CtTimeU.TimeKit2 CtTimeP.W_posix_to_tm CtTimeP.W_gmtime CtTimeP.W_tm_to_posix CtTimeP.W_gmtime_adj CtTimeP.W_time_from_tm.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

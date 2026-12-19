@@ -5,11 +5,12 @@
 (* Modified by Theorem Labs, 2026-10-29: re-emitted at the release's two-image path lib/ReusableB/YD1k.v with the same content as before, only its Require paths mapped to the release layout (lib.B.A* -> lib.ReusableB.Y*, image-specific Reusable modules -> lib.ReusableB). *)
 (* Modified by Theorem Labs, 2026-10-29: the re-emit at lib/ReusableB had renamed the Requires but not the qualified names; AF0x. -> YF0x., AE3l. -> YE3l., AE2v. -> YE2v. at lines 151-375 (B has no AF0x). No other change. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK15 YK18 YP0n YM02 YP0m YP09 YP0l YP06 YP08 YP03 YN3q YN3v YI04 YK04 YA0i YA0n YG00 YG01 YG0f YG0v YG0n YG0s YG0d YL02. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YA0e YCe5.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK15 YK18 YP0n YM02 YP0m YP09 YP0l YP06 YP08 YP03 YN3q YN3v YI04 YK04 YA0i YA0n YG00 YG01 YG0f YG0v YG0n YG0s YG0d YL02. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import ReusableB.YA0e Reusable.YCe5.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v YF0m YD2j YD2i YD1t YD20 YD1v YD2h YD2f YD1w YD1x.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YE2p YE3i YE39 YE3h YE3m YE3l YE23 YE2x YE2v.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YO05 YO09 YO06 YO01.

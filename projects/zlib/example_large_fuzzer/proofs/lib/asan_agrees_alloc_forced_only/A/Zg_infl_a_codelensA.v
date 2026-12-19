@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -110,8 +112,10 @@ Proof.
     - cbn [is_lens cl_pre2 iset_distcode iset_distbits]. exact HL15. }
   { exact Hcf. }
   intros cf2 (Σ1 & Hc2 & SAME). apply Hk. exists Σ1. split; [exact SAME|].
-  apply (ASTA_conseq RT Σ1 _ _ _ cf2 Hc2). intros ms' (v & m' & RS & RA & PRES & EV & ST').
-  rewrite EUB in RA, PRES. rewrite ER in EV, ST'. cbn [fst snd] in EV, ST'.
+  apply (ASTA_conseq RT Σ1 _ _ _ cf2 Hc2). intros ms' (v & m' & RS & Returned).
+  ReturnFrame.shadow_return Returned.
+  destruct Returned as (RA & PRES & Table).
+  rewrite EUB in RA, PRES. ReturnFrame.read_table Table ER. destruct Table as [EV ST'].
   destruct RS as (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & F' & fc' & ->).
   destruct (IMEMc_after_call RT AF (is_nlen s3) (Some (ir_next r)) X Σ Σ1 (cl_pre2 s3) (cl_tab2 s3 tbl nxt db wk) c r m m' XO HS HA HMEM RA PRES ST' RPUT) as [HM' HA'].
   exists t0, t1, t2, a1, a2, a3, a4, a5, a6, a7, t3, t4, t5, t6, F', fc', m'.

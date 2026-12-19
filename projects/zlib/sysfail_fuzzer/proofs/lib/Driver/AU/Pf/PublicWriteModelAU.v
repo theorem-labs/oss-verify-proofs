@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Results.
 From Stdlib Require Import ZArith List Lia Sorting.Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
@@ -64,9 +65,8 @@ Section Calls.
        (fun hk=>clearing hk g) d _ gh st Q1 ms RUN IMPLEMENT) as CLEAR.
     eapply (ZliftTblA.zliftS_eqrunA (ModelA.amallocD resv) ModelA.afreeD R _ ZHooksD.G0
       (fun hk=>ZIface.sbind (clearing hk g) (fun x=>write hk x buf src len))).
-    { cbv beta. unfold GzWrite_m.gzwrite_m. rewrite MODE,Z.eqb_refl. cbn [negb orb].
-      destruct GO as [E|E];[rewrite E,Z.eqb_refl|rewrite (proj2 (Z.eqb_neq _ _) E),Bool.andb_false_r].
-      all: rewrite (proj2 (Z.leb_gt 2147483648 len) ltac:(lia));reflexivity. }
+    { symmetry. exact (GzipPublic.Results.clears g len src buf
+        (ZHooksS.hooksS ZHooksD.G0) (ZHooksS.gs0 d) MODE GO ltac:(lia)). }
     eapply (GzLiftSeqA.gzl_seq_nowfA (ModelA.amallocD resv) ModelA.afreeD R _ _ ZHooksD.G0
       (fun hk=>clearing hk g) (fun x hk=>write hk x buf src len) d 0 0 8 8 (gz_blks g) _
       gz_blks (fun x r kept=>GzWriteRun.wrel x r kept /\ 0<=fst r<=len)).

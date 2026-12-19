@@ -78,6 +78,7 @@
    sp < 2 ^ 63.  The memset clause they refuted now closes (seam_ready_set). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeamReady.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeamReady.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeamReady.v keeps its donor's comment text) is kept as lib/A/FMgxaSeamReady.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -93,17 +94,17 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX.G_printf_core_common.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_printf_core_common.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_vfprintf_snf.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Mem.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.AsanFacts.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.CopyCall.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.SetCall.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.StrnlenCall.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
@@ -111,8 +112,8 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memcpyw.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Spec.StrFun.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamNormG.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.FMgxaSeamNormG.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamNorm.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_bridge_seam.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_calls_mem.
@@ -127,7 +128,7 @@ Module GAF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.AsanFacts.
 Module GCC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.CopyCall.
 Module GSC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.SetCall.
 Module GNC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.StrnlenCall.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Module BSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
@@ -136,24 +137,24 @@ Module BSW := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_strnlenw.
 Module NM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamNorm.
-Module NG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.FMgxaSeamNormG.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
 Module RSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.Reloc.RStep.
 Module BC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_bridge_seam.
 Module FMM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_calls_mem.
 Module RSN := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_strnlen.
 Module SG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamGuard.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Spec.StrFun.
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.MemNorm.
 Module CJF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Frame.
 Module GXI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GCA := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GV := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module BzPE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
+Module BzPE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
+Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
 (* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:101) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 

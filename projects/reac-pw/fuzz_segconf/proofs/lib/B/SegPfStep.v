@@ -9,12 +9,12 @@
      pf_prec_pos there.
    Pure: no machine state, no image value. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSeg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSeg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.FMpfStep.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module PFS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMpfStep.
+Module PFS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMpfStep.
 
 (* ---- the renderer, one piece ---- *)
 Lemma seg_text_step : forall q qs args,

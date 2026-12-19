@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim Monad
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import SoftFloat FmtFp FmtFpDig FmtFpTail FmtFp6 FmtFpNf.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Export FX_lib.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Startup_glue Pj_steps Pj_loc_kit Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_mlib F_printf_iface Printf_pieces Printf_sn El_fmt_facts.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import U.Printf_mlib P.F_printf_iface U.Printf_pieces P.Printf_sn U.El_fmt_facts.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Layout R_m2s I_consts I_qck D_kit D_clx RT_iface. From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import RT_iface2 RT_iface3 F_achk Fe_icalls Fe_printf_iface Fe_vsnprintf I_pchead I_vprintfw I_pcfmt6 I_vfsn6 I_vsn6 I_frexpl F_fmt_fp_sn. From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Sj_akit Sj_acps Sj_hkit Sj_num_akit. From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import Pj_defsA Pj_os_defsA.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import El_snlA El_np_wgiA El_np_wgfA El_os_xsputnLA El_os_padA El_ins_ifaceA El_np_intA.

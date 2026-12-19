@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrepare Require Spec Plain.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
@@ -17,9 +18,15 @@ Section GzZeroDBridgeP.
       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRepsC.gz_infrepC.
 
    
+  Lemma zero_link :
+    GzZrC0b.zzero_at5 GzWriteDS.GZZERO_DEPTH_P GzWriteDS.GZZERO_TICKS_D ->
+    GzipPrepare.Spec.contract GzipPrepare.Spec.Fill
+      (GzipPrepare.Plain.image GzipPrepare.Spec.Fill).
+  Proof. intro Run. exact (GzipPrepare.Plain.lift GzipPrepare.Spec.Fill Run). Qed.
+
   Lemma gz_zero_stmtD_of_at5 :
     GzZrC0b.zzero_at5 GzWriteDS.GZZERO_DEPTH_P GzWriteDS.GZZERO_TICKS_D -> ZZERO_D.
-  Proof. intros H. exact H. Qed.
+  Proof. intro H. exact (GzipPrepare.Plain.lower GzipPrepare.Spec.Fill (zero_link H)). Qed.
 
    
   Theorem gz_zero_stmtD_at : forall (Dc Di Ti : Z),

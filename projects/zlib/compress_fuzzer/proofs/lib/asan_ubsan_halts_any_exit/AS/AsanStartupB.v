@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanStartup.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 36 of its 134 lines of code are new or changed and 79 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -9,6 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.World Require Import Tgt_compress_fuzzer_both.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import PropExec.
+Ltac2 kr_c_AsanStartupB () := "C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanInit:argH0_highI:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS:AxSymExec33AX23env00I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03I47Corelib4Init5Logic2eq00I47Corelib4Init9Datatypes4bool00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanInit5argH0K47Corelib4Init9Datatypes4bool01C56Stdlib6ZArith6BinInt1Z2leC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanPlan2AP4CEILC45stdpp9bitvector;definitions;bv_unsignedC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanInit;argH0_agreeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS9AxSymRun39env_agreeC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanPlan2AP3NX0I:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanPlan2AP5xnode00C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=AsanPlanSound3APS6x_stmtC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS?AsanPlanImagesB5ASEGSC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS;AsanTablesB6ASAN_BC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanInit5LIMITC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS8AsanPlan2AP6rseq_zC4ELinuxProcessSemantics?LinuxProcessSem5State7kb_rseqC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseJasan_node_x_sound_XIMemsetC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseJasan_node_x_sound_XIMemcpyC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseIasan_node_x_sound_XMemsetC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseIasan_node_x_sound_XMemcpyC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseLasan_node_x_sound_XMemIsZeroC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2ASCAsanNodesStartXBothNnode_x_sound_XEnvScan_asan_genC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2ASCAsanNodesStartXBothMnode_x_sound_XPnScan_asan_genC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS?AsanNodesStartX>x_sound_layoutC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseKasan_node_x_sound_XIStrncpyC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=SumsBothCloseJasan_node_x_sound_XPopFreeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS:AsanSmearBHasan_node_x_sound_XSniffC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS?AsanPlanImagesB7asan_wxC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS?AsanPlanImagesB<asan_in_hullC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS?AsanPlanImagesB<asan_hull_okC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit2AS=AsanHeapSortBKasan_node_x_sound_XHeapSort".
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import
   ShapeAlg SpinAlg AgentLib AsanAcct AsanAcctImagesB AxSymExec3 AxSymExec3Sound AxSymRun3
@@ -78,22 +80,8 @@ Section XAll.
   Theorem asan_node_x_sound_all : forall x,
     x_stmt ASEGS VSEGS ASAN_B NX0 AsanInit.LIMIT (rseq_z (kb_rseq kb)) SINV (argH0 sp rdraw argv envp kb efn) FS0 x.
   Proof.
-    pose proof (argH0_high apc sp rdraw argv envp Hsp Hva kb efn) as AH.
-    pose proof (argH0_agree sp rdraw argv envp kb efn) as AA.
-    intros [ | | | | | | | | | | | ].
-    - eapply asan_node_x_sound_XIMemset; xclose.
-    - eapply asan_node_x_sound_XIMemcpy; xclose.
-    - eapply asan_node_x_sound_XMemset; xclose.
-    - eapply asan_node_x_sound_XMemcpy; xclose.
-    - eapply asan_node_x_sound_XMemIsZero; xclose.
-    - eapply node_x_sound_XEnvScan_asan_gen; xclose.
-    - eapply node_x_sound_XPnScan_asan_gen; xclose.
-    - eapply x_sound_layout; xclose.
-    - eapply asan_node_x_sound_XIStrncpy; xclose.
-    - eapply asan_node_x_sound_XPopFree; xclose.
-    - eapply asan_node_x_sound_XSniff; xclose.
-    - eapply asan_node_x_sound_XHeapSort; xclose.
-  Qed.
+    ltac2:(KReplay.run1 (kr_c_AsanStartupB ()) [] "p%1p'2g0000p,3apcp,2spp,5rdrawp,4argvp,4envpp,3Hspp,3Hvap,2kbp,3efnO9g001MS10g002kg003Ng003lS11Q11Q11Q11Q11Q11g004QO1O1O1O1O1O1O1S12O1S13g0056S14g005PS15g0060S16p,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnf1f0O8g007HO3g007hg008Dg009^Q12f1O2O2pB1000i201apB1120i211EpB1121g00:Hp,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnO6Q10Q10Q13g00;fg00=CS17f2f1O3Q14Q15Q16p,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnf3f1O8Q16p,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnf2f1O8O3pB1000pB1120i222E'pB1122pB1121g00>\S18Q18g00@9g00A[S19p,5VSEGSg00C:S1:Q17g00DVS1;g00Eng00GJp,2kbO1O1S1<p,4SINVQ16p,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnO6S1=p,3FS0f0O:f0g00H@Q17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00J2Q17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00KdQ17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00MUQ17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00OFQ17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00Q:p,2spp,5rdrawp,4brk0p,5mbasep,4argvp,4envpp,2fsp,5stdinp,3FS0p,3Hspp,3Hvap,3Hvep,3uidp,2hwp,4Hfitp,3apcp,3gidp,6groupsp,3netp,2kbp,3nofp,4sigmp,3abtp,4urndp,3efnp,6sigdefp,7Hlaunchp,4Hlaup,5VSEGSp,8VSEGS_nxp,4SINVp,:SINV_SINV0p,:SINV_frameOQg00S6p,2spp,5rdrawp,4brk0p,5mbasep,4argvp,4envpp,2fsp,5stdinp,3FS0p,3Hspp,3Hvap,3Hvep,3uidp,2hwp,4Hfitp,3apcp,3gidp,6groupsp,3netp,2kbp,3nofp,4sigmp,3abtp,4urndp,3efnp,6sigdefp,4Hlaup,5VSEGSp,8VSEGS_nxp,4SINVp,:SINV_SINV0p,:SINV_framep,:SINV_agreeOQg00U1Q19p,5VSEGSQ1:Q17Q1;Q1<p,4SINVQ1=p,3FS0O9g00VYQ17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00XLQ17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<g00Z>Q17Q1;Q1<p,4SINVQ1=p,3FS0g00[kg00]Lg00_2f2p,:SINV_framep,5VSEGSp,8VSEGS_nxO=g00`XQ17Q1;Q1<p,4SINVQ1=f2f1p,:SINV_framep,:SINV_agreep,3FS0p,5VSEGSp,8VSEGS_nxO<i231xn01123000<000000000000000000000000pB0123i242AApB2124i252AHpB2125o").
+Qed.
 End XAll.
 
 Section Startup.

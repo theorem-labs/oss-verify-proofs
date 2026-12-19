@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanTMain2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanEntry.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanTMain2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainSF.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainSF AsanMainWF AsanMainP AsanLit AsanCpSW AsanPhases3 AsanPhCTA.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXGB.AsanMainSF FXGB.AsanMainWF FXGB.AsanMainP FXG.AsanLit FXGB.AsanCpSW FXGB.AsanPhases3 FXGB.AsanPhCTA.
 
 Module AsanPhKCA.
 (* [comment removed for export] *)
@@ -51,7 +52,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhases3.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanLit AsanCpSW AsanPhases3 AsanPhCTA.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXG.AsanLit FXGB.AsanCpSW FXGB.AsanPhases3 FXGB.AsanPhCTA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
@@ -62,9 +63,9 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanPhLeafA1h.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblML OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP.AsanMainG1F OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP.AsanPhases OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhases3.AsanPhases2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanLit OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanCpSW OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhases3 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhCTA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA0h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA0p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA1p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA2h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA2p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA3h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA3p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA4h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA4p.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblML OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP.AsanMainG1F OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP.AsanPhases OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhases3.AsanPhases2 OSSVerify.Proofs.fast_float.from_chars.lib.FXG.AsanLit OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanCpSW OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhases3 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhCTA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA0h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA0p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA1p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA2h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA2p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA3h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA3p OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA4h OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhLeafA1h.AsanPhLeafA4p.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require Import AsanPNodes.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcFam AcSubst AcMALlib.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcFam AACB.AcSubst AACB.AcMALlib.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -83,15 +84,15 @@ Module AsanPhKCACert.
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxCore.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChain FxChMain.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCAThm.AsanPhKCA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Lemma phca_ok : phca_res = Some nil.
 Proof. vm_cast_no_check (eq_refl (Some (@nil (sst * smodel * fstate * shp * ast)))). Qed.
 End AsanPhKCACert.
 
-Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblML OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry.AsanSegs OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanLit OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanCpSW OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhases3 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhCTA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCAThm.AsanPhKCA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCAThm.AsanPhKCACert.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcHA AcFam AcSubst AcMALlib AcFam2 AcFam2Ok.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblML OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry.AsanSegs OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainP OSSVerify.Proofs.fast_float.from_chars.lib.FXG.AsanLit OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanCpSW OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhases3 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhCTA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCAThm.AsanPhKCA OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPhKCAThm.AsanPhKCACert.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcHA AACB.AcFam AACB.AcSubst AACB.AcMALlib AACB.AcFam2 AACB.AcFam2Ok.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require Import AsanPNodes.
 Import ListNotations.
 Open Scope Z_scope.

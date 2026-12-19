@@ -16,7 +16,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg Lay
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA LibRepA StreamInitStaticA ShadowKitA A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShzArithA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ibiwA A_ibiwStmt A_i2wStmt InflateBackStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.BackInit Require StartAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ibiwStmt A_i2wStmt InflateBackStmtA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require InflateBackFrameA.
@@ -75,7 +76,7 @@ Proof.
  { exists SA_DS_FKC,fb,1024;split;[left;reflexivity|unfold Bk.ZSTRM_SIZE_BA;lia]. }
  assert (actual : bv_unsigned (wz sp)=sp) by (apply unsigned_lit;lia).
  eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.implMDA_mono.
- - eapply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.A_ibiwA.inflateBackInit_A_ok AI resv (ac_L F) R d s (ac_lb G++la) lbl (ac_fk G) m
+ - eapply (StartAsan.lower AI resv (ac_L F) R d s (ac_lb G++la) lbl (ac_fk G) m
      ra (wz sp) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 s0 s1 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc (ac_lo F) pv wb w);
      rewrite ?actual;first [exact reserve|exact Static.hook_clients|exact blocks|exact ef|exact ids|exact mi|exact rt|exact cfg_bytes|
        exact ra_ok|exact fc_ok|exact malloc_at|exact single|exact ver|exact versh|exact fresh|exact zsh|exact fake_cell|

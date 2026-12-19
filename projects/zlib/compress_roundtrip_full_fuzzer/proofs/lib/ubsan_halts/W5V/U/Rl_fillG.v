@@ -10,6 +10,7 @@
     The model is plain's [GzDA.DA_Model.rl_fill].  The statement is plain's over the U kit, plus the U-only premise
     [- 2^62 <= ds_block_start X < 2^62] that the UBSan fill_window's contract asks (as Hf_fillG).  NEW. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -121,8 +122,8 @@ Proof using All.
     1:{ rewrite ESP. Z.div_mod_to_equations. lia. }
     1:{ unfold dlay_belowG. lia. } 1:{ exact IO. } 1:{ apply FWOK. lia. } 1:{ exact AIN. } 1:{ exact BSR. } 1:{ reflexivity. }
     name_mem mA. rewrite ESP in PC.
-    lazymatch goal with H : DREPG _ _ (fill_window X) |- _ => rename H into DR1 end.
-    lazymatch goal with H : dszG (fill_window X) WS HS LB |- _ => rename H into SZ1 end.
+    lazymatch goal with H : ReturnFrame.window _ (Some _) (fill_window X) |- _ =>
+      destruct H as [DR1 [SZ1 ?]] end.
     assert (SI1 : RINVG L WS HS LB flush rest0 lo r fj me (fill_window X) mA).
     { split; [exact DR1|]. split; [exact SZ1|]. split; [unfold dout, outv; rewrite EO; exact DOUT|].
       split; [rewrite EO; exact ROOM|].

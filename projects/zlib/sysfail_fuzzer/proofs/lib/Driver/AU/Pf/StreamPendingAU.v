@@ -1,11 +1,12 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Pending Require ReadPendingCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SerializerFrameContextAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU SAUSpInv SAUSpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA ZtRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA A_vnvA A_serKeptA LibRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_leafStmt A_irwStmt A_pureA ZiPureStmtA ZiRepA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdStmtA A_dbStmt A_dbA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdStmtA A_dbStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require StreamAccessAU StreamContextAU StreamViewAU StreamLocalsAU DescriptorLocalsAU SerializerStateAU SerializerGeometryAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU Require ZtInvU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts.
@@ -29,7 +30,7 @@ Module Loc:=StreamLocalsAU.
 Local Notation LIB:=LibRepFullA.librepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require StreamObjectsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require StreamOutputAU StreamLeafAU SerializerSetupAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdPendingA2 ZdStmt2A.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdStmt2A.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateApi2.
 Section Pending.
 Context {rc:runConstT}.
@@ -78,7 +79,7 @@ Proof.
       ltac:(eapply C.stack_range;[exact F0|geom])) as [AP FPR].
  assert (PRE0 : ZdStmtA.zd_preA m (sp-16) (wz sp) ra fc 16).
  { eapply (C.pre AI F R d st c LA LBL errv f m0 md hdr sav MO acc m (sp-16) 16 ra fc);first [exact F0|exact FC|exact RA|geom]. }
- pose proof (ZdPendingA2.deflatePending_stmtA_ok R lm ha m FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 (sp-16) pv (f+128) (f+144) z ds (wz 0) (wz 0) REP PRE0 AP FPR PD BD ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(geom) ltac:(geom) ltac:(left;geom) ltac:(left;geom) ltac:(left;lia)) as EX.
+ pose proof (ReadPendingCombined.lower R lm ha m FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 (sp-16) pv (f+128) (f+144) z ds (wz 0) (wz 0) REP PRE0 AP FPR PD BD ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(geom) ltac:(geom) ltac:(left;geom) ltac:(left;geom) ltac:(left;lia)) as EX.
  specialize (EX ltac:(intros x H;apply (StreamOutputAU.separated AI F R (psa_m st) m f pv LA LBL (d_blocks d) _ HEAP OBJ);right;lia) PS BS).
  destruct (DeflateApi2.deflatePending14_m ds) as [[v p] b] eqn:EQ.
  eapply evtF_cut;[exact EX|].

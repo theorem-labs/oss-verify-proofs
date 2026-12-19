@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceF
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA ASpPresSAU A_nsiteS A_zallocA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipReadQueriesAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A39_note.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslState DslBytes.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Arr.
@@ -78,7 +79,7 @@ Proof.
     result bytes g' dx sx Rx mx positive facts.
   pose proof (proj2 (proj1 (DriverAstrRepAU.cells _ _ _ _ _ _) original_mem)) as original_buffer.
   pose proof src as (pos & slot & number & kind & payload & entry & pointer).
-  set (filed:=SA_A37_proof.hs37 idx (DslState.h_n e) g' dx).
+  set (filed:=ShadowGzipHandle.store idx (DslState.h_n e) g' dx).
   destruct facts as (k & cx & mm & fcx & frx & ra & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u0 & u1 & u2 & u3 & u4 & u5 & u6
     & -> & form & (range & count & size & octets & data) & fk & fpx & memx & real & fakex & saved & delta & budget & invariant & selected & ptr & retain).
   fold filed in memx,delta,invariant,selected.

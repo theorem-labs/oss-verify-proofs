@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DeflKit6aE to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/DeflKit6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -17,6 +18,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import
   ZIface ZChkAdl DeflateState Trees TreeModel SendModel DeflateLz DeflateBlk LmatchModel FillWinModel.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S Require Import DS6 DeflSlow6_1_free DeflSlow6_4_free.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a DS6a DKBase6a TreesRod6a TreesApi6a TrApi6a DeflBlkApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DeflBlkApi6aE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import ZsPtrsZin0S.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Workspace.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -170,24 +172,16 @@ Lemma out_GDo : forall st x, in_franges (GDo st) x -> Z.of_nat (length (cs_out_r
 Proof. intros st x Hx Hle. exact (out_GD x (GDo_GD st x Hx Hle)). Qed.
 
 Definition CST (w pv hd : arr) (st : cstrm) : Prop :=
-  arr_len w = 2 * ws /\ arr_len pv = ws /\ arr_len hd = hs /\ cs_input st = cs_input (ds_strm ds)
-  /\ Z.of_nat (length (cs_out_rev st)) + cs_avail_out st = OLEN0 + AV0
-  /\ 0 <= cs_avail_out st /\ OLEN0 <= Z.of_nat (length (cs_out_rev st)).
+  DeflateTransfer.Workspace.sizes ws hs ds OLEN0 AV0 w pv hd st.
 
 Definition RZmisc (m1 m : word -> option byte) (st : cstrm) : Prop :=
-  rod6a m /\ ROM m /\ agree_out (GDo st) m1 m /\ mapped m (sp - K) K /\ (forall x, mem x <> None -> m x <> None).
+  DeflateTransfer.Workspace.surroundings rod6a ROM mem sp K (GDo st) m1 m.
 
 Definition RZ (m1 m : word -> option byte) (w pv hd : arr) (st : cstrm) : Prop :=
-  cells s6a_segs m W 1 1 (arr_len w) (arr_get w)
-  /\ cells s6a_segs m PV 2 2 (arr_len pv) (arr_get pv)
-  /\ cells s6a_segs m HD 2 2 (arr_len hd) (arr_get hd)
-  /\ zsl_scalars s6a_segs m strm zp S st /\ zsl_input s6a_segs m zp st /\ zsl_outA6a m zp st
-  /\ RZmisc m1 m st
-  /\ CST w pv hd st.
+  DeflateTransfer.Workspace.buffers s6a_segs W PV HD strm zp S zsl_outA6a RZmisc CST m1 m w pv hd st.
 
 Definition DI (m1 m : word -> option byte) (X : deflate_state) : Prop :=
-  BRm m X /\ RZ m1 m (ds_window X) (ds_prev X) (ds_head X) (ds_strm X)
-  /\ (ds_w_size X = ws /\ ds_hash_size X = hs /\ ds_lit_bufsize X = lbs).
+  DeflateTransfer.Workspace.owns BRm RZ ws hs lbs m1 m X.
 
 Lemma RZmisc_st : forall m1 m (b : Z) bs st,
   RZmisc m1 m st ->
@@ -197,25 +191,19 @@ Lemma RZmisc_st : forall m1 m (b : Z) bs st,
   (forall x : word, b <= bv_unsigned x < b + Z.of_nat (length bs) -> m x <> None) ->
   RZmisc m1 (wbytes m (zw b) bs) st.
 Proof.
-  intros m1 m b bs st (HRC & HRD & HAG & MF & HGR) Hb0 Hb1 HG Hol Hm. unfold RZmisc.
-  split; [apply (trees_rod_clear_wr R6a _ _ HRC);
-         (apply wr_ok_wbytes; [apply wr_ok_refl | exact Hm | lia | lia])|].
-  split.
-  { apply (proj1 HRL m _ HRD). intros x Hx.
-    assert (Hag1 : agree_out [(b, Z.of_nat (length bs))] m (wbytes m (zw b) bs)).
-    { apply agree_out_wbytes; try lia; [apply agree_out_refl | apply sub_franges_here; lia]. }
-    apply Hag1. intros Hin. cbn in Hin. apply (GDo_img st (bv_unsigned x)); [apply HG; cbn; lia | exact Hol | exact Hx]. }
-  split; [apply agree_out_wbytes; try lia; [exact HAG | exact HG]|].
-  split; [apply mapped_wbytes; exact MF|].
-  intros x Hx; apply wbytes_grows; exact (HGR x Hx).
+  intros m1 m b bs st State Hb0 Hb1 HG Hol Hm.
+  refine (DeflateTransfer.Workspace.store rod6a ROM mem sp K (GDo st) m1 m b bs _
+    (proj1 HRL) State Hb0 Hb1 HG _ _).
+  - intros x Hx. exact (GDo_img st _ Hx Hol).
+  - destruct State as [HRC _]. apply (trees_rod_clear_wr R6a _ _ HRC);
+         (apply wr_ok_wbytes; [apply wr_ok_refl | exact Hm | lia | lia]).
 Qed.
 
 Lemma RZmisc_mono : forall m1 m st st',
   RZmisc m1 m st -> Z.of_nat (length (cs_out_rev st)) <= Z.of_nat (length (cs_out_rev st')) -> RZmisc m1 m st'.
 Proof.
-  intros m1 m st st' (HRC & HRD & HAG & MF & HGR) Hle. unfold RZmisc.
-  split; [exact HRC|]. split; [exact HRD|]. split; [| split; [exact MF | exact HGR]].
-  intros x Hx. apply HAG. intros Hin. apply Hx. exact (GDo_mono st st' _ Hin Hle).
+  intros m1 m st st' State Hle.
+  exact (DeflateTransfer.Workspace.extend rod6a ROM mem sp K State (fun x Hin => GDo_mono st st' x Hin Hle)).
 Qed.
 
 Lemma RZmisc_eqo : forall m1 m st st',

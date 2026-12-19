@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/B/I_amemcpyw2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and numbers changed; 24 of its 38 lines of code are new or changed and 138 lines of the source are left out. *)
 
+(* Modified by Theorem Labs, 2026-12. Link the scalar compressBound contract. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Length Size.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -23,23 +25,19 @@ Local Ltac mem_after_store ::= mem_after_store_fast.
 Local Notation wz := (Z_to_bv 64).
 Local Transparent the_zapi.
 
+Local Definition bound_image :=
+  Size.load (Z_to_bv 64 e_compressBound) ret_pc (seg_rom bsegs)
+    (mem_inv bsegs) mkR MS (evt bsegs) (evt_mono bsegs).
+
+Lemma bound_link : Size.contract bound_image.
+Proof. Size.prove bound_image ltac:(do 11 zstep; apply evt_done). Qed.
+
 Theorem compressBound_proofA : compressBound_stmtA.
 Proof.
-  unfold compressBound_stmtA. intros until n. intros Hn -> MI. unfold e_compressBound.
-  (* c43, 1.4 compressBound (0x85858): srl a1,12; srl a2,14; srl a3,25; add; add; add; addi 13;
-     sltu a0,a1,a0 (bound < n); neg; or; ret: the saturating bound | -(bound <u n); the model is sat_bound64 *)
-  do 11 zstep.
-  apply evt_done. do 15 eexists. split; [reflexivity|].
-  intros Hb.
-  assert (RB : 0 <= n + Z.shiftr n 12 + (Z.shiftr n 14 + Z.shiftr n 25) + 13 < 18446744073709551616)
-    by (rewrite !Z.shiftr_div_pow2 by lia; lia).
-  rewrite (Z.mod_small _ _ RB).
-  replace (n + Z.shiftr n 12 + (Z.shiftr n 14 + Z.shiftr n 25) + 13 <? n) with false
-    by (symmetry; apply Z.ltb_ge; rewrite !Z.shiftr_div_pow2 by lia; lia).
-  change ((0 + - Z.b2z false) mod 18446744073709551616) with 0. rewrite Z.lor_0_l.
-  cbn [z_bound the_zapi zinst]. unfold compressBound_m, sat_bound64.
-  rewrite wrap64_id by (rewrite !Z.shiftr_div_pow2 by lia; lia).
-  replace (n + Z.shiftr n 12 + Z.shiftr n 14 + Z.shiftr n 25 + 13 <? n) with false
-    by (symmetry; apply Z.ltb_ge; rewrite !Z.shiftr_div_pow2 by lia; lia).
-  f_equal; lia.
+  unfold compressBound_stmtA. intros until n. intros Hn -> MI.
+  refine (Size.project bound_image bound_link
+    (Size.pack m F fc ra sp gp tp t0 t1 t2 s0 s1
+       a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+    n (fun a => 1 <= n <= ZH_MAX -> a = Z_to_bv 64 (z_bound the_zapi n)) Hn MI _).
+  intro. f_equal. symmetry. first [exact (Length.saturated n 18446744073709551615 Hn) | exact (Length.wrapped n Hn)].
 Qed.

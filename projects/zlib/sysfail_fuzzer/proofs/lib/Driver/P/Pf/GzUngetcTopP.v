@@ -27,7 +27,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzRdOpsRdUP Gz
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadPW2 GzReadPW2C GzLoopTurnP GzFetchTurnP GzGrantLaws.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadSzPf GzEAKeepLoad GzGrowS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadRunPd GzReadRunL GzReadSkipNx GzErrorRun.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadLoopD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzUngetcSkipS GzUngetcSkipFetchP GzUngetcSkipEofP GzUngetcSkipP
   GzUngetcEofTailP.
 Import ListNotations.
@@ -297,7 +297,7 @@ Section TopG.
     intros sf f g2 HI. unfold GzUngetcRunS.ug_skp. pose proof (GzReadSkipW.psiL_range g2) as PR.
     destruct (negb (gz_skip g2 =? 0)).
     - unfold GzReadM.gz_skip_m.
-      eapply GzRunFacts.gz_runL_weaken; [| | | exact (GzReadLoopD.gz_skip_loop_runL (@GzReadFuel.rd_look StrError.strerror_m)
+      eapply GzRunFacts.gz_runL_weaken; [| | | exact (GzReadLoopDS.gz_skip_loop_runL (@GzReadFuel.rd_look StrError.strerror_m)
           (@GzReadFuel.rd_decomp StrError.strerror_m f) f GzReadRunL.gz_psiL GzReadSkipW.INVW
           (GzReadSkipW.fetch_inst GzReadRunPd.gz_fetch_runPdL f) GzReadSkipW.INVW_msgok GzReadSkipW.INVW_path
           GzReadSkipW.INVW_skip_have GzReadSkipW.psiL_skip_have GzReadSkipW.psiL_nonneg GzReadSkipW.psiL_eofmsg

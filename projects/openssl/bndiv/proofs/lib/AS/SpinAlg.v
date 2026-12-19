@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (a node's new sys_rob premise, via RomBase; write's new `access_okb` premise; munmap's error arm in node_munmap and srz_munmap; the place_declined_b premise of mmap; spin_shape lemmas over the run's segment list `run_segments`). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -10,8 +11,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import
-  SimInv ExitSim CatSim MmapSim ShapeAlg DivergeSim LazyFrame SymTac.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import
+  VCommon.SimInv AS.ExitSim AS.CatSim AS.MmapSim AS.ShapeAlg AS.DivergeSim AS.LazyFrame AS.SymTac.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Cfg Require RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

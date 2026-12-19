@@ -5,7 +5,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require RoAdapt.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require A.Spec.StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import memset_c memset_ro_c memset_ro.
 Import ListNotations.
 Open Scope Z_scope.

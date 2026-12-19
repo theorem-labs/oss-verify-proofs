@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 (* [comment removed for export] *)
 
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BgBnAsan Require Import LibKitA ARun Bn
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnAsan Require BnRepDefs BnRepA BnIfaceA.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnAsan Require Import W_ctx_getA.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRepA Require Import BgRepDefs BgRep BgLayer BgIface.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require Import BgLeaves BgLive DivModel.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnRU.BgLeaves BgBnR.BgLive BgBnR.DivModel.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnR2 Require W_mul.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnRA Require Import BnAKitAF BnCallAF W_callsAF W_expandAF W_lshiftAF W_copyAF W_ctxAF W_ctx_endAF W_ctx_getAF W_div_tailAF W_div_padAF W_divAF W_bndivAF W_mulAF W_mulA2F ExpKitAF MulOneKitAF.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnRA Require MulOneCoreA.

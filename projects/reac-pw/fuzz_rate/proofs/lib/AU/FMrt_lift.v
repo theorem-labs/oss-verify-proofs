@@ -25,6 +25,7 @@
    - A body walk of lib/A/Bz (its own copy of `evt`) is read the same way (srr_of_canon_bz). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMrt_lift.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMrt_lift.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMrt_lift.v keeps its donor's comment text) is kept as lib/A/FMrt_lift.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -39,7 +40,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.MState.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.RegisterBridge.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -49,7 +50,7 @@ Module LE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

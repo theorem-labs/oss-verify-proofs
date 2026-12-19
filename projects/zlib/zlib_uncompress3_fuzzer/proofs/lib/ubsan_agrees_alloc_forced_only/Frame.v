@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+(* Modified by Theorem Labs, 2026-12. Use spatial locality for word ranges. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Framework Require WordFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec CatExec StoreOk.
@@ -35,28 +37,23 @@ Definition frame_mod (mem mem' : word -> option byte) (rs : list (word * Z)) : P
   (forall a, outside a rs -> mem' a = mem a) /\ mem_grows mem mem'.
 
 Lemma frame_mod_refl : forall mem rs, frame_mod mem mem rs.
-Proof. intros. split; [intros; reflexivity | apply mem_grows_refl]. Qed.
+Proof. intros m rs. exact (WordFrame.same (fun x => outside x rs) m). Qed.
 
 Lemma frame_mod_weaken : forall mem mem' rs rs',
   (forall a, outside a rs' -> outside a rs) -> frame_mod mem mem' rs -> frame_mod mem mem' rs'.
-Proof.
-  intros mem mem' rs rs' Hw [He Hg]. split; [|exact Hg]. intros a Ha. apply He, Hw, Ha.
-Qed.
+Proof. intros m n rs ss. exact (WordFrame.restrict (fun x => outside x rs) (fun x => outside x ss) m n). Qed.
 
 Lemma frame_mod_trans : forall m1 m2 m3 rs1 rs2,
   frame_mod m1 m2 rs1 -> frame_mod m2 m3 rs2 -> frame_mod m1 m3 (rs1 ++ rs2).
-Proof.
-  intros m1 m2 m3 rs1 rs2 [E1 G1] [E2 G2]. split.
-  - intros a Ha. apply outside_app in Ha as [H1 H2]. rewrite (E2 a H2). apply E1, H1.
-  - eapply mem_grows_trans; eassumption.
-Qed.
+Proof. intros m n p rs ss.
+  exact (WordFrame.compose (fun x => outside x rs) (fun x => outside x ss)
+    (fun x => outside x (rs ++ ss)) m n p (fun x => proj1 (outside_app x rs ss))). Qed.
 
 Lemma frame_mod_trans_same : forall m1 m2 m3 rs,
   frame_mod m1 m2 rs -> frame_mod m2 m3 rs -> frame_mod m1 m3 rs.
-Proof.
-  intros m1 m2 m3 rs H1 H2. eapply frame_mod_weaken; [| exact (frame_mod_trans _ _ _ _ _ H1 H2)].
-  intros a Ha. apply outside_app. tauto.
-Qed.
+Proof. intros m n p rs.
+  exact (WordFrame.compose (fun x => outside x rs) (fun x => outside x rs)
+    (fun x => outside x rs) m n p (fun x H => conj H H)). Qed.
 
 Lemma wbytes_outside : forall bs m (base a : word),
   ~ in_rng a base (Z.of_nat (length bs)) ->
@@ -88,19 +85,7 @@ Lemma frame_mod_rdn : forall segs mem mem' rs n (a : word),
   (forall i, (0 <= i < Z.of_nat n)%Z -> outside (Z_to_bv 64 (bv_unsigned a + i)) rs) ->
   (bv_unsigned a + Z.of_nat n <= 2 ^ 64)%Z ->
   rdn segs mem' a n = rdn segs mem a n.
-Proof.
-  intros segs mem mem' rs n. induction n as [|n IH]; intros a Hf Ho Hb; [reflexivity|].
-  cbn [rdn]. pose proof (u64_range a).
-  assert (Ha : mem' a = mem a).
-  { pose proof (Ho 0%Z ltac:(lia)) as H0. rewrite Z.add_0_r, Z_to_bv_bv_unsigned in H0.
-    eapply frame_mod_byte; eassumption. }
-  rewrite Ha.
-  destruct n as [|n'].
-  - reflexivity.
-  - assert (Ha1 : bv_unsigned (a + 1) = (bv_unsigned a + 1)%Z) by (apply u_add1; lia).
-    rewrite (IH (a + 1) Hf).
-    + reflexivity.
-    + intros i Hi. rewrite Ha1. replace (bv_unsigned a + 1 + i)%Z with (bv_unsigned a + (1 + i))%Z by lia.
-      apply Ho. lia.
-    + rewrite Ha1. lia.
-Qed.
+Proof. intros segs m m' rs n a.
+  refine (WordFrame.read (rdn segs) (fun _ _ _ => eq_refl) _ u_add1
+    (fun x => outside x rs) m m' n a).
+  intros u v x k E IH. cbn [rdn]. rewrite E, IH. reflexivity. Qed.

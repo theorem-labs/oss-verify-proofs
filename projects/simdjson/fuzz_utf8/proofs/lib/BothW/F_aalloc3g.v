@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import ITree Nodes Deco
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import STree AsanCtrl.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import BImg AProto ABase.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import AKit AKit2 ABytes AModelFacts APrimFacts F_memsetZ F_aunwind F_aalloc_s F_aalloc3 F_acache3 F_aclass2.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.AKit BothW.AKit2 BothW.ABytes AsanW.AModelFacts AsanW.APrimFacts BothW.F_memsetZ BothW.F_aunwind BothW.F_aalloc_s BothW.F_aalloc3 BothW.F_acache3 BothW.F_aclass2.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 (* [comment removed for export] *)
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.

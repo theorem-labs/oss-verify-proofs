@@ -65,7 +65,7 @@ Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRocDSU.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.LawTsysSU.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.LibRepTsysU.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.F_vfprintf.
-Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzClearerrPfU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClear Require ClearUbsan.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.SU_A04_proof.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.SU_A56_proof.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.ZtErrnoRngU.
@@ -168,7 +168,7 @@ Section ArmU56.
     - first [reflexivity | (vm_compute; reflexivity)].
     - p3law.
     - p3law.
-    - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzClearerrPfU.gzclearerr_stmtSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzClearerrPfU.gzclearerr_stmtSU_proof; p3leafS) ].
+    - exact ClearUbsan.lower.
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzHinvMsgSU.gz_hinv_errmsgCU | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzHinvMsgSU.gz_hinv_errmsgCU; p3leafS) ].
   Qed.
 End ArmU56.

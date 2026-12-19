@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12: use the common buffer contract at the size_t entry. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binding Width.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Uncompress Require Link Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_iface.                                                                            
                                                                                                                        
                                                                                                                        
@@ -671,6 +674,31 @@ Section MainE.
                                                                                                                         
                                                                                                                        
                                                                                        
+  Definition inner_link :
+    Contracts.Uncompress.Link.binding (Contracts.Uncompress.Ubsan.effects_at Width.SizeT) (Contracts.Uncompress.Ubsan.image_at Width.SizeT).
+  Proof.
+    refine (Binding.bind (Contracts.Uncompress.Ubsan.realize_at Width.SizeT) (Contracts.Uncompress.Ubsan.from_machine Width.SizeT _)).
+    intros s Pre. destruct s as [mo d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src slc dlen inb junk errv].
+    cbn [Contracts.Uncompress.Ubsan.native_pre_at] in Pre.
+    destruct Pre as (H0 & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12 & H13 & H14 & H15 & H16 & H17 & H18 & H19 & H20 & H21 & H22 & H23 & H24 & H25 & H26 & H27 & H31 & H32 & H33 & H35 & H36 & H37 & H41 & H42 & H43 & H44 & H46 & H47 & H48 & H50 & Extra).
+    destruct slc as [slc|]; [|contradiction].
+    destruct Extra as (H28 & H29 & H30 & H34 & H38 & H39 & H40 & H45 & H49).
+    exact (uncompress2z_e_proof d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src slc dlen inb junk errv H0 H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12 H13 H14 H15 H16 H17 H18 H19 H20 H21 H22 H23 H24 H25 H26 H27 H28 H29 H30 H31 H32 H33 H34 H35 H36 H37 H38 H39 H40 H41 H42 H43 H44 H45 H46 H47 H48 H49 H50).
+  Defined.
+
+  Lemma inner_call : uncompress2z_stmtU_e.
+  Proof.
+    intros d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src slc dlen inb junk errv. intros.
+    refine (Contracts.Uncompress.Ubsan.lower_at Width.SizeT (Binding.callbacks inner_link)
+      (Contracts.Uncompress.Ubsan.mk_call Binding.witness
+        d st LB m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 FR fc lo ab dst dlc src (Some slc) dlen inb junk errv) _).
+    cbn [Contracts.Uncompress.Ubsan.native_pre_at]. Binding.discharge.
+  Qed.
+
   Theorem uncompress2_e_proof : ZcStmtDUE.uncompress2_stmtU_e.
   Proof.
     unfold ZcStmtDUE.uncompress2_stmtU_e, ZcStmtDU.U_UNCOMPRESS2.
@@ -728,7 +756,7 @@ Section MainE.
     match type of FS1 with rw_cells _ _ ?A _ => replace A with (bv_unsigned sp + -24) in FS1 by (cbn; lia) end.
                                   
     assert (USP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -48)) = bv_unsigned sp + -48) by (apply unsigned_lit; lia).
-    pose proof (uncompress2z_e_proof d st LB m1 (Z_to_bv 64 (addr! (AddrUS.f_uncompress2 + 0x4c))) (Z_to_bv 64 (bv_unsigned sp + -48)) gp tp
+    pose proof (inner_call d st LB m1 (Z_to_bv 64 (addr! (AddrUS.f_uncompress2 + 0x4c))) (Z_to_bv 64 (bv_unsigned sp + -48)) gp tp
                   t0 t1 t2 (Z_to_bv 64 slc) (Z_to_bv 64 dlc) a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
                   lo ab dst (bv_unsigned sp + -32) src (bv_unsigned sp + -40) dlen inb junk errv) as INNER.
     rewrite !USP in INNER.
@@ -892,7 +920,7 @@ Section MainE.
     match type of FS1 with rw_cells _ _ ?A _ => replace A with (bv_unsigned sp + -16) in FS1 by (cbn; lia) end.
                                   
     assert (USP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -32)) = bv_unsigned sp + -32) by (apply unsigned_lit; lia).
-    pose proof (uncompress2z_e_proof d st LB m1 (Z_to_bv 64 (addr! (AddrUS.f_uncompress + 0x34))) (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp
+    pose proof (inner_call d st LB m1 (Z_to_bv 64 (addr! (AddrUS.f_uncompress + 0x34))) (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp
                   t0 t1 t2 (Z_to_bv 64 dlc) s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
                   lo ab dst (bv_unsigned sp + -24) src (bv_unsigned sp + -32) dlen inb junk errv) as INNER.
     rewrite !USP in INNER.

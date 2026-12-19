@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipDriverInputAU.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceF
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzRhinvCAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require InitMem.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require PublicWriteCallAU GzipPrintShadowAU WriterDirectAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintShadowAU WriterDirectAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzSlotLeafSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require SysCellsP GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
@@ -39,7 +40,7 @@ Section Call.
   #[local] Abbreviation gd := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.GzRepsCAU.gz_defrepCA.
   #[local] Abbreviation gi := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.GzRepsCAU.gz_infrepCA.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzRhinvCAU.gz_rhinvCA.
-  Hypothesis GZWRITE44 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.PublicWriteCallAU.entry RESV.
+  Hypothesis GZWRITE44 : GzipPublic.Spec.contract (GzipPublic.Combined.image RESV).
   Hypothesis LR_GZ44 : SAU_A53_slot.slot_rep53_law librep gr gd gi.
   Hypothesis LR_BLKS44 : write_blocks44 librep.
   Hypothesis ACI_DSLC : write_aci44 AI.
@@ -87,7 +88,7 @@ Section Call.
     assert (LEN : 0 <= len < 2^32) by (unfold len, write_len44; destruct sent; [unfold GzWriteArmS.GZW_SENT_LEN|]; lia).
     assert (LGOOD : 0 < len < 2^31 -> len = n) by (unfold len, write_len44; destruct sent; [unfold GzWriteArmS.GZW_SENT_LEN; lia|reflexivity]).
     pose proof write_scio_range44 as (BP & BE & BH).
-    assert (READY := GZWRITE44 (w44 SAU_A44_pc.SA44_RET_GZW) (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A)
+    assert (READY := GzipPublic.Combined.lower RESV GZWRITE44 (w44 SAU_A44_pc.SA44_RET_GZW) (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A)
       t0 t1 t2 (w44 (ac_sp F)) (w44 (ac_s1 F)) (w44 pv) (w44 SAU_A44_pc.SA44_SCIO)
       (w44 (if Z.b2z sent =? 0 then n else -2^31)) a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 FB)
       (w44 (FB+192)) (w44 n) (w44 pv) (w44 (Z.b2z sent)) s9 s10 (w44 (V_A F)) t3 t4 t5 t6 FR fc m (ac_L F) RNG s d

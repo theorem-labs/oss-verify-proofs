@@ -2,7 +2,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import A.Spec.StrFun.
 Import ListNotations.
 Open Scope Z_scope.
 

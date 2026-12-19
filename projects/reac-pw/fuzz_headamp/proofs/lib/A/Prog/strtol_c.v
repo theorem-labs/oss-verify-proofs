@@ -7,11 +7,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Bz/A/I_strtolw.v, with its module paths, module names and addresses changed; 23 of its 43 lines of code are new or changed and 162 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Prog/strtol_c.v; module paths changed to reac-pw/fuzz_headamp; 3 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Spec Require Import CType.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import U.Spec.CType.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Prog Require Import __intscan_c.
 Import ListNotations.
 Open Scope Z_scope.

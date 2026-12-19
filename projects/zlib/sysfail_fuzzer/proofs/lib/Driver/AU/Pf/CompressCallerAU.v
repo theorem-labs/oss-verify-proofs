@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Combined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem AddrEval.
@@ -9,7 +10,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsD
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface Deflate.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A02_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sites Require compressBound_siteSA_proof.
 Import ListNotations.
 Local Open Scope Z_scope.
 #[local] Abbreviation wz := (Z_to_bv 64).
@@ -242,7 +242,7 @@ Lemma stage_return_to_flag m len ra a1 a2 a3 s5 input_register s9 :
   evtF segments R Q (entry_state m after_stage ra (wz len) a1 a2 a3 s5 s6 s7 input_register s9).
 Proof.
   intros len_range next. unfold entry_state, after_stage, after_bound_flag in *.
-  do 2 zstep. eapply compressBound_siteSA_proof.compressBound_siteSA.
+  do 2 zstep. eapply Combined.compress_bound.
   - change (Z.of_N DslZlib.SC_IN) with 8192 in len_range. lia.
   - intros b1 b2 b3.
     rewrite ret_pc_even by (vm_compute; intuition congruence).

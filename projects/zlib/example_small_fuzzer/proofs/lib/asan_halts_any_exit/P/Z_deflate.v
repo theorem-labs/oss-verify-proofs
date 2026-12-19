@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_deflate.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 9 of its 333 lines of code are new or changed and 5 lines of the source are left out. *)
 
 
+(* Modified by Theorem Labs, 2026-12. Expose the shared stream assertion at the representation rewrite. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image Arr Frame Mem MState.
@@ -220,7 +221,7 @@ Section CLOSE.
   Proof using. 
     intros R RD. unfold deflate_stmt. intros until B.
     intros ZP ZR PB PF PD PD2 CO CL CP CP2 HAI HTIN HAO HFL SEPC SEPD CIMG SBC SBD SDC ROOM ZLS SIF STK CEIL GLO LOSP SP16 SPB B63 MI -> ->.
-    rewrite RD in ZR. unfold deflate_post. rewrite RD.
+    rewrite RD in ZR. unfold deflate_post. Zlib_iface.expose_stream_state. rewrite RD.
     cbn [d_total_in d_total_out d_deflate the_zapi zinst] in *.
     destruct ZR as (L & sa & b & ELB & ES & DQ & DR & PT & DCL & ZOK). subst LBz.
     assert (HDL : Prelim.zlength d < 2 ^ 63) by (clear - PD PD2; lia).

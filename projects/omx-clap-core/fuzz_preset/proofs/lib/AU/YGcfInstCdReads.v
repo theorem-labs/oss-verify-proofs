@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/YGcfInstCdReads.v (file sha256 6291faa98741) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its image-row names to preset's (ReplyImg_* -> PresetImg_*, *reply -> *preset); its 10 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 1 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b (second hand of the lane): lane B1 slice H3's read
    fields of the CacheDealloc walk (DMcdR.v) at the cf instance, ARXr := YGcfInstDrainR.ARXr_cf
    at reply B's image (AGif2cgif.AImg_cgif; DMcdR is stated over world tfibsegs and the image cover / TSD slot).
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YFg7 YFgk Y
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YFfh.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require DMwalkIF DMcdR. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfInstBase.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfImgRows.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require YGcfInstDrainCg. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfInstDrainCm. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require YGcfInstDrainCn FGcN. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YFl1.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require A.YGcfInstDrainCg. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfInstDrainCm. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require A.YGcfInstDrainCn AU.FGcN. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YFl1.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YG0b YA05 YA09 YG0g YG0j YK0g YGcfXs YGcfXsMapped YGcfRoomCf YGcfCker.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

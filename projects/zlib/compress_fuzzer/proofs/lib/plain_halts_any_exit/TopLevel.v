@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer; the transfer lemmas adapted from projects/simdjson/fuzz_parser/proofs/lib/TopLevel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67. *)
 (* the shared part (everything above the image lines) restated at rocq-LPS .
    At a run reads every step against [run_segments segs inp sp mbase = segs ++ vdso_segments ...]
    (Run.v l.328) and starts from [with_vdso (vdso_run_init (ed_vdso draw)) (init_model ...)] (Run.v l.1435).
@@ -18,7 +18,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
 Import ListNotations.
 Open Scope bv_scope.
 
@@ -487,8 +487,8 @@ Proof.
              Himpl' Hleaves (mo0_not_halted _ _ _ _) Hminv Hsafe).
 Qed.
 
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_compress_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require Import Tgt_compress_fuzzer_ubsan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Module SrcP := Src_zlib_compress_fuzzer_repro.
 

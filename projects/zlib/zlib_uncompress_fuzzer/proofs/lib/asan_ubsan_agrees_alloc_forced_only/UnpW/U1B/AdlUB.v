@@ -1,4 +1,6 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -9,7 +11,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_fo
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.UnpW.BothW Require Import BImg RtCells ABase.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.UnpW.U1B Require Import U2BObj AdlUBIface.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.UnpW.CkUB Require CkBImg CkBShadow CkBIface AdlB_wrap AdlB_z.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.UnpW.CkUB Require CkBImg CkBShadow CkBIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Adler Require CombinedWindow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -19,7 +22,7 @@ Section CANSEC1. Context {rc : runConstT}.
 
 Theorem adler32_U : adler32_stmtU.
 Proof.
-  pose proof (AdlB_wrap.adler32_proofA AdlB_z.adler32_z_proofA) as H. unfold CkBIface.adler32_stmtA in H.
+  pose proof CombinedWindow.adler32_A as H. unfold CkBIface.adler32_stmtA in H.
   unfold adler32_stmtU. intros until bs. intros MI ST LOS KH GOT SHB A0 AR A1 A1R AL A2 VR VM BUF BR UNP RA RSH RI RSTK.
   eapply evtF_mono.
   - eapply (H RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m lo adler A v bs);
@@ -31,7 +34,7 @@ Qed.
 
 Theorem adler32_null_U : adler32_null_stmtU.
 Proof.
-  pose proof (AdlB_wrap.adler32_null_proofA AdlB_z.adler32_z_null_proofA) as H. unfold CkBIface.adler32_null_stmtA in H.
+  pose proof CombinedWindow.adler32_null_A as H. unfold CkBIface.adler32_null_stmtA in H.
   unfold adler32_null_stmtU. intros until lo. intros MI ST LOS KH GOT SHB A1 A2 RI RSTK.
   eapply evtF_mono.
   - eapply (H RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m lo); try eassumption.

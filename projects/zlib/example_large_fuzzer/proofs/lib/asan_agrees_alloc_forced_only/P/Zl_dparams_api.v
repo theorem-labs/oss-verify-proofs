@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_large_fuzzer. *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Segment.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image Arr Frame Mem MState.
@@ -116,7 +119,9 @@ Section CLOSE.
   Proof.
     intros R RD. unfold deflateParams_stmt. intros until B.
     intros ZP ZR PB PF PNI PNI2 CO CL CNO CNO2 HIL HAO T1 T2 T3 T4 HLS SEPO SEPI CIMG SBO SBI SIO ZLS SIF STK CEIL GLO LOSP SP16 SPB B63 MI -> -> ->.
-    rewrite RD in ZR. unfold deflateParams_post. rewrite RD.
+    rewrite RD in ZR. unfold deflateParams_post.
+    cbv beta iota delta [Segment.push Spatial.holds Private.direct Private.shadow].
+    rewrite RD.
     unfold dsl_tin, dsl_tout in *. cbn [dl_params the_zapiL ZApiInstL.zinstL] in *.
     assert (HLCS : 0 <= level <= 9 /\ (cfunc_id level = 0 \/ cfunc_id level = 2) /\ (strategy = 0 \/ strategy = 1)).
     { clear - HLS. destruct HLS as [[-> ->]|[-> ->]]; unfold ZApiL.Z_NO_COMPRESSION, ZApiL.Z_DEFAULT_STRATEGY, ZApiL.Z_BEST_COMPRESSION, ZApiL.Z_FILTERED.

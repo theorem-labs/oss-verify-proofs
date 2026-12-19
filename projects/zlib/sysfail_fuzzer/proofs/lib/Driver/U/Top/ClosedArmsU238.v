@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipParams Require Spec Ubsan.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzWriteDS.
@@ -48,5 +49,7 @@ Proof.
                      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_mallocE.rmalloc_spec_e SnprintfDynSUL_proof.snprintf_dyn_proofSUL OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_freeE.rfree_spec_e);
             bound ].
 Qed.
-Definition arm_38_U := @AsmArmsU_38.arm_38_U rc setparams_U.
+Definition settings : GzipParams.Spec.contract (GzipParams.Ubsan.image GzSetparamsWalkU.GZSETPARAMS_STACK_SU) :=
+  GzipParams.Ubsan.lift _ setparams_U.
+Definition arm_38_U := @AsmArmsU_38.arm_38_U rc settings.
 End Setparams.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -30,7 +31,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZLiftF
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require RDriver_kit GzqStmtPS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqLeafPf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzPutArmsS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzErrorS StrError.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCloseS.
@@ -642,7 +642,7 @@ Section S47.
       split; [eapply (rw_cells_transport psegsS); [exact C1| exact MU56| exact WM56| cbn [disjoint_from cells_size csize]; lia]|].
       split; [eapply (rw_cells_transport psegsS); [exact C2| exact MU56| exact WM56| cbn [disjoint_from cells_size csize]; lia]|].
       eapply (rw_cells_transport psegsS); [exact C3| exact MU56| exact WM56| cbn [disjoint_from cells_size csize]; lia]. }
-    eapply (GzqLeafPf.gzerror_stmtPS_proof _ pv (ac_sp F - S_DS_FRAME + 112) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
+    eapply (InspectPlain.error _ pv (ac_sp F - S_DS_FRAME + 112) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
               m6 F5 fc5).
     { exact MI6. }
     { right. exact GEC6. }

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Defl6x_1p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/Defl6u_3.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12: use the shared wide checksum contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require WidePlain.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -71,7 +73,7 @@ Proof using .
     apply (rdn_nth _ mem (length d)); [exact Hrd | lia]. }
   destruct (rdn_bytes_at DPSImg.psegsS mem (length d) P ltac:(lia) ltac:(lia) Hrd1) as (bs' & Hbs' & Hmap').
   unfold zw in Hrd. rewrite Hrd in Hbs'. injection Hbs' as <-.
-  destruct (@CkStmtDP.ck_crc32_z fx (@CkLibP.ck_libP fx) regs mem s6p_rom ra usp crc P len H1 Hret H2 H10 H11 H12
+  destruct (Contracts.Checksum.WidePlain.crc32_z (fx := fx) regs mem s6p_rom ra usp crc P len H1 Hret H2 H10 H11 H12
               Hc HP ltac:(lia) ltac:(lia) ltac:(lia)
               ltac:(apply symex_store_ok; [lia | lia | lia | intros x Hx; apply Hmap; lia])
               Hbelow (HRI mem HROM) Hrd1)

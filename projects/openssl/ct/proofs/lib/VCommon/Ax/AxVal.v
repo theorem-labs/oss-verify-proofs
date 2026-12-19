@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord FastWordSem.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord Common.FastWordSem.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import ExBytes.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLin AxKb.
 Import ListNotations.

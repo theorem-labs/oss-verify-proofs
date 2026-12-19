@@ -7,7 +7,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StdioFilesA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_mnPcA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_mnByteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverByteFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require StrFun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Stdio_pure.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnW0A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnDiagA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnWUA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnWRA.
@@ -92,11 +92,11 @@ Section Segs.
     bytes_at psegsAS m A (d0 :: d1 :: rest) -> rng RNG A 2 ->
     (len < 6 + L -> forall a0' a1' : word,
        evtF psegsAS RNG Q (MS (mkR ra SP gp tp t0 t1 t2 s0 (wz A) a0' a1' a2 a3 a4 a5 a6 a7
-                                 (wz L) (wz len) s4 (wz (A_mnByteA.sx8 (bv_unsigned d1))) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                                 (wz L) (wz len) s4 (wz (DriverByteFacts.sx8 (bv_unsigned d1))) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                             F (wz A_MN_OVER) fc None m (seg_rom psegsAS))) ->
     (6 + L <= len -> forall a0' a1' : word,
        evtF psegsAS RNG Q (MS (mkR ra SP gp tp t0 t1 t2 s0 (wz A) a0' a1' a2 a3 a4 a5 a6 a7
-                                 (wz L) (wz len) s4 (wz (A_mnByteA.sx8 (bv_unsigned d1))) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                                 (wz L) (wz len) s4 (wz (DriverByteFacts.sx8 (bv_unsigned d1))) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                             F (wz A_MN_HRUN) fc None m (seg_rom psegsAS))) ->
     evtF psegsAS RNG Q (MS (mkR ra SP gp tp t0 t1 t2 s0 (wz A) a0 a1 a2 a3 a4 a5 a6 a7
                               s2 (wz len) s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -111,12 +111,12 @@ Section Segs.
     pose proof (u8ro_read psegsAS m _ _ 0 d0 (wa (A + 0)) BLK eq_refl ltac:(lia) eq_refl) as R0.
     zstep. clear R0. cbv beta.
     zstep. zstep. zstep.
-    replace (bv_unsigned (sxb d1)) with ((A_mnByteA.sx8 (bv_unsigned d1)) mod 2^64)
-      by (unfold sxb; rewrite Z_to_bv_unsigned, A_mnByteA.signed_byte; reflexivity).
-    rewrite (A_mnByteA.cfg15_Z _ _ Rd0 Rd1). rewrite <- EL.
-    assert (RL : 0 <= L < 32768) by (rewrite EL, A_mnByteA.land15_mod; apply Z.mod_pos_bound; lia).
-    replace (sxb d1) with (Z_to_bv 64 (A_mnByteA.sx8 (bv_unsigned d1)))
-      by (unfold sxb; rewrite A_mnByteA.signed_byte; reflexivity).
+    replace (bv_unsigned (sxb d1)) with ((DriverByteFacts.sx8 (bv_unsigned d1)) mod 2^64)
+      by (unfold sxb; rewrite Z_to_bv_unsigned, DriverByteFacts.signed_byte; reflexivity).
+    rewrite (DriverByteFacts.cfg15_Z _ _ Rd0 Rd1). rewrite <- EL.
+    assert (RL : 0 <= L < 32768) by (rewrite EL, DriverByteFacts.land15_mod; apply Z.mod_pos_bound; lia).
+    replace (sxb d1) with (Z_to_bv 64 (DriverByteFacts.sx8 (bv_unsigned d1)))
+      by (unfold sxb; rewrite DriverByteFacts.signed_byte; reflexivity).
     zstep. zstep. brz.
     - apply KO; [lia].
     - apply KR; [lia].
@@ -188,7 +188,7 @@ Section Segs.
     refine (Stdio_pure.rw_cells_C4_eq psegsAS _ _ [C1 (Z_to_bv 8 1); CB 3 pad] _ (wz BM) [C4 (wz 0)] _ PBK).
     rewrite (unsigned_lit BM) by lia. rewrite (Z.mod_small BM) by lia.
     rewrite Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 64) with (2 ^ 64).
-    rewrite (A_mnByteA.bm_low32 _ _ _ _ Rq0 Rq1 Rq2 Rq3). exact (eq_sym EBM).
+    rewrite (DriverByteFacts.bm_low32 _ _ _ _ Rq0 Rq1 Rq2 Rq3). exact (eq_sym EBM).
   Qed.
 
    

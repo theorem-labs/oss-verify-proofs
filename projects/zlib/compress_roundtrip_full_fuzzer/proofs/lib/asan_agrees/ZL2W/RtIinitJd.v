@@ -20,6 +20,7 @@
     Not ported (B; no citer at 1.4 in w14a16rw): 1.3.1's W5A/A/Z_iinitA / Z_iinitA2 (the walk of an inlined
     inflateInit_, gone at 1.4; this text was their only citer). *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Progress Private.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import ITree Nodes.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Prog.
@@ -242,8 +243,10 @@ Definition iinitJd_post (R : zrepsA) (Σ : rts RT) (ra sp gp tp s0 s1 s2 s3 s4 s
     /\ (exists m', ret_stF ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms'
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells asegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-         /\ Zlib_iface.zr_iA R m' S (i_chunks None As) (i_init za))
+         /\ Progress.start
+              (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1 p2))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R)
+                 S (i_chunks None As) (i_init za)) m' ni ai 0 no ao 0 false)
     /\ rt_live RT Σ' = i_chunks None As ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
     /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_vsh RT Σ' = rt_vsh RT Σ /\ rt_credit RT Σ - ZA_IINIT_COST <= rt_credit RT Σ'
     /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Prog.ps_so s' = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Prog.ps_so s.

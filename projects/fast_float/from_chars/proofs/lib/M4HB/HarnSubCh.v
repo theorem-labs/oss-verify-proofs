@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxMem FxRgs FxFacts FxSubst FxEnt FxPlan FxGenA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChain FxChMain.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcSteps AcFam AcFam2.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcSteps AACB.AcFam AACB.AcFam2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require Import AsanPNodes AsanBNodes AsanBodyE AsanBodyP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HXH Require Import HxBaseH.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require Import HarnKind HxSurg HarnFam HarnLoop HarnSite HarnFk AcFam3 HarnChain HarnJoin HarnJoinN HarnJoinM HarnReent HarnDev HarnLong HarnSSO HarnLongL HarnCR HarnCR2 HarnSP HarnK23 HarnS HarnSub HarnCls0 HarnBudget HarnPost.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import M4H.HarnKind M4HB.HxSurg M4HB.HarnFam M4HB.HarnLoop M4HB.HarnSite M4HB.HarnFk M4HB.AcFam3 M4HB.HarnChain M4HB.HarnJoin M4HB.HarnJoinN M4HB.HarnJoinM M4HB.HarnReent M4HB.HarnDev M4HB.HarnLong M4HB.HarnSSO M4HB.HarnLongL M4HB.HarnCR M4HB.HarnCR2 M4HB.HarnSP M4HB.HarnK23 M4HB.HarnS M4HB.HarnSub M4HB.HarnCls0 M4HB.HarnBudget M4HB.HarnPost.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

@@ -5,6 +5,7 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Expose the shared stream assertion at the representation rewrite. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -1477,7 +1478,7 @@ Section DINIT_TAIL.
     split; [rewrite EA0; unfold wint, ZApi.Z_OK, MallocRep.wz; apply bv_eq; reflexivity|].
     unfold zs_raw in ZS'. apply Startup_glue.rw_cells_app in ZS'. destruct ZS' as [ZP ZQ].
     split; [exact ZP|].
-    rewrite RD.
+    Zlib_iface.expose_stream_state. rewrite RD.
     change (zr_d m' (dl_S (Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) (zd_blocks (ps, pw, pp, ph, pb) (Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) zd_init).
     apply (zr_d_intro m' _ (dinit_of (G5 jks jkw jkp jkh jkb)) _ zd_init).
     - split; [| exact ST']. destruct dz_init_scalars as (Em & Edt & Ead & _). unfold dzq. rewrite Em, Edt, Ead. exists p30, resv0.

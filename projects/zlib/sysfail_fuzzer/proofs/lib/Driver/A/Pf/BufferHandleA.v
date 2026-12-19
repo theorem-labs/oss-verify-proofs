@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -122,7 +123,7 @@ Section Buffer.
       split; [rewrite EMS; unfold SA_A37_proof.ret37, arm_regsSA; do 16 eexists; reflexivity|].
       split; [exact FRM|]. split; [exact (conj FPA' (conj MC' (conj (ex_intro _ lo (ex_intro _ mid DF')) DK')))|].
       split; [exact PR'|]. split; [exact RM|]. split; [exact A0R|]. exists g.
-      unfold SA_A37_proof.src37. split; [lia|]. split; [exact SL|]. split; [exact HN|].
+      unfold ShadowGzipHandle.source. split; [lia|]. split; [exact SL|]. split; [exact HN|].
       split; [exact HK|]. split; [exact HG|]. split; [rewrite SA_A54_cl.hg_dh54; symmetry; exact EE|reflexivity].
     - exists 0, fc, m', (set_pc c pc1).
       split; [rewrite EMS; unfold SA_A37_proof.ret37, arm_regsSA; do 16 eexists; reflexivity|].

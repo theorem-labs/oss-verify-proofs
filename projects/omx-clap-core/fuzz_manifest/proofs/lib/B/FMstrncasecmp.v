@@ -21,7 +21,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMH_Base 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require YF0x YB13.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require FMbz_bridge FMbz_str FMspec_str.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMbz_clean FMrt_lift.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib Require Exec Mem Frame Cells Step MState ImageA.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require A.Bz.Lib.Exec A.Bz.Lib.Mem A.Bz.Lib.Frame A.Bz.Lib.Cells A.Bz.Lib.Step A.Bz.Lib.MState B.Bz.Lib.ImageA.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A Require
   I_scasem I_scase I_strncmpw I_strncmpw3 I_qck I_consts R_m2s I_tramp R_isPoisoned.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Regs6ss RegisterBridge.
@@ -30,12 +30,12 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Step.
-Module BzMS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
+Module BzMS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.MState.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
 Module SCM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_scasem.
 Module SCS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_scase.

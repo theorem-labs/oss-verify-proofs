@@ -23,9 +23,10 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA LibRepA LibRepAP LblNoDupA GzRhinvCAU DriverRuntimeKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require GzipPrintfFixedAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintfDispatchAU GzipPrintfInvokePostAU
   GzArmCallSAU GzipPrintfShadowAU SAU_A53_state SAU_A44_write_pre SAU_A44_write_model
-  GzipPrintfWrapperAU GzipPrintfFixedAU GzipPrintfMemoryAU GzipPrintfEntryAU.
+  GzipPrintfWrapperAU GzipPrintfMemoryAU GzipPrintfEntryAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipPrintfRegisters.
 Import ListNotations.
 Local Open Scope Z_scope.

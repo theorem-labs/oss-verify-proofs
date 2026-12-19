@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_sites.v, with its module paths and module names changed; 818 of its 926 lines of code are new or changed and 345 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 1482 of its 1577 lines of code are new or changed and 831 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/take_seg_kit.v; 188 of its 315 lines of code are new or changed and 1450 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* take_seg_bcret: the return of diginet_body_check (:366-371) in the image-B walk of take (lib/B/Prog/take_cgW.v,
    kit lib/B/Prog/take_seg_kit.v, runs lib/B/Prog/take_seg_run.v): from TK_R2 (+0x1cc), the answer 0 takes the command
    (the store of has_display | c->display, len and taken up in the frame) to the end of the turn (the cut tkw_join_P, a
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import TransportGCg TWorldG.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import TransportGRwB TWorldB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import m_set_cg diginet_body_check_cg take_cg.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import take_seg_model take_seg_run.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Prog.take_seg_model B.Prog.take_seg_run.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TSess0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.

@@ -5,13 +5,14 @@
 (* Modified by Theorem Labs, 2026-10: tfib_drv_main takes the float-state invariant P (P YK11.fx0): the slot tfib_lib_contract_xP and the hypotheses the call loop uses after a call (AFREE, PF1, PFN, EXS) hold at every float state with P; the walk before the loop is at YK11.fx0. *)
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below are image B's unless a comment says image A. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed HDIR, tfib_drv_main); the hand-off's channel reader read from cs_ok's co_rdr and passed to the arms. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libreac.fuzz_grant.images Require Import AsanUbsan.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0c YA0e YA01 YA02 YA00.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK15 YK18 YK0c YK0e. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YA01 B.YA02 B.YA00.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YB12 YB1h YB01r YB1n.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YG0f YG00 YG01 YG0n.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YF0m.

@@ -5,11 +5,13 @@ From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ShapeAlg ShapeEF Spec S7LibStmt U7LibStmt.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.FO Require Import FOCore.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (*, as the Thm_uncompress3_halts *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ShapeAlg ShapeEF Spec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import S7LibStmt.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import U7LibStmt.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.  (*, as the Thm_uncompress3_halts *)
 
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP7 Require S7MainHs.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP7 Require U7MainHs.
@@ -30,7 +32,7 @@ Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_for
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW.S_TopI.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7U.T_TopI.
 Require LinuxProcessSemantics.EquivalenceDefinition.Classifier.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.R_zlib_uncompress2_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.AgreeW.AgreeCross.
 
@@ -39,9 +41,9 @@ Theorem x1_srco_tgt :
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
 Proof.
   (* [comment removed for export] *)
   intros [rsp rbrk rmb rdraw] [asp abrk amb adraw] inp Hens Hent Hvalid.
@@ -64,9 +66,9 @@ Qed.
 
 Theorem x2_src_tgto :
   strong_universal_error_free_T_scfg alloc_forced_cfg
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
@@ -110,7 +112,7 @@ Lemma ca_iff : forall cfg,
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Cla_zlib_uncompress2_fuzzer_ubsan.M.phdrs).
 Proof.
   intros cfg T.
-  exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.classifies_of_accepts_all cfg _ _ _ T
+  exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Cls.AcceptAllGeneric.classifies_of_accepts_all cfg _ _ _ T
            OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.R_zlib_uncompress2_fuzzer_ubsan.cla_accepts_all).
 Qed.
 
@@ -119,20 +121,20 @@ Lemma cb_iff : forall cfg,
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs) ->
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs) ->
   strong_universal_error_free_T_scfg cfg
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs) ->
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs) ->
   strong_universal_error_free_T_scfg cfg
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.phdrs) ->
@@ -140,15 +142,15 @@ Lemma cb_iff : forall cfg,
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Src_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs)
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.TgtO_zlib_uncompress2_fuzzer_ubsan.M.phdrs)
-    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
-             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs)
+    (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.init_pc
+             OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.M.phdrs)
     (mkImage OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.init_pc
              OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Clb_zlib_uncompress2_fuzzer_ubsan.M.phdrs).

@@ -4,6 +4,7 @@
 
 
 
+(* Modified by Theorem Labs, 2026-12. Expose the shared stream assertion at the representation rewrite. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
@@ -65,7 +66,7 @@ Proof.
 Qed.
 
 Lemma czc_pathB : forall (sa : deflate_state) (d : list Z) (x : dstream) (ai ao flush : Z),
-  DREL sa x -> PAT sa -> zstrm_okP (dz_z x) -> 0 <= ai <= 1 -> zs_total_in (dz_z x) + ai <= ZIface.zlength d -> 0 <= ao <= 1 ->
+  DREL sa x -> PAT sa -> zstrm_okP (dz_z x) -> 0 <= ai <= 1 -> zs_total_in (dz_z x) + ai <= asan_ubsan_halts_any_exit.Z.ZIface.zlength d -> 0 <= ao <= 1 ->
   Forall (fun c => 0 <= c < 256) d -> (flush = Z_NO_FLUSH \/ flush = Z_FINISH) ->
   B.Z_defl_path.defl_path (zc_input (czc d x ai ao)) flush (deflate_core (cd0 sa d x ai ao) flush) (cd0 sa d x ai ao).
 Proof.
@@ -89,7 +90,7 @@ Proof.
   intros R RD. unfold deflate_cpsA.
   intros Σ PMc ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m S D C cl ch d out ds ai ao flush p1 p2 lo.
   intros FDO MST -> -> TP HFL ZP ZR LVch SOK ENV LIB PB PF PD DCH CO CL CP CCH SBC SBD SDC HAI HTIN HAO ROOM CRED.
-  rewrite RD in ZR |- *.
+  Zlib_iface.expose_stream_state. rewrite RD in ZR |- *.
   cbn [d_total_in d_total_out d_deflate the_zapi zinst] in *.
   destruct ZR as (L & sa & ECH & ES & DQ & DR & PT & ZOK). subst ch.
   pose proof ENV as (ART0 & MI0 & ST0 & LOW & DEPTH & TOP & AL & SP0 & FRS).
@@ -107,8 +108,8 @@ Proof.
   unfold USTACK_TOP, STACK_WIN, SEGTOP_A, ZA_STACK in *.
   unfold Prelim.zlength in *.
 
-  assert (HDL : ZIface.zlength d < 2 ^ 63) by (unfold ZIface.zlength; clear - Pd1 Pd2 RD1 PD SPR; lia).
-  assert (HTIN' : zs_total_in (dz_z ds) + ai <= ZIface.zlength d) by (unfold ZIface.zlength; exact HTIN).
+  assert (HDL : asan_ubsan_halts_any_exit.Z.ZIface.zlength d < 2 ^ 63) by (unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength; clear - Pd1 Pd2 RD1 PD SPR; lia).
+  assert (HTIN' : zs_total_in (dz_z ds) + ai <= asan_ubsan_halts_any_exit.Z.ZIface.zlength d) by (unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength; exact HTIN).
   pose proof (P.Z_deflate.zd_call_facts sa d ds ai ao flush DR PT ZOK HAI HTIN' HDL HAO PF HFL) as FACTS.
   pose proof (czc_pathB sa d ds ai ao flush DR PT ZOK HAI HTIN' HAO PF HFL) as PATH.
   pose proof (P.Z_deflate.czc_len d ds ai ao ZOK HAI HTIN') as LAI.
@@ -121,7 +122,7 @@ Proof.
 
   set (tin := zs_total_in (dz_z ds)) in *. set (tout := zs_total_out (dz_z ds)) in *.
   pose proof ZOK as (Rti & Rto & _). fold tin in Rti. fold tout in Rto.
-  unfold ZIface.zlength in *.
+  unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength in *.
   assert (LOUT : length (to_bytes out) = length out) by apply zs_to_bytes_length.
 
   pose proof (st_lay _ _ _ _ _ _ (proj2 DQ)) as LAY. pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS).
@@ -162,7 +163,7 @@ Proof.
       cbn [dl_S dl_As dl_NI dl_NO ds_strm set_strm cstrm_of_call zc_input zc_avail_out zc_strm
         cs_next_in cs_avail_in cs_total_in cs_out_rev cs_avail_out cs_total_out cs_msg cs_data_type cs_adler length Z.of_nat app].
       unfold zs_pub, zs_priv_cells in ZS. cbn [app dl_As] in ZS.
-      unfold P.Z_deflate.czc, zd_zcall in LAI. cbn [zc_input] in LAI. fold tin. fold tout. unfold ZIface.zlength. rewrite LAI.
+      unfold P.Z_deflate.czc, zd_zcall in LAI. cbn [zc_input] in LAI. fold tin. fold tout. unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength. rewrite LAI.
       close_cells ZS.
     - apply zs_DST_io. apply DST_set_strm; [intros H; exact H| exact (proj2 DQ)]. }
 
@@ -189,7 +190,7 @@ Proof.
   destruct GEO as (G_LOS & G_SLO & G_As & G_Aw & G_Ap & G_Ah & G_Ab & G_SPH).
   assert (BEL : dlay_below L' lo (bv_unsigned sp)).
   { rewrite EL'. unfold dlay_below. cbn [dl_S dl_As dl_Aw dl_Ap dl_Ah dl_Ab]. clear - G_LOS G_SLO G_As G_Aw G_Ap G_Ah G_Ab DEPTH. lia. }
-  assert (IO : dio_sep haI L' (ZIface.zlength (zc_input (czc d ds ai ao))) (Z.of_nat (length rest0)) lo).
+  assert (IO : dio_sep haI L' (asan_ubsan_halts_any_exit.Z.ZIface.zlength (zc_input (czc d ds ai ao))) (Z.of_nat (length rest0)) lo).
   { pose proof (P.Z_deflate.czc_len d ds ai ao ZOK HAI HTIN') as LAI2. rewrite LAI2, LR0. rewrite EL'.
     pose proof (unbox _ Yb) as [Xb1 Xb2]. pose proof (unbox _ Yh) as [Xh1 Xh2]. pose proof (unbox _ Yp) as [Xp1 Xp2]. pose proof (unbox _ Yw) as [Xw1 Xw2]. pose proof (unbox _ Ys) as [Xs1 Xs2].
     constructor; cbn [dl_NI dl_NO dl_S dl_As dl_Aw dl_Ap dl_Ah dl_Ab di_top haI]; unfold apart, sh_apart, ZA_SEGTOP.
@@ -212,8 +213,8 @@ Proof.
     pose proof (pt_ws _ PT). lia. }
   assert (AIN : 0 <= cs_avail_in (ds_strm (cd0 sa d ds ai ao)) <= 1).
   { unfold P.Z_deflate.cd0, P.Z_deflate.czc, zd_zcall. cbn [ds_strm set_strm cstrm_of_call cs_avail_in zc_input].
-    unfold P.Z_deflate.czc, zd_zcall in LAI. cbn [zc_input] in LAI. unfold ZIface.zlength in LAI.
-    unfold ZIface.zlength, Prelim.zlength in *. lia. }
+    unfold P.Z_deflate.czc, zd_zcall in LAI. cbn [zc_input] in LAI. unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength in LAI.
+    unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength, Prelim.zlength in *. lia. }
   pose proof (costg_le_cost64 (cd0 sa d ds ai ao) LA0 AIN) as CLE.
 
   intros T c Hc Hk.
@@ -252,7 +253,7 @@ Proof.
     rewrite EL' in DOUT'. unfold dout in DOUT'. cbn [dl_NO] in DOUT'.
     assert (TOX : cs_total_out (ds_strm sF) = tout + Z.of_nat (length (cs_out_rev (ds_strm sF)))).
     { rewrite TO. apply wrap64_id.
-      clear - Rto ROOM LBS CL LOUT Pc1 Pc2 RC1 SPR CP. unfold ZIface.zlength, Prelim.zlength in *. lia. }
+      clear - Rto ROOM LBS CL LOUT Pc1 Pc2 RC1 SPR CP. unfold asan_ubsan_halts_any_exit.Z.ZIface.zlength, Prelim.zlength in *. lia. }
     exists q1, q2. split; [| unfold za_same in SAME |- *; clear - SAME CLE;
                              destruct SAME as (Z1 & Z2 & Z3 & Z4); split; [exact Z1| split; [exact Z2| split; [exact Z3| lia]]]].
     eapply ASTA_conseq; [exact Hc''|]. intros ms <-. exists m'.

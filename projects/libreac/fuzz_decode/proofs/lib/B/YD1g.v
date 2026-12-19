@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: the image window is fuzz_decode.asan-ubsan's: img_hi 0x5f6000, img size 6184960 = 0x5e6000, its shadow end (65536 + 6184960) / 8 = 781312, and ximg's floor 0x98000 = the page floor of the first writable PT_LOAD (vaddr 0x98d50). The A-side image gives the same six numerals, exactly as cgif_file_fuzzer.asan and .asan-ubsan do. *)
 (* Modified by Theorem Labs, 2026-10: hand-off data re-derived from fuzz_decode.asan-ubsan's own 50 collected hand-off states (lib/B/YB01.v) by measure_ad1g.py: in every state a_maps starts with a fourth map, the 4 KiB ODR-registration page epg 551 that fuzz_decode.asan-ubsan's start-up maps and cgif_file_fuzzer.asan-ubsan's never does, so TFIB_HEAD3 holds four maps, musl_maps skips 4 and drops 16, the eager bound is fuzz_decode.asan-ubsan's maximum, TFIB_RANGES adds the states' range of EVar 551, and the proofs that counted the head as three maps count four. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed eP, eSp1, eQ, eF, eGV, e254 and 41 more; removed SINV). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,8 +14,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import
 YK11 YP09 YK00 YK04 YA0i YA0n YK0g
-YK0c YK0d YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA01 YA0c YA0e YA0d YA02 YA0j
-YB12 YB1h YB13 YB01r.
+YK0c YK0d YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA01 B.YA0c B.YA0e B.YA0d B.YA02 B.YA0j
+B.YB12 B.YB1h B.YB13 B.YB01r.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YG00 YG01 YG0f YG0v YG0n YG0r. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YF0m. From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YM05 YD1h.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YImgTop.
 Import ListNotations.

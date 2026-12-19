@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateTaintTrees.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -41,6 +42,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateTaintBT.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateTaintBT2.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_DeflateTaintTrees () := "I47Corelib7Numbers7BinNums1Z00I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=deflate_state00I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z?DeflateTaintRel3REL00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1ZADeflateTaintTrees>init_block_relC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z5Trees:init_blockC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1ZADeflateTaintTrees5FlushBinit_block_pendingI47Corelib4Init5Logic2eq00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:ds_pendingC47Corelib4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK47Corelib7Numbers7BinNums1Z01I47Corelib4Init9Datatypes4bool00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z@DeflateTaintBits2BxC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z5Trees9bi_windupC47Corelib4Init5Logic6eq_indC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z@DeflateTaintBits=bi_windup_relC47Corelib7Classes9MorphismsNReflexive_partial_app_morphismC47Corelib7Classes9Morphisms:respectfulC47Corelib7Program6Basics4flipC47Corelib7Program6Basics4implC47Corelib7Classes9Morphisms@reflexive_properC47Corelib7Classes9MorphismsIreflexive_reflexive_proxyC47Corelib7Classes9MorphismsJreflexive_eq_dom_reflexiveC47Corelib7Classes?RelationClasses>flip_ReflexiveC47Corelib7Classes?RelationClasses>impl_ReflexiveC47Corelib7Classes9Morphisms?eq_proper_proxyC47Corelib7Classes?RelationClasses<eq_ReflexiveC47Corelib7Classes?RelationClasses8symmetryC47Corelib7Classes?RelationClasses<eq_SymmetricC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z@DeflateTaintBits;rel_Bx_sameC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z?FlushBlockModel7tfb_fin".
 Local Open Scope Z_scope.
 
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -839,12 +842,7 @@ Proof. exact (k_init_block ds_pending false true keeps_pending eq_refl e). Qed.
 Lemma fin_rel : forall Bq e1 e2, REL W C Bq bnd ms pm e1 e2 ->
   REL W C (Bx Bq (ds_pending e1) (ds_pending (tfb_fin last e1))) bnd ms pm (tfb_fin last e1) (tfb_fin last e2).
 Proof.
-  intros Bq e1 e2 Re. unfold tfb_fin. cbv zeta.
-  pose proof (init_block_rel W C bnd ms pm Bq e1 e2 Re) as Ri.
-  pose proof (init_block_pending e1) as Ep.
-  destruct (negb (last =? 0)).
-  - rewrite <- Ep. apply bi_windup_rel. exact Ri.
-  - rewrite <- Ep at 1. apply rel_Bx_same. exact Ri.
+  ltac2:(KReplay.run1 (kr_t_DeflateTaintTrees ()) [] "p%1p'2g0000S10p-0pB1000g000NS11Q11g0023S12p,1Wp,1Cf2p,3bndp,2msp,2pmf1f0O8g003Qp,1Wp,1Cp,3bndp,2msp,2pmf3f2f1f0O9Q12p,1Wp,1Cf3p,3bndp,2msp,2pmg005:S13f2O1Q13f1O1O8g006Sf3O1g008FS14Q10g008`S15Q13f3O1O1Q15f3O1O3g00:@g00:^p,4lastg00;;O2O1S16g00;YS17Q17Q12p,1Wp,1Cg00<9S18f7Q15f6O1Q15Q17Q11f0g00=US19Q13f6O1O1S1:Q13f6O1n0100000020000S1;O1O3p,3bndp,2msp,2pmQ1;Q17Q11f0Q19Q13f5O1O1S1<Q13f5O1n0100000020000O8f0g00>mQ10Q15Q13f5O1O1S1=Q10Q12p,1Wp,1CQ18f7f0Q15Q1:O1O3p,3bndp,2msp,2pmQ1:Q1<O8i201zpB0120g00?Ip,1Wp,1Cf6p,3bndp,2msp,2pmQ13f5O1Q13f4O1f2O9Q15f5O1f1O6Q14Q10Q1=Q15f5O1O3g00A0S1>Q10p-0pB1000Q10p-0pB1000Q10Q17Q17Q11Q11p-0i212s2pB1121i222s1pB1122S1?i232pmpB1123S1@i242mspB1124S1Ai253bndpB1125S1Bi261BpB1126S1CQ14Q10p-0pB1000O1S1Dg00AkS1EQ10p-0pB1000Q1BQ1DQ1EQ10Q1AQ14Q10O1Q1EQ17Q1@Q14Q17O1Q1EQ17Q1?Q14Q17O1Q1EQ11Q11p-0pB1121Q14Q11O1Q1EQ11p-0Q14Q11O1g00BRp-0p-0p-0g00C0S1FO4S1GO4S1HO4S1IO4S1JO4S1KO4S1LO4S1MQ12p,1WO1Q1>Q10p-0pB1000Q10p-0pB1000Q1CpB1000S1NQ1DQ1EQ10p-0pB1000Q1CQ1DQ1MO4S1OQ12g00CNS1PQ10p-0pB1000Q1NpB1000S1QQ1EQ10p-0pB1000Q1NQ1DQ1OO4S1Rg00D;S1SQ1QQ1Rg00E1S1TQ10p-0pB1000Q1NQ1OQ1TQ10p-0pB1000Q1CQ1MQ1TQ10p-0pB1000Q1BQ1LQ1TQ10Q1AQ1KQ1TQ17Q1@Q1JQ1TQ17Q1?Q1IQ1TQ11Q11p-0pB1121Q1HQ1TQ11p-0Q1Gg00Ehp-0Q1Fg00FYO3O4O4O4O4O4O4O4O4O3Q12O4p,1Wg00GJS1UQ10p-0pB1000p,1WO2O8p,1CQ1UQ10p-0pB1000p,1CO2Q18f7Q15f6O1Q15Q13f6O1O1S1VO3Q18f7Q1VQ1VO3Q1>Q10p-0pB1000Q10Q10Q10p-0pB1000i272hipB1127S1Wi282lopB1128S1XQ1DQ1EQ10Q1WQ14Q10O1Q1EQ10Q10p-0pB1000Q14Q10O1Q1DO4S1YO4S1ZQ18Q1PQ10p-0pB1000Q1XpB1000S1[Q1EQ10p-0pB1000Q1XQ1DQ1ZO4S1\Q1SQ1[Q1\Q1TQ10p-0pB1000Q1XQ1ZQ1TQ10Q1WQ1YQ1TQ10Q10p-0pB1000Q1Dg00H6Q10p-0pB1000O1O4O4O4O3Q18O4f7Q1UQ10p-0pB1000f7O2Q15f6O1Q1Vg00HeQ10Q14Q10O1g00IPQ10O1Q1VQ15f6O1f0O6Q1VQ1VQ1UQ10Q1VO2O>p,3bndp,3bndQ1UQ10p,3bndO2p,2msp,2msQ1UQ17p,2msO2p,2pmp,2pmQ1UQ17p,2pmO2Q13f6O1Q13f6O1Q1UQ11Q13f6O1O2Q13f5O1Q13f5O1Q1UQ11Q13f5O1O2OJi295lemmapB0129f1g00J?p,1Wp,1Cf6p,3bndp,2msp,2pmQ13f5O1Q13f4O1Q1=f2O:O2i2:1bn0112:00020001pB212:i2;2EppB212;i2<2RipB212<Q12p,1Wp,1CQ18f3Q15f2O1Q15Q17Q11Q16Q19Q13f2O1O1Q13f2O1n0100000020000S1]O1O3p,3bndp,2msp,2pmQ1]Q17Q11Q16Q19Q13f1O1O1Q13f1O1n0100000020000O8eQ12p,1Wp,1CQ18f3Q15f2O1Q15g00KdS1^p,4lastf2O2S1_O1O3p,3bndp,2msp,2pmQ1_Q1^p,4lastf1O2O8ei2=2RepB012=i2>2e2pB012>i2?2e1pB012?i2@2BqpB012@o").
 Qed.
 
 Lemma fin_pending_mono e : ds_pending e <= ds_pending (tfb_fin last e) <= ds_pending e + 2.

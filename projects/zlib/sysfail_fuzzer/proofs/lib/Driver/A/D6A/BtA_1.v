@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate BtA_1 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/BuildTree6u_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result PriorityQueue.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -147,7 +148,7 @@ Local Abbreviation FB := BuildTree6u_1.FB.
 Definition GB : franges := [(S, dsl_SIZE)].
 
 Definition CI (m1 m : word -> option byte) (X : deflate_state) : Prop :=
-  BRm m X /\ trees_rod_clearA m /\ agree_out GB m1 m /\ mapped m (sp - BT_FRAME6a) BT_FRAME6a.
+  Tree.PriorityQueue.workspace BRm trees_rod_clearA GB (sp - BT_FRAME6a) BT_FRAME6a m1 m X.
 
 Lemma GB_am : Forall (fun r => amem_rng (fst r) (snd r)) GB.
 Proof.
@@ -412,7 +413,8 @@ Local Ltac run_with_open C vb fuel dirs rds pins pv FC DL HP DP BC :=
 Local Ltac open_ci HC HZ :=
   let HSZ := fresh "HSZ" in pose proof (ci_shz _ _ _ HC HZ) as HSZ; unfold dsl_SIZE in HSZ;
   let HB := fresh "HB" in let HRC := fresh "HRC" in let HAG := fresh "HAG" in let MF := fresh "MF" in
-  destruct HC as (HB & HRC & HAG & MF); unfold mapped in MF;
+  pose proof (Tree.Result.read (Tree.PriorityQueue.locals HC)) as HAG;
+  destruct HC as (HB & HRC & _ & MF); unfold mapped in MF;
   let HS' := fresh "HS'" in let HPB' := fresh "HPB'" in let HD := fresh "HD" in
   pose proof HLb as HL'; destruct HL' as (HS' & HPB' & HD & _); unfold dsl_SIZE in HS', HD;
   let MS := fresh "MS" in let MP := fresh "MP" in let Hsc := fresh "Hsc" in let Har := fresh "Har" in let HTL := fresh "HTL" in

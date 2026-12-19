@@ -1,8 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGzipAU DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzPutArmsS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require CharModelAU CharCallAU CharEntryAU CharSlotAU CharDriverAU CharDriverWalkAU GzipRestoreAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require CharCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require CharModelAU CharEntryAU CharSlotAU CharDriverAU CharDriverWalkAU GzipRestoreAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverRuntimeKitA DriverCloseDepthA PinnedGzipCloseAU LibRepAP SAU_s0kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzLeafStateAU PenvA.
@@ -57,7 +59,7 @@ Section Call.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzRhinvCAU.gz_rhinvCA.
   Local Notation Kit := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit.
   Local Notation depth := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverCloseDepthA.depth.
-  Variable native : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharCallAU.spec RESV.
+  Variable service : GzipPutc.Spec.contract (GzipPutc.Combined.image RESV).
   Local Notation block_law := DriverAstrWriteLawsAU.blocks.
   Local Notation slot_law := DriverAstrWriteLawsAU.slot.
   Theorem run : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharDriverAU.GZPUTC46_stmt RESV librep hp AI Kit (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.CharSlotAU.PS46c librep hp AI) 16.
@@ -89,7 +91,7 @@ Section Call.
     assert (HND:GzWriteSAU.gz_ahandleAU gd gi gr m d LBL pv g) by exact (conj (conj REP (conj RD WR)) IH).
     assert (W:write_rwant44 gr).
     { intros m0 L p gg [INV _] _ _. destruct (GzReadM.gz_rhinv_want gg INV) as [[_ HW] _]. change (2*GzStateS.gz_want gg<=536805376);lia. }
-    pose proof (native ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F)) (w44 (ac_s1 F))
+    pose proof (GzipPutc.Combined.lower RESV service ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F)) (w44 (ac_s1 F))
       (w44 pv) (w44 fl) a2 a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 FB) (w44 (FB+160)) (w44 fl) (w44 pv)
       s8 s9 s10 (w44 (V_A F)) t3 t4 t5 t6 FR fc m (ac_L F) R s d (ac_lb F++LA) LBL (ac_fk(arm_ctxA F FB)) pv fl g
       GzPutArmsS.GZ_ADDR_ANY (ac_lo F) (ac_ab F) ltac:(apply unsigned_lit;lia) (proj1 PV) eq_refl ltac:(lia) HND

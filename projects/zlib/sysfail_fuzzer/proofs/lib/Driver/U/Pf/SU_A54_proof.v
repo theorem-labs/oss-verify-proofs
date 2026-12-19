@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RMalloc_ifaceP Ex
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzqStmtSU GzHandleSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU HStoreKitSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require HStoreKitSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require ArmsGzqS.
@@ -182,7 +183,7 @@ Section Arm54SU.
       apply PA_fr_lib.implM_prefix'.
       eapply (su54_s1 _ pv m2 FR fc); [exact A0R| intros PZ; exfalso; lia|]. intros _.
        
-      eapply (GzqLeafPfU.gzeof_stmtSU_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) m2 FR fc);
+      eapply (InspectUbsan.eof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) m2 FR fc);
         [exact MEMI2| right; split; [exact GC| unfold GzHandleSU.gz_ptrU; exact PTR]|].
       intros z11 z12. rewrite EV.
       rewrite (ret_pc_even U54_RET_EOF) by (unfold U54_RET_EOF; cbn; lia).

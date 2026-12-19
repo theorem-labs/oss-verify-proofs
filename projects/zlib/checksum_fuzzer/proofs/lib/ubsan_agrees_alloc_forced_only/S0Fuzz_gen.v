@@ -3,18 +3,21 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* 1.4: crc32_combine_gen64 + its inlined x2nmodp / multmodp at the 1.4 plain image
    (0x14b90 .. 0x14c44), re-walked (DRAFT; the shipped text replaces S0Fuzz_gen.v's proofs, statements kept). *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Src_zlib_checksum_fuzzer_repro.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
-  FuzzLib FuzzZ FuzzCk S0FuzzBase S0FuzzIface.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import S0Fuzz_code14.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import LiaFast.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.cks Require Import CkTables CkModel.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_checksum_fuzzer_repro.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import AgentLib.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SumWalkTac.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import FuzzLib FuzzZ FuzzCk S0FuzzBase S0FuzzIface.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import S0Fuzz_code14.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -237,7 +240,7 @@ Context {RCa1 : RunCtx}.
     destruct (Z.odd n) eqn:Hodd.
     - (* odd: p := multmodp (x2n_table[k & 31], p) *)
       pose proof (Z.mod_pos_bound k 32 ltac:(lia)) as Hk32.
-      pose proof (x2n_range (k mod 32) Hk32) as Hxr.
+      pose proof (S0FuzzBase.x2n_range (k mod 32) Hk32) as Hxr.
       eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x14c70 : word) m rom)
                (fun r => getr r 17 = Z_to_bv 64 (x2n (k mod 32)) /\ getr r 5 = Z_to_bv 64 2147483648
                          /\ getr r 16 = Z_to_bv 64 p /\ getr r 11 = Z_to_bv 64 0 /\ getr r 15 = Z_to_bv 64 POLY
@@ -265,7 +268,7 @@ Context {RCa1 : RunCtx}.
         - post. }
       cbv beta. intros r1 (S17 & S5 & S16 & S11 & S15 & S1 & S10 & S12 & S13 & S14 & K1).
       destruct (gen_mm 31 r1 (x2n (k mod 32)) p 0 2147483648 S17 S5 S16 S11 S15 ltac:(lia) Hxr
-                  ltac:(change (2 ^ (Z.of_nat 31 + 1)) with two32; apply x2n_nz; lia) Hp ltac:(lia)
+                  ltac:(change (2 ^ (Z.of_nat 31 + 1)) with two32; apply S0FuzzBase.x2n_nz; lia) Hp ltac:(lia)
                   ltac:(reflexivity))
         as (r2 & M2 & V2 & U1 & U10 & U12 & U13 & U14 & U15 & K2).
       exists r2. split; [exact M2|]. split.

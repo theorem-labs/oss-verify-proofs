@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -70,7 +71,7 @@ Section Get.
       /\ (exists ll mid,dframeA F FB ll mid sv m') /\ dfkA FB m'
       /\ presFA AI (arm_ctxA F FB) (winArmSA F FB) m m'
       /\ mfSA 0 d d' /\ dinv d' /\ 0<=pv<2^64
-      /\ match w with None=> pv=0 | Some (i,e)=>exists g, SA_A37_proof.src37 d' c' i e g pv end.
+      /\ match w with None=> pv=0 | Some (i,e)=>exists g, ShadowGzipHandle.source d' c' i e g pv end.
   Lemma get F FB RNG (d:DS) (s:PStateA) m c (sv:list word) (ret:Z)
       (rcw t0 t1 t2 a3 a4 a5 a6 a7 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word) (FR:bvmap 5 word) fc :
     ret_pc (wz ret)=wz ret -> actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> ABase.ablk FB (FB+1024) ->
@@ -130,7 +131,7 @@ Section Get.
       exists (nthN i (pws c) 0),fc,m'. split;[rewrite EMS;unfold SA_A37_proof.ret37,arm_regsSA;do 16 eexists;reflexivity|].
       split;[exact FRM|]. split;[exact FPA'|]. split;[exact MC'|]. split;[exists lo,mid;exact DF'|]. split;[exact DK'|].
       split;[exact PR'|]. split;[exact MF1|]. split;[exact DI1|]. split;[exact A0R|]. exists g.
-      unfold SA_A37_proof.src37. split;[lia|]. split;[exact SL|]. split;[exact HN|]. split;[exact HK|].
+      unfold ShadowGzipHandle.source. split;[lia|]. split;[exact SL|]. split;[exact HN|]. split;[exact HK|].
       split;[exact HG|]. split;[rewrite SA_A54_cl.hg_dh54;symmetry;exact EE|reflexivity].
     - exists 0,fc,m'. split;[rewrite EMS;unfold SA_A37_proof.ret37,arm_regsSA;do 16 eexists;reflexivity|].
       split;[exact FRM|]. split;[exact FPA'|]. split;[exact MC'|]. split;[exists lo,mid;exact DF'|]. split;[exact DK'|].

@@ -39,16 +39,16 @@ The `deviation` record in harness.yaml says what these builds are. It also says 
 
 | statement | in one line | status |
 |---|---|---|
-| `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
+| `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/plain_halts/) |
+| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/ubsan_halts/) |
 | `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
 | `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
-| `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
+| `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/plain_halts_any_exit/) |
+| `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/ubsan_halts_any_exit/) |
 | `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
 | `asan_ubsan_halts_any_exit` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
 | `asan_agrees` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires; memory refused only when forced | open |
-| `ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires; memory refused only when forced | open |
+| `ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires; memory refused only when forced | [proved](proofs/ubsan_agrees/) |
 | `asan_ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires; memory refused only when forced | open |
 | `asan_disagrees_at_most` | P[plain and ASan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |
 | `ubsan_disagrees_at_most` | P[plain and UBSan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |
@@ -97,8 +97,8 @@ Each build also links code that no sanitizer instruments, as its link recorded i
 
 Checking needs the checker image that this harness's [harness.yaml](harness.yaml) names, `ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7e7fbd7eab21f717ea5d76ea90757e75ea2230a856e739394cab4bfeb13e155a`, and not the one that release.yaml names. This image holds LPS at commit [`3de439eaddb1`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/3de439eaddb18f04bdf05e5bdd184489a074a8e5), the model of this harness's statements and proofs ([docs/checking.md](../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).
 
-The command below checks the statements of this fuzz target in that image. Run the command in the top folder of the repository, after `./oft fetch zlib` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
+The command below checks the statements and the proofs of this fuzz target in that image. The part `proofs` needs a unit with a proof: `oft check` refuses it for a fuzz target that has none. To check a fuzz target with no proof, end the command with `--parts statements` in place of `--parts statements,proofs`; that checks its statements. Run the command in the top folder of the repository, after `./oft fetch zlib` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
 
     docker run --rm --network none --ulimit stack=-1:-1 -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
       -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7e7fbd7eab21f717ea5d76ea90757e75ea2230a856e739394cab4bfeb13e155a \
-      ./oft check zlib/minigzip_fuzzer --parts statements
+      ./oft check zlib/minigzip_fuzzer --parts statements,proofs

@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R6.v, with its module paths, module names and numbers changed; 1340 of its 1484 lines of code are new or changed and 1653 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F1.v; 169 of its 321 lines of code are new or changed and 1332 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -29,8 +30,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -76,10 +77,10 @@ Proof.
   intros RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m Q q k -> -> Hq HK Hk HC RSH.
   assert (HK' : ov_read_bytes rsegs m (Z_to_bv 64 (bv_unsigned (Z_to_bv 64 q) ≫ 3 + ASAN_K)) 1 = Some [k])
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact HK).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact HK).
   (* the same region as RSH, in the address form the code computes it *)
   assert (RSH' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 q) ≫ 3 + ASAN_K) 1)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact RSH).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact RSH).
   clear HK.
   step. step. step. step.
   destruct (Z.eq_dec (bv_signed k) 0) as [E0|E0].
@@ -113,9 +114,9 @@ Proof.
   intros RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m Q q k -> -> Hq HK Hk HC RSH.
   assert (HK' : ov_read_bytes rsegs m (Z_to_bv 64 (bv_unsigned (Z_to_bv 64 q) ≫ 3 + ASAN_K)) 1 = Some [k])
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact HK).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact HK).
   assert (RSH' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 q) ≫ 3 + ASAN_K) 1)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact RSH).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact RSH).
   clear HK.
   step. step. step. step.
   destruct (Z.eq_dec (bv_signed k) 0) as [E0|E0].
@@ -153,10 +154,10 @@ Proof.
     F fc m A lo hi rest -> -> -> -> HA0 HA1 Hlo Hhi HL Hrest HS RSP.
   (* the same region as RSP, in the address form the code computes it *)
   assert (RSP' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 A) + 224) 8)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact RSP).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact RSP).
   step.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit hi),
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit lo) by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit hi),
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit lo) by lia.
   step.
   destruct (Z_lt_le_dec (Z.lor hi lo) rest) as [Hlt|Hge].
   - if_true_by (eq_trans (f1_ltu _ _ HL Hrest) (proj2 (Z.ltb_lt _ _) Hlt)).
@@ -210,9 +211,9 @@ Proof.
   change (bv_modulus 8) with 256 in Hb0, Hb1.
   (* the same regions as RQ0 / RQ1, in the address forms the code computes them *)
   assert (RQ0' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 q)) 1)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact RQ0).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact RQ0).
   assert (RQ1' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 q) + 1) 1)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact RQ1).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact RQ1).
   apply (f1_chk0_F RNG ra sp gp tp t0 t1 t2 s0 (Z_to_bv 64 A) a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 (Z_to_bv 64 q) s7 s8
            (Z_to_bv 64 left) (Z_to_bv 64 ASAN_K) s11 t3 t4 t5 t6 F fc m _ q k0 eq_refl eq_refl ltac:(lia) HK0 Hk0);
     [| exact RSH0].

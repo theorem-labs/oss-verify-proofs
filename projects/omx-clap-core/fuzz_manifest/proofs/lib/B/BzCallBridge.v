@@ -5,13 +5,13 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExe
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT BzBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import memset_c.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.F_memset.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzFr := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
+Module BzFr := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
 Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.F_memset.
 Module BzR := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 

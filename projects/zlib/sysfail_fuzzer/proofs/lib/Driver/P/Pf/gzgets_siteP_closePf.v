@@ -34,7 +34,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require OIdef.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzErrorRun GzReadRunL GzReadRunPf GzReadRunPd GzRunFacts GzCloseRunS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzGetsDinv43S.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_runW.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadSkipW GzReadReadW GzReadLoopD GzReadP ZliftSRefileP ZliftSExitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadSkipW GzReadReadW GzReadP ZliftSRefileP ZliftSExitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSExitErrnoP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdErrno GzReadSzPf GzEAKeepLoad.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzArmCallBufP GzRefileMachBufP HStoreKitS.
@@ -58,12 +59,12 @@ Open Scope Z_scope.
 
  
 Lemma gz_skip_runWd_f : forall g sf (f : nat), GzReadRun.gz_rhinvE g -> GzReadRun.gz_rdW g ->
-  GzRunFacts.gz_runLd (GzReadLoopD.nsk psiL g) (psiL g + 1) ZHooksD.G0
+  GzRunFacts.gz_runLd (GzReadLoopDS.nsk psiL g) (psiL g + 1) ZHooksD.G0
     (fun hk => GzReadM.gz_skip_m strerr gzerr (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) hk sf f g)
     (gz_blks g) (GzReadRun.rrelI INVW g).
 Proof.
   intros g sf f HR HW.
-  exact (GzReadLoopD.gz_skip_loop_runLd (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f
+  exact (GzReadLoopDS.gz_skip_loop_runLd (@GzReadFuel.rd_look strerr) (@GzReadFuel.rd_decomp strerr f) f
            psiL INVW (GzReadSkipW.fetch_inst PDL f) GzReadSkipW.INVW_msgok GzReadSkipW.INVW_path
            GzReadSkipW.INVW_skip_have GzReadSkipW.psiL_skip_have GzReadSkipW.INVW_have_nonneg GzReadSkipW.INVW_eof
            GzReadSkipW.INVW_eof_err GzReadSkipW.psiL_ge0 GzReadSkipW.psiL_eofres GzReadSkipW.psiL_eof_err sf g (conj HR HW)).
@@ -123,23 +124,23 @@ Proof.
       eapply GzReadRunPf.gz_runL_bindN with (n1 := psiL g0 + 1) (j1 := psiL g0 + 1) (n2 := 0) (j2 := 0);
         [lia | lia | lia | |].
       + eapply GzRunFacts.gz_runL_perm;
-          [exact P0 | intros a k k' Pk H; exact (GzReadLoopD.rrelI_perm INVW g0 a k k' Pk H) |].
+          [exact P0 | intros a k k' Pk H; exact (GzReadLoopDS.rrelI_perm INVW g0 a k k' Pk H) |].
         apply (gzgets_siteP_runW.gzs43_loop_runW PDL); [lia | exact HI0].
       + intros [bytes g2] kept2 (HI2 & P2 & _). cbv beta iota.
         destruct (_ && _); apply GzRunFacts.gz_runL_ret; [lia | lia | exact (conj P2 HI2) | lia | lia | exact (conj P2 HI2)]. }
   destruct (negb (gz_skip g1 =? 0)) eqn:EK.
   - destruct HI1 as [HR1 HW1].
-    apply (GzReadLoopD.lpd_runL_repeak 8 (psiL g1 + 1 + 8)). apply GzReadReadW.rdl_runL_of_runLd.
-    eapply (GzReadLoopD.lpd_runLd_bindD (GzReadLoopD.nsk psiL g1) (fun _ => 8) (psiL g1 + 1) 8);
+    apply (GzReadLoopDS.lpd_runL_repeak 8 (psiL g1 + 1 + 8)). apply GzReadReadW.rdl_runL_of_runLd.
+    eapply (GzReadLoopDS.lpd_runLd_bindD (GzReadLoopDS.nsk psiL g1) (fun _ => 8) (psiL g1 + 1) 8);
       [lia | eapply GzRunFacts.gz_runLd_perm; [exact P1 | | exact (gz_skip_runWd_f g1 sf f HR1 HW1)] |].
-    { intros a k k' Pk H. exact (GzReadLoopD.rrelI_perm INVW g1 a k k' Pk H). }
+    { intros a k k' Pk H. exact (GzReadLoopDS.rrelI_perm INVW g1 a k k' Pk H). }
     intros [rc0 g0] kept0 (HI0 & P0 & _). cbn [fst snd] in *. cbv beta iota.
-    pose proof (GzReadSkipW.psiL_range g0) as PR0. pose proof (GzReadLoopD.eofc_range g0) as EC0.
+    pose proof (GzReadSkipW.psiL_range g0) as PR0. pose proof (GzReadLoopDS.eofc_range g0) as EC0.
     destruct (rc0 =? -1) eqn:ER.
-    + apply GzReadLoopD.lpd_runLd_ret; [unfold GzReadLoopD.nsk; cbn [fst]; rewrite ER; lia | lia |].
+    + apply GzReadLoopDS.lpd_runLd_ret; [unfold GzReadLoopDS.nsk; cbn [fst]; rewrite ER; lia | lia |].
       exact (conj P0 HI0).
-    + assert (NS : GzReadLoopD.nsk psiL g1 (rc0, g0) = psiL g1 - psiL g0 + GzReadLoopD.eofc g0)
-        by (unfold GzReadLoopD.nsk; cbn [fst snd]; rewrite ER; reflexivity).
+    + assert (NS : GzReadLoopDS.nsk psiL g1 (rc0, g0) = psiL g1 - psiL g0 + GzReadLoopDS.eofc g0)
+        by (unfold GzReadLoopDS.nsk; cbn [fst snd]; rewrite ER; reflexivity).
       apply GzRunFacts.gz_runLd_of_runL.
       eapply GzRunFacts.gz_runL_weaken with (n := psiL g0 + 1) (j := psiL g0 + 1); [| | intros a k H; exact H |].
       * rewrite NS. lia.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/libreac/fuzz_identity/lib/A/IdentTop.v (a working branch; itself from fuzz_grant's GrantTop.v and a Theorem Labs lane's AGrantT.v) for fuzz_identity's ASan+UBSan build; on the composed B tree as the A closer is on the composed A tree. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed identb_srealizesX_rc, identb_srealizesX_top, identb_TFIB_TB_of_parts). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The closing file of fuzz_identity's ASan+UBSan build (image B): IdentityTFIB.TFIB_TB (lib/B/IdentityTFIB.v:20) and
    the two statements Statements.asan_ubsan_agrees and Statements.asan_ubsan_halts, from named parts only. The image-B
    twin of lib/A/IdentTop.v.
@@ -116,7 +117,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YI5b YI5c.
 (* The core (the B stage). *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YF0p YE00.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YG0t.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v YF0m YD2l YCeg YE01.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import ReusableB.YB1v ReusableB.YF0m ReusableB.YD2l ReusableB.YCeg Reusable.YE01.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import
 YD1i YD1w YD1x YD1k YD1o YD1l YD1j YD2m YF0w YF0q.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YD1q.
@@ -130,7 +131,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog.Seg Require Agree.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import IdentBSkGuard.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBImg IdentBFrame IdentBProgSig IdentBProgSigImg.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 LLVMFuzzerTestOneInput buf_of IdentBFrameImg.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import IdentEntryLink.

@@ -24,6 +24,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngMode
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import
   SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwArmPre.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_SwArm3 () := KReplay.lz_vm "#$;AI:9OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit4Spec8PngModel5Chunk8DeflGeom00I47Corelib7Numbers7BinNums1Z!sD/4Init9Datatypes4list00!tlsTrees3Tok!t%t7Deflate3DSt!t'}L!t'$8!t'b7SwTally7GeomOk2!syf5SwInv5DsInv00C56Stdlib6ZArith6BinInt1Z2leK!y#?2!sD=8positive03C!v|y<ls_lookahead!t2z4d_ls!y4r9CresChain8!s+$!wI%!u6y9ls_window!t/z7ls_prev!t,~!xM~;ls_strstart!#5215Logic2eq!wbt4Base4zarr!uLz=ls_block!uN$!t3~matchavail!t3~!z}%size!|2~insert!#5B?1C!#<iv9MIN_MATCH!|P~inshC!#4sz2h3!|I83and!#5-{;!z<'len!w^zAX!w^~te:!#67%len!#4$8or!#=/=3add!~7~!~7$!#3D$!tP<sub!w@x;dg_max_dis!tL=2ltC!vT+5Lists7ListDef3nth!s^<6to_na!#5jz7zs_don!#4Wz6d_strm!#HS<bool00C!sF<andb!x?=lebK!t%A2C!#ENh6di_win!#FDfWin6W!#Az&!svi5wi_ss!ssnla!ssj7wi_room!suj8wi_!#<G$!y&<mul!#IYF2!#7&xdg_w_!to$!v^mslid!sun!~Mv!us%4zlen!|~j5di_maC!#9]68eq_trans!sD86eq_symK!#P}o1!#6|zsetD_ls!t,z>setL!#Q#~!#<l$!t4$!#KZ&!t3z?!t3$!#I4,!#7}lcfg!u'z5d!t'$!tyi7di_wrap!#=@|!t+~:zs_totali!#Di,!#A;06Forall!#HN{5zs_inK!#=Wp1K!#b=@2I4!#:F%9micromega:ZM!s1';!#:[$!tV$00K!sRM2!sR6=Ring!sU+5Psatz06!sOK2!u@<3nat!sEC1!t5K4!sO67EnvRing3Pol!vp/!#R053!vBN!wbC!u&76VarMap1t!t88!sD,!sbA!xd7!sD,!xV75Tauto8GFormula08I!vnC7!sQ'0C!su;5eKind!#HJ<uni!t\?4kind!u`8!t|34K!t|L1!xn>5PExpr!ybF3Op2!wg8!sp2!#fjG!y=>!v?$!sF=6option!}CF!u#$!uqF3!x:<8B!v`&!sH6!{g-CZ!sT$Checker_soundK!#A]62eq!up?bool01!t:A=!t:0C!{Y<4find!urE4!sIE5!#Cx77eq_rect!#D[;ind_r!#D[;!tk9!x-65!{pF5!#F}mck!#O7jCkInv!#;@c7SwChain7!s+$Cl!#G<s!#`/+;flr_advanc!#M_d!#t:&6g2_wb0!svphb!#ae{update_hash!u%l7h3_roll!uzmSyncOKI!yrt0!#IWmbuf!#ufq6CbFold7BufToks!#F2s!$#+$9ts_symbuf!yzz4d_ts!u1x:!u1%next!#Lmmfreq!{rmFreqInv!z#nenc!vlx4cEnc!tvnresI!#@cB!{9y7resolve!#j$:6firstn!#BQC!#ElF6!#3Inb0!{-nbb!$,{-!#Bt-or02!#@879False_ind!#BG'4Bool!s'$>andb_f!sH%ff!#qS75!sg$!#qV=6leb_gt!vwF3!u283and01!}Ul9MatchCand!#B1mml!ssns!#wmx:dg_sym_end".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -79,84 +81,7 @@ Theorem dsb_arm3_inv : forall g wbits hbits wrap slid Ins Ins2 toks s l2,
                (setL_strstart (ls_strstart l2 + 1)
                  (setL_matchavail 1 l2))) (setD_ls l2 s)).
 Proof.
-  intros g wbits hbits wrap slid Ins Ins2 toks s l2
-         Hg HI Hla1 Hcinv2 Hhi2 Ew Ess Ela Ebs Ema Ews Eins Einsh Hmlb Epl
-         Hdisp Hguard Hma0.
-  pose proof (di_win _ _ _ _ _ _ HI) as HW.
-  pose proof (wi_ss _ _ _ _ HW) as Hss.
-  pose proof (wi_la _ _ _ _ HW) as Hla.
-  pose proof (wi_room _ _ _ _ HW) as Hroom.
-  pose proof (wi_wsize _ _ _ _ HW) as Hwsz.
-  pose proof (wi_slid _ _ _ _ HW) as Hslid.
-  pose proof (wi_done _ _ _ _ HW) as Hdone.
-  pose proof (di_ma _ _ _ _ _ _ HI) as Hma01.
-  (* the pre-state matchavail is 0 through the l2 equation *)
-  assert (Hma0s : ls_matchavail (d_ls s) = 0) by congruence.
-  constructor; lsimp.
-  - exact (di_cfg _ _ _ _ _ _ HI).
-  - exact (di_wrap _ _ _ _ _ _ HI).
-  - (* WinInv at (ss+1, la-1) *)
-    destruct HW as [W1 W2 W3 W4 W5 W6 W7 W8 W9 W10].
-    constructor; lsimp; try lia; try congruence;
-      try assumption.
-    intros i Hi. rewrite Ew. apply W10.
-    rewrite Ess, Ela in Hi. lia.
-  - exact (di_ck _ _ _ _ _ _ HI).
-  - (* ChainCl at the advanced state *)
-    constructor; lsimp.
-    + (* flr_advance to (ss+1, la-1) *)
-      eapply (flr_advance g wbits hbits);
-        first [ exact Hcinv2
-              | exact (g2_wb0 _ _ _ Hg) | exact (g2_hb0 _ _ _ Hg)
-              | exact (g2_ws _ _ _ Hg) | exact (g2_wm _ _ _ Hg)
-              | exact (g2_hs _ _ _ Hg) | exact (g2_hm _ _ _ Hg)
-              | exact (go_maxd _ (g2_geom _ _ _ Hg))
-              | lia ].
-    + intros p Hp. pose proof (Hhi2 _ Hp). rewrite Ess. lia.
-    + exact Eins.
-    + (* sync rolls forward *)
-      unfold SyncOK. lsimp.
-      intros _ Hla3'.
-      rewrite Ela in Hla3'.
-      rewrite Ess, Ew.
-      rewrite (Einsh ltac:(unfold MIN_MATCH in *; lia)).
-      replace (ls_strstart (d_ls s) + 1 + 2)
-        with (ls_strstart (d_ls s) + 3) by lia.
-      apply (h3_roll g wbits hbits _ _ Hg).
-  - exact (di_buf _ _ _ _ _ _ HI).
-  - exact (di_freq _ _ _ _ _ _ HI).
-  - exact (di_enc _ _ _ _ _ _ HI).
-  - (* the value spine: tally point unchanged *)
-    pose proof (di_res _ _ _ _ _ _ HI) as Hres.
-    rewrite Ebs, Ess.
-    replace (slid + (ls_strstart (d_ls s) + 1) - 1)
-      with (slid + ls_strstart (d_ls s) - ls_matchavail (d_ls s))
-      by lia.
-    exact Hres.
-  - rewrite Ebs. exact (di_bb0 _ _ _ _ _ _ HI).
-  - pose proof (di_bble _ _ _ _ _ _ HI). rewrite Ebs, Ess. lia.
-  - right. reflexivity.
-  - intros _. rewrite Ess. lia.
-  - (* the deferred candidate *)
-    unfold MatchCand. lsimp.
-    intros Hml3.
-    destruct (Hdisp Hml3) as [Hmlla Hout].
-    destruct Hout as [Hle|Hval].
-    + (* impossible: the guard says the previous candidate lost *)
-      exfalso.
-      apply andb_false_iff in Hguard.
-      destruct Hguard as [Hb|Hb]; apply Z.leb_gt in Hb;
-        unfold MIN_MATCH in *; lia.
-    + destruct Hval as (Hms0 & Hd & Hag).
-      repeat split; try (rewrite Ess; lia); try lia.
-      intros k Hk.
-      rewrite Ess.
-      replace (ls_strstart (d_ls s) + 1 - 1)
-        with (ls_strstart (d_ls s)) by lia.
-      apply Hag. exact Hk.
-  - pose proof (di_ml _ _ _ _ _ _ HI) as Hmls. rewrite Epl. exact Hmls.
-  - exact Hmlb.
-  - exact (di_sn _ _ _ _ _ _ HI).
+  ltac2:(KReplay.run1z (kr_t_SwArm3 ()) [] "#&RFp%1p%2p%3p%4p%5p'2p'3g0000S10g001PS11Q!s%-p-0pB1000!s2/g001nS12g002NO1g003ig005Fg006cf9f8f7O3g0086f:f7f6f5f3f2O6g009ES13g009aS14g00:?S15!sj$:dS16g00<HS17f3O1O1O2g00=dS18f<g00?HS19f3!sT$@iS1:!s2&BHS1;!s2&CgS1<f3O1Q16f3O1f6O7Q11f8f0O1Q13f1Q1<Q17f7O1O1S1=O2!uK%i201ppB1120g00EJS1>g00EdS1?Q19f5O1Q19Q17f6!th$3Q1>!vA$<f6O1Q1=!s8,6f7!tM$Q17f8!sS/g00G=S1@f8O1Q1@Q17f9!sF2HbS1Af9O1Q1AQ17f:!sF2JGS1Bf:O1Q1BQ17f;!sF2KlS1Cf;!v%$MMS1DO3Q!w6$MkS1E!tc&=!vz%!s[+OJS1Ff=!s[$PiS1GfF!ub&>O1O!vO'!s2$O3O3!xs+RES1HQ13Q1Dg00R`S1I!t&$2!s:$I!sx&TCS1JO2!t>-UbS1Kf>O1Q1IQ17f?!u;'3Q1EQ1I!s7$2Q!t&&If@!vm+A!y++WDS1L!sF/Kf@!s\/Dg00W^S1MfEg00X;S1N!sG%!sI&!sL%4Q!z;&Y`S1O!u_&!t3$Q!sV'S1P!uG&Pg00Z=S1QfI!so'1!t=+f0O2S1Rg00[^S1Sf0Q1I!sp$!uo/\:S1T!s1&VS1UQ1MQ1MfGQ1NfBO1O2f1O2!t^$]6S1Vg00^US1WfC!zj%XQ1DO4Q!si$Q!sd/!u,$!sK$!si'Q!sS&!wt'i211k!{D$!t`$O2!{]'Q!{M$`3S1Yg00`SS1Zg00a1S1[!wS$!vu+[!w03!wM$aNS1\!{a,AfAO1Q1D!~\$anfKfHfGfFfDfCf@O7g00c<S1]fKfG!u%&Q!uU&4g00dLfLfHQ17fD!s?%DO1f0O5!w$%!u]&D!xq+eYfMf!yW$E!sU%EO1f1!sU,6!sA&!sU&fffNfJQ17fF!sU%FO1f2!sU&M!t+&F!xj%6!s2+O2!|x&F!so+h5fOfKQ17fG!so%GO1f3O5!u{'B!sA&!x7$iES1^Q14g00ibS1_!z/$O1S1`g00jGS1afO!vl$3g00kffPfLQ17fH!t$%HO1f4!uH'fL!tM$m5fQfMQ17fI!sK%IO1f5!tM'g00nDS1bQ1V!sB&!uH%!yA$!u\'I!uP'6!s4-!tP$o^fRfOfNfMfKfJfGO7Q1L!xL+Q17fJ!u5%c!xT$!s@'c!|Y'O3O2g010k!sW,K!sW%dQ1AfJ!y4$g011I!yF&!s8$df@O4f8O6!sv'd!yZ&11efTfQfPfNfMg0134S1eg014SS1fQ1OQ16fKO1!tL+2S1gg0169S1h!xC%!sE3ig017^S1j!s;'fK!{u%S1kQ1efKfL!s4%lg019E!tL&OfMfLfIO7!to$0g01:SQ1lO1fTO3eg01<0!sP81g01=?!sP%QO3eQ1]fTfPQ17fL!x'%!s,$]fUfQQ!uH+L!u%1mQ!uC+!s@0Q!u;-L!u;'nQ1WfMO1O4f8!|F0V!wM%o!#4{%!|-'W!xy'!{k-X!sQ%p!sI&X!{n0!s4+!{S-Y!yz%^Q1`Q1afa!ye%!zt&^!sS,!zT'[!t/%q!zW+_!tH&[!zW0!s4&!#:}+1>]S1rQ1Wf\!t@%!sw'!s5$S1sO1!yL$@?S1t!#@R&HQ1RQ!#78$4Q1_!s%:!}L&uO1S1vO1S1w!tK$!s$%2O2i221bpB0122S1x!tE&]!s[%yO3Q!t>&xg01@`S1zQ1Wf^!sc$3!tT3!w,'`!sd%{!ud&`!t9'!vN,9Q17faO1f!v2$!#8E+fe!#84&!tU$a!so%|!#8@131ipB1123g01B=fhfd!yy,_!y_1!yv'_!yv;_!yv'}Q1Wf`O!#DM%g01CMS1~g01CmS20g01DYS21g01EES22!sI%EnS23!s1%FWS24Q24g01G6S2!w<%26O2S27Q!sV'GUS28!s1%H!xg&H!wi&2S29Q!ss$Q24Q2!s9&:O3!s;'5O2S2;O3S2<!xy$I=S2=O2g01IiS2>Q20O1O3S2?Q12!s3$g01JIS2@!t6%JgS2AQ11O1f1g01KES2BQ11f2O2S2CO4g01KcS2D!sI$g01LAS2Eg01LeS2F!s;'MPS2Gg01MoS2HQ2Hg01NOS2Ig01NoS2JQ!sQ&Q2GQ!sG$Q!sB$OSS2K!tU%P>S2L!w%$DO2S2Mg01PaS2Ng01QHS2O!sL%QkS2P!v6+Q!tl$RPS2RO7g01S0S2SQ2HO1Q2E!tA7Q!tX9Q!tS$Q!t3$Q1!vn$Tg01SRS2UQ2QO4Q2RO7Q!t&+!sk@MQ!u'$T9S2V!s7$TQ!uO&!#56'2WO3S2X!s~&O8O8g01T\!s|,IO2S2Yg01U>S2Zf0f2g01V0S2[Q1Yg01VJS2\O2S2]!|F$!s9$jf0f2O2Q2\O3dg01W!tL$1Df!xk$^O4S2_i244__ffpB2124i258__varmap!s8$5i265__wit!s5$6i274__x1!~c$7i284__x2!s4$8!#3r&3!t1%2S2`!}z%f1f2O3S2a!#6s&Mf2!ur/b!#Bf&!s++127!s+$8f0!#3-%!~=%2cQ1<f`O1fLfYO4i297__arith!tm$9!#8;,}O1S2dO2e!te'1Q1~Q20Q21!|r%Q!u$%29Q27O3S2e!s=':Q!|J%fO3Q2=O2Q!|@+!|='Q!|8$!s+1!|0$3O2S2gf3Q!|N&O4S2hf2!s5,f1!sA/iQ!|S&!z[_vO2S2jQ2UQ2M!yV&S2kQ!{]`T!su$!t-%!#3{+l!t,+m!t,aWQ2NQ!su+!|TQX5S2n!ts'!|D$o!|D-O8Q2YQ2_!{5%!{%%!zx%!zp%!zh%i2:4__x3!s4$:!y7-!zl$2Q1DO3S2pQ!zp&!#8M%3!#>t+Of!s=+!#Jd+!{&;!s+$:f0!#D9%!{0&q!#;8%!s5&rQ16!{?$EfXf]O6!{616!{6&s!{61!s%/!{B2!#8l'4Q26O1S2t!x2%u!{c4!sP%tO2S2vO3!sE'7Q2fO3S2wO3S2x!{pJ!{j$4O2S2yf2!s;07O2S2zf7!{d,!{r%!sd46O2f5!|>-!|Y-O4!|=f2PQ1uO1S2{O2!|B2|!{;aV!t31!#B,'2}O2S2~!|]'uO2S30O3!{i$!|p'2}!wd$31!{y4!tXWQQ2UQ!srjl!sr$0!srh!#3\$~!~UQ!vu%XQ!~S&l!~S%32O3S3!vc%Q!~^0!~bK!~Z%i2;4__x4!s4$;i2<4__x5!s4$<i2=4__x!s\%=i2>4__x!sd%!#Ep$!s%5>Q11f5!#3F$34!#Jn$f5f4O2f7!#FP&f4f8O3S35!s5+6O3Q3!#T1'Mf5!#EU-Of6!#3q-f7!#3u9!#4%=!s+$;!s+$<!s+$=!s+$>f0!#L%%!#42$36Q2qQ2cQ2rQ1B!#F^$6!s,%!#<b$EfJfUfXfYO<!#4M,MQ2dQ2s!#M2%}O1S37!#4U3!#4L'w!#3O$!#4]2eQ2<O3S38!#3n1!#3p:!#Eu%!#3k'gf4!#<G,39!#3d-!sR&4!s6'y!sR1:!#3`c31!#3P03;Q!#EKd2P!~t+<Q2Ug01XX!s>$!#Dh$`O2S3=Q2lO3S3>!}Um3<!}UQ!s[%>!#<qS!}5%!},%!y>-1Q2p!{~'!#SR$f2!#R[+f2f5!s2+3!sF&4O2!#OU&!{mGf0Q!{O%1afiO1!{P&fEfIfUO7!{>'!~?$37!#T}+h!}5$3!{=$!z\&!zX,BQ11f!wq$?!#:A`MQ2NQ2T!y_+@!wL+3@!vvC!v^$RQ2`!uv/f0fef6O2!#?5-fd!#?+Ex!}^9vQ38!#>K3!}[;!#>C,zf6!#>98!vY$5O2S3A!#>&P!|sc!#:'$!#9T$!s+%l!#<~,!#P`%1S3BO2S3CO3Q2~O3!|vg30!#;M9!#>%\C!}jV!uq3V!sv'W!x?$!#<]$30!s6&!#<Q1!~@S!#<?$!#<7$!#</D6!#e,,f!#^\&2!#DI$!~k-5f6!s2-8!s2+4!#<5+M!#<'0Q1Of7!s7/!#3?9!#<4R!#;}+!#;v/eQ1bQ1|O1S3DfEfGfXfYO;!#3i/!#`K'!#^F$3EO1S3F!u7&dQ2dO2Q2s!#4$'!}\3<!}@$S3G!#HhB!#;v+h!#Q;0!|uf!#Os,m!y3Q!uI,!#N'%!#83%3!w^4!#Mc42qQ3DQ!#d7$aO1O1fEf4O5!v|1r!vy+Q3FO3eQ2[p-0!#c-'Q3EO3S3HO2Q1>p-0Q3HQ3HO3g01Y;S3I!sR01|O3S3Jp-0f0i2?1X!u:$?f3Q3Jf0O6i2@1e!tM$@Q3H!t94!#d<$!#cf$3S3K!tB,KQ3KO3Q!t=3z!uP+O3S3L!tF$!tA&2Q3Lf0!#P3%@Q3K!y3%!#e50M!zE&!#Y`,3M!#d$%!s=2N!#c_$g01YXS3OQ1?!#eM%b!vY$1?!w`&0f2O1!#eZ/gf2!#eZ,c!sU%DO4O3i2A1z!t~$Af2f1g01Z6S3P!sa$<fa!#dk%!#y/&2O2S3QQ1Sf2!{c&0!to/R!u-&b!u-/!s$%!t1&!#[n&!u$$S3SfZO6Q1HQ2`Q1S!#3K&Q3S!#H%/Q16!tX%!t8,T!#hK%!tx&!tA&!tx-3O2S3UQ1Sf3!w,+Q17fd!tG%V!ss/WQ1O!u?1X!u'36Q17!vV%S3Y!u''!v$0!t-&!vz&!u4/3Y!v'3!sc$!tk,!tO$!t2&d!sf1!sT'!uK%4O2Q1S!#68%!t=$e!sU%6!s2+!sY%f0!sX&5!sX%6!tr0g!tr5!sh%g!tK7!~Z+!#B,2!#4a$Cf1Q2gO4S3Z!#B3`Tg01ZRS3[!#;:3WO3S3\!#Pi&Q!#;20!#5NB!#B{+g01[9S3]!sM<!#<|A!th,lQ2Q!#<[+7!#6LZ!~b,f!{C0^Q1O!#eQ-!wN$2`!z11f3f4!zd'!#7&A!xK%i!xK%<!s2+f8f1f2!#72&i2B2H!#4h$Bi2C1H!s1$Cf1f0O2n20010!s#$12!s/&i2D2Hi!sc$D!s+%O2Q19faO1f[O!uo%D!s+$!#s\9fQ3NQ1hQ3M!#qt-`!uK%S3_!{?%3_O!#sp4fQ3T!#rh+!~z0!sr/a!{t&!#tA2f!#tA/b!#5e,!vd-3eO>i2E3W1!v4%Ei2F2W9!s2$Fi2G2W!x?%Gi2H2W!xQ%Hi2I2W!ur%Ii2J2W!#WK$Ji2K2W!#We$Ki2L2W!#c[$Li2M2W!#3n$Mi2N2W!#ky$N!$9O$f6f5f4f3f2!wM$:i2O5wi_ssi2P5wi_lai2Q7wi_roomi2R8wi_wsizei2S7wi_slidi2T7wi_donei2U8wi_totini2V8wi_bytesi2W:wi_in!s4&X6wi_winn4!x_$!xf&:112O12P12Q12R12S12T12U12V12W12X!#~n+Q1lO1S3`Q1W!s1&aO4eg01[]!$#`2g01\jfQQ3aO2eg01^7fTfNQ1kg01_JfTfSfRg01`o!s1%fJO4g01b?!s5,Q19!$%n$:!s,%;!s,%!$&'%6fKO1fNQ1iQ1gfG!#4v6!#Os-!#H^BNQ!#r['!#OLE3f0Q3R!}W$127f0!$%L%O1!#A4&!#6VC!#XM+b!tsJ!#th'lO3S3cQ2NQ33!u%H!s+$!#r|-Mf0!#S4$dQ1MQ3RQ1Of!#8l1!#3u-f0!$+>'!u]%!#R+%O@Q18fT!}n$k!wo$!s-&;!s-&<!s-&6!s-$fNO7eQ11fOf0O1fH!#4/$!$@\-N!#<u$eO2Q3!#Op$!s=$O!s=%f!#6X%3!wA&01!vd$!xh8b!#:Pa!#p-/S3g!#O?K3[Q3\!#Nk'!w^P!w['h!#Ag$!#w</!#w64P!v3%if3f1O3!z6'<fNO1fG!#Ep%Ci2Y2Hp!t6$Y!s+$0!wF+!#Bt%<!$&l+MO!$&l7!s=0S3j!#7,-M!#7y&kO1S3l!u#00ef!#F5%Q1C!xw&DO3S3me!s=+!~%%!$Ce$Q1EQ1m!#D$-!tH$!zp%EQ3X!#C<3!yE&nfEO6!sg'OQ3n!{0/!y_&!yS&>!$$A$cOS3ofXQ1FfOO1Q19fO!{o'`O2S3p!#RC$GfX!sB$O1Q3R!$Db$!z2$!#Ho-!zZ&q!#Hr'Q!t$-!#J#'3i!va/r!t5&s!#P=$GfXf0Q3r!t021Q1GfWQ3qQ3f!$15%!t-+f0!tM&PO1Q3s!t}/!y2-t!s{1!#5x^!$%m3!#Z?,uO2S3vO3!#W{,XQ3=O3!#6NL!x}%Mf0Q3uO2Q3pO3!#6Y'3i!#6U+!sN&Q3f!sO%!v|&f!zv/`!v+$!y[&!wA$!sQ%!v^-YQ1GfY!vK&Q!u<%w!|f&!s5&xO3!sF,f0!w$'YQ3w!s|$x!y{-!w%+g01e2fXfWfVQ3tQ3ifNO6Q3s!#P9'CQ1F!}X$!wTD!#]nVvQ2NQ!#||'!#4aH!s[&T!#4a0Zf0f2Q2]Q2^O4!x$@3Q3u!}R$!s1%f1!#4c0!}b+!zQ&yf!#94+1O6Q19!v,$HO6!#4j,i2Z5Hla3'!sO$Z!t<$Zi2[2_!#F9$[Q3m!~N'6Q1nO1S3z!#Dt'3ofVQ1FQ3k!~9$Q3k!ww$l!y0%!x6&V!s@%O1Q3lO!#X<1eg01fCfTQ1kO2S3{eQ3{eO7g01gSfTfNQ3`!$Ae$hf!#A'5j4g01kTg01m3!#AZ%|O!$D^%nOQ3|O1S3}fM!#An$oo!si521>fMQ3|O2eg022O!sH63]fMO1eg0257!$C95g026EQ12!#?J$1S3~g026gS40g028DS4!#6V$UQ1MfP!$Tr%L!sP$42!#Ge,!s9&3O3fMO2g028cS44!s~'Q!sl,O!so&<!so-5O2!$&N%!s7&6!t$$43O3!}W%!#59$!tJ$M!sH%!~j'3~Q40!t,-MfR!}8$!tf'!#8F$48O3fOO2Q!ta=RQ3jO!#N,-1Q48!tN%!#6g0<!tT-9!tT=!t}&!tN&:!sw+!tUER!tUA1!#PG'~Q20Q3G!#wF6;!#lf>!#TRbQ!#v@04!#bTBg029ES4<!sz84;!t<HW!#Sn'!#B=I!#j1$cQ2Q!#9d%!#V6$!#:;&3\O3!#VA$!#jK+!#d:Y!$P=&f3!#@C$4=!s6,!x5&3!#Qn+!xT$2f3O2S4>!#Zj$!s9%Q1M!$3o-S4?!xv0!#e;D!|P%!z/&@Q3efR!t7$!#e=1!t<$QQ49!}'+!{3$!tW+QQ1MQ49!#AO/!tU-!#;t&!zl'eO2Q4@!#;{'!{p5S!{p&O!t4%!}P+!#AD$4AO3fP!{y9f0O1Q4A!{d/f!tH,1MQ3e!tt9!#<2-<fLO1!#C|$@!s1$CO6i2\4Hres!sJ$\!u,9PQ1@Q3`O1S4BO2S4C!u/%3aO1S4D!#5=$Q!#58A!se%E!w/%!s3%F!~1%D!uK%e!#3[%4!v]%!$Ag&Qf0O!#bW'g029i!#7_4@fKO1fB!#FL%DQ4C!#8R$;!#8353!t/$OQ45Q46!#Fh,4!#QX+1OQ3j!vl/!#5K/!#5?%3Q4:!sP$R!zf/G!#Mw111Q!$K3+Q!$A-b!#Mu$!$2n'j!#w~Lk!#v`L!t0'3\!~rg!vo&f!$M[$4HO2Q4=Q13f!wK%?!w,1!~4B!~$$Q4:!#`4-!{<9!{X'3Q4B!t7$EQ!z,$!y,$<F!~^'!tJ%!$]c/!s9'!#4\&S4IQ2[!sA-O2S4JO3!$^X+4F!sg/4F!sb/KO2eQ4I!yQ3!t4'!#T?0!#FVT!$&F,!xFAW!#ZH/!$&pI!tw/^!#Ev33ef9!#Ej&!wK-!#E@%4K!se/1<Q17Q1eQ1nQ1efL!#R_%1O!#Fu'e!#Eo&IfKO1O2f<!#Ss$!$lt&LO!#lC&!#7H'L!sA/K!#YW$!#m0'!#7d%N!s=%O!$le4!y+$9!sH+S4LO2!yF$LQ1QfU!s\'!#e}0I!tL$!#eP,!$kS0SQ1NfN!su%M!#e$%4AQ!$k~6SQ3f!$ku'!sJ&!#eC/!t5$O!#oS,!tJ$Q3n!uq/M!uq%M!uq4RQ1N!tz,!uq63e!sH+S4N!uq&NQ1QfV!uq;N!uq?TQ1N!$iB$!#gp/!#L,$4O!uz8TQ3i!uz,O!uz<Q1HQ4I!uV,4M!uK:1O!#Yr%NO!}e0P!s3,!wh-Q!ul&QQ1QfW!vJ-3!ud&Q1J!s84!#z#&!t02!#8S,!vY7O!vY?UQ1N!vG$2S4S!v\0!#SZ$4T!v\8U!ue,P!t[/!tX/!vz'T!yv>!#ur'!tu$Q3y!yw/!t$$K!tl%!wG-S!yl;x!uB-U!v~&UQ1QfY!v9;Q!v9?WQ1NfR!su%V!v90S!v9%W!v98W!#K`%!sK&X!v#,W!y{>!uj'Q!uj%QO!|c3VQ1N!t~,!z>7!tD$RO1O1!sQ+S4Y!u~&YQ1QfZ!u~;R!u~?XQ1N!uD$2S4Z!u~0T!uY%[!u~8X!t`&!sK&\!u~,[!u~:!|y4VO2S4]!||AR!z=9!x&-^!uy&^Q1Qf[!v`-3!uq&!|y2R!|y/!t,:!vc7!vA$O2S4_!vf9YQ1N!v+$2S4`!vf0U!vA%a!v6$S4b!s`6!ue'T!t^9S4c!v~,a!}#I!uQ$K!vD%g02<`!wF4ZO2S4d!wFAS!wF=!yJ&e!wF&eQ1Qf\!wF3S!wF4S!wF/S!wFMT!wF'f!wF9ZQ1N!#<J$S4g!wF0!$tO$4h!wF&i!s`6!ue'UO!#5DAh!wC@Q1Y!s%$H!tq$YQ1Z!#p_&\!#C\+Yf!s6%S4j!s6&1!s6&k!#@@&S4lQ1LQ4k!sG&0!sG$O2!s},!#|U%!s]$m!s[%Q4m!t1,3!tA%4j!sy'g02=?!t\%f1!$#H/0!$#H&]2b!#D`$]i2^2b!#{c$^!uJ&4l!uc$]!s+$^f0Q!%'M'!{Z&n!%'P%!{%$!s<+ofC!up-Q4nQ!%'\'YQ4o!uN+!sG'!s|+!x8$!sS/!t+%!wg$!sD/g02=aS4pf0!sh3V!sh-1!yf'!sI&!w]0S!#J`$!wA'q!z1$!v~%!sU'!w5/r!w5'rQ1S!#Va$!w%+>>!w%A_1y!vt$_i2`1x!s1$`S4s!to&4q!v|$_!s+$`S4tf0!uB&XO1f1!tz$!s4&Q1EO2fIf=O!#FG,YO!#FG&Z!#FG2!sA$K!#;q$!~a,1Mf^Q1N!s=%S4uO!#9r>!sz$S4v!sW-wO!~Z%wQ1Qfb!}W'x!}s5!#:9'!}p7`Q1N!#7`$S4y!}p's!#9l7`!tZ&!$},$4z!#DA+s!}O>S4{p-0!xt'!#`c,!#`Z+u!$ez,;!$H{$!$ndK!$NW,!$#%&!$X\-!$Xs+!$Y'+g!$No&!$DaJ!#NA@!$My,!#rc'!vn%|!$dA,wO2S4}!#b,'~!$M<_!t$&T!#U|J!#oWD4|!#VpU!u0W}Q3[Q3v!t<2g02>^S50!s`7f6O6S51!$d;V!s+$;i2a4__p!#6Q$a!zK43!#3M$Q13f3!#3p$3Q3u!#c<$>!$N=%D!#4Y$7Q3uO2f9!{N+!s+;!$N$<af0Q4pQ1Kf[O1Q1I!s,%A!|f+!#3J%!|r%52f8f;f?f@f2O:!#TA$i2b5Hdis!$zm$bQ4pei2c2Hb!s6$c!#Xo$!ua$c!#Sp$!#7g,V!#47$!#7C,4sQ!#5@$I!#5/$!#5D7!sB$!#5H'!~-/!$1H9!s+5C!}W0!s22!$O813?!}W$2!}WM!|]c!zS$!{i5!zN:4O6S53!zHP!z4-!$-M$2f1O2f4!yM@!yA7f8!#^`+!xo,!xi9!#;L,211000!s'$i2d6Hguard!sV$!s+%CO2i2e3Hle!se$e!#ZB&!#J@94X!#Iz+5!|7$3Q54!#Iz/1Q!#Hz'!#HC7<Q17!#Hk$!#H'D!tX$!#GR84\!#G4+55!tX&5!#G4/1Q!#F4'!#EU7o!#E7BQ!#I22`!#=A94c!#KM+56!t[&6Q1Qf]!t['!#>l&TO!#Hi2!s8$!#Hi&!#KQ9O!#Hi5U!#=t>[Q1N!~M%!#Hc/W!#3d$7!#=}7[!#H`+VO!#H`@!sh&!#L}ADQ4gO!#@k>W!#S_&!tx$S58!vY&8Q1Qf_!uo;W!uo?]Q1N!#4d$S59!ur0Y!ur%:!ur8]!t`&Y!zW0!sS&!y-7!uH5pQ1N!tj%S5;!u?&;Q1Qf`!u?;X!u?<4u!u10!#D3$5<!u18^Q4v!u$,<!u$6!{-359!u:;!xn'XO!#Q7;!vz&=!uX&=Q1Q!%Ch%!{:-X!{L4X!{L/X!{LMY!x[?_Q1N!#Fd$!vM'q!vA8_!uP,Z!{@B!sh&!{@>!#H86[!tt?aQ1N!#4D$!t2'y!tt8a!zB&]!zB0!sS&!t_1g02?BS5>!#4M0yO2S5?!xHA[!xH=!#J'$5@O2S5A!xK$@Q1Qfd!s=%BO2S5C!x?,[!xQ&S5D!s;2!xT'!t9:O2S5E!va5!#7]%S5F!vd9bQ1N!#6M$S5G!|+0^!|+%H!vF$S5I!s`6!ut']!xlB!sk&!w31S5!u]$KO2S5LO2S5MO2Q4JQ5>Q5?Q5MfKf?O1!u{15!x|$L!v5/K!w#%Q1HQ!wk:4z!wM-!#l1%5N!wJ+!|,%!v>+!u_8!yW$!v/&O!uMA!{9'S5Pp-0!#GD2!$N1>!#Cf,39!%#i/5Q!#N6'3:!s@1R!%4edMQ2NQ3c!#Mb&5S!$]oC!$]_851Q!$0~9!#OWE2PQ1v!x7$!#OJ'2PQ2{!wh$!th'T!tI<S!#E3:7O6S5UO7!$1|/5S!$tR[ai2f4__p!#\K$f!xQ6!#3<$3d!zR$f5!zm%!$^r$S5V!#3^+1M!#ZI$O2f6!yI%!#3w&>!#}yB!s+$!#Ln%!s+$ff0!{a85O!~=-WO2S5X!{d$WQ1Qff!s=%Y!#8n6^O!#6x=dQ1N!#?-$S5!#k+&3E!#6{7dQ1{!|>+!sJ&!~e3[!up&I!#3N$6!|z-\O2S5]Q1K!sA%!sH&!uH$fbf7f1O8!#I2/5>Q5CQ5L!s/$AQ5B!$#7&z!w`'!~u-G!#97'S5^!$N{'!#3|$!}s'!}yM!s+$5Qf2Q5R!$v@Q]!|CVW!$-a,!$Yj%5_!#N/&51O7S5`!}~[U!}~X4}Q!%?X/!}q/!t9<!}k98O6S5a!s[<`!s^;9O6S5b!~K%!$=KK!vh/!s+%X!$lg$5c!vv&d!$1RW!#3;-!#33$i2g4__p!$9M$gi2h4__p!$eq$h!z,<!~23!$Y|%5eO2!#YJ$Hf6Q1LQ5VQ1Hf7!~e54H!%%M$f8!#:9&Q!#@S32b!#=L+f3O2S5f!#42T!s+$g!s+$hf0Q5[!#4~%5GO2S5gQ5]Q5Y!~&8Q5Of3f1!#Z1&!~'&!#B5$fTO6!}|35^Q1QfeO1!}lM!#<jL!#d1'!%JD-!%JP1!#=A-A!sO;!%3kG!}9<!zs@5_Q!%Eo/7S5h!~L[a!~L;!#<]=b!s@<h!}R;:O6!}OQ5dQ!%HK2!%2t]!}9&!}1%!}%C1!#=P%3Q5e!#=9$!|j&LQ13f4!$zz$Hf8!|{%f6Q13Q4Hf3O2O2f9!|u/5ff4!|XN<!|^A!|S&X!|S3Qff!|Z4;!|Z:O4Q5>Q5DQ5K!|D/!|2:!$hwD!xw;3Q3g!xY-3g!#`mX1Hf2Q3h!vl$!#u1-!ve4a!#Xl'!v4%O2Q1J!s2&fO!$[l%!#>f-EQ5J!ux+!xn4!#pa4<!#pVC!#3P3yf5Q3A!%VcpT!{|0!#e~_!#H5'3B!#HH'!#ojK!%WsalQ!%i^U!ur%VQ11Q32!$G\2!#3#\!xk43!%iN%13f5f1O2Q34!#nz&!%J>$3!%/0%O!%SQ0!#RW+!~P2!~\J!#{i%A!#G$'Q5\Q16!~J-f=fAfBfUO9!~=11Q5F!#;l%5!#B`$!#I/6cQ1N!#IQ$!%6T/_!#H;$i!#I87cQ4G!sV+!sJ&O!$[^'!%5V,!}++!tH%<Q17!t$'j!#V%%5j!vL7S5kO3f0!%3^%4Q1I!#`j$fQ!&,I$!#UW&aO!#J<&b!#Zi$!#U`+!sA$K!#^o$!#Mx/fQ1N!#_-/!#M823S!sH+S5l!#7[%lQ1Qfj!s\'!#M22!#~Z%!w%9hQ1NfcO!#gH2!%7c$5m!w%8hQ3V!#VS+m!#VS=Q1!%#+`UQ5!#U>&!$o\If0Q4G!t[$!$KT%V!$oT&!z9%!sU$B!s+$!%1$=!#YR&!#^p&5O!|E8!$[/&5j!{%95Zf3!#P|?f0!#F>$!#P{0012A!%-I$O2Q5k!$ZH0]O1fVO6i2i2Hk!sR$i!s+$!#CG%O4O4i2j3Ha!#>t$ji2k2Hd!s2$k!ug21!ug,!v/%i2l4Hms!s4%l!sT+1!sT3i2m4Hval!sN$m!#sr%!sL'!#sr/n4Hout!sN$ni2o5Hmll!#@i$o!t,?p1a!uh$pi2q4Hml!v3%q!{r$EQ1IQ1k!|I+!w<%AQ1nO!#`d+3!|d0QQ1N!$o>$5n!|h<!#nM%!sl/2Q5nO2S5!&/E%5oQ!$Oi-!~F&!t#&p!#i`-5pQ1MQ3z!#6a-!}O4Q3k!}P?S!u'$fQ4RQ1hQ4P!$~f-!%Ev%S5q!}p-!$P`;!uP%5q!uP/!s\3!#i`:!s<%eg02?]S5r!%3~$kQ43O4eQ!s6&3`Q4DO4eg02A!&4`5!wO+IQ!$n|'5s!vq&sQ!&CM%!$mP%!sJ$M!#ro$!vN+3f0!sM&!|'&0Q!$U/$f=O6i2r4Hml!$c/$r!t=-K!$b,$5t!t9&t!sj&ef=!tc0!sL%u!sL&u!sL'g02B=!uD5SQ3}g02CJ!#x7$eOGi2s5Hma0!tP%si2t!s5$!#3}$ti2u5Hdon!#};$ui2v5Hsli!#|f$vi2w4Hwsz!s4$wi2x5Hroom!s5$xi2y3Hl!{p%yi2z3Hs!t2%zi2{2HW!s2${i2|4Hma!}k%|!s+$!~M%bi2}3Ep!}\%}i2~4Hml!#5W$~i305EinshpB0130i314Eins!s4$1i323Ew!s3%2i333Em!}j$33i343Eb!s@%4i353E!~+%35i363Es!s@%6i372Ew!s2$7i384Hhi!x$$38i396Hcinv!s6%9i3:4Hla1!s4$:i3;2HI!s2$;i3<2Hg!s2$<i3=2l!sX%=i3>1!t5%>i3?4tok!s4%?i3@4Ins!sM%@i3A3I!uG&Ai3B4!w:%013Bi3C4wrap!s4$Ci3D5hbit!sQ%Di3E5w!s5+Ei3F1!tS%Fo").
 Qed.
 
 Print Assumptions dsb_arm3_inv.

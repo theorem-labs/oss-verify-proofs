@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState DeflateApi2.
@@ -35,7 +36,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit GzqStmtSU GzRepsC GzHandleSU U_u16_SU U_u16_SU_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzOIBridgeSU GzRepsCWQ.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzArmRdF2.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP GzGetsOut43.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Import SU_A43_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A43_note.
@@ -695,7 +695,7 @@ Section SU43.
         split; [eapply (rw_cells_transport psegsUS); [exact GC1| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]|].
         split; [eapply (rw_cells_transport psegsUS); [exact GC2| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]|].
         eapply (rw_cells_transport psegsUS); [exact GC3| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]. }
-      eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (SPD + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg m5 _ _).
+      eapply (InspectUbsan.error _ pv (SPD + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg m5 _ _).
       { exact MI5. }
       { right. split; [exact GEC5| unfold GzHandleSU.gz_ptrU; exact PTR]. }
       { right.
@@ -725,7 +725,7 @@ Section SU43.
         split; [eapply (rw_cells_transport psegsUS); [exact GFC1| exact MU46| exact WM46| cbn [disjoint_from cells_size csize]; lia]|].
         eapply (rw_cells_transport psegsUS); [exact GFC2| exact MU46| exact WM46| cbn [disjoint_from cells_size csize]; lia]. }
       pose proof GEOF6 as (_ & _ & _ & PS6 & _). unfold GzStateS.gz_s32 in PS6.
-      eapply (GzqLeafPfU.gzeof_stmtSU_proof _ pv (GzStateS.gz_mode g') (GzStateS.gz_past g') m6 _ _).
+      eapply (InspectUbsan.eof _ pv (GzStateS.gz_mode g') (GzStateS.gz_past g') m6 _ _).
       { exact MI6. }
       { right. split; [exact GEOF6| unfold GzHandleSU.gz_ptrU; exact PTR]. }
       intros y11' y12'.

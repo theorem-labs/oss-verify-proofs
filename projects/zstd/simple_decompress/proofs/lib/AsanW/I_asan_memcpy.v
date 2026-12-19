@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import StrFun.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import Shadow.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.AsanW Require Import AImg RtCells ShadowTac F_memcpy F_rip.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import AsanW.AImg AsanW.RtCells AsanT.ShadowTac AsanW.F_memcpy AsanW.F_rip.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope bv_scope.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -56,12 +57,9 @@ Definition longest_match_run6aF : Prop :=
     rng RNG (shadow_of (p_window p)) (Z.of_nat (nshz (p_window p) (arr_len (ds_window ds)))) ->
     rng RNG (p_prev p) (2 * arr_len (ds_prev ds)) ->
     rng RNG (shadow_of (p_prev p)) (Z.of_nat (nshz (p_prev p) (2 * arr_len (ds_prev ds)))) ->
-    exists R m',
-      mstepsF s6a_segs RNG (mkst regs (zw A6A_LONGEST_MATCH) mem s6a_rom) (mkst R ra m' s6a_rom)
-      /\ getr R 10 = zw (snd (longest_match ds cur))
-      /\ (forall r : reg, reg_in r LM_CLOB6a = false -> getr R r = getr regs r)
-      /\ ds6a_scalars m' S p (fst (longest_match ds cur))
-      /\ agree_out [(sp - LM_FRAME6a, LM_FRAME6a); (S + 176, 4)] mem m'
-      /\ (forall x, mem x <> None -> m' x <> None).
+    DeflateWindow.Spec.search
+      (fun R m' => mstepsF s6a_segs RNG (mkst regs (zw A6A_LONGEST_MATCH) mem s6a_rom) (mkst R ra m' s6a_rom))
+      (fun n => ds6a_scalars n S p) regs sp LM_CLOB6a ds mem
+      DeflateWindow.Spec.Leaf S LM_FRAME6a cur agree_out.
 
 End FXG.

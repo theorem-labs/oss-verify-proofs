@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipParams Require Spec Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -147,11 +148,11 @@ Lemma W_38_GZSP_LE {rc : runConstT} : 0 <= (@OSSVerify.Proofs.zlib.sysfail_fuzze
 Proof. first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzSetparamsWalkU.gzsetparams_stack_leU | (vm_compute; split; intro X; discriminate X) | (vm_compute; intro X; discriminate X) | p3arith ]. Qed.
 
 Definition P_38_GZSP {rc : runConstT} : Prop :=
-  @GzSetparamsSU.gzsetparams_stmtU rc GzCallConcU.gzc_psegsU GzCallConcU.gzc_SYS_BU GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC StrError.strerror_m AddrUS.f_gzsetparams (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzSetparamsWalkU.GZSETPARAMS_STACK_SU).
+  @GzipParams.Ubsan.native rc GzSetparamsWalkU.GZSETPARAMS_STACK_SU.
 
 Section ArmU38.
   Context {rc : runConstT}.
-  Hypothesis H_GZSP : P_38_GZSP.
+  Hypothesis H_GZSP : GzipParams.Spec.contract (GzipParams.Ubsan.image GzSetparamsWalkU.GZSETPARAMS_STACK_SU).
   Lemma arm_38_U : arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 38%N.
   Proof.
     eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.SU_A38_proof.SU_A38_proof with (GZSETPARAMS_STACK_SU := @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzSetparamsWalkU.GZSETPARAMS_STACK_SU).
@@ -163,7 +164,7 @@ Section ArmU38.
     - first [reflexivity | (vm_compute; reflexivity)].
     - p3law.
     - p3law.
-    - exact H_GZSP.
+    - exact (GzipParams.Ubsan.lower _ H_GZSP).
     - exact W_38_GZSP_LE.
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.hget0_siteSU_proof.hget0_siteSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.hget0_siteSU_proof.hget0_siteSU_proof; p3leafS) ].
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof; p3leafS) ].

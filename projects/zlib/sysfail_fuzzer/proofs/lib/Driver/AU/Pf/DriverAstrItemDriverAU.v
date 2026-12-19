@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WriteCombined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require ItemWriteCallAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFwrite Require Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrItemChoiceAU DriverAstrItemFinishAU DriverAstrItemFlagAU DriverAstrItemGzipSiteAU DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrDeflateNewSpillAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
@@ -214,7 +217,8 @@ Section Core44.
     eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.ItemWalkFrontAU.save;[exact SB|exact SA|exact MI5|exact WR|exact RG|]. fold mx.
     eapply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.ItemWalkFrontAU.write _ R5 FB pv (Z.b2z ov) sz ni);[exact BF|]. apply ExecF.evtF_done.
     eapply ASpKitTDSAU.implMDA_bindDA.
-    { eapply (DriverAstrItemGzipSiteAU.run RESV compress initialize errors F FB R5 d d5 s5 mx c5 sv bs slot e g pv sz ni);[exact CTX|exact STx|exact IOx|exact RM|exact SLOT|exact HK|exact EE|exact RUN|exact VMx|exact SR|reflexivity|
+    { eapply (DriverAstrItemGzipSiteAU.run RESV
+        (GzipFwrite.Combined.lift RESV (ItemWriteCallAU.call RESV (WriteCombined.verified RESV compress initialize) errors)) F FB R5 d d5 s5 mx c5 sv bs slot e g pv sz ni);[exact CTX|exact STx|exact IOx|exact RM|exact SLOT|exact HK|exact EE|exact RUN|exact VMx|exact SR|reflexivity|
         destruct ov;reflexivity|destruct ov;reflexivity|exact KIT|exact FC5]. }
     cbv beta. intros [r g'] d6 s6' R6 ms6 W. cbn [fst snd] in W.
     destruct W as (FK6 & fc6 & m6 & RT6 & FC6 & RC & PR6 & ST6 & RM6 & SL6 & VM6 & STORE).

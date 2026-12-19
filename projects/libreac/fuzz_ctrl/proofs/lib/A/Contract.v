@@ -8,12 +8,12 @@ From Stdlib Require Import ZArith List Bool Lia.
 From Stdlib Require Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YK0s YM05 YM06 YP09 YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YK0s B.Reusable.YM05 A.Reusable.YM06 B.Reusable.YP09 A.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require AsanCtrl.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ClassConsDef.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.ClassConsDef.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem.
 Import ListNotations.
 Local Open Scope Z_scope.

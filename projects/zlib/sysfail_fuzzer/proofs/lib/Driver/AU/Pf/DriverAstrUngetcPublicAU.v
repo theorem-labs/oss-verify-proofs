@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipUngetc Require Combined.
 From Stdlib Require Import ZArith List Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Mem Walk Cells SysStep FP ZBridge RunConst.
@@ -20,7 +22,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzRdOpsP GzReadP SysCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZliftSRefileA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof GzSlotUpdatesA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg ShadowA RTlsA SAUSpFrame ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU GzCallAU GzCallInstSAU
   GzWriteSAU GzRdOpsKSAU GzReadSAUW2 GzLeafStateAU AddrAUS ZtRepA.
@@ -29,8 +31,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AInstanceFSAU AMalloc_iface AciLocaleSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA LibLawsStateA GzRhinvCAU A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA ImplAKit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrUngetcSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU DriverAstrGzipAU GzipRestoreAU GzHeapCloseAU
-  GzipGetcIdleAU GzipGetcCallerAU GzipGetcInvokeAU GzipLocaleAU GzipUngetcReplayAU DriverAstrUngetcSiteAU
+  GzipGetcIdleAU GzipGetcCallerAU GzipGetcInvokeAU GzipLocaleAU GzipUngetcReplayAU
   DriverAstrUngetcModeAU DriverAstrUngetcDriverAU DriverAstrOperationsAU DriverAstrScopedOperationAU SAU_A42_walk.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -118,7 +121,7 @@ Theorem selected_for depth extra (native:machine_for depth extra) F FB R (d:DS) 
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> MemInvAc LR hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d ->
-  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> -1<=ch<=256 -> SA_A37_proof.src37 d c idx e g p ->
+  d_alloc_n d+ARM_TICKS_MAX<2^31 -> frm0 fc -> -1<=ch<=256 -> ShadowGzipHandle.source d c idx e g p ->
   1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g -> SysState.sysm_file_size (zt_sys (d_t d))<=SysState.FILE_MAX ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
   (exists m0,OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit m0 /\
@@ -238,7 +241,7 @@ Proof.
     ok stack block fp mem len (frame & _) fake inv (room & eof & fresh) bits reserved gp0 tp0 form cap [gzip absent] kit.
   assert (arm:DriverAstrUngetcDriverAU.on_input resv d).
   { apply (DriverAstrUngetcDriverAU.on_selected resv (fun _ _=>True) d).
-    - unfold DriverAstrUngetcDriverAU.call_from.
+    - apply GzipUngetc.Combined.verify.
       intros ctx fb range dx target table sx mx c saved idx e g p ch
         v0 v1 v2 y2 y3 y4 y5 y6 y7 r8 r9 r10 v3 v4 v5 v6 frx fcx
         okx stackx blockx lenx fpx memx framex fakex invx cursor budget formx width src steps prior capped reservedx runtime _.
@@ -295,7 +298,7 @@ Proof.
     ok stack block fp mem len (frame & _) fake inv (room & eof & fresh) bits reserved gp0 tp0 form cap [gzip absent] kit.
   assert (arm:DriverAstrUngetcDriverAU.on_input resv d).
   { apply (DriverAstrUngetcDriverAU.on_selected resv (fun _ _=>True) d).
-    - unfold DriverAstrUngetcDriverAU.call_from.
+    - apply GzipUngetc.Combined.verify.
       intros ctx fb range dx target table sx mx c saved idx e g p ch
         v0 v1 v2 y2 y3 y4 y5 y6 y7 r8 r9 r10 v3 v4 v5 v6 frx fcx
         okx stackx blockx lenx fpx memx framex fakex invx cursor budget formx width src steps prior capped reservedx runtime _.

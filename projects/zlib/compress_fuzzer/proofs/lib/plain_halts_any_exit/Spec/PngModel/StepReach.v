@@ -1936,12 +1936,12 @@ Qed.
     [dyn_codes_tblside] are RETIRED into fields of this record; there is
     no other residual naming.
 
-    INHABITATION NOTES, per the TL relay from the libpng farm:
+    INHABITATION NOTES, per the TL relay from the libpng cluster:
     - [dyn_wf_tbl]/[dyn_lcside]/[dyn_two_l]: the LENS side has
       [GtLenProv]'s provenance program (ProvT/LenTblProv derivable) and
       [GtPtrProv.ptr_model_wf]; what neither provides is COVERAGE of the
       sub-table range [2^o_bits, o_used) ("every index below used is
-      written by THIS build") — confirmed to have NO farm-side source
+      written by THIS build") — confirmed to have NO cluster-side source
       (it_covers_root_pos is a bound on the ROOT range; used_ge_root_block
       is the boundary only; a bound at an index is not coverage of an
       index).  Discharge will be our own derivation from [it_model]'s
@@ -1949,7 +1949,7 @@ Qed.
     - [dyn_tblside_d]/[dyn_two_d] and the DISTS half of [dyn_wf_tbl]:
       the ptr/prov machinery is CT_LENS-scoped by construction (the arm
       census reads [x_extra c = lext]); the DISTS analogues are
-      structural, unported, and confirmed absent farm-side.
+      structural, unported, and confirmed absent cluster-side.
     - [chain_fit] (both sides, inside [dyn_wf_tbl]): assembly from
       [GtLenProv]'s proven [PtrWidthAlong] is unbuilt.
     - [dyn_codes_tblside]: width/value bounds of a CT_CODES build's

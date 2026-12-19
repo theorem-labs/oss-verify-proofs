@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import CType.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.CType.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import __intscan_c asan_memcpy_bz.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.strtol_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.strtol.

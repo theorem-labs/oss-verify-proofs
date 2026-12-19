@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -7,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Arr ZBridge.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnTacX BnMem.
-From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import UbKit AsKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import BnBoth.UbKit BnAsan.AsKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Export ApUTacB.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import ApUbTabB ApATac.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import CtUbTabB ARun BnHeapA.

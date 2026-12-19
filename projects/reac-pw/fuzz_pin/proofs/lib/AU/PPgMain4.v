@@ -25,6 +25,7 @@
    where its comments name image A's addresses, image B's are 0x34 higher (0x808bc -> 0x808f0, ..., 0x8092c ->
    0x80960). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment S4 of reac-pw/fuzz_pin's ASan harness walk (LLVMFuzzerTestOneInput 0x806b4, fuzz_pin.asan sha256
    3e4859aed23f78a6eb028120d664abda29bcb8a3bfdea5d6ee5b32b646de9d16), pc 0x808bc .. 0x80930, from the cut state ss_D
    (INV_D) to ss_X (INV_X), lib/A/PPgMainSt.v:
@@ -59,7 +60,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgSat PPgMainCall PPgMainRt PPgMainSt PPgMain4b.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import AU.PPgSat A.PPgMainCall AU.PPgMainRt AU.PPgMainSt AU.PPgMain4b.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Prog Require Import PinBlkTail.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

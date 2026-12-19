@@ -3,11 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up over the run's entry stack; named per-field kernel facts in place of a whole-kernel hypothesis; the VCommon proof library over the revised model). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType StackLayout State Run.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLin AxVal AxSys AxEntryRel AxEntry AsanWEb.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxEntryS AxEntryFacts.
 (* AsanWEbLoad supplies AUX_OFF, which FL2 uses at :26-27.  Requiring AxEntryFacts does

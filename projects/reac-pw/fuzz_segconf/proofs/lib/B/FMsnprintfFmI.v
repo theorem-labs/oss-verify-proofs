@@ -26,10 +26,10 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YE20 YE2y.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFH.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfImg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeamDef FMgxaSeamFF.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require RT_pf_sh RT_pf_shU FMsnprintfMs32.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxaSeamPf FMgxaSeam FMsnprintfFm FMsnprintfCr FMsnprintfSeamI.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.FMgxaSeamPf B.FMgxaSeam B.FMsnprintfFm B.FMsnprintfCr B.FMsnprintfSeamI.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import RT_IImgA.

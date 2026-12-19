@@ -64,7 +64,14 @@ End ZOk.
 Section Inst.
 Context {CE__ : Ceiling}.
 
-Local Ltac alloc_prem := intros; first [ apply g_malloc_ok | apply g_free_ok | apply g_fresh_ok ].
+(* each allocator premise picked by its head, so no lemma is tried against another call *)
+Local Ltac alloc_prem :=
+  intros;
+  lazymatch goal with
+  | |- mok _ _ (g_malloc _) => apply g_malloc_ok
+  | |- mok _ _ (g_free _) => apply g_free_ok
+  | |- mok _ _ (g_fresh _ _) => apply g_fresh_ok
+  end.
 
 Lemma um_d_init2_okr : forall l s, mok okr_code (fun _ => True) (um_d_init2 l s).
 Proof. intros l s. unfold um_d_init2. apply gd_init2_of_ok; alloc_prem. Qed.

@@ -6,6 +6,8 @@
     [DSTiG] / [DREPG] with [dszG]; the pending buffer is [4 * LB] bytes ([BINV (4 * LB)], the footprint); a block's
     window slice ends inside the [2 * WS]-byte window ([fb_buf_okG]).  NEW. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -29,8 +31,11 @@ Definition tr_init_postG (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(dl_As L, dl_As L + DS_SIZE)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ DSTG m' L (tr_init s) /\ dszG (tr_init s) WS HS LB.
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(dl_As L, dl_As L + DS_SIZE)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (DSTG m' L (tr_init s) /\ dszG (tr_init s) WS HS LB).
 
 Definition tr_init_stmtG : Prop :=
   forall (L : dlay) (WS HS LB : Z) (s : deflate_state)
@@ -47,8 +52,11 @@ Definition tr_flush_bits_postG (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s1
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + 4 * LB)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ DSTG m' L (tr_flush_bits s) /\ dszG (tr_flush_bits s) WS HS LB.
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + 4 * LB)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (DSTG m' L (tr_flush_bits s) /\ dszG (tr_flush_bits s) WS HS LB).
 
 Definition tr_flush_bits_stmtG : Prop :=
   forall (L : dlay) (WS HS LB : Z) (s : deflate_state)
@@ -73,10 +81,12 @@ Definition tr_flush_block_postG (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + 4 * LB)] m m'
-    /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ stk psegs m' lo (bv_unsigned sp)
-    /\ DREPG m' L (tr_flush_block s buf len last) /\ dszG (tr_flush_block s buf len last) WS HS LB.
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + 4 * LB)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (stk psegs m' lo (bv_unsigned sp) /\
+        DREPG m' L (tr_flush_block s buf len last) /\ dszG (tr_flush_block s buf len last) WS HS LB).
 
 Definition tr_flush_block_stmtG : Prop :=
   forall (L : dlay) (WS HS LB : Z) (s : deflate_state) (buf : option Z) (len last lo : Z)

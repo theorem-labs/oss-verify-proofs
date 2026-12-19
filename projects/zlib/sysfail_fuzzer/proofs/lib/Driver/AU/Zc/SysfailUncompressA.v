@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require CompressClien
   UncompressMarkedCallsA UncompressMarkedRuntimeA UncompressImageA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require CompressClientShadowAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AFakeOkAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Uncompress Require DecodeCombined.
+
 Module I := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AInstanceFSAU.
 Module W := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc.UncompressClientWrapAU.
 Module M := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc.UncompressMarkedCallsA.
@@ -71,8 +73,15 @@ Section Native.
   Lemma aligned L R st b m : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.AHEAP I.AI_SA L R st b m -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.al_fake L mod 8 = 0.
   Proof. intros raw. rewrite I.AI_SA_E in raw. destruct (I.AHI_fake_geo L R st b m raw) as [page _]. apply Z.mod_divide in page; [|discriminate]. apply Z.mod_divide; [discriminate|]. destruct page as [q ->]. exists (q * 512). ring. Qed.
 
+  Definition size_t := DecodeCombined.size_t I.AI_SA reservations T.image
+    (DecodeCombined.inner I.AI_SA reservations T.image inner).
+
+  Definition decompression := DecodeCombined.linked I.AI_SA reservations T.image
+    (W.uncompress_of_z I.AI_SA reservations T.image T.frame aligned size_t)
+    (W.uncompress2_of_z I.AI_SA reservations T.image T.frame aligned size_t).
+
   Theorem uncompress2 : UncompressClientSigAU.uncompress2_stmtSAE I.AI_SA reservations T.image.
-  Proof. exact (W.uncompress2_of_z I.AI_SA reservations T.image T.frame aligned inner). Qed.
+  Proof. exact (DecodeCombined.uncompress2 I.AI_SA reservations T.image decompression). Qed.
   Theorem uncompress : UncompressClientSigAU.uncompress_stmtSAE I.AI_SA reservations T.image.
-  Proof. exact (W.uncompress_of_z I.AI_SA reservations T.image T.frame aligned inner). Qed.
+  Proof. exact (DecodeCombined.uncompress I.AI_SA reservations T.image decompression). Qed.
 End Native.

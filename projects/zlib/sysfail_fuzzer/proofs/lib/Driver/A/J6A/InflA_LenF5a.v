@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate InflA_LenF5a to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6U/InflA_LenF.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the inflate_fast return layout and frame rules. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateFast Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -293,13 +296,15 @@ Section Call.
                 ltac:(apply (rng_sub _ _ _ _ _ (fa_shimg v RNG FP)); vm_compute; congruence)
                 ltac:(clear - Rout Rlf0 PNO; lia) A1 ltac:(replace (CSP - 240 + 240) with CSP by lia; exact A2) A10 A11 Hok)
       as (R2 & m' & Hms & B2 & Bkept & POST). clear IF.
-    unfold FPOST in POST. cbv zeta in POST.
+    unfold FPOST in POST. apply InflateFast.Spec.link in POST.
+    unfold FastResult.post, FastResult.with_output, FastResult.diagnostic in POST. cbv beta zeta in POST.
     change (inflate_fast (mkW (iset_head sR (ca_hd v)) cM r)) with (inflate_fast (InflatePHead.whd (mkW sR cM r) (ca_hd v))) in POST.
     rewrite InflatePHead.hob_inflate_fast in POST. unfold InflatePHead.whd in POST. cbn [w_s w_c w_r] in POST.
-    destruct POST as (Pr & Pin & (Pti & Pto & Pad & Pdt) & Plen & Pb & Pcells & Pz0 & Pz8 & Pz24 & Pz32 & Psc & Pmsg & Pag
+    destruct POST as (Pr & Pin & (Pti & Pto & Pad & Pdt) & Plen & Pb & Pcells & Pz0 & Pz8 & Pz24 & Pz32 & Psc & Pmsg & SavedFrame
                       & Pgrow & Pnin & Pnout & Phold & Pbits).
     cbn [iset_head is_hold is_bits] in Phold, Pbits.
-    rewrite Fo6, Hobl in Plen, Pb, Pcells, Pnout, Pag. rewrite Fo5 in Pin, Pnin. rewrite K5, Cil in Pnin.
+    rewrite Fo6, Hobl in Plen, Pb, Pcells, Pnout, SavedFrame.
+    pose proof (InflateFast.Spec.outside SavedFrame) as Pag. rewrite Fo5 in Pin, Pnin. rewrite K5, Cil in Pnin.
      
     destruct (InfcFastOk.fastok _ _ _ _ s c r HP Hmode Hh6 Hl258 Hbt8) as (HG & HPI1 & Hb8).
     change (RESTORE (mkW s c r)) with (mkW sR cR r) in HPI1, Hb8.
@@ -342,23 +347,10 @@ Section Call.
     clear Hom Homsg. hide Hmsg1. hide Pmsg.
     rewrite Efb in Pbits, Phold. rewrite Efh in Phold.
      
-    assert (TA : forall a (w : nat) x, cell s6a_segs M1 a w x -> 0 <= a -> a + Z.of_nat w <= 2 ^ 64 ->
-              (a + Z.of_nat w <= CSP - 240 \/ CSP <= a) -> (a + Z.of_nat w <= P0 \/ P0 + NO <= a) ->
-              (a + Z.of_nat w <= ZP \/ ZP + 12 <= a) -> (a + Z.of_nat w <= ZP + 24 \/ ZP + 36 <= a)
-              -> (a + Z.of_nat w <= ZP + 48 \/ ZP + 56 <= a) ->
-              (a + Z.of_nat w <= S + 8 \/ S + 12 <= a) -> (a + Z.of_nat w <= S + 96 \/ S + 108 <= a) ->
-              cell s6a_segs m' a w x).
-    { clear - Pag. intros a w x Hc Ha Hw D1 D2 D3 D4 D5 D6 D7.
-      apply (cell_agree_out s6a_segs _ M1 m' a w x Pag); [| exact Ha | exact Hw | exact Hc].
-      intros y Hy. unfold FFall. cbn [in_franges]. lia. }
-    assert (TAs : forall P st (w : nat) n f, cells s6a_segs M1 P st w n f -> Z.of_nat w <= st -> 0 <= P ->
-              P + st * n <= 2 ^ 64 ->
-              (P + st * n <= CSP - 240 \/ CSP <= P) -> (P + st * n <= P0 \/ P0 + NO <= P) ->
-              (P + st * n <= ZP \/ ZP + 56 <= P) -> (P + st * n <= S + 8 \/ S + 108 <= P) ->
-              cells s6a_segs m' P st w n f).
-    { clear - Pag. intros P st w n f Hc Hwst HP HPn D1 D2 D3 D4.
-      apply (cells_agree_out s6a_segs _ M1 m' P st w n f Pag); [| exact Hwst | exact HP | exact HPn | exact Hc].
-      intros y Hy. unfold FFall. cbn [in_franges]. lia. }
+    pose proof (@InflateFast.Spec.keep_cell s6a_segs
+      (CSP - 240) 240 P0 NO ZP S M1 m' CSP SavedFrame ltac:(lia)) as TA.
+    pose proof (@InflateFast.Spec.keep_array s6a_segs
+      (CSP - 240) 240 P0 NO ZP S M1 m' CSP SavedFrame ltac:(lia)) as TAs.
     assert (HFF : forall x : Z, in_franges (FFall (CSP - 240) P0 NO ZP S) x ->
                   (CS <= x < CSP) \/ (P0 <= x < P0 + NO) \/ (ZP <= x < ZP + 112) \/ (S <= x < S + 7176)).
     { intros x Hx. unfold FFall in Hx. cbn [in_franges] in Hx. unfold IA_CSTK.

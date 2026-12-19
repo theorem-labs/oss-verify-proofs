@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Walk FP RunConst ZBridge Frame Cells Tac.
@@ -19,8 +20,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA ArmGzL
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Top Require MokGzLiftSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzRdOpsNrLeafPfA GzipGetcCallerA GzErrorCallA
-  GzipUngetcDriverA GzipUngetcSiteA SA_A37_proof SA_A42_walk.
+  GzipUngetcDriverA SA_A37_proof SA_A42_walk.
 Import ListNotations. Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation DS := (dstate AsanCtrl.aptr zt zobj).
@@ -68,7 +70,7 @@ Section Negative.
 Context {rc:runConstT}.
 Lemma unchanged resv F FB R d s m c sv idx e g p ch
       (s8 s9 s10 s11:word) fr fc low (ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 u4 u5 u6 u7 u8 u9 u10 u11 t3 t4 t5 t6:word) :
-  -1<=ch<=256 -> GzipUngetcNoRoom.positioned g -> GzipUngetcNoRoom.unchanged ch g -> Checks.src37 d c idx e g p -> dinv d -> d_pc d<=d_fe d ->
+  -1<=ch<=256 -> GzipUngetcNoRoom.positioned g -> GzipUngetcNoRoom.unchanged ch g -> ShadowGzipHandle.source d c idx e g p -> dinv d -> d_pc d<=d_fe d ->
   MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> fpA F R ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> frm0 fc ->
   0<=ac_s1 F<2^64 -> mem_inv psegsAS m -> stk psegsAS m (ac_lo F) (ac_s1 F + -192) ->
@@ -132,7 +134,7 @@ Qed.
 
 Lemma returned resv F FB R d s m c sv idx e g p ch
       (s8 s9 s10 s11:word) fr fc low (ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 u4 u5 u6 u7 u8 u9 u10 u11 t3 t4 t5 t6:word) :
-  -1<=ch<0 -> GzipBufferedUngetc.initialized g -> Checks.src37 d c idx e g p -> dinv d -> d_pc d<=d_fe d ->
+  -1<=ch<0 -> GzipBufferedUngetc.initialized g -> ShadowGzipHandle.source d c idx e g p -> dinv d -> d_pc d<=d_fe d ->
   MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> fpA F R ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> frm0 fc ->
   0<=ac_s1 F<2^64 -> mem_inv psegsAS m -> stk psegsAS m (ac_lo F) (ac_s1 F + -192) ->

@@ -182,6 +182,8 @@ From Stdlib Require Import ZArith List Lia Bool Arith.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.PngModel Require Import
   Base Bits Huff DeflateSpec ZBitsIn ZBitsBridge Inflate.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_DecodeBridge () := "K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes6option00I47Corelib4Init9Datatypes4prod00I47Corelib4Init9Datatypes3nat00I47Corelib4Init9Datatypes4list00I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes6option01K47Corelib4Init9Datatypes4prod01K47Corelib4Init9Datatypes3nat01K47Corelib4Init9Datatypes4list02K47Corelib4Init9Datatypes4bool02K47Corelib4Init9Datatypes4list01I47Corelib4Init5Logic2eq00C:9OSSVerify6Proofs4zlib?compress_fuzzer3libCasan_halts_any_exit4Spec8PngModel4Huff7hdecodeC:9OSSVerify6Proofs4zlib?compress_fuzzer3libCasan_halts_any_exit4Spec8PngModel4Huff:code_tableC:9OSSVerify6Proofs4zlib?compress_fuzzer3libCasan_halts_any_exit4Spec8PngModel;DeflateSpecAfixed_lit_lengthsK47Corelib4Init9Datatypes3nat02C:9OSSVerify6Proofs4zlib?compress_fuzzer3libCasan_halts_any_exit4Spec8PngModel;ZBitsBridge9br_streamC:9OSSVerify6Proofs4zlib?compress_fuzzer3libCasan_halts_any_exit4Spec8PngModel<DecodeBridge4fixbC:9OSSVerify6Proofs4zlib?compress_fuzzer3libCasan_halts_any_exit4Spec8PngModel<DecodeBridge6fixrem".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -929,7 +931,8 @@ Proof. vm_compute. reflexivity. Qed.
 Example fixb_hdecode :
   hdecode (code_table fixed_lit_lengths 15%nat) (br_stream fixb)
   = Some (0%nat, fixrem).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DecodeBridge ()) [] "p%1g0000g000Jg000lg001LS10g001kS11g002KS12O1O2S13O1S14g002kS15Q13g003MS16Q10Q11Q12O1g003mS17g004LS18Q12g004lS19Q18Q12Q19Q18Q12Q19Q18Q12Q19Q18Q12Q19Q18Q12Q19Q18Q12Q19Q18Q12Q19g005LQ12O1O3O3O3O3O3O3O3O3O4O2O2g005lQ14g006FQ10g007ag009?g00:kS1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q1:Q17O1O1O1O1O1O1O1O1O1O1O1O1O1O1O1O2g00;Jg00<nO1O3Q15Q13Q16Q10Q11Q12O1Q17g00>NO4O2O3do").
+Qed.
 
 Example fixb_machine :
   inf_decode sub_len lenfix 9 fixb = DecOk (mkCode 0 8 0) (br_dropbits 8 fixb) 8.

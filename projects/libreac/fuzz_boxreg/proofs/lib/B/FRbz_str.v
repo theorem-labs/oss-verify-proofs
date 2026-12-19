@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths changed; 19 of its 178 lines of code are new or changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg's asan-ubsan tree lib/B: module paths changed, no other change. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Ported from: proofs/omx-clap-core/fuzz_state/lib/A/FSbz_str.v.
    Changes (a Theorem Labs lane, 2026-10-29): module path fuzz_state -> fuzz_reply; the user-poison half (chk_ok_of_ARU and its FSupoison import) dropped, the W_sites forms being U-free; no address numerals; renamed from FSbz_str.v. *)
 (* Ported from: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_str.v (a Theorem Labs lane).
@@ -26,8 +27,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import AB1v.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step B.Bz.Lib.ImageA.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.Shadow B.Bz.A.I_qck B.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

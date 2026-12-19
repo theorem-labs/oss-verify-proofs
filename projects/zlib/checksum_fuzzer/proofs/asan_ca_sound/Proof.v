@@ -10,8 +10,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 Require LinuxProcessSemantics.LinuxProcessSem.Run LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Require OSSVerify.Core.Shapes OSSVerify.Core.ClassifierShapes.
 From OSSVerify.zlib.checksum_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ca_sound.World Require Cla_checksum_fuzzer_asan SrcO_zlib_checksum_fuzzer_repro TgtO_checksum_fuzzer_asan.
-Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ca_sound.AsanW.AMain_final OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ca_sound.ClsW.Rows.R_checksum_fuzzer_asan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Cla_checksum_fuzzer_asan SrcO_zlib_checksum_fuzzer_repro TgtO_checksum_fuzzer_asan.
+Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AMain_final OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Rows.R_checksum_fuzzer_asan.
 
 Module SpuriousCfgM <: LinuxProcessSemantics.EquivalenceDefinition.Equivalence.SPURIOUS_CFG.
   Definition cfg := LinuxProcessSemantics.LinuxProcessSem.Run.mkSpuriousCfg false true true true true true.
@@ -33,5 +33,5 @@ Theorem asan_ca_sound_holds : Statements.asan_ca_sound.
 Proof.
   unfold Statements.asan_ca_sound. rewrite <- world_plain_original_is_images, <- world_asan_original_is_images, <- world_classifier_a_asan_is_images.
   apply OSSVerify.Core.ClassifierShapes.classifies_good_inputs_sound_of_classifies. rewrite OSSVerify.Core.Shapes.classifies_is_lps.
-  exact ((OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ca_sound.ClsW.Rows.R_checksum_fuzzer_asan.ca_iff SpuriousCfgM.cfg (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ca_sound.AsanW.AMain_final.base_asan_plain_closed))).
+  exact ((OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.ClsW.Rows.R_checksum_fuzzer_asan.ca_iff SpuriousCfgM.cfg (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AMain_final.base_asan_plain_closed))).
 Qed.

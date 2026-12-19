@@ -1,11 +1,13 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBound Require ReadBoundCombined.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SerializerFrameContextAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU SAUSpInv SAUSpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA ZtRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA A_vnvA A_serKeptA LibRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AMalloc_iface.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_leafStmt A_irwStmt A_pureA ZiPureStmtA ZiRepA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdStmtA A_dbStmt A_dbA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_leafStmt A_irwStmt ZiPureStmtA ZiRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdStmtA A_dbStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require StreamAccessAU StreamContextAU StreamViewAU StreamLocalsAU DescriptorLocalsAU SerializerStateAU SerializerGeometryAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU Require ZtInvU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts.
@@ -74,7 +76,7 @@ Proof.
  assert (PRE0 : A_irwStmt.zi_preA m (sp-16) (wz sp) ra fc 16).
  { eapply (C.pre AI F R d st c LA LBL errv f m0 md hdr sav MO acc m (sp-16) 16 ra fc);first [exact F0|exact EV|exact FC|exact RA|geom]. }
  unfold initial. eapply evtF_cut.
- { eapply (A_pureA.mark_okA R m lm ha FR fc) with (lo:=sp-16)(z:=z)(ist:=ist);[exact REP|exact PRE0|exact AP|exact FPR]. }
+ { eapply (BitsCombined.mark R m lm ha FR fc) with (lo:=sp-16)(z:=z)(ist:=ist);[exact REP|exact PRE0|exact AP|exact FPR]. }
  intros ms [BOUND POST]. destruct POST as (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & -> & FNEW & MU & WM & MI & _).
  assert (US : bv_unsigned (wz sp)=sp) by (apply unsigned_lit;geom).
  rewrite US in MU. apply evtF_done;unfold ret;do 16 eexists;split;[reflexivity|];split;[exact FNEW|];split;[exact BOUND|];split.
@@ -97,7 +99,7 @@ Proof.
  assert (LA_IN:forall blk,In blk LA -> In (to_ablock blk) BL).
  { intros blk IN. apply A.list_in,in_or_app;right;apply in_or_app;left;exact IN. }
  unfold initial. eapply evtF_cut.
- { eapply (A_dbA.deflateBound_okA R lm ha LA (d_t d) m FR fc) with (lo:=sp-16)(z:=z)(ds:=ds);
+ { eapply (ReadBoundCombined.lower R lm ha LA (d_t d) m FR fc) with (lo:=sp-16)(z:=z)(ds:=ds);
    [exact REP|exact TR|exact NUL|exact PRE0|exact AP|exact FPR| | |lia].
    - intros blk IN. apply (A.slicing AI F R (psa_m st) m f LA LBL HEAP blk (LA_IN blk IN)).
    - intros blk IN. left. apply (A.below AI F R (psa_m st) m f (sp-16) LA LBL HEAP ltac:(geom) blk (LA_IN blk IN)). }

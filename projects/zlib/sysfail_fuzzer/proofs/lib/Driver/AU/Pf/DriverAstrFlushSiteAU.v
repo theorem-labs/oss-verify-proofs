@@ -1,7 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFlush Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGzipAU DriverAstrWriteLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU DriverAstrStreamLawsAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require FlushModelAU FlushCallAU FlushEntryAU FlushSlotAU SAU_A49_proof SAU_A49_walk GzipRestoreAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require FlushModelAU FlushEntryAU FlushSlotAU SAU_A49_proof SAU_A49_walk GzipRestoreAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverRuntimeKitA DriverCloseDepthA PinnedGzipCloseAU LibRepAP SAU_s0kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzLeafStateAU PenvA.
@@ -57,8 +58,7 @@ Section Call.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzRhinvCAU.gz_rhinvCA.
   Local Notation Kit := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit.
   Local Notation depth := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverCloseDepthA.depth.
-  Variable compress : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.PinnedGzipCloseAU.compress RESV.
-  Variable initialize : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.PinnedGzipCloseAU.initialize RESV.
+  Variable service : GzipFlush.Spec.contract (GzipFlush.Combined.image RESV DriverCloseDepthA.depth).
   Local Notation block_law := DriverAstrWriteLawsAU.blocks.
   Local Notation slot_law := DriverAstrWriteLawsAU.slot.
   Theorem run : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.SAU_A49_proof.FLUSH49_stmt RESV librep hp AI Kit (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.FlushSlotAU.PS49c librep hp AI) 16.
@@ -87,7 +87,7 @@ Section Call.
     pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.SAU_A44_write_pre.write_handle44 librep gd gi gr hp AI F FB R d s m c LA LBL _ slot g pv slot_law MO DI (conj PV (conj SI (conj HG PW)))) as ((REP & RD & WR) & IH).
     pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzSlotLeafSA.gzrepA_boundsA gd gi _ _ _ _ REP) as (_ & _ & RG).
     set (ret := w44 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.SAU_A49_walk.SA49_RET_GZFL).
-    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf.FlushCallAU.call RESV compress initialize (ac_L F) R ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F))
+    pose proof (GzipFlush.Combined.lower RESV DriverCloseDepthA.depth service (ac_L F) R ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F))
       (w44 (ac_s1 F)) (w44 pv) (w44 fl) a2 a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 FB) (w44 (FB+112))
       (w44 pv) (w44 fl) s8 s9 s10 (w44 (V_A F)) t3 t4 t5 t6 FR fc m s d (ac_lb F++LA) LBL (ac_fk(arm_ctxA F FB)) pv g fl (ac_lo F) (ac_ab F)
       (SU_A49_proof.signed_lit49 fl ltac:(lia)) ltac:(unfold GzStateS.gz_s32;lia) RUNTIME) as CALL.

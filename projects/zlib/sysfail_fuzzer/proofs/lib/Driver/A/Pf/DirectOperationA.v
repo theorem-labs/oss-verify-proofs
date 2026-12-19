@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDirect Require QueryAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -99,7 +101,7 @@ Section Direct.
    forall F FB R dx s m c i e g p,
      dx=sd_pc d (if d_pc d <? d_fe d then d_pc d+1 else d_pc d) ->
      fst (ArmKitM1SA.hgetDA K_GZ d)=Some (i,e) ->
-     MemInvAc librep hp AI (arm_ctxA F FB) R dx s m c -> SA_A37_proof.src37 dx c i e g p ->
+     MemInvAc librep hp AI (arm_ctxA F FB) R dx s m c -> ShadowGzipHandle.source dx c i e g p ->
      GzqS.gzdirect_looks g=true -> DirectBindingA.look_at resv DirectCallA.look_depth p g dx s.
 
  Lemma on_reached_input d (look:selected_read d) : on_input d.
@@ -132,7 +134,9 @@ Section Direct.
       assert (HP2 : h_p (nthN i (d_h d2) h_empty)=Some (ZO_gz g)) by (rewrite NTH;exact HP0).
       apply EF.evtF_done. cbv beta iota zeta delta [GetGzipA.query_payload]. rewrite HP0. cbv beta iota zeta.
       eapply B.implMDA_bindD37.
-      { eapply (DirectCallA.call_at resv F FB RNG2 d2 s m2 c2 sv i e g pv);[intro reads;eapply look;[exact D2|symmetry;exact picked|exact MC2|exact SRC|exact reads]|eapply DriverRuntimeKitA.arm_keep;[exact PR2|exact live]|rewrite D2;exact FILE|rewrite D2;exact ABS
+      { eapply (DirectCallA.call_at resv F FB RNG2 d2 s m2 c2 sv i e g pv);
+        [apply QueryAsan.verified;
+          [unfold DirectCallA.look_depth,ARM_STACK_A,SA_DS_FRAME;lia|];intro reads;eapply look;[exact D2|symmetry;exact picked|exact MC2|exact SRC|exact reads]|eapply DriverRuntimeKitA.arm_keep;[exact PR2|exact live]|rewrite D2;exact FILE|rewrite D2;exact ABS
           |rewrite D2;exact (proj1 GZR)|rewrite D2;eapply (proj2 GZR i g IS);rewrite D2 in HP2;exact HP2
           |rewrite D2;cbn;unfold ARM_TICKS_MAX in AC;lia|exact OK|exact ESP|exact BK|exact LEN|exact FP2|exact MC2|exact DF2|exact DK2
           |exact DI2|exact SRC|exact RSV|vm_compute;reflexivity|exact FC2|eapply GzipLocaleA.pin_after;[exact PR2|exact EK]]. }

@@ -157,7 +157,7 @@ rebuild:
 - 'the port''s second build (port/manifest.yaml, rebuild: kind same-host, result identical) gave all 56 binaries of the 14
   harnesses the SHA-256s of the first, these four among them'
 proofs:
-  licence: Apache-2.0 OR MIT for the 0 library files that carry Anthropic's licence header; MIT, the repository's licence
+  licence: Apache-2.0 OR MIT for the library files that carry Anthropic's licence header; MIT, the repository's licence
     (LICENSE), for the other files, which were written for this repository
   texts:
   - LICENSES/anthropic-proofs-LICENSE

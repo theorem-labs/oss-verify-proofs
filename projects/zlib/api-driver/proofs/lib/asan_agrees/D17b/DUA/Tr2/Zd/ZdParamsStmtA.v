@@ -38,6 +38,8 @@
    r3 (                   ): after AHEAP, every live block of LBk is a client window (ABase.ablk), the row
    deflate_hkA1 r2 / deflate_hkGA r0 take for lz_live (AHEAP gives it for heap blocks, not for fake frames).
    STATEMENT ONLY. NEW. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream output conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -167,23 +169,17 @@ Definition deflateParams_stmtA : Prop :=
     (forall blk, In blk LA -> fake_apartA AL (snd (fst blk)) (snd blk)) ->
     (ds_gzhead ds <> 0 -> In (ds_gzhead ds) (map fst (DslZlib.zt_heads t))) ->
     evtF psegs RNG
-      (fun ms' => let '(ds', zr) := DeflateGz.deflateParams_pm (DslZlib.hd_lookup (DslZlib.zt_heads t) (ds_gzhead ds)) ds
-                                      {| zc_input := []; zc_avail_out := out_cap; zc_strm := z |} level strategy in
-         ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-           (ZdStmtA.strm_ivlsA L pv ds ++ [(outp, outp + out_cap)] ++ fake_ivlsA AL) PARAMS_STACK_A m (zr_rc zr)
-           (fun m' => ZdRepA.srep_defA m' L HA pv (zr_strm zr) ds'
-                      /\ ZdDeflRepA.zs_cursorsA m' pv 0 0 (outp + Z.of_nat (length (zr_output zr)))
-                                                (out_cap - Z.of_nat (length (zr_output zr)))
-                      /\ (exists junk', rw_cells psegs m' outp
-                                          [CB (length (zr_output zr)) (Stdio.to_bytes (zr_output zr));
-                                           CB (Z.to_nat (out_cap - Z.of_nat (length (zr_output zr)))) junk'])
-                      /\ Z.of_nat (length (zr_output zr)) <= out_cap /\ Forall (fun b => 0 <= b < 256) (zr_output zr)
-                      /\ DeflateHdrpDef.HDRP (DslZlib.hd_lookup (DslZlib.zt_heads t) (ds_gzhead ds)) ds'
-                      (* r2: the heap kept; off the stream and the output, the live blocks' bytes and the fake
-                         frames' shadow kept (deflate_hkA1's fk_keep_out) *)
-                      /\ AHEAPa AL RNG st LBk m'
-                      /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A.FrameA.fk_keep_out
-                           (strm_rngsA L pv ds ++ [(outp, out_cap)]) LBk m m') ms')
+      (Result.output (DeflateGz.deflateParams_pm (DslZlib.hd_lookup (DslZlib.zt_heads t) (ds_gzhead ds)) ds
+                                      {| zc_input := []; zc_avail_out := out_cap; zc_strm := z |} level strategy)
+         (ZdStmtA.zd_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+         (ZdStmtA.strm_ivlsA L pv ds ++ [(outp, outp + out_cap)] ++ fake_ivlsA AL) PARAMS_STACK_A m)
+         zr_rc zr_strm zr_output (fun n => ZdRepA.srep_defA n L HA pv)
+         (fun n => ZdDeflRepA.zs_cursorsA n pv) (rw_cells psegs) CB Stdio.to_bytes
+         zlength outp out_cap None
+         (fun n s => DeflateHdrpDef.HDRP (DslZlib.hd_lookup (DslZlib.zt_heads t) (ds_gzhead ds)) s /\
+           AHEAPa AL RNG st LBk n /\
+           OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A.FrameA.fk_keep_out
+             (strm_rngsA L pv ds ++ [(outp, out_cap)]) LBk m n))
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 level) (Z_to_bv 64 strategy) a3 a4 a5 a6 a7
                s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 A_DEFLATEPARAMS) fc None m (seg_rom psegs)).

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TreesApi6p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/TreesApi6.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
  
@@ -53,12 +54,12 @@ Definition build_tree_run6p (SAFE : deflate_state -> tree_id -> Prop) : Prop :=
     BR6p F mem0 S p PBL mem ds -> trees_rod_clear6p mem -> SAFE ds t ->
     call_frame F mem S (p_pending_buf p) PBL sp BT_FRAME ->
     getr regs 10 = zw S -> getr regs 11 = zw (S + dsc_off t) -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw A6P_BUILD_TREE) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ BR6p F mem0 S p PBL m' (build_tree ds t)
-      /\ trees_rod_clear6p m'
-      /\ getr R 2 = getr regs 2
-      /\ (forall r : reg, reg_in r BT_CLOB = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps DPSImg.psegsS (mkst regs (zw A6P_BUILD_TREE) mem s6p_rom) (mkst R ra m' s6p_rom))
+      (BR6p F mem0 S p PBL) (build_tree ds t)
+      (fun R m' => trees_rod_clear6p m'
+        /\ getr R 2 = getr regs 2
+        /\ Tree.Result.saved regs BT_CLOB R).
 
  
  
@@ -73,10 +74,10 @@ Definition tr_flush_bits_run6p : Prop :=
     BRH F S p PBL -> ret_ok ra -> BR6p F mem0 S p PBL mem ds -> BINV PBL ds ->
     ds_pending (tr_flush_bits ds) <= PBL ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw A6P_TR_FLUSH_BITS) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ BR6p F mem0 S p PBL m' (tr_flush_bits ds)
-      /\ (forall r : reg, reg_in r FB_CLOB = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps DPSImg.psegsS (mkst regs (zw A6P_TR_FLUSH_BITS) mem s6p_rom) (mkst R ra m' s6p_rom))
+      (BR6p F mem0 S p PBL) (tr_flush_bits ds)
+      (Tree.Result.stack None regs FB_CLOB).
 
  
  
@@ -129,10 +130,10 @@ Definition tr_flush_block_run6p
     fb_src F mem p ds buf bufp stored_len -> fb_strm F mem S p PBL sp ds ->
     getr regs 10 = zw S -> getr regs 11 = zw bufp -> getr regs 12 = zw stored_len ->
     getr regs 13 = zw last -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw A6P_TR_FLUSH_BLOCK) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ BR6p F mem0 S p PBL m' (tr_flush_block ds buf stored_len last)
-      /\ cell DPSImg.psegsS m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
-      /\ trees_rod_clear6p m'
-      /\ (forall r : reg, reg_in r TFB_CLOB = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps DPSImg.psegsS (mkst regs (zw A6P_TR_FLUSH_BLOCK) mem s6p_rom) (mkst R ra m' s6p_rom))
+      (BR6p F mem0 S p PBL) (tr_flush_block ds buf stored_len last)
+      (fun R m' => cell DPSImg.psegsS m' (p_strm p + 88) 4 (cs_data_type (ds_strm (tr_flush_block ds buf stored_len last)))
+        /\ trees_rod_clear6p m'
+        /\ Tree.Result.saved regs TFB_CLOB R).
 End FXG.

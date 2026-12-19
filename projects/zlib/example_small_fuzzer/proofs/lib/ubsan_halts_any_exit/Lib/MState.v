@@ -8,7 +8,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 
 Module PropExec.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Common Require Export PropExec.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Export LiaTuning.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Export LiaTuning.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 End PropExec.
 

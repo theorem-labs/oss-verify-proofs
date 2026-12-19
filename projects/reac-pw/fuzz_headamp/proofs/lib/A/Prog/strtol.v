@@ -6,12 +6,13 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_atoiw.v, with its module paths and module names changed; 76 of its 98 lines of code are new or changed and 354 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Prog/strtol.v; module paths changed to reac-pw/fuzz_headamp; 0 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Spec Require Import CType.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import U.Spec.CType.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Prog Require Import __shlim_c __intscan_c strtol_c.
 Import ListNotations.
 Open Scope Z_scope.

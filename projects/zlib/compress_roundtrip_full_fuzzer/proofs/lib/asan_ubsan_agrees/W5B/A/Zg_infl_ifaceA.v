@@ -5,6 +5,8 @@
 (* reloc-p4cfb 6c5860645b35d1f7fd3b45182787532e *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -97,12 +99,11 @@ Definition inflate_fast_postA (X : ictx) (Σ : rts RT) (s : inflate_state) (c : 
     ms' = MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17
                  x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
              F' (ret_pc ra) fc' None m' (seg_rom bsegs)
-    /\ IMEMF X (LOAD (inflate_fast (mkW s c r))) m' /\ ART RT Σ m'
-    /\ munch (ffWA X) m m' /\ wmono bsegs m m'
-    /\ (let c2 := w_c (inflate_fast (mkW s c r)) in
-        ic_input c2 = ic_input c /\ arr_len (ic_outbuf c2) = arr_len (ic_outbuf c)
-        /\ ic_next_out c <= ic_next_out c2 <= arr_len (ic_outbuf c)
-        /\ (forall i, 0 <= i < ic_next_out c2 -> 0 <= arr_get (ic_outbuf c2) i < 256)).
+    /\ FastEvent.post
+       (FastEvent.shadow (IMEMF X) m (outside (ffWA X))
+         (ART RT Σ) (wmono bsegs m))
+       LOAD w_c (FastEvent.progress ic_input ic_outbuf ic_next_out arr_len arr_get)
+       c (inflate_fast (mkW s c r)) m'.
 
 Definition inflate_fast_specA : Prop :=
   forall (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)

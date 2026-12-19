@@ -35,6 +35,7 @@
    - `beq a7,a3` at inflateSetDictionary + 0xa8 (1.4 ASan image) is TAKEN on a linked state (1.3.1: `bne` to the exit);
    - the mode test is `mode - 16212 <u -32` (mode_chk2);
    - havedict's shadow index is 3, check's 5; the id mismatch exit is `li a0,-3 ; j` to the epilogue. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -544,10 +545,10 @@ Lemma adler32_isdA : forall (RNG : footprint) (adler A v : Z) (bs : list Z)
   CkAShadow.ck_buf RNG m A bs ->
   rng RNG AddrAU.img_lo (addr! (AddrAU.img_hi - AddrAU.img_lo)) -> rng RNG lo (bv_unsigned sp - lo) ->
   evtF psegs RNG (CkAIface.ck_postA CkAIface.CK_ADLER32Z_STACK ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 FR fc
-                    (CkModel.adler32_z_model adler bs) lo m)
+                    (asan_ubsan_agrees.cks.CkModel.adler32_z_model adler bs) lo m)
        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
            FR (Z_to_bv 64 CkAImg.ACK_ADLER32) fc None m (seg_rom psegs)).
-Proof. intros. eapply AdlA_closed.adler32_A; eassumption. Qed.
+Proof. intros. eapply Contracts.Adler.Combined.adler32_A; eassumption. Qed.
 
 Definition A_ISD_D548 : Z := (addr! (AddrAU.f_inflateSetDictionary + 0x170)).       (** the DICT test *)
 
@@ -562,13 +563,13 @@ Lemma isdA_dict548 : forall (RNG : footprint) (F : bvmap 5 word) (fc : bv 32) (s
   OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA.Shadow.KHIGH <= lo -> rng RNG lo (sp - lo) ->
   1 <= dp -> Z.of_nat (length dc) < 2 ^ 31 -> dp + Z.of_nat (length dc) <= 2 ^ 47 ->
   (dp + Z.of_nat (length dc) <= lo \/ sp <= dp) -> CkAShadow.ck_buf RNG m dp dc ->
-  (CkModel.adler32_z_model 1 dc <> ck ->
+  (asan_ubsan_agrees.cks.CkModel.adler32_z_model 1 dc <> ck ->
    forall (m' : mem) (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word),
      munch [(sp - 256, sp - 80)] m m' -> wmono psegs m m' -> mem_inv psegs m' -> stk psegs m' lo sp ->
      rw_cells psegs m' S (isd_cellsA pv ISD_DICT last wrap hd fl dm ck rqw ipad) -> shz0 psegs m' S 7176 ->
      Q (MS (mkR x1 (wz sp) x3 x4 t0 t1 t2 x8 x9 (wz (-3)) a1 a2 a3 a4 a5 a6 a7
                x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 t3 t4 t5 t6) F (ret_pc x1) fc None m' (seg_rom psegs))) ->
-  (CkModel.adler32_z_model 1 dc = ck ->
+  (asan_ubsan_agrees.cks.CkModel.adler32_z_model 1 dc = ck ->
    forall (m' : mem) (t0 t1 t2 a4 a5 a6 a7 t3 t4 t5 t6 : word),
      munch [(sp - 256, sp - 80)] m m' -> wmono psegs m m' -> mem_inv psegs m' -> rt_cellsA m' ->
      stk psegs m' lo (sp - 80) -> isdA_frame sp m' junk x1 x8 x9 x18 x19 x20 x21 x22 x23 ->
@@ -614,7 +615,7 @@ Proof.
   set (SVS := Z.shiftr S 3 + 2147450880) in *.
   assert (ESVS : id (SVS = Z.shiftr S 3 + 2147450880)) by reflexivity. clearbody SVS.
   unfold isd_cellsA in HC.
-  assert (USP : bv_unsigned (wz (sp - 80)) = sp - 80) by (rewrite MState.unsigned_lit by lia; reflexivity).
+  assert (USP : bv_unsigned (wz (sp - 80)) = sp - 80) by (rewrite asan_ubsan_agrees.Lib.MState.unsigned_lit by lia; reflexivity).
   assert (RSL' : rng RNG lo (sp - 80 - lo)) by (eapply rng_sub; [exact RSL| lia| lia]).
   pose proof (munch_refl [(sp - 256, sp - 80)] m) as MU. pose proof (wmono_refl psegs m) as WM.
   hide PVA. hide SPV.
@@ -648,7 +649,7 @@ Proof.
      mv a1,s7 ; bne a0,a4 *)
   zstep. zstep. zstep. sh_atx ESVS SVS S (S + 40) 5. sh_rd SZS 5. zstep. zstep. if_false.
   zstep. zstep. zstep. zstep. zstep.
-  destruct (Z.eq_dec (CkModel.adler32_z_model 1 dc) ck) as [EQ|NE].
+  destruct (Z.eq_dec (asan_ubsan_agrees.cks.CkModel.adler32_z_model 1 dc) ck) as [EQ|NE].
   - brF_f_by K2 lia. clear K2.
     (* sll a0,a2,32 ; srl a0,a0,32 ; add a1,a1,a0 ; mv a0,a3 ; jal updatewindow *)
     zstep. zstep. rewrite ?(Z.mod_small (Z.of_nat (length dc)) (2 ^ 32)) by lia.
@@ -693,13 +694,13 @@ Lemma isdA_body_dict : forall (RNG : footprint) (F : bvmap 5 word) (fc : bv 32) 
   1 <= dp -> Z.of_nat (length dc) < 2 ^ 31 -> dp + Z.of_nat (length dc) <= 2 ^ 47 ->
   (dp + Z.of_nat (length dc) <= lo \/ sp <= dp) -> CkAShadow.ck_buf RNG m dp dc ->
   mode = ISD_DICT ->
-  (CkModel.adler32_z_model 1 dc <> ck ->
+  (asan_ubsan_agrees.cks.CkModel.adler32_z_model 1 dc <> ck ->
    forall (m' : mem) (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word),
      munch [(sp - 256, sp - 80)] m m' -> wmono psegs m m' -> mem_inv psegs m' -> stk psegs m' lo sp ->
      rw_cells psegs m' S (isd_cellsA pv mode last wrap hd fl dm ck rqw ipad) -> shz0 psegs m' S 7176 ->
      Q (MS (mkR x1 (wz sp) x3 x4 t0 t1 t2 x8 x9 (wz (-3)) a1 a2 a3 a4 a5 a6 a7
                x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 t3 t4 t5 t6) F (ret_pc x1) fc None m' (seg_rom psegs))) ->
-  (CkModel.adler32_z_model 1 dc = ck ->
+  (asan_ubsan_agrees.cks.CkModel.adler32_z_model 1 dc = ck ->
    forall (m' : mem) (t0 t1 t2 a4 a5 a6 a7 t3 t4 t5 t6 : word),
      munch [(sp - 256, sp - 80)] m m' -> wmono psegs m m' -> mem_inv psegs m' -> rt_cellsA m' ->
      stk psegs m' lo (sp - 80) -> isdA_frame sp m' junk x1 x8 x9 x18 x19 x20 x21 x22 x23 ->

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require Import -(
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import -(notations) GzStateS DslZlibS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipBufferedGets.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A43_proof GzipGetsOneValueA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A43_proof GzipGetsOneValueA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg ArmStmtSAU SAUSpFrame RTlsA ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AInstanceFSAU.
@@ -36,7 +37,7 @@ Theorem call_with_frame (result:mem -> Prop) F FB R d s m c sv idx e g p lo mid 
     s6 s8 s9 s10 s11 t3 t4 t5 t6 fr fc :
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> dframeA F FB lo mid sv m -> dfkA FB m ->
-  dinv d -> SA_A37_proof.src37 d c idx e g p -> GzipBufferedGets.accepted g ->
+  dinv d -> ShadowGzipHandle.source d c idx e g p -> GzipBufferedGets.accepted g ->
   (forall mx, MemInvAc lr hp AI (arm_ctxA F FB) R d s mx c ->
     munch [(ac_s1 F-144,ac_s1 F);(io,io+1)] m mx -> wmono image m mx -> result mx) ->
   implMDA R (Op.mGG43 resv 1 g d) s
@@ -71,7 +72,7 @@ Theorem call F FB R d s m c sv idx e g p lo mid ra t0 t1 t2 a1 a2 a3 a4 a5 a6 a7
     s6 s8 s9 s10 s11 t3 t4 t5 t6 fr fc :
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> dframeA F FB lo mid sv m -> dfkA FB m ->
-  dinv d -> SA_A37_proof.src37 d c idx e g p -> GzipBufferedGets.accepted g ->
+  dinv d -> ShadowGzipHandle.source d c idx e g p -> GzipBufferedGets.accepted g ->
   implMDA R (Op.mGG43 resv 1 g d) s
     (fun r sx Rx ms=>r=((Some [0],g),d) /\ sx=s /\ Rx=R /\ exists mx,
       ms=MS (arm_regsSAU F FB (wz 2) (pc 1140) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2

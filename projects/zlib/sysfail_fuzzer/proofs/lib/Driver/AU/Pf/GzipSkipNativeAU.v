@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipStage Require SkipCombined.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Walk ZBridge Mem Frame Cells.
@@ -78,7 +79,7 @@ Proof.
       (conj mapped (conj msg wb)))))))).
 Qed.
 
-Theorem call D : 144<D -> de<=D-144 -> (D-144) mod 8=0 ->
+Theorem skip_machine D : 144<D -> de<=D-144 -> (D-144) mod 8=0 ->
   GzipGetsNativeFetchAU.specification resv (D-144) -> GzipGetsNativeSkipAU.specification resv D.
 Proof.
   intros depth diagnostic aligned refill p g x1 x2 f n fuel turns L R d st lb lib fk m ra sp gp tp t0 t1 t2 s0 s1
@@ -121,5 +122,16 @@ Proof.
       cbn [W.sk_msA MS ms_fcsr] in same;subst fx.
       exact (finish false D L R Rx m first mf d dx st sx lb lib libx fk ra sp gp tp fc fcx lo B p g h junk s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
         (S.loop p x1 x2) link u0 u1 u2 (wz (-1)) v1 v2 v3 v4 v5 v6 v7 u3 u4 u5 u6 frx depth diagnostic orig hand edits wm cells (fun _=>eq_refl) after).
+Qed.
+
+Definition skip_contract D depth diagnostic aligned refill :=
+  SkipCombined.lift_any resv D (skip_machine D depth diagnostic aligned refill).
+
+Theorem call D : 144<D -> de<=D-144 -> (D-144) mod 8=0 ->
+  GzipGetsNativeFetchAU.specification resv (D-144) -> GzipGetsNativeSkipAU.specification resv D.
+Proof.
+  intros depth diagnostic aligned refill.
+  exact (SkipCombined.lower_any resv D
+    (skip_contract D depth diagnostic aligned refill)).
 Qed.
 End Native.

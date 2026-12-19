@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput; the launch premises valid_launch and entry_launch_ok_va; the start-up stack layout (the strings above the random bytes, up to ed_top); the channel-reader premise; the access_okb test of the string reads). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,15 +13,15 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec C
 From OSSVerify.Proofs.fast_float.from_chars.lib Require Import Spec.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChSep FxWvC FxChMain FxChFam.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require Import AsanImgScan AsanImg AsanTbl AsanEntry AsanPlan AsanStart AsanFinC AsanTMain2.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcHA AcFam.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxSNodes FxSFam FxCarve AsanRdErr.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcHA AACB.AcFam.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXDB.FxSNodes FXDB.FxSFam FXD.FxCarve FXDB.AsanRdErr.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanUsageT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanCoNFT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanUsageThmT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanLayoutT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanLeafSpecT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanLeafSpecT.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSFam OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxCarve OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanRdErr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageT.AsanUsage OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCoNFT.AsanCoNFDefs OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageThmT.AsanLeafLib OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanLayoutT OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanLeafSpecT.AsanLeafSpec OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanLeafSpecT.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSNodes OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxSFam OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxCarve OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanRdErr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageT.AsanUsage OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCoNFT.AsanCoNFDefs OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageThmT.AsanLeafLib OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanLayoutT OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanLeafSpecT.AsanLeafSpec OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanLeafSpecT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChLib.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxChFamI AsanFamU AsanUsageT AsanUsageThmT AsanCoNFT.
 
@@ -61,7 +62,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChLib.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxChFamI AsanFamU AsanUsageT AsanUsageThmT AsanCoNFT AsanCoNFCertT.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxDirConv OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxWvG.FxOpenNF OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanRdErr OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageT.AsanUsage OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCoNFT.AsanCoNFDefs OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageThmT.AsanLeafLib OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChLib.FxKeep OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxChFamI OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanFamU OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageT OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanUsageThmT OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCoNFT OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCoNFCertT.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require Import AsanTMain2.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcHA AcFam.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcHA AACB.AcFam.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzRepsCA ZtRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepAP GzRhinvCA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA.
@@ -11,8 +12,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverOperatio
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LibRepFullA SASpFrame ArmStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SA_A44_write_defs CoreCallsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require CharCallA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A53_sites
- CharDriverA CharFrameA CharLookupA CharReadA CharSlotA CharNoteA CharCallA CharSiteA.
+ CharDriverA CharFrameA CharLookupA CharReadA CharSlotA CharNoteA CharSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmReadKitSA.
 Import ListNotations.
 Local Notation LR := LibRepFullA.librepFullA.
@@ -33,7 +35,7 @@ Section Operation.
     - split;[exact (SA_A53_sites.site_dfk53 LR HP AI F FB R d s m c mx OK MC DK PR)|].
       eapply ArmFrameKitSA.presFA_weakenSA;[|exact PR];intros x X;right;exact X.
   Qed.
-  Theorem putc resv (native : CharCallA.spec resv): DriverOperationsA.operation resv 46%N.
+  Theorem putc resv (service : GzipPutc.Spec.contract (GzipPutc.Asan.image resv)): DriverOperationsA.operation resv 46%N.
   Proof.
     unfold DriverOperationsA.operation. eapply CharDriverA.sa46_core with (kP:=16)(kN:=1)
       (PS46:=CharSlotA.PS46c LR HP AI)(E46:=CharSlotA.E46c LR HP AI).
@@ -43,7 +45,7 @@ Section Operation.
     - apply CharFrameA.FB46_cl.
     - apply lookup.
     - apply CharReadA.read. intros. eapply (ArmReadKitSA.ADVS50 LR HP AI);first [eassumption|operation_frame].
-    - exact (CharSiteA.run resv native).
+    - exact (CharSiteA.run resv service).
     - apply CharSlotA.RF46_cl;operation_frame.
     - eapply CharSlotA.GZERR46_cl;first [operation_frame|exact (LibRepAP.LR_GZ_REP_LAW_A_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA GzRhinvCA.gz_rhinvCA)].
     - apply CharNoteA.NOTE46_cl;first [exact note_call|unfold CharDriverA.KROOM46_stmt;lia|lia].

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPuts Require Spec Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -49,7 +50,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqLeaf GzPutR
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSUf GzRefileMachSU SU_A37_proof SU_A35_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require towrite_proof_r2_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A47_note SU_A47_lib GzPutsAddrU47.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A47_note SU_A47_lib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzPutsAddr47S.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzPutSUw.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzWriteGrowth GzWriteGrowthPf GzPutRunPf GzWritePf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Seg Require SU_A47.
@@ -150,11 +152,11 @@ Local Ltac p3arith := lazymatch goal with
 Local Ltac p3leafS := first [ p3law | assumption | p3arith ].
 
 Definition P_47_GZPUTS {rc : runConstT} : Prop :=
-  forall F LA, @GzPutCallsU.gzputs_stmtU rc GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU (GzCallConcU.gzc_str_outU F LA) GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_rclientU GzCallConcU.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC.
+  forall F LA, @GzipPuts.Ubsan.native rc F LA.
 
 Section ArmU47.
   Context {rc : runConstT}.
-  Hypothesis H_GZPUTS : P_47_GZPUTS.
+  Hypothesis H_GZPUTS : forall F LA, GzipPuts.Spec.contract (@GzipPuts.Ubsan.image rc F LA).
   Lemma arm_47_U : arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 47%N.
   Proof.
     eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzPutArm47U.SU_A47_proof.
@@ -172,7 +174,7 @@ Section ArmU47.
     - p3law.
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.hget0_siteSU_proof.hget0_siteSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.hget0_siteSU_proof.hget0_siteSU_proof; p3leafS) ].
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof; p3leafS) ].
-    - exact H_GZPUTS.
+    - exact (fun F LA => GzipPuts.Ubsan.lower F LA (H_GZPUTS F LA)).
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzPutArmSitesU.loc_presSU | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.GzPutArmSitesU.loc_presSU; p3leafS) ].
   Qed.
 End ArmU47.

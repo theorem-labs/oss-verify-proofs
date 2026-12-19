@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -31,7 +32,7 @@ From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A Require AHandoffLib.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A Require MainExport.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B Require AMainEntry.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A Require AEntryLib.
-From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B Require RT_initR.
+From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib Require A.RT_initR.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B Require RT_defs.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B Require RT_data.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B Require RT_wf.
@@ -59,7 +60,7 @@ Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.BImg.
 Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A.AHandoffLib OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A.MainExport.
 Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.AMainEntry.MainFactsBoth.
 Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A.AEntryLib.
-Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_initR.
+Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.A.RT_initR.
 Import OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_defs OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_data OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_wf.RT_geom OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_wf OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_rep OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_kit OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.CJ_iface OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_kit.RT_shlem OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_art OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_cost.RT_artG OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_fp.RT_artB OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_fp OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RTW_sec_dstate.RT_artR OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_img OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_kitL OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.B.RT_init1.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

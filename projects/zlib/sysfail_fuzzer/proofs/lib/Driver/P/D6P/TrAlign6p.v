@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrAlign6p to the zlib scripted driver library from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefTrAlign_run.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -36,10 +37,10 @@ Definition tr_align_run6p : Prop :=
     BRH F S p PBL -> ret_ok ra -> BR6p F mem0 S p PBL mem ds -> BINV PBL ds ->
     ds_pending (tr_align ds) <= PBL ->
     getr regs 10 = zw S -> getr regs 1 = ra ->
-    exists R m',
-      msteps DPSImg.psegsS (mkst regs (zw A6P_TR_ALIGN) mem s6p_rom) (mkst R ra m' s6p_rom)
-      /\ BR6p F mem0 S p PBL m' (tr_align ds)
-      /\ (forall r : reg, reg_in r TA_CLOB = false -> getr R r = getr regs r).
+    Tree.Result.post
+      (fun R m' => msteps DPSImg.psegsS (mkst regs (zw A6P_TR_ALIGN) mem s6p_rom) (mkst R ra m' s6p_rom))
+      (BR6p F mem0 S p PBL) (tr_align ds)
+      (Tree.Result.stack None regs TA_CLOB).
 
  
  

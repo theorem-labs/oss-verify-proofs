@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -48,7 +49,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD ZLiftFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZHooksS GzRunFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSRefileP ZliftSExitP SysCellsP GzInHeapS GzReadFrameP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzArmCallP GzArmCallPf GzRefileMachS GzRdOpsNrP GzqLeafPf GzqRepCellsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzArmCallP GzArmCallPf GzRefileMachS GzRdOpsNrP GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallP SchedRepS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PSpPres.
@@ -386,7 +387,7 @@ Section ArmS41.
       rewrite (proj2 (Z.eqb_neq (ac_sp F - S_DS_FRAME + 112) 0)) by (clear - SPA AL; lia).
       destruct GMODE' as [E0|E0]; rewrite E0; reflexivity. }
      
-    eapply (GzqLeafPf.gzerror_stmtPS_proof _ pv (ac_sp F - S_DS_FRAME + 112) (gz_mode g') (gz_err g') (ma' mod 2^64) m4).
+    eapply (InspectPlain.error _ pv (ac_sp F - S_DS_FRAME + 112) (gz_mode g') (gz_err g') (ma' mod 2^64) m4).
     + exact MI4.
     + right. unfold GzqLeaf.gzerror_cells.
       split; [clear - POS; lia|]. split; [exact P248'|]. split; [exact RMODE'|]. split; [exact RERR'|].
@@ -415,7 +416,7 @@ Section ArmS41.
       pose proof (GzqRepCellsP.gzrep_gzeof_cells psegsS GzRepsC.gz_defrepC GzRepsC.gz_infrepC m3 _ pv g' GR4
                     ltac:(clear - POS; lia)) as (EF1 & EF2 & EF3 & EF4 & EF5 & EF6).
        
-      eapply (GzqLeafPf.gzeof_stmtPS_proof _ pv (gz_mode g') (gz_past g') m5).
+      eapply (InspectPlain.eof _ pv (gz_mode g') (gz_past g') m5).
       * exact MI5.
       * right. unfold GzqLeaf.gzeof_cells. split; [exact EF1|]. split; [exact EF2|]. split; [exact EF3|].
         split; [exact EF4|].

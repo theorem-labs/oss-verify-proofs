@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipRewind Require RewindUbsan.
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image Walk ITree Exec.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP TrampSysStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzSeekPS GzCallP GzStateRebuildP ZliftSKitP GzDpostSeqP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzSeekSU GzSeekSUK GzHandleSU GzRepsC GzRepsCFrame GzReadFrameHU
-  GzCallConcU GzRewindU AddrUS RMalloc_iface RMallocTree RMallocRep SchedRepSU ArmStmtSU GzCallInstSU GzSkStackU.
+  GzCallConcU AddrUS RMalloc_iface RMallocTree RMallocRep SchedRepSU ArmStmtSU GzCallInstSU GzSkStackU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require USpPres GzRpresLawsU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzSkW4U GzSkW13U GzSkC2U GzSkC3U GzSkC4U GzSkC5U GzSkC7U GzSkC8U.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState ZBridge SysStep RunConst Frame.
@@ -227,7 +228,7 @@ Section SkBack.
         - exact MI1.
         - exact ST1. }
       eapply implM_mono.
-      { exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRewindU.gzrewind_spec_sK (Z_to_bv 64 (F64U + 396))
+      { exact (RewindUbsan.lower (Z_to_bv 64 (F64U + 396))
                  (Z_to_bv 64 (bv_unsigned sp + -32)) gp tp t0 t1 t2 (Z_to_bv 64 p) (Z_to_bv 64 pos) (Z_to_bv 64 p)
                  a1' a2'' a3' a4' a5' a6' a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m1 st d LB LBL p g lo B PRE1). }
       intros res st' ms' HPOST. exists m1, j. split; [exact MU0|]. split; [exact WM0|]. split; [exact FR1| exact HPOST].

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream representation and return rules. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Stream Require Private Buffers.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,7 +11,12 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim STree Malloc.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Prog.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Exit Printf_wfile.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -20,7 +27,7 @@ Notation usegs := Image.usegs.
 Notation mem := (word -> option byte).
 Notation wz := MallocRep.wz.
 
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac std_lia__ := lia.
@@ -184,6 +191,13 @@ Record zreps : Type := mkZreps {
 Section Api.
 Variable R : zreps.
 
+Definition owned_d := Private.direct in_block (zr_d R) usegs (zr_d_frame R).
+Definition owned_i := Private.direct in_block (zr_i R) usegs (zr_i_frame R).
+
+Definition header_at m S p q : Buffers.header :=
+  fun ni ai ti no ao to => rw_cells usegs m S (zs_pub ni ai ti no ao to p q).
+
+
 Definition strm_in_frame (sp : word) (S B : Z) : Prop :=
   bv_unsigned sp <= S /\ S + ZS_SIZEOF <= B /\ S mod 8 = 0.
 
@@ -212,12 +226,11 @@ Definition deflateInit_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
        | Some b => exists As Aw Ap Ah Ab,
            lx_post_env m m' s s' (blk5_blocks b As Aw Ap Ah Ab) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_OK
-           /\ rw_cells usegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-           /\ zr_d R m' S (blk5_blocks b As Aw Ap Ah Ab) (d_init za)
+           /\ Buffers.start (header_at m' S p1 p2) (owned_d S (blk5_blocks b As Aw Ap Ah Ab) (d_init za)) m' ni ai no ao
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells usegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells usegs m' S) CB
        end.
 
 Definition deflateInit_stmt : Prop :=
@@ -247,10 +260,10 @@ Definition deflate_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wor
     /\ wmono usegs m m' /\ mem_inv usegs m'
     /\ stk usegs m' lo (bv_unsigned sp)
     /\ a0 = wint rc
-    /\ rw_cells usegs m' S (zs_pub (D + d_total_in za ds') ai' (d_total_in za ds') (C + d_total_out za ds') ao' (d_total_out za ds') p1' p2')
-    /\ zr_d R m' S LBz ds'
-    /\ u8arr usegs m' C (to_bytes (zstore out (d_total_out za ds) bs))
-    /\ bytes_at usegs m' D (to_bytes d).
+    /\ Buffers.deflated (d_total_in za) (d_total_out za) zstore
+       (owned_d S LBz) (header_at m' S p1' p2')
+       (fun xs => u8arr usegs m' C (to_bytes xs) /\ bytes_at usegs m' D (to_bytes d))
+       m' ds ds' D C ai' ao' out bs.
 
 Definition deflate_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -284,7 +297,7 @@ Definition deflateEnd_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : 
              F' (ret_pc ra) fc' None m' (seg_rom usegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint Z_OK
-    /\ (exists j : list byte, rw_cells usegs m' S [CB 112 j]).
+    /\ Buffers.released (rw_cells usegs m' S) CB.
 
 Definition deflateEnd_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -314,12 +327,11 @@ Definition inflateInit_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
        | Some p => exists As,
            lx_post_env m m' s s' (iblocks None 0 p As) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_OK
-           /\ rw_cells usegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-           /\ zr_i R m' S (iblocks None 0 p As) (i_init za)
+           /\ Buffers.start (header_at m' S p1 p2) (owned_i S (iblocks None 0 p As) (i_init za)) m' ni ai no ao
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells usegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells usegs m' S) CB
        end.
 
 Definition inflateInit_stmt : Prop :=
@@ -357,10 +369,10 @@ Definition inflate_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wor
                    [(S, S + ZS_SIZEOF); (U + i_total_out za is, U + i_total_out za is + zlength bs)] fc'
     /\ (w <> None -> Aw' = Aw)
     /\ a0 = wint rc
-    /\ rw_cells usegs m' S (zs_pub ni' ai' (i_total_in za is') (U + i_total_out za is') ao' (i_total_out za is') p1' p2')
-    /\ (rc = Z_OK -> ni' = C + i_total_in za is')
-    /\ zr_i R m' S (iblocks (i_window comprc is w r) Aw' sp_ As) is'
-    /\ u8arr usegs m' U (to_bytes (zstore uc (i_total_out za is) bs)).
+    /\ Buffers.inflated (i_total_in za) (i_total_out za) zstore
+       (owned_i S (iblocks (i_window comprc is w r) Aw' sp_ As)) (header_at m' S p1' p2')
+       (fun xs => u8arr usegs m' U (to_bytes xs))
+       m' is is' C U ai' ao' uc bs ni' rc Z_OK.
 
 Definition inflate_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -392,7 +404,7 @@ Definition inflateEnd_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : 
              F' (ret_pc ra) fc' None m' (seg_rom usegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint Z_OK
-    /\ (exists j : list byte, rw_cells usegs m' S [CB 112 j]).
+    /\ Buffers.released (rw_cells usegs m' S) CB.
 
 Definition inflateEnd_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -448,3 +460,7 @@ Definition rfuzz_one_stmt : Prop :=
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (wz LX_FUZZ) fc None m (seg_rom usegs)).
 End WithCeiling0.
+
+Ltac expose_stream_state :=
+  cbv beta iota delta [Buffers.deflated Buffers.inflated Buffers.start
+    header_at owned_d owned_i Private.direct Private.shadow Spatial.holds].

@@ -1,7 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipRuntimePinAU GzipPrintShadowAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipMemErrorAU GzRhinvCAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintShadowAU GzipErrorResultAU PublicWriteSentinelAU GzErrLitPfAU WriterBindingAU WriterBufferedAU PublicWriteActiveAU PublicWriteZeroAU PublicWriteModeAU GzWriteIdlePf2AU GzErrorCaseStmtSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintShadowAU GzipErrorResultAU PublicWriteSentinelAU GzErrLitPfAU WriterBindingAU PublicWriteActiveAU PublicWriteZeroAU PublicWriteModeAU GzWriteIdlePf2AU GzErrorCaseStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Callee6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require RoLitSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdLiftKit4A.
@@ -101,8 +102,7 @@ Section Branch.
       |apply GzFpKeepSAU.fpk_a_of;[apply GzCallInstSAU.gzc_aheap_blk_eqA|apply GzCallInstFkSAU.gzc_aheap_ptr_nodupA]
       |exact (GzCallInstFkSAU.gzc_aheap_fk_apartA AI)
       |intros m sy cells;exact (SysCellsP.sys_cells_wf _ _ _ _ cells)]].
-  Variable comp : PinnedGzipCloseAU.compress resv.
-  Variable init : PinnedGzipCloseAU.initialize resv.
+  Variable service : GzipWrite.Spec.contract (GzipWrite.Combined.image resv).
   Definition error_spec := GzipErrorResultAU.either_allocation resv.
   Variable errors : error_spec.
   Lemma literal_window m : GzCallInstSAU.gzc_glob_shzA m ->
@@ -118,7 +118,7 @@ Section Branch.
     |exact (GzCallInstSAU.gzc_aheap_id_eqA AI)|solve [apply GzCallInstSAU.gzc_aheap_off_xsysA;inst]
     |solve [unfold GzErrLitPfAU.GZ_STR_OUT_RO_A;intros;exact I]|solve [intros m a s G I;exact (RoLitSAU.gz_ro_lits_shA _ _ _ (proj1 G) I)]
     |exact (GzipMemErrorAU.no_message resv)
-    |exact (WriterBufferedAU.write resv comp init) |intros m m' M p g lo sp H;exact (fun _ _ => H) |lazymatch goal with |- ?g => idtac "unresolved public law" g;fail end].
+    |exact (GzipWrite.Combined.lower resv service) |intros m m' M p g lo sp H;exact (fun _ _ => H) |lazymatch goal with |- ?g => idtac "unresolved public law" g;fail end].
   Definition wrong_mode := (base (@PublicWriteModeAU.gzwrite_notw_specA rc))
     resv GzRepsCAU.gz_defrepCA GzRepsCAU.gz_infrepCA GzRhinvCAU.gz_rhinvCA
     GzStackDepthsSA.DEFL_STACK_SA GzStackDepthsSA.TMALLOC_STACK_SA GzStackDepthsSA.FREE_STACK_SA TrampSysStmt2SAU.WRITE_DEPTH_A

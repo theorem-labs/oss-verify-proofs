@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatSim StoreOk HeapIface HeapIfaceA HeapIfaceAEx.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatSim S8.StoreOk S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem EbtPoison EbtInitCache EbtPopulate1 ArtRuns EbtCls EbtFp EbtClsRep EbtSecAllocPost EbtFxQ ArtBridge EbrInv EbrInvFreePure EbrInvRepX EbtRecycle1 EbtRecycle2C EbtRecycle3L EbrRcy3R EbrRcy3L EbrRcy5A EbrRcy5I EbrRcy5T EbrRcy5C EbrRcy5D EbrInvRecycleA.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S9.EbtPoison S9.EbtInitCache S9.EbtPopulate1 S8.ArtRuns S9.EbtCls S9.EbtFp S9.EbtClsRep S9.EbtSecAllocPost S9.EbtFxQ S8.ArtBridge S9.EbrInv S9.EbrInvFreePure S9.EbrInvRepX S9.EbtRecycle1 S9.EbtRecycle2C S9.EbtRecycle3L S9.EbrRcy3R S9.EbrRcy3L S9.EbrRcy5A S9.EbrRcy5I S9.EbrRcy5T S9.EbrRcy5C S9.EbrRcy5D S9.EbrInvRecycleA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia1.

@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
@@ -64,7 +66,7 @@ Definition deflateEnd_cpsF : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint (d_end the_zapi ds)) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j1 j2 : list byte, rw_cells bsegs m' S [CB 40 j1; C8 (wz to); CB 64 j2])) c
+         /\ Segment.close_output (rw_cells bsegs m' S) CB C8 to) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 End DEndF.
@@ -101,9 +103,11 @@ Definition deflate_cpsF : Prop :=
               ([(S, S + ZS_SIZEOF); (NO, NO + zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
          /\ 0 <= consumed <= zlength inp /\ zlength bs <= ao /\ Forall (fun c => 0 <= c < 256) bs
          /\ zf_dtin ds' = zf_dtin ds + consumed /\ zf_dtout ds' = zf_dtout ds + zlength bs
-         /\ rw_cells bsegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (zf_dtin ds') (NO + zlength bs) (ao - zlength bs) (zf_dtout ds') p1' p2')
-         /\ zr_dA R m' S ch ds'
-         /\ bytes_at bsegs m' NO (to_bytes (zstore oldc 0 bs))) c
+         /\ Segment.push
+          (fun i a t o b z => rw_cells bsegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live (zr_dA R) (zr_dA_frame R) S ch ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (zf_dtin ds') (zf_dtout ds')
+          (fun xs => bytes_at bsegs m' NO (to_bytes xs)) zstore oldc bs) c
        /\ za_same RT Σ Σ' ZF_DEFLC_COST).
 End DeflF.
 

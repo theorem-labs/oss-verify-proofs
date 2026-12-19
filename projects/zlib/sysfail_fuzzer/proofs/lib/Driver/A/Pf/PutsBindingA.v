@@ -1,8 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require PutsIdleA PutsActiveA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA GzipPrintShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzipMemErrorA GzRhinvCA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require WriterBindingA WriterBufferedA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require WriterBindingA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require RoLitSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdLiftKit4A.
@@ -101,13 +102,12 @@ Section Branch.
       |apply GzFpKeepSA.fpk_a_of;[apply GzCallInstSA.gzc_aheap_blk_eqA|apply GzCallInstFkSA.gzc_aheap_ptr_nodupA]
       |exact (GzCallInstFkSA.gzc_aheap_fk_apartA AI)
       |intros m sy cells;exact (SysCellsP.sys_cells_wf _ _ _ _ cells)]].
-  Variable comp : PinnedGzipCloseA.compress resv.
-  Variable init : PinnedGzipCloseA.initialize resv.
+  Variable service : GzipWrite.Spec.contract (GzipWrite.Asan.image resv).
   Local Ltac public_law := first [solve [laws]
     |exact (GzCallInstSA.gzc_aheap_blk_eqA AI)|exact (GzCallInstSA.gzc_aheap_above_imgA AI)
     |exact (GzCallInstSA.gzc_aheap_id_eqA AI)|solve [apply GzCallInstSA.gzc_aheap_off_xsysA;inst]
     |exact (GzipMemErrorA.no_message resv)
-    |exact (WriterBufferedA.write resv comp init) |intros m m' M p g lo sp H;exact (fun _ _ => H) |lazymatch goal with |- ?g => idtac "unresolved public law" g;fail end].
+    |exact (GzipWrite.Asan.lower resv service) |intros m m' M p g lo sp H;exact (fun _ _ => H) |lazymatch goal with |- ?g => idtac "unresolved public law" g;fail end].
   Definition wrong_mode := (base (@PutsIdleA.gzputs_notw_specA rc))
     resv GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA GzRhinvCA.gz_rhinvCA
     GzStackDepthsSA.DEFL_STACK_SA GzStackDepthsSA.TMALLOC_STACK_SA GzStackDepthsSA.FREE_STACK_SA GzWDepthBindA.TSWRITE_DEPTH_BA

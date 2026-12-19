@@ -2,19 +2,28 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge Arr Ceiling.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim Stdio Prog ZTarget Target ZApi ZHarness ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Stdio Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Target.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMalloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd Layout Drv_kit F_fwrite Z_kit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Z_irep Z_ikit Z_infl_defs Z_infl_defs2 Zg_infl_defs Z_infl_pro Zg_infl_pro Z_infl_loop Zg_infl_loop Zg_infl_arms Z_updwin_pure Z_updwin Zg_updwin_pure Zg_updwin_iface Z_infl_leave Zg_infl_leave Z_infl_leave2 Zg_infl_leave2
   Z_infl_top_pure Z_inflate_glue Zg_inflate_glue Z_inflate_mem Zg_inflate_mem Zg_infl_iface Zg_zlib_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate HarnessSmall RefInflateSafeD RefInflateSafeTY RefInflateEqS
-  RefInflate_runA RefUpdWin1 RefInflateRel RefInflateEqB InflateFrameIn ZApiInst ZTaintI.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateArms Inflate HarnessSmall RefInflateSafeD RefInflateSafeTY RefInflateEqS RefInflate_runA RefUpdWin1 RefInflateRel RefInflateEqB InflateFrameIn ZApiInst ZTaintI.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -570,7 +579,7 @@ Section TOP.
       split; [|split; reflexivity].
       exact (top_pres W m' MU' WM' HWc). }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [intros E; rewrite (C7 E); lia|]. split; [rewrite ER; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [intros E; rewrite (C7 E); lia|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR'].
   Qed.
 
   Lemma top_model_ask : forall w' ans,
@@ -764,7 +773,7 @@ Section TOP.
       + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW.
       + intros H. apply WM'. apply W2. apply WM1. exact H. }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [intros E; discriminate E|]. split; [rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [intros E; discriminate E|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
   Qed.
 
   Definition topX2 (A : Z) (mb : mem) : ictx :=
@@ -995,7 +1004,7 @@ Section TOP.
         + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW1.
         + intros H. apply WM'. apply W2. apply WM1. exact H. } }
     (split; [intros NE; exfalso; apply NE; exact EWN|]). (split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|]).
-    (split; [exact PUB'|]). (split; [intros E; rewrite (C7 E); lia|]). (split; [rewrite ER; exact ZR'| exact UARR']).
+    (split; [exact PUB'|]). (split; [intros E; rewrite (C7 E); lia|]). (split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR']).
   Qed.
 
   Lemma TOP_ASK : forall w' ms1,

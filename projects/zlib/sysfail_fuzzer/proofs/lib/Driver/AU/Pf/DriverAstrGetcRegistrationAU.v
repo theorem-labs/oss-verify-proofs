@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGetcCallerAU DriverAstrGetcDispatchAU DriverAstrGetcEffectSiteAU DriverAstrGetcOperationAU DriverAstrGetcSiteAU DriverAstrRepAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrGetcSiteAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGetcCallerAU DriverAstrGetcDispatchAU DriverAstrGetcEffectSiteAU DriverAstrGetcOperationAU DriverAstrRepAU.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslState DslBytes.
@@ -10,8 +11,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require DinvWQ
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverCloseDepthA DriverStackOperationA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrGetcSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrGetcCallerAU DriverAstrGetcDispatchAU
-  DriverAstrGetcEffectSiteAU GzipGetcInvokeAU DriverAstrGetcOperationAU DriverAstrGetcSiteAU GzWriteIdlePfAU.
+  DriverAstrGetcEffectSiteAU GzipGetcInvokeAU DriverAstrGetcOperationAU GzWriteIdlePfAU.
 Local Notation gd := GzRepsCAU.gz_defrepCA.
 Local Notation gi := GzRepsCAU.gz_infrepCA.
 Local Open Scope Z_scope.

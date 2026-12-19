@@ -5,7 +5,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExe
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT AsanRTFacts BzBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import asan_memcpy_c.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec.StrFun.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_same.
@@ -19,7 +19,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_isPoisoned.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec.StrFun.
+Module SF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec.StrFun.
 Module MCc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_c.
 Module MCp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy.
 Module MCs := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_same.

@@ -8,6 +8,7 @@
    crc32_combine_op contract in Part D's call-contract shape (DU/Ck/CkStmtDU.DU_crc32_combine_op_stmt's, on
    DUA/DAUImg.psegs and AddrA), from sub 21's ASan kit walk carried to the dsl image (AU21e/CkA/CrcA_cop, tablify against
    AddrE21) through the register-form bridge AUB21/RegsEqv0. A leaf: no memory premise, no memory effect. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Return.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -32,20 +33,11 @@ Definition da_rom : word -> option byte := OP.seg_rom DAUImg.psegs.
 (* ret_ok (a jalr target with bit 0 clear) is a fixed point of the kits' ret_pc *)
 Lemma ret_pc_of_ret_ok : forall ra : word, Hoare.ret_ok ra -> MState.ret_pc ra = ra.
 Proof.
-  intros ra H. unfold Hoare.ret_ok, SeqExec.v_jalr, OP.jalr_tgtZ in H. rewrite Z.add_0_r in H.
-  pose proof (bv_unsigned_in_range 64 ra) as B. change (bv_modulus 64) with (2 ^ 64) in B.
-  assert (L : Z.land (bv_unsigned ra) (-2) = bv_unsigned ra).
-  { apply (f_equal bv_unsigned) in H. rewrite Z_to_bv_unsigned in H.
-    assert (R0 : 0 <= Z.land (bv_unsigned ra) (-2)) by (apply Z.land_nonneg; lia).
-    assert (R : Z.land (bv_unsigned ra) (-2) < 2 ^ 64).
-    { apply OP.Z_bounded_by_bits; [lia | exact R0 |].
-      intros k Hk. rewrite Z.land_spec, (OP.Z_testbit_high 64 (bv_unsigned ra) k) by lia. reflexivity. }
-    rewrite bv_wrap_small in H; [exact H|]. unfold bv_modulus. lia. }
-  assert (E : Z.testbit (bv_unsigned ra) 0 = false).
-  { rewrite <- L, Z.land_spec. change (Z.testbit (-2) 0) with false. apply Bool.andb_false_r. }
-  assert (M : bv_unsigned ra mod 2 = 0).
-  { pose proof (Z.bit0_mod (bv_unsigned ra)) as T. rewrite E in T. cbn [Z.b2z] in T. lia. }
-  rewrite <- (MState.Z_to_bv_bv_unsigned ra). apply MState.ret_pc_even; [exact B | exact M].
+  intros ra H.
+  pose proof (bv_unsigned_in_range 64 ra) as B.
+  change (bv_modulus 64) with (2 ^ 64) in B.
+  rewrite <- (MState.Z_to_bv_bv_unsigned ra).
+  apply MState.ret_pc_even; [exact B | exact (Return.even ra H)].
 Qed.
 
 Section FXG. Context {fx : OP.FPState}.

@@ -15,8 +15,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg S
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS GzCallAU GzCallInstSAU GzLeafStateAU StackA TrampSysStmt2SAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AciLocaleSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require ShadowKitA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipAvailFrameAU GzipCopyReadAU GzipCopyLoadCellsAU GzipAvailOuterAU
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipAvailFrameAU GzipAvailTurnAU GzipAvailTransferAU GzipCopyLoadCellsAU GzipAvailOuterAU
   GzipRuntimePinAU GzLoadWalkPfAU GzRdOpsNrLeafPfAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipLoad Require Refill.
 Import ListNotations. Local Open Scope Z_scope.
 Module C:=GzCallInstSAU. Module W:=GzLoadWalkPfAU. Module F:=GzipAvailFrameAU. Module S:=TrampSysStmt2SAU.
 Local Notation mem:=(word->option byte). Local Notation wz:=(Z_to_bv 64). Local Notation count b:=(Z.of_nat (length b)).
@@ -36,8 +37,8 @@ Proof.
 Qed.
 
 Section Loop.
-Context {rc:runConstT} (resv:list (Z*Z)) (D T:Z) (L:ABase.alayout) (R:footprint) (st:ModelA.PStateA)
-    (d:DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj) (lb lib:list ablk3) (fk:list ABase.ablock)
+Context {rc:runConstT} (resv:list (Z*Z)) (D T:Z) (L:AU.AsanW.ABase.alayout) (R:footprint) (st:ModelA.PStateA)
+    (d:DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj) (lb lib:list ablk3) (fk:list AU.AsanW.ABase.ablock)
     (lo B p fd ai E:Z) (obj:ablk3) (old:list byte) (parent sp gp tp saved_ra v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11:word)
     (fr:bvmap 5 word) (fc:bv 32) (original:mem).
 Local Notation base:=(ab3_addr obj). Local Notation cap:=(count old). Local Notation size:=(cap-ai).
@@ -100,16 +101,22 @@ Proof.
   pose proof (GzReadCopyDP.sys_read_neg sy er fd n false ltac:(unfold n;lia)) as negative.
   pose proof (GzReadCopyDP.sys_read_erange sy er fd n false errno) as er_bound.
   destruct (SysState.sys_read sy er fd n false) as [[[r er'] bytes] sy'] eqn:system. cbn [fst snd] in limit,no_bytes,negative.
-  pose proof (GzipCopyReadAU.read resv T L R m st (F.state d sy er) lb lib fk lo B obj (buf acc) ai (count acc) fd p E inner H
+  pose proof (GzipAvailTurnAU.read resv T L R m st (F.state d sy er) lb lib fk lo B (GzipAvailTransferAU.Allocated obj)
+    (GzipAvailTransferAU.call resv obj) (buf acc) ai (count acc) fd p E inner H
     ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 saved_ra v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 fr fc r er' bytes sy') as read.
-  cbv zeta in read. rewrite sz in read.
+  cbv zeta in read. cbn [GzipAvailTransferAU.address GzipAvailTransferAU.available] in read. rewrite sz in read.
   assert (raw:W.gld_loop_preAU p fd size dest H (count acc) m R inner save).
   { unfold W.gld_loop_preAU. repeat first [assumption|split;[solve [assumption|intuition lia]|]]. }
-  specialize (read child pin listed above fits below (conj shadow app) cursor width ltac:(lia) fd32 content raw
+  assert (limit_ok:cap<=131072) by lia.
+  specialize (read child pin
+    (conj listed (conj above (conj fits (conj below (conj app limit_ok)))))
+    cursor (proj1 width) ltac:(lia) fd32 (Refill.pack _ _ _ _ _ content shadow) raw
     ltac:(change (SysState.sys_read sy (bv_unsigned (wz er)) fd n false=(r,er',bytes,sy'));rewrite unsigned_lit by lia;exact system)).
   eapply evtF_cut;[exact read|].
   intros ms (i0 & i1 & i2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & i3 & i4 & i5 & i6 & mf & -> &
-    changed & mono & written & clean & fresh & pinned & keep).
+    changed & mono & loaded & fresh & pinned & keep).
+  destruct (Refill.extend psegsAUS mf base old ai acc bytes ltac:(lia) ltac:(lia) (proj1 width) loaded)
+    as [all_bytes clean].
   rewrite q64 in changed.
   assert (widen:munch (F.writes (q-S.READ_DEPTH_A) top tp dest size) m mf).
   { eapply munch_weaken;[|exact changed]. intros x out;unfold F.writes in *;cbn [outside] in *;intuition lia. }
@@ -118,9 +125,6 @@ Proof.
   destruct (GzipAvailOuterAU.restore resv D T S.READ_DEPTH_A L R st (F.state d sy er) lb lib fk lo B parent sp tp fc back m mf q
     (q-S.READ_DEPTH_A) top dest size obj sy' er' ltac:(change S.READ_DEPTH_A with 4144 in deep;lia) call pin
     ltac:(lia) (Z.le_refl _) listed ltac:(lia) ltac:(lia) widen mono fresh) as (new_pre & new_pin & strong_after).
-  assert (all_bytes:rw_cells psegsAUS mf base [CB (length old) (buf (acc++bytes))]).
-  { unfold GzipCopyTransferAU.replace_bytes in written. replace (Z.to_nat (ai+count acc)) with (Z.to_nat ai+length acc)%nat in written by lia.
-    rewrite GzipAvailBytes.append in written by lia. exact written. }
   assert (hnew:gz_blkA mf p).
   { eapply gz_blkA_munch;[intuition lia| |exact block|exact widen]. intros y band.
     unfold F.writes,TrampSysStmt.errno_ivl. rewrite thread. cbn [outside]. unfold amem_rng,HIGHMEM_LO,SHB in *;intuition lia. }
