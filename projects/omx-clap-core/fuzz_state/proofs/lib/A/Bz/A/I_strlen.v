@@ -3,18 +3,19 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/I_strlen.v, with its module paths and addresses changed; 10 of its 146 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* copied by path from a working branch, unchanged *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz Require BvWfKernel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require B.Bz.BvWfKernel.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit IcptSpec D_kit I_ikit I_strnlenw I_strlenw I_musl.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Lib.Tac A.Bz.Lib.ImageA B.Bz.Lib.SysStep.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.P.Str_tac B.Bz.P.Startup_glue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.A.Shadow A.Bz.A.R_small A.Bz.A.R_m2s A.Bz.A.R_thread A.Bz.A.I_consts A.Bz.A.I_qck A.Bz.A.X_atexit B.Bz.A.IcptSpec A.Bz.A.D_kit A.Bz.A.I_ikit A.Bz.A.I_strnlenw A.Bz.A.I_strlenw A.Bz.A.I_musl.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

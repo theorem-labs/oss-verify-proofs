@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the IO node lemmas discharge the read-only-backing premise (RomBase.sys_rob) for ioctl and openat, and the openat paths end below TASK_SIZE. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
   ShapeAlg SpinAlg Nodes StoreOk AgentLib AgentNodes RefNodes AsanAcct AsanAcctShape AsanNodesLibE.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AsanAcctNoLazy.   (* [comment removed for export] *)
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import SpinAlgCfg AsanNodesLibCfg.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWrite RomWritev.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWrite Asan.RomWritev.
 Unset Nia Cache.  (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.

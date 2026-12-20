@@ -10,13 +10,13 @@
      the non-owned ones from the contract's consts_view over PCM_CR, the owned ones from AR (FMInst.fmi_rom_viewO);
    - the post: the walk changes only [sp - PCOM_DEPTH, sp), inside the contract's window [sp - K, sp). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_pf_sh.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_pf_sh.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_pf_sh.v keeps its donor's comment text) is kept as lib/A/RT_pf_sh.v writes it. *)
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A Require Import I_pcxgram.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.A.I_pcxgram.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YG0d YG0f YG0n.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts SnShared.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.FMpfStep.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

@@ -98,15 +98,15 @@ rebuild:
 - reac-pw-bin.tar.zst and the source assets packed by tools/enroll/assets.py from those files; every member of reac-pw-src.tar.zst
   is a git blob of an upstream tree its MANIFEST names
 proofs:
-  origin: written in this repository by Theorem Labs with AI coding agents. 2015 of its 2498 Rocq files carry Anthropic's licence
-    header; they were made from the proof files of libreac/fuzz_knock, libreac/fuzz_ctrl, libreac/fuzz_identity, libreac/fuzz_boxreg,
+  origin: written in this repository by Theorem Labs with AI coding agents. Its Rocq files that carry Anthropic's licence header
+    were made from the proof files of libreac/fuzz_knock, libreac/fuzz_ctrl, libreac/fuzz_identity, libreac/fuzz_boxreg,
     omx-clap-core/fuzz_state and jsoncons/fuzz_json_cursor in this repository, with their addresses moved to this fuzz target's
     binaries and their module paths renamed. The libreac files were made, directly or through another fuzz target's copy, from
     the proof files of cgif/cgif_file_fuzzer, zlib/checksum_fuzzer and varnish/esi_parse_fuzzer in this repository; those files
     and the Anthropic-licensed files of omx-clap-core/fuzz_state and jsoncons/fuzz_json_cursor came from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21
     (sha256 4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a)
-  licence: Apache-2.0 OR MIT for the 2015 Rocq files of this folder that carry that tag, each with Anthropic's copyright line;
-    MIT, the repository's licence (LICENSE), for the 4 tagged MIT; the other 479 carry no licence line
+  licence: Apache-2.0 OR MIT for the Rocq files of this folder that carry that tag, each with Anthropic's copyright line;
+    MIT, the repository's licence (LICENSE), for those tagged MIT; the other Rocq files carry no licence line
   texts:
   - LICENSES/anthropic-proofs-LICENSE
   - LICENSES/anthropic-proofs-LICENSE-MIT

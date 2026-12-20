@@ -3,6 +3,8 @@
 From Stdlib Require Import ZArith List Lia Bool Arith.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec.PngModel Require Import Bits Huff.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_DeflateSpec () := "K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes6option00I47Corelib4Init9Datatypes4prod00I:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel4Huff6lz_sym00I47Corelib4Init9Datatypes4list00I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes6option02I47Corelib4Init5Logic2eq00C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel;DeflateSpec>decode_lit_lenC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel;DeflateSpecAfixed_lit_lengthsC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel;DeflateSpecBfixed_dist_lengthsC47Corelib4Init9Datatypes3appC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel4Huff9code_bitsK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive03K47Corelib4Init9Datatypes3nat02K47Corelib4Init9Datatypes3nat01K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive01C47Corelib5Lists7ListDef6repeatK47Corelib4Init9Datatypes4bool02I47Corelib7Numbers7BinNums1Z00K47Corelib4Init9Datatypes6option01K47Corelib4Init9Datatypes4prod01K47Corelib4Init9Datatypes4list02K47Corelib4Init9Datatypes4list01C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel;DeflateSpec>dec_stream_remC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel;DeflateSpec@fixed_block_bitsK:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel4Huff6lz_sym01K47Corelib4Init9Datatypes4bool01K:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel4Huff6lz_sym02C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel4Bits:write_bitsC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel;DeflateSpec>two_block_bits".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -1306,7 +1308,8 @@ Example fixed_dist_code_30_rejected :
   decode_lit_len fixed_lit_lengths fixed_dist_lengths
                  (code_bits 1 7%nat ++ code_bits 30 5%nat ++ repeat false 8)
   = None.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateSpec ()) [] "p%1g0000g000Jg000lg001Lg002ng003NS10O1O2S11O1S12g003nQ11O1S13O2g004PQ12g004jg006Yg008Kg00:>S14Q10g00:[S15g00<>S16g00<\S17O1g00=AS18Q18Q18Q18Q18Q18Q18g00=`O1O1O1O1O1S19O1O1S1:O2Q14Q10Q15Q16g00>?g00>dS1;Q1;Q1;Q17O1O1O1O1O1Q19O2g00?IQ10g00?hQ18Q1:O1O3O3O3O3Q13O3do").
+Qed.
 
 (** NON-VACUITY, and the form the encoder half consumes: the fixed trees
     discharge [Huff]'s [ValidLengths] hypothesis, so
@@ -1393,21 +1396,24 @@ Definition fixed_block_bits : list bool :=
 Example fixed_block_decodes :
   dec_stream_rem fixed_block_bits
   = Some ([65; 66; 65; 66; 65; 66; 65; 66; 65; 66; 65; 66; 65; 66], [false]).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateSpec ()) [] "p%1g0000g000Jg000lg002nS10g00@HS11O1Q10g003NS12O1O2S13O1S14g00@fQ13g00AHQ10Q11O1Q10Q12O1g00AhS15Q11g00<>S16g00>dS17g00>?S18Q18Q18Q18Q18g00<\O1O1O1O1S19O1O1O1S1:Q15Q11Q16Q18Q17Q19O1O1O1S1;Q15Q11Q1:Q15Q11Q1;Q15Q11Q1:Q15Q11Q1;Q15Q11Q1:Q15Q11Q1;Q15Q11Q1:Q15Q11Q1;Q15Q11Q1:Q15Q11Q1;Q15Q11Q1:Q15Q11Q1;g00BHS1<Q11O1O3O3O3O3O3O3O3O3O3O3O3O3O3O3Q15Q12g00?hQ1<Q12O1O3O4O2S1=O2g004PQ14g00Bhg00DWO1Q1=O3do").
+Qed.
 
 (** The same block one symbol at a time, so a failure localises. *)
 Example fixed_block_first_symbol :
   decode_lit_len fixed_lit_lengths fixed_dist_lengths
                  (code_bits 113 8%nat ++ [true; false])
   = Some (LzLit 65, [true; false]).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateSpec ()) [] "p%1g0000g000Jg000lg001LS10g002nS11g003NS12O1O2S13O1S14g00@fQ13g00AHQ10Q11Q12O1g00FHg00<>S15g00>dS16g00>?S17Q17Q17Q17Q17g00<\S18O1O1O1O1O1O1O1O1g00AhS19Q12g00GjQ19Q12g00?hg00BHQ12O1O3O3S1:O4O2S1;O2g004PQ14g004jg006Yg008Kg00:>Q12g00:[Q15Q16Q17Q17Q17Q16Q16Q18O1O1O1O1O1O1O1g00=AS1<Q1<Q1<Q1<Q1<Q1<Q1<Q1<g00=`O1O1O1O1O1O1O1O1O2Q1:O3O3Q1;O3do").
+Qed.
 
 Example fixed_block_match_symbol :
   decode_lit_len fixed_lit_lengths fixed_dist_lengths
                  (code_bits 9 7%nat ++ write_bits 1%nat 1
                   ++ code_bits 1 5%nat ++ [true])
   = Some (LzRef 12 2, [true]).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateSpec ()) [] "p%1g0000g000Jg000lg001LS10g002nS11g003NS12O1O2S13O1S14g00@fQ13g00AHQ10Q11Q12O1g00HJg00=AS15Q15Q15Q15Q15Q15Q15Q15Q15Q15Q15Q15g00=`S16O1O1S17O1O1O1S18O1O1S19O1O1O1O1O1Q17O2g00AhQ12g00Gjg00BHQ12O1O3S1:O4O2S1;O2g004PQ14g004jg006Yg008Kg00:>S1<Q12g00:[S1=g00<>S1>g00>dg00>?S1?Q1?g00<\S1@O1O1O1O1Q19O2Q1<Q12g00IlQ15Q16O1Q1>Q1@O1O2Q1<Q12Q1=Q1>Q1@O1Q18O2Q1:O3O3O3O3Q1;O3do").
+Qed.
 
 (** *** 11.6 A dynamic block, end to end
 
@@ -1484,7 +1490,8 @@ Definition two_block_bits : list bool :=
 Example two_block_window_crosses :
   dec_stream_rem two_block_bits
   = Some ([72; 73; 72; 73; 72], repeat false 2).
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateSpec ()) [] "p%1g0000g000Jg000lg002nS10g00@HS11O1Q10g003NS12O1O2S13O1S14g00@fS15Q13g00AHS16Q10Q11O1Q10Q12O1g00AhS17Q11g00<>S18g00>?S19Q19Q19g00>dS1:Q19Q19g00<\O1O1O1O1O1S1;O1O1S1<Q17Q11Q18Q1:Q1;O1O1S1=Q17Q11Q1<Q17Q11Q1=Q17Q11Q1<g00BHS1>Q11O1O3O3O3O3O3S1?Q17Q12g00?hS1@Q17Q12Q1@Q1>Q12O1O3O3O4O2O2g004PQ14g00Bhg00KPO1Q15Q13Q16Q10Q11O1Q10Q12O1Q1?g00?IQ12Q1@g00=AS1AQ1Ag00=`O1O1O3O4O2O3do").
+Qed.
 
 (** *** 11.8 The reserved block type
 

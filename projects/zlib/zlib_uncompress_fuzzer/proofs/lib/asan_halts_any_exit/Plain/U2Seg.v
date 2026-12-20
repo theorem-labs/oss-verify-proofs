@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* (tier 1, unc asan, 1.4): the plain uncompress segments at 1.4, ported from a worker v10
+(* (unc asan, 1.4): the plain uncompress segments at 1.4, ported from
    MrP9/S9U2Seg (1.4 frames: fuzzer 16 at usp-16, uncompress 32 at usp-48, uncompress2_z 160 at UU = usp-208,
    inflateInit_ 32 at usp-240) with this lineage's generalisation kept: usp = sp0 - 208, the caller's ra and s0 .. s5
    as variables, F / fc for the fp state. *)
@@ -10,10 +10,11 @@ From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit Require PropExec S9LibStmt.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Walk Arr.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.CkP Require Import RegsFull BridgeKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Walk Arr.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require Import RegsFull.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.CkP Require Import BridgeKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Plain Require Import PImg RMallocRep RMalloc_iface U2Kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

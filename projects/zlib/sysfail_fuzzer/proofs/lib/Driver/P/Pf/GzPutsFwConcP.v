@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WritePlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require MallocBlocks.
@@ -7,7 +8,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ArmStmtS GzCallP 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzOpenS GzRepsC GzPutStmtPS GzWriteSc GzWriteDS RHeapTailP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PSpPres GzRclientSplitP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require strlen_spec_r2_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_put_psC G_put_fwC GzCompInstP GzWriteCInstP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_put_psC G_put_fwC GzCompInstP.
 Open Scope Z_scope.
 
 Module CC := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCallConcP.
@@ -31,7 +32,7 @@ Section GzPutsFwConcP.
   #[local] Ltac kit :=
     lazymatch goal with
     | |- context [GzOpenS.gz_error_spec_s_stmtD] => eapply GzCompInstP.inst_h_err; cbound
-    | |- context [GzWriteSc.gz_write_stmtPc] => exact GzWriteCInstP.gz_write_stmtPc_concP
+    | |- context [GzWriteSc.gz_write_stmtPc] => exact WritePlain.lower
     | |- context [GzWriteRun.gz_write_run_pb_stmt] => exact GzWritePf.gz_write_run_pb
     | |- context [GzWriteRun.gz_write_lfr_stmt] => exact GzWriteRunPf.gz_write_lfr
     | |- context [GzCallP.GZ_RHEAP_FRAME] => exact CC.gzc_rheap_frame

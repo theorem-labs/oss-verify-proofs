@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* reloc_lits: moved to the unpatched link (asan) *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -46,12 +48,11 @@ Definition inflate_fast_postAv (v504 : word) (X : ictx) (Σ : rts RT) (s : infla
     ms' = MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17
                  x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
              F' (ret_pc ra) fc' None m' (seg_rom asegs)
-    /\ IMEMg (iframeFv v504) X (LOAD (inflate_fast (mkW s c r))) m' /\ ART RT Σ m'
-    /\ munch (ffWA X) m m' /\ wmono asegs m m'
-    /\ (let c2 := w_c (inflate_fast (mkW s c r)) in
-        ic_input c2 = ic_input c /\ arr_len (ic_outbuf c2) = arr_len (ic_outbuf c)
-        /\ ic_next_out c <= ic_next_out c2 <= arr_len (ic_outbuf c)
-        /\ (forall i, 0 <= i < ic_next_out c2 -> 0 <= arr_get (ic_outbuf c2) i < 256)).
+    /\ FastEvent.post
+       (FastEvent.shadow (IMEMg (iframeFv v504) X) m (outside (ffWA X))
+         (ART RT Σ) (wmono asegs m))
+       LOAD w_c (FastEvent.progress ic_input ic_outbuf ic_next_out arr_len arr_get)
+       c (inflate_fast (mkW s c r)) m'.
 
 (* [K504] inflate_fast at any value of the caller's slot 504 (inffast never touches the caller's frame) *)
 Theorem inflate_fast_proofAv : forall (v504 : word) (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)
@@ -111,6 +112,7 @@ Proof.
   split; [eapply wmono_trans; [eapply wmono_trans; [exact WM1| exact WM2]| exact WM3]|].
   destruct FI2 as (Gb & Gh & Gin & Gout & Gob & Gbytes).
   cbn [ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in Gin, Gout, Gob, Gbytes.
+  cbv beta iota zeta delta [FastEvent.shadow FastEvent.observe FastEvent.progress].
   unfold ff_post, ff_fin; destruct mm as [[md [g|]]|];
     cbn [w_c ic_input ic_outbuf ic_next_out icset_outbuf icset_next_in icset_next_out icset_avail_in icset_avail_out icset_msg
          f_ob f_out f_in f_bits f_hold fset_in fset_bits fset_hold];

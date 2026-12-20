@@ -5,15 +5,22 @@
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim Monad MSafe MSafeR STree Malloc Stdio ZApi ZHarness ZInst ZTarget Target TargetSafe Driver Prog KInv KStep KStepC KStepR.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad MSafe MSafeR.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Target TargetSafe Driver Prog KInv KStep KStepC KStepR.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit Require Import TopLevel.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.World Require Tgt_example_dict_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_example_dict_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Image.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Ltac splits := repeat (lazymatch goal with |- _ /\ _ => split | |- _ => fail end).

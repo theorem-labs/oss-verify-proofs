@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* AS/AsanNodesMmA = our text + 's own edits to theories/Common/AsanNodesMmA.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Nodes gains VSEGS + VSEGS_nx; srealizes, cfg and the mmap / mprotect nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r *)
+(* split: Section Nodes gains VSEGS + VSEGS_nx; srealizes, cfg and the mmap / mprotect nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -11,13 +11,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap Mprotect.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes AllocSim
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound AsanNodesIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes AllocSim AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlanCore AsanPlan AsanPlanSound AsanNodesIface.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanNodesLibE.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanNodesMmLib.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanCeil.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
@@ -30,7 +29,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma some_inj12 : forall {T : Type} (a b : T), Some a = Some b -> a = b.
 Proof. intros T a b H. injection H. auto. Qed.
 
-(* port727 candidate: a NULL hint never declines a placement ('s place_declined_b; the donor
+(* a NULL hint never declines a placement ('s place_declined_b; the donor
    's Lib/Nodes place_declined_b_null, with AgentLib.u64_lit for the literal). *)
 Lemma mma_declined_null : forall kb h nZ,
   place_declined_b kb h (Z_to_bv 64 0) nZ = false.
@@ -446,7 +445,7 @@ Proof.
     eapply (mmap_fixed_grant_sound1 cs (a_maps cs) (Z.min CEIL (a_ylo cs)) b off ne nlo nhi kd fl eager visible cs' E R FULL model TB
               HC Hec H17 H12 H13 Hfl H14 H15 Hkind Hkfog Hvisible HFA (Z.le_min_l _ _) Hbud
               HC0 Hrf Hholes Hn HK).
-  - (* port727 candidate: the hole branch is reached now that AsanPlanCore r5's two tops differ
+  - (* the hole branch is reached now that AsanPlanCore r5's two tops differ
        (Z.min CEIL (a_ylo cs) above, CEIL here); lps Common 's proof at our arity *)
     destruct (fixed_args A cs CEIL) as [[[[[b off] ne] nlo] nhi]|] eqn:HFA2; [|discriminate].
     destruct (find_hole (kn cs) (a_maps cs) (reg cs 10) ne) as [h|] eqn:Hfh; [|discriminate].
@@ -503,7 +502,7 @@ Proof.
   eapply (srz_mprotect1 (SEGS ++ VSEGS) R (Z_to_bv 64 (pc cs)) FULL (seg_rom (SEGS ++ VSEGS)) model w addr len TB Hf He Hhalt R17 R10 Hal R11 ltac:(lia)).
   - unfold two_pow_64. fold nZ. lia.
   - exact R12.
-  - (* port727 candidate: the vDSO gate, from co_vdso (lps Common 's proof) *)
+  - (* the vDSO gate, from co_vdso (lps Common 's proof) *)
     cbv zeta. apply RefNodes.region_free_intro. intros a' sz Hin.
     exact (RefNodes.region_free_In _ _ _ a' sz Hrfres (co_vdso _ _ _ _ _ _ _ _ _ _ _ HC (a', sz) Hin)).
   - exact Hna.

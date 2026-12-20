@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Memory Require StartupUbsanSource.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import RunHit.
 
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import ModelAmb.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ModelAmb.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,15 +14,15 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_zlib_uncompress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress_fuzzer_repro.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import
   ShapeAlg Nodes RefNodes FileSim
   StartupTac ArgvEnv RefLayout MemSplit StoreOk S9Img S9StartupDefs
-  S9Startup1 S9Memset S9Startup2 S9Startup3 S9Startup4
+  S9Startup1 S9Startup2 S9Startup3 S9Startup4
  S9_code_1470c_15000 S9_code_18000_19000      .
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import LiaFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 
@@ -146,7 +147,7 @@ Section Assembly.
       as [regs1 (R1 & A1 & A2 & A3 & A4 & A8 & A9 & A10 & A11 & A12 & A18 & Az)].
     eapply rz_msteps; [exact Hh | exact Hlazy | exact R1 |].
     assert (A1' : getr regs1 1 = (0x18918 : word)) by (rewrite A1; apply bv_eq; reflexivity).
-    destruct (memset304_run regs1 (cmem sp (wrap_mem inp mbase RPH ENT sp draw) (J1 sp inp J0) (fun _ => None))
+    destruct (StartupUbsanSource.memset304_run regs1 (cmem sp (wrap_mem inp mbase RPH ENT sp draw) (J1 sp inp J0) (fun _ => None))
                 (seg_rom (run_segments SEGS rc_inp rc_sp rc_mb)) (Z_to_bv 64 (bv_unsigned sp - 368)) (0x18918 : word) A1')
       as [regs2 [mem2 (R2 & M2 & G2)]].
     { unfold ret_ok. apply bv_eq. vm_compute. reflexivity. }

@@ -9,6 +9,7 @@
    read back from the symbolic state at the cut. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words_s1.v, with its module paths, module names and numbers changed; 57 of its 147 lines of code are new or changed and 476 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): the symbolic
    entry state of reac_segconf_parse_file (0x87e38 = BASE + AF_reac_segconf_parse_file, B's SegList.v) for segment B1
    of its walk (lib/B/Prog/pf_seg_B1.v), and its seed lemma. The B1 segment lane of the image-B G3 walk owner, 2026-10-30. ADAPTED from
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI04 YG0v
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01 YI16 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegSyms SegList SegPa SegPaLib PaLibF PaLibG PaLibH PaSB PaDenot.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -15,6 +15,7 @@
       so the lib's, stderr's and stdout's states and the driver's memory outside them are kept; the live set after
       holds the driver's chunks (env_A's [incl]) and is no longer, so it is the same set. *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require ClientFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
@@ -190,13 +191,12 @@ Proof using AF FUZZW MODEL_W OUT_loc ERR_loc LIB_loc IO_img LIB_A_of.
   assert (KEEP : forall a : word, aclient (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) (bv_unsigned a) ->
                    outside ERRNO_FP (bv_unsigned a) -> m' a = m a).
   { intros w Hw Hout. destruct HFRAME as (FK & _).
-    pose proof (bv_unsigned_in_range 64 w) as R. unfold bv_modulus in R. cbn in R.
     assert (Hk' : keptA c (bv_unsigned sp) (bv_unsigned w)).
     { rewrite HFR in Hw. destruct Hw as [H|[H|[H|[(f & k & [] & _)|(f & k & [] & _)]]]].
       - left. lia.
       - right; left. exact H.
       - right; right; left. exact H. }
-    destruct (FK (bv_unsigned w) ltac:(lia) Hk' Hout) as [E _]. rewrite wa_unsigned_idA in E. exact E. }
+    exact (ClientFrame.byte_kept _ _ _ _ _ w FK Hk' Hout). }
   assert (KST : forall a : word, client_static (bv_unsigned a) -> ~ drv_cell (bv_unsigned a) -> m' a = m a).
   { intros w Hw Hnd. apply KEEP; [right; left; exact Hw| exact (errno_out_nd _ Hnd)]. }
   split.

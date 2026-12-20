@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the section takes the launch values (launchT); rd_nogrow, rd_grow, rd_body and rd_loop find argv through argv_ptrs at the launch stack top L_TOP with the exec name, not at sp; rd_grow's stack lower bound for malloc, free and BASE is sp - 6,144,513, not sp - 8,388,608; #[using] lists of rd_nogrow, rd_grow, rd_body and rd_loop updated). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation Strings.String.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Malloc Require Import MallocBlock
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface RDriver_iface RDriver_facts RDriver_kit RDriver_ctx RF_main_A RF_main_B1 RF_main_B2.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require RMalloc_ifaceP.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import Prelim STree Malloc Monad Stdio Driver Prog.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcPCA.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -23,7 +24,7 @@ Local Notation wz z := (Z_to_bv 64 z).
 Definition SA42_ENTRY : Z := (addr! (AddrAS.f_dsl_step + 0x232c)).
 Definition SA42_RET_HGET : Z := (addr! (AddrAS.f_dsl_step + 0x233c)).     
 Definition SA42_RET_U16 : Z := (addr! (AddrAS.f_dsl_step + 0x2348)).      
-Definition SA42_RET_UNG : Z := (addr! (AddrAS.f_dsl_step + 0x238c)).      
+Definition SA42_RET_UNG := GzipUngetcPCA.resume.
 Definition SA42_ERR2 : Z := (addr! (AddrAS.f_dsl_step + 0x2398)).         
 Definition SA42_RET_GZERR : Z := (addr! (AddrAS.f_dsl_step + 0x23a8)).    
 Definition SA42_RET_NOTE : Z := (addr! (AddrAS.f_dsl_step + 0x2a40)).     
@@ -129,7 +130,7 @@ Section SA42Walk.
                               x18 (wz SFB) x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
                          FR (wz SA42_RET_UNG) fc None m (seg_rom psegsAS)).
   Proof.
-    intros until x31. intros S0 S1 MI C RS K. unfold SA42_RET_UNG, SA42_ERR2 in *.
+    intros until x31. intros S0 S1 MI C RS K. unfold SA42_RET_UNG, GzipUngetcPCA.resume, SA42_ERR2 in *.
     pose proof (munch_refl [(SFB + 28, SFB + 29)] m) as MU. pose proof (wmono_refl psegsAS m) as WM.
      
     do 3 zstep.
@@ -220,7 +221,7 @@ Section SA42Walk.
                               (wz FB) x19 x20 x21 (wz hv) x23 x24 x25 x26 x27 x28 x29 x30 x31)
                          FR (wz SA42_RET_U16) fc None m (seg_rom psegsAS)).
   Proof.
-    intros until x31. intros HR UR K0 KC. unfold SA42_RET_U16, SA42_RET_UNG, SA_DEPI in *.
+    intros until x31. intros HR UR K0 KC. unfold SA42_RET_U16, SA42_RET_UNG, GzipUngetcPCA.resume, SA_DEPI in *.
      
     zstep.
     destruct (Z.eq_dec hv 0) as [HZ|HNZ].

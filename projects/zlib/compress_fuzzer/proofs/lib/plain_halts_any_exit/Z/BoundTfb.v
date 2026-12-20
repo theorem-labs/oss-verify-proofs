@@ -4,7 +4,8 @@
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz FillWinModel CompressModel TrSmallModel FlushBlockModel DeflateOverlay.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import RefDeflSafeZ RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE3 RefDeflSafeE5 OverlayCoreL BoundArith.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import RefDeflSafeZ RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE3 RefDeflSafeE5 OverlayCoreL.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import BoundArith.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

@@ -48,7 +48,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqLeaf GzPutR
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSUf GzRefileMachSU SU_A37_proof SU_A35_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require towrite_proof_r2_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A47_note SU_A47_lib GzPutsAddrU47.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A47_note SU_A47_lib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzPutsAddr47S.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzPutSUw.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzWriteGrowth GzWriteGrowthPf GzPutRunPf GzWritePf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Seg Require SU_A47.

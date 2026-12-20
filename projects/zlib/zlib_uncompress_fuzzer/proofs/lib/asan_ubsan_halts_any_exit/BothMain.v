@@ -5,15 +5,20 @@ From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import TopLevel ZTopC.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import ITree Nodes InitMem RunConst CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import ExecF AcctCore TopLevelGen ITreeA NodesA ModelX SysStepF CTreeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Nodes.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import InitMem RunConst CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF AcctCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import TopLevelGen ITreeA NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ModelX.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import SysStepF CTreeA.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import HaltsA.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require ShapeAlg SpinAlg.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import MainExport MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Monad CMonad Prog ProgA ProgC ProgAC EquivPA AsanProgDeps AsanOK AsanHandoffBoth ModelOKC.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.BothW Require Import BImg AProto CProto ATsafeMain.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.FO Require Import FOCore FOStep.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require ITreeALift.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -112,7 +117,7 @@ Section Assembly.
         { unfold progA_treeD, progA_mainD. eapply implF_ebind; [exact HD|]. intros [e ?] RNG' ms' _. destruct e. }
         split. { rewrite <- HA. destruct (equiv_PA_asan_toP_D lim Hlim D0 D2 PREAD_STAGE rsA V (en_sp en) _ _ _ en inp mo Hv Hi HMOD HP) as [_ HL]. exact HL. }
         split. { rewrite m_halted_MX. exact (bm_halted _ _ _ _ HMOD). }
-        (* port727 (rme's NodesA c2): minvA_std_fds takes the channel reader; bmodel's bm_rdr (MX keeps it) *)
+        (* (rme's NodesA c2): minvA_std_fds takes the channel reader; bmodel's bm_rdr (MX keeps it) *)
         split. { apply minvA_std_fds; [rewrite m_fds_MX; exact (bm_fds _ _ _ _ HMOD) | reflexivity | | exact (bm_rdr _ _ _ _ HMOD)].
                  rewrite m_vmmaps_MX, (bm_top _ _ _ _ HMOD). pose proof (bm_usp _ _ _ _ HMOD). unfold sp_window_lo, sp_window_hi. lia. }
         split. { rewrite <- HA. exact (progA_tsafeD V HP HAT (en_sp en) HA D2 rsA inp mo HMOD). }

@@ -14,11 +14,11 @@
    %d in place of %s, the %d step as in
    proofs/omx-clap-core/fuzz_preset/lib/A/PSnpPcGram.v (its %c case) and
    proofs/libreac/fuzz_disco/lib/A/Prog/pf_bridge.v pcx_cargs_ok (its Pd case). *)
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A Require Import I_pcxgram.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.A.I_pcxgram.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMpfStep RT_pf_sh.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.FMpfStep AU.RT_pf_sh.
 Import ListNotations.
 Open Scope Z_scope.
 

@@ -1,7 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Memory Require CopyTargetUWindow.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
@@ -10,7 +13,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImag
 From LinuxProcessSemantics.Riscv Require Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require ZIface InflateState InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec CatExec CatSim SeqExec StoreOk ShapeAlg Frame Hoare.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RefMemcpyLib FuzzMem. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require U9MemcpyBase U9Memcpy U9AdlerBase U9AdlerIface U9Adler.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RefMemcpyLib FuzzMem. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require U9MemcpyBase U9AdlerBase U9AdlerIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.Contracts.Adler Require TargetUWindow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require U9LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require TBase T_U2C T_U2A T_It1.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require Inftrees InftreesCoverage ItableModel.
@@ -43,7 +47,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg Frame Hoare.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RefMemcpyLib FuzzMem. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import U9MemcpyBase U9Memcpy U9AdlerBase U9AdlerIface U9Adler.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RefMemcpyLib FuzzMem. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import U9MemcpyBase U9AdlerBase U9AdlerIface.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import U9LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require Import TBase. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require T_U2C. Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U.T_U2C.T_LeaveA. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require Import T_U2A. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require T_U2C. Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U.T_U2C.T_U2B. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require Import T_U2C T_It1. Import T_It7. From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U Require T_Fast2. Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I9U.T_Fast2.T_Fast1. Import T_Fast7.
 Import ListNotations.
@@ -67,7 +71,7 @@ Lemma msteps_memcpy_U9 {RCa1 : RunCtx}  : msteps_memcpy (run_segments R_segs rc_
 Proof.
   intros mem0 dst src n bs rom Hn Hlen Hsrc Hdst Hdisj Hnws Hnwd regs ret Hret H1 H10 H11 H12.
   unfold A_MEMCPY. rewrite (w64_lit 136272 (0x21450%bv : word)) by reflexivity.
-  apply (ref_memcpy mem0 dst src n bs rom); try assumption.
+  apply (CopyTargetUWindow.ref_memcpy mem0 dst src n bs rom); try assumption.
   constructor; assumption.
 Qed.
 Theorem memcpy_ok_t {RCa1 : RunCtx}  : memcpy_spec_t.
@@ -84,7 +88,7 @@ Qed.
 Lemma msteps_adler32_U9 {RCa1 : RunCtx}  : msteps_adler32 (run_segments R_segs rc_inp rc_sp rc_mb) A_ADLER32 FR_AD rom_ok.
 Proof.
   intros regs m rom retw usp a adr v len. unfold A_ADLER32, FR_AD. rewrite (w64_lit 98992 (0x182b0%bv : word)) by reflexivity.
-  intros. eapply (u9_adler32 regs m rom retw usp a adr v len); try eassumption. apply img_ok_of_rom_ok. assumption.
+  intros. eapply (TargetUWindow.u9_adler32 regs m rom retw usp a adr v len); try eassumption. apply img_ok_of_rom_ok. assumption.
 Qed.
 Theorem adler32_ok_t {RCa1 : RunCtx}  : adler32_spec_t.
 Proof. unfold adler32_spec_t. apply adler32_glue; [cbv [FR_AD]; lia_std | apply msteps_adler32_U9]. Qed.
@@ -92,7 +96,7 @@ Proof. unfold adler32_spec_t. apply adler32_glue; [cbv [FR_AD]; lia_std | apply 
 Lemma msteps_adler32_null_U9 {RCa1 : RunCtx}  : msteps_adler32_nullF (run_segments R_segs rc_inp rc_sp rc_mb) A_ADLER32 FR_AD.
 Proof.
   intros regs m rom retw usp. unfold A_ADLER32, FR_AD. rewrite (w64_lit 98992 (0x182b0%bv : word)) by reflexivity.
-  intros. eapply (u9_adler32_null regs m rom retw usp); try eassumption.
+  intros. eapply (TargetUWindow.u9_adler32_null regs m rom retw usp); try eassumption.
 Qed.
 Theorem adler32_null_ok_t {RCa1 : RunCtx}  : adler32_null_spec_t.
 Proof. unfold adler32_null_spec_t. apply adler32_nullF_glue; [cbv [FR_AD]; lia_std | apply msteps_adler32_null_U9]. Qed.
@@ -107,7 +111,7 @@ Proof. exact ifast_t. Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section Local.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variable P : word -> Prop.
 Variables M M' : mem.
 Hypothesis AG : forall x, P x -> M' x = M x.
@@ -208,11 +212,11 @@ End Local.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* a worker 1.4 UBSan: the context gains s5 (the harness's, carried through uncompress2_z, which does not save it) *)
+(* 1.4 UBSan: the context gains s5 (the harness's, carried through uncompress2_z, which does not save it) *)
 Definition cxw (u p q n s5 s6 s7 s8 s9 s10 s11 zc cin0 cout0 W0 ra : Z) : ictx :=
   cxc u p q n 0 0 s5 s6 s7 s8 s9 s10 s11 zc 0 cin0 cout0 W0 ra.
 
-(* a worker W04 U: updatewindow's frame at its zalloc call (T_U2C's KW): ra, then the unpatched inflate's s0 .. s5 = p,
+(* W04 U: updatewindow's frame at its zalloc call (T_U2C's KW): ra, then the unpatched inflate's s0 .. s5 = p,
    strm, bits, put, out, v4 (= s4u). s5u (v5) stays in s6 and is not stored; the parameter is kept for the arity. *)
 Definition tok_mem {RCa1 : RunCtx}  (cx : ictx) (st : ist) (s4u s5u : Z) (lf cf : Z -> Z) (M : mem) : Prop :=
   mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_u cx + -264) L_UW_RET /\ mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_u cx + -272) (c_p cx) /\
@@ -231,7 +235,7 @@ Definition tok_pure (u p q n s5 s6 s7 s8 s9 s10 s11 zc cin0 cout0 W0 ra s4u s5u 
   sinv (cxw u p q n s5 s6 s7 s8 s9 s10 s11 zc cin0 cout0 W0 ra) st lf cf /\ cout0 < t_cout st /\ t_mode st <= DONE /\
   zc + FRA <= u /\ u + 208 <= 140737488355328 /\ 0 < p /\ p + STATE_SIZE <= zc.
 
-(* a worker W04 U: s0 .. s11 at the zalloc call (T_U2C's KW): updatewindow's s0 .. s3 (put, copy, 1, p), then the
+(* W04 U: s0 .. s11 at the zalloc call (T_U2C's KW): updatewindow's s0 .. s3 (put, copy, 1, p), then the
    unpatched inflate's s4 = out, s5 = v4, s6 = v5, s7 = s7u (free), s8 = have, s9 = s9u (free), s10 = next, s11 = rv *)
 Definition tok_regs (p q n s4u s5u s7u s9u rvu : Z) (st : ist) : list Z :=
   [BUF + t_cout st; t_out st - (262144 - t_cout st); 1; p; t_out st; s4u;

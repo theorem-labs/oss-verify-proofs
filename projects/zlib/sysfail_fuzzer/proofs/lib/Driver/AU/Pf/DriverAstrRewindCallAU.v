@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipRewind Require RewindCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -52,7 +54,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA LblNo
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU GzStateAU ZtRepA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require BufferHeapPostAU BufferMachineAU GzErrorCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBufferS.
@@ -60,7 +62,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBufferS.
 From Stdlib Require Import Permutation.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzLocaleP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require RewindEffectsAU RewindMachineAU RewindRepresentationAU GzipRestoreAU GzArmCallSAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require RewindEffectsAU RewindRepresentationAU GzipRestoreAU GzArmCallSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZliftSRefileA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require RewindSpecAU GzCallAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require RewindNativeAU.
@@ -78,7 +80,7 @@ Section Clear.
      (x1 x3 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31:word) :
     actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> length sv=13%nat ->
     fpA F RNG -> MemInvAc librep hp AI (arm_ctxA F FB) RNG d s m c ->
-    (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> SA_A37_proof.src37 d c i e g p ->
+    (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> ShadowGzipHandle.source d c i e g p ->
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv -> bv_unsigned x1 mod 2=0 -> frm0 fc ->
     GzCallAU.gz_locale_pinA psegsAUS AciLocaleSAU.LOCP_SAU m (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ATP) ->
     OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplA.implMDA RNG (ZHooksS.zliftS (amallocD resv) afreeD ZHooksD.G0 (fun hk=>GzSeekM.gzrewind_m hk g) d) s
@@ -125,7 +127,7 @@ Section Clear.
       (proj1 RM) (proj2 RM) ltac:(lia) SP16 R2 FC (GzCallAU.gz_locale_pin_okA _ _ m _ LOC)) as PRE.
     assert (RD:gz_mode g=GZ_READ -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.GzReadM.gz_rhinv g) by (intros M;exact (proj1 (proj1 (proj2 HI) M))).
     assert (PTR:bv_unsigned (wz p)=p) by (apply Mem.wa_unsigned;lia).
-    pose proof (RewindMachineAU.rewind resv (ac_L F) RNG x1 _ x3 _ x5 x6 x7 x8 x9 (wz p) x11 x12 x13 x14 x15 x16 x17
+    pose proof (RewindCombined.lower resv (ac_L F) RNG x1 _ x3 _ x5 x6 x7 x8 x9 (wz p) x11 x12 x13 x14 x15 x16 x17
       x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 FR fc m s d (ac_lb F++LA) LBL (ac_fk (arm_ctxA F FB)) p g
       (ac_lo F) (ac_ab F) LOC (conj PTR (conj (proj1 PV) (conj (proj1 HI) (conj IH (conj RD (conj (proj2 (proj2 HI)) PRE))))))) as CAL.
     pose proof (proj1 HI) as (pa & ma & ia & oa & nx & st & jk & hw & ef & rs & fn & ni & no & ao & p1 & p2 & z1 & z2 & SELF & _).

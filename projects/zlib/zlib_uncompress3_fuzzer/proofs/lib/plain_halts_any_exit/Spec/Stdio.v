@@ -5,7 +5,7 @@
 From Stdlib Require Import ZArith List Lia Bool String Ascii.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Mem Exec ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.Spec Require SM09. Import SM09. Import SM09.Prelim. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.Spec Require SM01.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.Prelim. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.Spec Require SM01.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import SM01. Import SM01.Monad.
 Import ListNotations.
 Import ITree.Exc.

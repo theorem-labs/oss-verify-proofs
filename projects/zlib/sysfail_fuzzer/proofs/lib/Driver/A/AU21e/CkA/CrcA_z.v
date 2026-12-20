@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: relocate CrcA_z to the zlib scripted driver library from projects/zlib/checksum_fuzzer/proofs/lib/asan_ca_sound/CkA/CrcA_z.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Parameterize the wrappers by the wide calls. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -42,7 +43,7 @@ Proof.
   release_frame FR ST (bv_unsigned sp). finish.
 Qed.
 
-Theorem crc32_proofA : crc32_stmtA.
+Lemma crc32_from_wide (wide_call : crc32_z_stmtA) : crc32_stmtA.
 Proof.
   intros RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
          Fr fc m lo c A v bs MI ST LOS KLO GOT SHB CKSH E0 Hc E1 A1 ALO E2 Hv Hvl BUF RI RISH RSTK.
@@ -50,14 +51,20 @@ Proof.
   zstep. zstep. zstep.
   lazymatch goal with |- evtF _ _ _ (MS ?R _ _ _ _ _ _) => idtac end.
   setreg 12 (Z_to_bv 64 (Z.of_nat (length bs))) ltac:(f_equal; rewrite <- Hvl; first [reflexivity | (rewrite Z.land_ones by lia; reflexivity) | (change 4294967295 with (Z.ones 32); rewrite Z.land_ones by lia; reflexivity)]).
-  eapply crc32_z_proofA; try eassumption. reflexivity.
+  eapply wide_call; try eassumption. reflexivity.
 Qed.
 
-Theorem crc32_null_proofA : crc32_null_stmtA.
+Lemma crc32_null_from_wide (wide_call : crc32_z_null_stmtA) : crc32_null_stmtA.
 Proof.
   intros RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
          Fr fc m lo MI ST LOS KLO E1 RSTK.
   unfold ACK_CRC32.
   zstep. zstep. zstep.
-  eapply crc32_z_null_proofA; eassumption.
+  eapply wide_call; eassumption.
 Qed.
+
+Theorem crc32_proofA : crc32_stmtA.
+Proof. exact (crc32_from_wide crc32_z_proofA). Qed.
+
+Theorem crc32_null_proofA : crc32_null_stmtA.
+Proof. exact (crc32_null_from_wide crc32_z_null_proofA). Qed.

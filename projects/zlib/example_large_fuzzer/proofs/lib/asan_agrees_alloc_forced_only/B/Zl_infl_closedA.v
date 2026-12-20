@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -140,7 +143,7 @@ Proof.
     split; [exact (NI ERC)|].
     rewrite ETI, wrap64_id by lia. split; lia. }
   split; [intros _; exact TOT|].
-  split; [rewrite ERL; exact ZR'|].
+  split; [cbv beta iota delta [Spatial.holds Private.shadow]; rewrite ERL; exact ZR'|].
   exact UB.
 Qed.
 End Bridge.

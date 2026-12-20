@@ -6,6 +6,8 @@
 (* [comment removed for export] *)
 (* reloc_lits: moved to the unpatched link *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -187,7 +189,9 @@ Proof.
       | exact I
       | reflexivity | f_equal; lia | reflexivity | reflexivity | reflexivity | reflexivity ]. }
   intros ms' PO.
-  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & MUc & WMc & MIc & STKc & EA0 & STc).
+  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & Returned).
+  ReturnFrame.direct_return Returned.
+  destruct Returned as (MUc & (WMc & MIc) & STKc & Table).
   rewrite unsigned_lit in MUc, STKc by lia.
   assert (ER : it_result DISTS true (is_nlen s3) (is_ndist s3) spre = (ret, cl_tab2 s3 tbl nxt db wk)).
   { unfold it_result. subst spre. cbn [it_bits_get it_bits_set is_lens is_codes is_next is_work is_distbits iset_distcode iset_distbits].
@@ -196,7 +200,7 @@ Proof.
       is_mode is_last is_wrap is_havedict is_flags is_dmax is_check is_total is_head is_wbits is_wsize is_whave is_wnext is_window is_window_blk
       is_hold is_bits is_length is_offset is_extra is_lencode is_distcode is_lenbits is_distbits is_ncode is_nlen is_ndist is_have is_next
       is_lens is_work is_codes is_sane is_back is_was is_self_blk]. reflexivity. }
-  rewrite ER in EA0, STc. cbn [fst snd] in EA0, STc. subst a0'. clear ER ST' spre.
+  ReturnFrame.read_table Table ER. destruct Table as [EA0 STc]. subst a0'. clear ER ST' spre.
   lazymatch type of WMc with wmono _ ?ma _ => itr_groups MUc WMc; transport_after_call psegs ma m' MUc WMc end. clear MUc WMc MI HARR LAY.
   replace (ret_pc (wz 126728)) with (wz 126728) by (symmetry; apply ret_pc_even; [lia| reflexivity]).
   eapply (cl_after2 X (cl_tab2 s3 tbl nxt db wk) c r _ _ ret); [ | | | exact RRET | exact XO | exact RF | exact Pwin | exact HWBX | exact Pin | exact Pin1 | exact Pout | exact RPUT].
@@ -293,7 +297,9 @@ Proof using ITABLE.
       | cbn [it_codes_ok]; lia
       | reflexivity | f_equal; lia | reflexivity | reflexivity | reflexivity | reflexivity ]. }
   intros ms' PO.
-  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & MUc & WMc & MIc & STKc & EA0 & STc).
+  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & Returned).
+  ReturnFrame.direct_return Returned.
+  destruct Returned as (MUc & (WMc & MIc) & STKc & Table).
   rewrite unsigned_lit in MUc, STKc by lia.
   assert (ER : it_result LENS false 0 (is_nlen s) spre = (ret, s3)).
   { unfold it_result. subst spre s3. cbn [it_bits_get it_bits_set is_lens is_codes is_next is_work is_lenbits iset_lencode iset_next iset_lenbits].
@@ -302,7 +308,7 @@ Proof using ITABLE.
       is_mode is_last is_wrap is_havedict is_flags is_dmax is_check is_total is_head is_wbits is_wsize is_whave is_wnext is_window is_window_blk
       is_hold is_bits is_length is_offset is_extra is_lencode is_distcode is_lenbits is_distbits is_ncode is_nlen is_ndist is_have is_next
       is_lens is_work is_codes is_sane is_back is_was is_self_blk]. reflexivity. }
-  rewrite ER in EA0, STc. cbn [fst snd] in EA0, STc. subst a0'. clear ER ST' spre.
+  ReturnFrame.read_table Table ER. destruct Table as [EA0 STc]. subst a0'. clear ER ST' spre.
   lazymatch type of WMc with wmono _ ?ma _ => itr_groups MUc WMc; transport_after_call psegs ma m' MUc WMc end. clear MUc WMc MI ARRS LAY.
   replace (ret_pc (wz 126148)) with (wz 126148) by (symmetry; apply ret_pc_even; [lia| reflexivity]).
   assert (Pwin3 : is_window_blk s3 <> None -> ix_hasw X = true) by exact Pwin.

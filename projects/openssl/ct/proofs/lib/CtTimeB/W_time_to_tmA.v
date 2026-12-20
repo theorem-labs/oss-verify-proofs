@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 (* [comment removed for export] *)
@@ -12,18 +13,18 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim CtTime.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import Layout RT_iface D_defs.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnMem.
-From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import AsKit AsLoop.
+From OSSVerify.Proofs.openssl.ct.lib Require Import BnAsan.AsKit BnAsan.AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import GDesc RT_client_kit R_cache_defs R_prim_defs R_sec_defs D_cs.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitB Require Import RT_iface2 LibKitA ARun BnHeapA BnRepDefs BnRepA AsStruct RtCallA ImplA.
 From OSSVerify.Proofs.openssl.ct.lib.CtFrameB Require Import AFrameKit AFrameCall AFrameTac.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Malloc Prog.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApUTacB.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApATac ApBImg ApWalkTac ApRepDefs ApRep ApFrame W_strdup.
-From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeKit TimeKit2 TimeFmtPure TimeToTmDefs TimeToTmFeb W_time_to_tm_it.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtTimeU.TimeKit CtTimeU.TimeKit2 CtTimeU.TimeFmtPure CtTimeP.TimeToTmDefs CtTimeU.TimeToTmFeb CtTimeP.W_time_to_tm_it.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeB Require Import TimeDefsA TimeKitA W_time_leavesA W_posix_to_tmA Fr_ossl_asn1_time_to_tm W_time_to_tm_frontA TimeToTmDefsA W_time_to_tm_itA W_time_to_tm_BA W_time_to_tm_CA W_time_to_tm_DA.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitB Require Import CtUbTabB CtUTacB.   (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeB Require Import BTacX.                (* [comment removed for export] *)

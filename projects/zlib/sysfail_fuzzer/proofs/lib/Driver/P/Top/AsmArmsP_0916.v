@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateSetDictionary Require SetPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateReset Require ResetPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Plain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Monad PState.
@@ -11,7 +14,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiLawsP
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepP ZtRepLawsP ZtTfpS LibRepNoWin13.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DP.Tr2.Sites Require blk_prime14_r2_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdRdiPostU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Ck Require CkLibP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCloseS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require LibRepP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_vfprintf.
@@ -35,7 +37,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require LibRepDef2_
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require LibRepDef_r2_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require LibRepInf_r2_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require LibRepMsg_r2_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require compressBound_seg_r2_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require dcopy_call_siteS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require deflateBound_siteOS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require deflatePending_siteOS_proof.
@@ -65,8 +66,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepArenaBack
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdLib2DP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdLibDP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdLiftP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiReset2PClosedE.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiSetdictPProofE.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require flag_siteS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require hput_siteS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require kill_stmtS.
@@ -197,13 +196,13 @@ Section ArmsP.
     | |- context [ArmStmtS.LR_DROP_GZ_lawS] => lawP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.LibRepP.lr_drop_gz_ok
     | |- context [zalloc_siteAS.zalloc_siteAS_body] => siteP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.zalloc_siteAS_proof.zalloc_siteAS_proof
     | |- context [want_inf_tail_stmtOS.want_inf_tail_stmtOS_stmt] => siteP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.want_inf_tail_stmtOS_proof.want_inf_tail_stmtOS_proof_body
-    | |- context [ZiStmt2DPE.inflateSetDictionary_stmtP_e] => exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiSetdictPProofE.zi_setdictP_e (fun fx => @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Ck.CkLibP.ck_libP fx))
-    | |- context [F_printf_iface.towrite_stmt] => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.F_vfprintf.towrite_proof
+    | |- context [ZiStmt2DPE.inflateSetDictionary_stmtP_e] => exact SetPlain.set_dictionary
+    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.F_printf_iface.towrite_stmt] => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.F_vfprintf.towrite_proof
     | |- context [minvc_reframe_hS.minvc_reframe_hS_stmt] => exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.minvc_reframe_hS_proof.minvc_reframe_hS_proof _ _)
     | |- context [note_siteGS.note_siteGS_stmt] => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.A_noteGO.note_siteGS_proof
     | |- context [ZdStmtDP.zd_libDP] => exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLibDP.zd_libDP_ok _)
-    | |- context [ZiStmt2DPE.inflateReset2_stmtP_e] => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiReset2PClosedE.zi_reset2P_e
-    | |- context [ZiStmt2DPE.inflateReset_stmtP_e] => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiReset2PClosedE.zi_resetH_e
+    | |- context [ZiStmt2DPE.inflateReset2_stmtP_e] => exact ResetPlain.reset2
+    | |- context [ZiStmt2DPE.inflateReset_stmtP_e] => exact ResetPlain.reset
     | |- context [ZdStmt2DP.deflatePrime_stmtP] => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLiftP.deflatePrime_stmtP_r11
     | |- context [ZdRdiStmtU.rdi_apisU] => exact (conj OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd.ZdRdiPostTPU.rdi_tune (conj OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd.ZdRdiPostU.rdi_sethdr (conj OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd.ZdRdiRkU.rdi_resetkeep (conj OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd.ZdRdiRkU.rdi_reset OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.D17b.DU.Zd.ZdRdiPostTPU.rdi_prime))))
     | |- context [Api14.deflatePrime14_m] => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLib2DP.deq_prime14_okP
@@ -298,7 +297,7 @@ Section ArmsP.
     16: try (reflexivity).    
     15: try (exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.A_noteGO.note_siteGS_proof).    
     14: try (first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.F_vfprintf.towrite_proof | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.towrite_proof_r2_proof.towrite_proof_r2 ]).    
-    13: try (exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.compressBound_seg_r2_proof.compressBound_seg_r2).    
+    13: try (exact Plain.compress_bound).
     12: try ((eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.deflateBound_siteOS_proof.deflateBound_siteOS_proof; try (first [eassumption | repkit2]))).    
     11: try ((eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.deflatePending_siteOS_proof.deflatePending_siteOS_proof; try (first [eassumption | repkit2]))).    
     10: try (exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.u32_siteS_proof.P_dsl_u32_S).    

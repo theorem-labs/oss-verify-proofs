@@ -1,7 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require SAU_fr_RK.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrSerializationFrameAU DriverAstrStreamLawsAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_iprwStmt A_primeStmt ZiRepA A_iprwA A_irwStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_iprwStmt A_primeStmt ZiRepA A_irwStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibLawsSlotSetA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateApi2 InflateCarrier InflateCarT.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require StdoutGrantAU.
@@ -263,7 +264,7 @@ Section InflatePrimeSite.
     set (L := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibRepA.bmapA (d_blocks d) LBL) in *.
     change (wz A_INFLATEPRIME_SITE) with (wz A_primeStmt.A_IPR).
     eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.evtF_mono.
-    { eapply (A_iprwA.prime_okA RNG m L HA FR fc) with (lo := lo) (pv := pv) (z := z) (ist := ds);
+    { eapply (BitsCombined.prime RNG m L HA FR fc) with (lo := lo) (pv := pv) (z := z) (ist := ds);
         [exact SR | exact ZP | exact SA | exact ZF | exact BR | exact VR]. }
     intros ms'. unfold iprime_postSA.
     destruct (InflateApi2.inflatePrime_m ds bits value) as [ds' zr] eqn:EPR.

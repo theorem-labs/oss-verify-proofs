@@ -1,27 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec CatExec SeqExec StepTac StoreOk StreamSim WsegFast Frame MemSplit StartupTac ArgvEnv RefLayout DrawDefs
-  S7StartupDefs S7Startup S7StartupFacts S7ExitBase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec SeqExec StepTac StoreOk StreamSim WsegFast Frame MemSplit StartupTac ArgvEnv RefLayout DrawDefs S7StartupDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require S7Startup S7StartupFacts S7ExitBase.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM02. Import MM02. Import MM02.Malloc_ifaceP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image InitMem Nodes.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainS7 Require Import PImg RMallocRep RMallocTree RMalloc_iface RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainS7 Require PImgRun.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import PState. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KInv. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KLink. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KEv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Nodes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PlainS7 Require Import PImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainS7 Require Import RMallocRep RMallocTree RMalloc_iface RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require RunHit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PlainS7 Require PImgRun.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import PState. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Spec Require Import KInv. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KLink. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KEv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.ProgDeps. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM13. Import MM13. Import MM13.MallocBlocks.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrFeasNull MrRoom.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Mr Require Import MrFeasNull.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrRoom.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP7 Require Import S7HBase S7HConv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* kitfix4 alias stage: Module SD := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs expanded *)
+(* kitfix4 alias stage: Module SD := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs expanded *)
 (* kitfix4 alias stage: Module SS := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7Startup expanded *)
 (* kitfix4 alias stage: Module SF := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts expanded *)
 
@@ -94,9 +97,9 @@ Hypothesis AGhi : forall a : word, bv_unsigned sp0 <= bv_unsigned a -> M a = mem
 Hypothesis GR : OS.mem_grows mem M.
 
 Lemma D_main_none : forall a : word,
-  bv_unsigned a < 0x22e30 \/ 0x93278 <= bv_unsigned a -> OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main sp0 inp rdraw tid a = None.
+  bv_unsigned a < 0x22e30 \/ 0x93278 <= bv_unsigned a -> OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main sp0 inp rdraw tid a = None.
 Proof.
-  intros a Ha. unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_fd, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_ssp, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tls, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tlsB, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tlsA, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_libc.
+  intros a Ha. unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_fd, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_ssp, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tls, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tlsB, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tlsA, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_libc.
   repeat (rewrite MemSplit.wbytes_outside;
           [ | rewrite ?CatExec.length_N_to_le_bytes; cbn [length]; rewrite unsigned_lit by lia; lia
             | rewrite ?CatExec.length_N_to_le_bytes; cbn [length]; rewrite unsigned_lit by lia; lia ]).
@@ -105,19 +108,19 @@ Qed.
 
 Lemma D_main_none_gen : forall a : word,
   Forall (fun c : Z * nat => bv_unsigned a < fst c \/ fst c + Z.of_nat (snd c) <= bv_unsigned a) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts.D_main_cells ->
-  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main sp0 inp rdraw tid a = None.
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main sp0 inp rdraw tid a = None.
 Proof.
   intros a HF. unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts.D_main_cells in HF.
   repeat (apply Forall_cons_iff in HF; destruct HF as [?C HF]). clear HF.
   cbn [fst snd Z.of_nat Pos.of_succ_nat Pos.succ] in *.
-  unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_fd, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_ssp, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tls, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tlsB, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tlsA, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_libc.
+  unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_fd, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_ssp, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tls, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tlsB, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tlsA, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_libc.
   repeat (rewrite MemSplit.wbytes_outside;
           [ | rewrite ?CatExec.length_N_to_le_bytes; cbn [length]; rewrite unsigned_lit by lia; lia
             | rewrite ?CatExec.length_N_to_le_bytes; cbn [length Z.of_nat Pos.of_succ_nat Pos.succ]; rewrite unsigned_lit by lia; lia ]).
   reflexivity.
 Qed.
 
-Lemma me_below : forall a : word, bv_unsigned a < 0x94000 -> M a = OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main sp0 inp rdraw tid a.
+Lemma me_below : forall a : word, bv_unsigned a < 0x94000 -> M a = OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main sp0 inp rdraw tid a.
 Proof.
   intros a Ha. rewrite AG by exact Ha. apply (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7Startup.main_entry_mem_data sp0 inp mbase rdraw tid regs mem ME).
   rewrite CatExec.stack_max_size_val. lia.
@@ -164,7 +167,7 @@ Proof.
 Qed.
 
 Lemma me_rdn : forall (a : Z) (n : nat), 0 <= a -> a + Z.of_nat n <= 0x94000 ->
-  OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M (wa a) n = OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main sp0 inp rdraw tid) (wa a) n.
+  OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M (wa a) n = OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main sp0 inp rdraw tid) (wa a) n.
 Proof.
   intros a n Ha Hn.
   rewrite <- (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7Startup.main_entry_rdn_data sp0 inp mbase rdraw tid regs mem ME)
@@ -173,8 +176,8 @@ Proof.
   intros x Hx. unfold wa in Hx. rewrite unsigned_lit in Hx by lia. apply AG. lia.
 Qed.
 
-Ltac dm_unfold := unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_fd, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_ssp, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tls, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tlsB, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_tlsA, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_libc.
-Let D := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.D_main sp0 inp rdraw tid.
+Ltac dm_unfold := unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_fd, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_ssp, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tls, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tlsB, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_tlsA, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_libc.
+Let D := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.D_main sp0 inp rdraw tid.
 
 Lemma len_av' : 1 <= Z.of_nat (length av) <= 1024.
 Proof. destruct Hva as [[H1 H2] _]. lia. Qed.
@@ -185,7 +188,7 @@ Proof.
   apply (SeqExec.rdn_wbytes_hit (run_segments psegs rc_inp rc_sp rc_mb) [Z_to_bv 8 1]). cbn [length]. rewrite unsigned_lit by lia. lia.
 Qed.
 
-Lemma D_hit_auxv : OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) D (Z_to_bv 64 0x93210) 8 = Some (word_to_le_bytes 8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp)).
+Lemma D_hit_auxv : OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) D (Z_to_bv 64 0x93210) 8 = Some (word_to_le_bytes 8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp)).
 Proof.
   pose proof (bv_unsigned_in_range 64 tid). pose proof len_av'. subst D. dm_unfold. StartupTac.peel.
   apply SeqExec.rdn_wbytes_hit8. rewrite unsigned_lit by lia. lia.
@@ -266,10 +269,10 @@ Proof.
 Qed.
 
 Lemma me_libc2 : rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M 0x93210
-  [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8 (Z_to_bv 64 0);
+  [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8 (Z_to_bv 64 0);
    C8 (Z_to_bv 64 4096); CB 48 (repeat (Z_to_bv 8 0) 48)].
 Proof.
-  apply (proj2 (rw_cells_app (run_segments psegs rc_inp rc_sp rc_mb) M 0x93210 [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp)] _)). split; [cell_hit D_hit_auxv|].
+  apply (proj2 (rw_cells_app (run_segments psegs rc_inp rc_sp rc_mb) M 0x93210 [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp)] _)). split; [cell_hit D_hit_auxv|].
   cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ Z.add Pos.add].
   apply (proj2 (rw_cells_app (run_segments psegs rc_inp rc_sp rc_mb) M 0x93218 [C8 (Z_to_bv 64 0)] _)). split; [cell_miss|].
   cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ Z.add Pos.add].
@@ -291,7 +294,7 @@ Lemma me_guard : rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M 0x931e8 [C8 
 Proof. rewrite HCAN. cell_hit (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts.D_main_guard_w sp0 inp rdraw tid (run_segments psegs rc_inp rc_sp rc_mb)). Qed.
 
 Theorem main_entry_RHEAP :
-  RHEAP (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) [] M /\ rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M RAUXV_CELL [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp)].
+  RHEAP (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) [] M /\ rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M RAUXV_CELL [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp)].
 Proof.
   apply RHEAP_init_proof.
   - exact me_statics_none.
@@ -353,9 +356,9 @@ Proof.
   change (la_rseq (launch_auxv inp sp0 mbase)) with (kb_rseq (in_kernel inp)) in EQL, LR.
   assert (CN : (auxv_count (kb_rseq (in_kernel inp)) <= 29)%nat)
     by (unfold auxv_count; destruct (kb_rseq (in_kernel inp)); lia).
-  assert (AU : bv_unsigned (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp) = bv_unsigned sp0 + 24 + 8 * Z.of_nat (length av) + 8 * Z.of_nat (length ev)).
-  { unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w. apply unsigned_lit. lia. }
-  exists (bv_unsigned (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp)), (auxv_vals (launch_auxv inp sp0 mbase) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts.RPH ENTW uid (in_gid inp) hw xfn),
+  assert (AU : bv_unsigned (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp) = bv_unsigned sp0 + 24 + 8 * Z.of_nat (length av) + 8 * Z.of_nat (length ev)).
+  { unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w. apply unsigned_lit. lia. }
+  exists (bv_unsigned (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp)), (auxv_vals (launch_auxv inp sp0 mbase) OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts.RPH ENTW uid (in_gid inp) hw xfn),
          (kb_rseq (in_kernel inp)), (bv_unsigned rnd).
   split; [|split; [|split]].
   -
@@ -365,8 +368,8 @@ Proof.
     unfold wa. rewrite Z_to_bv_bv_unsigned.
     match goal with |- rdn ?s ?m ?a ?n = ?res => change (OP.rdn s m a n = res) end.
     rewrite me_rdn_above by (unfold auxv_size; lia).
-    replace (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w sp0 inp) with (sp0 + nat_to_word (RefLayout.auxv_off av ev))%bv.
-    2:{ unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupDefs.auxv_w, RefLayout.auxv_off. rewrite StepTac.word_add_nat. f_equal. lia. }
+    replace (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w sp0 inp) with (sp0 + nat_to_word (RefLayout.auxv_off av ev))%bv.
+    2:{ unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.S7StartupDefs.auxv_w, RefLayout.auxv_off. rewrite StepTac.word_add_nat. f_equal. lia. }
     rewrite (RefLayout.read_auxv_all (run_segments psegs rc_inp rc_sp rc_mb) Sv48 inp mbase OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.S7StartupFacts.RPH ENTW sp0 brk rdraw Hvl Hlau
                ltac:(unfold sp_window_hi; lia)).
     f_equal. symmetry. exact EQL.

@@ -4,6 +4,8 @@
 (* reloc-w5rta c653216b18583a4885e3aac065485685 *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -80,9 +82,12 @@ Definition tr_flush_bits_postA (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s1
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom asegs)
-    /\ munch [(lo, bv_unsigned sp); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + (4 * lbG))] m m' /\ wmono asegs m m' /\ mem_inv asegs m'
-    /\ stk asegs m' lo (bv_unsigned sp)
-    /\ DSTAGs haR asegs m' L (tr_flush_bits s) wsG hsG lbG.
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + (4 * lbG))] m m'
+         (wmono asegs m m') (mem_inv asegs m'))
+       (stk asegs m' lo (bv_unsigned sp) /\
+        DSTAGs haR asegs m' L (tr_flush_bits s) wsG hsG lbG).
 
 Definition tr_flush_bits_stmtA : Prop :=
   forall (Σ : rts RT) (L : dlay) (wsG hsG lbG : Z) (s : deflate_state) (lo : Z)

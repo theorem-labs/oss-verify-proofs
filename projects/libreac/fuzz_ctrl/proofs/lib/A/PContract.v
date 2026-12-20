@@ -1,11 +1,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 A.Reusable.YM06 B.Reusable.YP09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YO0i YO0f YO0d YO05
 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YL01 A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YI06 B.Reusable.YI16 A.Reusable.YI14.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YM05 A.Reusable.YL0i.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Exec MState Mem Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Export MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Export AllocSlots AllocRoom.
@@ -14,7 +14,7 @@ Local Open Scope Z_scope.
 
 (* [YK15.rz_msteps] below takes the [A.Reusable] walk's [msteps]; a bare [YK0i] resolves to
    another loaded copy of YK0i at 727298f3. *)
-Lemma lib_msteps_frame : forall segs ms final, Exec.msteps segs ms final -> A.Reusable.YK0i.msteps segs ms final.
+Lemma lib_msteps_frame : forall segs ms final, Exec.msteps segs ms final -> B.Reusable.YK0i.msteps segs ms final.
 Proof.
   intros segs ms final H. induction H as [ms|ms mid final [HS HV] HT IH].
   - constructor.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFread Require Spec EntryCombined Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrFreadCallAU DriverAstrFreadFinishAU DriverAstrFreadOperationAU DriverAstrFreadOutputAU DriverAstrFreadReturnAU DriverAstrFreadSetupAU DriverAstrFreadWrongModeAU DriverAstrOperationsAU DriverAstrRepAU.
 From Stdlib Require Import List ZArith Lia Strings.String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
@@ -47,18 +48,7 @@ Local Notation impl := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Im
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverOperationsA.
 Section Arm.
 Context {rc:runConstT} (resv:list (Z*Z)).
-Definition callee_when (domain:actxA->DS->(word->option byte)->gzst->Z->Z->Prop) : Prop :=
-  forall F FB R (d:DS) s m c sv idx e g p (overflow:bool) size items
-    (a4 a5 a6 a7 rresult rerr t0 t1 t2 t3 t4 t5 t6:word) fr fc,
-  actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> fpA F R -> length sv=13%nat ->
-  MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d ->
-  SA_A37_proof.src37 d c idx e g p -> frm0 fc -> domain F d m g size items ->
-  (if overflow then size=4294967297 /\ items=4294967296 else 0<=size<=16 /\ 0<=items<=4096 /\ size*items<=32768) ->
-  DriverAstrFreadCallAU.spills F overflow size items m ->
-  let shown:=(fun n:Z=>if overflow then 0 else n) in
-  impl R (GzipFreadModel.read resv size items g d) s (DriverAstrFreadCallAU.returned F FB sv idx (DslState.h_n e) p overflow size items R d m)
-    (MS (arm_regsSAU F FB (wz (FB+256)) (pc 0x3a6c) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz buf) (wz size)
-      (wz items) (wz p) a4 a5 a6 a7 (wz (Z.b2z overflow)) (wz p) (wz (shown items)) (wz (shown size)) rerr rresult t3 t4 t5 t6) fr (wz AddrAUS.f_gzfread) fc None m (seg_rom image)).
+Definition callee_when := EntryCombined.callee_when resv.
 Definition callee_for (domain:gzst->Z->Z->Prop) := callee_when (fun _ _ _ g size items=>domain g size items).
 Definition callee (domain:gzst->Prop) := callee_for (fun g _ _=>domain g).
 Lemma operand_range (z n:Z) (overflow:bool) : 0<=z<=16 -> 0<=n<=4096 ->
@@ -72,7 +62,8 @@ Proof.
 Qed.
 Lemma site_when (domain:actxA->DS->(word->option byte)->gzst->Prop)
     (keep:forall F FB d m mx g,presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx -> glob_shzSAU mx -> domain F d m g -> domain F d mx g)
-    (native:callee_when (fun F d m g _ _=>domain F d m g)) : DriverAstrFreadOperationAU.live_when resv domain.
+    (service : GzipFread.Spec.contract
+      (GzipFread.Combined.image resv (fun F d m g _ _=>domain F d m g))) : DriverAstrFreadOperationAU.live_when resv domain.
 Proof.
   unfold DriverAstrFreadOperationAU.live_when.
   intros F FB R0 d0 m0 sv R d s m c idx e g byte count overflow p ra t0 t1 t2 b1 b2 b3 b4 b5 b6 b7 s6 s7 s10 t3 t4 t5 t6 fr fc
@@ -93,14 +84,14 @@ Proof.
   eapply (DriverAstrFreadCallAU.read_call resv F FB sv idx (DslState.h_n e) p overflow size items R0 d0 m0 R d s mx g b4 b5 b6 b7 (wz (V_A F)) (wz ShadowA.SHB)
     t0 t1 t2 t3 t4 t5 t6 fr fc);try solve [eassumption|lia].
   - eapply ASpPresSAU.presFA_trans;eassumption.
-  - eapply native;try eassumption. eapply keep;[exact kept|exact (minv_glob_shzSAU lr hp AI _ _ _ _ _ (ex_intro _ _ mem'))|exact owned].
+  - eapply (GzipFread.Combined.lower resv _ service);try eassumption. eapply keep;[exact kept|exact (minv_glob_shzSAU lr hp AI _ _ _ _ _ (ex_intro _ _ mem'))|exact owned].
 Qed.
 Lemma site domain (native:callee domain) : DriverAstrFreadOperationAU.live_site resv domain.
-Proof. eapply site_when;[intros;assumption|exact native]. Qed.
+Proof. eapply site_when;[intros;assumption|apply GzipFread.Combined.lift;exact native]. Qed.
 Lemma site_ctx domain (native:callee_when (fun F d m g _ _=>DriverAstrFreadOperationAU.runtime resv F d m g /\ domain g)) :
   DriverAstrFreadOperationAU.live_when resv (fun F d m g=>DriverAstrFreadOperationAU.runtime resv F d m g /\ domain g).
 Proof.
-  eapply site_when;[|exact native]. intros F FB d m mx g writes shadow (runtime & tag). split;[eapply DriverAstrFreadOperationAU.runtime_kept;eassumption|exact tag].
+  eapply site_when;[|apply GzipFread.Combined.lift;exact native]. intros F FB d m mx g writes shadow (runtime & tag). split;[eapply DriverAstrFreadOperationAU.runtime_kept;eassumption|exact tag].
 Qed.
 Theorem fread_from_callee (native:callee (fun _=>True)) : DriverAstrOperationsAU.operation resv 40%N.
 Proof. apply DriverAstrFreadOperationAU.fread,site;exact native. Qed.
@@ -114,7 +105,7 @@ Proof.
 Qed.
 Theorem wrong_mode : DriverAstrFreadOperationAU.with_scope resv (fun g=>gz_mode g<>GZ_READ).
 Proof.
-  apply DriverAstrFreadOperationAU.for_handles,site. unfold callee,callee_for,callee_when. intros.
+  apply DriverAstrFreadOperationAU.for_handles,site. unfold callee,callee_for,callee_when, EntryCombined.callee_when. intros.
   eapply DriverAstrFreadWrongModeAU.read;eassumption.
 Qed.
 End Arm.

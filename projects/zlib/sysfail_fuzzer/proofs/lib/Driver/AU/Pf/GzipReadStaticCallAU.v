@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipRead Require Spec SelectedCombined.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Tac Mem Walk FP Cells Arr ZBridge.
@@ -50,30 +51,7 @@ Lemma from_length D g n : GzipReadZeroContractAU.at_length resv loc D n -> at_ha
 Proof. intros all p;exact (all p g (wz io) (wz n) io). Qed.
 
  
-Definition at_handle_when (runtime:(word->option byte)->word->Prop) (depth:Z) (g:gzst) (n:Z) : Prop.
-Proof.
-  let rec registers m tp term :=
-    let head:=eval hnf in term in
-    lazymatch head with
-    | forall lo B:Z, @?rest lo B => exact (forall lo B:Z, runtime m tp -> rest lo B)
-    | forall x:?ty, @?rest x =>
-        let arg:=fresh "arg" in refine (forall arg:ty, _);registers m tp constr:(rest arg)
-    end in
-  let rec arguments term :=
-    let head:=eval hnf in term in
-    lazymatch head with
-    | forall m:mem, @?body m =>
-        refine (forall m:mem, _);
-        let regs:=eval hnf in (body m) in
-        lazymatch regs with
-        | forall ra sp gp tp:word, @?rest ra sp gp tp =>
-            refine (forall ra sp gp tp:word, _);registers m tp constr:(rest ra sp gp tp)
-        end
-    | forall x:?ty, @?rest x =>
-        let arg:=fresh "arg" in refine (forall arg:ty, _);arguments constr:(rest arg)
-    end in arguments constr:(at_handle depth g n).
-Defined.
-
+Definition at_handle_when := SelectedCombined.native_at resv.
 Definition at_handle_pinned := at_handle_when (GzipRuntimePinAU.pin img loc).
 
 Lemma add_runtime runtime D g n : at_handle D g n -> at_handle_when runtime D g n.
@@ -107,11 +85,11 @@ Definition call_for (runtime:(word->option byte)->word->Prop) (child:Z->gzst->Z-
 Definition call_with := call_for (GzCallAU.gz_locale_pinA img loc).
 Theorem run_with runtime child :
   (forall m tp,runtime m tp -> GzCallAU.gz_locale_pinA img loc m tp) ->
-  (forall D g n,child D g n -> at_handle_when runtime D g n) ->
+  (forall D g n, child D g n -> GzipRead.Spec.contract (SelectedCombined.selected resv runtime D g n)) ->
   call_for runtime child.
 Proof.
   intros locale selected F D L R m st d lb lib fk lo B p g n f sf ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 fr fc Q X spec width ptr depth entered fp scbuf pinned hand mode [eof fresh] bounded dpre fuel_ok skip_ok next.
-  pose proof (selected D g n spec) as native. pose proof (locale m tp pinned) as locale_pin.
+  pose proof (SelectedCombined.lower resv runtime D g n (selected D g n spec)) as native. pose proof (locale m tp pinned) as locale_pin.
   pose proof entered as [(_ & _ & _ & _ & ceiling & sys & _ & _ & floor & _) (thread & _)].
   destruct (GzCallInstSAU.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
   change (ATOP+4096<=lo) in floor. pose proof (@RunDraw.atop_range rc) as atop.
@@ -147,9 +125,9 @@ Proof.
   eapply next with (lib':=lib');eassumption.
 Qed.
 Theorem run_handle : call_with at_handle.
-Proof. apply run_with;[intros m tp ok;exact ok|intros;now apply add_runtime]. Qed.
+Proof. apply run_with;[intros m tp ok;exact ok|intros;now apply SelectedCombined.verify, add_runtime]. Qed.
 Theorem run_pinned : call_for (GzipRuntimePinAU.pin img loc) at_handle_pinned.
-Proof. apply run_with;[intros m tp ok;exact (proj1 ok)|intros D g n ok;exact ok]. Qed.
+Proof. apply run_with;[intros m tp ok;exact (proj1 ok)|intros D g n ok;apply SelectedCombined.verify;exact ok]. Qed.
 Theorem run : call_with (fun D _ n=>GzipReadZeroContractAU.at_length resv loc D n).
 Proof.
   intros F D L R m st d lb lib fk lo B p g n f sf ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7
@@ -162,5 +140,5 @@ Proof.
   intro native. apply add_runtime. intro p. exact (native p g (wz io) (wz n) io n).
 Qed.
 Theorem run_public : call_for (GzipRuntimePinAU.pin img loc) (fun D _ _ => GzipGetcInvokeAU.specification resv D).
-Proof. apply run_with;[intros m tp pinned;exact (proj1 pinned)|exact from_public]. Qed.
+Proof. apply run_with;[intros m tp pinned;exact (proj1 pinned)|intros D g n H;apply SelectedCombined.verify; exact (from_public D g n H)]. Qed.
 End ReadCall.

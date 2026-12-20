@@ -6,7 +6,7 @@
     checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.example_dict_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.World Require Tgt_example_dict_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_example_dict_fuzzer_ubsan.
 Require OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts.Thm_halts_ubsan_fo_okr.
 
 Lemma world_ubsan_is_images :

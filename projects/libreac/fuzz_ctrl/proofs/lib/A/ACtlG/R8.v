@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3b.v, with its module paths, module names and numbers changed; 884 of its 966 lines of code are new or changed and 1993 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F13.v, with its module names changed; 426 of its 465 lines of code are new or changed and 927 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R8.v -- GLUE for stage seg_R8 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:678).
    Written by a Theorem Labs lane (piece W2a); single writer.  rule 24: no function proved (stage glue
    of a walk; proves no function, kind: segment lemma).
@@ -100,7 +101,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisWin A.ProgWorldVisFrame A.ProgWorldVisHeap.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_memcpy_c A.Prog.asan_memcpyF_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.R8 A.Prog.Seg.R8F_on.
@@ -363,7 +364,7 @@ Proof.
     destruct (Z_le_gt_dec A.AsanRT.RT_HI phi) as [H2|H2]; [right; exact H2|].
     exfalso. apply (Hblk_img (Z.max phi A.AsanRT.RT_LO)); [lia|].
     apply A.ACtlG.KitMem.kitmem_in_img.
-    unfold A.AsanRT.RT_LO, A.AsanRT.RT_HI, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in *.
+    unfold A.AsanRT.RT_LO, A.AsanRT.RT_HI, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in *.
     lia. }
   assert (HSEPd : phi + ACtlCutP.rnb cx b <= sp - MCC.ASAN_MEMCPY_K \/ sp <= phi) by (left; lia).
   assert (HSEPs : fr + 544 + ACtlCutP.rnb cx b <= sp - MCC.ASAN_MEMCPY_K \/ sp <= fr + 544) by (left; lia).
@@ -381,7 +382,7 @@ Proof.
   assert (Rld : LExecF.rng RNG (A + 128) 8).
   { apply A.ProgBridge.rng_of_visible.
     exact (A.ProgWorldVisWin.win_vis B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (A + 128) 8 HJ ltac:(lia) ltac:(lia)). }
-  assert (Rimg : LExecF.rng RNG A.Prog.ImgBounds.IMG_LO (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO))
+  assert (Rimg : LExecF.rng RNG B.Prog.ImgBounds.IMG_LO (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO))
     by exact (A.ProgBridge.rng_of_visible _ _ _ (A.ProgBridge.img_vis_W W3)).
   assert (Rstk : LExecF.rng RNG (sp - MCC.ASAN_MEMCPY_K) MCC.ASAN_MEMCPY_K).
   { apply A.ProgBridge.rng_of_visible.

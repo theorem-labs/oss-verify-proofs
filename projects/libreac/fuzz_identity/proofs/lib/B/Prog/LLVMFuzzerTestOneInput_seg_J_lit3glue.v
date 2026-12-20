@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACik.v:90-93, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_pre.v; 204 of its 288 lines of code are new or changed and 571 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment J of LLVMFuzzerTestOneInput's build-B walk (fuzz_identity.asan-ubsan), the piece +0x188c .. +0x1910
    (0x82000 .. 0x82084): the copy of the literal " out)" (object 11) into `exp_dp`, around the loop
    j_lit3_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_loops_stmt.v). The statement is j_lit3_glue_stmt of
@@ -44,7 +45,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv LLVMFuzzerTestOneInput_seg_J_loops_stmt.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require LLVMFuzzerTestOneInput_seg_J_model.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require put_dec.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import LLVMFuzzerTestOneInput_seg_J_pre.
 Import ListNotations.

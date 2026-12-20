@@ -18,6 +18,8 @@
       note unit-d        s3): the length cell L below the stack top and 8-aligned, the destination block's bytes,
       and the source inside a caller block. [rt_compress2_spec_x] is r1's statement with them added to the pre. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -220,7 +222,12 @@ Proof.
   cbv beta. intros r1 s' ms' (r2 & PO & ->). destruct r2 as [[rc out] tout].
   unfold rcompress2_postR in PO.
   destruct PO as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & fc' & m' & -> &
-                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & OUTA & ETO & LOUT & OUTF & PLC2 & RCR).
+                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & Packed).
+  apply Codec.compress_size in Packed.
+  destruct Packed as (OUTA & ETO & [_ LOUT] & OUTF & PLC2 & RCR).
+  cbn [fst snd] in OUTA, ETO, LOUT.
+  change (u8arr usegs m' (raddr p) (to_bytes (ZHarness.zstore oldc 0 out))) in OUTA.
+  change (tout = zlength out) in ETO. rewrite ETO in LOUT.
   cbn [fst snd] in *.
   unfold gz_post. do 15 eexists. exists F', fc', m'. split; [reflexivity|].
   split; [exact FRM2|].
@@ -376,7 +383,11 @@ Proof.
   cbn [fst snd] in OK |- *.
   unfold runcompress2_post in PO.
   destruct PO as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & fc' & m' & -> &
-                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & OUTA & LOUT & TO64 & PLC2 & PSC2 & _).
+                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & Decoded).
+  apply Codec.expand_size in Decoded.
+  destruct Decoded as (OUTA & [_ LOUT] & TO64 & PLC2 & PSC2 & _).
+  change (zlength out <= n) in LOUT.
+  change (u8arr usegs m' (raddr q) (to_bytes (ZHarness.zstore uc 0 out))) in OUTA.
   unfold gz_post. do 15 eexists. exists F', fc', m'. split; [reflexivity|].
   split; [exact FRM2|].
   split; [exact (br_lx_env _ _ _ _ _ _ _ _ ENV2 HLOsp)|].

@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
@@ -7,8 +8,8 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import MM_syscalls WStr.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import SysStepF.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import BImg AProto ABase AKit AKit2 ABytes AModelFacts ARep ARepKit ARepFrame ALayout AHeapP ARefill_iface RT_stubs
-F_apoison F_acache F_aalloc3 F_ammap F_aensure F_apopulate F_agetfrom F_arefill.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.AKit BothW.AKit2 BothW.ABytes AsanW.AModelFacts BothW.ARep BothW.ARepKit BothW.ARepFrame BothW.ALayout BothW.AHeapP BothW.ARefill_iface BothW.RT_stubs
+BothW.F_apoison BothW.F_acache BothW.F_aalloc3 BothW.F_ammap BothW.F_aensure BothW.F_apopulate BothW.F_agetfrom BothW.F_arefill.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import Exc.

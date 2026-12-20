@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YO06.v, with its module paths changed; 11 of its 26 lines of code are new or changed and 53 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Bool Lia String Ascii.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK15 YM02.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0g YO0x YO0d YO0e
-YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06 YO0d_mf.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0x U.Reusable.YO0d U.Reusable.YO0e
+U.Reusable.YO05 U.Reusable.YO02 U.Reusable.YO03 U.Reusable.YO0p U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO0l U.Reusable.YO0n U.Reusable.YO0k U.Reusable.YO0o U.Reusable.YO09 U.Reusable.YO06 U.Reusable.YO0d_mf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05.
 Import ListNotations.
 Local Open Scope Z_scope.

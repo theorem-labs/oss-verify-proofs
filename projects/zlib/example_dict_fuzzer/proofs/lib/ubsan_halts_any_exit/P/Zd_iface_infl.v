@@ -3,15 +3,24 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Dictionary.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocP Require Import RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Prog.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Layout Zlib_iface Zg_zlib_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inflate HarnessSmall ZApiInst ZInflDict.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import Inflate HarnessSmall ZApiInst ZInflDict.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -50,8 +59,8 @@ Definition inflateSetDictionary_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 
     /\ lx_post_env m m' s s' (iblocks (isd_window is dict w r) Aw' sp_ As) LB sp tp B lo canary [] fc'
     /\ (w <> None -> Aw' = Aw)
     /\ a0 = wint rc
-    /\ rw_cells psegs m' S (zs_pub ni ai ti no ao to p1 p2)
-    /\ zr_i R m' S (iblocks (isd_window is dict w r) Aw' sp_ As) is'.
+    /\ Dictionary.install (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S (iblocks (isd_window is dict w r) Aw' sp_ As) is') m' ni ai ti no ao to.
 
 Definition isd_chk (is : IS za) : Prop := is_mode (iz_s is) = DICT -> 0 <= is_check (iz_s is) < 2 ^ 32.
 

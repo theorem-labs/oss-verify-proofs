@@ -8,7 +8,10 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require MState.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib Require MState ITree Nodes Decode.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Lib.Decode.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim Monad MSafe STree Malloc Prog KInv.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad MSafe.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prog KInv.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
@@ -119,7 +122,7 @@ Proof.
   - intros e Hin. apply List.filter_In in Hin as [Hin _]. auto.
   - apply pwdisj_filter. exact Hp.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: iv_subtract_sub (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: iv_subtract_sub (unchanged) *)
 Lemma iv_subtract_sub : forall a sz lo hi e, 0 <= lo -> 0 < bv_unsigned sz -> bv_unsigned a + bv_unsigned sz <= 2^64 ->
   In e (iv_subtract a sz lo hi) -> bv_unsigned a <= elo e /\ ehi e <= bv_unsigned a + bv_unsigned sz /\ elo e < ehi e.
 Proof.
@@ -131,7 +134,7 @@ Proof.
   - destruct (Z.ltb_spec hi (bv_unsigned a + bv_unsigned sz)); [|destruct Hin].
     destruct Hin as [<-|[]]. unfold elo, ehi. cbn. rewrite !unsigned_lit by lia. lia.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_In (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_In (unchanged) *)
 Lemma maps_subtract_In : forall maps lo hi e, In e (maps_subtract maps lo hi) ->
   exists e0, In e0 maps /\ In e (iv_subtract (fst e0) (snd e0) lo hi).
 Proof.
@@ -140,7 +143,7 @@ Proof.
   - exists (a, sz). split; [left; reflexivity| exact Hin].
   - destruct (IH _ _ _ Hin) as (e0 & H0 & H1). exists e0. split; [right; exact H0| exact H1].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: iv_subtract_disjoint (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: iv_subtract_disjoint (unchanged) *)
 Lemma iv_subtract_disjoint : forall a sz lo hi,
   bv_unsigned a < bv_unsigned a + bv_unsigned sz <= 2^64 -> lo < hi ->
   (bv_unsigned a + bv_unsigned sz <= lo \/ hi <= bv_unsigned a) ->
@@ -157,7 +160,7 @@ Proof.
     cbn. rewrite Z.max_l by lia. replace (bv_unsigned a + bv_unsigned sz - bv_unsigned a) with (bv_unsigned sz) by lia.
     rewrite !Z_to_bv_bv_unsigned. reflexivity.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_keep (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_keep (unchanged) *)
 Lemma maps_subtract_keep : forall maps lo hi e, vmwf maps -> lo < hi ->
   In e maps -> (ehi e <= lo \/ hi <= elo e) -> In e (maps_subtract maps lo hi).
 Proof.
@@ -190,14 +193,14 @@ Proof.
   induction maps as [|[a sz] maps IH]; intros lo hi e e' Hin H'; [destruct Hin|].
   cbn. apply in_or_app. destruct Hin as [<-|Hin]; [left; exact H'| right; eapply IH; eauto].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: pwdisj_app (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: pwdisj_app (unchanged) *)
 Lemma pwdisj_app : forall P R, pwdisj P -> pwdisj R -> (forall p r, In p P -> In r R -> edisj p r) -> pwdisj (P ++ R).
 Proof.
   induction P as [|p P IH]; intros R HP HR Hx; [exact HR|]. inversion HP; subst. cbn. constructor.
   - intros e' He'. apply in_app_or in He' as [He'|He']; [auto|]. apply Hx; [left; reflexivity| exact He'].
   - apply IH; auto. intros p' r Hp' Hr. apply Hx; [right; exact Hp'| exact Hr].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: iv_subtract_pwdisj (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: iv_subtract_pwdisj (unchanged) *)
 Lemma iv_subtract_pwdisj : forall a sz lo hi, 0 <= lo -> lo < hi <= 2^64 -> bv_unsigned a + bv_unsigned sz <= 2^64 ->
   pwdisj (iv_subtract a sz lo hi).
 Proof.
@@ -210,7 +213,7 @@ Proof.
   - constructor; [intros e' []| constructor].
   - constructor.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: vmwf_subtract (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: vmwf_subtract (unchanged) *)
 Lemma vmwf_subtract : forall maps lo hi, 0 <= lo -> lo < hi <= 2^64 -> vmwf maps -> vmwf (maps_subtract maps lo hi).
 Proof.
   induction maps as [|[a sz] maps IH]; intros lo hi Hlo Hlh [Hb Hp]; [split; [intros e []| constructor]|].
@@ -246,11 +249,11 @@ Proof.
   cbn [andb] in H. inversion H; subst. apply listNN_eqb_eq in E2. apply listNN_eqb_eq in E3. subst.
   exists r. split; [exact E1|]. repeat split; reflexivity.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: m_vmmaps_with_brk_next' (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: m_vmmaps_with_brk_next' (unchanged) *)
 Lemma m_vmmaps_with_brk_next' : forall mo req r,
   m_vmmaps (with_brk_next mo req r) = brk_model_next (m_vmmaps mo) req r.
 Proof. intros. apply m_vmmaps_with_brk_next. Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_ranges_nil (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: maps_subtract_ranges_nil (unchanged) *)
 Lemma maps_subtract_ranges_nil : forall maps, maps_subtract_ranges maps [] = maps.
 Proof. reflexivity. Qed.
 
@@ -351,7 +354,7 @@ Proof.
   rewrite Htop in H1. split; [exact H1|].
   apply (region_free_shrink _ _ _ _ H2). rewrite !unsigned_lit; lia.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: errno_ret_in_mmap_small (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: errno_ret_in_mmap_small (unchanged) *)
 Lemma errno_ret_in_mmap_small : forall a, 0 <= a < 2^63 -> errno_ret_in mmap_errnos (Z_to_bv 64 a) = false.
 Proof.
   intros a Ha. destruct (errno_ret_in mmap_errnos (Z_to_bv 64 a)) eqn:E; [|reflexivity].
@@ -359,13 +362,13 @@ Proof.
   apply (f_equal (@bv_unsigned 64)) in He. rewrite unsigned_lit in He by lia.
   rewrite errno_ret_unsigned in He by (unfold ENOMEM; lia). unfold two_pow_64, ENOMEM in He. lia.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: refusal_b_mmap (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: refusal_b_mmap (unchanged) *)
 Lemma refusal_b_mmap : forall args m r,
   refusal_b (pure_input 222 args) m r = errno_ret_in mmap_errnos r.
 Proof. intros. reflexivity. Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: injected_family_off_mmap (one name written in full) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: injected_family_off_mmap (one name written in full) *)
 Lemma injected_family_off_mmap : forall args,
-  injected_family_off OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.FO.FOCore.alloc_forced_cfg (pure_input 222 args) = true.
+  injected_family_off OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.FO.FOCore.alloc_forced_cfg (pure_input 222 args) = true.
 Proof. intros. reflexivity. Qed.
 
 Lemma nstep_mmap_fixed_inv : forall a mo rsp mo' evs,
@@ -1471,7 +1474,7 @@ Proof.
     eapply Permutation_in; [apply Permutation_sym; exact HP'| exact Hc'].
   - eapply Permutation_NoDup; [exact HP'| exact Hnd].
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: OWN_weakG (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: OWN_weakG (unchanged) *)
 Lemma OWN_weakG : forall X G G' s mo, OWN X G s mo -> (G s mo -> G' s mo) -> OWN X G' s mo.
 Proof. intros X G G' s mo [A [B C]] H. split; [exact A|]. split; [exact B|]. auto. Qed.
 
@@ -1480,7 +1483,7 @@ Proof.
   intros X G s s' mo [(L & Hc & HK & Hi) [Hnd HG]] Hm Hb HG'. split; [|split; [exact Hnd|exact HG']].
   exists L. rewrite Hm, Hb. auto.
 Qed.
-(* port727 small lineage (rows 66 / 68): carried from the lineage text, condition 2: OWN_nodup (unchanged) *)
+(* (rows 66 / 68): carried from the lineage text, condition 2: OWN_nodup (unchanged) *)
 Lemma OWN_nodup : forall X G s mo, OWN X G s mo -> List.NoDup (map fst X).
 Proof. intros X G s mo [_ [H _]]. exact H. Qed.
 

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Mem Walk Cells SysStep RunConst.
@@ -23,7 +24,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA LibRe
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP SysCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipGetcIdleAU GzipGetcReadTraceAU GzipFreadReplayAU GzipRestoreAU DriverAstrFreadCallAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA SA_A37_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
 Import ListNotations. Local Open Scope Z_scope.
 Module Zd := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd.ZdRepA.
 Module Target := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU.ZtInvU.
@@ -75,7 +76,7 @@ Theorem returned resv D F FB R d s m c sv idx e la lib p g (ov:bool) size items 
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) ->
   length sv=13%nat -> fpA F R -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m ->
   dinv d -> d_pc d<=d_fe d -> 1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g -> d_alloc_n d+9<2^31 ->
-  SA_A37_proof.src37 d c idx e g p -> MemInvAc DriverAstrRepAU.rep hp AI (arm_ctxA F FB) R d s m c ->
+  ShadowGzipHandle.source d c idx e g p -> MemInvAc DriverAstrRepAU.rep hp AI (arm_ctxA F FB) R d s m c ->
   Opened.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) -> handle m d lib p g ->
   0<D<=ARM_STACK_A-SAU_DS_FRAME -> gz_mode g=GZ_READ ->
   (gz_again g=0 -> GzReadM.gz_serious g=false \/ 0<gz_have g) -> (size*items=0 -> gz_again g<>0) ->
@@ -118,8 +119,8 @@ Proof.
       run (proj1 updated) keep (fun a h=>h) ltac:(lia) window ltac:(lia) ltac:(lia)
       (GzipGetcIdleAU.basic_post _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ post)) as (fp' & mem' & frame' & fake' & saved & valid & inv').
     assert (dh:d_h dx=d_h d) by (rewrite exit;reflexivity).
-    assert (same:SA_A37_proof.hs37 idx (DslState.h_n e) gx dx=GzSlotUpdatesA.store dx idx gx)
-      by (unfold SA_A37_proof.hs37,GzSlotUpdatesA.store,ZliftSRefileA.gz_refile_h;rewrite dh,selected;reflexivity).
+    assert (same:ShadowGzipHandle.store idx (DslState.h_n e) gx dx=GzSlotUpdatesA.store dx idx gx)
+      by (unfold ShadowGzipHandle.store,GzSlotUpdatesA.store,ZliftSRefileA.gz_refile_h;rewrite dh,selected;reflexivity).
     rewrite <-same in mem',valid.
     assert (spill:forall a off,0<=off<=88 -> rw_cells image m (ac_s1 F+off) [C8 a] -> rw_cells image mm (ac_s1 F+off) [C8 a]).
     { intros a off ofs old. pose proof ok as (_ & above & room & high & ceil & _). pose proof (@ATOP_lo rc).

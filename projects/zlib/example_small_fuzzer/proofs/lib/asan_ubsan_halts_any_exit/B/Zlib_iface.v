@@ -3,6 +3,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream representation and return rules. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Stream Require Private Buffers.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
@@ -75,6 +77,13 @@ Section Api.
 Variable RT : rt_sig.
 Variable R : zrepsA.
 
+Definition owned_d := Private.shadow in_live (zr_dA R) (zr_dA_frame R).
+Definition owned_i := Private.shadow in_live (zr_iA R) (zr_iA_frame R).
+
+Definition header_at m S p q : Buffers.header :=
+  fun ni ai ti no ao to => rw_cells bsegs m S (zs_pub ni ai ti no ao to p q).
+
+
 Definition strm_ok (Σ : rts RT) (m : mem) (S : Z) : Prop :=
   S mod 8 = 0 /\ (exists f k, In (f, k) (rt_frames RT Σ) /\ f <= S /\ S + ZS_SIZEOF <= f + fs_size k - 8)
   /\ acc bsegs m S ZS_SIZEOF.
@@ -114,8 +123,7 @@ Definition deflateInit_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells bsegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-         /\ zr_dA R m' S (d_chunks As Aw Ap Ah Ab) (d_init za)) c
+         /\ Buffers.start (header_at m' S p1 p2) (owned_d S (d_chunks As Aw Ap Ah Ab) (d_init za)) m' ni ai no ao) c
        /\ rt_live RT Σ' = d_chunks As Aw Ap Ah Ab ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_credit RT Σ - ZA_DINIT_COST <= rt_credit RT Σ').
 
@@ -142,9 +150,10 @@ Definition deflate_cpsA : Prop :=
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (C + d_total_out za ds, C + d_total_out za ds + zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
-         /\ rw_cells bsegs m' S (zs_pub (D + d_total_in za ds') ai' (d_total_in za ds') (C + d_total_out za ds') ao' (d_total_out za ds') p1' p2')
-         /\ zr_dA R m' S ch ds'
-         /\ bytes_at bsegs m' C (to_bytes (zstore out (d_total_out za ds) bs))) c
+         /\ Buffers.deflated (d_total_in za) (d_total_out za) zstore
+            (owned_d S ch) (header_at m' S p1' p2')
+            (fun xs => bytes_at bsegs m' C (to_bytes xs))
+            m' ds ds' D C ai' ao' out bs) c
        /\ za_same Σ Σ' ZA_DEFLATE_COST).
 
 Definition deflateEnd_cpsA : Prop :=
@@ -162,7 +171,7 @@ Definition deflateEnd_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j : list byte, rw_cells bsegs m' S [CB 112 j])) c
+         /\ Buffers.released (rw_cells bsegs m' S) CB) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 
@@ -181,8 +190,7 @@ Definition inflateInit_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells bsegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-         /\ zr_iA R m' S (i_chunks None As) (i_init za)) c
+         /\ Buffers.start (header_at m' S p1 p2) (owned_i S (i_chunks None As) (i_init za)) m' ni ai no ao) c
        /\ rt_live RT Σ' = i_chunks None As ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_credit RT Σ - ZA_IINIT_COST <= rt_credit RT Σ').
 
@@ -212,10 +220,10 @@ Definition inflate_cpsA : Prop :=
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (U + i_total_out za is, U + i_total_out za is + zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
 
-         /\ rw_cells bsegs m' S (zs_pub ni' ai' (i_total_in za is') (U + i_total_out za is') ao' (i_total_out za is') p1' p2')
-         /\ (rc = Z_OK -> ni' = C + i_total_in za is')
-         /\ zr_iA R m' S (i_chunks w' As) is'
-         /\ bytes_at bsegs m' U (to_bytes (zstore uc (i_total_out za is) bs))) c
+         /\ Buffers.inflated (i_total_in za) (i_total_out za) zstore
+            (owned_i S (i_chunks w' As)) (header_at m' S p1' p2')
+            (fun xs => bytes_at bsegs m' U (to_bytes xs))
+            m' is is' C U ai' ao' uc bs ni' rc Z_OK) c
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ rt_live RT Σ' = i_chunks w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - (if wants then mcost (z_wsize za) else 0) - ZA_INFLATE_COST <= rt_credit RT Σ').
@@ -235,7 +243,7 @@ Definition inflateEnd_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j : list byte, rw_cells bsegs m' S [CB 112 j])) c
+         /\ Buffers.released (rw_cells bsegs m' S) CB) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 
@@ -243,3 +251,7 @@ Definition zlib_okA : Prop :=
   compressBound_stmtA /\ deflateInit_cpsA /\ deflate_cpsA /\ deflateEnd_cpsA /\ inflateInit_cpsA /\ inflate_cpsA /\ inflateEnd_cpsA.
 
 End Api.
+
+Ltac expose_stream_state :=
+  cbv beta iota delta [Buffers.deflated Buffers.inflated Buffers.start
+    header_at owned_d owned_i Private.direct Private.shadow Spatial.holds].

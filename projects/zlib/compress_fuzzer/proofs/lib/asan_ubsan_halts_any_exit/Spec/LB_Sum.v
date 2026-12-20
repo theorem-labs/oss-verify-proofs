@@ -2,10 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/LB_Sum.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 7 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import STree Malloc MI_Inv LB_Inv.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_LB_Sum () := "I35stdpp4gmap4gmap00I47Corelib4Init5Logic2eq00I47Corelib4Init9Datatypes6option00C35stdpp4base6lookupC35stdpp4gmap;gmap_lookupK47Corelib4Init9Datatypes6option01C35stdpp4base6insertC35stdpp8fin_maps:map_insertC35stdpp4gmapBgmap_partial_alterC35stdpp4base6deleteC35stdpp8fin_maps:map_deleteC47Corelib7Classes9Morphisms@reflexive_properI47Corelib4Init9Datatypes4list00I47Corelib4Init9Datatypes4prod00C47Corelib7Classes9Morphisms:respectfulC47Corelib7Program6Basics4flipC47Corelib7Program6Basics4implC47Corelib7Classes9MorphismsIreflexive_reflexive_proxyC47Corelib7Classes9MorphismsJreflexive_eq_dom_reflexiveC47Corelib7Classes?RelationClasses>flip_ReflexiveC47Corelib7Classes?RelationClasses>impl_ReflexiveI46Stdlib7Sorting;Permutation;Permutation00C35stdpp8fin_maps;map_to_listC35stdpp4gmap9gmap_foldC47Corelib7Classes9MorphismsNReflexive_partial_app_morphismC35stdpp8fin_maps7MapFoldC47Corelib7Classes?RelationClasses<eq_ReflexiveC47Corelib7Classes9Morphisms?eq_proper_proxyC47Corelib7Classes?RelationClasses8symmetryC47Corelib7Classes?RelationClasses<eq_SymmetricK47Corelib4Init9Datatypes4list02K47Corelib4Init9Datatypes4prod01C35stdpp8fin_maps@insert_delete_idC35stdpp4gmap9gmap_fmapC35stdpp4gmap:gmap_emptyC35stdpp4gmap9gmap_omapC35stdpp4gmap:gmap_mergeC35stdpp4gmap;gmap_finmapC35stdpp8fin_mapsBmap_to_list_insertC35stdpp8fin_maps@lookup_delete_eq".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -132,7 +135,8 @@ Proof. rewrite <- list_elem_of_In. apply elem_of_map_to_list. Qed.
 Lemma mtl_insert m k v : m !! k = None -> Permutation (map_to_list (<[k := v]> m)) ((k, v) :: map_to_list m).
 Proof. intros Hk. apply map_to_list_insert. exact Hk. Qed.
 Lemma mtl_delete m k v : m !! k = Some v -> Permutation (map_to_list m) ((k, v) :: map_to_list (delete k m)).
-Proof. intros Hk. rewrite <- (insert_delete_id m k v Hk) at 1. apply map_to_list_insert. apply lookup_delete_eq. Qed.
+Proof. ltac2:(KReplay.run1_chk (kr_t_LB_Sum ()) [] "p%1p'2g0000S10p,1Kp,;EqDecision0p,1Hp,1VO4S11p,1Kp,1Vg000DS12g000^p,1VO1g001@p,1Kp,1VQ11g001TS13p,1Kp,;EqDecision0p,1Hp,1VO4f1f2O6g001mp,1Vf0O2O3Q12Q11g002OS14p,1Kp,1VQ11g002cp,1Kp,1VQ11g003?S15p,1Kp,;EqDecision0p,1Hp,1VO4S16O4S17f2f1g003_S18p,1KQ11g0043p,1Kp,1VQ11Q16O4S19f2f3O5S1:O7f3O3g004OS1;g005<g005\p,1Kp,1VO2S1<O1S1=Q1=p-0pB1000S1>pB1000S1?g006<S1@Q1=Q1>Q12Q1=O1S1AQ1@Q1=p-0Q1Ag006cp-0p-0p-0g007AS1BO4S1CO4S1DO4S1Eg007_S1FQ1?Q1Eg008US1GQ1=Q1>Q1DQ1GQ1=p-0Q1Cg009Lp-0Q1Bg00:=O3O4O4O3g00:nQ1<O1g00;YS1Hp,1Kp,1VQ11g00<6S1Ip,1Kp,;EqDecision0p,1Hp,1VO4S1Jf4O5Q1Hp,1Kp,1VQ11Q1JQ14p,1Kp,1VQ11Q17f3f2Q18p,1KQ11Q19f3f4O5S1KO7S1LO5g00<Mg00=Hp,1Kp,1VQ11O3S1MQ11Q1=pB1000S1NQ12Q1MO1S1OQ1@Q11Q1=Q12Q11O1S1PQ1AO4S1QQ1Hp,1Kp,1VQ11O3S1RQ1;Q1MQ1NpB1000S1SQ1@Q1MQ1NQ1OQ1QO4S1TQ1FQ1SQ1TQ1GQ1MQ1NQ1QQ1GQ11Q1=Q1Ag00=aQ1=O1O4O4O3Q1RO4Q1Jg00>PS1UQ1MQ1JO2f4Q1Lg00?<Q11Q1Pg00?gQ11O1Q1Lf4f0O6O;g00@VQ1<g00A6p,1Kp,1Vf3f2O4Q1Hp,1Kp,1VQ11Q1JQ1KO5O3S1VQ1VQ1UQ1=Q1VO2O:i205lemmapB0120g00AVp,1KQ10p,1Kp,;EqDecision0p,1HO3S1Wg00B8p,1Kp,;EqDecision0p,1HO3S1XQ13p,1Kp,;EqDecision0p,1HO3S1Yg00BOp,1Kp,;EqDecision0p,1HO3S1ZQ15p,1Kp,;EqDecision0p,1HO3S1[g00Bgp,1Kp,;EqDecision0p,1HO3S1\g00C>p,1Kp,;EqDecision0p,1HO3S1]Q1Ip,1Kp,;EqDecision0p,1HO3S1^p,;EqDecision0g00CVp,1Kp,;EqDecision0p,1HO3S1_p,1Vf3f2f1f0O@g00Cop,1KQ1WQ1XQ1YQ1ZQ1[Q1\Q1]Q1^p,;EqDecision0Q1_p,1VQ1:f2f1g00DSp,1KQ1WQ1XQ1YQ1ZQ1[Q1\Q1]Q1^p,;EqDecision0Q1_p,1Vf3f2O>O@O2i212HkpB0121i221vpB0122i231kpB0123i241mpB0124o").
+Qed.
 Lemma mtl_insert_old m k v v0 : m !! k = Some v0 ->
   Permutation (map_to_list (<[k := v]> m)) ((k, v) :: map_to_list (delete k m)).
 Proof. intros Hk. rewrite <- (insert_delete_eq m k v). apply map_to_list_insert. apply lookup_delete_eq. Qed.

@@ -5,8 +5,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverGzipFram
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS ArmStmtSA SASpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverReadSharedA DriverSegmentsA DriverReadRegistryA DriverCloseDepthA
   DriverScopedDispatchA DriverScopedOperationA DriverStackOperationA GzipInitializeA GzipInitNativeA MainRealizesA PinnedGzipCloseA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipWriterCompressionA GzipReadSharedServiceA GzipReadPendingSkipContractsA
-  GzipUngetcSiteA GzipUngetcInitializedA GzipUngetcPublicA GzipGetsCasesA GzipGetsRemainingCallA GzipReadOperationA DirectOperationA DeflateParamsOperationA
+  GzipUngetcInitializedA GzipUngetcPublicA GzipGetsCasesA GzipGetsRemainingCallA GzipReadOperationA DirectOperationA DeflateParamsOperationA
   PushStageA InflatePushStagedA InflatePushInputA InflatePushReadsA InflatePushCursorRunA StagedPushA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Top Require ModelEntryA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Halts Require AsanMain.

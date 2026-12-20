@@ -19,6 +19,8 @@
     [deflateInit_postGASG] is Zr_dinit_tailS's with [DREPqG] + [dszG] at (2^wb, 2^(ml + 7), 2^(ml + 6)) over the model
     state [dinitGSG_of] (Zr_dmodelSG), the blocks at their sizes ([blk5_blocksG]) and [dlay_ceilG].  NEW. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -132,7 +134,7 @@ Section DINIT_TAILG.
          | None =>
              lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
              /\ a0 = wint Z_MEM_ERROR
-             /\ (exists j : list byte, rw_cells usegs m' S [CB 112 j])
+             /\ Buffers.released (rw_cells usegs m' S) CB
          end.
 
   Lemma dinitGAS_tailG : forall (lv st wb ml : Z), 0 <= lv <= 9 -> 0 <= st <= 4 -> 9 <= wb <= 15 -> 1 <= ml <= 9 ->

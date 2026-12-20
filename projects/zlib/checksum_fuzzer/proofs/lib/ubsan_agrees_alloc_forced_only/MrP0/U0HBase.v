@@ -1,22 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require RunHit.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec CatSim ShapeAlg StoreOk Frame.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainU0 Require Import PImg RMalloc_iface.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrBridge MrRegsEqvW MrEqv MrRulesU0.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require ShapeAlg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require StoreOk Frame.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.PlainU0 Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainU0 Require Import RMalloc_iface.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrBridge.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Mr Require Import MrRegsEqvW.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrEqv MrRulesU0.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module OP := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.PropExec.
-Module OF := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Frame.
-Module OS := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.StoreOk.
+Module OP := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.PropExec.
+Module OF := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Frame.
+Module OS := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.StoreOk.
 
 Abbreviation realizes := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.realizes.
 Abbreviation fc0 := (Z_to_bv 32 0).

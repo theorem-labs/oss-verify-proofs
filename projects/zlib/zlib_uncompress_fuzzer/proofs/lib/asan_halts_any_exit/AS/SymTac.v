@@ -6,9 +6,10 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import
-  ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim WallSim StreamSim
-  DrainSim StoreOk Footprint SymExec StepTac ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import ExitSim PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import CatExec CatSim SeqExec StreamExec MmapSim WallSim StreamSim DrainSim StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import Footprint.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.AS Require Import SymExec StepTac ShapeAlg.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope bv_scope.

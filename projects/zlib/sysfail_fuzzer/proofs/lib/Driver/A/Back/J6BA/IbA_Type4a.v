@@ -369,23 +369,23 @@ Section Join.
                   ltac:(rewrite FR1 by reflexivity; exact F2) ltac:(lia) S8 ltac:(lia) ltac:(lia) CC'3
                   CG1 CV1 Z120 Z128 Z136 ltac:(unfold hd4 in DSc; lia) ltac:(lia) ltac:(unfold hd4 in A120; lia)
                   WCS1 WS1 Rcs Rs120 (fp_img v RNG FP) Rsh120)
-        as (R2 & MS2 & FR2).
-      set (M2 := infl_fixed_mem M1 (bc_CSP v) (zw ty_fr) S) in MS2.
+        as [(R2 & MS2 & FR2) [Keep Growth]].
+      set (M2 := infl_fixed_mem M1 (bc_CSP v) (zw ty_fr) S) in MS2, Keep, Growth.
       assert (C360 : cell s6a_segs M (FA + 360) 8 (shadow_of (S + 8))) by tj_fs.
       assert (C368 : cell s6a_segs M (FA + 368) 8 (S + 8)) by tj_fs.
       assert (C264 : cell s6a_segs M (FA + 264) 8 ZP) by tj_fs.
       assert (C360b : cell s6a_segs M2 (FA + 360) 8 (shadow_of (S + 8)))
-        by (unfold hd4 in DS, DfC; unfold M2, infl_fixed_mem, M1; cthru).
+        by (unfold hd4 in DS, DfC; apply (Fixed.Contract.keep_cell _ _ _ _ _ _ _ Keep); [cbn; lia .. |unfold M1; cthru]).
       assert (C368b : cell s6a_segs M2 (FA + 368) 8 (S + 8))
-        by (unfold hd4 in DS, DfC; unfold M2, infl_fixed_mem, M1; cthru).
+        by (unfold hd4 in DS, DfC; apply (Fixed.Contract.keep_cell _ _ _ _ _ _ _ Keep); [cbn; lia .. |unfold M1; cthru]).
       assert (C264b : cell s6a_segs M2 (FA + 264) 8 ZP)
-        by (unfold hd4 in DS, DfC; unfold M2, infl_fixed_mem, M1; cthru).
+        by (unfold hd4 in DS, DfC; apply (Fixed.Contract.keep_cell _ _ _ _ _ _ _ Keep); [cbn; lia .. |unfold M1; cthru]).
       assert (Sh8b : cell s6a_segs M2 (shadow_of (S + 8)) 1 0)
-        by (unfold hd4 in A8; unfold M2, infl_fixed_mem, M1; cthru).
+        by (unfold hd4 in A8; apply (Fixed.Contract.keep_cell _ _ _ _ _ _ _ Keep); [cbn; lia .. |unfold M1; cthru]).
       assert (WS2 : forall x : word, S + 8 <= bv_unsigned x < S + 12 -> M2 x <> None).
-      { intros x Hx. unfold M2, infl_fixed_mem, M1. repeat apply wbytes_grows. apply (bm_map_S _ _ _ _ HM). lia. }
+      { intros x Hx. apply Growth. unfold M1. apply wbytes_grows. apply (bm_map_S _ _ _ _ HM). lia. }
       assert (WF2 : forall x : word, FA + 392 <= bv_unsigned x < FA + 400 -> M2 x <> None).
-      { intros x Hx. unfold M2, infl_fixed_mem, M1. repeat apply wbytes_grows. apply (bm_map_f _ _ _ _ HM). lia. }
+      { intros x Hx. apply Growth. unfold M1. apply wbytes_grows. apply (bm_map_f _ _ _ _ HM). lia. }
       destruct (type_sw_fixed_ret RNG M2 R2 FA S ZP hold bits P left
                   ltac:(rewrite FR2, FR1 by reflexivity; exact F9) ltac:(rewrite FR2, FR1 by reflexivity; exact V27)
                   ltac:(rewrite FR2, FR1 by reflexivity; exact V18) ltac:(rewrite FR2 by reflexivity; exact R1_22)
@@ -399,12 +399,12 @@ Section Join.
         rewrite FR3 by (eapply reg_in_sub; [| exact Hq]; reflexivity).
         rewrite FR2 by (eapply reg_in_sub; [| exact Hq]; reflexivity).
         apply FR1. eapply reg_in_sub; [| exact Hq]. reflexivity.
-      + split; [intros x Hx; unfold M2, infl_fixed_mem, M1; repeat apply wbytes_grows; exact Hx|].
+      + split; [intros x Hx; do 2 apply wbytes_grows; apply Growth; unfold M1; apply wbytes_grows; exact Hx|].
         intros x X1 X2 X3 X4 X5 X6 X7 X8. unfold IB_CSTK in X3. unfold M2, infl_fixed_mem, M1.
         rewrite !wbytes_inside; rewrite ?length_Z_to_le_bytes; first [reflexivity | t4_zl].
       + apply (ibmem_f400 v _ I0 _ _ C).
         apply (ibmem_sstore_cs (bset_w b w1) w' I0 M _ HM).
-        * intros x Hx. unfold M2, infl_fixed_mem, M1. repeat apply wbytes_grows. exact Hx.
+        * intros x Hx. apply wbytes_grows. apply Growth. unfold M1. apply wbytes_grows. exact Hx.
         * intros x HxS HxC. unfold IB_CSTK in HxC. unfold M2, infl_fixed_mem, M1.
           rewrite !wbytes_inside; rewrite ?length_Z_to_le_bytes; first [reflexivity | t4_zl].
         * rewrite Es, T1. cbn [type_post_s Z.eqb Pos.eqb]. unfold ib_sfields, fixedtables.

@@ -17,13 +17,14 @@
    vocabulary); this file is only about the shadow. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMbz_str.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image); by hand, comments only: lib/AU paths (lib/AU/Rt/FMupoison.v, lib/AU/Bz/Lib/Mem.v:97-103), and two comments say "these runtime contracts" in neutral words. The comment lines above describe how lib/A/Rt/FMbz_str.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step AU.Bz.Lib.ImageA.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.A.Shadow AU.Bz.A.I_qck AU.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -205,7 +206,7 @@ Qed.
 (* ---- the same, in the donor's own words ---- *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YM05 YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0n YG0d.
 
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
 
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.

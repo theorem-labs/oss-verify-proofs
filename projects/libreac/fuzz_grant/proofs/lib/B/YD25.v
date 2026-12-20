@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD25.v (donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed srr_read_win, EL, eagree_6); the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.libreac.fuzz_grant.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YO0d.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK18 YK0p YP0n YK0s YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YN3v YI04 YL0a YL0b YL09 YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG01 YG0f YG0v YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0e YCe5 YB1v YB12 YF0l YB1h YB13 YF0m YD2j YD2i YD1t YD1y YD20 YD1v YD26 YD24 YD21.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK18 YK0p YP0n YK0s YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YN3v YI04 YL0a YL0b YL09 YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG01 YG0f YG0v YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0e B.YCe5 B.YB1v B.YB12 B.YF0l B.YB1h B.YB13 B.YF0m B.YD2j B.YD2i B.YD1t B.YD1y B.YD20 B.YD1v B.YD26 B.YD24 B.YD21.
 
 
 

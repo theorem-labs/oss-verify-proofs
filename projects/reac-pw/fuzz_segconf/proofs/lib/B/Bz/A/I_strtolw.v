@@ -4,14 +4,15 @@
 (* Modified by Theorem Labs, 2026-10: relocated unchanged from an earlier relocation of this file for fuzz_command, for the image this tree pins (fuzz_command.asan sha256 c0661b96). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_strcpyw.v, with its addresses and numbers changed; 300 of its 376 lines of code are new or changed and 371 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_atoiw.v, with its module paths, addresses and numbers changed; 94 of its 182 lines of code are new or changed and 288 lines of the source are left out. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import Shadow IcptSpec R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_ikit I_init I_strtolfix.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.Shadow A.Bz.A.IcptSpec B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit B.Bz.A.D_kit B.Bz.A.I_ikit B.Bz.A.I_init B.Bz.A.I_strtolfix.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.

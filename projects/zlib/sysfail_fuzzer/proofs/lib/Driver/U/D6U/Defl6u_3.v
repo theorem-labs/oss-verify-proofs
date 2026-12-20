@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Defl6u_3 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/Defl6u_3.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -22,6 +23,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
  
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Output.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 Unset Lia Cache. Unset Nia Cache.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
 
@@ -495,9 +498,36 @@ Qed.
 
  
 Definition psm_st (X : deflate_state) (c1 c2 : Z) : deflate_state :=
-  let p0 := ds_pending X in
-  let pb1 := arr_set (ds_pending_buf X) p0 (wrap8 c1) in
-  set_pending_buf (set_pending (set_pending_buf (set_pending X (p0 + 1)) pb1) (p0 + 2)) (arr_set pb1 (p0 + 1) (wrap8 c2)).
+  DeflateTransfer.Output.bytes X c1 c2.
+
+Lemma psm_word : forall regs m1 m X b (ra' : word),
+  DI m1 m X -> HREGS regs -> getr regs 10 = zw S -> getr regs 11 = zw b -> getr regs 1 = ra' -> ret_ok ra' ->
+  0 <= b < 2 ^ 16 -> 0 <= ds_pending X -> ds_pending X + 2 <= PBL ->
+  DeflateTransfer.Output.short (fun R M => msteps s6u_segs (mkst regs ((waddr! AddrUS.f_putShortMSB) : word) m s6u_rom) (mkst R ra' M s6u_rom))
+    (DI m1) X b (fun R _ => HREGS R /\
+      Tree.Result.saved regs [10; 12; 13; 14; 15]%bv R).
+Proof.
+  intros regs m1 m X b ra' HDI HRG P10 P11 P1 Hret Hb Hp0 Hp2.
+  unfold DeflateTransfer.Output.short, Tree.Result.post.
+  rewrite <- (DeflateTransfer.Output.canonical X b (b / 2 ^ 8) b eq_refl eq_refl).
+  fold (psm_st X (b / 2 ^ 8) b).
+  open_di HDI. open_hregs HRG.
+  pose proof (wf_lbs _ HWF) as Wlbs.
+  sc_cell Hsc ds6u_pending C40. sc_cell Hsc ds6u_pending_buf C16.
+  apartF 1%nat 5%nat A15.
+  run_open_gen [(8, EVar 32%nat); (2, EVar 33%nat); (9, EVar 35%nat); (18, EVar 34%nat); (10, EVar 32%nat); (11, EVar 36%nat)] 40%nat
+    [false; false; false; false; false; false; false]
+    [RVal (EVar 38); RVal (EVar 37)]
+    [(36%nat, 2 ^ 16); (37%nat, 2 ^ 63); (38%nat, 2 ^ 62)] [b; PB; ds_pending X].
+  5: ob_sok. 4: ob_fb. 3: ob_vb. 2: ob_pins. 1: ob_sc.
+  clear_aparts. rewrite P1 in Hms.
+  di_fwd HDI ltac:(lazymatch type of Hms with msteps _ _ (mkst _ _ ?M _) => M end)
+    [KPending; KPb (ds_pending X) (b / 2 ^ 8); KPending; KPb (ds_pending X + 1) b].
+  ex2. split; [exact Hms|].
+  split; [lazymatch goal with H : DeflKit6u.DI _ _ _ _ _ _ _ _ _ _ _ _ |- _ => eapply DI_eqst; [exact H|] end;
+          unfold psm_st; st_close idtac|].
+  split; [hregs_via HRG Hfr | fr_weak Hfr].
+Qed.
 
 Lemma psm_blk : forall regs m1 m X b c1 c2 (ra' : word),
   DI m1 m X -> HREGS regs -> getr regs 10 = zw S -> getr regs 11 = zw b -> getr regs 1 = ra' -> ret_ok ra' ->
@@ -509,22 +539,10 @@ Lemma psm_blk : forall regs m1 m X b c1 c2 (ra' : word),
     /\ HREGS R
     /\ (forall r : reg, reg_in r [10; 12; 13; 14; 15]%bv = false -> getr R r = getr regs r).
 Proof.
-  intros regs m1 m X b c1 c2 ra' HDI HRG P10 P11 P1 Hret Hb Hp0 Hp2 Hc1 Hc2. open_di HDI. open_hregs HRG.
-  pose proof (wf_lbs _ HWF) as Wlbs.
-  sc_cell Hsc ds6u_pending C40. sc_cell Hsc ds6u_pending_buf C16.
-  apartF 1%nat 5%nat A15.
-  run_open_gen [(8, EVar 32%nat); (2, EVar 33%nat); (9, EVar 35%nat); (18, EVar 34%nat); (10, EVar 32%nat); (11, EVar 36%nat)] 40%nat
-    [false; false; false; false; false; false; false]
-    [RVal (EVar 38); RVal (EVar 37)]
-    [(36%nat, 2 ^ 16); (37%nat, 2 ^ 63); (38%nat, 2 ^ 62)] [b; PB; ds_pending X].
-  5: ob_sok. 4: ob_fb. 3: ob_vb. 2: ob_pins. 1: ob_sc.
-  clear_aparts. rewrite P1 in Hms.
-  di_fwd HDI ltac:(lazymatch type of Hms with msteps _ _ (mkst _ _ ?M _) => M end)
-    [KPending; KPb (ds_pending X) c1; KPending; KPb (ds_pending X + 1) c2].
-  ex2. split; [exact Hms|].
-  split; [lazymatch goal with H : DeflKit6u.DI _ _ _ _ _ _ _ _ _ _ _ _ |- _ => eapply DI_eqst; [exact H|] end;
-          unfold psm_st; st_close idtac|].
-  split; [hregs_via HRG Hfr | fr_weak Hfr].
+  intros regs m1 m X b c1 c2 ra' HDI HRG P10 P11 P1 Hret Hb Hp0 Hp2 Hi Lo.
+  assert (E : psm_st X c1 c2 = putShortMSB X b) by exact (DeflateTransfer.Output.canonical X b c1 c2 Hi Lo).
+  rewrite E.
+  exact (psm_word regs m1 m X b ra' HDI HRG P10 P11 P1 Hret Hb Hp0 Hp2).
 Qed.
 
  

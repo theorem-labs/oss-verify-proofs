@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FlushModelA FlushCallA FlushEntryA FlushSlotA SA_A49_proof SA_A49_walk GzipRestoreA GzSlotUpdatesA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFlush Require Spec Asan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FlushModelA FlushEntryA FlushSlotA SA_A49_proof SA_A49_walk GzipRestoreA GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverRuntimeKitA DriverCloseDepthA PinnedGzipCloseA LibRepAP SA_s0kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA PenvA ZliftSRefileA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA.
@@ -53,8 +54,7 @@ Section Call.
   #[local] Abbreviation gr := GzRhinvCA.gz_rhinvCA.
   Local Notation Kit := DriverRuntimeKitA.kit.
   Local Notation depth := DriverCloseDepthA.depth.
-  Variable compress : PinnedGzipCloseA.compress RESV.
-  Variable initialize : PinnedGzipCloseA.initialize RESV.
+  Variable service : GzipFlush.Spec.contract (GzipFlush.Asan.image RESV DriverCloseDepthA.depth).
   Local Notation block_law := (LibLawsStateA.LR_BLKS_lawA_ok ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA gd gi gr).
   Local Notation slot_law := (LibRepAP.LR_GZ_REP_LAW_A_ok ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA gd gi gr).
   Theorem run : SA_A49_proof.FLUSH49_stmt RESV librep hp AI Kit (FlushSlotA.PS49c librep hp AI) 16.
@@ -83,7 +83,7 @@ Section Call.
     pose proof (SA_A44_write_pre.write_handle44 librep gd gi gr hp AI F FB R d s m c LA LBL _ slot g pv slot_law MO DI (conj PV (conj SI (conj HG PW)))) as ((REP & RD & WR) & IH).
     pose proof (GzSlotLeafSA.gzrepA_boundsA gd gi _ _ _ _ REP) as (_ & _ & RG).
     set (ret := w44 SA_A49_walk.SA49_RET_GZFL).
-    pose proof (FlushCallA.call RESV compress initialize (ac_L F) R ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F))
+    pose proof (GzipFlush.Asan.lower RESV DriverCloseDepthA.depth service (ac_L F) R ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 (w44 (ac_sp F))
       (w44 (ac_s1 F)) (w44 pv) (w44 fl) a2 a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 (V_A F)) (w44 (FB+112))
       (w44 pv) (w44 fl) s8 s9 s10 (w44 SHB) t3 t4 t5 t6 FR fc m s d (ac_lb F++LA) LBL (ac_fk(arm_ctxA F FB)) pv g fl (ac_lo F) (ac_ab F)
       (SU_A49_proof.signed_lit49 fl ltac:(lia)) ltac:(unfold GzStateS.gz_s32;lia) RUNTIME) as CALL.

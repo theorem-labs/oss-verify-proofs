@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipVacate Require Spec LinkUbsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrint Require Site Spec Ubsan.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
@@ -15,21 +17,28 @@ Section Print.
 Context {rc : runConstT}.
 
 
-Lemma gzip_vacate : @GzVacateSU.gz_vacate_stmtU rc
-    GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_bmapU
-    GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU
-    GzCallConcU.gzc_prelro0U OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC.
+Lemma vacate_link : GzipVacate.Spec.contract LinkUbsan.image.
 Proof.
+  apply LinkUbsan.lift.
   eapply GzVacatePfU.gz_vacate_proofU with (rclientS := GzCallConcU.gzc_rclientU); gzip_law.
+Qed.
+
+Definition gzip_vacate := LinkUbsan.lower vacate_link.
+
+Lemma gzvprintf_instU F LA : GzipPrint.Spec.contract (GzipPrint.Ubsan.image F LA Site.packed).
+Proof.
+  apply GzipPrint.Ubsan.lift.
+  eapply GzVprintfPfU.gzvprintf_okU; first [gzip_law | exact GzVprintfVsnU.gzv_vsn9U | exact gzip_vacate
+    | exact (ClosedArmsU40Read.error_U (GzCallConcU.gzc_str_outU F LA))
+    | solve [eapply AsmGzCloseU.d6_init; apply Z.leb_le; vm_compute; reflexivity]].
 Qed.
 
 Lemma print_U : @AsmArmsU_48.P_48_GZPRINTF rc.
 Proof.
   intros F LA. eapply GzPrintfProofU.gzprintf_proofS; try gzip_law.
-  eapply GzVprintfPfU.gzvprintf_okU; first [gzip_law | exact GzVprintfVsnU.gzv_vsn9U | exact gzip_vacate
-    | exact (ClosedArmsU40Read.error_U (GzCallConcU.gzc_str_outU F LA))
-    | solve [eapply AsmGzCloseU.d6_init; apply Z.leb_le; vm_compute; reflexivity]].
+  exact (GzipPrint.Ubsan.lower F LA Site.packed (gzvprintf_instU F LA)).
 Qed.
-Definition arm_48_U := ClosedArmsU40.arm_48_U print_U.
+Definition print_link F LA := GzipPrint.Ubsan.lift F LA Site.variadic (print_U F LA).
+Definition arm_48_U := ClosedArmsU40.arm_48_U
+  (fun F LA => GzipPrint.Ubsan.lower F LA Site.variadic (print_link F LA)).
 End Print.

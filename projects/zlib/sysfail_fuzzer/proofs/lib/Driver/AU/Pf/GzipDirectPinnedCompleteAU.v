@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipDirectPinnedBindingAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDirect Require Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -56,7 +58,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU DriverAstrCallsAU.
 Local Notation librep := DriverAstrRepAU.rep.
-Local Notation hp := LibRepA.hpA.
+Local Notation hp := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibRepA.hpA.
 Local Notation AI := AInstanceFSAU.AI_SA.
 
 
@@ -132,7 +134,11 @@ Section Direct.
       assert (HP2 : h_p (nthN i (d_h d2) h_empty)=Some (ZO_gz g)) by (rewrite NTH;exact HP0).
       apply EF.evtF_done. cbv beta iota zeta delta [DriverAstrHandleAU.query_payload]. rewrite HP0. cbv beta iota zeta.
       eapply B.implMDA_bindD37.
-      { eapply (GzipDirectPinnedNativeAU.call_at resv F FB RNG2 d2 s m2 c2 sv i e g pv);[eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.arm_keep;[exact PR2|exact live]|rewrite D2;exact FILE|rewrite D2;exact ABS
+      { eapply (GzipDirectPinnedNativeAU.call_at resv F FB RNG2 d2 s m2 c2 sv i e g pv);
+        [apply GzipDirect.Combined.verify;
+          exact (GzipDirectPinnedBindingAU.selected_at resv GzipDirectPinnedNativeAU.look_depth pv g d2 s
+            ltac:(unfold GzipDirectPinnedNativeAU.look_depth,ARM_STACK_A,SAU_DS_FRAME;lia) ltac:(apply Z.leb_le;reflexivity))|
+        eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.arm_keep;[exact PR2|exact live]|rewrite D2;exact FILE|rewrite D2;exact ABS
           |rewrite D2;exact (proj1 GZR)|rewrite D2;eapply (proj2 GZR i g IS);rewrite D2 in HP2;exact HP2
           |rewrite D2;cbn;unfold ARM_TICKS_MAX in AC;lia|exact OK|exact ESP|exact BK|exact LEN|exact FP2|exact MC2|exact DF2|exact DK2
           |exact DI2|exact SRC|exact RSV|vm_compute;reflexivity|exact FC2|eapply GzipLocaleAU.pin0_after;[exact PR2|exact EK]]. }

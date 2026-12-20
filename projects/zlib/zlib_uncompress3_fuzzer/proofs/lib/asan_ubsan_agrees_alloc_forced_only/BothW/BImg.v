@@ -4,9 +4,9 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Image.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Export Tgt_zlib_uncompress3_fuzzer_both.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Export Tgt_zlib_uncompress3_fuzzer_both.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Ltac zify_pre_extra ::= atop_facts.
 Import ListNotations.
 Open Scope Z_scope.
@@ -103,6 +103,6 @@ Lemma ref_mrd_overlay : forall m (x : word),
   (bv_unsigned x + 1 <= 0x10000 \/ 0x67f000 <= bv_unsigned x)%Z -> mrd bsegs m x = m x.
 Proof. intros m x Hx. unfold mrd. destruct (m x); [reflexivity|]. apply ref_seg_rom_none. exact Hx. Qed.
 
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Notation rng_aimg RNG := (rng RNG 0x10000 0x66f000).

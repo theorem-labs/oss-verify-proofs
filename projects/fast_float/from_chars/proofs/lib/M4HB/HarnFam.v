@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,16 +9,16 @@ From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec ShapeSet RealizesCfg AsanAcct.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxSound FxStep FxSubst FxEnt FxFrame FxCall FxGenA.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChFam.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxCallNode FxBDec.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require FXD.FxCallNode FXDB.FxBDec.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require FxLoop.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxQNode.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxMchr.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanQSites AsanQcsNode.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxCallNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMchr.FxQcsChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQSites OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.FXD.FxCallNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxBDec OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxQChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxQNode OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.FxMchr.FxQcsChk OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQSites OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanQcsNode.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HX Require Import HxGen.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HXH Require Import HxRebyte HxRecell.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HXHB Require Import HxPay HxFmt.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require Import M4Pure HxSurg HxDerive HxListNodes HxLow HxVConst HxDecN HxRepl1 HxPsrK HxQsMemset.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import M4H.M4Pure M4HB.HxSurg M4HB.HxDerive M4HB.HxListNodes M4HB.HxLow M4HB.HxVConst M4HB.HxDecN M4HB.HxRepl1 M4HB.HxPsrK M4HB.HxQsMemset.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

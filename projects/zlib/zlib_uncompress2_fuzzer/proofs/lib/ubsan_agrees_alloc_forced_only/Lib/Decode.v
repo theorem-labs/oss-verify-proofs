@@ -12,7 +12,8 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
    [page_round_up_Z_aligned] with DIFFERENT statements, and this Lib file must
    not reach across to the AS layer. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem ITree Nodes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Mem ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Nodes.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate InflA_LenF to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6U/InflA_LenF.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the inflate_fast return layout and frame rules. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateFast Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -319,12 +322,14 @@ Section LenFast.
     destruct (IF M1 (cv_sp v - 416) (zw (addr! (AddrUS.f_inflate + 0x1b34))) (iset_head sR (cv_hd v)) cM r (cv_ZP v) (cv_S v) (cv_I0 v) (cv_P0 v) (cv_WB v) R3 PRE Hmsg
                 ltac:(clear - Rout Rlf0 PNO; lia) A1 ltac:(replace (cv_sp v - 416 + 160) with (cv_sp v - 256) by (clear; lia); exact A2) A10 A11 Hok')
       as (R4 & m' & Hms & B2 & Bkept & POST). clear IF.
-    unfold FPOST in POST. cbv zeta in POST.
+    unfold FPOST in POST. apply InflateFast.Spec.link in POST.
+    unfold FastResult.post, FastResult.with_output in POST. cbv beta zeta in POST.
     change (inflate_fast (mkW (iset_head sR (cv_hd v)) cM r)) with (inflate_fast (InflatePHead.whd (mkW sR cM r) (cv_hd v))) in POST.
     rewrite InflatePHead.hob_inflate_fast in POST. unfold InflatePHead.whd in POST. cbn [w_s w_c w_r] in POST.
-    destruct POST as (Pr & Pin & (Pti & Pto & Pad & Pdt) & Plen & Pb & Pcells & Pz0 & Pz8 & Pz24 & Pz32 & Psc & Pmsg & Pag & Pgrow & Pnin & Pnout & Phold & Pbits).
+    destruct POST as (Pr & Pin & (Pti & Pto & Pad & Pdt) & Plen & Pb & Pcells & Pz0 & Pz8 & Pz24 & Pz32 & Psc & Pmsg & SavedFrame & Pgrow & Pnin & Pnout & Phold & Pbits).
     cbn [iset_head is_hold is_bits] in Phold, Pbits.
-    rewrite Fo6, Hobl in Plen, Pb, Pcells, Pnout, Pag. rewrite Fo5 in Pin, Pnin. rewrite Cil in Pnin.
+    rewrite Fo6, Hobl in Plen, Pb, Pcells, Pnout, SavedFrame.
+    pose proof (InflateFast.Spec.outside SavedFrame) as Pag. rewrite Fo5 in Pin, Pnin. rewrite Cil in Pnin.
      
     destruct (FASTOK _ _ _ _ s c r HP Hmode Hh6 Hl258 HB8) as (HG & HPI1 & Hb8).
     change (RESTORE (mkW s c r)) with (mkW sR cR r) in HPI1, Hb8 |- *.
@@ -357,22 +362,10 @@ Section LenFast.
     assert (Hmsg1 : ic_msg c1 = ic_msg c \/ lf_msg_ok (Some (ic_msg c1))).
     { rewrite Ec1. rewrite <- K7. clear - Homsg. destruct omsg as [mg|]; [right; match goal with |- lf_msg_ok (Some ?x) => replace x with mg by (destruct cR; reflexivity) end; exact Homsg | left; destruct cR; reflexivity]. }
     rewrite Efb in Pbits, Phold. rewrite Efh in Phold.
-    assert (TA : forall a (w : nat) x, cell s6u_segs M1 a w x -> 0 <= a -> a + Z.of_nat w <= 2 ^ 64 ->
-              (a + Z.of_nat w <= cv_sp v - 416 \/ cv_sp v - 256 <= a) ->
-              (a + Z.of_nat w <= cv_P0 v \/ cv_P0 v + cv_NO v <= a) ->
-              (a + Z.of_nat w <= cv_ZP v \/ cv_ZP v + 12 <= a) -> (a + Z.of_nat w <= cv_ZP v + 24 \/ cv_ZP v + 36 <= a) -> (a + Z.of_nat w <= cv_ZP v + 48 \/ cv_ZP v + 56 <= a) ->
-              (a + Z.of_nat w <= cv_S v + 8 \/ cv_S v + 12 <= a) -> (a + Z.of_nat w <= cv_S v + 96 \/ cv_S v + 108 <= a) ->
-              cell s6u_segs m' a w x).
-    { clear - Pag. intros a w x Hc Ha Hw D1 D2 D3 D4 D5 D6 D7. apply (cell_agree_out s6u_segs _ M1 m' a w x Pag); [| exact Ha | exact Hw | exact Hc].
-      intros y Hy. unfold FFall. cbn [in_franges]. lia. }
-    assert (TAs : forall P st (w : nat) n f, cells s6u_segs M1 P st w n f -> Z.of_nat w <= st -> 0 <= P -> P + st * n <= 2 ^ 64 ->
-              (P + st * n <= cv_sp v - 416 \/ cv_sp v - 256 <= P) ->
-              (P + st * n <= cv_P0 v \/ cv_P0 v + cv_NO v <= P) ->
-              (P + st * n <= cv_ZP v \/ cv_ZP v + 56 <= P) ->
-              (P + st * n <= cv_S v + 8 \/ cv_S v + 108 <= P) ->
-              cells s6u_segs m' P st w n f).
-    { clear - Pag. intros P st w n f Hc Hwst HP HPn D1 D2 D3 D4. apply (cells_agree_out s6u_segs _ M1 m' P st w n f Pag); [| exact Hwst | exact HP | exact HPn | exact Hc].
-      intros y Hy. unfold FFall. cbn [in_franges]. lia. }
+    pose proof (@InflateFast.Spec.keep_cell s6u_segs
+      (cv_sp v - 416) 160 (cv_P0 v) (cv_NO v) (cv_ZP v) (cv_S v) M1 m' (cv_sp v - 256) SavedFrame ltac:(lia)) as TA.
+    pose proof (@InflateFast.Spec.keep_array s6u_segs
+      (cv_sp v - 416) 160 (cv_P0 v) (cv_NO v) (cv_ZP v) (cv_S v) M1 m' (cv_sp v - 256) SavedFrame ltac:(lia)) as TAs.
 
     assert (EsR2 : is_lens sR = is_lens s /\ is_work sR = is_work s) by (subst sR; clear; destruct s; split; reflexivity).
     destruct EsR2 as [EsRl EsRw].

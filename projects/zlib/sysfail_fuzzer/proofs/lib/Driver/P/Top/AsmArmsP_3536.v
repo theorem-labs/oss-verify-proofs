@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require OpenPlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require MallocBlocks.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepLawsP ZtT
   LR_FD_RANGE_lawS LR_FD_RANGE_P.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require gzopen_siteOS gzdopen_siteOS gzopen_siteOS_proof gzdopen_siteOS_proof
   note_siteGDS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_A35_proof S_A36_proof GzDopenTopP GzDopenConcP GzOpenTopP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_A35_proof S_A36_proof GzDopenConcP.
 Open Scope Z_scope.
 
  
@@ -95,11 +96,11 @@ Section ArmsP3536.
    
   #[local] Ltac opc := eapply (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.gzopen_siteOS_proof.gzopen_siteOS_proof rc
                                  SDEF SINF TREP TFP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRocDS.GZOPEN_DEPTH_P);
-    first [ exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzOpenTopP.gzopen_spec_s_Ptop rc) | sitek ].
+    first [ exact (@OpenPlain.pathname rc) | sitek ].
    
   #[local] Ltac dopc := eapply (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.gzdopen_siteOS_proof.gzdopen_siteOS_proof rc
                                   SDEF SINF TREP TFP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzDopenConcP.GZDOPEN_STACK_P);
-    first [ exact (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzDopenTopP.gzdopen_spec_s_Ptop rc) | sitek ].
+    first [ exact (@OpenPlain.descriptor rc) | sitek ].
    
   #[local] Ltac d3536 := lazymatch goal with |- ?G =>
     let h := hd G in

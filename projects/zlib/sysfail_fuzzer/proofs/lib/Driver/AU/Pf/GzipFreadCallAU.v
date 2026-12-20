@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia Strings.String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Walk RunConst MState PropExec ZBridge Image Mem Cells.
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS GzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Step.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipFreadModel.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsGen.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -57,7 +58,7 @@ Definition spills m :=
   (overflow=false -> rw_cells image m (ac_s1 F+80) [C8 (wz size)]) /\
   rw_cells image m (ac_s1 F+88) [C8 (wz (V_A F))].
 Definition returned R (d:DS) m (x:(Z*list Z*gzst)*DS) s' R' ms :=
-  let '(result,bytes,g',dr):=x in let filed:=SA_A37_proof.hs37 idx n g' dr in
+  let '(result,bytes,g',dr):=x in let filed:=ShadowGzipHandle.store idx n g' dr in
   exists k c' m' fc fr (ra a1 a2 a3 a4 a5 a6 a7 rresult rerr t0 t1 t2 t3 t4 t5 t6:word),
     ms=MS (arm_regsSAU F FB (wz (FB+256)) ra (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz result) a1 a2 a3 a4 a5 a6 a7
       (wz (Z.b2z overflow)) (wz p) (wz (shown items)) (wz (shown size)) rerr rresult t3 t4 t5 t6) fr (pc 0x3a6c) fc None m' (seg_rom image) /\
@@ -82,7 +83,7 @@ Proof.
   intros [[[result bytes] g'] dr] s' R' ms (k & c' & m' & fy & fr' & ra & b1 & b2 & b3 & b4 & b5 & b6 & b7 &
     zresult & zerr & y0 & y1 & y2 & y3 & y4 & y5 & y6 & -> & frm & result_range & grew' & fp' & mem' & frame' & fake' &
     kept' & ticks & budget & inv' & selected & pointed & (items_saved & size_saved & note_saved) & data).
-  set (filed:=SA_A37_proof.hs37 idx n g' dr) in *.
+  set (filed:=ShadowGzipHandle.store idx n g' dr) in *.
   assert (effects:ArmKitPA.mfSA k d0 filed).
   { change k with (0+k). eapply ArmKitPA.mf_transA;eassumption || lia. }
   eapply (Continuation.from_fread F FB R0 d0 m0 sv R' filed s' m' c' k g' idx p overflow size items result bytes

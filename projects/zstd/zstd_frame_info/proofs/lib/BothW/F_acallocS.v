@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -8,8 +9,8 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import SysStepF StepF ExecF ITreeA.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import ZBridge.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg AProto ABase ABytes AKit AKit2 AModelFacts APrimFacts ASecFacts ARep ARepKit ARepFrame
-     F_ammap F_ammapz F_alarge.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AKit BothW.AKit2 AsanW.AModelFacts AsanW.APrimFacts BothW.ASecFacts BothW.ARep BothW.ARepKit BothW.ARepFrame
+     BothW.F_ammap BothW.F_ammapz BothW.F_alarge.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import Exc.

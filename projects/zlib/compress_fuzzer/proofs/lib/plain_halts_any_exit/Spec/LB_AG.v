@@ -4,9 +4,14 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation FinFun.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import STree Malloc KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2 MI_Cnt MI_WCreate2 MI_WSlot
-  LB_Tables LB_Inv LB_Sum LB_Bound LB_WNtf LB_XferF LB_QM LB_Cnt.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import KInv MI_Tree MI_Inv.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import MI_Kit MI_Arith.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import MI_Cnt.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import MI_WCreate2 MI_WSlot.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import LB_Tables.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import LB_Inv LB_Sum LB_Bound LB_WNtf LB_XferF LB_QM LB_Cnt.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

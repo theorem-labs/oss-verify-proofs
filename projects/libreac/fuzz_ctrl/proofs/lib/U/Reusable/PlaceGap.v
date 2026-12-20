@@ -1,6 +1,6 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05 YM00 YM01 YO0i PlaceCap.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import U.Reusable.YM05 U.Reusable.YM00 U.Reusable.YM01 A.Reusable.YO0i U.Reusable.PlaceCap.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

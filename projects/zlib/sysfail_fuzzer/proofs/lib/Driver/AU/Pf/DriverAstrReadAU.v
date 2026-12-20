@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseCombined.
 From Stdlib Require Import List ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DState.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A39_model.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DriverGzipFrames.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrOperationsAU DriverAstrReadOperationAU
   DriverAstrReadBytesAU DriverAstrScopedOperationAU GzipGetcInvokeAU GzipReadOperationAU GzipReadZeroSiteAU GzipReadIdleAU GzipWriterCompressionAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require PinnedGzipCloseAU GzipInitializeAU GzipInitNativeA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipInitializeAU GzipInitNativeA.
 
 Section Read.
 Context {rc:runConstT} (resv:list (Z*Z)).
@@ -124,7 +125,7 @@ Local Lemma reported n domain (range:(0<n<=32768)%Z)
 Proof.
   eapply (DriverAstrReadOperationAU.file_with_data_for resv n ltac:(lia) domain (fun _=>True));[auto|exact read|].
   apply DriverAstrReadBytesAU.output;[|lia].
-  exact (PinnedGzipCloseAU.close resv (GzipWriterCompressionAU.remaining resv)
+  exact (CloseCombined.close resv (GzipWriterCompressionAU.remaining resv)
     (GzipInitializeAU.initialize resv (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.GzipInitNativeA.initialize resv))).
 Qed.
 

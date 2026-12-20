@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_large_fuzzer. *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -32,7 +34,7 @@ Definition inflateEnd_postX (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint Z_OK
-    /\ (exists j : list byte, rw_cells psegs m' S (zs_pub ni ai ti no ao to p1 p2 ++ [CB 64 j])).
+    /\ Segment.close_input (rw_cells psegs m' S) CB (zs_pub ni ai ti no ao to p1 p2).
 
 Section Api.
 Variable R : zreps.

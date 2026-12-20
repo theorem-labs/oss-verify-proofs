@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec.
@@ -28,7 +29,7 @@ Theorem itable_run6aF_ok : forall AHEAPa CI,
   FrameHeapA.aheap_frame_a AHEAPa CI -> BtFrameFk6a.stack_malloc_run6aPFk AHEAPa 2 -> fake_release_a AHEAPa ->
   CalleeFk6a.asan_memset_run6aFk -> itable_run6aF AHEAPa.
 Proof.
-  intros AHEAPa CI HFH HSM HFR HMS. unfold itable_run6aF.
+  intros AHEAPa CI HFH HSM HFR HMS. unfold itable_run6aF, DecodeTable.Spec.call.
   intros L RNG st LB M R ty S lo codes nx bits pb usp ra lens tbl work
          G10 G11 G12 G13 G14 G15 G2 G1 GRET Gpb GS0 GS1 GS16 GoS GmS Grod Gtp Gu0 Gu1 Gu16 GSu Gms Gheap Grt Gmi GzS Gzk Gwk
          GaS Gak Gtlb Gtle Gtdb Gtde Glb Gfk GSb GSf Gll Glt Glw Gcl Gct Gcw Gcn Gcp Gbl Gbt Gbw Glo0 Gloc Gc GL15 GtyC GtyD
@@ -49,7 +50,14 @@ Proof.
               FpI FpK FpU FpUs FpS FpSs FpT
               G10 G11 G12 G13 G14 G15 GS1 Grod Gtp Gu1 Gheap Grt Gmi GzS Gtlb Gtle Gtdb Gtde HSM)
     as (R' & M' & Ms & HP).
-  exists R', M'. split; [exact Ms | exact HP].
+  destruct HP as (Ret & Status & Sp & Regs & Lens & Codes & Work & Next & Bits &
+                  CodeSize & WorkSize & CodeRange & WorkRange & Success & Growth & Same & Runtime).
+  exists R', M'. split; [exact Ms|].
+  split; [exact Ret|]. split; [exact Status|]. split; [exact Sp|]. split; [exact Regs|].
+  split; [exact Lens|]. split; [exact Codes|]. split; [exact Work|].
+  split; [exact Next|]. split; [exact Bits|]. split; [exact CodeSize|]. split; [exact WorkSize|].
+  split; [exact CodeRange|]. split; [exact WorkRange|]. split; [exact Success|]. split; [exact Growth|].
+  split; [apply DecodeTable.Spec.from_ranges; exact Same|exact Runtime].
 Qed.
 
 End FXG.

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/I_strncmp.v, with its module paths and addresses changed; 130 of its 221 lines of code are new or changed and 99 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Bz/A/I_strcasecmp.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf image B (fuzz_segconf.asan-ubsan, sha256 c3796c0b38f3...): the strcasecmp wrapper
    ___interceptor_strcasecmp (0x44b84, 0x500 bytes) from its entry to its return, and the trampoline
    __interceptor_trampoline_strcasecmp (0x43aa8, `j 0x44b84`). Written for this unit on fuzz_command's kit
@@ -21,16 +22,16 @@
    - the two range checks (I_strcasecmpw.v), each over sz = i + 1 bytes;
    - 0x44cd8-0x44d2c: the hook __sanitizer_weak_hook_strcasecmp (0x44b80, `ret`), a0 := the answer, the frame
      restored, ret. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck
-  X_atexit IcptSpec D_kit I_ikit I_strncmpw I_strncmpw3 I_strncmp I_strcasecmpm I_strcasecmpw.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck
+  B.Bz.A.X_atexit A.Bz.A.IcptSpec B.Bz.A.D_kit B.Bz.A.I_ikit B.Bz.A.I_strncmpw B.Bz.A.I_strncmpw3 B.Bz.A.I_strncmp B.Bz.A.I_strcasecmpm B.Bz.A.I_strcasecmpw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 

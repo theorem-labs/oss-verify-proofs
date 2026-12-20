@@ -52,7 +52,7 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require Import AsanCtrl.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.AZ.Spec Require AsanCtrlProps.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import ClassConsDef ClassRoomLow.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.ClassConsDef A.ClassRoomLow.
 Import ListNotations.
 Local Open Scope Z_scope.
 

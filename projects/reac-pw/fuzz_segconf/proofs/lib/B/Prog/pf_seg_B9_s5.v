@@ -24,6 +24,7 @@
    (pass 5b) the stack from len - 16 present, from the statement's astack_pres kept by astack_pres_journal. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 665 of its 733 lines of code are new or changed and 4985 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/pf_seg_B10b_c.v, with its module paths and module names changed; 11 of its 34 lines of code are new or changed and 710 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): stretch SB9_5 of
    segment B9 of reac_segconf_parse_file's walk (lib/B/Prog/pf_seg_B9_d.v): J4 0x88440 -> K5 0x88570, the unquote
    of reac_segconf.c:78-86 (SegModel.r_unquote). A B9 sub-lane of the image-B G3 walk owner, 2026-10-30.
@@ -56,8 +57,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pf_pieces_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegAddr SegPa
-  SegGlob.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa
+  B.Prog.SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase refuse_c
   reac_segconf_parse_file_c SegInstB pf_pieces pf_seg_B9_d pf_seg_B9_s5k pf_seg_B9_s5s pf_seg_B9_s5a
   pf_seg_B9_s5m.

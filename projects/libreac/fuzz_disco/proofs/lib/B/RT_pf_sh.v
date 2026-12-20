@@ -8,7 +8,7 @@
    - the memory: the walk runs on the cleaned store (FMbz_clean.v), so every read-only byte must read as the image:
      the non-owned ones from the contract's consts_view over PCM_CR, the owned ones from AR (FMInst.fmi_rom_viewO);
    - the post: the walk changes only [sp - PCOM_DEPTH, sp), inside the contract's window [sp - K, sp). *)
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A Require Import I_pcxgram.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YG0d YG0f YG0n.

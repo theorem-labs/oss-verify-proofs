@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the entry stack image over the launch values: entry_stack_image_block, la_rseq_launch_auxv, length_entry_stack_image_launch (sp to the stack top ed_top) and entry_stack_image_no_wrap added, build_stack_bytes_within_span removed, its span bound being false for the kernel's block; bsb_argc_prefix for build_stack_bytes' new arguments (launch auxv, entry, stack top, exec name, gid); rdn_image_in_block, read_at_offset_image, read_argc and read_byte_at_image over entry_stack_image, which has no page tail; entry_page_top_within_window from the launch conjunct (entry_launch_ok_va); wrap_mem, init_mkst, wrap_above_sp and rdn_wrap_stack_above over the launch's ProcInput, mmap base and entry, wrap_mem's zero window starting at stack_window_lo in place of sp - stack_max_size; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.msgpack_c.unpack_pack_fuzzer.lib.Lib Require Import PlacementSearch.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 
-From OSSVerify.Proofs.msgpack_c.unpack_pack_fuzzer.lib.Lib Require Export LiaTuning.
+From OSSVerify.Proofs.msgpack_c.unpack_pack_fuzzer.lib Require Export ALib.LiaTuning.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

@@ -1,3 +1,5 @@
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Asan.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Asan.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DslSpec Require ZArmsModel.
 Import -(notations) DslBytes DslState DslRun.
@@ -414,10 +416,10 @@ Section MachI4.
   Lemma CKCALL_I : CkCallA_r2.ck_callA_r2.
   Proof using rc.
     exact (CkCallA_r2_proof.CkCallA_r2_proof
-             (conj CrcA_z.crc32_z_proofA (conj CrcA_z.crc32_z_null_proofA (conj CrcA_z.crc32_proofA
+             (conj Contracts.Crc.Asan.crc32_z_A (conj CrcA_z.crc32_z_null_proofA (conj Contracts.Crc.Asan.crc32_A
              (conj CrcA_z.crc32_null_proofA (conj CrcA_comb.crc32_combine_proofA (conj CrcA_gen.crc32_combine_gen_proofA
              (conj CrcA_cop.crc32_combine_op_proofA (conj AdlA_closed.adler32_z_A (conj AdlA_closed.adler32_z_null_A
-             (conj AdlA_closed.adler32_A (conj AdlA_closed.adler32_null_A AdlA_closed.adler32_combine_A)))))))))))).
+             (conj Contracts.Adler.Asan.adler32_A (conj AdlA_closed.adler32_null_A AdlA_closed.adler32_combine_A)))))))))))).
   Qed.
 
   Lemma ZIB_I : ZiBackStmtA.inflateBack_stmtA AI.

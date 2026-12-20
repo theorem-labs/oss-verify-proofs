@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Z_kit Z_dview Z_dkit Z_adler32 Zg_adler32_iface Zg_adler32_loops.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZChecksum ZChkArith ZChkAdl AdlerModel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZChecksum ZChkArith ZChkAdl AdlerModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -300,10 +300,14 @@ Proof.
       zreg_eq.
 Qed.
 
-Lemma adler32_g : adler32_stmt.
+Local Lemma adler32_native : adler32_stmt.
 Proof.
   unfold adler32_stmt. intros until d. intros HA HB HBL HL BY MI STK LO SP63 SEP.
   unfold Z_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_g; eassumption.
 Qed.
 
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Adler Require Plain.
+
+Lemma adler32_g : adler32_stmt.
+Proof. exact (Plain.link (Plain.verified adler32_native)). Qed.

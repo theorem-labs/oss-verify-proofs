@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog ZIface.
@@ -16,7 +17,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. Fr
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ZLiftSplitA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_zallocA. 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateState Inflate InflateIeq InflateIeqApi HarnessFacts ModelRel.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_updwinStmtS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require InflA_UwB. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require InflA_UwC.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslMonad ZHooksD.    
@@ -274,7 +274,7 @@ Proof.
   pose proof (InflA_UwC.uw_out_uwc t src e copy ltac:(change (1 <= is_wbits s <= 15); lia) Lt
                 ltac:(left; change (is_wsize s = 0); exact Wz) ltac:(change (is_wsize s <> 0 -> 0 <= is_wnext s <= is_wsize s); lia)
                 Hc) as U.
-  rewrite <- (UpdWin6.uw_core_eq t src e copy) in U.
+  rewrite <- (WindowUpdate.Core.uw_core_eq t src e copy) in U.
   2: change (0 <= is_wbits s <= 23); lia.
   2: left; change (is_wsize s = 0); exact Wz.
   2: change (0 <= is_wnext s /\ (is_wsize s <> 0 -> is_wnext s <= is_wsize s)); lia.

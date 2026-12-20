@@ -7,6 +7,8 @@
     statements are [CrcB_kit]'s at crc32's address, with len < 2^32.  deflate's gzip header and deflateResetKeep
     (wrap 2) call it with buf = NULL; read_buf's wrap-2 arm calls it on the bytes it copied. *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Crc Require Entry Models.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Fcsr0.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -96,11 +98,22 @@ Proof using AF.
   eapply (crc32_z_null_specB RT AF Σ lo); try eassumption; reflexivity.
 Qed.
 (** B2's interface statement (read_buf's wrap-2 arm calls crc32 with this contract) *)
-Lemma crc32_specB_iface : Zg_crc32_ifaceB.crc32_specB RT.
+Local Lemma crc32_native : crc32_stmtA.
 Proof using AF.
-  unfold Zg_crc32_ifaceB.crc32_specB. intros until m. intros MI CC HA LOW STK LO TOP RC PB BH L32 DJ BY ACC -> -> ->.
-  unfold Zg_crc32_ifaceB.ZB_CRC32, Zg_crc32_ifaceB.ZB_CRC32_STACK in *. zstep. zstep. zstep.
+  unfold crc32_stmtA. intros until m. intros MI CC HA LOW STK LO TOP RC PB BH L32 DJ BY ACC -> -> ->.
+  unfold ZB_CRC32W, ZB_CRC32Z_STACK in *. zstep. zstep. zstep.
   rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply (crc32_z_specB RT AF Σ lo crc B d); unfold ZB_CRC32Z_STACK; try eassumption; try lia; reflexivity.
 Qed.
+
+Definition crc32_abi : Crc.Entry.abi :=
+  ltac:(Crc.Entry.shadow_layout bosegs ZB_CRC32Z_STACK ZB_CRC32W msteps stk bytes_at mem_inv
+    client_consts acc (fun m lo => exists s : rts RT, ART RT s m /\ rt_sp0 RT s - STACK_WIN <= lo)
+    (af_sp0_win RT AF) USTACK_TOP crc32_z_postB).
+
+Theorem crc32_verified : Crc.Entry.framed crc32_abi.
+Proof using AF. Crc.Entry.shadow_proof crc32_native Crc.Models.combined. Qed.
+
+Lemma crc32_specB_iface : Zg_crc32_ifaceB.crc32_specB RT.
+Proof using AF. Crc.Entry.shadow_link crc32_abi crc32_verified Crc.Models.combined. Qed.
 End WRAP.

@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib.Lib Require Import X1c8 X1bj X1bs X1c2 X1bn.
 From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib.Spec Require Import X1r2 X1qx X1rd X1oc X1ri.
 From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib.Agent Require Import X0qr X0pv.
-From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib.Ref Require Import X1ff X1fd X1en X1fl X1ei X1eh X1fo X1ea X1jh.
+From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib Require Import Ref.X1ff Ref.X1fd Ref.X1en Ref.X1fl Ref.X1ei Ref.X1eh Ref.X1fo Ref.X1ea U.X1jh.
 From OSSVerify.speex.speex_decode_fuzzer_float.images Require Import Plain.
 From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib.Lib Require Import X1bl.
 From OSSVerify.Proofs.speex.speex_decode_fuzzer_float.lib.Lib Require Import X1bv.

@@ -13,6 +13,7 @@
    (the ASan runtime proofs' BzBridge.v:15-17) and BzU / SLc / SLp / MHc / MHp (wrap_kit.v:22-27) are local; proofs unchanged. *)
 (* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; from proofs/plugin-hostd/fuzz_reply/lib/A/FRsl.v, module path fuzz_reply -> fuzz_manifest, renamed FRsl.v -> FMmch.v, the strlen half (sl_proof, Prog/strlen_c, Prog/strlen) dropped, no address numerals (the musl memchr walk it wraps is fm's lib/A/Prog/memchr.v, MEMCHR 0x9b518, taken by path). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* What it gives: musl memchr at 0x9ba08 (fuzz_manifest.asan), the REAL(memchr) of the memchr interceptor, in the words
    of the Bz tree (I_musl.v memchr_stmt), which the interceptor walk takes as its section hypothesis MCH
    (Bz/A/I_memchrw.v) and the strnlen interceptor walk passes on (Bz/A/I_strnlen.v). *)
@@ -22,15 +23,15 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require Import Img0.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.Prog.memchr_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.Prog.memchr.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.ImageA.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_musl.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.ImageA.
 Module BzU := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_musl.
 Module MHc := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.Prog.memchr_c.

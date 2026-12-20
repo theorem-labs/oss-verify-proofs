@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -29,7 +30,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require ArmsGzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_printf_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PA_fr_lib PA_model.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzqStmtPS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqLeafPf GzqRepCellsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require Import GzqArmLibP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_siteGS hget0_siteS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg Require Import S_Agzq_walk.
@@ -168,7 +169,7 @@ Section Arm54S.
       apply PA_fr_lib.implM_prefix'.
       eapply (s54_s1 _ pv m2 FR fc); [exact A0R| intros PZ; exfalso; lia|]. intros _.
        
-      eapply (GzqLeafPf.gzeof_stmtPS_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) m2 FR fc); [exact MEMI2| right; exact GC|].
+      eapply (InspectPlain.eof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) m2 FR fc); [exact MEMI2| right; exact GC|].
       intros y11 y12. rewrite EV.
       rewrite (ret_pc_even S54_RET_EOF) by (unfold S54_RET_EOF; cbn; lia).
       eapply (s54_s2 _ (Z_to_bv 64 v) m2 FR fc).

@@ -2,7 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zc_dapi.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac Image Arr ITree Nodes MonadX.
@@ -13,6 +16,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface DeflateState ZApiInst ZApiInstC ZTaint ZTaintC.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Zc_dapi () := "K47Corelib4Init5Logic2eq01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec5Monad1MI99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec4Prog6PState00I47Corelib4Init9Datatypes6option00I47Corelib4Init9Datatypes4prod00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec4Prog4bptrC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1P?Zg_dinit_ifaceG;dinit_progG".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -22,7 +27,8 @@ Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 Local Transparent the_zapi the_zapiC.
 
 Lemma deflate_initC_progG : deflate_initC lops the_zapiC = dinit_progG.
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_Zc_dapi ()) [] "p%1g0000g000Jg001]g0036g003XS10Q10Q10Q10g0048S11Q11O2Q11O2Q11O2Q11O2O1O2g005Mp,4CE__O1O2o").
+Qed.
 
 Lemma deflate_endC_end : forall b, deflate_endC lops b = ZTarget.deflate_end lops b.
 Proof. intros [[[[? ?] ?] ?] ?]. reflexivity. Qed.
@@ -56,6 +62,7 @@ Section DINIT.
       split; [exact LPE|]. split; [exact HA0|]. split; [exact PUB|].
       split; [unfold dsc_tin; cbn [dc_init zinstC]; rewrite (dzC_init_scalars lv Hlv); reflexivity|].
       split; [unfold dsc_tout; cbn [dc_init zinstC]; rewrite (dzC_init_scalars lv Hlv); reflexivity|].
+      cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
       rewrite RD. rewrite (blk5_zd_blocks b S As Aw Ap Ah Ab 0 0).
       set (L0 := Z_drep.mkDL S As Aw Ap Ah Ab 0 0) in *.
       replace S with (dl_S L0) by reflexivity.

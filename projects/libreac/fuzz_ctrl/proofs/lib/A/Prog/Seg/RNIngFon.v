@@ -24,7 +24,7 @@
    and sets nothing globally. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Cells.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Step.
@@ -79,14 +79,14 @@ Lemma rn_ing_evt_F_on :
                  (lib.Lib.Frame.mkR (Z_to_bv 64 0x81734) sp gp tp t0' t1' t2' s0 s1
                     (Z_to_bv 64 (fst (lib.Prog.RcIdentModel.ING idb ad pb)))
                     a1' a2' a3' a4' a5' a6' a7' s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
-                 F (Z_to_bv 64 0x81734) fc None m' (A.Reusable.YK11.seg_rom A.Img0.rsegs) /\
+                 F (Z_to_bv 64 0x81734) fc None m' (B.Reusable.YK11.seg_rom A.Img0.rsegs) /\
          lib.Lib.Frame.munch [(spv - 32, spv); (id, id + 38)] m m' /\ lib.Lib.Frame.wmono A.Img0.rsegs m m' /\
          lib.Lib.Frame.stk A.Img0.rsegs m' lo spv /\
          lib.Lib.Step.rw_cells A.Img0.rsegs m' id [lib.Lib.Cells.CB 38 (snd (lib.Prog.RcIdentModel.ING idb ad pb))])
       (lib.Lib.MState.MS
          (lib.Lib.Frame.mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4
             t5 t6)
-         F (Z_to_bv 64 0x81714) fc None m (A.Reusable.YK11.seg_rom A.Img0.rsegs)).
+         F (Z_to_bv 64 0x81714) fc None m (B.Reusable.YK11.seg_rom A.Img0.rsegs)).
 Proof.
   intros RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     F fc m spv A id pa pp pn ad p len lo idb pb -> -> -> Hspv H16 Hid Hidm Had Hp Hlen

@@ -5,14 +5,14 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Requi
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_zlib_uncompress_fuzzer_repro.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress_fuzzer_repro.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import
   PropExec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX RefMemcpyLib S9MainEntry SymDriveH4
   S9LibStdioCall S9OpenFail_defs.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import LiaFast.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit Require Import S9MainEntryN.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts_any_exit.PropExec.fx0.
 Import ListNotations. Import SX2. Import SX2S.
 
 Abbreviation RSEGS := Src_zlib_zlib_uncompress_fuzzer_repro.M.loaded_segments.

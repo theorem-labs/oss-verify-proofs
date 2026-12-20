@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0d.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0d2_cfw.v, with its module paths changed; 5 of its 141 lines of code are new or changed and 5 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
 YK11 YK0h YK14 YK1b YK1a YK0s YK15 YM06 YM02.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
 YP0m YP0e YP09 YP0l YP06 YP03 YP04 YP01 YN3v.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0x U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YN03 YL07 YL01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05 YM0b.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YL0d YO0d_cf YO04_cfw.

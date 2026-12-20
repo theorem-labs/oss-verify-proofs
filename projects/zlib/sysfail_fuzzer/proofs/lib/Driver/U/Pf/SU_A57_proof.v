@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -29,7 +30,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Startup_kit.      
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit GzqStmtSU GzRepsC GzRheapLawsU GzHandleSU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU Pf_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Pf_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Import SU_A57_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A57_note.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require hget0_siteSU hget0_siteSU_proof.
@@ -438,7 +439,7 @@ Section SU57.
         split; [eapply (rw_cells_transport psegsUS); [exact C2| exact MU3| exact WM3| cbn [disjoint_from cells_size csize]; lia]|].
         eapply (rw_cells_transport psegsUS); [exact C3| exact MU3| exact WM3| cbn [disjoint_from cells_size csize]; lia]. }
        
-      eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (SPD + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g)
+      eapply (InspectUbsan.error _ pv (SPD + 128) (GzStateS.gz_mode g) (GzStateS.gz_err g)
                 (bv_unsigned (Z_to_bv 64 ma)) m3 _ _).
       { exact MI3. }
       { right. split; [exact GEC3| unfold GzHandleSU.gz_ptrU; exact PTR]. }

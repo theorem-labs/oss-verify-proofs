@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TrStored6u to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TrStored6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -48,21 +49,13 @@ Proof using . intros. unfold Fmin. apply sub_franges_here; lia. Qed.
  
 Lemma BR_self : forall F Fc mem0 S p PBL m s,
   BR6u F mem0 S p PBL m s -> BR6u Fc m S p PBL m s.
-Proof using .
-  intros F Fc mem0 S p PBL m s (A & B & C & D & E & G & H & I & J). unfold BR.
-  repeat (split; [assumption|]). split; [apply agree_out_refl|]. split; [exact H|]. split; [exact I|]. intros x Hx; exact Hx.
-Qed.
+Proof using . exact (Tree.Result.focus _ _ _ _). Qed.
 
  
 Lemma BR_back : forall F Fc mem0 S p PBL m m' s0 s,
   BR6u F mem0 S p PBL m s0 -> BR6u Fc m S p PBL m' s -> (forall x, in_franges Fc x -> in_franges F x) ->
   BR6u F mem0 S p PBL m' s /\ agree_out Fc m m'.
-Proof using .
-  intros F Fc mem0 S p PBL m m' s0 s HB HB' HFc.
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
-  split; [| exact Hag].
-  eapply BR_rebase; [exact HB|]. eapply BR_weaken; [exact HB' | exact HFc].
-Qed.
+Proof using . exact (Tree.Result.restore _ _ _ _). Qed.
 
 Section Walk.
 Variables (F : franges) (mem0 mem : word -> option byte).

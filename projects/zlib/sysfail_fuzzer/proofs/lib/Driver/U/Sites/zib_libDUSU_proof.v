@@ -22,7 +22,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFa
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import LibRepP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require ArmStmtSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiBackStmtDU ZiBackRepU ZiBackInitUE ZiBackEndU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6B Require IbFinal6E.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require Total.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Back Require DecodeUbsan LibraryUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RF_free_spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require BrkKeep BrkKeepD BrkKeepMalloc.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require Import zib_libDUSU.                              
@@ -103,10 +104,6 @@ Section ZibProofSU.
   Qed.
 
                                                
-  Theorem zib_back_SU : inflateBack_stmtSU brep_infU.
-  Proof using. exact IbFinal6E.inf_back_UE. Qed.
-
-                                           
   Theorem zib_end_SU : inflateBackEnd_stmtSU.
   Proof using.
     unfold inflateBackEnd_stmtSU.
@@ -131,7 +128,9 @@ Section ZibProofSU.
                                                  
   Theorem zib_libDUSU_proof : zib_libDUSU_stmt.
   Proof using.
-    unfold zib_libDUSU_stmt.
-    constructor; [exact brep_laws_SU| exact zib_init_SU| exact zib_back_SU| exact zib_end_SU].
+    exact (LibraryUbsan.assemble brep_laws_SU
+      (Total.verified (LibraryUbsan.initialize zib_init_SU))
+      DecodeUbsan.verified
+      (Total.verified (LibraryUbsan.finish zib_end_SU))).
   Qed.
 End ZibProofSU.

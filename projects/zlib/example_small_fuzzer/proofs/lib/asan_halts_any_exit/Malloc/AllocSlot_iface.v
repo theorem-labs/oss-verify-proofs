@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/AllocSlot_iface.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 1 of its 97 lines of code is new or changed and 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 
@@ -15,6 +16,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc R
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import Malloc_fp Malloc_iface.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_AllocSlot_iface () := "C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc7CeilWinAceil_window_holdsC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc7CeilWin;ceil_windowK47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01I47Corelib4Init5Logic2eq00C46Stdlib5Lists4List7forallbI47Corelib7Numbers7BinNums1Z00C;9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc?AllocSlot_iface>F_malloc_entry<WithCeiling06stc_fnC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc@F_malloc_enframe4zseqK47Corelib7Numbers7BinNums1Z01K47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums8positive03".
 
 Module F_malloc_entry.
 
@@ -81,7 +84,8 @@ Definition stc_fn (q : Z) : bool :=
   let sc := stc_q q in (0 <=? sc) && (sc <? 48) && (q + 1 <=? size_class sc)
                     && ((q <? 10) || ((3 <=? Z.log2 (q + 1)) && (Z.log2 (q + 1) <=? 12))).
 Lemma stc_check_true : forallb stc_fn (zseq 0 8191) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_AllocSlot_iface ()) [] "p%1p'2g0000p,4CE__O1g001Vp,4CE__O1g0036g003PS10g0040S11O2g004PQ10g004jg005Fg005dg007cg009Eg009cg00:AS12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12g00:fO1O1O1O1O1O1O1O1O1O1O1O1O1O2O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 
 Lemma size_to_class_q n : 0 <= n -> size_to_class n = stc_q ((n + 3) / 16).
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).

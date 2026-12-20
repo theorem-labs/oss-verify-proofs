@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel reader: fdfs_only also fixes m_channel_reader and PMfd requires it true; the stack bounds in rng_class and fprintf_stderr_icontract move from USTACK_TOP - 16 to USTACK_TOP - 9 and USTACK_TOP - 8; adds STACK_WOK, the 6144000 bytes of zero-mapped stack below sp0 that the launch guarantees, and win_le_wok). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/B/RT_iface.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 185 of its 213 lines of code are new or changed and 527 lines of the source are left out. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
@@ -181,8 +183,8 @@ Definition inflateInit_cpsA : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells bsegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-         /\ zr_iA R m' S (i_chunks None As) (i_init za)) c
+         /\ Buffers.start (fun i a t o b z => rw_cells bsegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.shadow in_live (zr_iA R) (zr_iA_frame R) S (i_chunks None As) (i_init za)) m' ni ai no ao) c
        /\ rt_live RT Σ' = i_chunks None As ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_credit RT Σ - ZA_IINIT_COST <= rt_credit RT Σ').
 

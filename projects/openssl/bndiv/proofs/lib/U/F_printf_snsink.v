@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import SFModel Arr ITree Nodes Decode.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Import Prelim Monad PrintfModel.
-From OSSVerify.Proofs.openssl.bndiv.lib.U Require Import Printf_lib F_memset F_memcpy F_fwritex Printf_mlib F_printf_iface.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import U.Printf_lib U.F_memset U.F_memcpy U.F_fwritex P.Printf_mlib U.F_printf_iface.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac lia_nd := first [ (repeat match goal with H : _ \/ _ |- _ => clear H end); lia | lia ].

@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F34.v, with its module paths and module names changed; 702 of its 781 lines of code are new or changed and 1173 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F34.v, with its module paths, module names and numbers changed; 516 of its 625 lines of code are new or changed and 672 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F35.v -- GLUE for stage seg_F35 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v (at head lib/A/ACtl.v:850),
    which carries a Theorem Labs lane's Batch3 (from a working branch; glue base from a working branch; an earlier ACtl.v from a working branch);
    the statement is unchanged).  Written by a Theorem Labs lane (branch
@@ -121,7 +122,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC A.Pro
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.sh_word_on A.Prog.bcmp_wrap_c_on A.Prog.bcmp_wrap_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require rng_asan SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F35 F35F.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Mem Frame PropExec RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG Require Kit.
 Import ListNotations.
@@ -510,7 +511,7 @@ Proof.
   assert (HLb : L_Mem.bytes_at A.Img0.rsegs mem3 (phi + 18) (firstn 32 (skipn 18 (SlM.t_phi (ACtlCut.c_in cx) j)))).
   { change (phi + 18) with (phi + Z.of_nat 18).
     apply A.Prog.Seg.F35.f35_ba_sub; [exact Hphi | rewrite A.Prog.Seg.F35.f35_phi_length; lia]. }
-  destruct (A.Spec.StrFun.memcmp_model_total (firstn 32 (skipn 18 (SlM.t_phi (ACtlCut.c_in cx) j)))
+  destruct (B.Spec.StrFun.memcmp_model_total (firstn 32 (skipn 18 (SlM.t_phi (ACtlCut.c_in cx) j)))
               (SlM.decl_i (Z.of_nat i)) 32 ltac:(lia) ltac:(lia)) as (v & Hv).
   destruct (A.Prog.Seg.F35.f35_mm_spec 32 _ _ v Hls Hrs Hv) as [Hiff Hvr].
   pose proof Hrt as (HAC & Hcut & Himg & HRO).

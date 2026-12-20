@@ -1,10 +1,16 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateInit Require StartInflatePlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Copy Require InflatePlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Sync Require SyncPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Header Require HeaderPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Dictionary Require DictPlain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsPlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Top Require Import AsmBindP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ArmStmtS LibRepP kill_stmtS GzCloseS RF_mallocE RF_free_spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdLawsP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiLawsP ZiMarkPE ZiInit2P ZiInit2PB ZiApiP ZiGetDictP ZiMarkP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiLawsP ZiInit2P ZiInit2PB.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepLawsP ZtTfpS ZiStmtDP A_noteGO.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_vfprintf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require stage_siteS_proof flag_siteS_proof hput_siteS_proof.
@@ -15,8 +21,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require zib_libDPS_
   LibRepMsg_r2_proof LibRepRih_r2_proof icopy_call_siteS_proof inflateInit2_siteOS_proof HdNewP HdUpdP SrepHaxP TSyncT.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require A_hputLBS IhdrpP P_isync_siteS ZtLawsPfP ZtRepArenaBackP ISyncSrepS
   TSyncTP HReadTP SyncZsTP ZtHrepP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiApiPE ZiCopyL2PE ZiSyncPE ZiInit2PE ZiCopyClosedP ZiCopyWalkPEProof
-  ZiGhPE HookRawPEProof HookRawPProof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiCopyClosedP ZiCopyWalkPEProof
+  HookRawPEProof HookRawPProof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require BudConcS BlkConcS ZKillPendCS ZKillPendGzS ArmSpec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzCloseRunNoWfPf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require BrkKeepMalloc.
@@ -116,11 +122,11 @@ Section DraftArms.
           eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.want_inf_tail_stmtOS_proof.want_inf_tail_stmtOS_proof_body
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.inflateInit2_siteOS.inflateInit2_siteOS_stmt _ _ _ _ _ _ _ _ _ =>
           eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.inflateInit2_siteOS_proof.inflateInit2_siteOS_proof
-      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateInit2_stmtP_e _ => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInit2PE.init2_P_e_ok
-      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateCopy_stmtP_e _ => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiCopyL2PE.zi_copy_P_e
-      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateSync_stmtP_e _ => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiSyncPE.zi_sync_P_e_ok
-      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateGetHeader_stmtP_e _ _ _ => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiGhPE.zi_gh_P2_e
-      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateMark_stmtP_e _ => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiMarkPE.mark_P_e
+      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateInit2_stmtP_e _ => exact StartInflatePlain.window
+      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateCopy_stmtP_e _ => eapply InflatePlain.copy
+      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateSync_stmtP_e _ => eapply SyncPlain.sync
+      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateGetHeader_stmtP_e _ _ _ => eapply HeaderPlain.header
+      | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmt2DPE.inflateMark_stmtP_e _ => exact BitsPlain.mark_e
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.note_siteGS.note_siteGS_stmt => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.A_noteGO.note_siteGS_proof
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.F_printf_iface.towrite_stmt => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.F_vfprintf.towrite_proof
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMalloc_iface.rmalloc_stmt => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RF_malloc_spec.rmalloc_spec
@@ -136,8 +142,8 @@ Section DraftArms.
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.LibRepCurInf_r2.LibRepCur_inf_cnt_r2_stmt _ _ =>
           eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.LibRepCurInf_r2_proof.LibRepCur_inf_cnt_r2_ok
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmtDP.zi_libDP _ => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ZiStmtDP.mkZiLibDP;
-          [ eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInit2PB.init2_P_ok | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiApiP.prime_P
-          | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiGetDictP.getdict_P | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiMarkP.mark_P ]
+          [ eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiInit2PB.init2_P_ok | eapply BitsPlain.prime
+          | eapply DictPlain.dictionary | eapply BitsPlain.mark ]
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ISyncSrepS.SREP_INF_CUR_stmt _ => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ISyncSrepS.srep_inf_cur_S
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ISyncSrepS.SREP_INF_TIN_stmt _ => exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.ISyncSrepS.srep_inf_tin_S
       | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.ArmStmtS.LR_SLOT_INF_lawS _ _ _ _ _ => eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.LibRepP.lr_slot_inf_ok
@@ -161,7 +167,7 @@ Section DraftArms.
       | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiLawsP.srep_inf_msg_ok | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiLawsP.srep_inf_cur_ok
       | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiLawsP.srep_inf_cur_frame_ok | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiLawsP.srep_inf_zs_ok
       | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd.ZdLawsP.srep_def_zs_ok | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.LibRepRih_r2_proof.rih_cells_of_trep
-      | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RF_mallocE.rmalloc_spec_e | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiApiPE.prime_P_e
+      | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RF_mallocE.rmalloc_spec_e | exact BitsPlain.prime_e
       | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi.ZiCopyClosedP.ranges_lt_ok | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc.BrkKeepMalloc.brk_keeps_raw_free
       | exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.minvc_reframe_hS_proof.minvc_reframe_hS_proof _ _)
       | lawd | repkit ]).     

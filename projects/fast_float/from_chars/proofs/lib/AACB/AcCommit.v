@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Run Specs.
@@ -25,11 +26,11 @@ Import OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxBacking OSSVerify.Proofs
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcTbl.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcUnwApp.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcMALlib AcConv AcDenW AcHA AcOwnSet.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AACB.AcMALlib AACB.AcConv AAC.AcDenW AACB.AcHA AACB.AcOwnSet.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFixXS.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChAdd.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcFixXS AcSysK.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcTbl OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.AcTblOk OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcOwnSet OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFixXS.AcFixX OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChAdd.AcFixS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFixXS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcSysK.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcTbl OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcUnwApp.AcTblOk OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConv OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcOwnSet OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFixXS.AcFixX OSSVerify.Proofs.fast_float.from_chars.lib.FXC.FxChAdd.AcFixS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcFixXS OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcSysK.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

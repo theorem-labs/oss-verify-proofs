@@ -5,6 +5,8 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Share the stream representation and return rules. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Stream Require Private Buffers.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -163,8 +165,9 @@ Section TD.
     (* [comment removed for export] *)
     Lemma zrd_pub : forall m m' ds, zr_d R m SS LBz ds -> munch [(SS, SS + 48)] m m' -> wmono psegs m m' -> zr_d R m' SS LBz ds.
     Proof.
-      intros m m' ds ZR MU WM. eapply (zr_d_frame R); [exact ZR|]. intros a Ha Hin.
-      apply (agree_on_of_munch _ _ _ MU WM a Ha). cbn [outside]. split; [| exact I].
+      intros m m' ds ZR MU WM. refine (Private.keep SS (in_block LBz) (owned_d R SS LBz ds) m m'
+        (fun _ H => H) ZR _). intros a Ha Hin.
+      refine (proj1 (agree_on_of_munch _ _ _ MU WM a Ha _)). cbn [outside]. split; [| exact I].
       destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in *; lia|].
       destruct (LBZR b Hb) as (_ & _ & _ & BC & _). unfold ZH_TEST_STACK, LX_PRINTF_STACK, ZS_PUB in *. lia.
     Qed.
@@ -556,7 +559,7 @@ Section TD.
     assert (LBZD : forall b, In b LBz -> blk_addr b + blk_size b <= D \/ D + zlength d <= blk_addr b).
     { intros b Hb. pose proof (heap_sep _ _ _ _ b bd HND HBD HP2 Hb INBD) as X. pose proof (LBZR b Hb) as (_ & _ & BS0 & _). lia. }
     (* [comment removed for export] *)
-    unfold zs_pub in PUB2. cbv beta delta [MallocRep.wz] in PUB2. change (wint Z_OK) with (Z_to_bv 64 0).
+    unfold header_at, zs_pub in PUB2. cbv beta delta [MallocRep.wz] in PUB2. change (wint Z_OK) with (Z_to_bv 64 0).
     pose proof (munch_refl [(SS, SS + 48)] m2) as MUz. pose proof (wmono_refl psegs m2) as WMz.
     unfold implM. iprefix.
     zstep. if_false. zstep. zstep. zstep. zstep.
@@ -843,8 +846,9 @@ Section TI.
     Lemma zri_pub : forall m m' LBz is, (forall b, In b LBz -> rblock_range (blk_addr b) (blk_size b)) ->
       zr_i R m SS LBz is -> munch [(SS, SS + 48)] m m' -> wmono psegs m m' -> zr_i R m' SS LBz is.
     Proof.
-      intros m m' LBz is LBZR ZR MU WM. eapply (zr_i_frame R); [exact ZR|]. intros a Ha Hin.
-      apply (agree_on_of_munch _ _ _ MU WM a Ha). cbn [outside]. split; [| exact I].
+      intros m m' LBz is LBZR ZR MU WM. refine (Private.keep SS (in_block LBz) (owned_i R SS LBz is) m m'
+        (fun _ H => H) ZR _). intros a Ha Hin.
+      refine (proj1 (agree_on_of_munch _ _ _ MU WM a Ha _)). cbn [outside]. split; [| exact I].
       destruct Hin as [Hin|(b & Hb & Hr)]; [unfold ZS_PUB, ZS_SIZEOF in *; lia|].
       destruct (LBZR b Hb) as (_ & _ & _ & BC & _). unfold ZH_TEST_STACK, LX_PRINTF_STACK, ZS_PUB in *. lia.
     Qed.

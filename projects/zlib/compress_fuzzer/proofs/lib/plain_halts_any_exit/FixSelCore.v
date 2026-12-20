@@ -30,6 +30,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngMode
   ZBitsBridge DecodeBridge.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import ZReproQ6R.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require ZReproQ6M.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_FixSelCore () := KReplay.lz_vm "##1BK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!tD<3nat00C89OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit:FixSelCore=zr_invl_ok_atC!tG+!td%7ListDef3seqK!tc@1!sEA2!vg=list!vg?!sF$2!sFB1!vm76filterC!sa<negbC5!s_&6ZArith6BinInt1Z3eq!sC=4landC:!wNb4Spec8PngModel4Base4c_op!xOd9ZReproQ6R;zr_entl_fix!vb,7Numbers7BinNums1Z!w$/!sD38positive!sKI3!t6@1!wU=andb".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -166,7 +168,8 @@ Definition zr_invl_ok_at (sym : nat) : bool :=
   end.
 
 Lemma zr_invl_all : forallb zr_invl_ok_at (seq 0 288) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_FixSelCore ()) [] "##8@p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002_g0049g004US12g0054S13Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%N2O1!s$~!s$~!s$~!s$~!s$~!s$~!s$@2O3Q11O3do").
+Qed.
 
 Definition zr_invd_ok_at (sym : nat) : bool :=
   match code_for fixed_dist_lengths 15%nat sym with
@@ -188,13 +191,15 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma zr_invl_corners_64 :
   filter (fun sym => negb (Z.land (c_op (zr_entl_fix sym)) 64 =? 0))
          (seq 0 288) = [256; 286; 287]%nat.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_FixSelCore ()) [] "##:8p%1p'2g0000g005SS10g002@S11O1g0063S12Q11g0054S13Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Gg004US14O1!s$~!s$~!s$~!s$~!s$~!s$ZS15Q12Q11!yZV!s%L5!tVE!s$=S16!tp-6O1S17g006SQ11O1O3O3O3S18O2g001JQ10Q!#8>%73!s[$!s1$Ng007lg008Ig008gg00:@f0O!sP%;Wg00<5S19Q!s%1g00<Z!t_22g00=?O2O1i203sympB0120g0049Q14!tt$7O1O2O3Q18O3do").
+Qed.
 
 Lemma zr_invl_corners_strict :
   filter (fun sym => negb (Z.land (c_op (zr_entl_fix sym)) 64 =? 0)
                      && (Z.land (c_op (zr_entl_fix sym)) 32 =? 0))
          (seq 0 288) = [286; 287]%nat.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_FixSelCore ()) [] "##:[p%1p'2g0000g005SS10g002@S11O1g0063S12Q11g0054S13Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Fg004US14O1!s$~!s$~!s$~!s$~!s$~!s$~!s$;S15Q12Q11!yi$5O1S16g006SQ11O1O3O3S17O2g001JQ10Q!#80%73!sY$1g00=]g007Ng007lS18g008IS19g008gg00:@f0!t7%:g00;WS1;g00<5S1<Q!s%1g00<Z!th/=!s/$2g00=?S1>O2O1Q18Q19Q1:Q1;Q!sG$2Q!s@$2i203sympB0120g0049Q14!uK$6O1O2O3Q17O3do").
+Qed.
 
 Lemma zr_invd_corners :
   filter (fun sym => negb (Z.land (c_op (zr_entd_fix sym)) 64 =? 0))

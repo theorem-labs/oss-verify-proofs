@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_defl_iface.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 126 of its 172 lines of code are new or changed and 59 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/GzDA/DA_Stmt.v of this fuzz target, with its module paths changed. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -28,8 +30,11 @@ Definition tr_align_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ DST m' L (tr_align s).
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] m m'
+         (wmono psegs m m') (mem_inv psegs m'))
+       (DST m' L (tr_align s)).
 
 Definition tr_align_stmt : Prop :=
   forall (L : dlay) (s : deflate_state)
@@ -57,15 +62,18 @@ Definition Z_RLE_STACK : Z := 128 + 512.
 Definition deflate_huff_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (m : mem) : machine_state -> Prop :=
   fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz (bs_code (snd (deflate_huff d flush)))) a1 a2 a3 a4 a5 a6 a7
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (ReturnFrame.status bs_code (deflate_huff d flush)) a1 a2 a3 a4 a5 a6 a7
                   s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Aw L, dl_Aw L + DS_WIN);
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Aw L, dl_Aw L + DS_WIN);
               (dl_Ap L, dl_Ap L + 2 * DS_NPREV); (dl_Ah L, dl_Ah L + 2 * DS_NHEAD); (dl_Ab L, dl_Ab L + DS_PEND);
               (dl_NO L, dl_NO L + Z.of_nat (length rest0))] m m'
-    /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ stk psegs m' lo (bv_unsigned sp)
-    /\ DREP m' L (fst (deflate_huff d flush)) /\ din m' L inp /\ dout m' L rest0 (ds_strm (fst (deflate_huff d flush))).
+         (wmono psegs m m') (mem_inv psegs m'))
+       (stk psegs m' lo (bv_unsigned sp) /\
+        ReturnFrame.block (DREP m' L) (fun next => dout m' L rest0 (ds_strm next))
+          (Some (din m' L inp)) (deflate_huff d flush)).
 
 Definition deflate_huff_stmtg : Prop :=
   forall (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z)
@@ -88,15 +96,18 @@ Definition deflate_huff_stmtg : Prop :=
 Definition deflate_rle_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (m : mem) : machine_state -> Prop :=
   fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
-    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz (bs_code (snd (deflate_rle d flush)))) a1 a2 a3 a4 a5 a6 a7
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (ReturnFrame.status bs_code (deflate_rle d flush)) a1 a2 a3 a4 a5 a6 a7
                   s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom psegs)
-    /\ munch [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Aw L, dl_Aw L + DS_WIN);
+    /\ ReturnFrame.post
+       (ReturnFrame.direct outside munch (fun _ _ _ H => H)
+         [(lo, bv_unsigned sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Aw L, dl_Aw L + DS_WIN);
               (dl_Ap L, dl_Ap L + 2 * DS_NPREV); (dl_Ah L, dl_Ah L + 2 * DS_NHEAD); (dl_Ab L, dl_Ab L + DS_PEND);
               (dl_NO L, dl_NO L + Z.of_nat (length rest0))] m m'
-    /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ stk psegs m' lo (bv_unsigned sp)
-    /\ DREP m' L (fst (deflate_rle d flush)) /\ din m' L inp /\ dout m' L rest0 (ds_strm (fst (deflate_rle d flush))).
+         (wmono psegs m m') (mem_inv psegs m'))
+       (stk psegs m' lo (bv_unsigned sp) /\
+        ReturnFrame.block (DREP m' L) (fun next => dout m' L rest0 (ds_strm next))
+          (Some (din m' L inp)) (deflate_rle d flush)).
 
 Definition deflate_rle_stmtg : Prop :=
   forall (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z)

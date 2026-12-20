@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn.
 From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn M4B_dcf FxGenB.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.M4B_kfn.M4B_tmpl OSSVerify.Proofs.fast_float.from_chars.lib.M4B_kfn OSSVerify.Proofs.fast_float.from_chars.lib.M4B_dcf OSSVerify.Proofs.fast_float.from_chars.lib.FxGenB.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import SpdBD SpdB.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4Y Require Import FxConstGen.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import LM.FxConstGen.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

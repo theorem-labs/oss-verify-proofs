@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v, with its module paths changed and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10 [image A's note, kept from grant A's header; its numbers are fuzz_grant.asan's]: the address of F_050 is 0x65220, which the address move had left unmoved. *)
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below are image B's unless a comment says image A. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -11,7 +12,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1e.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YP02.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YB1v.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0c YA0e YA0f.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0c B.YA0e B.YA0f.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Open Scope bv_scope.

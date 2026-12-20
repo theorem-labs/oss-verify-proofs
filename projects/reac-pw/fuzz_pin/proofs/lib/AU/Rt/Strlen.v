@@ -15,6 +15,7 @@
 (* Modified by Theorem Labs, 2026-10-29: for r-identity's acceptance (cold/h-rw-ide-6-wrapacc), the record class is TfibSyms, not IdentTfibSyms (DECISIONS-LIVE 05:31Z: TfibSyms in both A and B, no --rename), and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_identity/lib/A/Rt/Strlen.v; module paths changed to reac-pw/fuzz_pin, its addresses moved to reac-pw/fuzz_pin's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/Strlen.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/Strlen.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -28,7 +29,7 @@ Require Import
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YF0m
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE39.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require FMstrlen.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrlenDef WrapRo WrapRoM.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrlenDef A.Rt.WrapRo AU.Rt.WrapRoM.
 Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Lemma SL_ENTRY_eq : FMstrlen.SL_ENTRY = STRLEN_ENTRY. Proof. reflexivity. Qed.

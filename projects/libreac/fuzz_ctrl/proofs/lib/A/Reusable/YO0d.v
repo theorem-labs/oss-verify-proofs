@@ -4,11 +4,12 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YO0d.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed in_img, auxv_pre, auxv_pre_mono, rz_split, heap_pristine; added auxv_types, AUXV_RAND_K, auxv_types_rand, length_auxv_types, auxv_types_len_ge, rx_ok; removed AUXV_TYPES); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM02 YP09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YK0s B.Reusable.YK0i A.Reusable.YK15 A.Reusable.YM06 A.Reusable.YM02 B.Reusable.YP09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YO0i YO0f YO0x.
 (* YM01 had no A/ copy, which is why the build cluster reported "Unable to locate library YM01 with prefix
    ...lib.A.Reusable" (appended the name to this line and it inherited the prefix).
@@ -16,8 +17,8 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YO0i YO0f 
    alloc_ceiling is a field of Reusable.YM05's RunCeil class, while this section carries
    rc : A.Reusable.YM05.RunCeil, so the parameter cannot be inferred (UNDEFINED EVARS at :122,
    measured locally). A/Reusable/YM01.v now exists as the namespace-translated twin. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM05 YM01.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Export YM0b.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YM05 B.Reusable.YM01.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Export B.Reusable.YM0b.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Export PlaceCap.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

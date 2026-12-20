@@ -3,15 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_manifest.asan from proofs/omx-clap-core/fuzz_state/lib/A/Bz/K/I_vprintfw.v: module paths and 61 address numerals by alreloc 7a60a01f65f446d8, each paired by object; the decided numerals are listed in the commit body. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/Bz/K/I_vprintfw.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 39 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset) (1 of them decided by hand where the tool gave no single value, listed in the commit body). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread X_atexit D_kit I_ikit.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.X_atexit B.Bz.A.D_kit B.Bz.A.I_ikit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -31,7 +32,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require ArmsGzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_printf_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PA_fr_lib PA_model minvc_sysS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzqStmtPS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqLeafPf GzqRepCellsP GzqLocalsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP GzqLocalsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require Import GzqArmLibP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_siteGS hget0_siteS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg Require Import S_Agzq_walk S_Agzq_walk2.
@@ -282,7 +283,7 @@ Section Arm53S.
         assert (TPR : bv_unsigned (Z_to_bv 64 RATP) = RATP) by (apply unsigned_lit; unfold RATP; lia).
         destruct (stk_split psegsS m2 (ac_lo F) (ac_sp F - 336) (ac_sp F) ST2 ltac:(lia)) as [STL2 STH2].
         unfold S_GQ_OFF.
-        eapply (GzqLeafPf.gzoffset_stmtPS_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
+        eapply (InspectPlain.offset _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
                   (DslZlibS.zt_sys (d_t d2)) (Z_to_bv 64 (DslZlibS.zt_errno (d_t d2))) (ac_lo F)).
         { exact MEMI2. }
         { right; exact GO. }
@@ -378,7 +379,7 @@ Section Arm53S.
           - cbn [disjoint_from]. split; [lia| exact I]. }
         destruct GE as (GE1 & GE2 & GE3 & GE4 & GE5 & GE6 & GE7 & GE8).
         unfold S_GQ_ERR.
-        eapply (GzqLeafPf.gzerror_stmtPS_proof _ pv (ac_sp F - 336 + 112) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
+        eapply (InspectPlain.error _ pv (ac_sp F - 336 + 112) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
         { exact MI4. }
         { right. split; [exact GE1|]. split; [exact GE2|]. split; [exact GE3|]. split; [exact GE4|]. split; [exact GE5|].
           split; [apply TRH; [exact GE6| cbn; lia| cbn; lia]|].
@@ -532,7 +533,7 @@ Section Arm53S.
         assert (TPR : bv_unsigned (Z_to_bv 64 RATP) = RATP) by (apply unsigned_lit; unfold RATP; lia).
         destruct (stk_split psegsS m2 (ac_lo F) (ac_sp F - 336) (ac_sp F) ST2 ltac:(lia)) as [STL2 STH2].
         unfold S_GQ_OFF.
-        eapply (GzqLeafPf.gzoffset_stmtPS_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
+        eapply (InspectPlain.offset _ pv (GzStateS.gz_mode g) (GzStateS.gz_fd g) (GzStateS.gz_avail_in g) m2 FR fc
                   (DslZlibS.zt_sys (d_t d2)) (Z_to_bv 64 (DslZlibS.zt_errno (d_t d2))) (ac_lo F)).
         { exact MEMI2. }
         { right; exact GO. }
@@ -577,7 +578,7 @@ Section Arm53S.
           - eapply (rw_cells_transport psegsS); [exact RC| exact MU3| exact WM3|]. cbn [disjoint_from]. split; [lia| exact I].
           - cbn [disjoint_from]. split; [lia| exact I]. }
         unfold S_GQ_ERR.
-        eapply (GzqLeafPf.gzerror_stmtPS_proof _ pv (ac_sp F - 336 + 112) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
+        eapply (InspectPlain.error _ pv (ac_sp F - 336 + 112) (GzStateS.gz_mode g) (GzStateS.gz_err g) ma m4 FR fc).
         { exact MI4. }
         { right. split; [exact GE1|]. split; [exact GE2|]. split; [exact GE3|]. split; [exact GE4|]. split; [exact GE5|].
           split; [apply TRH; [exact GE6| cbn; lia]|].

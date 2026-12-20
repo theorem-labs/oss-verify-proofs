@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/YC1f.v:361-366, for
    libreac/fuzz_identity's ASan build (lib/A). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_H.v, with its module paths changed; 144 of its 182 lines of code are new or changed and 1105 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Closed statements of the pieces of seg_K of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B), for provers
    outside the K lane: lib/B/Prog/LLVMFuzzerTestOneInput_seg_K.v takes each as a premise. Definitions only. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
@@ -31,7 +32,7 @@ LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 check_str reac_box_catalogue reac_box_catalogue_defect.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require AStrcmpDef.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

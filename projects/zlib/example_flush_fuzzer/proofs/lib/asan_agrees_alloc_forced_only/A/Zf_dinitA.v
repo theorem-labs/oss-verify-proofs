@@ -2,6 +2,8 @@
 
 (* the header: A/Zg_dinitGA3.v's imports (the walk's), with Lib Image added (compress's zc_version_byte uses its
    ro_bytes_b_sound), then the rep and the walk *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -85,6 +87,7 @@ Proof using AF AXF MAL MSET TRINIT.
   - apply (ASTA_conseq RT Σ' PMc _ _ c HA).
     intros ms (m' & RET & AFT & PRES & PUB & DQ). exists m'.
     split; [exact RET|]. split; [exact AFT|]. split; [exact PRES|]. split; [exact PUB|].
+    cbv beta iota delta [Spatial.holds Private.shadow].
     rewrite RCA_d. rewrite dinitF_init_6.
     exact (zr_dCA_init m' (Z_drep.mkDL S As Aw Ap Ah Ab 0 0) G 6 ltac:(lia) DQ).
   - split; [exact LV|]. split; [exact FR|]. split; [exact SP|]. rewrite dinitF_cost. exact CR.

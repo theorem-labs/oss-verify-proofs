@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate BuildTree6u_pq2 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/BuildTree6u_pq2.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result PriorityQueue.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -573,12 +574,11 @@ Theorem pq_run : forall regs m1 m h k (raq : word),
   DI m1 m h -> 1 <= k <= HL ->
   getr regs 10 = zw S -> getr regs 11 = zw T -> getr regs 12 = zw k -> getr regs 2 = zw SP ->
   getr regs 1 = raq -> ret_ok raq ->
-  exists R m',
-    msteps s6u_segs (mkst regs ((waddr! AddrUS.f_pqdownheap) : word) m s6u_rom) (mkst R raq m' s6u_rom)
-    /\ DI m1 m' (ds_heap (pqdownheap (W h) t k))
-    /\ getr R 2 = zw SP
-    /\ (forall r : reg, reg_in r PQ_CLOB = false -> getr R r = getr regs r).
+  Tree.PriorityQueue.down
+    (fun R m' => msteps s6u_segs (mkst regs ((waddr! AddrUS.f_pqdownheap) : word) m s6u_rom) (mkst R raq m' s6u_rom))
+    (CI m1) ds t FC DL HL HM DP BC OL SL MC h k regs SP PQ_CLOB.
 Proof using HLb HS8 Hhl Hsp LDP LFC RDP RFC.
+  unfold Tree.PriorityQueue.down.
   intros regs m1 m h k raq HD Hk P10 P11 P12 P2 P1 Hrq.
   pose proof HD as (_ & HPQ & HLh).
   assert (Rv : 0 <= arr_get h k < tsize t) by (apply HPQ; lia).

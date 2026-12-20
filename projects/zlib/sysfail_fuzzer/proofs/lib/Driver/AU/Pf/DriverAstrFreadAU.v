@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFread Require Combined.
 From Stdlib Require Import List ZArith.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS DslZlibS.
@@ -48,7 +49,7 @@ Proof.
   apply from_selected_file,DriverAstrFreadDriverAU.site_when.
   - intros F FB d m mx g writes shadow [file [run tag]]. split;[exact file|]. split;[|exact tag].
     eapply DriverAstrFreadOperationAU.read_runtime_kept;eassumption.
-  - apply DriverAstrFreadRequestsAU.active_when;exact calls.
+  - apply GzipFread.Combined.lift, DriverAstrFreadRequestsAU.active_when;exact calls.
 Qed.
 
 Theorem from_active
@@ -60,6 +61,6 @@ Proof.
   apply from_selected,DriverAstrFreadDriverAU.site_when.
   - intros F FB d m mx g writes shadow [run tag]. split;[|exact tag].
     eapply DriverAstrFreadOperationAU.read_runtime_kept;eassumption.
-  - apply DriverAstrFreadRequestsAU.active_when;exact calls.
+  - apply GzipFread.Combined.lift, DriverAstrFreadRequestsAU.active_when;exact calls.
 Qed.
 End Operation.

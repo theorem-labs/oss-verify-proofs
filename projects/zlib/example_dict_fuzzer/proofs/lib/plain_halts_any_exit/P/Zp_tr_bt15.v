@@ -7,8 +7,10 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Z_kit Z_dview Zp_drep Zp_dkit Zp_trees_iface Zp_tr_bt_iface Zp_tr_kit Z_tr_rod Zp_tr_emit Zp_tr_scan1 Zp_tr_cb3 Zp_tr_bt1 Zp_tr_bt2 Zp_tr_bt10 Z_tr_bt12 Zp_tr_bt13 Zp_tr_bt14.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface DeflateState Trees SendModel TreeModel BuildTreeModel GenBitlenModel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Z_kit Z_dview Zp_drep Zp_dkit Zp_trees_iface Zp_tr_bt_iface Zp_tr_kit Z_tr_rod Zp_tr_emit Zp_tr_scan1 Zp_tr_cb3 Zp_tr_bt1 Zp_tr_bt2 Zp_tr_bt10.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_tr_bt12.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Zp_tr_bt13 Zp_tr_bt14.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees SendModel TreeModel BuildTreeModel GenBitlenModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

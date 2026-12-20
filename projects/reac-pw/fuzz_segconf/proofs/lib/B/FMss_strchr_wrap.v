@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/asan_memcpy.v, with its module paths and module names changed; 46 of its 82 lines of code are new or changed and 245 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/FMss_memchr_wrap.v, with its module names and numbers changed; 104 of its 149 lines of code are new or changed and 37 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_strchr_wrap.v, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
 (* lib/A/Prog/strchr_wrap.v (RtStr's port, unchanged), re-run against the
    local-shadow statement FMss_strchr_wrap_c.v: the range check comes from chk_ok_of_loc (FMss_shv.v) and the post's
@@ -15,7 +16,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf Require Import lib.MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0 AsanRT AsanRTFacts BzBridge FMss_shv.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrFun StrFun2.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun U.Spec.StrFun2.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import strchr_wrap_c wrap_kit.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMss_strchr_wrap_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.asan_region_is_poisoned.

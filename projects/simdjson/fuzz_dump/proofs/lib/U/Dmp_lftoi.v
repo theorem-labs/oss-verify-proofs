@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_dump.lib.U Require Import Layout Exit Printf
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Sj Require Import SjS1Out SjStage1 SjStage1Out.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Sj Require SjAlloc.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.P Require Import Sj_stage1_kit.
-From OSSVerify.Proofs.simdjson.fuzz_dump.lib.U Require Import Sj_stage2_iface Sj_h_parse Printf_mlib.
+From OSSVerify.Proofs.simdjson.fuzz_dump.lib Require Import U.Sj_stage2_iface U.Sj_h_parse P.Printf_mlib.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

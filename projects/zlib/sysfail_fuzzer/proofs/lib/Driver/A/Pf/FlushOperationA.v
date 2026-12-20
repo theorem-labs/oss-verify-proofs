@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FlushCallA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseDepthA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFlush Require Asan.
 From Stdlib Require Import NArith ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac RunConst Frame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require FrameAlignment.
@@ -39,7 +42,8 @@ Section Operation.
     - apply FlushFrameA.FB49_cl.
     - apply lookup.
     - apply FlushByteA.choice_read.
-    - exact (FlushSiteA.run resv compress initialize).
+    - exact (FlushSiteA.run resv
+        (GzipFlush.Asan.lift resv DriverCloseDepthA.depth (FlushCallA.call resv compress initialize))).
     - apply FlushSlotA.RF49_cl;operation_frame.
     - eapply FlushErrnumA.GZERR49_cl;first [operation_frame|exact WriteOperationA.slot].
     - apply FlushNoteA.NOTE49_cl;first [exact note_call|lia].

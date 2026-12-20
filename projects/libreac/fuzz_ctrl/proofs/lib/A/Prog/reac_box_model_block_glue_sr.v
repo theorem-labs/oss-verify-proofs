@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_model_block (0x85b44) on fuzz_ctrl's ASan build, image A: the route (C) shadow premise of the narrowed
    _F files, `shadow_rw_on (C_ON.reac_box_model_block_shadow_R Sp (ly_F ly) p b o row nb) (normalize rsegs mem)`, at
    ANY AR state of the cgif world, for a Theorem Labs lane's TMB glue (lib/A/Prog/reac_box_model_block_glue.v).  The proof
@@ -74,7 +75,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Img0 A.AsanRT A.ProgBridge
   A.ProgWorldVisFrame A.ProgWorldVisWin A.ProgWorldVisHeap A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
   A.Prog.reac_box_model_block_c A.Prog.reac_box_model_block_cF A.Prog.rng_asan A.Prog.reac_box_model_block_base
-  A.Prog.asan_memsetF A.Prog.ImgBounds A.Prog.memset A.Prog.asan_memcpyF A.Prog.build_dt1_singleF
+  A.Prog.asan_memsetF B.Prog.ImgBounds A.Prog.memset A.Prog.asan_memcpyF A.Prog.build_dt1_singleF
   A.Prog.reac_box_model_block_baseF A.Prog.reac_box_model_block_epi A.Prog.reac_box_model_block_epiF.
 (* route (C): the region leaf and the VIS0-free covers *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC A.ACtlCutC A.Prog.sh_word_on
@@ -158,7 +159,7 @@ Proof.
   pose proof (proj1 (forallb_forall _ _) A.MemNormTr.rsegs_below_img sg Hin') as Hhi.
   pose proof (proj1 (forallb_forall _ _) A.MemNormTr.rsegs_above_img_lo sg Hin') as Hlo.
   cbv beta in Hhi, Hlo. apply Z.leb_le in Hhi. apply Z.leb_le in Hlo.
-  unfold A.Prog.ImgBounds.IMG_HI, A.Prog.ImgBounds.IMG_LO in *.
+  unfold B.Prog.ImgBounds.IMG_HI, B.Prog.ImgBounds.IMG_LO in *.
   unfold A.Prog.CtrlRo.IMG_LO, A.Prog.CtrlRo.IMG_HI. lia.
 Qed.
 
@@ -191,7 +192,7 @@ Proof.
   { apply ro_addr_above_img.
     unfold A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END, A.AsanRT.LOWSHADOW_END, A.AsanRT.HIGHSHADOW_BEG,
       A.AsanRT.HIGHMEM_BEG in Ha.
-    unfold A.Prog.ImgBounds.IMG_HI. lia. }
+    unfold B.Prog.ImgBounds.IMG_HI. lia. }
   split; [rewrite (wview_rel_rw rsegs m (normalize rsegs m) _ REL E); exact Hv|].
   exists b. rewrite <- (mrd_rel rsegs m (normalize rsegs m) _ REL). exact Hb.
 Qed.

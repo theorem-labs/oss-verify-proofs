@@ -6,12 +6,16 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require Import ZIface.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StoreOk ShapeAlg.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK Require Import ZSysLite ZCall ZCallL.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK Require Import ZArr ZArr4.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK Require Export IConj INoCast IXfer.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require Import IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Export IConj.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK Require Export INoCast IXfer.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -132,7 +136,7 @@ Ltac zlia_pairs_go G p q ob u w :=
   zpairs_conj G p q ob u w romlo;
   lazymatch goal with
   | _ : zsepmark _, _ : zsepmark _, _ : zsepmark _, _ : zsepmark _ |- _ => fail "zlia_pairs: more than 3 facts"
-  | _ : zsepmark _ |- _ => zpairs_revert; OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK.ZPrune.zlia_t1
+  | _ : zsepmark _ |- _ => zpairs_revert; OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1
   | _ => fail "zlia_pairs: no pair in the goal"
   end.
 Ltac zlia_pairs :=
@@ -144,7 +148,7 @@ Ltac zlia_pairs :=
 Ltac zlia ::=
   first
   [ zlia_pairs
-  | solve [ OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK.ZPrune.zlia_t1 ]
+  | solve [ OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1 ]
   | zfastfail;
     first
     [ zlia_sep_guess
@@ -159,7 +163,7 @@ Ltac zlia ::=
 
 Ltac zlia_chk :=
   lazymatch goal with
-  | |- ?G => tryif (let X := fresh in assert (X : ~ G) by OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK.ZPrune.zlia_t1) then fail else zlia
+  | |- ?G => tryif (let X := fresh in assert (X : ~ G) by OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1) then fail else zlia
   end.
 
 Ltac zlia_nodisj := lia.
@@ -201,8 +205,8 @@ Ltac zstore_ok_solve ::=
       match goal with
       | H : mem_wr segs M ?a ?len |- _ =>
           solve [ apply (store_ok_of_mem_wr segs M a len A k H);
-                  [ OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK.ZPrune.zlia_t1
-                  | cbn [Z.of_nat]; OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit.IK.ZPrune.zlia_t1 ] ]
+                  [ OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1
+                  | cbn [Z.of_nat]; OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1 ] ]
       end
     | match goal with
       | H : mem_wr segs M ?a ?len |- _ =>

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Strategy.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateInv DeflInvCore.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S Require DeflSlow6_1_free DeflSlow6_M_free.
@@ -31,7 +32,7 @@ Proof.
   { destruct (Z_lt_le_dec (ds_wrap X) 0) as [L|L]; [| exact L].
     exfalso. pose proof (proj1 (di_negwrap _ _ _ _ I L)) as E. rewrite SB in E. discriminate E. }
   assert (RW : RbWrap6u.rb_wrap (ds_wrap X)) by (unfold RbWrap6u.rb_wrap; lia).
-  unfold DeflInstA.CSAFEA, DflA6a_F.strat_safeA.
+  unfold DeflInstA.CSAFEA, DflA6a_F.strat_safeA, DeflateBlock.Strategy.ready.
   destruct (Z.eqb_spec (ds_level X) 0) as [L0|L0]; cbv beta iota; [exact (STA X Z SB L0) |].
   pose proof (dcore_drun _ _ _ _ _ _ X D P0 PO0 SB L0) as DR.
   destruct (Z.eqb_spec (ds_strategy X) 2) as [SH|SH]; cbv beta iota.

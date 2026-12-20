@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflSafeE3.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -31,6 +32,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateOverlay.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeE1.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeE2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RefDeflSafeE3 () := "I47Corelib4Init9Datatypes3nat00C47Corelib4Init9Datatypes7nat_indI99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=deflate_state00I47Corelib7Numbers7BinNums1Z00I47Corelib4Init5Logic2eq00I47Corelib4Init9Datatypes6option00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z5Trees<detect_loop1K47Corelib4Init9Datatypes6option01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface8Z_BINARYK47Corelib4Init9Datatypes3nat01C47Corelib4Init5Logic6eq_indK47Corelib4Init9Datatypes6option02I47Corelib4Init5Logic5False00I47Corelib4Init5Logic4True00K47Corelib4Init5Logic4True01C47Corelib4Init5Logic9False_indK47Corelib4Init9Datatypes3nat02C56Stdlib6ZArith6BinInt1Z3lebK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums8positive03I47Corelib4Init9Datatypes4bool00C47Corelib4Init9Datatypes4andbC47Corelib4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbC56Stdlib6ZArith6BinInt1Z4landK47Corelib7Numbers7BinNums1Z01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState4FreqK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id01C56Stdlib6ZArith6BinInt1Z3addC56Stdlib6ZArith6BinInt1Z6shiftrC47Corelib4Init5Logic7f_equalK47Corelib4Init5Logic2eq01".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -48,9 +51,7 @@ Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(fa
 
 Lemma detect_loop1_range : forall f s n m r, detect_loop1 f s n m = Some r -> r = Z_BINARY.
 Proof.
-  induction f as [|f IH]; intros s n m r H; cbn [detect_loop1] in H; [discriminate|].
-  destruct (Z.leb n 31); [|discriminate].
-  destruct (_ && _); [injection H; intros <-; reflexivity | exact (IH _ _ _ _ H)].
+  ltac2:(KReplay.run1 (kr_t_RefDeflSafeE3 ()) [] "p%1p'2g0000S10g000OQ10g0010S11g002US12Q12Q12g0033S13g003MS14Q12O1g003oS15f4f3f2f1O4g005JS16Q12f0O2S17O3Q13Q12f1g005lS18O3S19pB1000i201rpB1120i211mpB1121i221npB1122i231spB1123S1:i241fpB0124Q11Q12Q12Q12Q13Q14Q12O1Q15g007Df3f2f1O4Q17O3g007cS1;Q14Q12O1g008?S1<Q12O1Q14Q12O1Q14Q12p-0f0g008aS1=g009>i251on10112500021000000i261epB0126S1>g009ZS1?Q16Q12f1O2f0O6Q1=g00:6S1@Q13Q12f2Q18O3f0O2i272H0pB2127i281HpB0128pB0120pB0121pB0122pB0123Q10Q1:Q11Q12Q12Q12Q13Q14Q12O1Q15g00:Uf5O1f3f2f1O4Q17O3g00;4f3g00;QS1Ag00;oS1BQ1BQ1BQ1Bg00<TS1CO1O1O1O1O1O2g00=9S1DQ1DQ13Q14Q12O1Q1DQ14Q12O1f0Q1DQ14Q12O1g00=YS1Eg00>7S1Fg00>US1Gg00?2S1Hf4Q1AQ1CO1O2g00?PS1IO2O1Q1FQ1Gg00?nS1Jf6g00AHS1Kf5O3Q1IO2O1O2S1LQ16Q12Q18O2S1MQ15f8f6g00BgS1Nf5Q1AQ1CO1O2g00CDS1Of4Q1AQ1CO1O2O4n0100000020000Q1<Q12O1n0100000020000Q16Q12f3O2S1PO3Q13Q12f4Q18O3S1QpB1128f0Q13Q14Q12O1Q1DQ14Q12O1Q1EQ1FQ1GQ1Hf3Q1AQ1CO1O2Q1IO2O1Q1FQ1GQ1Jf5Q1Kf4O3Q1IO2O1O2Q1MQ15f7f5Q1Nf4Q1AQ1CO1O2Q1Of3Q1AQ1CO1O2O4n0100000020000Q16Q12f2O2S1RO3Q1LQ1DQ1DQ13Q14Q12O1Q1DQ14Q12O1f0Q1MQ15f:f8Q1Nf7Q1AQ1CO1O2S1SQ1Of6Q1AQ1CO1O2S1TO4n0100000020000Q16Q12f5O2S1UO3Q13Q12f6Q18O3pB1128f0Q13Q14Q12O1Q1MQ16Q12f4O2S1VO3g00CdQ14Q12O1Q12Q14Q12O1Q14Q12Q12f0f0Q1Ii291zn10112500021012900pB0126Q1MQ1Uf0O6Q13Q12Q18f5O3Q13Q12Q18f6O3Q1;Q12Q18Q12Q13Q14Q12O1Q1MQ17O3Q19pB1128pB0120Q13Q14Q12O1Q1MQ1MO3g00DAQ12Q18O2pB0128f7f0f2O7pB0127f0O1pB2127pB0128Q13Q14Q12O1Q15f9f7Q1Nf6Q1AQ1CO1O2Q1Of5Q1AQ1CO1O2O4Q1VO3f9f8Q1SQ1Tf5f0O5pB0128i2:1bn0112:00020100f1O1pB212:pB0128Q13Q14Q12O1Q1<Q12O1Q1RO3Q1;Q14Q12O1Q1<Q12O1Q1>Q1?Q1Pf0O6Q1=Q1@Q1Qf0O2pB2127pB0128n0112:01020100f1O1pB212:pB0128pB0120pB0121pB0122pB0123i2;2IHpB012;pB0124f0O4pB0124o").
 Qed.
 
 Lemma detect_loop2_range : forall f s n r, detect_loop2 f s n = Some r -> r = Z_TEXT.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.AS Require Import ShapeAlg AsanA
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import Tac Arr Bytes ImageA RzCPS StoreFast FP SysStep ZBridge.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Startup_glue Sj_stage1_kit Pj_loc_kit Pj_os_kit.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow IcptSpec.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import Layout RT_iface RT_iface2 RT_iface3 D_defs D_kit D_clx D_rlkit D_libiface I_lkit Sj_rtf Sj_akit Sj_acps Sj_hkit Sj_new Sj_num_akit Sj_num_amem Sj_num_aframe Atp_fzwA Pj_lftoi1A Pj_rtkA Pj_defsA Pj_cpsA Pj_os_defsA Pj_mciA Pj_loc_akitA Pj_loc_getA Pj_os_put1A Pj_os_put2A Pj_os_put3A Pj_os_put4A Pj_os_xsputnA.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import B.Layout B.RT_iface B.RT_iface2 B.RT_iface3 B.D_defs B.D_kit B.D_clx B.D_rlkit B.D_libiface B.I_lkit B.Sj_rtf B.Sj_akit B.Sj_acps B.Sj_hkit B.Sj_new B.Sj_num_akit B.Sj_num_amem B.Sj_num_aframe B.Atp_fzwA BA.Pj_lftoi1A B.Pj_rtkA B.Pj_defsA B.Pj_cpsA B.Pj_os_defsA B.Pj_mciA B.Pj_loc_akitA B.Pj_loc_getA B.Pj_os_put1A B.Pj_os_put2A B.Pj_os_put3A B.Pj_os_put4A B.Pj_os_xsputnA.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import I_consts I_qck R_m2s F_achk.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import El_os_xsputnLA El_os_padA El_os_put4A El_ins_ifaceA.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Export El_os_defsA.

@@ -5,6 +5,8 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -362,12 +364,12 @@ Definition inflateInit_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
        | Some p => exists As,
            lx_post_env m m' s s' (iblocks None 0 p As) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_OK
-           /\ rw_cells psegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-           /\ zr_i R m' S (iblocks None 0 p As) (i_init za)
+           /\ Buffers.start (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S (iblocks None 0 p As) (i_init za)) m' ni ai no ao
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells psegs m' S) CB
        end.
 
 Definition inflateInit_stmt : Prop :=
@@ -443,7 +445,7 @@ Definition inflateEnd_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : 
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint Z_OK
-    /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j]).
+    /\ Buffers.released (rw_cells psegs m' S) CB.
 
 Definition inflateEnd_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

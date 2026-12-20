@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bignum/proofs/lib/Malloc/F_malloc_enframe.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 
@@ -14,6 +15,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Requ
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import MallocRep F_malloc_free F_malloc_fast.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_F_malloc_enframe () := "C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc7CeilWinAceil_window_holdsC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc7CeilWin;ceil_windowK47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01I47Corelib4Init5Logic2eq00C46Stdlib5Lists4List7forallbI47Corelib7Numbers7BinNums1Z00C:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc@F_malloc_enframe<WithCeiling07fold_fnC:9OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc@F_malloc_enframe<WithCeiling04zseqK47Corelib7Numbers7BinNums1Z01K47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
@@ -69,7 +72,8 @@ Definition fold_fn1 (s off : Z) : bool :=
 Definition fold_fn (s : Z) : bool := forallb (fold_fn1 s) (zseq 0 256).
 
 Lemma fold_check_true : forallb fold_fn (zseq 0 128) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_F_malloc_enframe ()) [] "p%1p'2g0000p,4CE__O1g001Vp,4CE__O1g0036g003PS10g0040S11O2g004PQ10g004jg005Fg005dg007Vg009Eg009cg00:AS12Q12Q12Q12Q12Q12Q12g00:fO1O1O1O1O1O1O1O1O2O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 
 Lemma forallb_zseq (f : Z -> bool) a n x : forallb f (zseq a n) = true -> 0 <= a -> a <= x < a + n -> f x = true.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).

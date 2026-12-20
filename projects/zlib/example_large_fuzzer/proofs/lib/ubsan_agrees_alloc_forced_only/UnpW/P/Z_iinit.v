@@ -1,6 +1,11 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -22,7 +27,7 @@ Local Notation wz := (Z_to_bv 64).
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 #[local] Transparent the_zapi.
 
-(* zlib 1.4 (a worker): a worker's 1.4 inflateInit_ walk (example_small template), ported
+(* zlib 1.4: the 1.4 inflateInit_ walk (example_small template), ported
    at the compress binary's addresses (same code at +0x2ec; malloc / zcalloc / zcfree unchanged). *)
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 
@@ -454,7 +459,8 @@ Section INIT.
         destruct HC as [H|[(b & Hb & Hr)|[H _]]]; [| pose proof (BLB _ Hb); pose proof (SEPB _ Hb)|]; repeat split; lia.
       + unfold wint, Z_OK. reflexivity.
       + exact ZPUB.
-      + rewrite ER. destruct zi_init_z as (EMSG & EADL & _ & _).
+      + cbv beta iota delta [Buffers.start Spatial.holds Private.direct Private.shadow].
+      rewrite ER. destruct zi_init_z as (EMSG & EADL & _ & _).
         exists (iinit_of (orc jkz)), (Z_irep.mkIL S A 0 0 0), None, p. cbn [il_S il_As il_Aw].
         split; [reflexivity|]. split; [reflexivity|]. split; [split; intros _; reflexivity|].
         split; [split; [|exact HIST]|].

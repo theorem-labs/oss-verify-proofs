@@ -42,8 +42,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YF0p.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q YG0t YF0m YF0q YF0w YE2k YCbp SegInstPB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable SegSyms SegList SegPa SegPaLib PaLibF SegObj SegGlob SegImg SegInstB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaLibF B.Prog.SegObj B.Prog.SegGlob B.Prog.SegImg B.Prog.SegInstB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require
 SegRecBase SegRecRest SegRecRo SegRecCells SegRecImg SegRecLtoi m_file_memchr reac_segconf_declared_d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require

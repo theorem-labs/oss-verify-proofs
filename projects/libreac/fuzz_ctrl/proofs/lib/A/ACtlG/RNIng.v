@@ -86,7 +86,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame OSSVerify.Proofs.librea
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Cells OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcIdentModel.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_identity_ingest_c.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_identity_ingestF.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.RNIng OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.RNIngFon.
@@ -365,9 +365,9 @@ Proof.
   assert (Vimg : forall lo n, 0x10000 <= lo -> 0 <= n -> lo + n <= 0x5fe000 ->
             A.ProgBridge.range_visible (Reusable.YA0n.w_H W3) lo n).
   { intros lo n H1 H2 H3.
-    apply (A.ProgBridge.range_visible_sub _ A.Prog.ImgBounds.IMG_LO
-             (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO) lo n (A.ProgBridge.img_vis_W W3));
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+    apply (A.ProgBridge.range_visible_sub _ B.Prog.ImgBounds.IMG_LO
+             (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO) lo n (A.ProgBridge.img_vis_W W3));
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   assert (Vp : A.ProgBridge.range_visible (Reusable.YA0n.w_H W3) p len).
   { destruct Hploc as [[H1 H2] | [H1 H2]].
     - exact (A.ProgWorldVisHeap.heap_vis B LAWS ly3 S3 W3 mem3 md3 phi _ p len HAR Hphi_in H1 ltac:(lia)).
@@ -534,9 +534,9 @@ Proof.
   assert (E26 : lib.Reusable.YK11.getr R' 26 = lib.Reusable.YK11.getr regs3 26) by (unfold R'; reflexivity).
   assert (E3 : lib.Reusable.YK11.getr R' 3 = lib.Reusable.YK11.getr regs3 3) by (unfold R'; reflexivity).
   assert (E4 : lib.Reusable.YK11.getr R' 4 = lib.Reusable.YK11.getr regs3 4) by (unfold R'; reflexivity).
-  assert (E2a : lib.A.Reusable.YK11.getr R' 2 = lib.A.Reusable.YK11.getr regs3 2) by (unfold R'; reflexivity).
-  assert (E3a : lib.A.Reusable.YK11.getr R' 3 = lib.A.Reusable.YK11.getr regs3 3) by (unfold R'; reflexivity).
-  assert (E4a : lib.A.Reusable.YK11.getr R' 4 = lib.A.Reusable.YK11.getr regs3 4) by (unfold R'; reflexivity).
+  assert (E2a : lib.B.Reusable.YK11.getr R' 2 = lib.B.Reusable.YK11.getr regs3 2) by (unfold R'; reflexivity).
+  assert (E3a : lib.B.Reusable.YK11.getr R' 3 = lib.B.Reusable.YK11.getr regs3 3) by (unfold R'; reflexivity).
+  assert (E4a : lib.B.Reusable.YK11.getr R' 4 = lib.B.Reusable.YK11.getr regs3 4) by (unfold R'; reflexivity).
   assert (E10 : lib.Reusable.YK11.getr R' 10 = Z_to_bv 64 1).
   { transitivity (Z_to_bv 64 (fst (lib.Prog.RcIdentModel.ING (A.Prog.SlotModel.RID (A.ACtlCut.c_in cx) b) ad pb)));
       [unfold R'; reflexivity | rewrite HING1; reflexivity]. }

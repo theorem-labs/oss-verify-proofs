@@ -24,6 +24,7 @@
    - A body walk of lib/A/Bz (its own copy of `evt`) is read the same way (srr_of_canon_bz). *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMrt_lift.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image); by hand, comments only: fm_wx's comment says what the lemma is (the A comment's note on an old build of another tree no longer applies), and lib/AU/Bz. The comment lines above describe how lib/A/Rt/FMrt_lift.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -31,14 +32,14 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0s YK15 YK18 YP09 YK04 YK0i YK14 YP03 YA0i YA0n YA0o YG00 YG0a YG01 YG0f YG0v YG0n YG0d YI04 YK06 YM05.
 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrncmpFmh.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrncmpFmh.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt.Img0.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.MState.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.RegisterBridge.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.ImageA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -48,7 +49,7 @@ Module LE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Exec.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

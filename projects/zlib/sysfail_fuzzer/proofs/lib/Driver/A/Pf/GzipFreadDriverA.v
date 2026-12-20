@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFread Require Spec EntryAsan Asan.
 From Stdlib Require Import List ZArith Lia Strings.String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Walk RunConst MState PropExec ZBridge Image Mem Cells.
@@ -58,18 +59,7 @@ Module Slot := Setup.Slot.
 Module Driver := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.DriverOperationsA.
 Section Arm.
 Context {rc:runConstT} (resv:list (Z*Z)).
-Definition callee_when (domain:actxA->DS->(word->option byte)->gzst->Z->Z->Prop) : Prop :=
-  forall F FB R (d:DS) s m c sv idx e g p (overflow:bool) size items
-    (a4 a5 a6 a7 rresult rerr t0 t1 t2 t3 t4 t5 t6:word) fr fc,
-  actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> Blocks.ablk FB (FB+1024) -> fpA F R -> length sv=13%nat ->
-  MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d ->
-  SA_A37_proof.src37 d c idx e g p -> frm0 fc -> domain F d m g size items ->
-  (if overflow then size=4294967297 /\ items=4294967296 else 0<=size<=16 /\ 0<=items<=4096 /\ size*items<=32768) ->
-  Call.spills F overflow size items m ->
-  let shown:=(fun n:Z=>if overflow then 0 else n) in
-  impl R (GzipFreadModel.read resv size items g d) s (Call.returned F FB sv idx (DslState.h_n e) p overflow size items R d m)
-    (MS (arm_regsSA F FB (wz (FB+256)) (pc 0x4afc) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz buf) (wz size)
-      (wz items) (wz p) a4 a5 a6 a7 (wz p) (wz (Z.b2z overflow)) (wz (shown size)) rresult rerr (wz items) t3 t4 t5 t6) fr (wz AddrAS.f_gzfread) fc None m (seg_rom image)).
+Definition callee_when := EntryAsan.callee_when resv.
 Definition callee_for (domain:gzst->Z->Z->Prop) := callee_when (fun _ _ _ g size items=>domain g size items).
 Definition callee (domain:gzst->Prop) := callee_for (fun g _ _=>domain g).
 Lemma operand_range (z n:Z) (overflow:bool) : 0<=z<=16 -> 0<=n<=4096 ->
@@ -83,7 +73,8 @@ Proof.
 Qed.
 Lemma site_when (domain:actxA->DS->(word->option byte)->gzst->Prop)
     (keep:forall F FB d m mx g,presFA AI (arm_ctxA F FB) (winArmSA F FB) m mx -> glob_shzSA mx -> domain F d m g -> domain F d mx g)
-    (native:callee_when (fun F d m g _ _=>domain F d m g)) : Op.live_when resv domain.
+    (service : GzipFread.Spec.contract
+      (GzipFread.Asan.image resv (fun F d m g _ _=>domain F d m g))) : Op.live_when resv domain.
 Proof.
   unfold Op.live_when.
   intros F FB R0 d0 m0 sv R d s m c idx e g byte count overflow p ra t0 t1 t2 b1 b2 b3 b4 b5 b6 b7 s6 s7 s10 t3 t4 t5 t6 fr fc
@@ -104,14 +95,14 @@ Proof.
   eapply (Call.read_call resv F FB sv idx (DslState.h_n e) p overflow size items R0 d0 m0 R d s mx g b4 b5 b6 b7 (wz count) s10
     t0 t1 t2 t3 t4 t5 t6 fr fc);try solve [eassumption|lia].
   - eapply ASpPresSA.presFA_trans;eassumption.
-  - eapply native;try eassumption. eapply keep;[exact kept|exact (minv_glob_shzSA lr hp AI _ _ _ _ _ (ex_intro _ _ mem'))|exact owned].
+  - eapply (GzipFread.Asan.lower resv _ service);try eassumption. eapply keep;[exact kept|exact (minv_glob_shzSA lr hp AI _ _ _ _ _ (ex_intro _ _ mem'))|exact owned].
 Qed.
 Lemma site domain (native:callee domain) : Op.live_site resv domain.
-Proof. eapply site_when;[intros;assumption|exact native]. Qed.
+Proof. eapply site_when;[intros;assumption|apply GzipFread.Asan.lift;exact native]. Qed.
 Lemma site_ctx domain (native:callee_when (fun F d m g _ _=>Op.runtime resv F d m g /\ domain g)) :
   Op.live_when resv (fun F d m g=>Op.runtime resv F d m g /\ domain g).
 Proof.
-  eapply site_when;[|exact native]. intros F FB d m mx g writes shadow (runtime & tag). split;[eapply Op.runtime_kept;eassumption|exact tag].
+  eapply site_when;[|apply GzipFread.Asan.lift;exact native]. intros F FB d m mx g writes shadow (runtime & tag). split;[eapply Op.runtime_kept;eassumption|exact tag].
 Qed.
 Theorem fread_from_callee (native:callee (fun _=>True)) : Driver.operation resv 40%N.
 Proof. apply Op.fread,site;exact native. Qed.
@@ -125,7 +116,7 @@ Proof.
 Qed.
 Theorem wrong_mode : Op.with_scope resv (fun g=>gz_mode g<>GZ_READ).
 Proof.
-  apply Op.for_handles,site. unfold callee,callee_for,callee_when. intros.
+  apply Op.for_handles,site. unfold callee,callee_for,callee_when, EntryAsan.callee_when. intros.
   eapply GzipFreadWrongModeA.read;eassumption.
 Qed.
 End Arm.

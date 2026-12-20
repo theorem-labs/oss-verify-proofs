@@ -7,7 +7,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Im
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import FillWinModel TreeModel CompressModel FlushBlockModel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import RefDeflateRel RefDeflSafeZ RefDeflSafeT RefDeflSafeG RefDeflSafeFBT RefDeflSafeFB RefDeflSafeW RefDeflSafeLW RefDeflSafeF RefDeflSafeLF.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import RefDeflFastM RefDeflFast1 RefDeflFast6 RefDeflSlow2 RefDeflSlow6 RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 RefDeflSafeL2 RefDeflSafeL5.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import BoundArith BoundDefs BoundCost BoundFw BoundTfb BoundMc DeflateRc.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import BoundArith.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require Import BoundDefs BoundCost BoundFw BoundTfb BoundMc DeflateRc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

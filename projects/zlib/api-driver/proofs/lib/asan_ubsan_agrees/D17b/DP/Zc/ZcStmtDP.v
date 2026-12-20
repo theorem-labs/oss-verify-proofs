@@ -49,6 +49,8 @@
 
 
  *)
+(* Modified by Theorem Labs, 2026-12. Share the output cells and reported lengths. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Output.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require ZIface DeflateState InflateState Deflate InflateHead.
@@ -104,13 +106,10 @@ Section ZcStmtDP.
       /\ d' = sd_alloc_n d (d_alloc_n d') /\ d_alloc_n d <= d_alloc_n d' <= d_alloc_n d + ZC_TICKS
       /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m' d'
       /\ mem_inv psegs m' /\ stk psegs m' lo (bv_unsigned sp) /\ rw_cells psegs m' RERRNO [C4 errv'] /\ rauxv_ok m' ab
-      /\ zlength out <= dcap /\ Forall (fun b => 0 <= b < 256) out
-      /\ rw_cells psegs m' dst [CB (length out) (to_bytes out); CB (Z.to_nat (dcap - zlength out)) junk']
-      /\ rw_cells psegs m' dlc [C8 (Z_to_bv 64 dlen')]
-      /\ (slc <> 0 -> rw_cells psegs m' slc [C8 (Z_to_bv 64 slen')])
-      /\ rpres LB (bv_unsigned sp) (zcX dst dcap dlc slc) m m'
-      (* the scalars the arm prints / copies by: C's int return, *destLen = the bytes written, *sourceLen consumed *)
-      /\ -2^31 <= rcv < 2^31 /\ dlen' = zlength out /\ 0 <= slen' < 2^64.
+      /\ Output.result (Output.cells (seg_rom psegs) psegs
+           cells_wf cells_bytes cells_size)
+           CB C8 Output.Encode dst dcap dlc slc m' out junk' rcv dlen' slen'
+           (Some (rpres LB (bv_unsigned sp) (zcX dst dcap dlc slc) m m')).
 
   (** zlib 1.4 (model move M3,                  ): uncompress2's return shape. It is [zc_post] but for the line on
       *destLen: 1.4's uncompress2_z leaves *destLen alone when inflateInit fails (rc <> 0, no output, *destLen =
@@ -128,12 +127,10 @@ Section ZcStmtDP.
       /\ d' = sd_alloc_n d (d_alloc_n d') /\ d_alloc_n d <= d_alloc_n d' <= d_alloc_n d + ZC_TICKS
       /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m' d'
       /\ mem_inv psegs m' /\ stk psegs m' lo (bv_unsigned sp) /\ rw_cells psegs m' RERRNO [C4 errv'] /\ rauxv_ok m' ab
-      /\ zlength out <= dcap /\ Forall (fun b => 0 <= b < 256) out
-      /\ rw_cells psegs m' dst [CB (length out) (to_bytes out); CB (Z.to_nat (dcap - zlength out)) junk']
-      /\ rw_cells psegs m' dlc [C8 (Z_to_bv 64 dlen')]
-      /\ (slc <> 0 -> rw_cells psegs m' slc [C8 (Z_to_bv 64 slen')])
-      /\ rpres LB (bv_unsigned sp) (zcX dst dcap dlc slc) m m'
-      /\ -2^31 <= rcv < 2^31 /\ (rcv = 0 -> dlen' = zlength out) /\ 0 <= dlen' <= dcap /\ 0 <= slen' < 2^64.
+      /\ Output.result (Output.cells (seg_rom psegs) psegs
+           cells_wf cells_bytes cells_size)
+           CB C8 Output.Decode dst dcap dlc slc m' out junk' rcv dlen' slen'
+           (Some (rpres LB (bv_unsigned sp) (zcX dst dcap dlc slc) m m')).
 
   (** compress2(dest = dst, destLen = dlc, source = src, sourceLen = |inb|, level): THE MODEL is
       [zliftD raw_malloc raw_free req_zc G0 (fun hk => compress2_m hk dlen inb level) d] (gs DslSpec/ZArmsD.opD_compress) *)

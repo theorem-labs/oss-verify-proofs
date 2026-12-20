@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require PenvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require SA_s0kit.
@@ -20,7 +22,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA Driver
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRestoreA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 Import ListNotations. Open Scope Z_scope.
 Local Notation librep := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA.
@@ -40,7 +42,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS ArmBudLemSA ZliftSExitSoA LocPin0SA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AProto AFpZone.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require PinnedGzipCloseA ArmFrameKitSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmFrameKitSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require ClosePreparationA CloseReturnA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 Import CloseModel.
@@ -49,7 +51,7 @@ Definition address k := match k with Generic=>OSSVerify.Proofs.zlib.sysfail_fuzz
 Section Call.
  Context {rc:runConstT}.
  Variable resv:list (Z*Z).
- Variables (comp:PinnedGzipCloseA.compress resv) (init:PinnedGzipCloseA.initialize resv).
+ Variables (comp:CloseAsan.compress resv) (init:CloseAsan.initialize resv).
  Definition native_post := @GzCloseFullSA.gzclose_post_sA rc (GzCallInstSA.gzc_AHEAPA AI) (GzCallInstSA.gzc_apresA AI)
       GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_sched_fpA GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_cellsA
       GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_sys_fpA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA depth.
@@ -65,16 +67,16 @@ Section Call.
  Proof.
    intros mode range pin pre. pose proof (MState.unsigned_lit p ltac:(lia)) as value.
    unfold GzCloseFullSA.gzclose_zA. rewrite (CloseModel.selects _ k g mode). destruct k.
-   - apply (PinnedGzipCloseA.close resv comp init);easy.
-   - apply (PinnedGzipCloseA.reader resv);easy.
-   - apply (PinnedGzipCloseA.writer resv comp init);easy.
+   - apply (CloseAsan.close resv comp init);easy.
+   - apply (CloseAsan.reader resv);easy.
+   - apply (CloseAsan.writer resv comp init);easy.
  Qed.
 
  Lemma call k F FB RNG d s m c LA LBL i e g p ra gp t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7
      s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc :
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk FB (FB+1024) -> fpA F RNG ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.MemInvAo librep hp AI (arm_ctxA F FB) RNG d s m c LA LBL (wz (zt_errno (d_t d))) ->
-  dinv d -> SA_A37_proof.src37 d c i e g p -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
+  dinv d -> ShadowGzipHandle.source d c i e g p -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
   bv_unsigned ra mod 2=0 -> frm0 fc -> DriverRuntimeKitA.kit m -> d_alloc_n d+GZCLOSE_TICKS_S<2^31 -> accepts k g ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA RNG (GzCloseFullSA.gzclose_zA resv g d) s
   (fun r sx Rx ms =>

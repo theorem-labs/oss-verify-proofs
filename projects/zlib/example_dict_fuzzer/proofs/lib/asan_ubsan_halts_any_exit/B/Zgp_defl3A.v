@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
                                                   
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -140,7 +142,11 @@ Proof.
   - exact ROOM.
   - exact Hc.
   - intros c1 (Σ' & Hc1 & ZS'). clear Hc.
-    destruct (ASTA_unpack RT Σ' _ _ c1 Hc1) as (ms1 & (v & m1 & RST & RA & PRES & -> & DR1 & DOUT1) & Hc1'). clear Hc1.
+    destruct (ASTA_unpack RT Σ' _ _ c1 Hc1) as (ms1 & (v & m1 & RST & Returned) & Hc1'). clear Hc1.
+    ReturnFrame.shadow_return Returned.
+    destruct Returned as (RA & PRES & EV & Block).
+    unfold ReturnFrame.status in EV. subst v.
+    ReturnFrame.read_block Block. destruct Block as [DR1 DOUT1].
     destruct RST as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F1 & fc1 & ->).
     rewrite EU in RA, PRES. rewrite (ret_pc_even 0x8ad8c) in Hc1' by lia.
     pose proof (dinvG_call RT Σ0 L flush inp rest0 lo r me AF CTX Σ Σ' c (ZA_HUFF_COSTG L X) X _ m m1 (fst (deflate_huff X flush)) _ DI0 eq_refl RA ZS' PRES
@@ -194,7 +200,11 @@ Proof.
   - exact ROOM.
   - exact Hc.
   - intros c1 (Σ' & Hc1 & ZS'). clear Hc.
-    destruct (ASTA_unpack RT Σ' _ _ c1 Hc1) as (ms1 & (v & m1 & RST & RA & PRES & -> & DR1 & DOUT1) & Hc1'). clear Hc1.
+    destruct (ASTA_unpack RT Σ' _ _ c1 Hc1) as (ms1 & (v & m1 & RST & Returned) & Hc1'). clear Hc1.
+    ReturnFrame.shadow_return Returned.
+    destruct Returned as (RA & PRES & EV & Block).
+    unfold ReturnFrame.status in EV. subst v.
+    ReturnFrame.read_block Block. destruct Block as [DR1 DOUT1].
     destruct RST as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F1 & fc1 & ->).
     rewrite EU in RA, PRES. rewrite (ret_pc_even 0x8adc0) in Hc1' by lia.
     pose proof (dinvG_call RT Σ0 L flush inp rest0 lo r me AF CTX Σ Σ' c (ZA_RLE_COSTG L X) X _ m m1 (fst (deflate_rle X flush)) _ DI0 eq_refl RA ZS' PRES
@@ -258,10 +268,10 @@ Proof.
 intros __ c X HC0 HC SYE BP A0.
 intros x10.
 destruct (BP) as [OL [RAI [RLA [RST [PT PF]]]]].
-assert (EC : ((@Zgp_defl_path2.blk_cond X flush) = (@orb (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))))).
+assert (EC : ((@Zgp_defl_path2.blk_cond X flush) = (@orb (@negb (@Z.eqb (@ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))))).
 {
-  change ((@orb (@orb (@negb (@Z.eqb (@DeflateState.cs_avail_in (@DeflateState.ds_strm X)) 0%Z)) (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) = (@orb (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE)))))).
-  refine (@eq_ind_r Z 0%Z (fun (z : Z) => ((@orb (@orb (@negb (@Z.eqb z 0%Z)) (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) = (@orb (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))))) _ (@DeflateState.cs_avail_in (@DeflateState.ds_strm X)) A0); cbv beta.
+  change ((@orb (@orb (@negb (@Z.eqb (@cs_avail_in (@ds_strm X)) 0%Z)) (@negb (@Z.eqb (@ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) = (@orb (@negb (@Z.eqb (@ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE)))))).
+  refine (@eq_ind_r Z 0%Z (fun (z : Z) => ((@orb (@orb (@negb (@Z.eqb z 0%Z)) (@negb (@Z.eqb (@ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) = (@orb (@negb (@Z.eqb (@ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))))) _ (@cs_avail_in (@ds_strm X)) A0); cbv beta.
   reflexivity.
 }
 refine (@Zgp_defl_blocksA.defl_blk98G RT AF Σ0 L flush inp rest0 lo r me CTX __ c (@Zgp_deflA.CK RT PMc POST __) X x10 A0 RLA RST ?[g1] ?[g2] ?[g3]).
@@ -269,17 +279,17 @@ refine (@Zgp_defl_blocksA.defl_blk98G RT AF Σ0 L flush inp rest0 lo r me CTX __
   intros C.
   refine (@asmg3_run __ c X HC0 HC SYE BP ?[g4]).
   [g4]: {
-    refine (@eq_ind_r bool (@orb (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) (fun (b : bool) => (b = true)) _ (@Zgp_defl_path2.blk_cond X flush) EC); cbv beta.
+    refine (@eq_ind_r bool (@orb (@negb (@Z.eqb (@ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) (fun (b : bool) => (b = true)) _ (@Zgp_defl_path2.blk_cond X flush) EC); cbv beta.
     exact C.
   }
 }
 [g2]: {
   intros C F0.
-  assert (f : ((@Zgp_defl_path2.ole R X) /\ ((((-2)%Z <= (@DeflateState.ds_wrap X))%Z /\ ((@DeflateState.ds_wrap X) <= 2%Z)%Z) /\ ((@not ((@DeflateState.ds_wrap X) = 2%Z)) /\ ((forall (_ : (@not (flush = 4%Z))), (R = (@pair DeflateState.deflate_state Z X 0%Z))) /\ ((forall (_ : (flush = 4%Z)), (forall (_ : ((@DeflateState.ds_wrap X) <= 0%Z)%Z), (R = (@pair DeflateState.deflate_state Z X 1%Z)))) /\ (forall (_ : (flush = 4%Z)), (forall (_ : (0%Z < (@DeflateState.ds_wrap X))%Z), (let s2 :DeflateState.deflate_state := (@DeflateLz.flush_pending (@Z_defl_model.put_adler X)) in ((0%Z <= (@DeflateState.ds_pending X))%Z /\ ((((@DeflateState.ds_pending X) + 4%Z)%Z <= ((@Zp_drep.dl_lb L) * 4%Z)%Z)%Z /\ (((0%Z <= (@DeflateState.cs_adler (@DeflateState.ds_strm X)))%Z /\ ((@DeflateState.cs_adler (@DeflateState.ds_strm X)) < (@Z.pow 2%Z 64%Z))%Z) /\ (((@DeflateState.ds_lit_bufsize X) = (@Zp_drep.dl_lb L)) /\ (((0%Z <= (@DeflateState.cs_avail_out (@DeflateState.ds_strm X)))%Z /\ ((@DeflateState.cs_avail_out (@DeflateState.ds_strm X)) < (@Z.pow 2%Z 31%Z))%Z) /\ ((@DeflateSafe.fp_ok (@Z_defl_model.put_adler X)) /\ (((@DeflateState.ds_wrap s2) = (@DeflateState.ds_wrap X)) /\ (((0%Z <= (@DeflateState.ds_pending s2))%Z /\ ((@DeflateState.ds_pending s2) < (@Z.pow 2%Z 64%Z))%Z) /\ ((@Zgp_defl_path2.ole R s2) /\ ((forall (_ : ((@DeflateState.ds_pending s2) = 0%Z)), (R = (@pair DeflateState.deflate_state Z (@DeflateState.set_wrap s2 (@Z.opp (@DeflateState.ds_wrap s2))) 1%Z))) /\ (forall (_ : (@not ((@DeflateState.ds_pending s2) = 0%Z))), (R = (@pair DeflateState.deflate_state Z (@DeflateState.set_wrap s2 (@Z.opp (@DeflateState.ds_wrap s2))) 0%Z)))))))))))))))))))))).
+  assert (f : ((@Zgp_defl_path2.ole R X) /\ ((((-2)%Z <= (@ds_wrap X))%Z /\ ((@ds_wrap X) <= 2%Z)%Z) /\ ((@not ((@ds_wrap X) = 2%Z)) /\ ((forall (_ : (@not (flush = 4%Z))), (R = (@pair deflate_state Z X 0%Z))) /\ ((forall (_ : (flush = 4%Z)), (forall (_ : ((@ds_wrap X) <= 0%Z)%Z), (R = (@pair deflate_state Z X 1%Z)))) /\ (forall (_ : (flush = 4%Z)), (forall (_ : (0%Z < (@ds_wrap X))%Z), (let s2 :deflate_state := (@flush_pending (@Z_defl_model.put_adler X)) in ((0%Z <= (@ds_pending X))%Z /\ ((((@ds_pending X) + 4%Z)%Z <= ((@Zp_drep.dl_lb L) * 4%Z)%Z)%Z /\ (((0%Z <= (@cs_adler (@ds_strm X)))%Z /\ ((@cs_adler (@ds_strm X)) < (@Z.pow 2%Z 64%Z))%Z) /\ (((@ds_lit_bufsize X) = (@Zp_drep.dl_lb L)) /\ (((0%Z <= (@cs_avail_out (@ds_strm X)))%Z /\ ((@cs_avail_out (@ds_strm X)) < (@Z.pow 2%Z 31%Z))%Z) /\ ((@DeflateSafe.fp_ok (@Z_defl_model.put_adler X)) /\ (((@ds_wrap s2) = (@ds_wrap X)) /\ (((0%Z <= (@ds_pending s2))%Z /\ ((@ds_pending s2) < (@Z.pow 2%Z 64%Z))%Z) /\ ((@Zgp_defl_path2.ole R s2) /\ ((forall (_ : ((@ds_pending s2) = 0%Z)), (R = (@pair deflate_state Z (@set_wrap s2 (@Z.opp (@ds_wrap s2))) 1%Z))) /\ (forall (_ : (@not ((@ds_pending s2) = 0%Z))), (R = (@pair deflate_state Z (@set_wrap s2 (@Z.opp (@ds_wrap s2))) 0%Z)))))))))))))))))))))).
   {
     refine (PF ?[g5]).
     [g5]: {
-      refine (@eq_ind_r bool (@orb (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) (fun (b : bool) => (b = false)) _ (@Zgp_defl_path2.blk_cond X flush) EC); cbv beta.
+      refine (@eq_ind_r bool (@orb (@negb (@Z.eqb (@ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) (fun (b : bool) => (b = false)) _ (@Zgp_defl_path2.blk_cond X flush) EC); cbv beta.
       exact C.
     }
   }
@@ -292,7 +302,7 @@ refine (@Zgp_defl_blocksA.defl_blk98G RT AF Σ0 L flush inp rest0 lo r me CTX __
   [g6]: {
     refine (PF ?[g7]).
     [g7]: {
-      refine (@eq_ind_r bool (@orb (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) (fun (b : bool) => (b = false)) _ (@Zgp_defl_path2.blk_cond X flush) EC); cbv beta.
+      refine (@eq_ind_r bool (@orb (@negb (@Z.eqb (@ds_lookahead X) 0%Z)) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) (fun (b : bool) => (b = false)) _ (@Zgp_defl_path2.blk_cond X flush) EC); cbv beta.
       exact C.
     }
   }
@@ -310,8 +320,8 @@ refine (@Zgp_defl_blocksA.defl_blk90G RT Σ0 L flush inp rest0 lo r me CTX __ c 
   intros AN.
   refine (@asmg3_run __ c X HC0 HC SYE BP ?[g3]).
   [g3]: {
-    change ((@orb (@orb (@negb (@Z.eqb (@DeflateState.cs_avail_in (@DeflateState.ds_strm X)) 0%Z)) (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) = true).
-    assert (H : (false = (@Z.eqb (@DeflateState.cs_avail_in (@DeflateState.ds_strm X)) 0%Z))).
+    change ((@orb (@orb (@negb (@Z.eqb (@cs_avail_in (@ds_strm X)) 0%Z)) (@negb (@Z.eqb (@ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) = true).
+    assert (H : (false = (@Z.eqb (@cs_avail_in (@ds_strm X)) 0%Z))).
     {
       symmetry.
       assert (H : (forall (x : Z), (forall (y : Z), (forall (_ : (@not (x = y))), ((@Z.eqb x y) = false))))).
@@ -320,9 +330,9 @@ refine (@Zgp_defl_blocksA.defl_blk90G RT Σ0 L flush inp rest0 lo r me CTX __ c 
         destruct ((@Z.eqb_neq x y)) as [x0 x1].
         exact x1.
       }
-      exact (H (@DeflateState.cs_avail_in (@DeflateState.ds_strm X)) 0%Z AN).
+      exact (H (@cs_avail_in (@ds_strm X)) 0%Z AN).
     }
-    refine (@eq_ind bool false (fun (b : bool) => ((@orb (@orb (@negb b) (@negb (@Z.eqb (@DeflateState.ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@ZIface.Z_NO_FLUSH))) (@negb (@Z.eqb (@DeflateState.ds_status X) (@DeflateState.FINISH_STATE))))) = true)) _ (@Z.eqb (@DeflateState.cs_avail_in (@DeflateState.ds_strm X)) 0%Z) H); cbv beta.
+    refine (@eq_ind bool false (fun (b : bool) => ((@orb (@orb (@negb b) (@negb (@Z.eqb (@ds_lookahead X) 0%Z))) (@andb (@negb (@Z.eqb flush (@Z_NO_FLUSH))) (@negb (@Z.eqb (@ds_status X) (@FINISH_STATE))))) = true)) _ (@Z.eqb (@cs_avail_in (@ds_strm X)) 0%Z) H); cbv beta.
     reflexivity.
   }
 }

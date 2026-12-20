@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
@@ -7,14 +8,14 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlib
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU Require ZtInvU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ArmStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 Local Open Scope Z_scope.
 
 Definition selected c i n p :=
  nth_error (mv_h c) (N.to_nat i)=Some (K_GZ,p,n) /\
  forall j n', (j<16)%nat -> nth_error (mv_h c) j=Some (K_GZ,p,n') -> j=N.to_nat i.
 
-Lemma unique d c i e g p : SA_A37_proof.src37 d c i e g p ->
+Lemma unique d c i e g p : ShadowGzipHandle.source d c i e g p ->
  hs_rel LibRepA.hpA (d_h d) (mv_h c) -> length (d_h d)=16%nat ->
  LibRepA.slot_words_apartA (d_h d) (ArmStmtSA.pws c) -> selected c i (h_n e) p.
 Proof.
@@ -39,7 +40,7 @@ Proof.
  unfold ArmStmtSA.pws. rewrite nth_error_map,hit. reflexivity.
 Qed.
 
-Lemma mode d c i e g p : SA_A37_proof.src37 d c i e g p -> length (d_h d)=16%nat -> ZtInvU.ztinv d ->
+Lemma mode d c i e g p : ShadowGzipHandle.source d c i e g p -> length (d_h d)=16%nat -> ZtInvU.ztinv d ->
  (GzStateS.gz_mode g=GzStateS.GZ_READ /\ h_n e=GZ_R) \/ (GzStateS.gz_mode g=GzStateS.GZ_WRITE /\ h_n e=GZ_W).
 Proof.
  intros (_ & si & _ & _ & hg & eq & _) len zt.

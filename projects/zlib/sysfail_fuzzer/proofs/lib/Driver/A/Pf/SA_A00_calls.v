@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -64,8 +65,8 @@ Section SA0Calls.
                          FR (wz SA0_ENTRY) fc None m (seg_rom psegsAS)).
   Proof using Type.
     intros until x31. intros K.
-    apply sa0_c0. apply zlibVersion_siteSA. s_retA.
-    apply sa0_c1. apply zlibCompileFlags_siteSA. s_retA.
+    apply sa0_c0. apply Asan.version. s_retA.
+    apply sa0_c1. apply Asan.flags. s_retA.
     apply sa0_c2. exact K.
   Qed.
 

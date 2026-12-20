@@ -8,24 +8,26 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Exec MonadX CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import DrvAgree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.CkP Require Import RegsFull BridgeKit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Plain Require Import PImg StdioFiles.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface RDriver_facts U2Kit U2Seg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Plain Require RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad CMonad CMonadX Stdio Harness Prog ProgC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require HarnessC Client.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Plain Require Import RunDraw.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.S7LibStmt OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Exec MonadX CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require Import RegsFull.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.CkP Require Import BridgeKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg StdioFiles.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface RDriver_facts.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Plain Require Import U2Kit U2Seg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad CMonad CMonadX Stdio Harness Prog ProgC.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require HarnessC Client.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.S7LibStmt OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
-(* kitfix4 alias stage: Module OZ := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase expanded *)
+(* kitfix4 alias stage: Module OZ := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase expanded *)
 
 Lemma outside_Forall : forall (P : Z * Z -> Prop) (W : list (Z * Z)) x,
   Forall P W -> (forall iv, P iv -> ~ (fst iv <= x < snd iv)) -> outside W x.
@@ -41,10 +43,10 @@ Qed.
 
 (* 1.4: uncompress2_z does not save s5, so the S7 end-register list is S_ENTRY5 = s5 :: S_ENTRY (S7LibStmt). *)
 Lemma sregs_entry_eq : forall (R : bvmap 5 word) (x21 x22 x23 x24 x25 x26 x27 : word),
-  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.sregs R OL.S_ENTRY5 = [bv_unsigned x21; bv_unsigned x22; bv_unsigned x23; bv_unsigned x24; bv_unsigned x25; bv_unsigned x26; bv_unsigned x27] ->
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.sregs R OL.S_ENTRY5 = [bv_unsigned x21; bv_unsigned x22; bv_unsigned x23; bv_unsigned x24; bv_unsigned x25; bv_unsigned x26; bv_unsigned x27] ->
   OP.getr R 21 = x21 /\ OP.getr R 22 = x22 /\ OP.getr R 23 = x23 /\ OP.getr R 24 = x24 /\ OP.getr R 25 = x25 /\ OP.getr R 26 = x26 /\ OP.getr R 27 = x27.
 Proof.
-  intros R x21 x22 x23 x24 x25 x26 x27 H. unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.sregs, OL.S_ENTRY5, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY in H. cbn [map app] in H.
+  intros R x21 x22 x23 x24 x25 x26 x27 H. unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.sregs, OL.S_ENTRY5, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY in H. cbn [map app] in H.
   injection H as H21 H22 H23 H24 H25 H26 H27. repeat split; apply bv_eq; assumption.
 Qed.
 
@@ -73,7 +75,7 @@ Lemma zc_regs_mkR : forall (R : bvmap 5 word) (u : Z) (v0 v1 v2 v3 v4 g3 g4 g21 
   let R' := mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 in
   OP.getr R' 2 = Z_to_bv 64 (u + 160) ->
   OP.getr R' 8 = v0 -> OP.getr R' 9 = v1 -> OP.getr R' 18 = v2 -> OP.getr R' 19 = v3 -> OP.getr R' 20 = v4 -> OP.getr R' 21 = OP.getr R 21 ->
-  (forall r : reg, In r ([3; 4]%bv ++ OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY) -> OP.getr R' r = OP.getr R r) ->
+  (forall r : reg, In r ([3; 4]%bv ++ OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY) -> OP.getr R' r = OP.getr R r) ->
   OP.getr R 3 = g3 -> OP.getr R 4 = g4 -> OP.getr R 21 = g21 -> OP.getr R 22 = g22 -> OP.getr R 23 = g23 -> OP.getr R 24 = g24 ->
   OP.getr R 25 = g25 -> OP.getr R 26 = g26 -> OP.getr R 27 = g27 ->
   x2 = Z_to_bv 64 (u + 160) /\ x8 = v0 /\ x9 = v1 /\ x18 = v2 /\ x19 = v3 /\ x20 = v4 /\ x21 = g21
@@ -84,15 +86,15 @@ Proof.
     as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12 & H13 & H14 & H15 & H16 & H17 & H18 & H19 & H20
         & H21 & H22 & H23 & H24 & H25 & H26 & H27 & H28 & H29 & H30 & H31).
   fold R' in H2, H3, H4, H8, H9, H18, H19, H20, H21, H22, H23, H24, H25, H26, H27.
-  assert (K : forall r : reg, In r ([3; 4]%bv ++ OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY) -> OP.getr R' r = OP.getr R r) by exact ZK.
-  pose proof (K 3%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K3.
-  pose proof (K 4%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K4.
-  pose proof (K 22%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K22.
-  pose proof (K 23%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K23.
-  pose proof (K 24%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K24.
-  pose proof (K 25%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K25.
-  pose proof (K 26%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K26.
-  pose proof (K 27%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K27.
+  assert (K : forall r : reg, In r ([3; 4]%bv ++ OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY) -> OP.getr R' r = OP.getr R r) by exact ZK.
+  pose proof (K 3%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K3.
+  pose proof (K 4%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K4.
+  pose proof (K 22%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K22.
+  pose proof (K 23%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K23.
+  pose proof (K 24%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K24.
+  pose proof (K 25%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K25.
+  pose proof (K 26%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K26.
+  pose proof (K 27%bv ltac:(unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.S_ENTRY; cbn [In app]; auto 10)) as K27.
   repeat split; congruence.
 Qed.
 

@@ -6,7 +6,8 @@
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.api_driver.images Require Plain Ubsan Asan AsanUbsan.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.World Require Src_zlib_checksum_fuzzer_dsl.
-From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.World Require Tgt_checksum_fuzzer_dsl_ubsan Tgt_checksum_fuzzer_dsl_asan Tgt_checksum_fuzzer_dsl_asan_ubsan.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.World Require Tgt_checksum_fuzzer_dsl_ubsan.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.World Require Tgt_checksum_fuzzer_dsl_asan Tgt_checksum_fuzzer_dsl_asan_ubsan.
 Lemma image_join_plain :
   mkImage Plain.M.loaded_segments Plain.M.init_pc Plain.M.phdrs =
   mkImage Src_zlib_checksum_fuzzer_dsl.M.loaded_segments Src_zlib_checksum_fuzzer_dsl.M.init_pc Src_zlib_checksum_fuzzer_dsl.M.phdrs.

@@ -1,9 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBound Require ReadBoundAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import QueryContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DefQueryScopeA DefQueryCalleeFrameA DefQueryAccessA DefQueryRepairA StreamObjectsA DeflatePrimeBodyA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA ShadowKitA ASpPresSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdStmtA A_dbStmt A_dbA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdStmtA A_dbStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateState ZIface.
 Import ListNotations.
@@ -42,7 +43,7 @@ Proof.
  assert (inc:forall blk, In blk la -> In (to_ablock blk) (LBa G la lb)).
  { intros blk a. apply In_LBa_l,in_or_app;right;apply in_or_app;now left. }
  unfold arm_regsSA;eapply evtF_mono.
- { eapply (A_dbA.deflateBound_okA R (LibRepA.bmapA (d_blocks d) lb) ha la (d_t d) m fr fc) with (lo:=sp-16)(z:=z)(ds:=ds);
+ { eapply (ReadBoundAsan.lower R (LibRepA.bmapA (d_blocks d) lb) ha la (d_t d) m fr fc) with (lo:=sp-16)(z:=z)(ds:=ds);
     [exact rep|exact tree|exact nul| |exact apart|exact fits| | |exact sr].
    - unfold ZdStmtA.zd_preA. rewrite lit. change (stk psegsAS m (ac_lo F) (ac_sp F)) in reg.
      destruct (stk_split psegsAS m (ac_lo F) (sp-16) (ac_sp F) reg ltac:(lia)) as [_ r1].

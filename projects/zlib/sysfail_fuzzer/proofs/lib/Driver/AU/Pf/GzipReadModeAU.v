@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGets Require Results.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
@@ -70,9 +71,7 @@ Section ReadMode.
     intros fits L RNG d st LB LBL FK m ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
       s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc lo B (file & buffer & length) pre rep owned reject _ _ _.
     apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD resv) ModelA.afreeD RNG _ ZHooksD.G0 _ (None,g) d st).
-    { unfold GzGetsM.gzgets_m. destruct (Z.ltb_spec len 1); [reflexivity|].
-      destruct reject as [short|mode]; [lia|].
-      rewrite (proj2 (Z.eqb_neq _ _) mode). reflexivity. }
+    { apply GzipGets.Results.rejected. exact reject. }
     destruct (GzRdOpsNrPfAU.nr_entryA (C.gzc_AHEAPA AI) C.gzc_sched_repA C.gzc_rauxv_okA
       C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_RATPA
       C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSAU.atraces_okA (fun L => AMalloc_iface.aresv_ok L resv)

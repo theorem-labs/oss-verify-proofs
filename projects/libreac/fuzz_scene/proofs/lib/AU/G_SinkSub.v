@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/G_SinkSub.v. The glue's sink row AIL (AU/G_Top.v Hypothesis
    AIL; AU/G_Close.v passes scene_AIL for it) at the concrete B := YD2l.TfibB, from the donor's YD1u.tfib_AIL over YE2k.tfib_K. Rule 24:
    no function is walked; this file is a monotonicity lemma for the sink's image laws (AU/YE01.v asink_img_laws) and
@@ -20,9 +21,9 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require SinkGuard.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK04 YG00 YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YI16 YE00 YM05.
 (* Gate 6o: the image-specific YE01 (asink_img_laws) from lib/AU, as AU/G_Top.v takes it. *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
-  PaTable PaSym SceneSyms SceneList SceneCode ScenePa SceneImg.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import
+  A.Prog.PaTable A.Prog.PaSym AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneCode AU.Prog.ScenePa AU.Prog.SceneImg.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import G_Sink G_Top.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require YE2k YD1u YD2l.
 Import ListNotations.

@@ -18,6 +18,7 @@
    read side by value agreement (`ragree`) instead of avoidance.  Entry point: srr_of_clean_bz; post side:
    clean_window; premise side: mem_inv_clean, bytes_at_clean, ro_cells_clean, stk_clean, chk_ok_clean. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMbz_clean.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image); by hand, comments only: lib/AU/Bz, and two comments say what the facts serve in neutral words. The comment lines above describe how lib/A/Rt/FMbz_clean.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -25,20 +26,20 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0s YK15 YK18 YP09 YK04 YK0i YK14 YP03 YA0i YA0n YA0o YG00 YG0a YG01 YG0f YG0v YG0n YG0d YI04 YK06 YM05.
 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v YF0m.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMrt_lift.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrncmpFmh.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrncmpFmh.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require FMbz_str.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Common.PropExec.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_qck.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt.Img0.
@@ -48,14 +49,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Exec.
+Module BPE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.Shadow.
+Module BM := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Step.
+Module BF := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_qck.
 Module LEX := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 

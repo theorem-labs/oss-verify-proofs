@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
 
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac ImageA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZIface InflateState InflateArms Inflate InflateFast.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import RT_iface Zlib_iface ZA_kit Z_zriA Z_infl_ifaceA Z_itabA Z_iimgA
-  Z_infl_defsA Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_adler32A Zg_inffastA Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_have4A Zg_updwA3 Zg_infl_arms_codeA Zg_infl_a_copyA Zg_infl_a_codelensA.
+  Z_infl_defsA Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_inffastA Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_have4A Zg_updwA3 Zg_infl_arms_codeA Zg_infl_a_copyA Zg_infl_a_codelensA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -21,7 +22,7 @@ Let AF : art_facts RT := rc_facts RT RC.
 
 Let INFFAST : inflate_fast_specA RT := inflate_fast_proofA RT AF.
 
-Let ADLER32 : adler32_specA := adler32_gA.
+Let ADLER32 : adler32_specA := Combined.adler32_gA.
 
 Let CPCORE4 : copy_coreG RT 4 := copy_coreG_ok RT AF (rc_asan_memcpy RT RC) 4.
 

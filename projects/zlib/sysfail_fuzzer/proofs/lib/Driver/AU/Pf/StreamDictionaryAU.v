@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Dictionary Require DictCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SerializerFrameContextAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU SAUSpInv SAUSpFrame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA ZtRepA.
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdPendingA2 Z
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateApi2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require StreamPendingAU SerializerGzipReturnAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdGetDictA2 ZdStmt2GDA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_igdwA A_igdwStmt A_igdwStmtGD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_igdwStmt A_igdwStmtGD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require AsanCalleeR6a GlobShzA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowWrA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_aefXF NoteKitA.
@@ -110,7 +111,7 @@ Proof.
       ltac:(eapply C.stack_range;[exact F0|geom])) as [AP FPR].
  assert (PRE0 : A_irwStmt.zi_preA m (sp-4176) (wz sp) ra fc 4176).
  { eapply (C.pre AI F R d st c LA LBL errv f m0 md hdr sav MO acc m (sp-4176) 4176 ra fc);first [exact F0|exact FC|exact RA|geom]. }
- pose proof (A_igdwA.igdw_okA2 AsanCalleeR6a.asan_memcpy_run6aR_ok R m lm ha FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 (sp-4176) pv win (f+176) 32768 z ist junk (wz 0) REP PRE0 AP FPR CAR BUF ltac:(lia) ltac:(lia) LD ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(right;lia) ltac:(left;geom) ltac:(left;geom) ltac:(left;geom)) as EX.
+ pose proof (DictCombined.dictionary2 AsanCalleeR6a.asan_memcpy_run6aR_ok R m lm ha FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 (sp-4176) pv win (f+176) 32768 z ist junk (wz 0) REP PRE0 AP FPR CAR BUF ltac:(lia) ltac:(lia) LD ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(right;lia) ltac:(left;geom) ltac:(left;geom) ltac:(left;geom)) as EX.
  specialize (EX ltac:(intros x H;apply (StreamOutputAU.separated AI F R (psa_m st) m f pv LA LBL (d_blocks d) _ HEAP OBJ);lia) ltac:(right;geom) WS LS).
  destruct (InflateApi2.inflateGetDictionary_m ist) as [v bs] eqn:EQ. eapply evtF_cut;[exact EX|].
  intros ms (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & -> & FNEW & VB & MU & WM & MI & _ & _ & _ & _ & LN & SZ & FB & junk' & BY).

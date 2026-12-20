@@ -5,6 +5,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACim.v:270-271 [Apache-2.0];
    projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:1527-1530, 1556-1561 [Apache-2.0 OR MIT], for libreac/fuzz_identity's
    asan-ubsan build (lib/B). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment D4 of LLVMFuzzerTestOneInput's ASan+UBSan walk (fuzz_identity.asan-ubsan): the model-name case,
    0x812b8..0x81598 (BASE + 0xb44 .. BASE + 0xe24). seg_D4 of lib/B/Prog/LLVMFuzzerTestOneInput_inv.v: from the
    case's entry inv_caseM to the join inv_tail.
@@ -54,7 +55,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_seg_D4_hand_stmt LLVMFuzzerTestOneInput_seg_D4_hand_kill
 LLVMFuzzerTestOneInput_seg_D4_hand_ewclob LLVMFuzzerTestOneInput_seg_D4_hand_block_read
 LLVMFuzzerTestOneInput_seg_D4_hand_frame_read.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import MemchrDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.MemchrDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

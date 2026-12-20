@@ -3,8 +3,8 @@ From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr StrBytes TwoWay TwSearch.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch.
 Import ListNotations.
 Open Scope Z_scope.
 

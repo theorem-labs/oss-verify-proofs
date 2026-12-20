@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import MemNorm.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memchr_c memcpy_c fuzz_alloc_live_c
   fuzz_alloc_peak_reset_c SlotDefs.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.

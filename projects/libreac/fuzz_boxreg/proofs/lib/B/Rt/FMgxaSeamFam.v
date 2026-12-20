@@ -42,7 +42,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GX Require G_printf_core_com
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import RT_IImgA.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMsnprintfPf FMsnprintfShared.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import B.Rt.FMgxaSeamBase A.Rt.FMgxaSeamPf B.Rt.FMgxaSeamDef B.Rt.FMgxaSeamShadow B.Rt.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

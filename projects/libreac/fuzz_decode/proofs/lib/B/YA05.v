@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *) (* Modified by Theorem Labs, 2026-10: the donor subdirectory modules R/Cfg, R/Place and Z/Placement are kept files of this unit and live under lib/Reusable, not lib/B *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA05.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as this unit's lib/Reusable/YA05.v is, with the image-B module paths (changed node_chk_ev_noacc, node_chk_cfg_noacc, node_chk_noacc, node_det_noacc, rz_det_noacc, srz_det_noacc and 6 more). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality Classical_Prop.
@@ -12,7 +13,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK16 YK0n YK11 YK0h YK0i YK14 YK1c YK0v YK02 YK0p YK15 YK18 YK0y YK1b YK00 YK01 YK13 YK04 YK05 YK08 YK0g.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YA0c YA0e.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK06.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable.R Require Import Cfg.

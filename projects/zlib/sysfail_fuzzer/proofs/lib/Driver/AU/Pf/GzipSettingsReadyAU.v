@@ -32,11 +32,14 @@ Lemma native : GzipSettingsSiteAU.native resv.
 Proof.
   intros L R ra sp gp tp t0 t1 t2 s0 s1 p level strategy a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
     t3 t4 t5 t6 fr fc m s d LB bs FK g lo top pointer level_range strategy_range handle pin entry.
-  eapply (GzipParamsStartAU.run resv changed);
-    first [exact handle|exact pin|exact entry|exact level_range|exact strategy_range|solve [apply MState.unsigned_lit;lia]|
+  change (0 < p < 2^64) in pointer.
+  change (-2^31 <= level < 2^31) in level_range.
+  change (-2^31 <= strategy < 2^31) in strategy_range.
+  eapply (GzipParamsStartAU.run resv changed) with (p := p) (lv := level) (sv := strategy);
+    first [exact (proj1 pointer)|exact handle|exact pin|exact entry|exact level_range|exact strategy_range|solve [apply MState.unsigned_lit;lia]|
       solve [apply SFModel.signed_of_Z;lia]|lia].
 Qed.
 
 Theorem operation : DriverOperationsA.operation resv 38%N.
-Proof. apply GzipSettingsOperationAU.operation;exact native. Qed.
+Proof. apply GzipSettingsOperationAU.operation. exact (GzipSettingsSiteAU.link resv native). Qed.
 End Settings.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflateBound calculation. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require DeflateLength.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -305,30 +307,11 @@ assert (WRAP : (((@DeflateState.ds_wrap sa) = 1%Z) \/ ((@DeflateState.ds_wrap sa
 }
 assert (MODEL : ((@ZApiD.dd_bound (@ZInstD.the_zapiD) ds n) = (@ZIface.wrap64 (@DBV n sa)))).
 {
-  assert (W64 : forall x, 0 <= x < 2^64 -> wrap64 x = x).
-  { intros x Hxq. unfold wrap64. change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. apply Z.mod_small. lia. }
-  assert (SB : forall s v, 0 <= s <= v -> v < 2^64 -> sat_bound64 s v = v).
-  { intros s v HSq1 HSq2. unfold sat_bound64. rewrite W64 by lia. destruct (Z.ltb_spec v s); lia. }
-  assert (SA : forall b k, 0 <= b -> 0 <= k -> b + k < 2^64 -> sat_add64 b k = b + k).
-  { intros b k HAq1 HAq2 HAq3. unfold sat_add64. rewrite W64 by lia. destruct (Z.ltb_spec (b + k) b); lia. }
-  pose proof (shr_bound n 3 ltac:(lia) ltac:(lia)) as B3. pose proof (shr_bound n 5 ltac:(lia) ltac:(lia)) as B5.
-  pose proof (shr_bound n 7 ltac:(lia) ltac:(lia)) as B7. pose proof (shr_bound n 8 ltac:(lia) ltac:(lia)) as B8.
-  pose proof (shr_bound n 9 ltac:(lia) ltac:(lia)) as B9. pose proof (shr_bound n 11 ltac:(lia) ltac:(lia)) as B11.
-  pose proof (shr_bound n 12 ltac:(lia) ltac:(lia)) as B12. pose proof (shr_bound n 14 ltac:(lia) ltac:(lia)) as B14.
-  pose proof (shr_bound n 25 ltac:(lia) ltac:(lia)) as B25.
-  cbn [dd_bound the_zapiD zinstD]. unfold zdd_bound, deflateBound_m, DBV, WL, FIX, STO, wraplen_of. cbv zeta.
-  replace (deflateStateCheck (dz_s ds)) with false by (rewrite (deflateStateCheck_status (dz_s ds) sa (eq_sym Est)); symmetry; exact CHK).
-  cbv iota.
+  cbn [dd_bound the_zapiD zinstD]. unfold zdd_bound, deflateBound_m. cbv zeta.
+  rewrite (deflateStateCheck_status (dz_s ds) sa (eq_sym Est)), CHK. cbv iota.
   rewrite <- Ewr, <- Ess, <- Ewb, <- Ehb, <- Elv.
-  change (8 + 7) with 15.
-  replace (Z.abs (ds_wrap sa)) with 1 by (destruct WRAP as [EWq|EWq]; rewrite EWq; reflexivity).
-  assert (HEq10 : (1 =? 0) = false) by reflexivity. assert (HEq11 : (1 =? 1) = true) by reflexivity. rewrite HEq10, HEq11.
-  repeat match goal with |- context [if ?c then _ else _] => destruct c end.
-  all: repeat match goal with
-         | |- context [sat_bound64 ?s ?v] => rewrite (SB s v) by lia
-         | |- context [sat_add64 ?b ?k] => rewrite (SA b k) by lia
-         end.
-  all: rewrite ?W64 by lia; lia.
+  exact (DeflateLength.agree n (ds_w_bits sa) (ds_hash_bits sa)
+    (ds_level sa) (ds_wrap sa) (ds_strstart sa) ltac:(lia)).
 }
 destruct DQ as [[p3 [resv ZQ]] x0].
 destruct ENV as [ART0 [MI0 [ST0 [LOW [LOR [SPT [SPA [SP0 FRM]]]]]]]].

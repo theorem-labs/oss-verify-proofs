@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsUbsan.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Monad PState.
@@ -14,9 +16,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require ser_kindsSU ser_d
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd Require ZdLawsU ZdLibDU ZdSrepZsU Zd2ClosedU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require ZtRepLawsU LibRepNoWin13.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require ser_inf_siteSU_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiLawsU ZiLibU ZiMarkUE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiLawsU ZiLibU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require ser_gz_siteSU_proof ser_fd_siteSU_proof F_tramp_sysm_fd_info.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU.
 Open Scope Z_scope.
 
 Lemma asm_eni : forall e0 e0' bitmap config payload (s : PState),
@@ -54,7 +55,7 @@ Proof.
     first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi.ZiLawsU.srep_inf_frame_ok
           | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi.ZiLawsU.srep_inf_zs_ok
           | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi.ZiLibU.zi_libDU_ok
-          | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi.ZiMarkUE.mark_U_e
+          | exact BitsUbsan.mark_e
           | exact asm_frame_s ].
 Qed.
 
@@ -64,9 +65,9 @@ Proof.
     first [ exact asm_frame_s
           | exact asm_vm
           | exact asm_kinds
-          | exact GzqLeafPfU.gzeof_stmtSU_proof
-          | exact GzqLeafPfU.gztell_stmtSU_proof
-          | exact GzqLeafPfU.gzerror_stmtSU_proof ].
+          | exact InspectUbsan.eof
+          | exact InspectUbsan.tell
+          | exact InspectUbsan.error ].
 Qed.
 
 Lemma asm_ser_fd {rc : runConstT} : @ser_kindsSU.ser_fd_stmtSU rc SF LIBU HPU.

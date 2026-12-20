@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0c.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as this unit's lib/Reusable/YG0c.v is, with the image-B module paths (changed commit_node3). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK16 YK0n Y
 
 
 
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA0c YA0e.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c YK0e YK0f. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA0c B.YA0e.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YG0f YG0n.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YM05 YK06.
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YG0b.

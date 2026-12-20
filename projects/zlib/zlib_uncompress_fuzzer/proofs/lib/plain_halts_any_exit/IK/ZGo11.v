@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* THE STURDY DRIVER, EDITION 2 (edition 1, , stays as it ran).
    It adds NO rule and NO theorem: every step it takes is one of the walk kit's own proved one-instruction rules
    (IK/ZStep.v, IK/ZMem.v), applied by the kit's own tactics (IK/ZTac.v `zstep_with`, `zbr_with`, `zret_with`;
@@ -112,7 +115,7 @@ Ltac zbr_premises F E D :=
    index bound of the cheap pass at a load. Where the first tier proves nothing the kit's own words run as before
    (at a test and at a load); the small-value word has no second try: a value that the first tier does not show
    small stays wrapped (a text that needs more calls the kit's own small-value word where it needs it). *)
-Ltac zgo_t1 := solve [ OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.plain_halts_any_exit.IK.ZPrune.zlia_t1 ].
+Ltac zgo_t1 := solve [ OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZPrune.zlia_t1 ].
 
 Ltac zcond_cheap :=
   cbv beta iota delta [zcond];
@@ -168,7 +171,7 @@ Ltac zdrop0 :=
    of edition 13 is changed but the two places said here). ITS FAILURE WORDS, new: STURDY-NOT-SMALL,
    STURDY-NO-WRAP, STURDY-LOAD-BASE, STURDY-LOAD-NO-CHEAP (inside a run each is caught: the value stays as it
    is; the kit's own step word runs).
-   THE FIRST TRIAL's NOTE (a converter's measure: in a context with several array facts and many arithmetic
+   THE FIRST 's NOTE (a converter's measure: in a context with several array facts and many arithmetic
    facts, a run stood for minutes at ONE table load). WHY: the kit's step word tries, at a load, first its plain
    memory facts (for each range fact of another base: a failing proof by the kit's arithmetic), then EVERY array
    fact of the load's width in the order the context has them, and a WRONG array ends only when the kit's
@@ -197,7 +200,7 @@ Ltac zgo_load_guard A :=
   then fail "a memory range fact of the same base is in hand"
   else idtac.
 
-(* SECOND TRIAL FILE (a diagnosis on the slow text, each alternative timed apart): (1) at the slow load the WRONG
+(* SECOND FILE (a diagnosis on the slow text, each alternative timed apart): (1) at the slow load the WRONG
    arrays cost the time: an array of another base passes the address equation (any index is an index) and its
    index bound is then decided NEITHER way: the plain solver and the kit's solver both run long before they give
    up. So the cheap pass now takes an array ONLY IF ITS BASE STANDS IN THE ADDRESS AS WRITTEN (`zgo_base_in`: the
@@ -438,7 +441,7 @@ Tactic Notation "zgo" tactic0(fd) constr(stop) :=
    proof: THAT FORM IS WITHDRAWN: see edition 11 below: a hint is `zhint <a named lemma>`.)
    The edition-9 words above are unchanged. *)
 (* EDITION 11 (the non-author reader's read of edition 10 for cost; the lead's three cures; edition 10,
-   , stays as it ran: IN THE TRIAL FOLDER THIS FILE IS `ZGo11`, beside edition 10's `ZGo`; in the
+   , stays as it ran: IN THE FOLDER THIS FILE IS `ZGo11`, beside edition 10's `ZGo`; in the
    package form it is the one driver text). WHAT WAS DEAR: edition 10 tried every hint after EVERY instruction that is no
    branch, and a hint that does not apply had to FAIL in its proof tactic ("hinted value = newest value" by a
    lemma or by `reflexivity`): nothing bounds that failure.

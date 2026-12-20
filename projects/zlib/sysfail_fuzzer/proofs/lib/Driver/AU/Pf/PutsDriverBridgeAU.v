@@ -1,8 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPuts Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import SAU_A44_write_pre.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrRepAU DriverAstrGzipAU GzHeapCloseAU PutsCallAU PutsArenaAU
   PutsReadAU PutsDriverModelAU MessageStringAU SlotStringCallAU GzipPrintfEntryAU WriterDirectAU GzipRuntimePinAU GzArmCallSAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA SA_A37_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzSlotUpdatesA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzSlotLeafSA GzRhinvCAU LibRepAP LibLawsStateA LibRepA A_strlenA PinnedGzipCloseAU DriverRuntimeKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzPutSAU GzWriteSAU LibRepFullA GzRepsCAU ZtRepA GzStateKeepAU StrErrorStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStackDepthsSA.
@@ -60,11 +62,11 @@ Definition returned (res : (Z*g44)*ds44) sx Rx ms :=
   (exists lo mid,dframeA F FB lo mid sv mx) /\ dfkA FB mx /\ presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx /\
   rw_cells psegsAUS mx a [CB (length cs) (to_bytes cs)] /\
   (0<=n<2^64 /\ exists slack,A_strlenA.strlen_okA Rx mx (ac_s1 F) a (map (Z_to_bv 8) str) slack).
-Theorem run (comp:PinnedGzipCloseAU.compress resv) (init:PinnedGzipCloseAU.initialize resv)
+Theorem run (service : GzipPuts.Spec.contract (GzipPuts.Combined.image resv))
   t0 t1 t2 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 fr fc :
   SAU_A53_state.ctx53 resv F FB sv -> fpA F R -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m ->
   O.MemInvAo DriverAstrRepAU.rep HP AI (arm_ctxA F FB) R d s m c arena lib err ->
-  SA_A37_proof.src37 d c slot e g p -> dinv d -> 1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g -> d_alloc_n d+32<2^31 ->
+  ShadowGzipHandle.source d c slot e g p -> dinv d -> 1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g -> d_alloc_n d+32<2^31 ->
   a=base+16 -> 0<a<2^64 -> rw_cells psegsAUS m a [CB (length cs) (to_bytes cs)] ->
   Forall (fun b=>0<=b<256) cs -> In 0 cs -> zlength cs<=32769 ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.DriverRuntimeKitA.kit m -> frm0 fc -> bv_unsigned ra mod 2=0 ->
@@ -115,7 +117,7 @@ Proof.
   assert (pre':write_prekit44 AI resv depth GzPutSAU.GZPUTS_TICKS_AU (ac_L F) R m s d (ac_lb F++arena) lib fk ra
     (w44 (ac_s1 F)) (w44 RATP_A) fc (ac_lo F) (ac_ab F)).
   { unfold write_prekit44, GzCallAU.gz_call_preA, GzCallAU.gz_dpreA in *. destruct pre as [(he & lb & nd & aux & ab & sys & ep & sc & lo & mi & rt0 & glob & sz & sw & fp0 & er) xp]. split;[|exact xp]. repeat first [assumption|split]. }
-  pose proof (PutsCallAU.call resv comp init ra (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 s0 s1 (w44 p) (w44 a) a2 a3 a4 a5 a6 a7
+  pose proof (GzipPuts.Combined.lower resv service ra (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2 s0 s1 (w44 p) (w44 a) a2 a3 a4 a5 a6 a7
     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 fr fc m (ac_L F) R s d (ac_lb F++arena) lib fk p g a str (ac_lo F) (ac_ab F)
     ltac:(apply unsigned_lit;lia) ltac:(lia) ltac:(apply unsigned_lit;lia) ltac:(change (n<2^31);lia) hand ltac:(lia) data ascii
     ltac:(exists first;split;[apply in_or_app;right;now left|unfold first,LibBlkMapA.ab3_addr,LibBlkMapA.ab3_size;cbn [fst snd];change (base<=a /\ a+n+1<=base+(16+zlength cs));lia])

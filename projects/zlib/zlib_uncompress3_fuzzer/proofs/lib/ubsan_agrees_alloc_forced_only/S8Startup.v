@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Memory Require StartupU.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ModelAmb.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import
   ShapeAlg Nodes RefNodes FileSim
   StartupTac ArgvEnv RefLayout MemSplit StoreOk S8Img S8StartupDefs
-  S8Startup1 S8Memset S8Startup2 S8Startup3 S8Startup4
+  S8Startup1 S8Startup2 S8Startup3 S8Startup4
  S8_code_146ec_15000 S8_code_18000_19000      .
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 #[local] Existing Instance PropExec.fx0.
@@ -144,7 +145,7 @@ Section Assembly.
       as [regs1 (R1 & A1 & A2 & A3 & A4 & A8 & A9 & A10 & A11 & A12 & A18 & Az)].
     eapply rz_msteps; [exact Hh | exact Hlazy | exact R1 |].
     assert (A1' : getr regs1 1 = (0x1899c : word)) by (rewrite A1; apply bv_eq; reflexivity).
-    destruct (memset304_run regs1 (cmem sp (wrap_mem inp mbase RPH ENT sp draw) (J1 sp inp J0) (fun _ => None))
+    destruct (StartupU.memset304_run regs1 (cmem sp (wrap_mem inp mbase RPH ENT sp draw) (J1 sp inp J0) (fun _ => None))
                 (seg_rom (run_segments SEGS rc_inp rc_sp rc_mb)) (Z_to_bv 64 (bv_unsigned sp - 368)) (0x1899c : word) A1')
       as [regs2 [mem2 (R2 & M2 & G2)]].
     { unfold ret_ok. apply bv_eq. vm_compute. reflexivity. }

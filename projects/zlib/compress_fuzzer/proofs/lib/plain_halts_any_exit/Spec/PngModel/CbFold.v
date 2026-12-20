@@ -40,6 +40,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngMode
   Base Bits Chunk Huff DeflateSpec ZBitsOut Trees BwStream EmitSym CbEmit
   TokLzBridge.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_CbFold () := KReplay.lz_vm "##9]K47Corelib4Init5Logic3and01I!sA72eq00!s@29Datatypes6option!sH>4list!sF/7Numbers7BinNums1Z00K!t-C1K!t-A2K!t-?!sD>8positive!sKI1!sKG3!t{B1!vK=bool!v,4!wO,!s`>prod00I:9OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit4Spec8PngModel4Huff6lz_sym00C!t'q;DeflateSpec>decode_symbols!t8~Afixed_lit_length!t;~cB!t;%dis!t<{8BwStream9bw_s!s0$!t0r5Trees>!sc+block!t2r6CbFold>cbfold_ctl_buf!u?x<static_ltree!t0~c_d!t0v8ZBitsOut7bw_initI!#7u;!}es!~j$:resolve_lz!tH85False00".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -434,6 +436,7 @@ Example cbfold_control_decode :
                         /\ rem = []
   | None => False
   end.
-Proof. vm_compute. split; reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CbFold ()) [] "##,?p%1p'2g0000g000KS1!s-$eS11g001GS12g001gS13O1O1S14g002EQ12Q13O1g002gS15Q13g003GS16g003eS17Q!s%$g004JS18!s4,oO1!sp%9!s,%:!s,%;Q!sl$Q16Q18Q!s<'<!s<'!sE+!s86g005TS1=!t`$O3!s$-2S1>Q1>O3Q10Q!u@$64S1?O1Q1=Q!s-/O3g006TS1@Q14Q1>O2Q1@!u[$!sK/2O4Q!v6$6nS1A!sw%7NS1BO1!sR'O2p-0g008kg00:Ug00<Bg00>0g00?Rg00A6!uY$9!vZ$B[g00D=g00E_O5O1O3Q!s~$Q!sy/p-0f0g00G?!u<$4g00GZf!td%3O1O2!uX-!sW$f0!uM,O2i201pi214symsi223remn2001120000121!s%$2g00I9i231xn10112300021!sL%do").
+Qed.
 
 Print Assumptions compress_block_decodes.

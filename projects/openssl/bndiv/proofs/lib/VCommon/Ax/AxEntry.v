@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the zero stack region below sp shrinks to stk_zero, 6144000 bytes, for the stack_window_lo floor; eb_region, entry_mem and entry_state take the rseq flag; placeholder comments dropped). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType StackLayout State Run.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxVal AxMem AxState AxSys AxEntryRel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

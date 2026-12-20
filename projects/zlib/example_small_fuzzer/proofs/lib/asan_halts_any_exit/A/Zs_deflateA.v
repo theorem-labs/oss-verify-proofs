@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
 
+(* Modified by Theorem Labs, 2026-12. Expose the shared stream assertion at the representation rewrite. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
@@ -68,7 +69,7 @@ Proof.
   intros R RD. unfold deflate_cpsA.
   intros Σ PMc ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m S D C cl ch d out ds ai ao flush p1 p2 lo.
   intros FDO MST -> -> TP HFL ZP ZR LVch SOK ENV LIB PB PF PD DCH CO CL CP CCH SBC SBD SDC HAI HTIN HAO ROOM CRED.
-  rewrite RD in ZR |- *.
+  Zlib_iface.expose_stream_state. rewrite RD in ZR |- *.
   cbn [d_total_in d_total_out d_deflate the_zapi zinst] in *.
   destruct ZR as (L & sa & ECH & ES & DQ & DR & PT & ZOK). subst ch.
   pose proof ENV as (ART0 & MI0 & ST0 & LOW & DEPTH & TOP & AL & SP0 & FRS).

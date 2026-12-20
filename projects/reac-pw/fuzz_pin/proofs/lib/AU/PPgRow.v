@@ -19,6 +19,7 @@
    0x41924 are the same in both images. The contract lib/A/PPgCSpec.v and lib/A/PPgBase.v are the same text, and the
    proof text is image A's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_pin, image B (fuzz_pin.asan-ubsan, sha256 d6f83d301522...): the walk of fuzz_catalogue_row
    (0x80fb4, 200 bytes; catalogue.c:29-35) against lib/A/PPgCSpec.v's tpin_row_specX at the table
    fuzz_catalogue (0x98000), and the two call-site lemmas pin_strlen_site_row (0x81014) and pin_bcmp_site
@@ -78,7 +79,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YG00 YG0a YG0
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YCeo.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YI16 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep AWalkFw1 AWalkFw2 YCfm.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import WrapRo StrlenDef.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.WrapRo A.Rt.StrlenDef.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgCSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 Import ListNotations.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ImageA RzCPS.
@@ -40,9 +42,11 @@ Definition dpostA (Σ : rts RT) (PMc : Model -> Prop) (ra sp gp tp s0 s1 s2 s3 s
     (lo : Z) (W : list (Z * Z)) (cost : Z) (m : mem) (K : word -> mem -> Prop) : config -> Prop :=
   fun c => exists Σ' : rts RT,
     ASTA RT Σ' PMc (fun ms => exists (v : word) (m' : mem), ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 v m' ms
-         /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
-         /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) W m m'
-         /\ K v m') c
+         /\ ReturnFrame.post
+              (ReturnFrame.shadow (aclient (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp))
+                (outside W) m m' (rt_after RT Σ' (bv_unsigned sp) lo m m')
+                (rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) W m m') (fun H => H))
+              (K v m')) c
     /\ za_same RT Σ Σ' cost.
 
 Hypothesis AF : art_facts RT.

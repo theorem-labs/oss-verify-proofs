@@ -1,6 +1,6 @@
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
 Import ListNotations.
 Local Open Scope Z_scope.
 

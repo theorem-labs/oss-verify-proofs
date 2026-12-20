@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Results.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzRepsC GzCallConcP GzCloseS GzqStmtPS GzLocaleP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzPutStmtPS Seg_S_A46.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require StrError GzErrorS GzWriteRun GzqLeaf GzPutRun GzPut_m GzWrite_m GzRunS.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdErrno GzWrErrno GzPutcAddr GzWriteGrowth GzWriteGrowthPf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdErrno GzWrErrno GzWriteGrowth GzWriteGrowthPf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSExitErrnoP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_siteGS hget0_siteS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzPutArmsS.
@@ -125,7 +126,10 @@ Lemma zlift_putc_addr46P : forall segs g a a' c (d : DS) (st : PState) Q ms x,
   Monad.implM segs (ZHooksS.zliftS raw_malloc raw_free ZHooksD.G0 (fun hk => GzPut_m.gzputc_m hk g a' c) d) st Q ms.
 Proof.
   intros segs g a a' c d st Q ms x W E H.
-  pose proof (GzPutcAddr.gzputc_addr _ _ g a a' c _ x W E) as E'.
+  pose proof (proj1 (GzipPutc.Results.scratch_independent (GzipPutc.Spec.put g c)
+    (ZHooksS.hooksS ZHooksD.G0) (ZHooksS.gs0 d) a a' x W) E) as E'.
+  unfold GzipPutc.Spec.model in E'.
+  cbn [GzipPutc.Spec.handle GzipPutc.Spec.character] in E'.
   unfold Monad.implM, ZHooksS.zliftS, bindD, getD in *. cbv beta in H |- *.
   rewrite Monad.mbind_mret in H. rewrite Monad.mbind_mret. cbv beta in H |- *. cbn [fst snd] in H |- *.
   rewrite E'. rewrite E in H. exact H.

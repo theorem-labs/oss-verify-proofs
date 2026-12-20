@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WriteAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require ItemWriteCallA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipFwrite Require Asan.
 From Stdlib Require Import NArith ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac RunConst Frame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require FrameAlignment.
@@ -44,7 +47,8 @@ Section Operation.
     - exact (SA_A45_cl_stg.STG45_of resv LR HP AI SA_A45_sites.io45 ltac:(unfold SA_A45_sites.io45;intros;tauto) WriteOperationA.stage).
     - exact (ItemByteA.choice_read resv).
     - unfold SA_A45_proof.FLG45_stmt;intros. eapply SA_A45_sites.FLG45_of;first [eassumption|operation_frame|exact A_dflagA_proof.dsl_flag_specSA].
-    - exact (ItemSiteA.run resv compress initialize errors).
+    - exact (ItemSiteA.run resv
+        (GzipFwrite.Asan.lift resv (ItemWriteCallA.call resv (WriteAsan.verified resv compress initialize) errors))).
     - apply ItemSlotA.refile;first [operation_frame|exact (FrameAlignment.A.arm_frame_aligned LR HP)].
     - eapply ItemErrnumA.errnum;first [operation_frame|exact WriteOperationA.slot|exact (FrameAlignment.A.arm_frame_aligned LR HP)].
     - apply ItemNoteA.NOTE49_cl;first [apply LiteralNoteA.note_call_literal;first [operation_cell|operation_runtime]|lia].

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import Tac Arr Bytes 
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import DrvAgree StrFun Stdio_pure.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg ABase RtCells AProto AMalloc_iface AHarness_iface AH_fi_iface AF_fi_kit AF_fi_chk AF_fi_shacc AF_fi_gfhaM AF_fi_gfhaQ2a0 AF_fi_gfhaQ2a1 AF_fi_gfhaQ2a2 AF_fi_gfhaQ2a3.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.ABase BothW.RtCells BothW.AProto BothW.AMalloc_iface BothW.AHarness_iface BothW.AH_fi_iface BothW.AF_fi_kit BothW.AF_fi_chk AsanW.AF_fi_shacc BothW.AF_fi_gfhaM BothW.AF_fi_gfhaQ2a0 BothW.AF_fi_gfhaQ2a1 BothW.AF_fi_gfhaQ2a2 BothW.AF_fi_gfhaQ2a3.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import StepF.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateReset Require CursorPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import SymAddrR2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require SymPS.
@@ -1810,7 +1811,7 @@ Section SyncPE.
 
    
   Theorem zi_sync_P_ck_e_ok : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMalloc_iface.rfree_stmt -> inflateSync_stmtP_ck_e.
-  Proof. intros FREE. exact (zi_sync_P_ck_e (ZiReset2PProofE.zi_resetH_cur_e_ok FREE)). Qed.
+  Proof. intros FREE. exact (zi_sync_P_ck_e (CursorPlain.reset (ZiReset2PProofE.zi_resetH_cur_e_ok FREE))). Qed.
 
   
 
@@ -1824,5 +1825,5 @@ Section SyncPE.
 
   Theorem zi_sync_P_e_ok : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMalloc_iface.rfree_stmt ->
     ZiStmt2DPE.inflateSync_stmtP_e ZiRepP.srep_inf.
-  Proof. intros FREE. exact (zi_sync_P_e (ZiReset2PProofE.zi_resetH_cur_e_ok FREE)). Qed.
+  Proof. intros FREE. exact (zi_sync_P_e (CursorPlain.reset (ZiReset2PProofE.zi_resetH_cur_e_ok FREE))). Qed.
 End SyncPE.

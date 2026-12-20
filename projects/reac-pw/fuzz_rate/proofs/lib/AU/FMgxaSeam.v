@@ -44,6 +44,7 @@
    predicates meet FMgxaSeamGuard.v's seam_calls_ready at this call site, on the normalized store. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeam.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeam.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeam.v keeps its donor's comment text) is kept as lib/A/FMgxaSeam.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -52,7 +53,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK04 YK
 
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnUpoison PfFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.FMpfStep.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnShared SnSx.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib Require Mem Frame MState FP Cells Step Exec.
@@ -65,7 +66,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.G Require G_pad G_pop_arg G_fm
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA Require
 AsanFacts SetCall StrnlenCall CopyCall G_printf_core_common G_printf_snfsink G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require Import RecAsanVfBR.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxa_bridge FMgxaSeamBase FMgxaSeamPf.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import AU.FMgxa_bridge AU.FMgxaSeamBase A.FMgxaSeamPf.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnFF.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxaSeamShadow FMgxaSeamCall FMgxaSeamPost FMgxaSeamCells FMgxaSeamFam FMgxaSeamGuard.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMgxaSeamNorm FMgxaSeamReady.

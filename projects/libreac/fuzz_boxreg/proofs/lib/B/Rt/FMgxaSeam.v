@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 452 of its 508 lines of code are new or changed and 648 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 25 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), plus :2 by hand (the tool reports no row for this line: fm.asan's musl vfprintf 0x8ede0 -> 0x8ede4, vfprintf+0x0, as the base relocation and lib/B/Bz/K/I_vprintfw.v have it); GXA / donor symbol keys kept (0x34288, 0x7f000400: lib/B/RT_IImgA.v maps that key space); name TfibSyms -> BoxregSyms (1x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared, FMsnprintfSx -> lib.A.Rt; RT_IImgA, FMgxa_bridge -> lib.B; FMgxaSeamBase, FMgxaSeamPf, FMgxaSeamDef, FMgxaSeamShadow, FMgxaSeamCall, FMgxaSeamPost, FMgxaSeamCells, FMgxaSeamFam, FMgxaSeamGuard, FMgxaSeamNorm, FMgxaSeamReady -> lib.B.Rt. Replaces the base's copy. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* THE GXA SEAM AT MUSL VFPRINTF, ASSEMBLED: fuzz_boxreg.asan-ubsan's musl vfprintf (0x8ede4 = sym 0x7f000400) realizes
    the shared vfprintf contract in its final GXA form (sh_avfprintf_icpt_realizesUx, the one definition,
    in a Theorem Labs lane's lib/A/FMsnprintfSx.v).
@@ -61,7 +62,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.G Require G_pad G_pop_arg G_
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA Require
 AsanFacts SetCall StrnlenCall CopyCall G_printf_core_common G_printf_snfsink G_vfprintf_snf.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import RT_IImgA FMgxa_bridge.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCall FMgxaSeamPost FMgxaSeamCells FMgxaSeamFam FMgxaSeamGuard.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import B.Rt.FMgxaSeamBase A.Rt.FMgxaSeamPf B.Rt.FMgxaSeamDef B.Rt.FMgxaSeamShadow B.Rt.FMgxaSeamCall B.Rt.FMgxaSeamPost B.Rt.FMgxaSeamCells B.Rt.FMgxaSeamFam B.Rt.FMgxaSeamGuard.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require FMgxaSeamNorm FMgxaSeamReady.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

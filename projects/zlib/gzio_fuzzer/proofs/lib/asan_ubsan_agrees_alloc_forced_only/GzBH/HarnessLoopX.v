@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Reader.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -117,8 +118,8 @@ Proof.
   pose proof HW as (_ & _ & _ & _ & _ & _ & _ & HC & DATA & DRNG & ACC & _ & DPOS & DLO & DLEN & _ & _ & _ & LOU & UT
                     & _ & _ & _ & _ & _ & MI & _).
   destruct HC as ((j0 & j16 & j1 & w8 & HF & _) & _).
-  pose proof (Forall_inv DRNG) as BR. cbv beta in BR.
-  destruct (first_byte m dp b d' DATA ACC) as (BY & bsh & SHB0 & SHOK).
+  destruct (Command.Reader.checked CASES (seg_rom bsegs) m dp b d' DATA DRNG SHB ACC)
+    as (Selected & BR & BY & bsh & SHB0 & SHOK).
   assert (ZL : 1 <= zlen (b :: d')) by (rewrite zlen_consP; unfold zlen; lia).
   unfold FUZZ_STACK_GZ, USTACK_TOP in LOU, UT.
   eapply (implMA_evt RT AF nstep Hnobs _ _ _ Σ PMc (cfg_model cf)); [exact MST| exact (asta_pin RT Σ PMc _ cf HA)| |].
@@ -126,7 +127,7 @@ Proof.
   intros c1 Hc1. destruct (ASTA_unpack RT Σ _ _ c1 Hc1) as (ms1 & (a0' & a1' & a2' & ->) & Hc1'). clear Hc1.
   rewrite ops_kP0_cons. cbn [run_ops_p].
   eapply (igbA gops nstep Hnobs GBIND).
-  { eapply (CASES (b mod 26) ltac:(apply Z.mod_pos_bound; lia) 0%nat fs c s0st m00 Σ0 lo usp gp tp _ sp1 f vsh s m Σ
+  { eapply (Selected 0%nat fs c s0st m00 Σ0 lo usp gp tp _ sp1 f vsh s m Σ
               r file dp b d') with (PMc := pin PMc (cfg_model cf)) (cf := c1).
     - lia.
     - reflexivity.
@@ -174,8 +175,8 @@ Proof.
   pose proof HW as (_ & _ & _ & _ & _ & _ & _ & HC & DATA & DRNG & ACC & _ & DPOS & DLO & DLEN & _ & _ & _ & LOU & UT
                     & _ & _ & _ & _ & _ & MI & _).
   destruct HC as ((j0 & j16 & j1 & w8 & HF & _) & _).
-  pose proof (Forall_inv DRNG) as BR. cbv beta in BR.
-  destruct (first_byte m dp b d' DATA ACC) as (BY & bsh & SHB0 & SHOK).
+  destruct (Command.Reader.checked CASES (seg_rom bsegs) m dp b d' DATA DRNG SHB ACC)
+    as (Selected & BR & BY & bsh & SHB0 & SHOK).
   assert (ZL : 1 <= zlen (b :: d')) by (rewrite zlen_consP; unfold zlen; lia).
   unfold FUZZ_STACK_GZ, USTACK_TOP in LOU, UT.
   eapply (implMA_evt RT AF nstep Hnobs _ _ _ Σ PMc (cfg_model cf)); [exact MST| exact (asta_pin RT Σ PMc _ cf HA)| |].
@@ -183,7 +184,7 @@ Proof.
   intros c1 Hc1. destruct (ASTA_unpack RT Σ _ _ c1 Hc1) as (ms1 & (a0' & a1' & a2' & ->) & Hc1'). clear Hc1.
   rewrite ops_kP1_cons. cbn [run_ops_p].
   eapply (igbA gops nstep Hnobs GBIND).
-  { eapply (CASES (b mod 26) ltac:(apply Z.mod_pos_bound; lia) 1%nat fs c s0st m00 Σ0 lo usp gp tp _ sp1 f vsh s m Σ
+  { eapply (Selected 1%nat fs c s0st m00 Σ0 lo usp gp tp _ sp1 f vsh s m Σ
               r file dp b d') with (PMc := pin PMc (cfg_model cf)) (cf := c1).
     - lia.
     - reflexivity.

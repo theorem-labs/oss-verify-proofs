@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec StoreOk HeapIface HeapIfaceA HeapIfaceAEx.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.StoreOk S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem ArtRuns ArtBridge EbtInitCache EbtPopulate1 EbtCls EbtClsGfa2 EbtCARSpec EbtFxBatch3 EbtSecRSpec EbtWrapPure EbtInvMallocPure EbrInv EbrInvMalloc EbrInvMallocL EbrInvFreePure EbrWrapMallocX EbrWrapMallocLX EbrCreditQ EbrCreditC EbrCredit.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S8.ArtRuns S8.ArtBridge S9.EbtInitCache S9.EbtPopulate1 S9.EbtCls S9.EbtClsGfa2 S9.EbtCARSpec S9.EbtFxBatch3 S9.EbtSecRSpec S9.EbtWrapPure S9.EbtInvMallocPure S9.EbrInv S9.EbrInvMalloc S9.EbrInvMallocL S9.EbrInvFreePure S9.EbrWrapMallocX S9.EbrWrapMallocLX S9.EbrCreditQ S9.EbrCreditC S9.EbrCredit.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

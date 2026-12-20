@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R10A.v, with its numbers changed; 2171 of its 2324 lines of code are new or changed and 2224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R10.v, with its module paths changed; 645 of its 706 lines of code are new or changed and 2263 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F6_ebc.v -- GLUE for stage seg_F6_ebc of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v seg_F6_ebc, W piece W4b): the frame turn's reac_ctrl_parse call at 0x81f60.  Written by a Theorem Labs lane
    (brief stage-parse-sites.md (a working note, not in this delivery)); single writer.
@@ -96,11 +97,11 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.P
 (* route (C): the narrowed cut conjunct and its producer from AR (no VIS0 / OWNED_RO). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC A.ProgWorldCtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorldVisFrame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.C_reac_ctrl_parse A.Prog.CtrlImg A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.C_reac_ctrl_parse A.Prog.CtrlImg B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.SlotModel A.Prog.reac_ctrl_kind_name_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.F6 A.Prog.Seg.F6Fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss Mem Frame.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Spec.StrFun Prog.RcParse.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun Prog.RcParse.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -145,9 +146,9 @@ Proof.
 Qed.
 
 Lemma f6g_memcmp_firstn : forall n l r,
-  A.Spec.StrFun.memcmp_model (firstn n l) (firstn n r) n = A.Spec.StrFun.memcmp_model l r n.
+  B.Spec.StrFun.memcmp_model (firstn n l) (firstn n r) n = B.Spec.StrFun.memcmp_model l r n.
 Proof.
-  induction n as [|n IH]; intros [|a l] [|b r]; cbn [firstn A.Spec.StrFun.memcmp_model]; try reflexivity.
+  induction n as [|n IH]; intros [|a l] [|b r]; cbn [firstn B.Spec.StrFun.memcmp_model]; try reflexivity.
   destruct (bv_unsigned a =? bv_unsigned b); [apply IH | reflexivity].
 Qed.
 
@@ -570,7 +571,7 @@ Proof.
     assert (Himg : lib.Reusable.YG0d.in_img segs a) by (apply A.Prog.CtrlImg.ctrl_relro_img; lia).
     apply KC.
     - destruct (A.ProgBridge.img_vis_W W3) as (_ & _ & Hv). apply Hv.
-      unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI. lia.
+      unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI. lia.
     - rewrite (Lib.Mem.wa_unsigned a ltac:(lia)). right. right. left. split; [exact Himg|]. split.
       + rewrite (A.AF0m.ts_owned _ TFIB_SYMS). intros Hex. apply Exists_exists in Hex.
         destruct Hex as (r & Hr & Hz). rewrite forallb_forall in Hown. specialize (Hown r Hr).

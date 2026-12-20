@@ -1,8 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Update Require AdjustCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrImageAU DriverAstrSerializationFrameAU DriverAstrStreamLawsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require StdoutGrantAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdStmtA ZdStmt2A ZdTuneA3.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdStmtA ZdStmt2A.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -100,7 +101,7 @@ Section TuneSite.
   Proof. intros m m' H K. apply (GlobalShadowAU.gs_frameL m m' H). intros a (iv & Hin & Hx).
     apply K. exists iv. split; [apply CI_ROWS; exact Hin|exact Hx]. Qed.
   Local Definition TUNE : ZdStmt2A.deflateTune_stmtA :=
-    ZdTuneA3.deflateTune_stmtA_ok.
+    AdjustCombined.tune.
   Theorem deflateTune_siteSA_ok : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sites.deflateTune_siteSA.deflateTune_siteSA_stmt (DriverAstrSerializationFrameAU.with_string LIB) hpA AI.
   Proof.
     intros F RNG sp d s m c slot z ds hnv good lazy nice chain

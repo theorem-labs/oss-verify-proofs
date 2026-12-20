@@ -45,7 +45,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzRheapLawsU Sche
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require A_hset.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzqRepCellsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require hget0_siteSU hget0_siteSU_proof note_siteGSU towrite_proof_r2_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzCloseLeafPfU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipMismatch Require Ubsan Spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require Import SU_A58_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A58_case SU_A58_k0.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibDS.
@@ -82,6 +82,8 @@ Section SU58K3R.
   Variable zser_fd : DslZlibS.zt -> Z -> list Z.
   Variable librep : mem -> DS -> list Z -> list block -> list block -> Prop.
   Variable hp : option DslZlibS.zobj -> Z -> Prop.
+  Hypothesis reject : GzipMismatch.Spec.contract
+    (GzipMismatch.Ubsan.image OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC true).
 
   Hypothesis LR_FRAME : LR_FRAME_lawSU librep.
   Hypothesis LR_FRAME_S : LR_FRAME_S_lawSU librep.
@@ -121,7 +123,7 @@ Section SU58K3R.
     (SU_A58_k0.arm58U_body zstepS zkill_def zkill_inf zkill_gz zser_def zser_inf zser_gz zser_fd librep hp).
 
   Lemma core58U_K3R : forall (F : actxSU) (d : DS), SU_A58_case.case58U_k3r d -> arm58U_body F d.
-  Proof using LR_FRAME LR_FRAME_S LR_HP_NZ LR_KINDS LR_VM LR_ZTINV Z58S NFDS NOTE.
+  Proof using reject LR_FRAME LR_FRAME_S LR_HP_NZ LR_KINDS LR_VM LR_ZTINV Z58S NFDS NOTE.
     intros F d CASE. unfold SU_A58_k0.arm58U_body.
     intros st ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 sv loc FR fc m
            AOK [c MC] DI ROOM NB0 LSV SV LOC -> -> FRM FSZ GR XK.
@@ -282,7 +284,7 @@ Section SU58K3R.
     -  
       intros _ V1 _ q11 q12.
       eapply evt_mono.
-      { eapply (GzCloseLeafPfU.gzclose_r_mis_walkU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_rhinvC)
+      { eapply (GzipMismatch.Ubsan.lower _ _ _ true reject)
           with (m := m2) (L := LibBlkMap.bmap (d_blocks d3) LBL3) (p := pv) (g := g).
         - apply unsigned_lit. exact PVR.
         - exact PAL.

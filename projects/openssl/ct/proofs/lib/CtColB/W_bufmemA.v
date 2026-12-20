@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -12,12 +13,12 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim STree Malloc Monad Stdio Prog LibProg ProgG CtSizes CtWire CtModel ApBase ApState ApLogic ApInv ApErr ApParse ApBridge.
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
-From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import AsKit AsLoop.
+From OSSVerify.Proofs.openssl.ct.lib Require Import BnAsan.AsKit BnAsan.AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import Layout RT_iface RT_client_kit D_defs D_cs.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import R_unwind_chain.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitB Require Import RT_iface2 LibKitA ARun BnHeapA BnRepDefs BnRepA ImplA ImplAX BnIfaceA AsStruct RtCallA W_cryptoA UnwindA EdgesA UnwindX.
 From OSSVerify.Proofs.openssl.ct.lib.CtFrameB Require Import AFrameKit.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApErrKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApErrKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApUTacB.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApATac ApATacX ApBImg ApWalkTac ApRepDefs ApRep ApIface ApFrame W_akit ApErrKitA2 W_get_objectA W_check_tlenA.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctB Require Import SctRepA O2iKitA.

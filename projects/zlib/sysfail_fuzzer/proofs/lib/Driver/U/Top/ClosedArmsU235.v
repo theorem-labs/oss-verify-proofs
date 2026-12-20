@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOpen Require Spec Ubsan Inner InnerUbsan.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap GzBmapHead GzCloseRunNoWfPf.
@@ -44,16 +45,31 @@ Local Ltac open_law :=
         | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.F_tramp_sys_lseek.tramp_sys_lseekSU_spec | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.strlen_spec_r2_proof.strlen_spec_r2
         | solve [bound] ].
 
-Lemma gz_open_U (strings : Z -> Z -> Prop) :
-  @GzOpenSUB.gz_open_spec_sU_stmtB rc GzCallConcU.gzc_psegsU GzCallConcU.gzc_SYS_BU
-    GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU
-    GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU strings
-    GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_rclientU AddrUS.f_gz_open
-    GzCallConcU.gzc_bmapU DR IR 8256.
+Lemma inner_link strings : Inner.contract (InnerUbsan.image strings 8256).
 Proof.
+  apply InnerUbsan.lift.
   eapply GzOpenWalkU.gz_open_walkU with (TMALLOC_STACK_SU := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RMalloc_iface.RMALLOC_STACK)
     (FREE_STACK_SU := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RMalloc_iface.RFREE_STACK); open_law.
 Qed.
+
+Definition gz_open_U strings := InnerUbsan.lower strings 8256 (inner_link strings).
+
+Definition open_limit (byfd : bool) : Z := if byfd then 8288 else 8256.
+
+Theorem open_link F LA k :
+    GzipOpen.Spec.contract (GzipOpen.Ubsan.image F LA (open_limit k) k).
+Proof.
+  apply GzipOpen.Ubsan.lift. destruct k.
+  - unfold GzipOpen.Ubsan.native, GzipOpen.Ubsan.descriptor, open_limit. cbn iota.
+    eapply GzDopenPfU.gzdopen_walkU with (GZOPEN_STACK_SU := 8256)
+      (TMALLOC_STACK_SU := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RMalloc_iface.RMALLOC_STACK)
+      (FREE_STACK_SU := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RMalloc_iface.RFREE_STACK);
+      first [exact gz_open_U | open_law].
+  - apply ClosedArmsU235Wrap.gzopen_of_gz_openU. apply gz_open_U.
+Qed.
+
+Definition open_entry F LA k :=
+  GzipOpen.Ubsan.lower F LA (open_limit k) k (open_link F LA k).
 
 Local Ltac site_law := first [repkit | exact ClosedArmsU27.def_kill_U
   | exact ClosedArmsU27.inf_kill_U | exact ClosedArmsU27.gz_kill_U
@@ -62,7 +78,7 @@ Local Ltac site_law := first [repkit | exact ClosedArmsU27.def_kill_U
 Lemma arm_35_U : ArmStmtSU.arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 35%N.
 Proof.
   apply AsmArmsU_35.arm_35_U. eapply ClosedArmsU235Site.gzopen_siteOSU_proof;
-    first [site_law | intros F LA; apply ClosedArmsU235Wrap.gzopen_of_gz_openU; apply gz_open_U].
+    first [site_law | intros F LA; exact (open_entry F LA false)].
 Qed.
 
 Lemma arm_36_U : ArmStmtSU.arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 36%N.
@@ -70,9 +86,6 @@ Proof.
   apply AsmArmsU_36.arm_36_U.
   - exact (LR_FD_RANGE_PU.lr_fd_range_okSU SDEF SINF TREP TFP).
   - eapply gzdopen_siteOSU_proof.gzdopen_siteOSU_proof;
-      first [site_law | intros F LA;
-        eapply GzDopenPfU.gzdopen_walkU with (GZOPEN_STACK_SU := 8256)
-          (TMALLOC_STACK_SU := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RMalloc_iface.RMALLOC_STACK) (FREE_STACK_SU := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RMalloc_iface.RFREE_STACK);
-        first [exact gz_open_U | open_law]].
+      first [site_law | intros F LA; exact (open_entry F LA true)].
 Qed.
 End OpenArms.

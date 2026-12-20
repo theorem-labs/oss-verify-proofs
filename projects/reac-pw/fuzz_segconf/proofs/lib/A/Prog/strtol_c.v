@@ -5,11 +5,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_strcpyw.v, with its addresses and numbers changed; 300 of its 376 lines of code are new or changed and 371 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Bz/A/I_atoiw.v, with its module paths, addresses and numbers changed; 94 of its 182 lines of code are new or changed and 288 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Bz/A/I_strtolw.v, with its module paths, module names and addresses changed; 23 of its 43 lines of code are new or changed and 162 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import CType.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.CType.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import __intscan_c.
 Import ListNotations.
 Open Scope Z_scope.

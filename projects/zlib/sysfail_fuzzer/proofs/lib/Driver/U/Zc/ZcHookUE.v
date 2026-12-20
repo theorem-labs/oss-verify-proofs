@@ -1,4 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Release Require Direct.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binders Ports Premises.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Allocator Require Direct.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 
@@ -116,7 +120,7 @@ Proof. intros j. reflexivity. Qed.
 Section PDenied.
   Context {rc : runConstT}.
 
-  Theorem zc_zalloc_denied_e_proof : zc_zalloc_denied_e.
+  Theorem denied_e_machine : zc_zalloc_denied_e.
   Proof.
     unfold zc_zalloc_denied_e. intros until errv. intros PRE HI HS HN BIT.
     destruct PRE as (HP & AEF & ERR & AUX & MI & ST & ATL & LOSP & SPAB & AB & SP16 & TP & RAE & FRM & SCH & AN0 & AN1 & CFG).
@@ -174,6 +178,31 @@ Section PDenied.
       eapply (ZcHookU.errno_not_client LB (bv_unsigned sp) a); [unfold RERRNO; cbn in HE |- *; lia| unfold RERRNO; cbn; lia| | exact HC].
       intros b Hb. pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP Hb) as (R1 & R2 & R3 & R4 & R5). lia.
   Qed.
+
+  Definition denied_e_valid (t : Direct.site) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_denied_e t in Binders.read_pre ty. Defined.
+  Definition denied_e_start (t : Direct.site) : machine_state.
+  Proof. let ty := Direct.signature_at zc_zalloc_denied_e t in Direct.read_start ty. Defined.
+  Definition denied_e_post (t : Direct.site) (r : machine_state) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_denied_e t in Direct.read_denied ty r. Defined.
+
+  Definition denied_e_layout : Allocator.Spec.layout.
+  Proof.
+    refine (Allocator.Spec.bind
+      (Direct.refusal psegsUS rclient_addr ZcHookU.zc_X denied_e_start denied_e_valid denied_e_post ltac:(Direct.frame rpres))
+      psegsUS PAEF_BLOCK _ _).
+    - Direct.supply denied_e_valid (@hook_preR).
+    - Direct.recover.
+  Defined.
+
+  Theorem denied_e_contract : Allocator.Spec.contract denied_e_layout.
+  Proof.
+    apply Ports.lift. intros t V. pose proof denied_e_machine as Run.
+    hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zalloc_denied_e_proof : zc_zalloc_denied_e.
+  Proof. intros until errv. Direct.invoke denied_e_contract dd st LB lo ab items size errv. Qed.
 End PDenied.
 
 
@@ -350,9 +379,57 @@ Section DischargeE.
   Hypothesis MALLOC : rmalloc_stmt_e.
   Hypothesis FREE : rfree_stmt_e.
 
-  Theorem zc_zalloc_granted_e_ok : zc_zalloc_granted_e.
+  Theorem granted_e_machine : zc_zalloc_granted_e.
   Proof. apply zc_zalloc_granted_e_proof. intros. unfold rmalloc_stmt_e in MALLOC. eapply MALLOC; eassumption. Qed.
 
-  Theorem zc_zfree_raw_e_ok : zc_zfree_raw_e.
+  Definition granted_e_valid (t : Direct.site) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_granted_e t in Binders.read_pre ty. Defined.
+  Definition granted_e_start (t : Direct.site) : machine_state.
+  Proof. let ty := Direct.signature_at zc_zalloc_granted_e t in Direct.read_start ty. Defined.
+  Definition granted_e_post (t : Direct.site) (r : bptr * PState * machine_state) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_granted_e t in Direct.read_granted ty r. Defined.
+
+  Definition granted_e_layout : Allocator.Spec.layout.
+  Proof.
+    refine (Allocator.Spec.bind
+      (Direct.allocation psegsUS rclient_addr ZcHookU.zc_X granted_e_start granted_e_valid granted_e_post ltac:(Direct.frame rpres))
+      psegsUS PAEF_BLOCK _ _).
+    - Direct.supply granted_e_valid (@hook_preR).
+    - Direct.recover.
+  Defined.
+
+  Theorem granted_e_contract : Allocator.Spec.contract granted_e_layout.
+  Proof.
+    apply Ports.lift. intros t V. pose proof granted_e_machine as Run.
+    hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zalloc_granted_e_ok : zc_zalloc_granted_e.
+  Proof. intros until errv. Direct.invoke granted_e_contract dd st LB lo ab items size errv. Qed.
+
+  Theorem release_e_machine : zc_zfree_raw_e.
   Proof. apply zc_zfree_raw_e_proof. intros. unfold rfree_stmt_e in FREE. eapply FREE; eassumption. Qed.
+
+  Definition release_e_valid (t : Release.Direct.site) : Prop.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw_e t in Binders.read_pre ty. Defined.
+  Definition release_e_start (t : Release.Direct.site) : machine_state.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw_e t in Release.Direct.read_start ty. Defined.
+  Definition release_e_post (t : Release.Direct.site) (r : Release.Direct.result) : Prop.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw_e t in Release.Direct.read_post ty r. Defined.
+
+  Definition release_e_layout : Release.Spec.layout :=
+    Release.Direct.image psegsUS rclient_addr release_e_start release_e_valid release_e_post ltac:(Release.Direct.frame).
+
+  Theorem release_e_contract : Release.Spec.contract release_e_layout.
+  Proof.
+    apply Release.Spec.lift.
+    - intros t [Heap [Member _]]. apply Release.Direct.remove_one.
+      + exact (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ Heap).
+      + exact Member.
+    - intros t V. pose proof release_e_machine as Run.
+      hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zfree_raw_e_ok : zc_zfree_raw_e.
+  Proof. intros until n. Release.Direct.invoke release_e_contract st LB lo ab errv p A n. Qed.
 End DischargeE.

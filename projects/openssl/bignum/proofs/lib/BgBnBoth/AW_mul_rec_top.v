@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BgBnW Require W_mul_recursive W_mul_nor
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnWU Require WU_mul_recursive.
 From OSSVerify.Proofs.openssl.bignum.lib.BnP Require BnKit2.
 From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import UbKit.
-From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import AsKit AsLoop AsLeaf.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BnAsan.AsKit BnBoth.AsLoop BnBoth.AsLeaf.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnBoth Require Import LibKitA ARun BnHeapA BnIfaceA AsStruct ImplA RtCallA BnKaraMemA BnCallsKA AW_mul_recursive.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

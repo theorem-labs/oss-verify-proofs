@@ -16,6 +16,8 @@
 (* reloc-w5rt 76af4ddf4949fd1cedaa436a780f60bf *)
 (* [comment removed for export] *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Input Private.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -913,7 +915,7 @@ Section TOP.
     rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
     assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (fin_c stop w')) 0 (ic_next_out (fin_c stop w'))) = ic_next_out (fin_c stop w')) by (apply zlength_slice; lia).
     change (Prelim.zlength (arr_slice (ic_outbuf (fin_c stop w')) 0 (ic_next_out (fin_c stop w')))) with (ZIface.zlength (arr_slice (ic_outbuf (fin_c stop w')) 0 (ic_next_out (fin_c stop w')))).
-    rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
+    unfold Input.receive. rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
     change (if false then None else w) with w.
     rewrite (iblk_size_irrel w Awl (i_wsz (mkIZ s_c' _)) (iwsz s_a) sp_ As (fun NE => EWS NE _)).   (* [N4] *)
     split; [exact EMS|]. split.
@@ -921,7 +923,7 @@ Section TOP.
       split; [|split; reflexivity].
       exact (top_pres W m' MU' WM' HWc). }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [rewrite ER; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR'].
   Qed.
 
   (** [N4] the header window 0's PATG0: no window and no output, so the leave does not ask *)
@@ -999,7 +1001,7 @@ Section TOP.
     rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
     assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (fin_c stop w')) 0 (ic_next_out (fin_c stop w'))) = ic_next_out (fin_c stop w')) by (apply zlength_slice; lia).
     change (Prelim.zlength (arr_slice (ic_outbuf (fin_c stop w')) 0 (ic_next_out (fin_c stop w')))) with (ZIface.zlength (arr_slice (ic_outbuf (fin_c stop w')) 0 (ic_next_out (fin_c stop w')))).
-    rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
+    unfold Input.receive. rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
     (* no window: the block lists are the stream state's alone, at any window size *)
     pose proof (top_env W m' sp st errv ENV MU' WM' MI' STK' ltac:(lia) HWc) as ENV'.
     rewrite EWN in ENV', ZR' |- *.
@@ -1008,7 +1010,7 @@ Section TOP.
       split; [|split; reflexivity].
       exact (top_pres W m' MU' WM' HWc). }
     split; [intros NE; exfalso; apply NE; reflexivity|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [rewrite ER; exact ZR'| exact UARR'].   (* [RG] region form *)
+    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR'].   (* [RG] region form *)
   Qed.
 
 
@@ -1121,7 +1123,7 @@ Section TOP.
     rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
     assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (fin_c SLeave w')) 0 (ic_next_out (fin_c SLeave w'))) = ic_next_out (fin_c SLeave w')) by (apply zlength_slice; lia).
     change (Prelim.zlength (arr_slice (ic_outbuf (fin_c SLeave w')) 0 (ic_next_out (fin_c SLeave w')))) with (ZIface.zlength (arr_slice (ic_outbuf (fin_c SLeave w')) 0 (ic_next_out (fin_c SLeave w')))).
-    rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
+    unfold Input.receive. rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
     change (if false then None else w) with w.
     rewrite (iblk_size_irrel w Awl (i_wsz (mkIZ s_c' _)) (iwsz s_a) sp_ As (fun NE => EWS NE _)).   (* [N4] *)
     split; [exact EMS|]. split.
@@ -1129,7 +1131,7 @@ Section TOP.
       split; [|split; reflexivity].
       exact (top_pres W m' MU' WM' HWc). }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [rewrite ER; exact ZR'| exact UARR'].   (* [RG] region form *)
+    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR'].   (* [RG] region form *)
   Qed.
   Lemma top_model_ask : forall w' ans,
     inf_loop ivar_ref fl (W0 s_a zc) = (SLeave, w') -> WINV w' -> PATG topX w' -> asked SLeave w' = true ->
@@ -1307,7 +1309,7 @@ Section TOP.
     rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
     assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w')))) = ic_next_out (w_c (lv_w w'))) by (apply zlength_slice; lia).
     change (Prelim.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w'))))) with (ZIface.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w'))))).
-    rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
+    unfold Input.receive. rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
     change (Zlib_iface.iblocks None Awl sp_ As) with (iblk_list None Awl sp_ As).
     assert (EUNS : forall a, 0 <= a < 2^64 -> bv_unsigned (wa a) = a) by (intros a Ha; unfold wa; apply unsigned_lit; lia).
     split; [exact EMS|]. split.
@@ -1322,7 +1324,7 @@ Section TOP.
       + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW.
       + intros H. apply WM'. apply W2. apply WM1. exact H. }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
   Qed.
   end of the [N4] edit *)
 
@@ -1545,7 +1547,7 @@ Section TOP.
     rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
     assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w')))) = ic_next_out (w_c (lv_w w'))) by (apply zlength_slice; lia).
     change (Prelim.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w'))))) with (ZIface.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w'))))).
-    rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
+    unfold Input.receive. rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
     change (Zlib_iface.iblocks (Some p) A sp_ As) with (iblk_list (Some p) A sp_ As).
     assert (EUNS : forall a, 0 <= a < 2^64 -> bv_unsigned (wa a) = a) by (intros a Ha; unfold wa; apply unsigned_lit; lia).
     split; [exact EMS|]. split.
@@ -1563,7 +1565,7 @@ Section TOP.
         + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW1.
         + intros H. apply WM'. apply W2. apply WM1. exact H. } }
     (split; [intros NE; exfalso; apply NE; exact EWN|]). (split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|]).
-    (split; [exact PUB'|]). (split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]). (split; [rewrite ER; exact ZR'| exact UARR']).
+    (split; [exact PUB'|]). (split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]). (split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR']).
   Qed.
 
   Lemma TOP_ASK : forall w' ms1,
@@ -1683,7 +1685,7 @@ Section TOP.
     rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
     assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w')))) = ic_next_out (w_c (lv_w w'))) by (apply zlength_slice; lia).
     change (Prelim.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w'))))) with (ZIface.zlength (arr_slice (ic_outbuf (w_c (lv_w w'))) 0 (ic_next_out (w_c (lv_w w'))))).
-    rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
+    unfold Input.receive. rewrite ESL. destruct top_lens as (LI & _). rewrite arr_len_of_list in LI. rewrite LI.
     rewrite !EWS.   (* [N4] was: change of Zlib_iface.iblocks to iblk_list *)
     assert (EUNS : forall a, 0 <= a < 2^64 -> bv_unsigned (wa a) = a) by (intros a Ha; unfold wa; apply unsigned_lit; lia).
     split; [exact EMS|]. split.
@@ -1701,7 +1703,7 @@ Section TOP.
         + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW1.
         + intros H. apply WM'. apply W2. apply WM1. exact H. } }
     (split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|]).
-    (split; [exact PUB'|]). (split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]). (split; [rewrite ER; exact ZR'| exact UARR']).
+    (split; [exact PUB'|]). (split; [unfold ZIface.zlength; unfold Prelim.zlength in LCL; lia|]). (split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR']).
   Qed.
 
   Lemma TOP_ASKR : forall w' ms1,

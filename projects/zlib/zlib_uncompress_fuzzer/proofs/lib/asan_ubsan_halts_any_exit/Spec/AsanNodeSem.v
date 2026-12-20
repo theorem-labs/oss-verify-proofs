@@ -5,18 +5,20 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.FO.P04 Require Import Mmap Mprotect.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
 From LinuxProcessSemantics.LinuxProcessSem Require Import Run.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.FO Require Import FOCore.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Nodes Decode.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import STree AsanCtrl AsanEmbed Monad RSim AsanProgDeps AsanTotalCore AsanInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import AsanEmbed Monad RSim AsanProgDeps AsanTotalCore AsanInv.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* port727 candidate (2026-11-15): 's own mmap placement and munmap, by full name *)
+(* 's own mmap placement and munmap, by full name *)
 Module LMm := LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.
 Module LPl := LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.
 
@@ -53,7 +55,7 @@ Proof.
   split; [exact Hoff | split; [exact Hr | exists eff0, m0, evs0; split; assumption]].
 Qed.
 
-(* port727 candidate: the window the grant's gap lies in. At the anonymous grant is Linux's
+(* the window the grant's gap lies in. At the anonymous grant is Linux's
    placement (LPl.linux_place_is behind place_declined_b); a NULL hint never declines (Lib/Nodes
    place_declined_b_null), and a gap in the bottom-up window [task_unmapped_base, alloc_top) is a placement
    (LPl.linux_place_exists, its right disjunct). The ASan model's gaps lie at or above Spec/Gap's FLOOR, far above
@@ -249,7 +251,7 @@ Proof.
   destruct (fixed_step addr len flags mo Hfl Hlen Ha Hal Htop Hce Hrf Hmc Hbud) as (mo' & Hs & _). eauto.
 Qed.
 
-(* port727 candidate: 's munmap. (1) Its check answers an errno (the ENOMEM arm) before the kept arm,
+(* 's munmap. (1) Its check answers an errno (the ENOMEM arm) before the kept arm,
    and under alloc_forced_cfg that errno is a spurious refusal whenever the 0-return exact unmap is admitted, so
    the node's own refusal filter rules it out (as the mmap grant's). (2) Its kept arm rebuilds vm_maps with
    maps_subtract over the request (Sys/Mm/Mmap mmap_fixed_destroyed_next), where AsanInv.munmap_model names
@@ -368,7 +370,7 @@ Definition aok (e : aev) (mo : Model) : Prop :=
       if addr =? 0 then
         flags = F_ANON /\ vm_backing_used mo + mmap_len len <= vm_limit (m_vmmaps mo)
         /\ Mmap.vm_gap_available (m_vmmaps mo) (mmap_len len) = true
-        (* port727 candidate: + the bottom-up window of 's Linux placement *)
+        (* + the bottom-up window of 's Linux placement *)
         /\ grant_window mo (mmap_len len)
       else
         (flags = F_FIXED \/ flags = F_FIXNORES) /\ 0 < addr /\ addr mod 4096 = 0 /\ addr + mmap_len len <= atop
@@ -378,7 +380,7 @@ Definition aok (e : aev) (mo : Model) : Prop :=
   | AMunmap addr len =>
       0 < len <= 2^40 /\ 0 <= addr /\ addr mod 4096 = 0 /\ addr + mmap_len len <= atop
       /\ map_has (vm_maps (m_vmmaps mo)) (Z_to_bv 64 addr) (Z_to_bv 64 (mmap_len len)) = true
-      (* port727 candidate: + AMI's own two conjuncts, for 's maps_subtract rebuild *)
+      (* + AMI's own two conjuncts, for 's maps_subtract rebuild *)
       /\ seps (vm_maps (m_vmmaps mo))
       /\ Forall (entry_ok atop) (vm_maps (m_vmmaps mo))
   | _ => False

@@ -5,9 +5,11 @@ From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe Sim MPaths STree Malloc KInv KStep PState KLink KEv JLedger Relim StepB EquivK_iface EKPlace.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Prelim Monad MSafe Sim MPaths.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc KInv KStep PState KLink KEv JLedger Relim StepB EquivK_iface EKPlace.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -490,7 +492,7 @@ Proof.
 Qed.
 
 
-(* a worker port727 LEAVE-OUT (a worker wake-2796): nstep_munmap_inv_has left out: unused; at check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the donor apartness premise (sim_munmap rests on it) *)
+(* (wake-2796): nstep_munmap_inv_has left out: unused; at check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the donor apartness premise (sim_munmap rests on it) *)
 
 Lemma group_facts : forall L pbrk mo a l, KL L pbrk mo -> In (a, l) (ld_groups L) ->
   let n := mmap_len l in
@@ -500,7 +502,7 @@ Proof.
   pose proof (mmap_len_pos_pg l ltac:(lia)). unfold PGSZ in G3. splits; auto; lia.
 Qed.
 
-(* a worker port727 LEAVE-OUT (a worker wake-2796): sim_munmap left out: unused; at check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the donor apartness premise (sim_munmap rests on it) *)
+(* (wake-2796): sim_munmap left out: unused; at check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the donor apartness premise (sim_munmap rests on it) *)
 
 
 Lemma meta_facts : forall L pbrk mo b l k, KL L pbrk mo -> In (b, l, k) (ld_metas L) -> (2 + k) * PGSZ <= round_up_pg l ->

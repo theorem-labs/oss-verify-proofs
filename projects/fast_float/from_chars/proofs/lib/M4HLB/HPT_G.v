@@ -1,12 +1,13 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the recorded states are relaunched on the new start-up by AsanRelaunch). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool PrimString.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChain FxChMain.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require Import AsanLit AsanLitCodec AsanLitFast AsanRelaunch.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import FXG.AsanLit FXG.AsanLitCodec FXG.AsanLitFast FXGB.AsanRelaunch.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

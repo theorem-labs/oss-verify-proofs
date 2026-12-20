@@ -22,7 +22,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YE20 YE2y.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFH.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfImg FMsnprintfK.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMsnprintfSnp FMsnprintfSvsni FMsnprintfSvsn FMsnprintfSvfi.
 Import ListNotations.
 Local Open Scope Z_scope.

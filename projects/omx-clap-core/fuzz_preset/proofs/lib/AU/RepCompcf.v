@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/RepCompcf.v (file sha256 9231f8a5a0cc) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepCompcf.v (cf refill round 3; file sha256 9bc9fe385954) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, RepF1Arm2): step 3e of PopulateFreeArray's class-full report arm, the
    composition of the arm's pieces into the layer's refill_leaf_core_cf (YGcfInstRefill) at the entry state.
    The section header is RepLeafcf.v's (YFkbcf.v:10-387 verbatim).
@@ -44,7 +45,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG0d
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require YFkbcf YFkjcf YFkmcf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfXsMapped YGcfXs.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require Import RepArmD RepArmcf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require MemnormT. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require RepVisLcf RepModelcf RepModel2cf RepLeafcf RepArm2cf RepIFcf RepPrfT RepJunkcf RepKcf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require MemnormT. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require A.RepVisLcf A.RepModelcf AU.RepModel2cf AU.RepLeafcf AU.RepArm2cf AU.RepIFcf AU.RepPrfT AU.RepJunkcf AU.RepKcf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).

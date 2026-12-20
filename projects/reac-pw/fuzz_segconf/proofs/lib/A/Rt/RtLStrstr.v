@@ -14,6 +14,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/rec_canonical.v, with its module paths, module names, addresses and numbers changed; 520 of its 641 lines of code are new or changed and 714 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 440 lines of code are new or changed and 600 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMstrstr.v, with its module paths and module names changed; 266 of its 409 lines of code are new or changed and 297 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Row 8 of the interceptor interface (provenance/evidence/interceptors/INTERFACE-A-interceptors.md): strstr at
    SegRtPC.PC_strstr = 0x43a24 (trampoline -> __interceptor_strstr 0x455b8 -> musl strstr 0x9b000, which calls the
    strchr interceptor and, for a needle of 5 bytes or more, twoway_strstr with the memcmp and memchr interceptors ->
@@ -45,7 +46,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require PropExec MState Mem E
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Img0 AsanRT.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require FMss_shv FMss_TwAsan FMss_strstr_wrap_c FMss_strstr_wrap.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require strstr_wrap_c asan_memcpy memchr_c memcmp_c.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require StrStr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require U.Spec.StrStr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A Require I_qck Shadow.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
@@ -67,7 +68,7 @@ Module SWc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.strstr_wrap_c.
 Module AMC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.asan_memcpy.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memchr_c.
 Module MPc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcmp_c.
-Module SST := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec.StrStr.
+Module SST := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec.StrStr.
 Module BzQ := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_qck.
 Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
 

@@ -10,6 +10,7 @@
    RtM2Defs r5 names        .  This file walks the wrapper over the body's statement, as Zc_compress2's
    compress2_wrap does for compress2 (        around compress2_z        ).  The statement is runcompress2_stmtR with the
    wrapper's pc and 48 more bytes of stack; nothing else changes.  NEW file; no other file is edited. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -151,7 +152,8 @@ Section U2W.
         | lia | exact NEQB | exact DL | exact CLB
         | lia | clear - SP16 RSP; Z.div_mod_to_equations; lia | exact FRM
         | reflexivity | first [reflexivity | f_equal; rewrite ?E48; lia] | reflexivity | first [reflexivity | f_equal; rewrite ?E48; lia] ]. }
-    cbv beta. intros r s' ms' PO. destruct r as [[[rc out] tout] slen']. unfold runcompress2_postR in PO. cbv beta iota in PO.
+    cbv beta. intros r s' ms' PO. destruct r as [[[rc out] tout] slen']. unfold runcompress2_postR in PO.
+    cbv beta iota zeta delta [Codec.expanded Codec.destination] in PO. cbv beta iota in PO.
     destruct PO as (x0 & x1 & x2 & e0 & e1 & e2 & e3 & e4 & e5 & e6 & e7 & x3 & x4 & x5 & x6 & F' & fc' & m'
                     & -> & LPE & HA0 & UC' & LEN' & SR' & PLC' & PSC' & RCSR').
     replace (ret_pc (Z_to_bv 64 (symaddr (Symbols.Ubsan.s_uncompress2 + 0x4c)%Z))) with (Z_to_bv 64 (symaddr (Symbols.Ubsan.s_uncompress2 + 0x4c)%Z)) by (symmetry; rpc).
@@ -205,7 +207,8 @@ Section U2W.
     zstep. zstep. zstep. zstep.
     release_frame FR2 ST' (bv_unsigned sp).
     zstep.
-    apply evt_done. unfold runcompress2_postR. cbv beta iota.
+    apply evt_done. unfold runcompress2_postR.
+    cbv beta iota zeta delta [Codec.expanded Codec.destination]. cbv beta iota.
     do 15 eexists. exists F', fc', m2. split; [reflexivity|].
     split.
     { unfold lx_post_env. split; [exists errv'; eapply lx_env_sp; [exact ENV2| exact ST'| exact SPB]|].

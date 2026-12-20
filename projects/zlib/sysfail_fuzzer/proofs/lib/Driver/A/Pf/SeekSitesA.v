@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -53,7 +54,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZSerDI ZSerS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LocPin0InstSA LocPin0SA ZliftSRefileA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SeekCallA GzSlotUpdatesA ErrnoSlotA BufferSlotsA SA_A50_proof SA_A50_cl_gzerr SA_A50_lib SA_A37_proof SA_A50_walk.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SeekCallA GzSlotUpdatesA ErrnoSlotA BufferSlotsA SA_A50_proof SA_A50_cl_gzerr SA_A50_lib SA_A50_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -79,7 +80,7 @@ Proof.
     (AR & GZR & MF & DI & CAP) (PV & HW & SL & HN & HK & HG & HE & PW) BND XK WH OFF OC LOC FC.
   pose proof (ArmKitPA.mf_stepsA _ _ _ MF) as STEPS.
   pose proof (di_wf _ DI) as WF. pose proof (vw_steps _ WF). pose proof (vw_budget _ WF). pose proof (vw_step_max _ WF). pose proof (proj1 GZR).
-  assert (SRC:SA_A37_proof.src37 d c i e g p) by exact (conj PV (conj SL (conj HN (conj HK (conj HG (conj HE PW)))))).
+  assert (SRC:ShadowGzipHandle.source d c i e g p) by exact (conj PV (conj SL (conj HN (conj HK (conj HG (conj HE PW)))))).
   eapply ImplAKit.implMDA_mono.
   { unfold arm_regsSA. eapply (SeekCallA.call resv F FB R d s m c sv i e g p off wh); try eassumption.
     - vm_compute;reflexivity.

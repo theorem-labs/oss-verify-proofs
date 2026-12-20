@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -9,9 +11,11 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX Frame.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RMalloc_iface RCalloc_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Layout Exit Startup_glue Printf_lib Drv_kit Drv_facts Zlib_iface Zh_kit F_memcpy F_memcmp F_atexit Exit_cb Zc_kit Zc_wkit Zc_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -973,7 +977,10 @@ Section FZ.
         | nm 17 ltac:(lia) | nm 18 ltac:(exact SPM) | nm 19 ltac:(exact FRM)
         | nm 20 ltac:(reflexivity) | nm 21 ltac:(unfold MallocRep.wz; f_equal; lia) | nm 22 ltac:(reflexivity) | nm 23 ltac:(reflexivity) | nm 24 ltac:(unfold sel_level; reflexivity) ]. }
     cbv beta. intros [[cout clen] crc] ss5 ms5 PO. unfold rcompress2_post in PO. cbn [fst snd] in PO.
-    destruct PO as (z0 & z1 & z2 & g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7 & z3 & z4 & z5 & z6 & F5 & fc5 & m5 & rc5 & -> & ((errv5 & ENV5) & FRM5 & LXP5 & ESO5 & EFA5) & -> & -> & RCR5 & CARR5 & ECL & LCL & CF & CLC5).
+    destruct PO as (z0 & z1 & z2 & g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7 & z3 & z4 & z5 & z6 & F5 & fc5 & m5 & rc5 & -> & ((errv5 & ENV5) & FRM5 & LXP5 & ESO5 & EFA5) & -> & -> & RCR5 & Packed).
+    apply Codec.compress_size in Packed.
+    destruct Packed as (CARR5 & ECL & [_ LCL] & CF & CLC5).
+    change (clen = zlength cout) in ECL. rewrite ECL in LCL.
     replace (ret_pc (Z_to_bv 64 0x15f8c)) with (Z_to_bv 64 0x15f8c) by (symmetry; rpc).
     rewrite E96 in LXP5.
     assert (HL' : forall b, In b LB -> In b LB') by (intros b Hb; right; right; exact Hb).
@@ -1040,7 +1047,10 @@ Section FZ.
         | nm 18 ltac:(lia) | nm 19 ltac:(exact SPM) | nm 20 ltac:(exact FRM5)
         | nm 21 ltac:(reflexivity) | nm 22 ltac:(unfold MallocRep.wz; f_equal; lia) | nm 23 ltac:(reflexivity) | nm 24 ltac:(reflexivity) ]. }
     cbv beta. intros [[uout ulen] urc] ss6 ms6 PO. unfold runcompress_post in PO. cbn [fst snd] in PO.
-    destruct PO as (k0 & k1 & k2 & h0 & h1 & h2 & h3 & h4 & h5 & h6 & h7 & k3 & k4 & k5 & k6 & F6 & fc6 & m6 & rc6 & -> & ((errv6 & ENV6) & FRM6 & LXP6 & ESO6 & EFA6) & -> & -> & RCR6 & UARR6 & LUL & UL64 & ULC6).
+    destruct PO as (k0 & k1 & k2 & h0 & h1 & h2 & h3 & h4 & h5 & h6 & h7 & k3 & k4 & k5 & k6 & F6 & fc6 & m6 & rc6 & -> & ((errv6 & ENV6) & FRM6 & LXP6 & ESO6 & EFA6) & -> & -> & RCR6 & Decoded).
+    apply Codec.expand_size in Decoded.
+    destruct Decoded as (UARR6 & [_ LUL] & UL64 & ULC6).
+    change (zlength uout <= n) in LUL.
     replace (ret_pc (Z_to_bv 64 0x15fb8)) with (Z_to_bv 64 0x15fb8) by (symmetry; rpc).
     rewrite E96 in LXP6.
     assert (WLD6 : WLD sp LB D d n m s m6 ss6).

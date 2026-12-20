@@ -21,6 +21,8 @@
 (* w5a-carry (            ): A/Zg_inflate_topA.v, source md5                                  *)
 (* [comment removed for export] *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Input Private.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -632,10 +634,11 @@ Definition FINPOST (Σ' : rts RT) (wn : option Z) (ms : machine_state) : Prop :=
     ret_stF ra sp gp (wz TP_A) s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc) m' ms
     /\ rt_after RT Σ' usp lo m m'
     /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) usp ([(S, S + ZS_SIZEOF); (Q, Q + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksN w As WS)) m m'
-    /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (Q + zlength bs) ao' (i_total_out za is') p1' p2')
-    /\ ni' = P + (zlength inp - ai')
-    /\ Zlib_iface.zr_iA R m' S (i_chunksN wn As (i_wszA is')) is'
-    /\ bytes_at asegs m' Q (to_bytes (zstore old 0 bs)).
+    /\ Input.receive
+              (fun i b t o c z => rw_cells asegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunksN wn As (i_wszA is')) is') m'
+              P (zlength inp) ni' ai' (i_total_in za is') Q (zlength bs) ao' (i_total_out za is')
+              (fun xs => bytes_at asegs m' Q (to_bytes xs)) zstore old bs.
 
 Lemma topA_iw : forall spb Fr stop w', inf_loop ivar_ref fl (W0 s_a zc) = (stop, w') -> WINV w' -> ix_ok (XA spb Fr) -> LINV (XA spb Fr) w' ->
   zi_wantsPA fl inp x aout = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.asked fl stop w'.
@@ -719,7 +722,7 @@ Proof.
     - destruct HW as [_ EAw]. split; [intros E; pose proof (proj2 HIFF' E) as E'; discriminate E'| exact EAw].
     - exact (proj1 HIFF' eq_refl). }
   assert (ESL : ZIface.zlength (arr_slice (ic_outbuf (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w')) 0 (ic_next_out (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w'))) = ic_next_out (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w')) by (apply zlength_slice; lia).
-  unfold FINPOST. unfold the_zapi. cbn [i_total_in i_total_out zinst z_isize z_wsize].
+  unfold FINPOST, Input.receive, Spatial.holds, Private.shadow. unfold the_zapi. cbn [i_total_in i_total_out zinst z_isize z_wsize].
   rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
   change (Prelim.zlength (arr_slice (ic_outbuf (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w')) 0 (ic_next_out (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w'))))
     with (ZIface.zlength (arr_slice (ic_outbuf (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w')) 0 (ic_next_out (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.AI.Zg_inflate_topM_rgA.fin_c stop w')))).
@@ -826,7 +829,7 @@ Proof.
   destruct (izs_to_pubA m' _ _ IZS) as ((q1 & q2 & PUB') & ZQ'). cbn [il_S il_NI il_NO] in PUB'.
 
   assert (ESL : ZIface.zlength (arr_slice (ic_outbuf c_f) 0 (ic_next_out c_f)) = ic_next_out c_f) by (apply zlength_slice; clear - C4 RNO RTI; lia).
-  unfold FINPOST. unfold the_zapi. cbn [i_total_in i_total_out zinst z_isize z_wsize].
+  unfold FINPOST, Input.receive, Spatial.holds, Private.shadow. unfold the_zapi. cbn [i_total_in i_total_out zinst z_isize z_wsize].
   rewrite EZI. cbn [zr_strm zr_consumed zr_output zr_rc zret_of_icall iz_z zs_total_in zs_total_out zstrm_of_icall].
   change (Prelim.zlength (arr_slice (ic_outbuf c_f) 0 (ic_next_out c_f))) with (ZIface.zlength (arr_slice (ic_outbuf c_f) 0 (ic_next_out c_f))).
   rewrite ESL. rewrite arr_len_of_list in LI. rewrite LI.
@@ -1421,10 +1424,11 @@ Definition inflate_rgR_splitS : Prop :=
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (Q, Q + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksN w As (i_wszA is))) m m'
-         /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (Q + zlength bs) ao' (i_total_out za is') p1' p2')
-         /\ ni' = P + (zlength inp - ai')
-         /\ Zlib_iface.zr_iA R m' S (i_chunksN w' As (i_wszA is')) is'
-         /\ bytes_at asegs m' Q (to_bytes (zstore old 0 bs))) cf
+         /\ Input.receive
+              (fun i b t o c z => rw_cells asegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunksN w' As (i_wszA is')) is') m'
+              P (zlength inp) ni' ai' (i_total_in za is') Q (zlength bs) ao' (i_total_out za is')
+              (fun xs => bytes_at asegs m' Q (to_bytes xs)) zstore old bs) cf
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ Permutation (rt_live RT Σ') (i_chunksN w' As (i_wszA is') ++ base) /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_vsh RT Σ' = rt_vsh RT Σ
        /\ rt_credit RT Σ - (if wants then mcost (i_wszPA fl inp is aout) else 0) <= rt_credit RT Σ')).
@@ -1461,7 +1465,7 @@ Proof.
   { intros c Hc. rewrite Z_to_bv_bv_unsigned. exact Hc. }
   intros c HZ. eapply zcall_at_mono; [| exact HZ]. clear c HZ. intros PMc' Aw c. cbv beta zeta.
   intros (Σ' & HA & HW & HL & HF & HS & HC).
-  unfold FINPOST in HA. unfold the_zapi in HA. cbn [i_total_in i_total_out zinst] in HA. rewrite EI in HA.
+  unfold FINPOST, Input.receive, Spatial.holds, Private.shadow in HA. unfold the_zapi in HA. cbn [i_total_in i_total_out zinst] in HA. rewrite EI in HA.
   destruct (ASTA_unpack RT Σ' _ _ c HA) as (ms & (m' & p1' & p2' & ni' & H7) & Hc'). clear HA.
   unfold i_wszPA in HL. rewrite EI in HL. cbn [fst] in HL.
   exists Σ', p1', p2', ni'. cbv beta iota.
@@ -1501,10 +1505,11 @@ Definition inflate_rgR_splitST : Prop :=
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (Q, Q + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksN w As (i_wszA is))) m m'
-         /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (Q + zlength bs) ao' (i_total_out za is') p1' p2')
-         /\ ni' = P + (zlength inp - ai')
-         /\ Zlib_iface.zr_iA R m' S (i_chunksN w' As (i_wszA is')) is'
-         /\ bytes_at asegs m' Q (to_bytes (zstore old 0 bs))) cf
+         /\ Input.receive
+              (fun i b t o c z => rw_cells asegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunksN w' As (i_wszA is')) is') m'
+              P (zlength inp) ni' ai' (i_total_in za is') Q (zlength bs) ao' (i_total_out za is')
+              (fun xs => bytes_at asegs m' Q (to_bytes xs)) zstore old bs) cf
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ Permutation (rt_live RT Σ') (i_chunksN w' As (i_wszA is') ++ base) /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_vsh RT Σ' = rt_vsh RT Σ
        /\ rt_credit RT Σ - (if wants then mcost (i_wszPA fl inp is aout) else 0) <= rt_credit RT Σ')).
@@ -1541,7 +1546,7 @@ Proof.
   { intros c Hc. rewrite Z_to_bv_bv_unsigned. exact Hc. }
   intros c HZ. eapply zcall_atT_mono; [| exact HZ]. clear c HZ. intros ΣW PMc' Aw c. cbv beta zeta.
   intros (Σ' & TRW & HA & HW & HL & HF & HS & HC).
-  unfold FINPOST in HA. unfold the_zapi in HA. cbn [i_total_in i_total_out zinst] in HA. rewrite EI in HA.
+  unfold FINPOST, Input.receive, Spatial.holds, Private.shadow in HA. unfold the_zapi in HA. cbn [i_total_in i_total_out zinst] in HA. rewrite EI in HA.
   destruct (ASTA_unpack RT Σ' _ _ c HA) as (ms & (m' & p1' & p2' & ni' & H7) & Hc'). clear HA.
   unfold i_wszPA in HL. rewrite EI in HL. cbn [fst] in HL.
   exists Σ', p1', p2', ni'. cbv beta iota.

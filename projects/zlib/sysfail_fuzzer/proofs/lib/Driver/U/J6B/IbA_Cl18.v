@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -142,7 +143,8 @@ Section ClTabL.
                   ltac:(intros s0 Hs0; pose proof (L15 (0 + s0) ltac:(lia)); lia)
                   ltac:(intros E; discriminate E) ltac:(intros E; discriminate E) ltac:(lia) ltac:(lia)
                   ltac:(cbn [it_room]; unfold ENOUGH_LENS; lia))
-        as (R2 & M2 & MS2 & R2_10 & Hrt & R2_2 & FR2 & Cl2 & Cc2 & Cw2 & C144 & C120' & Lt2 & Lw2 & Bt2 & Bw2 & Hok & G2 & A2).
+        as (R2 & M2 & MS2 & R2_10 & Hrt & R2_2 & FR2 & Cl2 & Cc2 & Cw2 & C144 & C120' & Lt2 & Lw2 & Bt2 & Bw2 & Hok & G2 & TableFrame).
+        pose proof (DecodeTable.Spec.read TableFrame) as A2.
       change (inflate_table LENS (is_lens s) 0 (is_nlen s) (is_codes s) 0 9 (is_work s)) with (lt_itr w) in *.
       assert (HA : agree_out (it_F v) M M2).
       { intros x Hx. rewrite <- (HA1 x Hx). apply A2.

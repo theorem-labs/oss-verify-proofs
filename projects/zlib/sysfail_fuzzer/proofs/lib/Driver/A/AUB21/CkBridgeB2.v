@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require CombineAsan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -86,7 +87,7 @@ Proof.
   rewrite getr_nz0 in H1, H10, H11, H12 by reflexivity. rewrite !getr_nz0 in * by reflexivity. subst retw.
   pose proof (bv_unsigned_in_range 64 (reg_get regs 2)) as BS. change (bv_modulus 64) with (2 ^ 64) in BS.
   pose proof ST as (Hlo & _).
-  pose proof (CrcA_comb.crc32_combine_proofA (fun _ _ => True)
+  pose proof (Contracts.Checksum.CombineAsan.crc (fun _ _ => True)
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)
@@ -121,7 +122,7 @@ Proof.
   rewrite getr_nz0 in H1, H10 by reflexivity. rewrite !getr_nz0 in * by reflexivity. subst retw.
   pose proof (bv_unsigned_in_range 64 (reg_get regs 2)) as BS. change (bv_modulus 64) with (2 ^ 64) in BS.
   pose proof ST as (Hlo & _).
-  pose proof (CrcA_gen.crc32_combine_gen_proofA (fun _ _ => True)
+  pose proof (Contracts.Checksum.CombineAsan.generate (fun _ _ => True)
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

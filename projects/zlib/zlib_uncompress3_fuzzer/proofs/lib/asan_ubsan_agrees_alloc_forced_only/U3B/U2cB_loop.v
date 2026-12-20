@@ -1,15 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
+(* [U14B-unc2] carried to unc2's combined image: ours = the unc text (U1B, built at unc c31)
+   moved (the measured unc -> unc2 combined image map), base = the unc ASan twin moved the same
+   way, theirs = the unc2 ASan twin moved.
    Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run loop1): the view's
-   text (1.3.1 combined), the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_loop moved to the combined image by tools/g2b.py; all 16 conflicts take G's side (tools/resolve.py), then the
+(* [U14B] the 1.4 uncompress chain.  This text merges the 1.3.1 combined text, over the 1.3.1 ASan twin, with the 1.4 ASan twin U1A/U2cA_loop moved to the combined image; all 16 conflicts take the side, then the
    combined image's registers by hand (marked [U14B]): s3 = destLen, s5 = left, the return code in s6, and frame slot
-   16 = shadow(sourceLen).  The comment below is G's and names the ASan registers. *)
-(* [U14B-unc3] A1 2026-11-12: carried to unc3's combined image by tools/merge3_u3.sh: ours = A2's unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved by tools/t23.py (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved by tools/g2b_e.py u2 and t23, theirs = unc3 ASan twin moved by tools/g2b_e.py u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
+   16 = shadow(sourceLen).  The comment below is the ASan twin's and names the ASan registers. *)
+(* [U14B-unc3] carried to unc3's combined image: ours = the unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved u2 and t23, theirs = unc3 ASan twin moved u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
 (* The 1.4 uncompress2_z loop (0x8d224 .. 0x8d314): after inflateInit
    returns at 0x8d0a4 the code stores dest (from the frame cell SPA + 24) to next_out, then sets avail_out and avail_in
    from left (s3) and len (s11) against max (s6 = 0xffffffff), and calls inflate from two sites (ra 0x8d2bc after the
@@ -22,14 +21,14 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem SysStep.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit I_asan_memset.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2ABlob UwAKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2ABlob UwAKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BClient U2BCall U2BGlue U2BIface U2BIfaceS U2cB_pre U2BKit_p04.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw StrFun.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw StrFun.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -54,7 +53,7 @@ Section S.
   (* the 1.4 loop register file; v10 rides in s6 (D before the loop, max in it) *)
   Notation LOOP pc x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 len v10 left x28 x29 x30 x31 mm :=
     (MS (mkR x1 (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) x10 x11 x12 x13 x14 x15 x16 x17
-             (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = left (0x8d280 mv a0,s5; 0x8d290 sub s5,s5,a0);
+             (* [U14B] the COMBINED 1.4 image: s3 = destLen, s5 = left (0x8d280 mv a0,s5; 0x8d290 sub s5,s5,a0);
                 the ASan 1.4 image has left in s3 and shadow(sourceLen) in s5 (dis/unc2-asan14-both14-r1.txt) *)
              (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 left) v10 (Z_to_bv 64 Zs)
              (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 len) x28 x29 x30 x31)
@@ -170,7 +169,7 @@ Section S.
     0 <= rcode < 2^64 ->
     evtF bsegs RNG (fun ms' => exists m' (slv' dlv' y11 y12 q27 : word),
         ms' = MS (mkR (Z_to_bv 64 0x8d2e0) (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 Zs) y11 y12 x13 x14 x15 x16 x17
-                     (* [U14B] A2 2026-11-12: the COMBINED 1.4 image at the inflateEnd call: s3 = destLen, s5 = left = 0, and the
+                     (* [U14B] the COMBINED 1.4 image at the inflateEnd call: s3 = destLen, s5 = left = 0, and the
                         inflate return code in s6 (0x8d2d8 mv s6,a0, over max); ASan: left in s3, the code in s5, max in s6 *)
                      (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 0) (Z_to_bv 64 rcode) (Z_to_bv 64 Zs)
                      (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) q27 x28 x29 x30 x31)

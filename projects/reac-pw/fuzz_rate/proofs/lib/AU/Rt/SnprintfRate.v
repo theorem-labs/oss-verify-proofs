@@ -31,8 +31,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YK0o YImgTop YG0q Y
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import YB1v YF0m FMH_Base FMsnprintfImg.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require YD2l YE22 YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnUpoison PfFacts SnShared SnSx SnFF.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMgxaSeamPf RT_pf_sh FMsnprintfFm FMsnprintfCr
-  FMsnprintfFmI FMsnprintfRomO FMgxaSeam FMpfArmPdSeam RT_pf_d.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.FMgxaSeamPf AU.RT_pf_sh AU.FMsnprintfFm AU.FMsnprintfCr
+  AU.FMsnprintfFmI AU.FMsnprintfRomO AU.FMgxaSeam A.FMpfArmPdSeam AU.RT_pf_d.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require Import RecAsanVfBR.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Pod Require RateCsv.
@@ -41,7 +41,7 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
-Module SPf := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamPf.
+Module SPf := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.FMgxaSeamPf.
 Module RTS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_pf_sh.
 Module FmI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMsnprintfFmI.
 

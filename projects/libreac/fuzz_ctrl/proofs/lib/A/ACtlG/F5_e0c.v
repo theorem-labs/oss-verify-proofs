@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4e1.v, with its module paths and module names changed; 507 of its 559 lines of code are new or changed and 3060 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtl.v, with its module paths and module names changed; 197 of its 212 lines of code are new or changed and 544 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F5_e0c.v -- GLUE for stage seg_F5_e0c of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:755).  Written by a Theorem Labs lane; single writer.
    rule 24: no function proved (kind: segment lemma -- one glue stage of the entry walk).
@@ -110,7 +111,7 @@
 From Coq Require Import ZArith List Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK1b YI16 YM05 YO09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YA0n Reusable.YA0nR Reusable.YG0f Reusable.YG01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG0n Reusable.YG0d Reusable.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YCbq Reusable.YK04.
@@ -209,7 +210,7 @@ Proof.
     [| exact (lib.Lib.Regs6ss.xregs_eqv_sym _ _ (lib.Lib.Regs6ss.mkR_of_eqv regs3))].
   (* G4: the run (F5F.v:218) at ctrl's FPState instance, then the lift for a run that writes memory *)
   pose proof (@A.Prog.Seg.F5F.seg_F5_e0c_run_F
-                (A.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr)
+                (B.Reusable.YK11.mkFP lib.Reusable.YK11.fp_regs lib.Reusable.YK11.fp_csr)
                 regs3 mem3 Asp (A.ProgBridge.RNG_W (Reusable.YA0n.w_H W3)) R9 HSTK HRNG) as HRUN.
   pose proof (A.ProgBridge.fevt_of_evtF _ _ _ HRUN) as HFS.
   rewrite <- A.ProgBridge.tfibsegs_rsegs in HFS.

@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YD22.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_identity's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 with reac-pw/fuzz_rate's port of the top-anchored stack strings, rseq-aware random offset and input-owned entry consumers, this unit's declarations and image addresses kept (changed tfib_rd0_dir); the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.libreac.fuzz_identity.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YO0d YO0f.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK18 YK0p YP0n YK0s YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YN3v YI04 YL0a YL0b YL09 YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG0a YG01 YG0k YG0f YG0v YG0n YG0d YD2n. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09 YA0e YCe5 YB1v YB12 YF0l YB1h YB13 YF0m YD2j YD2i YD1t YD1y YD20 YD1v YD26 YD24 YD21 YD25.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK0h YK14 YK1b YK15 YK18 YK0p YP0n YK0s YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0g YN3q YN3v YI04 YL0a YL0b YL09 YK04 YA0i YA0n YA0o YA0p YA0m YG00 YG0a YG01 YG0k YG0f YG0v YG0n YG0d YD2n. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09 ReusableB.YA0e Reusable.YCe5 ReusableB.YB1v ReusableB.YB12 ReusableB.YF0l ReusableB.YB1h ReusableB.YB13 ReusableB.YF0m ReusableB.YD2j ReusableB.YD2i ReusableB.YD1t ReusableB.YD1y ReusableB.YD20 ReusableB.YD1v ReusableB.YD26 ReusableB.YD24 ReusableB.YD21 ReusableB.YD25.
 
 
 

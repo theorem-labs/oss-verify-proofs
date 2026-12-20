@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Defl6p_calls to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/Defl6_5.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate block interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec Strategy.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -458,8 +460,8 @@ Proof using HL.
   assert (HZ : ZR6p m S p zp X).
   { unfold ZR6p, ds6p_windowA, ds6p_prevA, ds6p_headA, ds6p_arrays, ds6p_pendA. rewrite Epbl.
     repeat (split; [assumption|]). exact Zo. }
-  destruct (LZ m S p zp X flush ra' SP regs HL' Hra HZ HRD HSAFE Hfl P10 P11 P2 P1)
-    as (R & m' & Hms & HZ' & A10 & A2 & Hfr & Hag & Hrod & Hrom & Hgr & Hk).
+  destruct (DeflateBlock.Spec.invoke (LZ m S p zp X flush ra' SP regs HL' Hra HZ HRD HSAFE Hfl P10 P11 P2 P1))
+    as (R & m' & Hms & HZ' & A10 & A2 & Hfr & BlockFrame & Hrod & Hrom & Hgr & Hk).
   exists R, m'. split; [exact Hms|]. split; [| split; [exact A10 | split; [exact A2 | exact Hfr]]].
   set (X' := fst (f X flush)) in *.
   destruct Hk as (Kws & Khs & Klbs & Kwl & Kpl & Khl & Kbl & Kin & Kout & Kao & Kol).
@@ -475,7 +477,7 @@ Proof using HL.
   split; [| split; [| exact (conj Kws (conj Khs Klbs))]].
   - unfold BR. unfold ds6p_pendA in ZbA. rewrite Kbl in ZbA.
     split; [exact Zsc|]. split; [exact Zar|]. split; [exact Ztl|]. split; [exact ZbA|]. split; [exact Kbl|].
-    split; [eapply agree_out_trans; [exact HagF | eapply agree_out_weaken; [exact Hag | exact HFF]]|].
+    split; [eapply agree_out_trans; [exact HagF | exact (DeflateBlock.Spec.weaken BlockFrame HFF)]|].
     split; [intros x Hx; apply Hgr; exact (MS x Hx)|]. split; [intros x Hx; apply Hgr; exact (MP x Hx)|].
     intros x Hx. apply Hgr. exact (HGR0 x Hx).
   - unfold DeflKit6p.RZ. unfold ds6p_windowA, ds6p_prevA, ds6p_headA in *.
@@ -483,7 +485,7 @@ Proof using HL.
     split.
     + unfold DeflKit6p.RZmisc. split; [exact Hrod|]. split; [exact Hrom|].
       split; [eapply agree_out_trans; [eapply agree_out_weaken; [exact HAG | intros x Hx; eapply GDo_mono; [exact Hx | lia]]
-                                    | eapply agree_out_weaken; [exact Hag | exact HFG]]|].
+                                    | exact (DeflateBlock.Spec.weaken BlockFrame HFG)]|].
       split; [unfold DEFL_K6p; intros x Hx; apply Hgr; apply MF; exact Hx|].
       intros x Hx. apply Hgr. exact (HGR x Hx).
     + unfold DeflKit6p.CST. rewrite Kin. repeat (split; [first [assumption | reflexivity | lia]|]). lia.
@@ -533,28 +535,35 @@ Lemma call_stratp : forall STS FAS SLS HUS RLS regs m1 m X,
     /\ (forall r : reg, reg_in r LZ_CLOB = false -> getr R r = getr regs r).
 Proof using HL HP.
   intros STS FAS SLS HUS RLS regs m1 m X AST AFA ASL AHU ARL HDI HRG P11 Hlv Hsg HCS HR1.
-  unfold strat_safe, Z_HUFFMAN_ONLY, Z_RLE in HCS. unfold run_compress_func, Z_HUFFMAN_ONLY, Z_RLE.
-  revert HCS. destruct (Z.eqb_spec (ds_level X) 0) as [L0|L0]; cbv iota; intros HCS.
-  - destruct (call_blk_stored regs m1 m X HDI HRG P11 L0) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
+  pose proof (DeflateBlock.Strategy.choose STS FAS SLS HUS RLS X flush HCS) as Choice. clear HCS.
+  destruct Choice as [(L0 & HCS & Result) | (L0 & More)].
+  - rewrite Result. apply Z.eqb_eq in L0.
+    destruct (call_blk_stored regs m1 m X HDI HRG P11 L0) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
     destruct AST as (K & HK & HC).
     lz_hop (call_lzp _ K _ _ ((waddr! (AddrPS.f_deflate + 0xd04)) : word) HC HK ltac:(apply ret_ok_even; reflexivity)
               R1 m1 m X HDI HCS A10 A11 A2 A1) hop_d64 Hms1 Hfr1 HRG regs.
-  - revert HCS. destruct (Z.eqb_spec (ds_strategy X) 2) as [S2|S2]; cbv iota; intros HCS.
-    + destruct (call_blk_huff regs m1 m X HDI HRG P11 ltac:(lia) S2) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
+  - apply Z.eqb_neq in L0.
+    destruct More as [(S2 & HCS & Result) | (S2 & More)].
+    + rewrite Result. apply Z.eqb_eq in S2.
+      destruct (call_blk_huff regs m1 m X HDI HRG P11 ltac:(lia) S2) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
       destruct AHU as (K & HK & HC).
       lz_hop (call_lzp _ K _ _ ((waddr! (AddrPS.f_deflate + 0xcf8)) : word) HC HK ltac:(apply ret_ok_even; reflexivity)
                 R1 m1 m X HDI HCS A10 A11 A2 A1) hop_d58 Hms1 Hfr1 HRG regs.
-    + revert HCS. destruct (Z.eqb_spec (ds_strategy X) 3) as [S3|S3]; cbv iota; intros HCS.
-      * destruct (call_blk_rle regs m1 m X HDI HRG P11 ltac:(lia) S3) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
+    + apply Z.eqb_neq in S2.
+      destruct More as [(S3 & HCS & Result) | (S3 & More)].
+      * rewrite Result. apply Z.eqb_eq in S3.
+        destruct (call_blk_rle regs m1 m X HDI HRG P11 ltac:(lia) S3) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
         destruct ARL as (K & HK & HC).
         lz_hop (call_lzp _ K _ _ ((waddr! (AddrPS.f_deflate + 0xd24)) : word) HC HK ltac:(apply ret_ok_even; reflexivity)
                   R1 m1 m X HDI HCS A10 A11 A2 A1) hop_d84 Hms1 Hfr1 HRG regs.
-      * destruct (call_blk_cfg regs m1 m X HDI HRG P11 ltac:(lia) ltac:(lia) S2 S3 HR1) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
+      * apply Z.eqb_neq in S3.
+        destruct (call_blk_cfg regs m1 m X HDI HRG P11 ltac:(lia) ltac:(lia) S2 S3 HR1) as (R1 & Hms1 & HRG1 & A10 & A11 & A2 & A1 & Hfr1).
         assert (Hall : forall (R2 : bvmap 5 word), (forall r : reg, reg_in r LZ_CLOB = false -> getr R2 r = getr R1 r) ->
                        forall r : reg, reg_in r LZ_CLOB = false -> getr R2 r = getr regs r).
         { intros R2 Hfr2 r Hr. rewrite (Hfr2 r Hr). apply Hfr1. eapply reg_in_sub; [| exact Hr]; reflexivity. }
         unfold cfg6p_fn in Hms1. rewrite (proj2 (Z.eqb_neq _ _) L0) in Hms1. cbv iota in Hms1.
-        revert HCS Hms1. destruct (Z.leb_spec (ds_level X) 3) as [L3|L3]; cbv iota; intros HCS Hms1.
+        destruct More as [(L3 & HCS & Result) | (L3 & HCS & Result)];
+          rewrite L3 in Hms1; rewrite Result.
         -- destruct AFA as (K & HK & HC).
            destruct (call_lzp _ K _ _ ((waddr! (AddrPS.f_deflate + 0xd44)) : word) HC HK ltac:(apply ret_ok_even; reflexivity)
                        R1 m1 m X HDI HCS A10 A11 A2 A1) as (R2 & m2 & Hms2 & HDI2 & B10 & B2 & Hfr2).

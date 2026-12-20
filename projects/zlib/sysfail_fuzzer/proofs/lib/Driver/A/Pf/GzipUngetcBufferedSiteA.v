@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP Walk Cells.
@@ -13,7 +14,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFull
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateBlkA LibBlkMapA GzBoundS GzipBufferedUngetc GzipUngetcOperation.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A42_walk GzipUngetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A42_walk.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslMonad.
@@ -58,7 +60,7 @@ Theorem all low (s8 s9 s10 s11 ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 u4 u5 u6 u7 u
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  frm0 fc -> 0<=ch<=256 -> SA_A37_proof.src37 d c idx e g p -> 1<=d_steps d ->
+  frm0 fc -> 0<=ch<=256 -> ShadowGzipHandle.source d c idx e g p -> 1<=d_steps d ->
   GzBoundS.gz_runU (d_steps d-1) g -> H.aresv_ok (ac_L F) resv ->
   (exists m0,Kit.kit m0 /\ presFA AI (arm_ctxA F FB) (winArmSA F FB) m0 m) ->
   GzipBufferedUngetc.initialized g ->
@@ -114,7 +116,7 @@ Theorem caller low (s8 s9 s10 s11 ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 u4 u5 u6 u
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  frm0 fc -> 0<=ch<=256 -> SA_A37_proof.src37 d c idx e g p -> 1<=d_steps d ->
+  frm0 fc -> 0<=ch<=256 -> ShadowGzipHandle.source d c idx e g p -> 1<=d_steps d ->
   GzBoundS.gz_runU (d_steps d-1) g -> H.aresv_ok (ac_L F) resv ->
   (exists m0,Kit.kit m0 /\ presFA AI (arm_ctxA F FB) (winArmSA F FB) m0 m) ->
   GzipBufferedUngetc.initialized g -> (0<gz_have g -> 0<gz_next g) ->
@@ -130,7 +132,7 @@ Theorem dispatch R0 d0 m0 w d1 code low (s8 s9 s10 s11 ra t0 t1 t2 a0 a1 a2 a3 a
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> B.ablk FB (FB+1024) -> length sv=13%nat ->
   fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> d_pc d<=d_fe d -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
-  frm0 fc -> 0<=ch<=256 -> SA_A37_proof.src37 d c idx e g p -> 1<=d_steps d ->
+  frm0 fc -> 0<=ch<=256 -> ShadowGzipHandle.source d c idx e g p -> 1<=d_steps d ->
   GzBoundS.gz_runU (d_steps d-1) g -> H.aresv_ok (ac_L F) resv ->
   (exists m0,Kit.kit m0 /\ presFA AI (arm_ctxA F FB) (winArmSA F FB) m0 m) ->
   GzipBufferedUngetc.initialized g -> (0<gz_have g -> 0<gz_next g) ->

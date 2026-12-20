@@ -34,24 +34,24 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtBzHBase RtBzHStr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs RtString RtBzLift RtBzPre RtBzClean RtBzAdapt RtBzAdaptP RtLStrncmp.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require StrFun.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_tramp.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module PStrFun := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec.StrFun.
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
-Module BzX := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
+Module BzX := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
 
 (* ---- byte lists ---- *)
 

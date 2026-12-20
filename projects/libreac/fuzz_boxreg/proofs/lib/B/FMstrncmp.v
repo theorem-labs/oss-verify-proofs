@@ -21,7 +21,7 @@ AB1v AF0m AF0x.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMupoison.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import FMrt_lift FMrt_pre FMbz_clean.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import StrncmpFmhB.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_tramp.
@@ -31,7 +31,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_tramp.

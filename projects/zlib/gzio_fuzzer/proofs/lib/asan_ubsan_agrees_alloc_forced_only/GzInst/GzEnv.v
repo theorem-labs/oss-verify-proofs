@@ -1,6 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
                                                   
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require ClientFrame.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame Image Ceiling
@@ -58,11 +59,15 @@ Definition gclient (c : gcl) (s : GSt) (sp : word) (A n : Z) : Prop :=
   \/ gstatic A n.
 
 (** The bytes a call keeps for its caller. *)
-Definition gkept (c : gcl) (sp a : Z) : Prop := sp <= a \/ in_block (cl_LB c) a \/ gstatic a 1.
+Definition client_memory (c : gcl) : ClientFrame.interpretation :=
+  ClientFrame.Build_interpretation
+    (fun a => in_block (cl_LB c) a \/ gstatic a 1)
+    outside (fun m x => wview psegs m x <> None).
+
+Definition gkept (c : gcl) := ClientFrame.kept (client_memory c).
 
 Definition gframe (c : gcl) (s s' : GSt) (m m' : mem) (sp : word) (X : list (Z * Z)) : Prop :=
-  (forall a, 0 <= a < 2 ^ 64 -> gkept c (bv_unsigned sp) a -> outside X a ->
-     m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None))
+  ClientFrame.contract (client_memory c) sp X m m'
   /\ ps_so (gs_p s') = ps_so (gs_p s) /\ ps_fa (gs_p s') = ps_fa (gs_p s)
   /\ ghost_keep s s'.
 
@@ -119,32 +124,27 @@ Proof. intros lo hi a. cbn. tauto. Qed.
 
 Lemma g_frame_refl : law_frame_refl gframe.
 Proof.
-  intros c s m sp X. split; [intros a _ _ _; split; [reflexivity| exact (fun H => H)]|].
+  intros c s m sp X. split; [apply ClientFrame.refl|].
   split; [reflexivity|]. split; [reflexivity| apply ghost_keep_refl].
 Qed.
 
 Lemma g_frame_trans : law_frame_trans gframe.
 Proof.
   intros c s1 s2 s3 m1 m2 m3 sp X (F1 & S1 & A1 & G1) (F2 & S2 & A2 & G2).
-  split; [| split; [congruence| split; [congruence| eapply ghost_keep_trans; eassumption]]].
-  intros a Ha Hk Ho. destruct (F1 a Ha Hk Ho) as [E1 W1]. destruct (F2 a Ha Hk Ho) as [E2 W2].
-  split; [congruence| auto].
+  split; [exact (ClientFrame.trans _ _ _ _ _ _ F1 F2)|].
+  split; [congruence| split; [congruence| eapply ghost_keep_trans; eassumption]].
 Qed.
 
 Lemma g_frame_mono : law_frame_mono gframe.
 Proof.
-  intros c s s' m m' sp sp' X X' (F & S & A & G) Hsp HX.
-  split; [| exact (conj S (conj A G))].
-  intros a Ha Hk Ho. apply F; [exact Ha| | apply HX; exact Ho].
-  destruct Hk as [H|H]; [left; lia| right; exact H].
+  intros c s s' m m' sp sp' X X' [F Rest] Stack Out.
+  exact (conj (ClientFrame.weaken _ _ _ _ _ _ _ F Stack Out) Rest).
 Qed.
 
 Lemma g_frame_above : law_frame_above gframe.
 Proof.
-  intros c s s' m m' sp X x (F & _) Hsp Ho.
-  pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
-  destruct (F (bv_unsigned x) ltac:(lia) ltac:(left; exact Hsp) Ho) as [E _].
-  rewrite wa_unsigned_id in E. exact E.
+  intros c s s' m m' sp X x [F _] Above Out.
+  exact (ClientFrame.byte_kept _ _ _ _ _ x F (or_introl Above) Out).
 Qed.
 
 (** [law_frame_local] for writes above the caller's blocks and statics (the corrected form). *)
@@ -182,10 +182,8 @@ Qed.
 
 Lemma g_client_keep : law_client_keep gframe gclient.
 Proof.
-  intros c s s' m m' sp X E n x (F & _) Hc Hx Ho.
-  pose proof (bv_unsigned_in_range 64 x) as R. unfold bv_modulus in R. cbn in R.
-  destruct (F (bv_unsigned x) ltac:(lia) (gclient_kept c s sp E n _ Hc Hx) Ho) as [Ex _].
-  rewrite wa_unsigned_id in Ex. exact Ex.
+  intros c s s' m m' sp X E n x [F _] Hc Hx Ho.
+  exact (ClientFrame.byte_kept _ _ _ _ _ x F (gclient_kept c s sp E n _ Hc Hx) Ho).
 Qed.
 
 Lemma g_client_stack : law_client_stack genv gclient.

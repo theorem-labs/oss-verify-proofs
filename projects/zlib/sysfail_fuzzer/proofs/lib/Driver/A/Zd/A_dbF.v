@@ -21,7 +21,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 #[local] Abbreviation mem := (word -> option byte).
 #[local] Abbreviation rt_cellsA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.RtCellsA.rt_cellsA.
 
-Definition A_DB : Z := AddrAS.f_deflateBound.    
+Definition A_DB : Z := AddrAS.f_deflateBound_z.
 
 Definition adbA_geo (sp lo pv S : Z) : Prop :=
   lo + 16 <= sp /\ sp mod 16 = 0 /\ sp <= 2 ^ 47 /\ HIGHMEM_LO <= sp - 16
@@ -763,8 +763,6 @@ Proof.
   assert (STR : -2 ^ 31 <= st < 2 ^ 31) by (unfold drk_status_ok in SOK; cbn [In] in SOK; clear - SOK; lia).
   pose proof (munch_refl [(sp - 16, sp)] m) as MU. pose proof (wmono_refl psegsAS m) as WM.
   shr_factsA n.
-   
-  zstep.
    
   zstep. carve_frame 16%nat ST. unhide PVA. unhide SA. zstep. hide PVA. hide SA.
    

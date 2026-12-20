@@ -9,7 +9,8 @@
      the AT_RANDOM bytes is e_atr8 + 24 in the old layout and e_atr8 + 58 + 4 r in the new one.
    The plan checker is the judge: a wrong move can only make a certificate fail. *)
 From Stdlib Require Import ZArith List Bool.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlanCore AsanPlan.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlanCore AsanPlan.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 

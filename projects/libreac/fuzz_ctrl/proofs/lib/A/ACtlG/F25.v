@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4e2.v, with its module paths and module names changed; 4090 of its 4391 lines of code are new or changed and 2544 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4c.v, with its module names and addresses changed; 578 of its 611 lines of code are new or changed and 4358 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F25.v -- GLUE for stage seg_F25 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:822).  Written by a Theorem Labs lane; single writer of this file.
    rule 24: no function proved (stage glue of a walk).
@@ -77,12 +78,12 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI16.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.ACfn A.AE2k A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorldVisWin A.ProgWorldVisHeap.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.SlotModel A.Prog.rng_asan.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.SlotModel A.Prog.rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Prog.RcPorts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ports_unknown_c A.Prog.reac_ports_unknownF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.B7Cuts A.Prog.Seg.F24 A.Prog.Seg.F25Fon.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Contract A.Reusable.YP09 A.MemNorm A.Prog.SlotInv.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Contract B.Reusable.YP09 A.MemNorm A.Prog.SlotInv.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Lib.ExecF Lib.Regs6ss.
@@ -281,9 +282,9 @@ Proof.
   unfold A.AsanRT.APPMEM_END in HSapp.
   unfold ACtlCutP.FRAME_BYTES in HfrA.
   assert (Hfr8 : fr mod 8 = 0) by (Z.div_mod_to_equations; lia).
-  assert (Hwin : fr + 4096 < sp - 16 /\ A.Prog.ImgBounds.IMG_HI <= sp - 16 /\ sp <= ACtlCut.c_sp cx /\
+  assert (Hwin : fr + 4096 < sp - 16 /\ B.Prog.ImgBounds.IMG_HI <= sp - 16 /\ sp <= ACtlCut.c_sp cx /\
                  A.AsanRT.HIGHMEM_BEG <= sp - 16).
-  { unfold A.Prog.ImgBounds.IMG_HI, A.AsanRT.HIGHMEM_BEG. repeat split; lia. }
+  { unfold B.Prog.ImgBounds.IMG_HI, A.AsanRT.HIGHMEM_BEG. repeat split; lia. }
   destruct Hwin as (Hfrwin & Himg & Hspsp & Hhm).
   assert (Hsp0 : 0 <= sp - 16 /\ sp < 2 ^ 64) by (change (2 ^ 64) with 18446744073709551616; lia).
   (* the frame shadow byte S(fr) + 20 *)
@@ -343,10 +344,10 @@ Proof.
     assert (Hmrd : Lib.Mem.mrd A.Img0.rsegs mem3 (Lib.Mem.wa a) = Some b)
       by (unfold Lib.Mem.mrd, Lib.Mem.wa; rewrite Hbv; reflexivity).
     split; [| exists b; exact Hmrd].
-    assert (Hga : A.Contract.GT <= a) by (unfold A.Contract.GT; unfold A.Prog.ImgBounds.IMG_HI in Himg; lia).
+    assert (Hga : A.Contract.GT <= a) by (unfold A.Contract.GT; unfold B.Prog.ImgBounds.IMG_HI in Himg; lia).
     pose proof (A.Prog.Seg.F24.b7_hi_wr mem3 a Hga ltac:(change (2 ^ 64) with 18446744073709551616; lia)
                   (ex_intro _ b Hmrd)) as HWa.
-    unfold A.Reusable.YP09.writable_at in HWa. exact HWa. }
+    unfold B.Reusable.YP09.writable_at in HWa. exact HWa. }
   assert (HADp : A.AsanRT.addressable mem3 (phi + 18) 20).
   { destruct HHB as (_ & Hadphi). unfold A.ACtlK.a_size in Hadphi.
     apply (A.AsanRTFacts.addressable_sub mem3 phi (Z.max (ACtlCutP.flen cx j) 1) 18 20 Hadphi); lia. }
@@ -361,10 +362,10 @@ Proof.
   assert (Hsfr0 : 0x7fff8000 <= sfr /\ sfr + 512 <= 0x10007fff8000).
   { rewrite Esfr. Z.div_mod_to_equations. lia. }
   assert (Wsh : Lib.Mem.wr_at A.Img0.rsegs mem3 (sfr + 20) 1).
-  { apply (A.ACtlG.F26.b7g_wr1 mem3 (sfr + 20)); [unfold A.Prog.ImgBounds.IMG_HI; lia
+  { apply (A.ACtlG.F26.b7g_wr1 mem3 (sfr + 20)); [unfold B.Prog.ImgBounds.IMG_HI; lia
       | change (2 ^ 64) with 18446744073709551616; lia | exists bsh; exact Hsh20]. }
   assert (W160 : Lib.Mem.wr_at A.Img0.rsegs mem3 (fr + 160) 1).
-  { apply (A.ACtlG.F26.b7g_wr1 mem3 (fr + 160)); [unfold A.Prog.ImgBounds.IMG_HI; lia
+  { apply (A.ACtlG.F26.b7g_wr1 mem3 (fr + 160)); [unfold B.Prog.ImgBounds.IMG_HI; lia
       | change (2 ^ 64) with 18446744073709551616; lia | exists b160; exact H160]. }
   assert (Q120 : ACtlCutP.q64 mem3 (Aa + 120) (fr + 160)).
   { apply (f25_spill_at regs3 mem3 Aa 120 (fr + 160) R9); [lia | change (2 ^ 64) with 18446744073709551616; lia
@@ -383,7 +384,7 @@ Proof.
   { intros x Hx. cbn [Lib.Frame.outside]. split; [| split; [| exact I]].
     - unfold A.AsanRT.GOT_CELL_K, A.AsanRT.CELL_K, A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END,
         A.AsanRT.LOWSHADOW_END, A.AsanRT.HIGHSHADOW_BEG, A.AsanRT.HIGHMEM_BEG in *.
-      unfold A.Prog.ImgBounds.IMG_HI in Himg. lia.
+      unfold B.Prog.ImgBounds.IMG_HI in Himg. lia.
     - intros Hc. destruct Hx as [Hx | [Hx | Hx]].
       + unfold A.AsanRT.GOT_CELL_K in Hx. lia.
       + unfold A.AsanRT.CELL_K in Hx. lia.
@@ -568,7 +569,7 @@ Proof.
       * destruct (A.Prog.Seg.F24.b7_in_cases W (bv_unsigned x) Hout) as (lo & hi & Hin & Hr).
         apply (A.ACtlG.F26.b7g_grow mem3 m' x); [| exact WM | exact Hx].
         unfold W in Hin. cbn [In] in Hin.
-        unfold A.Prog.ImgBounds.IMG_HI in *.
+        unfold B.Prog.ImgBounds.IMG_HI in *.
         destruct Hin as [E | [E | [E | []]]]; injection E as <- <-; lia.
     + exact Hhid.
     + exact Hsbm.
@@ -707,7 +708,7 @@ Proof.
     { unfold A.ACtlK.asan_cells_at in *.
       apply (A.AsanRTFacts.asan_cells_kept W mem3 m' HAC MU).
       unfold W. cbn [Lib.Frame.disjoint_from]. unfold A.AsanRT.RT_LO, A.AsanRT.RT_HI.
-      unfold A.Prog.ImgBounds.IMG_HI in Himg.
+      unfold B.Prog.ImgBounds.IMG_HI in Himg.
       split; [left; lia |]. split; [left; lia |]. split; [left; lia | exact I]. }
     (* any shadow region carries over: a byte outside W is unchanged, S(fr) + 20 is present by the post *)
     assert (KEEPSH : forall P : Z -> Prop, A.ShadowRwOn.shadow_rw_on P mem3 -> A.ShadowRwOn.shadow_rw_on P m').
@@ -727,7 +728,7 @@ Proof.
     split; [exact (KEEPSH _ Hcut) |].
     split; [exact (KEEPSH _ Himgsh) |].
     apply (A.ACtlG.F26.b7g_ro W mem3 m' HRO MU).
-    intros lo hi Hin. unfold W in Hin. cbn [In] in Hin. unfold A.Prog.ImgBounds.IMG_HI in *.
+    intros lo hi Hin. unfold W in Hin. cbn [In] in Hin. unfold B.Prog.ImgBounds.IMG_HI in *.
     destruct Hin as [E | [E | [E | []]]]; injection E as <- <-; lia.
 Qed.
 

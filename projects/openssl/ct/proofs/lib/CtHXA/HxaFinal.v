@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
 (* [comment removed for export] *)
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.openssl.ct.lib.HXS Require Import HxsStep HxsStepSound Hxs
 From OSSVerify.Proofs.openssl.ct.lib.CtHXS Require Import HxsHookCt.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXA Require Import HxaInit HxaImage HxaInv HxaHooks HxaHk HxaHkDefs HxaHkRelease HxaRun HxaIface HxaHandoffImg HxaMain HxaQuery.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import BnHeapA LibKitA BnRepDefs.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import ApRepDefs ApRep ApIface LibaAp.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

@@ -35,8 +35,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05 YI16
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YF0m.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable SegSyms SegList SegPa SegPaLib PaLibF SegObj SegGlob SegImg SegInstB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaLibF B.Prog.SegObj B.Prog.SegGlob B.Prog.SegImg B.Prog.SegInstB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegRecBase SegRecImg m_file_memchr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require LLVMFuzzerTestOneInput_c.
 Import ListNotations.

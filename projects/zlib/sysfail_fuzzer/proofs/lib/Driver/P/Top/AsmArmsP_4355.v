@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDirect Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGets Require Spec Plain.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectPlain.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
@@ -8,13 +11,15 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZSerDI ZSerS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ProgD ZArmsModelS BudLift BlkLift KeepGzS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require KeepGzRdS KeepGzMiscS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS SSpFrame ArmStmtS LibRepP GzRepsC LawTsysS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipBuffer Require BufferPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzBufferStmtP GzqStmtPS GzBufferLawsS GzHinvMsgP GzReadFrameP
-  GzBufferWalkP GzCallP GzCallConcP RF_freeE.
+  GzCallP GzCallConcP RF_freeE.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zd Require ZdRepP ZdLawsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiRepP ZiLawsP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require ZtRepP ZtRepLawsP ZtTfpS A_noteGO.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_siteGS hget0_siteS hget0_siteS_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_printf_iface F_vfprintf GzqLeafPf GzClearerrPf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require F_printf_iface F_vfprintf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClear Require ClearPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_A43_proof S_A55_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require gzgets_siteP report_siteGPS report_siteGPS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzqStmtPSK GzRocDS.
@@ -137,14 +142,14 @@ Open Scope Z_scope.
       exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzReadFrameP.gz_infrepC_heap_frame
   | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzBufferLawsS.GZ_HINV_WANT_lawS] => exact asm_hinv_want
   | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzBufferStmtP.gzbuffer_stmtPS] =>
-      first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzBufferWalkP.gzbuffer_walk
-            | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzBufferWalkP.gzbuffer_walk ]
+      first [ exact BufferPlain.lower
+            | eapply BufferPlain.lower ]
   | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPS.gzerror_stmtPS =>
-      exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzqLeafPf.gzerror_stmtPS_proof
+      exact InspectPlain.error
   | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPS.gzeof_stmtPS =>
-      exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzqLeafPf.gzeof_stmtPS_proof
+      exact InspectPlain.eof
   | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPS.gzclearerr_stmtPS] =>
-      eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf.GzClearerrPf.gzclearerr_stmtPS_proof
+      exact ClearPlain.lower
   | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzHinvMsgP.GZ_HINV_ERRMSG] =>
       first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzHinvMsgP.gz_hinv_errmsgC
             | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzHinvMsgP.gz_hinv_errmsgC ]
@@ -187,21 +192,14 @@ Section ArmsP4355.
 
    
    
-  Hypothesis H_GZS : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.gzgets_siteP.gzgets_siteP_stmt.
+  Hypothesis H_GZS : GzipGets.Spec.contract GzipGets.Plain.image.
    
-  Hypothesis H_GZD : @OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPSK.gzdirect_stmtPSK rc
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMalloc_iface.RHEAP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp.PSpPres.rpres
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.LibBlkMap.lbl_rel
-    (@OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.SchedRepS.sched_repS
-       OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslZlibS.zt OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslZlibS.zobj)
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.SchedRepS.sched_fpS OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMallocTree.rauxv_ok
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.RMallocRep.RATP OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.ArmStmtS.prelro_cells0
-    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.LibBlkMap.bmap DR IR OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzRocDS.GZLOOK_DEPTH_P.
+  Hypothesis H_GZD : GzipDirect.Spec.contract GzipDirect.Plain.image.
 
    
   #[local] Ltac armd := lazymatch goal with
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.gzgets_siteP.gzgets_siteP_stmt] => exact H_GZS
-    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPSK.gzdirect_stmtPSK] => exact H_GZD
+    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.gzgets_siteP.gzgets_siteP_stmt] => exact (GzipGets.Plain.lower H_GZS)
+    | |- context [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzqStmtPSK.gzdirect_stmtPSK] => exact (GzipDirect.Plain.lower H_GZD)
     | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.report_siteGPS.report_siteGPS_stmt =>
         exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites.report_siteGPS_proof.report_siteGPS_proof
     | _ => first [ armk | errno_t ]

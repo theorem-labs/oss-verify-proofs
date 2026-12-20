@@ -21,7 +21,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require Import Y
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMupoison.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMH_Base FMH_Rt FMrt_lift FMrt_pre FMbz_clean.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require FMspec_str.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_tramp.
@@ -31,7 +31,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_tramp.

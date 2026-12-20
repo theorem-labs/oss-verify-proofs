@@ -1,5 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Zf_zriAF_frame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -42,10 +45,11 @@ Definition inflate_cpsF (flush : Z) : Prop :=
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (U + no, U + no + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
-         /\ rw_cells bsegs m' S (zs_pub ni' ai' (zs_total_in (iz_z is')) (U + no + zlength bs) ao' (zs_total_out (iz_z is')) p1' p2')
-         /\ (rc = Z_OK -> ni' = C + zs_total_in (iz_z is'))
-         /\ zr_iAF m' S (i_chunks w' As) is'
-         /\ bytes_at bsegs m' U (to_bytes (zstore uc no bs))) cf
+         /\ Segment.pull
+          (fun i a t o b z => rw_cells bsegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live zr_iAF zr_iAF_frame S (i_chunks w' As) is') m'
+          C ni' ai' U no (zlength bs) ao' (zs_total_in (iz_z is')) (zs_total_out (iz_z is')) rc Z_OK
+          (fun xs => bytes_at bsegs m' U (to_bytes xs)) zstore uc bs) cf
        /\ (if wants then exists Aw, w' = Some Aw else w' = w)
        /\ rt_live RT Σ' = i_chunks w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - (if wants then mcost 32768 else 0) - ZA_INFLATE_COSTG ain aout <= rt_credit RT Σ').

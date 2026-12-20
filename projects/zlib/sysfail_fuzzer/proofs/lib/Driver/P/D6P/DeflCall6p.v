@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DeflCall6p to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/DeflSlow6_4.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate window contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -153,15 +156,16 @@ Proof using GDoI HFR0 HKF HRL HWF.
   pose proof (wf_wsz _ HWF) as Wws.
   apartF 0%nat 1%nat A01. apartF 0%nat 2%nat A02. apartF 0%nat 3%nat A03. apartF 1%nat 2%nat A12. apartF 1%nat 3%nat A13.
   destruct (longest_match_ms X cur) as [ms Ems].
-  destruct (longest_match_correct m S SP p X ra' Hret Hsc
+  destruct (DeflateWindow.Spec.find (longest_match_correct m S SP p X ra' Hret Hsc
               ltac:(unfold ds6p_windowA; exact Cw) ltac:(unfold ds6p_prevA; exact Cp)
               ltac:(rewrite Lw; exact Hwb) ltac:(rewrite Lp; exact Hpb)
               ltac:(unfold ds6p_SIZE, dsl_SIZE; lia) ltac:(rewrite Lw; lia) ltac:(rewrite Lp; lia) ltac:(lia)
               ltac:(unfold ds6p_SIZE, dsl_SIZE; lia) ltac:(rewrite Lw; lia) ltac:(rewrite Lp; lia) ltac:(unfold ds6p_SIZE, dsl_SIZE; rewrite Lw; lia) ltac:(unfold ds6p_SIZE, dsl_SIZE; rewrite Lp; lia)
               ltac:(intros x Hx; apply MF; lia) MS
               ltac:(rewrite Lw; lia) ltac:(rewrite Lp, Hwm; lia) Hpl Hnice Hlook Hgood Hchain ltac:(lia)
-              regs cur P1 P2 P10 P11 Hch1 Hcur Hvis)
-    as (R & m' & Hms & R10 & R2 & R8 & R9 & R18 & R19 & R20 & R21 & R22 & Hfr & Hsc' & Hag & HGR').
+              regs cur P1 P2 P10 P11 Hch1 Hcur Hvis))
+    as (R & m' & Hms & R10 & R2 & R8 & R9 & R18 & R19 & R20 & R21 & R22 & Hfr & Hsc' & Outside & HGR').
+  pose proof (DeflateBlock.Spec.outside Outside) as Hag.
   exists R, m', ms. split; [exact Hms|]. split; [exact Ems|].
   rewrite Ems in Hsc'.
   assert (HFG : forall x, in_franges [(SP - 64, 64); (S + 176, 4)] x -> in_franges (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.D6P.DeflCall6p.FXG.Walk.GDo (ds_strm X)) x).
@@ -351,9 +355,10 @@ Proof using ADLER GDI HFR0 HKF HL HRL HWF MEMCPY MEMSET.
       | apartF 6%nat 8%nat A; lia_min ]. }
   assert (HLFI : forall x, in_franges (LFW X) x -> IMG6P_LO <= x < IMG6P_HI -> False).
   { intros x Hx. apply GDI. apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.D6P.DeflKit6p.in_GD. unfold FillWin6Ap.LF in Hx. rewrite Ews, Ehs in Hx. cbn in Hx. lia_min. }
-  destruct (fill_window_correct m S SP p zp X ra' regs ROM Hret HFW Hwrap (zrh_HD _ _ _ _ _ _ _ HL) (zrh_PV _ _ _ _ _ _ _ HL)
-              HRD HRL MEMCPY MEMSET ADLER HLFI P1 P2 P10)
-    as (R & m' & Hms & R2 & Hfr & Hzst & HWF' & HK & Hag & HGR' & HROM').
+  destruct (DeflateWindow.Spec.invoke (fill_window_correct m S SP p zp X ra' regs ROM Hret HFW Hwrap (zrh_HD _ _ _ _ _ _ _ HL) (zrh_PV _ _ _ _ _ _ _ HL)
+              HRD HRL MEMCPY MEMSET ADLER HLFI P1 P2 P10))
+    as (R & m' & Hms & R2 & Hfr & Hzst & HWF' & HK & Outside & HGR' & HROM').
+  pose proof (DeflateBlock.Spec.outside Outside) as Hag.
   exists R, m'. split; [exact Hms|].
   set (X' := fill_window X) in *.
   pose proof (fw_rest_fill_window X) as EK. fold X' in EK. unfold fw_rest in EK.

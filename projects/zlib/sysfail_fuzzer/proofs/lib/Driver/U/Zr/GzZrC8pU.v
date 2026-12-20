@@ -13,7 +13,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZl
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzWrite_m.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzWriteS ZliftSKitP ZliftSeqDP GzKeepSeqP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC3U GzZrC4U GzZrC4cU GzZrC5U GzZrC8mU GzZrC0dU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrC0U GzZrC4cU GzZrC5U GzZrC8mU GzZrC0dU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrC3 GzZrC4.
 Import ListNotations.
 Open Scope Z_scope.
 #[local] Abbreviation DS := (DState.dstate bptr DslZlibS.zt DslZlibS.zobj).
@@ -52,7 +53,7 @@ Proof.
   pose proof (GzKeepSeqP.zliftS_oldkeep_core raw_malloc raw_free PS _ ZHooksD.G0
                 (fun hk => gz_init_m hk (GzErrorS.gz_error_h hk) g) 7 d (gz_blks g)
                 st Q1 ms (r, g1) gh1 es Erun EL' EV Ent NDO INC ND LT T0 TR Hi) as Hi'.
-  pose proof (GzZrC3U.gz_init_res _ _ g _ _ _ Erun) as R01. cbn [fst] in R01.
+  pose proof (GzZrC3.gz_init_res _ _ g _ _ _ Erun) as R01. cbn [fst] in R01.
   pose proof (GzZrC8mU.gz_init_res0 _ _ g _ _ _ Erun) as R0. cbn [fst snd] in R0.
   pose proof (GzZrC8mU.wok_want g (proj1 WW)) as HWt.
   unfold GzWriteS.gz_zero_z.
@@ -124,8 +125,8 @@ Proof.
     by (pose proof Ent as E'; unfold GzZrC0U.ntz in E'; cbn [fst] in E'; destruct (r =? -1); lia).
   assert (DR : r = 0 -> gz_avail_in g2 = 0).
   { intros Hr0. exact (F2G8 g1 (ZHooksS.gs0 d) (r, g2) gh1 WW Hs8 SW0 Erun Hr0). }
-  unfold gz_comp_m in Erun. apply GzZrC3U.sbind_mret in Erun. destruct Erun as (x & ghx & Ex & Eret).
-  destruct x as [[r' g2'] e']. cbv beta iota in Eret. apply GzZrC3U.sret_mret in Eret. destruct Eret as [Erg Egh].
+  unfold gz_comp_m in Erun. apply GzZrC3.sbind_mret in Erun. destruct Erun as (x & ghx & Ex & Eret).
+  destruct x as [[r' g2'] e']. cbv beta iota in Eret. apply GzZrC3.sret_mret in Eret. destruct Eret as [Erg Egh].
   injection Erg as <- <-. subst ghx.
   assert (EL' : ZHooksS.gs_log gh1 = rev es)
     by (cbn [ZHooksS.gs_log ZHooksS.gs0] in EL; rewrite ?app_nil_r in EL; exact EL).

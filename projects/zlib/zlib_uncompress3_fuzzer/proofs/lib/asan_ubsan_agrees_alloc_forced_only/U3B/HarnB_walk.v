@@ -1,14 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
+(* [U14B-unc2] carried to unc2's combined image: ours = the unc text (U1B, built at unc c31)
+   moved (the measured unc -> unc2 combined image map), base = the unc ASan twin moved the same
+   way, theirs = the unc2 ASan twin moved.
    Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run hw1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/HarnA_walk moved to the combined image by tools/g2b.py (the harness code sits at a constant
-   +0x88, the uncompress wrapper maps in five runs); all 7 conflicts take G's side. *)
-(* [U14B-unc3] A1 2026-11-12: carried to unc3's combined image by tools/merge3_u3.sh: ours = A2's unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved by tools/t23.py (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved by tools/g2b_e.py u2 and t23, theirs = unc3 ASan twin moved by tools/g2b_e.py u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
+(* [U14B] the 1.4 uncompress chain.  This text merges the 1.3.1 combined text, over the 1.3.1 ASan twin, with the 1.4 ASan twin U1A/HarnA_walk moved to the combined image (the harness code sits at a constant
+   +0x88, the uncompress wrapper maps in five runs); all 7 conflicts take the side. *)
+(* [U14B-unc3] carried to unc3's combined image: ours = the unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved u2 and t23, theirs = unc3 ASan twin moved u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
 (*: HarnB_walk for unc2 at 1.4.  h_pre and the fake-frame header
    part of h_hdr are unc2's own (the harness code did not change from 1.3.1: frame 96 with ra, s0 .. s7; ASan class-1
    fake frame of 128 bytes with destLen at F1 + 32 and sourceLen at F1 + 64).  At 1.4 the call at 0x8ccf4 enters the
@@ -19,19 +18,21 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem SysStep.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2AObj U2ABlob UwAKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2ABlob UwAKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BClient U2BCall U2BGlue U2BIface U2BIfaceS U2cB_pre U2cB_epi U2BKit_p04.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw StrFun.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw StrFun.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Ltac solve_load ::= first [ solve_load_sh0 | solve_load_shlit | solve_load_base | solve_load_image ].
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import InfPure InfPure_w7 InfAGlue.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import InfPure InfPure_w7 InfAGlue.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import InfBBase InfBKit InfB_w7base InfB_w7tab InfB_w7pull.
 
 Definition u3_front (payload : list Z) : Z * Z * Z * Z :=
@@ -80,7 +81,7 @@ Section F.
     -
       destruct (pull_facts RNG W m0 m D n payload 0 UNP MU DJP RD RSD PAYB PAYR PLEN D16 D1 ltac:(lia)) as (b & RDB & CK & ACP & RDP & ACB & BZR).
       replace (D + 0) with D in * by lia.
-      (* [U14B-unc3] A1 2026-11-12: h_front's proof body is the view's own combined text (the 1.3.1 combined walk, moved; old
+      (* [U14B-unc3] h_front's proof body is the combined text itself (the 1.3.1 combined walk, moved; old
          text aside/U3B/HarnB_walk.v.u2 l.61-106): the combined harness front has UBSan pointer checks before each byte
          load (0x8cc7c, 0x8cdc8, 0x8ce04; a1/dis/harn3-asan14-both14-r1.txt l.363, 447, 462) that ASan walk
          does not have. The statement is the same in both texts. *)
@@ -279,7 +280,7 @@ Section S.
       by (rewrite !Z.shiftr_div_pow2 by lia; change (2^3) with 8; Z.div_mod_to_equations; lia).
     assert (ESS : Z.shiftr (F1 + 64) 3 + 2147450880 = Z.shiftr F1 3 + 2147450880 + 8)
       by (rewrite !Z.shiftr_div_pow2 by lia; change (2^3) with 8; Z.div_mod_to_equations; lia).
-    (* [U14B-unc3] A1 2026-11-12: the combined 1.4 wrapper checks the alignment of destLen (0x8d390 and a1,a1,7; 0x8d394 bnez)
+    (* [U14B-unc3] the combined 1.4 wrapper checks the alignment of destLen (0x8d390 and a1,a1,7; 0x8d394 bnez)
        and of sourceLen (0x8d3c4 / 0x8d3c8) before it loads them. In this
        context (after the h_front cut) zrung left the first branch open (c7: "pc is not a literal" at the last zs), so the
        two facts are stated and rewritten by hand below. *)

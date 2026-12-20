@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_dreset.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 5 of its 288 lines of code are new or changed and 4 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 
@@ -16,6 +17,8 @@ From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Requir
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateLz Deflate RefDeflateInitLib FillWinModel.
 Require OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Trees.
 Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Trees OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateLz OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Deflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefDeflateInitLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.FillWinModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Z_dreset () := "I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<DeflateState=deflate_state00I47Corelib4Init5Logic2eq00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1ZARefDeflateInitLib2LMC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1P8Z_dreset:rk1_fieldsI47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z6ZIface3arrC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z5ZProg3blkI47Corelib4Init9Datatypes6option00I99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<DeflateState5cstrm00K47Corelib4Init5Logic2eq01K99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1Z<DeflateState=deflate_state01".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -60,7 +63,8 @@ Definition rk1_fields (x : deflate_state) : deflate_state :=
 Definition RK1 (s : deflate_state) : deflate_state := rk1_fields (tr_init (RK0 s)).
 
 Lemma LM_rk1_fields : forall x, LM (rk1_fields x) = LM x.
-Proof. intros x. destruct x. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_Z_dreset ()) [] "p%1p'2g0000S10Q10g001TQ10g001nS11g003Jf0O1O1Q11f0O1O3f0g004eS12g005CS13Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q13Q12Q13Q13Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q13Q13Q13Q13Q13Q13Q12Q12Q12Q13Q13Q12Q12Q13Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12g006US14g007fS15Q14O1Q15Q14O1Q15Q14O1Q15Q14O1g008Hg009dQ10Q11g00:>fqfpfofnfmflfkfjfifhfgfffefdfcfbfaf`f_f^f]f\f[fZfYfXfWfVfUfTfSfRfQfPfOfNfMfLfKfJfIfHfGfFfEfDfCfBfAf@f?f>f=f<f;f:f9f8f7f6f5f4f3f2f1f0OrO1O2i207ds_strmpB0120i21Bds_pending_buf_blkpB0121i22;ds_head_blkpB0122i23;ds_prev_blkpB0123i24=ds_window_blkpB0124i25;ds_self_blkpB0125i26=ds_high_waterpB0126i27;ds_bi_validpB0127i289ds_bi_bufpB0128i299ds_insertpB0129i2::ds_matchespB012:i2;=ds_static_lenpB012;i2<:ds_opt_lenpB012<i2=:ds_sym_endpB012=i2>;ds_sym_nextpB012>i2?>ds_lit_bufsizepB012?i2@8ds_depthpB012@i2A;ds_heap_maxpB012Ai2B;ds_heap_lenpB012Bi2C7ds_heappB012Ci2D;ds_bl_countpB012Di2E>ds_bl_max_codepB012Ei2F=ds_d_max_codepB012Fi2G=ds_l_max_codepB012Gi2H=ds_bl_tree_dlpB012Hi2I=ds_bl_tree_fcpB012Ii2J?ds_dyn_dtree_dlpB012Ji2K?ds_dyn_dtree_fcpB012Ki2L?ds_dyn_ltree_dlpB012Li2M?ds_dyn_ltree_fcpB012Mi2N=ds_nice_matchpB012Ni2O=ds_good_matchpB012Oi2P;ds_strategypB012Pi2Q8ds_levelpB012Qi2RAds_max_lazy_matchpB012Ri2SCds_max_chain_lengthpB012Si2T>ds_prev_lengthpB012Ti2U<ds_lookaheadpB012Ui2V>ds_match_startpB012Vi2W;ds_strstartpB012Wi2XBds_match_availablepB012Xi2Y=ds_prev_matchpB012Yi2Z?ds_match_lengthpB012Zi2[>ds_block_startpB012[i2\=ds_hash_shiftpB012\i2]<ds_hash_maskpB012]i2^<ds_hash_bitspB012^i2_<ds_hash_sizepB012_i2`8ds_ins_hpB012`i2a7ds_headpB012ai2b7ds_prevpB012bi2c>ds_window_sizepB012ci2d9ds_windowpB012di2e9ds_w_maskpB012ei2f9ds_w_bitspB012fi2g9ds_w_sizepB012gi2h=ds_last_flushpB012hi2i9ds_methodpB012ii2j:ds_gzindexpB012ji2k9ds_gzheadpB012ki2l7ds_wrappB012li2m:ds_pendingpB012mi2n>ds_pending_outpB012ni2oCds_pending_buf_sizepB012oi2p>ds_pending_bufpB012pi2q9ds_statuspB012qfqfpfofnfmflfkfjfifhfgfffefdfcfbfaf`f_f^f]f\f[fZfYfXfWfVfUfTfSfRfQfPfOfNfMfLfKfJfIfHfGfFfEfDfCfBfAf@f?f>f=f<f;f:f9f8f7f6f5f4f3f2f1f0Ori2r1dn0112r0001r112q12p12o12n12m12l12k12j12i12h12g12f12e12d12c12b12a12`12_12^12]12\12[12Z12Y12X12W12V12U12T12S12R12Q12P12O12N12M12L12K12J12I12H12G12F12E12D12C12B12A12@12?12>12=12<12;12:129128127126125124123122121120i2s1xpB012so").
+Qed.
 
 Lemma LM_RK1 : forall s, LM (RK1 s) = LM (tr_init (RK0 s)).
 Proof. intros s. apply LM_rk1_fields. Qed.

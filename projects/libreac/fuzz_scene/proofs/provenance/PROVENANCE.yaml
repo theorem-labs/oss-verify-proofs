@@ -145,14 +145,15 @@ proofs:
   - LICENSES/anthropic-proofs-LICENSE-MIT
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
-  licence: Apache-2.0 OR MIT for the 2205 Rocq files of this folder that carry that tag, each with Anthropic's copyright line.
-    MIT, the repository's licence (LICENSE), for the 10 tagged MIT and for 329 other files. 325 of the 329 carry no licence
-    line, and 4 carry only a Modified by line, lib/A/ACegChk.v and lib/AU/YCegChk.v at their first line and
-    lib/A/Prog/SceneRo.v and lib/AU/Prog/SceneRo.v at line 17, below another comment. The remaining 16 files state or
+  licence: Apache-2.0 OR MIT for the Rocq files of this folder that carry that tag, each with Anthropic's copyright line.
+    MIT, the repository's licence (LICENSE), for those tagged MIT and for the other files, except the files below
+    that state or restate instruction words of the task's compiled program. The other files carry no licence line;
+    some of them carry a Modified by line, lib/A/ACegChk.v and lib/AU/YCegChk.v at their first line and
+    lib/A/Prog/SceneRo.v at line 17, below another comment. The remaining files state or
     restate instruction words of the task's
-    compiled program, or hold data computed from its image. Each of the 16 opens with the one-line comment of its kind, and
-    10 of them carry a Modified by line below it. The licences of the components above, whose object code those
-    instruction words and that data come from, apply to the 16 (LICENSES/anthropic-proofs-NOTICE, class 3).
+    compiled program, or hold data computed from its image. Each of them opens with the one-line comment of its kind, and
+    some of them carry a Modified by line below it. The licences of the components above, whose object code those
+    instruction words and that data come from, apply to them (LICENSES/anthropic-proofs-NOTICE, class 3).
   modified: 'In 2026-11, the licence change of the release series, in this repository, changed the SPDX tag of 507 of its
     files from Apache-2.0 to Apache-2.0 OR MIT. Each of the 507 files already carried Anthropic''s copyright line above the
     tag. In 2026-11, 246 more of its files took Anthropic''s licence lines, the copyright line and the tag, from the

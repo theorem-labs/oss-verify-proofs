@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SnapshotContextA SerializerLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SerializerBodyA SerializerWritesA SerializerRegionA SerializerRangesA SerializerOutputA SerializerPreparedA SerializerLocalsA SerializerWordA SerializerDigestA StructuredStateA StructuredLayoutA DescriptorQueryA DescriptorStepsA DescriptorInlineA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require EntryKitA A_serU32A.
@@ -17,7 +18,7 @@ Module W:=SerializerWritesA.
 Module D:=SerializerRangesA.
 Module L:=StructuredLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DescriptorDataA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipObjectA GzipStageA GzipSerializerStepsA GzqLeafPfA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipObjectA GzipStageA GzipSerializerStepsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzHandleSA GzqStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqS.
@@ -59,7 +60,7 @@ Proof.
  pose proof (G.geometry F K SPE LB live fk loc sp CTX PL) as (L32 & S32 & LP & LH & ROOM & LS & _ & LAB).
  destruct (stk_split psegsAS m (ac_lo F) sp (ac_sp F) ST ltac:(number)) as [ST' _].
  eapply evtF_cut;[eapply GzipSerializerStepsA.eof|]. intros ms ->.
- eapply (GzqLeafPfA.gzeof_stmtSA_proof R Q p mode past (ac_lo F)); rewrite ?unsigned_lit by (number);try solve [eassumption|lia|eapply rng_sub;[exact RST|lia|destruct SE;lia]].
+ eapply (InspectAsan.eof R Q p mode past (ac_lo F)); rewrite ?unsigned_lit by (number);try solve [eassumption|lia|eapply rng_sub;[exact RST|lia|destruct SE;lia]].
  - right. repeat first [assumption|solve [left;lia]|split].
  - intros m' y1 y2 y3 MU GR MI' ST2. rewrite ?unsigned_lit in MU by number. rewrite ret_pc_even by (vm_compute;easy);apply CONT.
    eapply (GzipStageA.carry F K SPE R st LB live m0 sav fk loc sp CTX BK SAV);[exact ST0|exact MU|exact GR|exact MI'|regions|apart|apart|apart|apart].
@@ -76,7 +77,7 @@ Proof.
  pose proof (G.geometry F K SPE LB live fk loc sp CTX PL) as (L32 & S32 & LP & LH & ROOM & LS & _ & LAB).
  destruct (stk_split psegsAS m (ac_lo F) sp (ac_sp F) ST ltac:(number)) as [ST' _].
  eapply evtF_cut;[eapply GzipSerializerStepsA.tell|]. intros ms ->.
- eapply (GzqLeafPfA.gztell_stmtSA_proof R Q p mode past pos skip (ac_lo F)); rewrite ?unsigned_lit by (number);try solve [eassumption|lia|eapply rng_sub;[exact RST|lia|destruct SE;lia]].
+ eapply (InspectAsan.tell R Q p mode past pos skip (ac_lo F)); rewrite ?unsigned_lit by (number);try solve [eassumption|lia|eapply rng_sub;[exact RST|lia|destruct SE;lia]].
  - right. repeat first [assumption|solve [left;lia]|split].
  - intros m' y1 y2 y3 y4 MU GR MI' ST2. rewrite ?unsigned_lit in MU by number. rewrite ret_pc_even by (vm_compute;easy);apply CONT.
    eapply (GzipStageA.carry F K SPE R st LB live m0 sav fk loc sp CTX BK SAV);[exact ST0|exact MU|exact GR|exact MI'|regions|apart|apart|apart|apart].
@@ -93,7 +94,7 @@ Proof.
  pose proof (G.geometry F K SPE LB live fk loc sp CTX PL) as (L32 & S32 & LP & LH & ROOM & LS & _ & LAB).
  destruct (stk_split psegsAS m (ac_lo F) sp (ac_sp F) ST ltac:(number)) as [ST' _].
  eapply evtF_cut;[eapply GzipSerializerStepsA.error|]. intros ms ->.
- eapply (GzqLeafPfA.gzerror_stmtSA_proof R Q p (loc+96) mode err ma (ac_lo F)); rewrite ?unsigned_lit by (number);try solve [eassumption|lia|eapply rng_sub;[exact RST|lia|destruct SE;lia]].
+ eapply (InspectAsan.error R Q p (loc+96) mode err ma (ac_lo F)); rewrite ?unsigned_lit by (number);try solve [eassumption|lia|eapply rng_sub;[exact RST|lia|destruct SE;lia]].
  - right. repeat first [assumption|solve [left;lia]|split].
  - right. assert (NS:nshz (loc+96) 4=1%nat) by (unfold nshz;rewrite !Z.shiftr_div_pow2 by lia;change (2^3) with 8;replace ((loc+96+4-1)/8 - (loc+96)/8+1) with 1 by (Z.div_mod_to_equations;lia);reflexivity).
    assert (QS:shadow_of(loc+96)=q+12) by (unfold q;rewrite !ShzArithA.shadow_of_div;Z.div_mod_to_equations;lia).

@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipMismatch Require RejectAsan.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image Walk Arr Frame RunConst Cells AddrEval.
@@ -54,7 +56,7 @@ Section Run.
     (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s7 s8 s9 s10 t3 t4 t5 t6:word) FR fc :
   actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk FB (FB+1024) ->
   length sv=13%nat -> fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m ->
-  dinv d -> B.src37 d c i e g pv -> 0<zlength(d_prog d) -> d_out_bytes d+239<2^63 -> d_alloc_n d+GzCloseM.GZCLOSE_TICKS_S<2^31 ->
+  dinv d -> ShadowGzipHandle.source d c i e g pv -> 0<zlength(d_prog d) -> d_out_bytes d+239<2^63 -> d_alloc_n d+GzCloseM.GZCLOSE_TICKS_S<2^31 ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv -> DriverRuntimeKitA.kit m -> frm0 fc ->
   mfSA 0 d0 d -> presFA AI (arm_ctxA F FB) (winArmSA F FB) m0 m -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.fpk (ac_L F) R0 R ->
   OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA R (body k i e g d) s
@@ -96,7 +98,7 @@ Section Run.
     set (read:=match k with Reader=>true | _=>false end).
     assert (MODE':gz_mode g=if read then GzStateS.GZ_WRITE else GzStateS.GZ_READ) by (destruct k;[discriminate|exact VALID|exact VALID]).
     assert (TARGET:W.target k=if read then AddrAS.f_gzclose_r else AddrAS.f_gzclose_w) by (destruct k;[discriminate|reflexivity|reflexivity]).
-    rewrite TARGET. eapply (CloseWrongModeA.call read F FB R d s m c sv i g pv);
+    rewrite TARGET. eapply (CloseWrongModeA.call read (RejectAsan.verified read) F FB R d s m c sv i g pv);
        [exact OK|exact ESP|exact BK|exact LEN|exact FP|exact MC|now exists lo,mid|exact DK|exact DI|lia|exact MODE'|exact IR|now rewrite HE|exact HP|].
     intros b1 b2 b3 mx (FPx & MCx & DFx & DKx) PRx. rewrite RET. eapply W.returned with (tag:=h_n e);[exact TAGS|].
     intro bb. rewrite C. apply ExecF.evtF_done.

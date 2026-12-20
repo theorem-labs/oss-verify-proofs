@@ -7,6 +7,8 @@
     carries [rw_cells] / [bytes_at] / [u8arr] (their writability too: [wview] reads the memory
     pointwise). *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared retained intervals of a gzip handle. *)
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require Retained.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac.
@@ -85,7 +87,7 @@ Qed.
 (** Kept intervals agree. *)
 Lemma keeps_agree : forall K m m' A n,
   keeps segs K m m' -> (forall x, A <= x < A + n -> ~ outside K x) -> agree_on m m' A n.
-Proof. intros K m m' A n Hk Hin x Hx. apply (Hk x). apply Hin. exact Hx. Qed.
+Proof. intros K m m' A n. exact (Retained.range outside (fun m x => wview segs m x <> None) K m m' A n). Qed.
 
 (** One interval of [K] covers [A, A + n). *)
 Lemma inside_K : forall K A n lo hi,
@@ -99,21 +101,18 @@ Qed.
 
 (** [keeps] composes: a function tracks the regions it must leave alone from its entry. *)
 Lemma keeps_refl : forall K m, keeps segs K m m.
-Proof. intros K m x _. split; [reflexivity| exact (fun H => H)]. Qed.
+Proof. intros K m. exact (Retained.refl outside (fun m x => wview segs m x <> None) K m). Qed.
 
 Lemma keeps_trans : forall K m1 m2 m3, keeps segs K m1 m2 -> keeps segs K m2 m3 -> keeps segs K m1 m3.
-Proof.
-  intros K m1 m2 m3 H1 H2 x Hx. destruct (H1 x Hx) as [E1 W1]. destruct (H2 x Hx) as [E2 W2].
-  split; [congruence| intros H; apply W2, W1, H].
-Qed.
+Proof. intros K m1 m2 m3. exact (Retained.trans outside (fun m x => wview segs m x <> None) K m1 m2 m3). Qed.
 
 Lemma keeps_sub : forall K K' m m', keeps segs K m m' -> (forall x, ~ outside K' x -> ~ outside K x) ->
   keeps segs K' m m'.
-Proof. intros K K' m m' H Hs x Hx. apply H, Hs, Hx. Qed.
+Proof. intros K K' m m'. exact (Retained.restrict outside (fun m x => wview segs m x <> None) K K' m m'). Qed.
 
 Lemma munch_keeps : forall W K m m', munch W m m' -> wmono segs m m' ->
   (forall x, ~ outside K x -> outside W x) -> keeps segs K m m'.
-Proof. intros W K m m' Hm Hw Hs x Hx. split; [apply Hm, Hs, Hx| apply Hw]. Qed.
+Proof. intros W K m m'. exact (Retained.from_writes outside (fun m x => wview segs m x <> None) W K m m'). Qed.
 
 Lemma keeps_agree_iv : forall K m m' A n lo hi, keeps segs K m m' -> In (lo, hi) K -> lo <= A -> A + n <= hi ->
   agree_on m m' A n.

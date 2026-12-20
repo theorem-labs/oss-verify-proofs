@@ -2,9 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees FillWinModel TreeModel BitsModel SendModel BitsModel2 CompressModel ScanModel FlushBlockModel TreesTab TrSmallModel.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import BuildTreeModel GenBitlenModel GenCodesModel RefDeflSafeZ RefDeflSafeB1 RefDeflSafeB2 RefDeflSafeB3 RefDeflSafeB4 RefDeflSafeB5 RefDeflSafeB6.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefCompressBlk1 RefSendTree3 RefSendTree4 RefFlushBlk12 RefFlushBlk13 RefDeflFastM RefDeflFast6 DeflateOverlay RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE2 RefDeflSafeE3 RefDeflSafeE4 RefDeflSafeE5.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees FillWinModel TreeModel BitsModel SendModel BitsModel2 CompressModel ScanModel FlushBlockModel TreesTab TrSmallModel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import BuildTreeModel GenBitlenModel GenCodesModel RefDeflSafeZ RefDeflSafeB1 RefDeflSafeB2 RefDeflSafeB3 RefDeflSafeB4 RefDeflSafeB5 RefDeflSafeB6.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefCompressBlk1 RefSendTree3 RefSendTree4 RefFlushBlk12 RefFlushBlk13 RefDeflFastM.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefDeflFast6.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateOverlay.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefDeflSafeFB.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflSafeE1 RefDeflSafeE2 RefDeflSafeE3 RefDeflSafeE4.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Z Require Import RefDeflSafeE5.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_tr_cb4 Z_tr_fb8 Z_tr_fb11.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

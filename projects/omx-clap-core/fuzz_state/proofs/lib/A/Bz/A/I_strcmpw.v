@@ -2,16 +2,17 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/simdjson/fuzz_element/lib/BA/R_strncasecmp.v, with its module paths and addresses changed; 4 of its 22 lines of code are new or changed and 651 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* copied by path from a working branch: its first 25 lines (to icells_sc); the 289 lines after them, definitions and lemmas nothing here uses, are removed *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz Require BvWfKernel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require B.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit IcptSpec D_kit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Lib.Tac A.Bz.Lib.ImageA B.Bz.Lib.SysStep.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.P.Str_tac B.Bz.P.Startup_glue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Bz.A.Shadow A.Bz.A.R_small A.Bz.A.R_m2s A.Bz.A.R_thread A.Bz.A.I_consts A.Bz.A.I_qck A.Bz.A.X_atexit B.Bz.A.IcptSpec A.Bz.A.D_kit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

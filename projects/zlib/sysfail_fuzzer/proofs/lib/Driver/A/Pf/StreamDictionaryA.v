@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Dictionary Require DictAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SnapshotContextA SerializerLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SerializerBodyA SerializerWritesA SerializerRegionA SerializerRangesA SerializerOutputA SerializerPreparedA SerializerLocalsA SerializerWordA SerializerDigestA StructuredStateA StructuredLayoutA DescriptorQueryA DescriptorStepsA DescriptorInlineA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require EntryKitA A_serU32A.
@@ -38,7 +39,7 @@ Module A:=StreamAccessA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdPendingA2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require StreamLeafA StreamOutputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Deflate DeflateApi2.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_igdwA A_igdwStmt A_igdwStmtGD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_igdwStmt A_igdwStmtGD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdGetDictA2 ZdStmt2GDA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_aefXF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require AsanCalleeR6a.
@@ -108,7 +109,7 @@ Proof.
  destruct LEN as [LD LH]. destruct (buffer_state _ _ B0) as [(junk & BUF) WS].
  destruct (G.geometry F K SPE LB live fk loc sp CTX PL) as (AL & _).
  destruct (A.inflate F R (psa_m st) m live pv (sp-4160) LA LBL (d_blocks d) INC HEAP O0 ltac:(floor_bound) ist (wz sp) 4160 RI RS FRAME) as [AP FPR].
- pose proof (A_igdwA.igdw_okA2 AsanCalleeR6a.asan_memcpy_run6aR_ok R m lm ha FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 (sp-4160) pv win (loc+80) 32768 z ist junk (wz 0) REP PRE0 AP FPR CAR BUF ltac:(lia) ltac:(lia) LD ltac:(right;split;lia) ltac:(geom) ltac:(geom) ltac:(geom)) as EX.
+ pose proof (DictAsan.dictionary2 AsanCalleeR6a.asan_memcpy_run6aR_ok R m lm ha FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 (sp-4160) pv win (loc+80) 32768 z ist junk (wz 0) REP PRE0 AP FPR CAR BUF ltac:(lia) ltac:(lia) LD ltac:(right;split;lia) ltac:(geom) ltac:(geom) ltac:(geom)) as EX.
  specialize (EX ltac:(intros x H;apply (StreamOutputA.separated F K SPE R (psa_m st) LA LBL live m0 sav fk loc sp acc m pv (d_blocks d) _ CTX B0 O0);lia) ltac:(geom) WS LS).
  destruct (InflateApi2.inflateGetDictionary_m ist) as [v bs] eqn:EQ. eapply evtF_cut;[exact EX|].
  intros ms (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & -> & FNEW & VB & MU & WM1 & MI1 & _ & _ & _ & _ & LN & SZ & FB & junk' & BY).

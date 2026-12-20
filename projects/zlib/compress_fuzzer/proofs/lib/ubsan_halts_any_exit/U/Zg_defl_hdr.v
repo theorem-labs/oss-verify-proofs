@@ -5,12 +5,13 @@
 
 
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require ShortUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit Z_defl_model.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Z_defl_kit Z_defl_arms Z_putmsb Z_flushpend Z_adler32 Z_ukit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Z_defl_kit Z_defl_arms Z_putmsb Z_flushpend Z_ukit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel DeflateSafe.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
 (* kr_t_Zg_defl_hdr: the encoded 1.3.1 proofs, dropped with them *)
@@ -124,8 +125,8 @@ Proof using HTFB CTX inp.
     unfold deflR. unfold defl_frame in FR3. unfold defl_W in MU3.
     pose proof (munch_refl [(dl_As L, dl_As L + 212); (dl_S L, dl_S L + 112); (lo, bv_unsigned (r_sp r) + -64)] mm) as MUf. pose proof (wmono_refl usegs mm) as WMf.
     zs. zs. zs. zs.
-    call (adler32_null_spec lo 0 0).
-    all: try first [ lia | eassumption | (rewrite ESP; exact STKA) | (rewrite ESP; unfold ADLER32_FRAME; lia) ].
+    call (ShortUbsan.adler32_null_spec lo 0 0).
+    all: try first [ lia | eassumption | (rewrite ESP; exact STKA) | (rewrite ESP; unfold ShortUbsan.ADLER32_FRAME; lia) ].
     zs. zs. zs. zs. zs.
     name_mem mC. tr_groups MUf WMf.
     assert (DRH : DREP mC L (zhdr_st X)).

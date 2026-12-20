@@ -6,8 +6,9 @@
    crc32 (       ) is a 12-byte wrapper around it. D6A/CkStmtF6a states crc32 only. The statement is CkStmtF6a's
    crc32_run6aF at A6A_CRC32Z, without the 32-bit length premise (crc32_z's length is a size_t), as AUB21/Ck6aStmt's
    crc32_z_run6a is to its crc32_run6a. The proof is s3's AUB21/Ck6aProofF.crc32_run6aF_ok over the kit's
-   AU21e/CkA/CrcA_z.crc32_z_proofA (the argument list of AUB21/Ck6aProof.crc32_z_run6a_ok). The D6A premises are
+   AU21e/CkA/Contracts.Crc.Asan.crc32_z_A (the argument list of AUB21/Ck6aProof.crc32_z_run6a_ok). The D6A premises are
    turned into the AUB21 ones as D6A/CkBridgeA.crc32_run6aF_of does. NEW. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -81,7 +82,7 @@ Proof.
   pose proof (stk_of_mapped mem (usp - 144) 144 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 144 + 144) with usp in ST by lia.
   pose proof (Ck6aProofF.kit_bufF RNG mem P d HP ltac:(lia) Hrd SZB FB FBs) as CB.
-  pose proof (CrcA_z.crc32_z_proofA RNG
+  pose proof (Contracts.Crc.Asan.crc32_z_A RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

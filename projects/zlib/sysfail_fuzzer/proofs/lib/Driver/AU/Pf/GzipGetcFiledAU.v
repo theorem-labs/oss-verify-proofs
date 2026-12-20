@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState FP.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AIns
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require FrameOccA RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_minvA ArmFrameEntSA LibRepA DriverRuntimeKitA GzRhinvCAU LibLawsStateA LibRepAP LblNoDupA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipLocaleAU GzArmCallSAU GzipRestoreAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 Import ListNotations.
 Local Open Scope Z_scope.
 Module C := GzCallInstSAU.
@@ -50,8 +51,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdOpsM GzBoundS GzBoundS_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZliftSKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require GzipGetcSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipGetcCallerAU GzipGetcIdleAU GzipGetcMacroAU
-  GzipGetcMacroPostAU GzipGetcRepresentationAU GzipGetcSiteAU GzWriteIdlePfAU.
+  GzipGetcMacroPostAU GzipGetcRepresentationAU GzWriteIdlePfAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require ImplA.
 Module Site := GzipGetcSiteAU.
@@ -89,7 +91,7 @@ Local Notation after := (Site.after F FB R d m sv idx (DslState.h_n e) p bit).
 Hypotheses (ok:actx_okA F) (stack:ac_sp F=ac_s1 F+SAU_DS_FRAME) (block:B.ablk FB (FB+1024))
   (len:length sv=13%nat) (fp:fpA F R) (mem:MemInvAc lr hp AI (arm_ctxA F FB) R d s m c)
   (frame:exists lo mid,dframeA F FB lo mid sv m) (fake:dfkA FB m) (inv:dinv d) (cursor:d_pc d<=d_fe d)
-  (room:d_alloc_n d+ARM_TICKS_MAX<2^31) (frm:frm0 fc) (src:SA_A37_proof.src37 d c idx e g p) (choice:0<=bit<2).
+  (room:d_alloc_n d+ARM_TICKS_MAX<2^31) (frm:frm0 fc) (src:ShadowGzipHandle.source d c idx e g p) (choice:0<=bit<2).
 Theorem returned la lib val g' dx sx Rx mm lib' D fc' fr' i0 i1 i2 y1 y2 y3 y4 y5 y6 y7 i3 i4 i5 i6 :
   M.MemInvAo lr hp AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) -> handle m d lib p g ->
   0<D<=ARM_STACK_A-SAU_DS_FRAME -> GzBoundS.gz_runU (d_steps d-1) g -> 1<=d_steps d ->
@@ -115,12 +117,12 @@ Proof.
     (fun a hit=>or_introl hit) ltac:(lia) scratch (proj1 fits) ltac:(lia)
     (GzipGetcIdleAU.basic_post _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ post)) as (fp' & memory & frame' & fake' & kept & valid & valid0).
   assert (dh:d_h dx=d_h d) by (rewrite exit;reflexivity).
-  assert (same:SA_A37_proof.hs37 idx (DslState.h_n e) g' dx=GzSlotUpdatesA.store dx idx g') by
-    (unfold SA_A37_proof.hs37,GzSlotUpdatesA.store,ZliftSRefileA.gz_refile_h;rewrite dh,selected;reflexivity).
+  assert (same:ShadowGzipHandle.store idx (DslState.h_n e) g' dx=GzSlotUpdatesA.store dx idx g') by
+    (unfold ShadowGzipHandle.store,GzSlotUpdatesA.store,ZliftSRefileA.gz_refile_h;rewrite dh,selected;reflexivity).
   rewrite <- same in memory,valid. pose proof (proj1 (proj1 post)) as growing. pose proof (proj1 (proj2 post)) as form.
-  assert (located:DslState.h_p (DslBytes.nthN idx (d_h (SA_A37_proof.hs37 idx (DslState.h_n e) g' dx)) DslState.h_empty)=Some (ZO_gz g')).
+  assert (located:DslState.h_p (DslBytes.nthN idx (d_h (ShadowGzipHandle.store idx (DslState.h_n e) g' dx)) DslState.h_empty)=Some (ZO_gz g')).
   { rewrite same,(GzSlotUpdatesA.get_stored _ _ _ valid0 slot),dh,selected;reflexivity. }
-  assert (ticks:ArmKitPA.mfSA 9 d (SA_A37_proof.hs37 idx (DslState.h_n e) g' dx)) by
+  assert (ticks:ArmKitPA.mfSA 9 d (ShadowGzipHandle.store idx (DslState.h_n e) g' dx)) by
     (eapply GzipRestoreAU.model_frame;[exact exit|exact alloc|exact cursor|lia]).
   assert (cases:bit=0 \/ bit=1) by lia. destruct cases as [zero|one];rewrite ?zero,?one in *;unfold saved9,return_address;
     cbn [Z.eqb];unfold arm_regsSAU.

@@ -1,0 +1,109 @@
+# Posts the approved reply to an issue as one comment, prints a receipt of
+# that post, then takes off the label waits-on-theorem.
+#
+# The OSSV controller starts this workflow on main after Sami approves the
+# text of a draft reply that the review workflow made. It posts with the
+# workflow's own GitHub token, so the author of the comment is
+# github-actions[bot]. The receipt step prints one line with the run, its
+# attempt and the id that GitHub gave the comment, which the controller reads
+# from the run's log to tell that the reply posted. It runs no model, reads no
+# secret and checks out nothing.
+#
+# The job runs only on theorem-labs/oss-verify-proofs, whose id is
+# 1430054678. On any other repository that holds the same files, the job
+# does not run.
+#
+# The three steps are the shared reply producer that the controller reads,
+# copied byte for byte; IssueReplyTest in tools/oft/tests/test_review_jobs.py
+# holds them to the frozen copy. Only the post step receives the reply, and
+# only through env, never as an expression in its text, so the reply posts
+# byte for byte and no part of it runs.
+name: Issue reply
+# A dispatch's request_id, which `legion gh` sends once
+# cybermonklabs/legion#9592 lands, and finds this run by after a lost answer,
+# ends the title; a run with none keeps the title before it.
+run-name: "reply #${{ inputs.number }}${{ inputs.request_id && format(' · {0}', inputs.request_id) || '' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: The number of the issue.
+        required: true
+        type: string
+      reply:
+        description: The approved text, which posts byte for byte.
+        required: true
+        type: string
+      request_id:
+        description: The id `legion gh` gives a dispatch, which this run's title carries; leave it empty
+        type: string
+        required: false
+        default: ""
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  reply:
+    name: Post the reply
+    if: github.repository_id == 1430054678
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write # the comment, and the removal of waits-on-theorem
+    timeout-minutes: 5
+    steps:
+      - name: Post the approved reply
+        id: post
+        env:
+          NUMBER: ${{ inputs.number }}
+          REPLY: ${{ inputs.reply }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! [[ $NUMBER =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The input number is not a positive whole number."
+            exit 1
+          fi
+          reply=$(mktemp)
+          trap 'rm -f -- "$reply"' EXIT
+          printf '%s' "$REPLY" > "$reply"
+          comment_id=$(
+            jq -n --rawfile body "$reply" '{body: $body}' \
+              | gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" \
+                  --input - --jq '.id | select(type == "number" and . > 0 and floor == .)'
+          )
+          if ! [[ $comment_id =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The reply POST returned no positive integer comment id."
+            exit 1
+          fi
+          printf 'comment_id=%s\n' "$comment_id" >> "$GITHUB_OUTPUT"
+
+      - name: Record the reply receipt
+        id: receipt
+        if: ${{ always() && steps.post.outputs.comment_id != '' }}
+        env:
+          COMMENT_ID: ${{ steps.post.outputs.comment_id }}
+        run: |
+          set -euo pipefail
+          for value in "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$COMMENT_ID"; do
+            if ! [[ $value =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::The reply receipt requires three positive integers."
+              exit 1
+            fi
+          done
+          printf 'OSSV reply receipt: run %s attempt %s comment %s END-OSSV-REPLY-RECEIPT\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$COMMENT_ID"
+
+      - name: Remove waits-on-theorem
+        if: ${{ always() && steps.post.outputs.comment_id != '' }}
+        env:
+          NUMBER: ${{ inputs.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! err=$(gh api --method DELETE \
+              "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels/waits-on-theorem" \
+              --silent 2>&1); then
+            grep -Fq '(HTTP 404)' <<< "$err" || { echo "$err" >&2; exit 1; }
+          fi

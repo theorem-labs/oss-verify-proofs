@@ -3,18 +3,14 @@ From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA GzipInputOrigin GzStateS GzWrite_m.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA GzipShadowRange GzipInputOrigin GzStateS GzWrite_m.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS GzCallAU DAUSImg ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase AInstanceFSAU AInstLawsSAU AFake_iface AMalloc_iface.
 Module ClientHeap := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.
 Module Layout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.
 Module Fake := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AFake_iface.
 Local Open Scope Z_scope.
-Definition hull (glob : (word -> option byte) -> Prop) (client : list Layout.ablock -> Z -> Z -> Prop) a n :=
-  a < AddrAUS.img_hi -> a+n <= AddrAUS.img_hi /\
-  forall x, 64*(a/64) <= x < 64*((a+n+63)/64) ->
-    (forall blocks sp, client blocks sp (ShadowA.shadow_of x)) \/
-    (forall m, glob m -> Mem.wr_at DAUSImg.psegsAUS m (ShadowA.shadow_of x) 1).
+Definition hull := @GzipShadowRange.hull Layout.ablock AddrAUS.img_hi DAUSImg.psegsAUS ShadowA.shadow_of.
 
 Definition origin glob client L g := forall a,
   GzStateS.gz_next_in g = GzStateS.GpAt a -> 0 < GzStateS.gz_avail_in g ->

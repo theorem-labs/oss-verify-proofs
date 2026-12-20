@@ -10,6 +10,8 @@
 (* reloc-p4cfb ac2bde8fe04041bcb7c0eaa8040e218b *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -90,6 +92,5 @@ Definition inflate_table_cpsA : Prop :=
   ATY s -> (forall i, 0 <= i < codes -> arr_get (is_lens s) (lens_ofs + i) <= 15) ->
   cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_INFLATE_TABLE m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (itab_W L lo (bv_unsigned sp)) ZA_ITAB_COST m
-            (fun v m' => v = wz (fst (it_result ty dsel lens_ofs codes s) mod 2^64)
-                         /\ IST haII bsegs m' L (snd (it_result ty dsel lens_ofs codes s)))).
+            (fun v m' => ReturnFrame.table (IST haII bsegs m' L) v (it_result ty dsel lens_ofs codes s))).
 End Stmts.

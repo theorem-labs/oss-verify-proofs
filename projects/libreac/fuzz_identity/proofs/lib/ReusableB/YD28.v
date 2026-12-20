@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YD28.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_identity's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK14 YP0m YP09 YP02 YP0l YP06 YP03 YP01 YN3v YI04 YL09 YK04 YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YCe5 YB1v YD2j YD2i YD1t YD1y YD20 YD26 YD2h YD2f YD1s YD1w YD1x YF0m.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK14 YP0m YP09 YP02 YP0l YP06 YP03 YP01 YN3v YI04 YL09 YK04 YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YCe5 ReusableB.YB1v ReusableB.YD2j ReusableB.YD2i ReusableB.YD1t ReusableB.YD1y ReusableB.YD20 ReusableB.YD26 ReusableB.YD2h ReusableB.YD2f ReusableB.YD1s ReusableB.YD1w ReusableB.YD1x ReusableB.YF0m.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

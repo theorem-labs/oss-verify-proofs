@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipInflateSource.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require GzipTableInputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflatePadOkAny.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require CalleeF6a Cal
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_updwinStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Import Ck6aStmt Ck6aStmtF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.CkP Require Import RegsFull.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflCtx6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6B. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6C. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflCallC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflInvC.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflCtx6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6B. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6C. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflCallC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflInvC.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbCtx6a IbLib6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryCtxA InflFr6a InflMemS6a InflA_En1a GzipBoundaryEntryMemoryA InflA_Lv5a InflA_Lv7a GzipBoundaryLvR3aA GzipBoundaryLvR4aA GzipBoundaryLvR5aA GzipBoundaryLvR6aA GzipBoundaryLvR7aA GzipBoundaryLvR8aA GzipBoundaryCallAA GzipBoundaryCallBA GzipBoundaryCallDA InflA_CallE GzipBoundaryCallFA GzipBoundaryUwFA GzipBoundaryCallGA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require InflArmT6a InflLoopTH6a.
@@ -143,16 +144,17 @@ Section ModelA.
         assert (HWN : WN <> 0) by (intros E; pose proof (proj1 WNiff E) as X0; rewrite EWB in X0; discriminate X0).
         pose proof (Infl6C.srng_win s' SR) as (Wsz2 & Wwh & Wwn & Wle & Weq).
         pose proof SR as SRy. unfold SRNGq in SRy. destruct SRy as (_ & _ & _ & _ & _ & _ & _ & _ & Swbits & _).
-        rewrite (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_core_eq (Infl6B.sR s' r') (ic_outbuf c0') (ir_put r0') (ir_out r0' - ir_left r0')
+        rewrite (WindowUpdate.Core.uw_core_eq (Infl6B.sR s' r') (ic_outbuf c0') (ir_put r0') (ir_out r0' - ir_left r0')
                    ltac:(rewrite Y6; lia)
-                   ltac:(unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_ws; rewrite Y11, Y6; destruct WP as [E|E]; [exfalso; exact (HWN E) | rewrite <- E; exact Wsz])
+                   ltac:(unfold WindowUpdate.Core.uw_ws; rewrite Y11, Y6; destruct WP as [E|E]; [exfalso; exact (HWN E) | rewrite <- E; exact Wsz])
                    ltac:(rewrite Y13, Y11; split; [lia | intros E; apply (Wle E)])
                    ltac:(rewrite Y12, Y11; split; [lia | intros E; apply (Wle E)])
                    ltac:(lia)).
         rewrite (ELT _).
         destruct (Infl6C.sL_uwc (replay_context v) (Infl6B.sR s' r') (Infl6B.cR cp' r') r' (ic_outbuf c0') (ir_put r0')
                     (ir_out r0' - ir_left r0')) as [EsU EcU].
-        assert (EcU' : cLA v (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc (Infl6B.sR s' r') (ic_outbuf c0') (ir_put r0') (ir_out r0' - ir_left r0'))
+        change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc with WindowUpdate.Core.uwc in EsU.
+        assert (EcU' : cLA v (WindowUpdate.Core.uwc (Infl6B.sR s' r') (ic_outbuf c0') (ir_put r0') (ir_out r0' - ir_left r0'))
                          (Infl6B.cR cp' r') r' = cLA v (Infl6B.sR s' r') (Infl6B.cR cp' r') r') by exact EcU.
         rewrite EsU, EcU'. cbn [fst snd w_s w_c].
         split; [reflexivity|]. split; [reflexivity|]. intros _ _. discriminate.

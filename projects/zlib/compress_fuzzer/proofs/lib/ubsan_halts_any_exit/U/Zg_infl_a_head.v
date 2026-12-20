@@ -5,11 +5,12 @@
 
 
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require ShortUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_infl_pure2 Z_infl_pure3 Z_adler32 Zh_kit Z_ukit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_infl_pure2 Z_infl_pure3 Zh_kit Z_ukit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface AdlerModel InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateA_HDR RefInflateA_HEAD DeflateLz RefInflateSafeH.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
 (* kr_t_Zg_infl_a_head: the encoded 1.3.1 proofs, dropped with them *)
@@ -254,7 +255,7 @@ Proof.
           zs. rewrite ?Pwb. do 2 zs. br_false. zs. br_true. zs. br_true. unfold ix_W in MU. do 8 zs.
           assert (ESP : bv_unsigned (wz (bv_unsigned (ix_sp X) + -256)) = bv_unsigned (ix_sp X) + -256) by (apply unsigned_lit; lia).
           lazymatch goal with |- evt ?segs _ (MS _ _ _ _ _ ?mm _) =>
-            eapply evt_cut; [eapply adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ADLER32_FRAME in *; lia)] | post_call segs mm] end.
+            eapply evt_cut; [eapply ShortUbsan.adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ShortUbsan.ADLER32_FRAME in *; lia)] | post_call segs mm] end.
           do 5 zs. br_cases K3.
           * replace (Z.land (Z.shiftr (ir_hold r) 4) 512 =? 0) with true by (symmetry; apply Z.eqb_eq; apply (fdict_clang _ RH64); assumption). cbn [negb].
             do 11 zs.

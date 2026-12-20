@@ -2,17 +2,20 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* reloc14 *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc14 *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx. (* reloc14 *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec StdModel ShapeAlg ShapeLaws Spec U0TargetPre U0World U0Atexit.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Walk Arr InitMem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KInv. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KLink. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KEv.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require PropExec StdModel.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require ShapeAlg ShapeLaws Spec U0TargetPre U0World U0Atexit.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge Walk Arr InitMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Spec Require Import KInv. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KLink. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KEv.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.ProgDeps. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM13. Import MM13. Import MM13.MallocBlocks.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainU0 Require Import PImg RMallocRep RMallocTree RMalloc_iface RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrFeasNull MrFeasNull44 MrFeasSome1 MrFeasLift2 MrRoom MrRulesU0.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.PlainU0 Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainU0 Require Import RMallocRep RMallocTree RMalloc_iface RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Mr Require Import MrFeasNull MrFeasNull44 MrFeasSome1.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrFeasLift2 MrRoom MrRulesU0.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP0 Require Import U0HeapPre U0HBase U0HConv U0SoDefs U0TrTail U0TrInv U0TrRun.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -49,10 +52,10 @@ Proof.
     - destruct (Z.to_nat (cfg mod 32768)) eqn:EN; [lia|]. f_equal. f_equal.
       change 3 with (Z.ones 2). rewrite Z.land_ones by lia. reflexivity. }
   rewrite EC. set (n := if cfg mod 32768 =? 0 then 0%nat else Z.to_nat (Z.land c2 3)).
-  assert (ES : OSA.t_eq (ShapeAlg.t_emit (Spec.W 1 [Z_to_bv 8 48; Z_to_bv 8 10])
-                           (ShapeAlg.t_emit (Spec.W 1 (Spec.zero_lines n)) (ShapeAlg.t_exit (Spec.exit_code 0) fs)))
-                        (ShapeAlg.t_emit (Spec.W 1 (Spec.zero_lines (S n))) (ShapeAlg.t_exit (Spec.exit_code 0) fs))).
-  { exact (ShapeLaws.t_emit_W_app 1 [Z_to_bv 8 48; Z_to_bv 8 10] (Spec.zero_lines n) _). }
+  assert (ES : OSA.t_eq (OSA.t_emit (OSp.W 1 [Z_to_bv 8 48; Z_to_bv 8 10])
+                           (OSA.t_emit (OSp.W 1 (OSp.zero_lines n)) (OSA.t_exit (OSp.exit_code 0) fs)))
+                        (OSA.t_emit (OSp.W 1 (OSp.zero_lines (S n))) (OSA.t_exit (OSp.exit_code 0) fs))).
+  { exact (ShapeLaws.t_emit_W_app 1 [Z_to_bv 8 48; Z_to_bv 8 10] (OSp.zero_lines n) _). }
   destruct (Z.eqb_spec (Z.of_nat (length content) - 6 - cfg mod 32768) 0) as [EP|NP].
   - replace (length content - 6 - Z.to_nat (cfg mod 32768))%nat with 0%nat by lia. exact ES.
   - destruct (length content - 6 - Z.to_nat (cfg mod 32768))%nat eqn:EN; [lia|].
@@ -78,7 +81,7 @@ Proof.
   pose proof (byte_range (nth 2 content (Z_to_bv 8 0))) as C2R.
   pose proof (RHEAP_block_range_proof _ _ _ (pb, buf, cap) HH ltac:(left; reflexivity)) as (BR1 & BR2 & BR3 & BR4 & BR5).
   cbn [blk_addr blk_size fst snd] in *.
-  eapply ShapeAlg.rz_conseq; [| apply (t_target_run content (m_fs mo) LEN6)].
+  eapply OSA.rz_conseq; [| apply (t_target_run content (m_fs mo) LEN6)].
   apply rz_mkR. unfold mkR_of.
   rewrite (th_ra : reg_get R (Z_to_bv 5 1) = _), (th_sp : reg_get R (Z_to_bv 5 2) = _),
           (th_tp : reg_get R (Z_to_bv 5 4) = _), (th_a0 : reg_get R (Z_to_bv 5 10) = _), (th_a1 : reg_get R (Z_to_bv 5 11) = _),

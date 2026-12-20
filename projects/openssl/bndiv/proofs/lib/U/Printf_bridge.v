@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -9,7 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import PropExec MState Mem Exec ITree Nodes Decode.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Import Prelim Monad PrintfModel Stdio.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Import PrintfFormats.
-From OSSVerify.Proofs.openssl.bndiv.lib.U Require Import Printf_lib Printf_mlib F_printf_iface Printf_stdio_iface Printf_pieces Printf_sn.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import U.Printf_lib P.Printf_mlib U.F_printf_iface U.Printf_stdio_iface P.Printf_pieces U.Printf_sn.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

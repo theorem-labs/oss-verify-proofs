@@ -6,14 +6,14 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
-  PropExec ShapeAlg SpinAlg AsanAcct AsanAcctImages AxSymExec3 AxSymExec3Sound AxSymRun3
-  AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit BothStartup StartupHSBoth727 AsanRenum BothBoot
-  AsanNodesAux RegsEqv0 SrzEqv MainExport MainFactsBoth.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Frame.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import AcctCore TopLevelGen.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec ShapeAlg SpinAlg AsanAcct AsanAcctImages AxSymExec3 AxSymExec3Sound AxSymRun3.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit BothStartup StartupHSBoth727 AsanRenum BothBoot AsanNodesAux.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import RegsEqv0 SrzEqv.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import MainExport MainFactsBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Frame.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore TopLevelGen.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require Import TopLevel.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AX2S. Import AP. Import APS.
 Open Scope Z_scope.
@@ -80,7 +80,7 @@ Record bmodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := BMO
 
 (* the launch block's padding (AsanInit's start variable V 4) and the
    argument memory the start-up leaves untouched: the envp array, and the strings from the first argv string up to
-   the stack top (AsanInit.argH0's two ranges). r30q2's Wblk (words after a 10-pair auxv) cannot be stated at . *)
+   the stack top (AsanInit.argH0's two ranges). the old model's Wblk (words after a 10-pair auxv) cannot be stated at . *)
 Definition Wpad (en : ExecEntry) (inp : ProcInput) : Z :=
   Z.of_nat (block_pad_len (kb_rseq (in_kernel inp)) (en_sp en) (ed_top (en_draw en)) (in_argv inp) (in_envp inp) (in_execfn inp)).
 
@@ -205,7 +205,7 @@ Proof.
 Qed.
 
 
-(* the plans' rename (AsanRenum.rv 15 4) and the main-entry exports. The lists keep the r30q2
+(* the plans' rename (AsanRenum.rv 15 4) and the main-entry exports. The lists keep the old
    numbering (MainFactsAsan); the states are read through V := uev E o rv 15 4. *)
 Lemma zv_rz : forall V e, zv V (rz e) = zv (fun n => V (rv 15 4 n)) e.
 Proof. intros V e. induction e; cbn [rz zv]; try reflexivity; rewrite ?IHe1, ?IHe2; reflexivity. Qed.
@@ -523,7 +523,7 @@ Section Bridge.
       unfold cfg_of. split; [|reflexivity]. cbn [cfg_ms]. unfold TopLevel.set_rom.
       split; [| split; [apply regs_eqv_refl| repeat split; reflexivity]].
       cbn [ms_regs AS.PropExec.mkst MS].
-      intros r0 Hr0. destruct (OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib.RegsEquiv.reg_of_nat r0) as (n & -> & Hn).
+      intros r0 Hr0. destruct (OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.RegsEquiv.reg_of_nat r0) as (n & -> & Hn).
       pose proof (is_x0_of_nat n Hn Hr0) as Hn1.
       rewrite (regs_ok_nth E _ R (co_regs _ _ _ _ _ _ _ _ _ _ _ HC) n Hn1). rewrite reg_get_mkR by exact Hn1. rewrite Hregs.
       destruct n as [|n]; [cbv in Hr0; discriminate|].

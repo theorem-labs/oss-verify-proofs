@@ -70,7 +70,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG0n 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.Img0 A.AsanRT A.AsanRTFacts A.ACtlK.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACfn A.ACtlCut A.ACtlCutP A.ProgBridge A.BzBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorld A.ProgWorld_Fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnT A.ACtlRtC.
 (* Lib.Mem / MState / Step / Cells / PropExec / Frame also exist under lib/A/Bz/Lib and lib/AZ/Lib: full paths. *)
@@ -383,7 +383,7 @@ Lemma r1g_turn_run :
     n = Z.of_nat (length inp) ->
     (0 < n -> 4096 <= p /\ p + n <= ceil) ->
     (0 < n -> p + n <= fr \/ fr + 4096 <= p) ->
-    PB.range_visible H A.Prog.ImgBounds.IMG_LO (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO) ->
+    PB.range_visible H B.Prog.ImgBounds.IMG_LO (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO) ->
     (forall a, fr <= a < fr + 4096 -> Reusable.YG0n.apresent H m a) ->
     (forall i, 0 <= i < 512 -> Reusable.YG0n.apresent H m (ART.shadow_addr fr + i)) ->
     (forall a, csp - 32768 <= a < csp -> Reusable.YG0n.apresent H m a) ->
@@ -589,10 +589,10 @@ Proof.
            assert (Rwin : EF.rng (PB.RNG_W H) (spv - 16) 16) by (apply (r1g_rng H m); [lia | lia | intros a Ha; apply PW; lia]).
            assert (Rgot : EF.rng (PB.RNG_W H) ART.GOT_CELL_K 8).
            { apply PB.rng_of_visible. apply (PB.range_visible_sub _ _ _ _ _ VIMG);
-               unfold ART.GOT_CELL_K, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+               unfold ART.GOT_CELL_K, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
            assert (Rcell : EF.rng (PB.RNG_W H) ART.CELL_K 8).
            { apply PB.rng_of_visible. apply (PB.range_visible_sub _ _ _ _ _ VIMG);
-               unfold ART.CELL_K, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+               unfold ART.CELL_K, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
            eapply EF.evtF_cut.
            { exact (RF1.r1_spill_evt_F_on (PB.RNG_W H) ra sp gp tp t0 t1 t2 s0 s1 x0 x1 a2 a3 (Z_to_bv 64 (fr + 2624))
                       x5 x6 x7 s2 s3 s4 s5 (Z_to_bv 64 (p + 6 + 1)) (MEM.zxb (RIM.nthb inp 6)) (Z_to_bv 64 (n - 6))

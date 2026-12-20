@@ -4,6 +4,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACbk.v:76-79; projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACes.v:275-277;
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/AChd.v:200-203, 332-335, 358-363, for libreac/fuzz_identity's asan-ubsan
    build (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/A/AC8h.v:75-78, 95-98, 208-211. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* check_str (fuzz_identity.asan-ubsan 0x82830, 31 slots): the contract of the ASan+UBSan build's code and its
    walk, the B twin of lib/A/Prog/check_str.v (same names, same statement; the module path distinguishes them).
    The function takes a 16-byte frame, returns at once when r < 0, and otherwise aborts unless r < c, traps
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import
 PaRun PaShadow PaJournal IdentBase YC81 YC4b.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib YC85.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef A.Rt.WrapRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

@@ -1,11 +1,12 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WritePlain.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DeflMuFuel GzWritePf GzWriteRunPf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCallConcP GzRepsC GzPutStmtPS GzWriteDS GzRpresFreshP GzZrPremF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzFpKeepSP GzFpResultInstP GzBmapLawsInstP GzReadFrameP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require PSpPres.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_putc_C G_zero_inst GzCompAtPBind GzCompInstP GzWriteCInstP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require G_putc_C G_zero_inst GzCompAtPBind GzCompInstP.
 Open Scope Z_scope.
 
 Module CC := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.GzCallConcP.
@@ -24,7 +25,7 @@ Section GzPutcCInst.
       CC.gzc_RATP CC.gzc_prelro0 CC.gzc_rclient CC.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC GzWriteDS.GZERROR_DEPTH_P
         (GzCompInstP.inst_h_err (fun _ _ => True) GzWriteDS.GZERROR_DEPTH_P
                      ltac:(apply Z.leb_le; vm_compute; reflexivity))
-        GzWriteCInstP.gz_write_stmtPc_concP
+        WritePlain.lower
         ltac:(eapply G_zero_inst.gz_zero_at_conc; eapply GzZrPremF.gz_zero_at_c2;
                      [ exact GzCompAtPBind.zcomp_at5_P | exact GzCompAtPBind.zinit_at5_P_closed
                      | repeat split; apply Z.leb_le; vm_compute; reflexivity ])

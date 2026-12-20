@@ -20,6 +20,8 @@
    projected from DEQs' HZ, and a class-change consequent with `level = 0 -> sym_next = 0`: after the flush
    from ZBLK0 (ZdZbTopU.zblk0_ok) on the input, then the guard's fact GSN_PU (a Section hypothesis, the one input
    the guard settles), without it from that fact directly; TBYX (trep's extra-field bytes) is ZBLK0's premise. *)
+(* Modified by Theorem Labs, 2026-12. Open the shared output condition at the model step. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -1254,6 +1256,7 @@ Section Params.
   Theorem deflateParams_stmtU_ok : ZdStmt2DU.deflateParams_stmtU srep_def trep.
   Proof.
     unfold ZdStmt2DU.deflateParams_stmtU, ZdStmt2DU.zd_pre, ZdStmt2DU.U_DEFLATEPARAMS.
+    unfold Result.output, Result.prefix. cbv beta iota zeta.
     intros L HA LA t m F fc ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
       lo pv level strategy outp oc z ds junk SR TR (MI & ST & LOSP & SP16 & RA2 & FRM) SA URO ATL PVI CUR OBUF OCR OBI OB0 OBS
       LVL STG GUARD PD2 PCP OBA SPH PVH2 OBH TRF HDP NXL.

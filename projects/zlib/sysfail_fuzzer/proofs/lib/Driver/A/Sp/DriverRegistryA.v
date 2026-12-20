@@ -1,4 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrint Require Asan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintfInvokeA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipClose Require CloseAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Asan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require PublicWriteCallA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Asan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require WriteAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FlushOperationA ItemOperationA PutsOperationA GzipPrintfCallerA GzipPrintfNativeA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ArmStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SyncOperationA.
@@ -9,23 +16,23 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DeflateDiction
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require OperationRegistry.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Top Require OperationBindA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverRuntimeKitA DriverStackOperationA DriverOperationsA PinnedGzipCloseA GzipErrorGrantedA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverRuntimeKitA DriverStackOperationA DriverOperationsA GzipErrorGrantedA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require DictionaryOperation7A DictionaryOperation17A
   Operation0 Operation26 EndOperationA DeflateNewOperationA DeflateTuneOperationA DeflatePrimeOperationA DeflateQueryOperationA DeflateResetOperationA InflateNewOperationA InflateResetOperationA InflateDictionaryOperationA InflatePrimeOperationA
   InflateQueryOperationA SystemOperationsA FileOperationA FileReadOperationA StatOperationA
   FdOpenOperationA FdOperationsA GzipOpenPathCallerA DescriptorModeCallerA BufferCallA SeekOperationA RewindOperationA GzReadOperationsA
   OffsetOperationA ClearOperationA ErrorOperationA CloseOperationA WriteOperationA.
 
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CharOperationA CharFallbackA WriterBufferedA WriterBindingA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CharOperationA CharFallbackA WriterBindingA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CompressOperationA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require UncompressOperationA.
 Import ListNotations.
 Section Driver.
 Context {rc:runConstT}.
 Variable resv : list (Z*Z).
-Variable compress : PinnedGzipCloseA.compress resv.
-Variable initialize : PinnedGzipCloseA.initialize resv.
-Let close := PinnedGzipCloseA.close resv compress initialize.
+Variable compress : CloseAsan.compress resv.
+Variable initialize : CloseAsan.initialize resv.
+Let close := CloseAsan.close resv compress initialize.
 Local Notation op := (DriverStackOperationA.at_dispatch resv).
 Local Definition native {k} (proof:DriverOperationsA.operation resv k) : OperationRegistry.entry op :=
   @existT N op k (DriverStackOperationA.at_dispatch_of resv k proof).
@@ -73,12 +80,15 @@ Definition checked : list (OperationRegistry.entry op) :=
     @existT N op 36%N (DescriptorModeCallerA.operation resv close);
     original (BufferCallA.buffer_operation resv);
     native (GzipSettingsReadyA.operation resv compress initialize GzipParamsDeflateNativeA.checked);
-    native (WriteOperationA.write resv compress initialize (GzipErrorGrantedA.no_previous_message resv));
+    native (WriteOperationA.write resv (GzipPublic.Asan.lift resv
+      (PublicWriteCallA.call resv (WriteAsan.verified resv compress initialize)
+        (GzipErrorGrantedA.no_previous_message resv))));
     native (ItemOperationA.write resv compress initialize (GzipErrorGrantedA.no_previous_message resv));
-    native (CharOperationA.putc resv (CharFallbackA.native resv (WriterBufferedA.write resv compress initialize)
-      (WriterBindingA.zero_from resv compress initialize)));
+    native (CharOperationA.putc resv (GzipPutc.Asan.lift resv (CharFallbackA.native resv (WriteAsan.verified resv compress initialize)
+      (WriterBindingA.zero_from resv compress initialize))));
     native (PutsOperationA.operation resv compress initialize);
-    native (GzipPrintfCallerA.operation_fixed resv (GzipPrintfNativeA.native resv compress initialize));
+    native (GzipPrintfCallerA.operation_fixed resv
+      (GzipPrint.Asan.lift resv GzipPrintfInvokeA.image_string (GzipPrintfNativeA.native resv compress initialize)));
     native (FlushOperationA.flush resv compress initialize);
     original (SeekOperationA.seek resv);
     original (RewindOperationA.rewind_operation resv);

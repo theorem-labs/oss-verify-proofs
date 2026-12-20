@@ -4,6 +4,7 @@
    [Apache-2.0]; projects/cgif/cgif_file_fuzzer/proofs/lib/YC1f.v:361-366 [Apache-2.0 OR MIT], for libreac/fuzz_identity's
    asan-ubsan build (lib/B). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_K_hand_def.v, with its addresses changed; 339 of its 438 lines of code are new or changed and 1064 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The first piece of seg_K of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B), +0x1988 .. +0x19a8
    (fuzz_identity.asan-ubsan 0x820fc .. 0x8211c): `k_name : k_name_stmt` of
    lib/B/Prog/LLVMFuzzerTestOneInput_seg_K_hand_stmt.v.
@@ -47,7 +48,7 @@ LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 check_str reac_box_catalogue reac_box_catalogue_defect.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require AStrcmpDef.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

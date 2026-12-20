@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Slide Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Intervals.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -374,11 +376,7 @@ Qed.
 Lemma slide_loop_get : forall a n ws i, n = arr_len a -> 0 <= ws ->
   (forall j, 0 <= j < arr_len a -> 0 <= arr_get a j < 65536) -> 0 <= i < n ->
   arr_get (slide_hash_loop (Z.to_nat n) a n ws) i = slid ws (arr_get a i).
-Proof.
-  intros a n ws i En Hws R Hi. rewrite (DeflateInvHash.slide_hash_loop_get (Z.to_nat n) a n ws i) by first [lia | exact R].
-  replace ((0 <=? i) && (i <? n)) with true by (symmetry; apply andb_true_iff; split; [apply Z.leb_le | apply Z.ltb_lt]; lia).
-  reflexivity.
-Qed.
+Proof. exact Slide.Spec.model. Qed.
 
 Lemma srep_slide : forall (m m' : mem) L HA pv z X S p gh,
   srep_at m L HA pv z X S p gh ->
@@ -828,7 +826,9 @@ Proof.
                  | exact HC | exact PC | exact WH1 | exact WP1 | exact RH | exact RP
                  | exact PH0 | exact PP0 | exact HPD | exact SHD | exact SPD | exact HSL | lia
                  | rewrite unsigned_lit by lia; reflexivity ]. }
-    intros ms1 (b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & m1 & E1 & MU1 & WM1 & MI1 & HC1 & PC1 & SL1). subst ms1.
+    intros ms1 (b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & m1 & E1 & Returned).
+    destruct (Slide.Spec.invoke Returned) as (FrameSlide & WM1 & MI1 & HC1 & PC1 & SL1).
+    pose proof (Intervals.read FrameSlide) as MU1. cbv beta iota zeta delta [Slide.Spec.writes] in MU1. subst ms1.
     rewrite ret_pc_even by (first [lia | reflexivity]).
     apply dpp_j114.
     pose proof (srep_slide m m1 L HA pv z Y S p gh SAt0 MU1 WM1 RH RP HC1 PC1 SL1) as SAt1.

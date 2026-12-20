@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Adler Require ShortSourceAsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_adler32 Zg_infl_a_type.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Zg_infl_a_type.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface AdlerModel InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -92,7 +93,7 @@ Proof.
     open_IST ST. open_isA GA. open_izs ZS. ifineS m.
     unfold PC_DICT. zs. rewrite D1'. zs. br_true.
     do 5 zs.
-    call (adler32_null_spec).
+    call (ShortSourceAsan.adler32_null_spec).
     1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ eassumption. }
     do 10 zs.
     itr_groups MUf WMf.

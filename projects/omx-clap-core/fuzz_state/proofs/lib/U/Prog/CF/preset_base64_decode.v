@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 1101 of its 1204 lines of code are new or changed and 636 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/put_string.v, with its module paths and module names changed; 1314 of its 1437 lines of code are new or changed and 1081 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (auxv_pre's CONFIG_RSEQ flag witness and its auxv type table). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import fuzz
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import preset_base64_decode_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Tac Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import strlen_c memchr_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec WriterSpecFacts.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import preset_base64_decode_blocks.

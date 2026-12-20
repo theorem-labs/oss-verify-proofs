@@ -111,6 +111,7 @@ Proof.
     + exact (conj room (conj prior (conj (ArmKitPA.mf_transA 0 8 _ _ _ prev spent ltac:(lia) ltac:(lia)) valid))).
     + split;[lia|]. split.
       * split;[exact pointer|]. split;[exact index|]. split;[|exact ptr].
+        change (h_p (nthN i (d_h (Op.hs43 dx i last (h_n e))) h_empty) = Some (ZO_gz last)).
         rewrite same,GzSlotUpdatesA.get_stored by assumption;rewrite dh,selected;reflexivity.
       * exact (conj (or_introl mode) (conj pres (conj line (conj form registers)))).
 Qed.

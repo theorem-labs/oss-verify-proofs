@@ -7,14 +7,14 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memset_c asan_
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_amemsetw.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_qck.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_memsetw.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Spec.StrFun.
 Import ListNotations.
 Open Scope Z_scope.
 
 Module BzAms := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_amemsetw.
 Module BzQ := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_qck.
 Module BzW := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_memsetw.
-Module BzSF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Spec.StrFun.
+Module BzSF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Spec.StrFun.
 
 Lemma le8_of_bytes : forall bs : list byte, length bs = 8%nat -> le8 (Z_to_bv 64 (bytes_le_to_Z bs)) = bs.
 Proof.

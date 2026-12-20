@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 From Stdlib Require Import PArray Uint63.
-Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.GcF06.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.GcF06.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Fixpoint flush_loop (n : nat) (acc : int) : int :=
   match n with

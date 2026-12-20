@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A53_state.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA GzHandleSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqLeaf GzStateBlkA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzSlotLeafSA A_minvA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA SA_A53_slot.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A53_slot.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzqStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShzArithA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.    
@@ -113,7 +114,7 @@ Section ErrorCall.
     { unfold GzqLeaf.gzerror_stores. change (GzqLeaf.gz_mode_ok (GzStateS.gz_mode g)) with (GzqS.gz_valid g).
       rewrite V, (proj2 (Z.eqb_neq pv 0) ltac:(lia)), (proj2 (Z.eqb_neq (FB+off) 0) ltac:(lia)); reflexivity. }
     assert (EV : GzqS.gz_errnum g = GzStateS.gz_err g) by (unfold GzqS.gz_errnum; rewrite V; reflexivity).
-    eapply (GzqLeafPfA.gzerror_stmtSA_proof RNG Q pv (FB + off) (GzStateS.gz_mode g) (GzStateS.gz_err g) msg (ac_lo F)); rewrite ?SPU.
+    eapply (InspectAsan.error RNG Q pv (FB + off) (GzStateS.gz_mode g) (GzStateS.gz_err g) msg (ac_lo F)); rewrite ?SPU.
     - exact MI.
     - apply (proj1 (stk_split psegsAS m (ac_lo F) (ac_s1 F) (ac_sp F) ST ltac:(lia))).
     - lia.

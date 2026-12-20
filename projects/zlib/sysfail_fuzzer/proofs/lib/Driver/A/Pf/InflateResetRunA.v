@@ -1,9 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateReset Require ResetAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require InflateResetOpenA InflateResetPreA InflateResetTransportA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA InfLeafA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt A_irwA A_ir2wA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AMalloc_iface ABase AFpZone.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateApi2 InflateSync InflateCarrier14.
@@ -49,7 +50,7 @@ Proof.
  assert (usp:bv_unsigned (wz sp)=sp) by (apply unsigned_lit;unfold SA_DS_FRAME,ARM_STACK_A in top,depth;lia).
  destruct wb as [w|];cbn beta iota in wb_range |- *; unfold model; cbv beta iota.
  all:eapply ImplAKit.implMDA_mono;[apply InfLeafA.implMDA_leaves|].
- - eapply (A_ir2wA.ir2w_A AI resv (ac_L F) R d s (ac_lb G++la) lb (ac_fk G) ha m);
+ - eapply (ResetAsan.reset2 AI resv (ac_L F) R d s (ac_lb G++la) lb (ac_fk G) ha m);
     first [apply pre;vm_compute;intuition congruence|exact stream|exact owner|exact apart|exact footprint_ok|exact wb_range|apply atraces_inA;[exact trace0|unfold ATRACES_A;repeat first [left;reflexivity|right]]].
  - intros [[[st' z'] v] raw] s' R' ms' [native leaf].
    destruct (InfLeafA.zliftD_leafA _ _ _ _ _ _ _ _ _ leaf) as (g & result). cbn [fst] in result.
@@ -62,7 +63,7 @@ Proof.
    unfold post;split;[exact grow|]. exists u0,u1,u2,r1,r2,r3,r4,r5,r6,r7,u3,u4,u5,u6,fr',fc',m'. split;[exact machine|]. split;[exact f0'|]. split;[exact range|].
    rewrite usp in stack,zp;rewrite <-app_assoc in disk,zp.
    eapply (InflateResetTransportA.transport F FB R R' d0 d s s' m m' c la lb er ha idx z z' st st' n pv (A_irwStmt.ir2_frA st st') sv lo mid);first [exact ctx|exact top|exact bk|exact len|exact fp|exact inv|exact lib|exact di|exact mf|exact df|exact cell|exact fk|exact small|exact slot|exact ptr|exact layout|exact newstr|exact newcars|exact head|exact grow|exact disk|exact out|exact ef|exact mi|exact rt|exact stack|exact zp].
- - eapply (A_irwA.irw_A AI resv (ac_L F) R d s (ac_lb G++la) lb (ac_fk G) ha m);
+ - eapply (ResetAsan.reset AI resv (ac_L F) R d s (ac_lb G++la) lb (ac_fk G) ha m);
     first [apply pre;vm_compute;intuition congruence|exact stream|exact (LibRepA.cars_carq _ cars)|exact (LibRepA.cars_carw _ cars)|exact owner|exact apart|exact footprint_ok|apply atraces_inA;[exact trace0|unfold ATRACES_A;repeat first [left;reflexivity|right]]].
  - intros [[[st' z'] v] raw] s' R' ms' [native leaf].
    destruct (InfLeafA.zliftD_leafA _ _ _ _ _ _ _ _ _ leaf) as (g & result). cbn [fst] in result.

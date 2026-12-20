@@ -12,7 +12,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK1j YP09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK1j B.Reusable.YP09.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: made from projects/cgif/cgif_file_fuzzer/proofs/lib/YD1u.v, with its module paths and addresses changed; 26 of its 278 lines of code are new or changed and 19 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -10,7 +11,7 @@ From OSSVerify.libreac.fuzz_identity.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK00 YK0s YK15 YK18 YP0m YP09 YI04 YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YG0p.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YE01 YE2k. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YCbq. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YE00.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YE01 ReusableB.YE2k. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YCbq. From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YE00.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v YF0m YD1y.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
 Import ListNotations.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+(* Modified by Theorem Labs, 2026-12. Derive memory transport from the shared frame rule. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Protected.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -77,23 +79,19 @@ Lemma wmono_refl : forall m, wmono m m. Proof. intros m x H; exact H. Qed.
 Lemma wmono_trans : forall m1 m2 m3, wmono m1 m2 -> wmono m2 m3 -> wmono m1 m3.
 Proof. intros m1 m2 m3 H1 H2 x Hx. apply H2, H1, Hx. Qed.
 Lemma munch_trans : forall W m1 m2 m3, munch W m1 m2 -> munch W m2 m3 -> munch W m1 m3.
-Proof. intros W m1 m2 m3 H1 H2 x Hx. rewrite (H2 x Hx). apply H1, Hx. Qed.
+Proof. intros W. exact (Protected.chain (outside W)). Qed.
 
 Definition sub_fp (W W' : list ivl) : Prop := forall x, outside W' x -> outside W x.
 Lemma munch_weaken : forall W W' m m', sub_fp W W' -> munch W m m' -> munch W' m m'.
-Proof. intros W W' m m' Hs H x Hx. apply H, Hs, Hx. Qed.
+Proof. intros W W'. exact (Protected.restrict (outside W) (outside W')). Qed.
 
 Lemma munch_write : forall W m0 m a bs,
   munch W m0 m -> (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z ->
   inside W a (Z.of_nat (length bs)) ->
   munch W m0 (write_to_mem m (wa a) bs).
-Proof.
-  intros W m0 m a bs H Ha Hl Hin x Hx. rewrite write_to_mem_spec by lia.
-  pose proof (bv_unsigned_in_range 64 x).
-  destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + Z.of_nat (length bs))); cbn [andb];
-    try (apply H; exact Hx).
-  exfalso. eapply (inside_not_outside W a _ (bv_unsigned x) Hin); [lia| exact Hx].
-Qed.
+Proof. intros W m0 m a bs H Ha Hl Hin.
+  exact (Protected.store (outside W) m0 m a bs H (fun x => inside_not_outside W a _ x Hin)
+    (fun x => write_to_mem_spec bs m a x Ha Hl)). Qed.
 
 Lemma wmono_write : forall m0 m a bs, wmono m0 m -> wmono m0 (write_to_mem m a bs).
 Proof. intros m0 m a bs H x Hx. apply wview_write_mono. apply H, Hx. Qed.
@@ -101,12 +99,9 @@ Proof. intros m0 m a bs H x Hx. apply wview_write_mono. apply H, Hx. Qed.
 Lemma bytes_at_transport : forall W m m' A bs,
   bytes_at segs m A bs -> munch W m m' -> disjoint_from W A (Z.of_nat (length bs)) ->
   bytes_at segs m' A bs.
-Proof.
-  intros W m m' A bs (Ha & Hl & H) Hm Hd. split; [lia|]. split; [lia|].
-  intros i Hi. unfold mrd. rewrite Hm.
-  - apply H. exact Hi.
-  - eapply disjoint_outside; [exact Hd|]. rewrite wa_unsigned by lia. lia.
-Qed.
+Proof. intros W m m' A bs Bytes H D.
+  exact (Protected.transport (seg_rom segs) (outside W) m m' A bs Bytes H
+    (fun x => disjoint_outside W A _ x D)). Qed.
 
 Lemma wr_at_transport : forall m m' A n, wr_at segs m A n -> wmono m m' -> wr_at segs m' A n.
 Proof. intros m m' A n (Ha & Hn & H) Hw. split; [lia|]. split; [lia|]. intros i Hi. apply Hw, H, Hi. Qed.
@@ -137,34 +132,17 @@ Definition stk (m : word -> option byte) (lo hi : Z) : Prop :=
   forall a, (lo <= a < hi)%Z -> wview segs m (wa a) <> None /\ exists b, mrd segs m (wa a) = Some b.
 
 Lemma stk_split : forall m lo mid hi, stk m lo hi -> (lo <= mid <= hi)%Z -> stk m lo mid /\ stk m mid hi.
-Proof. intros m lo mid hi (H1 & H2 & H) Hm. split; (split; [lia|]; split; [lia|]); intros a Ha; apply H; lia. Qed.
+Proof. exact (Protected.split_stack (seg_rom segs) (fun m x => wview segs m x <> None)). Qed.
 
 Lemma stk_merge : forall m lo mid hi, stk m lo mid -> stk m mid hi -> (lo <= mid <= hi)%Z -> stk m lo hi.
-Proof.
-  intros m lo mid hi (A1 & A2 & A) (B1 & B2 & B) Hm. split; [lia|]. split; [lia|].
-  intros a Ha. destruct (Z.ltb_spec0 a mid); [apply A | apply B]; lia.
-Qed.
+Proof. exact (Protected.join_stack (seg_rom segs) (fun m x => wview segs m x <> None)). Qed.
 
 Lemma stk_empty : forall m lo, (0 <= lo <= 2^64)%Z -> stk m lo lo.
 Proof. intros. split; [lia|]. split; [lia|]. intros a Ha. lia. Qed.
 
 Lemma stk_bytes : forall m lo hi, stk m lo hi -> (lo <= hi)%Z ->
   exists bs, length bs = Z.to_nat (hi - lo) /\ bytes_at segs m lo bs.
-Proof.
-  intros m lo hi (H1 & H2 & H) Hle.
-  set (n := Z.to_nat (hi - lo)).
-  assert (G : forall k, (k <= n)%nat -> exists bs, length bs = k /\ forall i, (i < k)%nat -> mrd segs m (wa (lo + Z.of_nat i)) = nth_error bs i).
-  { induction k as [|k IH]; intros Hk.
-    - exists []. split; [reflexivity|]. intros i Hi; lia.
-    - destruct (IH ltac:(lia)) as (bs & Hlen & Hbs).
-      destruct (H (lo + Z.of_nat k)%Z ltac:(lia)) as [_ (b & Hb)].
-      exists (bs ++ [b]). split. { rewrite app_length; cbn; lia. }
-      intros i Hi. destruct (Nat.eqb_spec i k).
-      + subst i. rewrite nth_error_app2 by lia. rewrite Hlen, Nat.sub_diag. exact Hb.
-      + rewrite nth_error_app1 by lia. apply Hbs. lia. }
-  destruct (G n ltac:(lia)) as (bs & Hlen & Hbs). exists bs. split; [exact Hlen|].
-  split; [lia|]. split; [lia|]. intros i Hi. apply Hbs. lia.
-Qed.
+Proof. exact (Protected.bytes (seg_rom segs) (fun m x => wview segs m x <> None)). Qed.
 
 Lemma stk_carve : forall m lo hi (n : nat),
   stk m lo hi -> (lo <= hi - Z.of_nat n)%Z ->
@@ -203,26 +181,15 @@ Qed.
 
 Lemma stk_write : forall m lo hi a bs,
   stk m lo hi -> (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z -> stk (write_to_mem m (wa a) bs) lo hi.
-Proof.
-  intros m lo hi a bs (H1 & H2 & H) Ha Hl. split; [lia|]. split; [lia|]. intros x Hx.
-  destruct (H x Hx) as [Hw (b & Hb)]. split.
-  - apply wview_write_mono. exact Hw.
-  - unfold mrd. rewrite write_to_mem_spec by lia. rewrite wa_unsigned by lia.
-    destruct (Z.leb_spec0 a x); destruct (Z.ltb_spec0 x (a + Z.of_nat (length bs))); cbn [andb]; try (eexists; exact Hb).
-    destruct (nth_error bs (Z.to_nat (x - a))) eqn:E; [eexists; reflexivity|]. apply nth_error_None in E. lia.
-Qed.
+Proof. intros m lo hi a bs Stack Lo Hi.
+  exact (Protected.write (seg_rom segs) (fun m x => wview segs m x <> None) m lo hi a bs Stack Lo Hi
+    (wview_write_mono segs m (wa a) bs) (fun x => write_to_mem_spec bs m a x Lo Hi)). Qed.
 
 Lemma stk_transport : forall W m m' lo hi,
   stk m lo hi -> munch W m m' -> wmono m m' ->
   (forall x, (lo <= x < hi)%Z -> outside W x \/ exists b, m' (wa x) = Some b) ->
   stk m' lo hi.
-Proof.
-  intros W m m' lo hi (H1 & H2 & H) Hm Hw Hcase. split; [lia|]. split; [lia|].
-  intros a Ha. destruct (H a Ha) as [Hwa (b & Hb)]. split; [apply Hw; exact Hwa|].
-  destruct (Hcase a Ha) as [Ho | (b' & Hb')].
-  - exists b. unfold mrd in *. rewrite Hm; [exact Hb|]. rewrite wa_unsigned by lia. exact Ho.
-  - exists b'. unfold mrd. rewrite Hb'. reflexivity.
-Qed.
+Proof. intros W. exact (Protected.carry (seg_rom segs) (fun m x => wview segs m x <> None) (outside W)). Qed.
 
 Lemma stk_transport_disjoint : forall W m m' lo hi,
   stk m lo hi -> munch W m m' -> wmono m m' -> disjoint_from W lo (hi - lo) -> stk m' lo hi.

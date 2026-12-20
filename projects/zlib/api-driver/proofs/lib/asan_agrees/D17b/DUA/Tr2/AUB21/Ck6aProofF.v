@@ -8,6 +8,8 @@
    (ms_eqv0) take the same step with the same accesses (RegsEqv0.step_accesses_eqv0's res_eqv0), so each step's
    accesses stay in RNG. The kit's rng facts come from the statements' (its buffer facts through kit_bufF), with the
    kit's lo at usp - FR as in Ck6aProof. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Crc Require Asan.
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Adler Require Asan.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -164,7 +166,7 @@ Proof.
   pose proof (stk_of_mapped mem (usp - 160) 160 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 160 + 160) with usp in ST by lia.
   pose proof (kit_bufF RNG mem P d HP ltac:(lia) Hrd SZB FB FBs) as CB.
-  pose proof (AdlA_closed.adler32_A RNG
+  pose proof (Contracts.Adler.Asan.adler32_A RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)
@@ -199,7 +201,7 @@ Proof.
   pose proof (stk_of_mapped mem (usp - 144) 144 ltac:(lia) ltac:(lia) Hmap) as ST.
   replace (usp - 144 + 144) with usp in ST by lia.
   pose proof (kit_bufF RNG mem P d HP ltac:(lia) Hrd SZB FB FBs) as CB.
-  pose proof (CrcA_z.crc32_proofA RNG
+  pose proof (Contracts.Crc.Asan.crc32_A RNG
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

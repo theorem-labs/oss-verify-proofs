@@ -11,9 +11,9 @@
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit Require Thm_checksum_halts.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Thm_checksum_halts.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Definition img_ubsan : Image :=
@@ -23,7 +23,7 @@ Definition img_ubsan : Image :=
 Theorem halts_ubsan_core : forall cfg, halts_core cfg source_alloc_limit AnyExit.codes img_ubsan.
 Proof.
   intros cfg. apply halts_core_of_halts_allowed_may_fail.
-  exact (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.Thm_checksum_halts.halts_ubsan).
+  exact (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.Thm_checksum_halts.halts_ubsan).
 Qed.
 
 Theorem halts_ubsan_alloc_forced :

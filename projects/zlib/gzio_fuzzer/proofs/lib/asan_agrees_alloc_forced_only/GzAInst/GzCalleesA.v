@@ -528,7 +528,9 @@ Proof.
             exact (outside_not_in _ _ _ Hout Hiv).
           - rewrite (mem_inv_none_above m' (wa a) MI'), (mem_inv_none_above m (wa a) MI); [reflexivity | |];
               rewrite wa_unsigned by lia; exact Hu. }
-        split; [exact Ka|]. rewrite (wview_keep m m' _ Ka). exact (fun H => H). }
+        split; [exact Ka|].
+        change (wview asegs m (wa a) <> None -> wview asegs m' (wa a) <> None).
+        rewrite (wview_keep m m' _ Ka). exact (fun H => H). }
       split.
       { (* the owned blocks that stay are kept *)
         intros x Hx. destruct (not_outside_in _ _ Hx) as (iv & Hiv & Hr).

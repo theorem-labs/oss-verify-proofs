@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -37,7 +38,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit GzqStmtSU GzHandleSU GzReadFrameHU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require StrError GzErrorS GzReadM GzReadFuel GzRdOpsM.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdSFuel GzRdWBridge GzReadRun GzCloseRunS GzEAKeepLoad GzReadSzPf.
@@ -518,7 +518,7 @@ Section SU41.
       split; [eapply (rw_cells_transport psegsUS); [exact C1| exact MU4| exact WM4| cbn [disjoint_from cells_size csize]; lia]|].
       split; [eapply (rw_cells_transport psegsUS); [exact C2| exact MU4| exact WM4| cbn [disjoint_from cells_size csize]; lia]|].
       eapply (rw_cells_transport psegsUS); [exact C3| exact MU4| exact WM4| cbn [disjoint_from cells_size csize]; lia]. }
-    eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
+    eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
               m4 FR fc).
     { exact MI4. }
     { right. split; [exact GEC4| unfold GzHandleSU.gz_ptrU; split; lia]. }
@@ -543,7 +543,7 @@ Section SU41.
                    rw_cells psegsUS m5 A cs).
     { intros A cs HC HB. eapply (rw_cells_transport psegsUS); [exact HC | exact MU35 | exact WM35 |].
       cbn [disjoint_from]. split; [| exact I]. left. lia. }
-    eapply (GzqLeafPfU.gzeof_stmtSU_proof _ pv (GzStateS.gz_mode g') (GzStateS.gz_past g') m5).
+    eapply (InspectUbsan.eof _ pv (GzStateS.gz_mode g') (GzStateS.gz_past g') m5).
     { exact MI5. }
     { right. split; [| unfold GzHandleSU.gz_ptrU; split; lia].
       unfold GzqLeaf.gzeof_cells. split; [exact EF1|]. split; [exact EF2|]. split; [exact EF3|]. split; [exact EF4|].

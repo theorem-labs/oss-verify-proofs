@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim CtTime.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.CtU Require Import Layout Lib_kit F_memset.
 From OSSVerify.Proofs.openssl.ct.lib.CtBnU Require Import BnKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepU Require Import ApWalkTac.
-From OSSVerify.Proofs.openssl.ct.lib.CtPrnU Require Import MagicDiv.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtPrnP.MagicDiv.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeU Require Import TimeDefs TimeKit TimeMagic W_posix_to_tm.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

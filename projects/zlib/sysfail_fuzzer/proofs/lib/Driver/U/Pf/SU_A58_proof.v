@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipMismatch Require RejectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -81,9 +82,9 @@ Section SU58.
     destruct (SU_A58_case.case58U_cover d) as [C|[C|[C|[C|C]]]].
     - eapply SU_A58_k0.core58U_K0; solve [exact C | eassumption].
     - eapply SU_A58_k1.core58U_K1; solve [exact C | eassumption].
-    - eapply SU_A58_k3r.core58U_K3R; solve [exact C | eassumption].
+    - eapply SU_A58_k3r.core58U_K3R; solve [exact C | exact (RejectUbsan.verified true) | eassumption].
     - eapply SU_A58_k3c.core58U_K3C; solve [exact C | eassumption].
-    - eapply SU_A58_k3w.core58U_K3W; solve [exact C | eassumption].
+    - eapply SU_A58_k3w.core58U_K3W; solve [exact C | exact (RejectUbsan.verified false) | eassumption].
   Qed.
 
   Theorem SU_A58_proof : SU_A58.SU_A58_stmt zstepS zkill_def zkill_inf zkill_gz zser_def zser_inf zser_gz zser_fd librep hp.

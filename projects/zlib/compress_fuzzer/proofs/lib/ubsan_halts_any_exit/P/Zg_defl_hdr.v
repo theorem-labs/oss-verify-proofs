@@ -3,11 +3,12 @@
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require ShortSourceUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Z_defl_model Z_defl_kit Z_defl_arms Z_defl_put4 Z_flushpend Z_adler32.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Z_defl_model Z_defl_kit Z_defl_arms Z_defl_put4 Z_flushpend.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel DeflateSafe.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -98,7 +99,7 @@ Proof.
     unfold deflR. unfold defl_frame in FR3. unfold defl_W in MU3.
     pose proof (munch_refl [(dl_S L, dl_S L + 112); (dl_As L, dl_As L + 212)] mm) as MUf. pose proof (wmono_refl psegs mm) as WMf.
     do 5 zs.
-    call (adler32_null_spec).
+    call (ShortSourceUbsan.adler32_null_spec).
     1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ eassumption. }
     do 5 zs.
     name_mem mC. tr_groups MUf WMf.

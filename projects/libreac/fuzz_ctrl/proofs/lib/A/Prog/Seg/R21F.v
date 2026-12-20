@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names and numbers changed; 1421 of its 1489 lines of code are new or changed and 943 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/R21.v, with its module paths, module names, addresses and numbers changed; 626 of its 715 lines of code are new or changed and 1400 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -112,7 +113,7 @@ Proof.
 
   step.                                  (* 81958 bne s7,a1,815cc *)
 
-  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit bz) by lia.
+  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit bz) by lia.
     rewrite ?r21_swrap32 by lia. rewrite ?r21_bv_eqb by lia.
   if_true.
   apply evtF_done. do 2 eexists. split; [reflexivity|].
@@ -147,7 +148,7 @@ Proof.
   pose proof (wmono_refl rsegs m) as WM.
   r21F_latch_pre SH A v HQ ST MU WM.
   step.                                  (* 81958 bne s7,a1,815cc *)
-  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 6) by lia.
+  rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 6) by lia.
     rewrite ?r21_swrap32 by lia. rewrite ?r21_bv_eqb by lia.
   if_false.
   step.                                  (* 8195c j 81990 *)
@@ -485,9 +486,9 @@ Proof.
     { eapply (MNr21.evt_normalize rsegs _ _ _ _ _ _ _ _ BZr21.wx_apart_asan HMIx).
       eapply SC with (sx := sx) (sy := sx) (lo := lo);
         rewrite ?Esp;
-        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (S5 + 3)) by lia;
-          rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit nm) by lia;
-        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia;
+        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (S5 + 3)) by lia;
+          rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit nm) by lia;
+        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia;
         first [ exact HS1x0 | exact HS0x | exact HS2x0 | exact HK | exact HAX0 | exact HEX | exact HAY0
               | exact HEY | exact HX7 | exact HY7 | exact HST0 | exact HLO | exact HHM | exact HAE
               | exact HSEPx | exact HSEPy | exact HAC0 | exact HSW0 | exact HMI0 | exact HGOT0
@@ -500,12 +501,12 @@ Proof.
     cbn [ms_regs ms_fregs ms_pc_val ms_svc_pending ms_resv ms_fcsr ms_rom ms_mem MS] in ERg, EF, EP, ES, EV, EC,
       ERo, HMR.
     assert (EPc : ms_pc_val ms' = Z_to_bv 64 0x81ac0).
-    { rewrite EP. apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; [lia | reflexivity].
+    { rewrite EP. apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; [lia | reflexivity].
       }
     pose proof (B3N21.b3n_ms_eta ms' ES) as Ems.
     rewrite ERg, EF, EPc, EC, EV, ERo, Er in Ems.
     remember (ms_mem ms') as m' eqn:Em'. clear Em'.
-    rewrite ?Esp in MU0, STq0. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv)
+    rewrite ?Esp in MU0, STq0. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv)
       in MU0, STq0 by lia.
     assert (MUf : munch [(spv - STRCMP_WRAP_K, spv)] m m')
       by exact (B3N21.b3n_rel_munch _ m _ m' m0' REL HMR MU0 HROS).
@@ -767,9 +768,9 @@ Proof.
     { eapply (MNr21.evt_normalize rsegs _ _ _ _ _ _ _ _ BZr21.wx_apart_asan HMIx).
       eapply SC with (sx := sx) (sy := sx) (lo := lo);
         rewrite ?Esp;
-        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (S5 + 3)) by lia;
-          rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit nm) by lia;
-        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia;
+        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (S5 + 3)) by lia;
+          rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit nm) by lia;
+        rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia;
         first [ exact HS1x0 | exact HS0x | exact HS2x0 | exact HK | exact HAX0 | exact HEX | exact HAY0
               | exact HEY | exact HX7 | exact HY7 | exact HST0 | exact HLO | exact HHM | exact HAE
               | exact HSEPx | exact HSEPy | exact HAC0 | exact HSW0 | exact HMI0 | exact HGOT0
@@ -782,12 +783,12 @@ Proof.
     cbn [ms_regs ms_fregs ms_pc_val ms_svc_pending ms_resv ms_fcsr ms_rom ms_mem MS] in ERg, EF, EP, ES, EV, EC,
       ERo, HMR.
     assert (EPc : ms_pc_val ms' = Z_to_bv 64 0x81ac0).
-    { rewrite EP. apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; [lia | reflexivity].
+    { rewrite EP. apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; [lia | reflexivity].
       }
     pose proof (B3N21.b3n_ms_eta ms' ES) as Ems.
     rewrite ERg, EF, EPc, EC, EV, ERo, Er in Ems.
     remember (ms_mem ms') as m' eqn:Em'. clear Em'.
-    rewrite ?Esp in MU0, STq0. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv)
+    rewrite ?Esp in MU0, STq0. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv)
       in MU0, STq0 by lia.
     assert (MUf : munch [(spv - STRCMP_WRAP_K, spv)] m m')
       by exact (B3N21.b3n_rel_munch _ m _ m' m0' REL HMR MU0 HROS).

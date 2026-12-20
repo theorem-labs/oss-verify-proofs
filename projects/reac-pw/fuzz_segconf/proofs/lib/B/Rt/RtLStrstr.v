@@ -15,6 +15,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 440 lines of code are new or changed and 600 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMstrstr.v, with its module paths and module names changed; 272 of its 415 lines of code are new or changed and 297 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Rt/RtLStrstr.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Row 8 of the interceptor interface (provenance/evidence/interceptors/INTERFACE-A-interceptors.md): strstr at
    SegRtPC.PC_strstr = 0x43ab0 (trampoline -> __interceptor_strstr 0x45644 -> musl strstr 0x9b7ac, which calls the
    strchr interceptor and, for a needle of 5 bytes or more, twoway_strstr with the memcmp and memchr interceptors ->
@@ -52,8 +53,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require PropExec MState Mem E
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Img0 AsanRT.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMss_shv FMss_TwAsan FMss_strstr_wrap_c FMss_strstr_wrap.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require strstr_wrap_c asan_memcpy memchr_c memcmp_c.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require StrStr.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require I_qck Shadow.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require U.Spec.StrStr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require B.Bz.A.I_qck A.Bz.A.Shadow.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -74,9 +75,9 @@ Module SWc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.strstr_wrap_c.
 Module AMC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.asan_memcpy.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memchr_c.
 Module MPc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcmp_c.
-Module SST := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec.StrStr.
+Module SST := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec.StrStr.
 Module BzQ := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_qck.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.Shadow.
+Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
 
 (* ---- the walk's answer, in RtSeg's words (fm lib/A/FMspec_str.v:14-85) ---- *)
 

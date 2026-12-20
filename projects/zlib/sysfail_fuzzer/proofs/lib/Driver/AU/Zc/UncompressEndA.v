@@ -229,13 +229,3 @@ Section ZcIEnd.
     apply KP; [exact Ha| exact HC| lia].
   Qed.
 End ZcIEnd.
-
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU AInstanceIshzSAU AciCellsSAU AciLocaleSAU.
-
-Theorem release {rc : runConstT} resv :
-  UncompressEndStmtA.inflateEnd_hkA AInstanceFSAU.AI_SA resv ZcHkStmtA.HKA_ZC req_zc.
-Proof. apply inflateEnd_zcA.
-  - exact AInstanceIshzSAU.AI_SA_free_ishz.
-  - rewrite AInstanceFSAU.AI_SA_aci.
-    destruct AciCellsSAU.cell_errnoSAU as (iv & inside & lo & hi). exists iv.
-    split; [apply in_or_app; left; apply AciLocaleSAU.drv_img_rangesL_incl; exact inside|auto]. Qed.

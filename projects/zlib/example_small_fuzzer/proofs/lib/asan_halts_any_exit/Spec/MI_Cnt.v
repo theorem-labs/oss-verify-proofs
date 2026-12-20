@@ -2,11 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Spec/MI_Cnt.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Malloc MI_Arith.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MI_Cnt () := "K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01I47Corelib4Init5Logic2eq00C46Stdlib5Lists4List7forallbI47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6MI_Cnt5stc_fC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec6MI_Cnt6zrangeK47Corelib7Numbers7BinNums1Z01K47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums8positive03".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -53,7 +56,8 @@ Lemma size_to_class_k n : size_to_class n = stc_k (Z.shiftr (n + IB - 1) 4).
 Proof. reflexivity. Qed.
 
 Definition stc_f (k : Z) : bool := let sc := stc_k k in (0 <=? sc) && (sc <? 48) && (k + 1 <=? size_class sc).
-Lemma stc_ok_b_true : forallb stc_f (zrange 0 8191) = true. Proof. vm_compute. reflexivity. Qed.
+Lemma stc_ok_b_true : forallb stc_f (zrange 0 8191) = true. Proof. ltac2:(KReplay.run1 (kr_t_MI_Cnt ()) [] "p%1g0000g000JS10g000jS11O2g001JQ10g001dg002@g002^g0045g005Mg005kg006IS12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12Q12g006nO1O1O1O1O1O1O1O1O1O1O1O1O1O2O3Q11O3do").
+Qed.
 
 Lemma size_to_class_ok n : 0 <= n < MMAP_THRESHOLD ->
   0 <= size_to_class n < 48 /\ n + IB <= UNIT * size_class (size_to_class n).

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1f.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed Zify). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,9 +14,9 @@ YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YM02.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v
-YO0q YO0u YO15 YO10 YO12 YO0y YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0h U.Reusable.YO0w U.Reusable.YO0s U.Reusable.YO0x U.Reusable.YO0z U.Reusable.YO14 U.Reusable.YO0v
+U.Reusable.YO0q U.Reusable.YO0u U.Reusable.YO15 U.Reusable.YO10 U.Reusable.YO12 U.Reusable.YO0y U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
 YN2b YN31 YN2e YN0g_cf YN0d_cf YN0c_cf YN25_cf YN0b_cf YN07_cf YN0a_cf
 YN26_cf YN08_cf YN0k_cf YN2u_cf YN2t_cf YN2o_cf YN0p_cf YN0q_cf

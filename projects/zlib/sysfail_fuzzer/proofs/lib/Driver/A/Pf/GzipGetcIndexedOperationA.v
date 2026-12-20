@@ -1,6 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipGetc Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverSlotsA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipFetchLayoutA GzipGetcIndexedSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipGetcIndexedSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipFetchLayoutA.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk RunConst PropExec MState.
@@ -22,7 +25,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipModel FrameAlignment.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverOperationsA ASpPresSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof GzipGetcSiteA GzipGetcFinishA GzipGetcSelectA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipGetcSiteA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof GzipGetcFinishA GzipGetcSelectA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A41_note.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsGen ZArmsModelSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzRdArmsS.
@@ -58,8 +62,10 @@ Definition with_scope (scope:SysState.sysS->list (DslState.handle zobj)->Prop) :
     let row:=eval cbv beta in (body (fun F=>actx_okA F /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.DriverSlotsA.slot F)) in
     let lifted:=eval pattern gz_roomSA in row in lazymatch lifted with ?arm _ =>
       exact (arm (fun d=>gz_roomSA d /\ scope (zt_sys (d_t d)) (d_h d))) end end).
-Theorem getc_with_scope scope (native:GzipGetcIndexedSiteA.call_with resv scope) : with_scope scope.
+Theorem getc_with_scope scope
+    (service : GzipGetc.Spec.contract (GzipGetc.Asan.image resv scope GzipGetc.Asan.Indexed)) : with_scope scope.
 Proof.
+  pose proof (GzipGetc.Asan.lower resv scope GzipGetc.Asan.Indexed service) as native.
   unfold with_scope.
   intros F FB R d s lo mid sv ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s7 s8 s9 s10 t3 t4 t5 t6 fr fc m
     [ok slots] sp block fp (c & mem) len frame fake inv ((cursor & room & output) & live) nbits reserved -> -> frm cap (gzip & file) kit.
@@ -81,7 +87,7 @@ Proof.
       - rewrite target,handles;exact file.
       - exists m;exact (conj kit preserved). }
     intros [[val g'] dr] sx Ry ms (k & cy & my & fz & fr' & rz & z0 & z1 & z2 & c0 & c1 & c2 & c3 & c4 & c5 & c6 & c7 & v8 & v9 & v10 & v11 & z3 & z4 & z5 & z6 & -> & form & width & growing & fp'' & memory & real & fh & kept & ticks & bound & valid & stored & pointed).
-    set (filed:=SA_A37_proof.hs37 idx (DslState.h_n e) g' dr) in *.
+    set (filed:=ShadowGzipHandle.store idx (DslState.h_n e) g' dr) in *.
     eapply (Finish.finish F FB R d m sv Ry filed sx my cy g' idx k p bit val rz z0 z1 z2 c0 c1 c2 c3 c4 c5 c6 c7 v8 v9 v10 v11 z3 z4 z5 z6 fr' fz);
       try solve [eassumption|lia].
     + eapply FrameAlignment.A.arm_frame_aligned;exact mem.

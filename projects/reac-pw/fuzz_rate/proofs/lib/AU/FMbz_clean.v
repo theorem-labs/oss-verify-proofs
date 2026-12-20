@@ -19,6 +19,7 @@
    read side by value agreement (`ragree`) instead of avoidance.  Entry point: srr_of_clean_bz; post side:
    clean_window; premise side: mem_inv_clean, bytes_at_clean, ro_cells_clean, stk_clean, chk_ok_clean. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMbz_clean.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMbz_clean.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMbz_clean.v keeps its donor's comment text) is kept as lib/A/FMbz_clean.v writes it. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -30,14 +31,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnUpoison.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMH_Base FMH_Rt FMrt_lift.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require YF0x FMbz_str.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Regs6ss.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Img0.
@@ -47,14 +48,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
+Module BPE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Module BM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
+Module BF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
 Module LEX := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Exec.
 

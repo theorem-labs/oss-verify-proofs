@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Combined.
 From Stdlib Require Import List ZArith NArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZSerDI ZSerS SysAbsentOk DslZlibS.
@@ -7,7 +8,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsM
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA DriverRuntimeKitA DriverSlotsA DriverCallerFrameA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sites Require compressBound_siteSA_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrCallsAU DriverAstrRepAU
   SAU_A00_proof SAU_A32_proof ChecksumOperationAU CoreCallsAU.
 Local Notation LR := DriverAstrRepAU.rep.
@@ -40,7 +40,7 @@ Local Ltac calls := first [DriverAstrCallsAU.operation_frame|CoreCallsAU.operati
   |exact DriverAstrCallsAU.literal|exact DriverAstrCallsAU.report|exact DriverAstrCallsAU.stage|reflexivity].
 
 Lemma compress_bound : operation resv 0%N.
-Proof. apply SAU_A00_proof.SAU_A00_proof;first [calls|exact compressBound_siteSA_proof.compressBound_siteSA]. Qed.
+Proof. apply SAU_A00_proof.SAU_A00_proof;first [calls|exact Combined.compress_bound]. Qed.
 Lemma checksum : operation resv 26%N.
 Proof. apply ChecksumOperationAU.SAU_A26_proof;calls. Qed.
 Lemma stat : operation resv 32%N.

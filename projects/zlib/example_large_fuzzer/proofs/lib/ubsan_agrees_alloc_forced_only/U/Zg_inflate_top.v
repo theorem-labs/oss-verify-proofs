@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -630,7 +636,7 @@ Qed.
       + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW.
       + intros H. apply WM'. apply W2. apply WM1. exact H. }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [intros E; discriminate E|]. split; [rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [intros E; discriminate E|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
   Qed.
   Definition topX2 (A : Z) (mb : mem) : ictx :=
     mkIX (il_setw L A) 0 lo (arr_of_list (zc_input zc)) rest0 true mb sp ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc.

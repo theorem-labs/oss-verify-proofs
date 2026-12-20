@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -30,7 +31,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZLiftF
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit GzqStmtSU GzReadFrameHU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzPutArmsS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzErrorS StrError.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzCloseS.
@@ -49,7 +49,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqLeaf GzPutR
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSUf GzRefileMachSU SU_A37_proof SU_A35_proof.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require towrite_proof_r2_proof.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A47_note SU_A47_lib GzPutsAddrU47.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A47_note SU_A47_lib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzPutsAddr47S.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzPutSUw.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzWriteGrowth GzWriteGrowthPf GzPutRunPf GzWritePf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Seg Require SU_A47.
@@ -109,7 +110,7 @@ Proof.
   intros segs g a a' str d st Q ms H.
   unfold Monad.implM, ZHooksS.zliftS, bindD, getD in *. cbv beta in H |- *.
   rewrite Monad.mbind_mret in H. rewrite Monad.mbind_mret. cbv beta in H |- *. cbn [fst snd] in H |- *.
-  destruct (GzPutsAddrU47.mrel47_eq_cases _ _ (GzPutsAddrU47.gzputs_addr_rel47 _ (ZHooksS.hooksS ZHooksD.G0) g a a' str
+  destruct (GzPutsAddr47S.mrel47_eq_cases _ _ (GzPutsAddr47S.gzputs_addr_rel47 _ (ZHooksS.hooksS ZHooksD.G0) g a a' str
               (ZHooksS.gs0 d))) as [(x & E1 & E2)|(N1 & N2)].
   - rewrite E1 in H. rewrite E2. exact H.
   - revert H.
@@ -496,7 +497,7 @@ Section SU47.
       split; [eapply (rw_cells_transport psegsUS); [exact C1| exact MU56| exact WM56| cbn [disjoint_from cells_size csize]; lia]|].
       split; [eapply (rw_cells_transport psegsUS); [exact C2| exact MU56| exact WM56| cbn [disjoint_from cells_size csize]; lia]|].
       eapply (rw_cells_transport psegsUS); [exact C3| exact MU56| exact WM56| cbn [disjoint_from cells_size csize]; lia]. }
-    eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
+    eapply (InspectUbsan.error _ pv (ac_sp F - SU_DS_FRAME + 128) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
               m6 F5 fc5).
     { exact MI6. }
     { right. split; [exact GEC6| unfold GzHandleSU.gz_ptrU; exact PTR]. }

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch values as a launchT section, with InitMem imported first). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -23,7 +24,7 @@ Import ITree.Exc.
 Open Scope Z_scope.
 
 (* [comment removed for export] *)
-From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import Ubsan.RunDraw.
 
 Section CANSEC1. Context {rc : runConstT}.
 (* [comment removed for export] *)

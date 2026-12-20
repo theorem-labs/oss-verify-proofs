@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg: module paths changed, no other change. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_mem_bz.v, with its module paths changed; 31 of its 62 lines of code are new or changed and 163 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg's asan-ubsan tree lib/B: module paths changed, no other change. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Ported from: proofs/omx-clap-core/fuzz_state/lib/A/FSsl.v.
    Changes (a Theorem Labs lane, 2026-10-29): module path fuzz_state -> fuzz_reply; 4 fuzz_state.asan address numerals moved to fuzz_reply.asan, each paired by code (instruction by instruction, relocation fields masked) or, for a data cell, by the instruction that loads it (table: lib/A/RT_kit.v); renamed from FSsl.v. *)
 (* Ported from: proofs/plugin-hostd/fuzz_reply/lib/A/Prog/wrap_kit.v:39-68
@@ -27,15 +28,15 @@ Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog.strlen_c.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog.strlen.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog.memchr_c.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog.memchr.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_musl.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
 Module BzU := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_musl.
 Module SLc := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog.strlen_c.

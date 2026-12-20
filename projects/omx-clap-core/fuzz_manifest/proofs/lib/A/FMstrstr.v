@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/rec_canonical.v, with its module paths and module names changed; 696 of its 835 lines of code are new or changed and 2224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/rec_canonical.v, with its module paths, module names, addresses and numbers changed; 520 of its 641 lines of code are new or changed and 714 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 440 lines of code are new or changed and 600 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fm's strstr runtime contract in the donor's form: astrstr_realizes PC_strstr (lib/A/FMH_Rt.v), the strstr
    interceptor (trampoline 0x412dc -> __interceptor_strstr 0x4295c -> musl strstr 0x92fac -> StrstrCheck 0x42a38)
    called inside fm's user-poison window (lv2_locate.c:98), over Poison's ARU.
@@ -38,7 +39,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require PropExec MStat
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Img0 AsanRT.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require FMss_shv FMss_TwAsan FMss_strstr_wrap_c FMss_strstr_wrap.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require strstr_wrap_c asan_memcpy.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require U.Spec.StrStr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A Require I_qck Shadow.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib Require Mem.
 Import ListNotations.
@@ -60,7 +61,7 @@ Module SSW := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMss_strstr_wra
 Module SWc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.strstr_wrap_c.
 Module AMC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.asan_memcpy.
 Module SPS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMspec_str.
-Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec.StrStr.
+Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec.StrStr.
 Module BzQ := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_qck.
 Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
 Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.

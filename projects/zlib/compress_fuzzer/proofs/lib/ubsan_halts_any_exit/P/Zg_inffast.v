@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -57,6 +59,7 @@ Proof.
   { rewrite inflate_fast_eq. rewrite ff_loop_ffL. fold N. rewrite EL. reflexivity. }
   rewrite EIF. split; [exact HIM|].
   destruct FI2 as (Gb & Gh & Gin & Gout & Gob & Gbytes).
+  cbv beta iota delta [FastEvent.observe FastEvent.direct FastEvent.progress].
   unfold ff_post, ff_fin; destruct mm as [[md [g|]]|];
     cbn [w_c ic_input ic_outbuf ic_next_out icset_outbuf icset_next_in icset_next_out icset_avail_in icset_avail_out icset_msg
          f_ob f_out f_in f_bits f_hold fset_in fset_bits fset_hold];

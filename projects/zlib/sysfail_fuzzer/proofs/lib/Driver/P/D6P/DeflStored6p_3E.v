@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate DeflStored6p_3E to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/zspec/zmodel/DeflInvStored.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -28,6 +29,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Input.
 Unset Lia Cache. Unset Nia Cache.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
 
@@ -533,10 +535,7 @@ Qed.
 
  
 Definition rbx_cs (st : cstrm) (wrap n : Z) : cstrm :=
-  let bytes := arr_slice (cs_input st) (cs_next_in st) n in
-  let st1 := cset_avail_in st (cs_avail_in st - n) in
-  DeflStored6p_2bE.rb_io (if wrap =? 1 then cset_adler st1 (adler32_upd (cs_adler st1) bytes)
-                         else if wrap =? 2 then cset_adler st1 (crc32_upd (cs_adler st1) bytes) else st1) n.
+  DeflateTransfer.Input.consume DeflStored6p_2bE.rb_io st wrap n.
 
 Local Abbreviation rb1_blk := (DeflStored6p_2bE.rb1_blk ROM mem S p zp ds flush ra sp HH HMB).
 Local Abbreviation rb2_blk := (DeflStored6p_2bE.rb2_blk ROM mem S p zp ds flush ra sp HH HMB).
@@ -601,22 +600,13 @@ Lemma rbpost_eq : forall s n, 0 <= ds_wrap s <= 2 -> 0 < n <= cs_avail_in (ds_st
   rbpost s n = set_strm X5 (cset_total_out (cset_avail_out (cs_emit (ds_strm X5) (arr_slice (cs_input (ds_strm s)) (cs_next_in (ds_strm s)) n))
                                              (cs_avail_out (ds_strm X5) - n))
                                            (wrap64 (cs_total_out (ds_strm X5) + n))).
-Proof using HMB.
-  intros s n Hw Hn X5. subst X5. unfold rbpost, read_buf, rbx_cs, DeflStored6p_2bE.rb_io. cbv zeta.
-  replace (if n <? cs_avail_in (ds_strm s) then n else cs_avail_in (ds_strm s)) with n
-    by (destruct (Z.ltb_spec n (cs_avail_in (ds_strm s))); lia).
-  replace (n =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
-  destruct (Z.eqb_spec (ds_wrap s) 1) as [W1|W1].
-  - rewrite !ss_ss3. first [reflexivity | f_equal; destruct (ds_strm s); reflexivity].
-  - destruct (Z.eqb_spec (ds_wrap s) 2) as [W2|W2];
-      rewrite !ss_ss3; first [reflexivity | f_equal; destruct (ds_strm s); reflexivity].
-Qed.
+Proof using HMB. intros s n _ H. exact (DeflateTransfer.Input.stored s n H). Qed.
 
  
 Lemma rbx_cs_out : forall st w n,
   cs_avail_out (rbx_cs st w n) = cs_avail_out st /\ cs_total_out (rbx_cs st w n) = cs_total_out st
   /\ cs_out_rev (rbx_cs st w n) = cs_out_rev st.
-Proof using . intros st w n. unfold rbx_cs, DeflStored6p_2bE.rb_io. cbv zeta. destruct (w =? 1); [|destruct (w =? 2)]; cbn; auto. Qed.
+Proof using . exact DeflateTransfer.Input.outputs. Qed.
 
 Local Abbreviation b7_blk := (DeflStored6p_2bE.b7_blk ROM mem S p zp ds flush ra sp HH HMB).
 

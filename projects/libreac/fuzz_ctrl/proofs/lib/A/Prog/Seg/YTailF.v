@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 1441 of its 1505 lines of code are new or changed and 947 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/YTail.v, with its module paths and module names changed; 534 of its 819 lines of code are new or changed and 1220 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -45,8 +46,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -66,7 +67,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_free_c_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
 (* After StepF: the image-A YK11 by full path, as in YTail.v, to restore getr. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module MNF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormF.
@@ -274,7 +275,7 @@ Qed.
 (* ---- Y2's call (0x82bac `jal 54ee8 <meta_fill_00>`) and Y1's call (0x82b9c `jal 3dbf4 <frame_release_6>`), on
    the normalized memory as in YTail.v; the lift is MemNormF.evtF_normalize_ro. *)
 Section Runs.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 
 Lemma y2_evt_F :
   forall (RNG : ExecF.footprint)
@@ -296,8 +297,8 @@ Lemma y2_evt_F :
        ms = MS (mkR (Z_to_bv 64 0x82bb0) sp0 gp tp u0 u1 u2 s0 s1 (Z_to_bv 64 A) b1 b2 b3 b4 b5 b6 b7
                     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 u3 u4 u5 u6)
                 fp_regs (Z_to_bv 64 0x82bb0) fp_csr None m' (seg_rom rsegs) /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch [(A, A + 392)] mem m' /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch [(A, A + 392)] mem m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
        bytes_at rsegs m' A (repeat (Z_to_bv 8 0) 392))
     (MS (mkR ra0 sp0 gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 A) (Z_to_bv 64 392) a2 a3 a4 a5 a6 a7
              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -318,10 +319,10 @@ Proof.
   { apply (SS0 RNG (Z_to_bv 64 0x82bb0) sp0 gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 A) (Z_to_bv 64 392)
              a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
              fp_regs fp_csr (normalize rsegs mem) junk).
-    - rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia.
-      rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 392) by lia. exact HSh.
-    - rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia.
-      rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 392) by lia. exact Hrw.
+    - rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia.
+      rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 392) by lia. exact HSh.
+    - rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia.
+      rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 392) by lia. exact Hrw.
     - exact Hac.
     - apply mem_inv_normalize.
     - exact RBY.
@@ -332,15 +333,15 @@ Proof.
       unfold bv_modulus in Rsp. change (2 ^ Z.of_N 64) with (2 ^ 64) in Rsp.
       split; [lia|]. split; [lia|]. intros b j Hb Hj.
       apply RBY; [lia | lia | intros k Hk; exfalso; lia].
-    - rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) by lia.
-      rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 392) by lia. exact RSH. }
+    - rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) by lia.
+      rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 392) by lia. exact RSH. }
   pose proof (MNF.evtF_normalize_ro RNG _ _ fp_regs _ fp_csr None mem (seg_rom rsegs) HRO HC) as HE.
   eapply ExecF.evtF_mono; [exact HE|].
   intros ms (st0 & Hp & Hrel & Hro2).
   unfold asan_set_shadow_post in Hp.
   destruct Hp as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & m0' & -> & MU & WM & MI & RW).
-  rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit A) in MU, RW by lia.
-  rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 392) in MU, RW by lia.
+  rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit A) in MU, RW by lia.
+  rewrite !(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 392) in MU, RW by lia.
   destruct ms as [R' F' pcv' svc' rv' fc' m' ro'].
   destruct Hrel as (HRg & HFg & HPg & HSg & HRv & HFc & HRo & HMR).
   cbn in HRg, HFg, HPg, HSg, HRv, HFc, HRo, HMR. subst.
@@ -409,8 +410,8 @@ Lemma y2_evt_r_F :
        ms = MS (mkR (Z_to_bv 64 0x82bb0) sp0 gp tp u0 u1 u2 s0 s1 (Z_to_bv 64 A) b1 b2 b3 b4 b5 b6 b7
                     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 u3 u4 u5 u6)
                 fp_regs (Z_to_bv 64 0x82bb0) fp_csr None m' (seg_rom rsegs) /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch [(A, A + 392)] mem m' /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch [(A, A + 392)] mem m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
        bytes_at rsegs m' A (repeat (Z_to_bv 8 0) 392))
     (MS (mkR ra0 sp0 gp tp t0 t1 t2 s0 s1 a0w a1w a2 a3 a4 a5 a6 a7
              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -481,10 +482,10 @@ Lemma y1_evt_F :
        ms = MS (mkR (Z_to_bv 64 0x82ba0) sp0 gp tp u0 u1 u2 s0 s1 b0 b1 b2 b3 b4 b5 b6 b7
                     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 u3 u4 u5 u6)
                 fp_regs (Z_to_bv 64 0x82bb0) fp_csr None m' (seg_rom rsegs) /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch
                    [(fs_flag FS 6 j, fs_flag FS 6 j + 1); (shadow_addr fr, shadow_addr fr + 512);
                     (spv - 32, spv)] mem m' /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
        stk rsegs m' lo spv /\
        bytes_at rsegs m' (fs_flag FS 6 j) [Z_to_bv 8 0] /\
        bytes_at rsegs m' (shadow_addr fr) (repeat (Z_to_bv 8 0xf5) 512) /\
@@ -519,15 +520,15 @@ Proof.
              a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
              fp_regs fp_csr (normalize rsegs mem) lo FS j).
     - exact Hj.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
       reflexivity.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia. rewrite HB6. lia.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia. reflexivity.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia. rewrite HB6. lia.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia. reflexivity.
     - destruct PL as (P1 & P2 & P3 & P4 & P5).
       split; [exact P1|]. split; [exact P2|]. split; [exact P3|]. split; [exact P4|].
       apply (stk_rel_hi mem _ FS (FS + FS_SIZE) REL); [unfold ASAN_GT in P3; lia | lia | exact P5].
     - exact (ba_rel1 mem _ _ _ REL FLG).
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
       exact (ba_rel1 mem _ _ _ REL FLW).
     - exact (asan_cells_rel mem _ REL HAC).
     - exact (shadow_rw_rel mem _ REL HSW).
@@ -541,10 +542,10 @@ Proof.
     - exact RIMG.
     - exact RSTK.
     - exact RFS.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
-      rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
+      rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia.
       replace (fs_shadow_n 6 3136) with 512 by (vm_compute; reflexivity). exact RSHF. }
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) in HC by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) in HC by lia.
   pose proof (MNF.evtF_normalize_ro RNG _ _ fp_regs _ fp_csr None mem (seg_rom rsegs) HRO HC) as HE.
   eapply ExecF.evtF_cut; [exact HE|].
   intros ms (st0 & Hp & Hrel & Hro2).
@@ -656,10 +657,10 @@ Lemma y1_evt_F_on :
        ms = MS (mkR (Z_to_bv 64 0x82ba0) sp0 gp tp u0 u1 u2 s0 s1 b0 b1 b2 b3 b4 b5 b6 b7
                     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 u3 u4 u5 u6)
                 fp_regs (Z_to_bv 64 0x82bb0) fp_csr None m' (seg_rom rsegs) /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch
                    [(fs_flag FS 6 j, fs_flag FS 6 j + 1); (shadow_addr fr, shadow_addr fr + 512);
                     (spv - 32, spv)] mem m' /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
        stk rsegs m' lo spv /\
        bytes_at rsegs m' (fs_flag FS 6 j) [Z_to_bv 8 0] /\
        bytes_at rsegs m' (shadow_addr fr) (repeat (Z_to_bv 8 0xf5) 512) /\
@@ -694,18 +695,18 @@ Proof.
              a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
              fp_regs fp_csr (normalize rsegs mem) lo FS j).
     - exact Hj.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
       reflexivity.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia. rewrite HB6. lia.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia. reflexivity.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia. rewrite HB6. lia.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia. reflexivity.
     - destruct PL as (P1 & P2 & P3 & P4 & P5).
       split; [exact P1|]. split; [exact P2|]. split; [exact P3|]. split; [exact P4|].
       apply (stk_rel_hi mem _ FS (FS + FS_SIZE) REL); [unfold ASAN_GT in P3; lia | lia | exact P5].
     - exact (ba_rel1 mem _ _ _ REL FLG).
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
       exact (ba_rel1 mem _ _ _ REL FLW).
     - exact (asan_cells_rel mem _ REL HAC).
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia.
       exact (A.ShadowRwOnT.shadow_rw_on_rel _ mem _ REL HSW).
     - exact (mem_inv_normalize rsegs mem).
     - exact (stk_rel_hi mem _ lo (bv_unsigned sp0) REL Hlo0 Hsp64 HST).
@@ -717,10 +718,10 @@ Proof.
     - exact RIMG.
     - exact RSTK.
     - exact RFS.
-    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
-      rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) by lia.
+    - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (fs_frame FS 6 j)) by exact Hfrb.
+      rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) by lia.
       replace (fs_shadow_n 6 3136) with 512 by (vm_compute; reflexivity). exact RSHF. }
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit 3136) in HC by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit 3136) in HC by lia.
   pose proof (MNF.evtF_normalize_ro RNG _ _ fp_regs _ fp_csr None mem (seg_rom rsegs) HRO HC) as HE.
   eapply ExecF.evtF_cut; [exact HE|].
   intros ms (st0 & Hp & Hrel & Hro2).
@@ -773,10 +774,10 @@ Lemma y1_evt_of_F_on : SFO.asan_stack_free_6_contract_on ->
        ms = MS (mkR (Z_to_bv 64 0x82ba0) sp0 gp tp u0 u1 u2 s0 s1 b0 b1 b2 b3 b4 b5 b6 b7
                     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 u3 u4 u5 u6)
                 fp_regs (Z_to_bv 64 0x82bb0) fp_csr None m' (seg_rom rsegs) /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch
                    [(fs_flag FS 6 j, fs_flag FS 6 j + 1); (shadow_addr fr, shadow_addr fr + 512);
                     (spv - 32, spv)] mem m' /\
-       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
+       OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs mem m' /\ ro_agree rsegs m' /\
        stk rsegs m' lo spv /\
        bytes_at rsegs m' (fs_flag FS 6 j) [Z_to_bv 8 0] /\
        bytes_at rsegs m' (shadow_addr fr) (repeat (Z_to_bv 8 0xf5) 512) /\
@@ -890,7 +891,7 @@ Proof.
   step. step. step.
   assert (HB : bv_eqb (Z_to_bv 64 fr) (Z_to_bv 64 0) = false).
   { apply bv_eqb_neq. intro E. apply (f_equal (bv_unsigned (n := 64))) in E.
-    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in E by lia. lia. }
+    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in E by lia. lia. }
   step.
   ytailf_br false HB.
   step. step. step.

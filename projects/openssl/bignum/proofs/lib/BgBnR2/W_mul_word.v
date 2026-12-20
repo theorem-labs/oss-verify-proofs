@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBg.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BnP Require Import BnKit BnKit2 BnArr.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require Import BnHeap W_crypto.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require BnRep BnLeaves BnAssoc W_rshift.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRep Require Import BgRepDefs BgRep BgLayer BgIface.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require Import BgLeaves W_expand.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnRU.BgLeaves BgBnR.W_expand.
 From OSSVerify.Proofs.openssl.bignum.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.bignum.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -1,13 +1,14 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Spec Combined.
 From Stdlib Require Import ZArith NArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require stage_siteSA_stmt stage_siteSA_io_proof GzRepsCAU LibRepFullA ZtRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import CoreCallsAU HgetCallAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require PublicWriteCallAU PublicWriteBindingAU GzipErrorResultAU SAU_A44_proof SAU_A44_write_defs SAU_A44_write_pre SAU_A53_slot.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A44_proof SAU_A44_write_defs SAU_A44_write_pre SAU_A53_slot.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverOperationsA GzRhinvCAU LibRepA LibLawsStateA LibRepAP PinnedGzipCloseAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require DriverOperationsA GzRhinvCAU LibRepA LibLawsStateA LibRepAP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GlobalShadowAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
 Section Operation.
@@ -32,10 +33,9 @@ Section Operation.
   Proof. exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibLawsStateA.LR_BLKS_lawA_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.ZiRepA.srep_infA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ZtRepA.trepA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ZtRepA.tfpA gd gi gr). Qed.
   Lemma slot : SAU_A53_slot.slot_rep53_law LR gr gd gi.
   Proof. exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibRepAP.LR_GZ_REP_LAW_A_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd.ZdRepA.srep_defA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.ZiRepA.srep_infA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ZtRepA.trepA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ZtRepA.tfpA gd gi gr). Qed.
-  Theorem write resv (compress : PinnedGzipCloseAU.compress resv) (initialize : PinnedGzipCloseAU.initialize resv)
-      (diagnostic : GzipErrorResultAU.either_allocation resv) : DriverOperationsA.operation resv 44%N.
+  Theorem write resv (service : GzipPublic.Spec.contract (GzipPublic.Combined.image resv)) : DriverOperationsA.operation resv 44%N.
   Proof.
     apply SAU_A44_proof.sa44_armx; first [operation_frame|operation_cell|exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.LibRepA.ll_kindsA _ _ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LibRepFullA.lib_lawsA_full)|exact hget0_call|exact stage|exact note_literal_call|exact slot|exact blocks
-      |exact (PublicWriteCallAU.call resv compress initialize diagnostic)|unfold SAU_A44_write_pre.write_aci44;first [dsl|operation_cell]|reflexivity].
+      |exact service|unfold SAU_A44_write_pre.write_aci44;first [dsl|operation_cell]|reflexivity].
   Qed.
 End Operation.

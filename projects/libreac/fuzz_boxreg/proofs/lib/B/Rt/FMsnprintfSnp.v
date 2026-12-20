@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfGvsni.v; 394 of its 460 lines of code are new or changed and 704 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfG.v, with its module paths and module names changed; 297 of its 424 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSnp.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 1 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); name TfibSyms -> BoxregSyms (1x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared, FMsnprintfSx -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMsnprintfK, FMsnprintfGk0, FMsnprintfGt0, FMsnprintfG0, FMsnprintfGwrc, FMsnprintfVa, FMsnprintfSk -> lib.B.Rt. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fm's snprintf over the shared contracts: __wrap_snprintf 0x41314 (`j 0x45c90`) and __interceptor_snprintf 0x45c90
    (frame 0x60; a3..a7 spilled at sp + 0x38, the va area at the entry sp - 40; TryAsanInitFromRtl; the vsnprintf
    interceptor (str, size, format, ap = the va area)) from the vsnprintf interceptor's shared contract, generic in the
@@ -37,7 +38,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMsnprintfGk0 
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMsnprintfG0.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require FMsnprintfGwrc.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMsnprintfPf FMsnprintfShared FMsnprintfSx.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMsnprintfVa.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Rt.FMsnprintfVa.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMsnprintfSk.
 Import ListNotations.
 Open Scope Z_scope.

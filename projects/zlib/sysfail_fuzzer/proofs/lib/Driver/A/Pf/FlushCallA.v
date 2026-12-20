@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FlushBodyA FlushSpecA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require FlushSpecA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FlushBodyA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRuntimePinA GzipPrintShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzipMemErrorA GzRhinvCA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintShadowA GzipErrorResultA PublicWriteSentinelA GzErrLitPfA WriterBindingA WriterBufferedA PublicWriteActiveA PublicWriteZeroA GzWriteIdlePfA GzWriteIdlePf2A GzErrorCaseStmtSA.

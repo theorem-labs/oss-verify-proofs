@@ -175,14 +175,29 @@ Proof.
   all: cbn [gmalloc gfree gfresh gsys_write gsys_read gsys_lseek gsys_close gsys_open gsys_fcntl gd_init2 gd_end
             gi_init2 gi_inflate gi_end gbind gret gunr h_stdout h_unlinkat h_vla_open h_vla_close ggops gzops ghops
             hzops].
+  (* one premise per effect: picked by its head, so no lemma is tried against another effect *)
   all: intros;
-       first [ reflexivity
-             | exact MOK_II2
-             | apply g_vla_close_ok | apply g_malloc_ok | apply g_free_ok | apply g_fresh_ok | apply g_sys_write_ok
-             | apply g_sys_read_ok | apply g_sys_lseek_ok | apply g_sys_close_ok
-             | apply g_sys_open_ok | apply g_sys_fcntl_ok | apply MOK_DI2 | apply MOK_DEND
-             | apply MOK_IINF | apply MOK_IEND | apply emit_out_ok | apply g_unlinkat_ok
-             | apply g_vla_open_ok ].
+       lazymatch goal with
+       | |- _ = _ => reflexivity
+       | |- mok _ _ (g_malloc _) => apply g_malloc_ok
+       | |- mok _ _ (g_free _) => apply g_free_ok
+       | |- mok _ _ (g_fresh _ _) => apply g_fresh_ok
+       | |- mok _ _ (g_sys_write _ _) => apply g_sys_write_ok
+       | |- mok _ _ (g_sys_read _ _) => apply g_sys_read_ok
+       | |- mok _ _ (g_sys_lseek _ _ _) => apply g_sys_lseek_ok
+       | |- mok _ _ (g_sys_close _) => apply g_sys_close_ok
+       | |- mok _ _ (g_sys_open _ _ _) => apply g_sys_open_ok
+       | |- mok _ _ (g_sys_fcntl _ _ _) => apply g_sys_fcntl_ok
+       | |- mok _ _ (d_init2 _ _) => apply MOK_DI2
+       | |- mok _ _ (d_end _) => apply MOK_DEND
+       | |- mok _ _ i_init2 => exact MOK_II2
+       | |- mok _ _ (i_inflate _ _ _) => apply MOK_IINF
+       | |- mok _ _ (i_end _) => apply MOK_IEND
+       | |- mok _ _ (emit_out _) => apply emit_out_ok
+       | |- mok _ _ (g_unlinkat _ _) => apply g_unlinkat_ok
+       | |- mok _ _ (g_vla_open _) => apply g_vla_open_ok
+       | |- mok _ _ g_vla_close => apply g_vla_close_ok
+       end.
 Qed.
 
 End RunOk.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -202,7 +203,7 @@ Proof using HFH HLb HUB.
               ltac:(apply rng_frame; unfold ScanTreeB6a.SCT_FRAME6a, TFB_FRAME6a, BT_FRAME6a; lia)
               (tfa_rS HH) (tfa_rSs HH))
     as (R & m' & Hms & HB' & Q2 & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   pose proof (BtA_23.grows_of RNG _ _ _ _ _ _ Hms) as HG.
   pose proof (trees_rod_clearA_agree _ m m' HRC Hag
                 (TfA_2.fmin_mapped F mem0 mem S p PBL sp L LB ScanTreeB6a.SCT_FRAME6a m1 m X HK HF)) as HRC'.

@@ -4,7 +4,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec M
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import strlen_c bcmp_c check_as_written_body.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.
 Import ListNotations.

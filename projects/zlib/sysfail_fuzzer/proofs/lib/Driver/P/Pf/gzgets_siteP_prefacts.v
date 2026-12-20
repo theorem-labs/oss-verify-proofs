@@ -12,8 +12,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzState
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS LibBlkMap ZHooksS StrError GzErrorS GzReadM GzReadFuel GzReadRun
   GzReadCP0 GzReadCarS GzReadRunPf GzGetsM SysState.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD DState.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzRepsC GzOpenS GzRoLitP GzStrKeptRoP SchedRepS GzReadLoopD
-  RMalloc_ifaceP GzCallP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzRepsC GzOpenS GzRoLitP GzStrKeptRoP SchedRepS RMalloc_ifaceP GzCallP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require OIdef.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_kit gzgets_siteP_kit2 gzgets_siteP_walk gzgets_siteP_loop
   gzgets_siteP_factsRep gzgets_siteP_inv gzgets_siteP_prefix.
@@ -295,7 +295,7 @@ Proof.
   exact Hap.
 Qed.
 
-Lemma eofres_ranges : forall g, gz_ranges g -> gz_ranges (GzReadLoopD.eofres g).
+Lemma eofres_ranges : forall g, gz_ranges g -> gz_ranges (GzReadLoopDS.eofres g).
 Proof.
   intros g Hr.
   destruct Hr as (C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11 & C12 & C13 & C14 & C15 & C16 & C17 & C18 & C19
@@ -304,36 +304,36 @@ Proof.
   split; [exact C1|]. split; [exact C2|]. split; [exact C3|]. split; [exact C4|]. split; [exact C5|].
   split; [exact C6|]. split; [exact C7|]. split; [exact C8|]. split; [exact C9|]. split; [exact C10|].
   split; [exact C11|]. split; [exact C12|].
-  split; [change (gz_past (GzReadLoopD.eofres g)) with 1; unfold gz_s32; lia|].
+  split; [change (gz_past (GzReadLoopDS.eofres g)) with 1; unfold gz_s32; lia|].
   split; [exact C14|]. split; [exact C15|]. split; [exact C16|]. split; [exact C17|].
-  split; [change (gz_skip (GzReadLoopD.eofres g)) with 0; unfold gz_s64; lia|].
+  split; [change (gz_skip (GzReadLoopDS.eofres g)) with 0; unfold gz_s64; lia|].
   split; [exact C19|]. split; [exact C20|]. split; [exact C21|]. split; [exact C22|].
-  unfold gz_posbound in *. change (gz_skip (GzReadLoopD.eofres g)) with 0.
-  change (gz_pos (GzReadLoopD.eofres g)) with (gz_pos g). change (gz_have (GzReadLoopD.eofres g)) with (gz_have g). lia.
+  unfold gz_posbound in *. change (gz_skip (GzReadLoopDS.eofres g)) with 0.
+  change (gz_pos (GzReadLoopDS.eofres g)) with (gz_pos g). change (gz_have (GzReadLoopDS.eofres g)) with (gz_have g). lia.
 Qed.
 
 Lemma eofres_rest : forall m L p g pa ma ia oa, gz_mode g = GZ_READ ->
-  GzStateP.gzrest psegsS drC irC m L p g pa ma ia oa -> GzStateP.gzrest psegsS drC irC m L p (GzReadLoopD.eofres g) pa ma ia oa.
+  GzStateP.gzrest psegsS drC irC m L p g pa ma ia oa -> GzStateP.gzrest psegsS drC irC m L p (GzReadLoopDS.eofres g) pa ma ia oa.
 Proof.
   intros m L p g pa ma ia oa Hmode Hrest.
   eapply GzStateP.gzrest_rewin_out; [exact Hrest| reflexivity .. |].
-  assert (EO : gz_out_live (GzReadLoopD.eofres g) = gz_out_live g) by reflexivity.
+  assert (EO : gz_out_live (GzReadLoopDS.eofres g) = gz_out_live g) by reflexivity.
   rewrite EO. unfold gz_out_live. rewrite Hmode, Z.eqb_refl.
   destruct (Z.ltb_spec 0 (gz_have g)); [right; cbn [fst snd]; lia| left; reflexivity].
 Qed.
 
 Lemma eofres_tail : forall g ia oa ni no ao zr1 zr2,
-  gzgets_siteP_factsRep.gfr_tail (GzReadLoopD.eofres g) ia oa ni no ao zr1 zr2 = gzgets_siteP_factsRep.gfr_tail g ia oa ni no ao zr1 zr2.
+  gzgets_siteP_factsRep.gfr_tail (GzReadLoopDS.eofres g) ia oa ni no ao zr1 zr2 = gzgets_siteP_factsRep.gfr_tail g ia oa ni no ao zr1 zr2.
 Proof. reflexivity. Qed.
 
-Lemma eofres_apart : forall L g p, GzStateP.gz_apart L g p -> GzStateP.gz_apart L (GzReadLoopD.eofres g) p.
+Lemma eofres_apart : forall L g p, GzStateP.gz_apart L g p -> GzStateP.gz_apart L (GzReadLoopDS.eofres g) p.
 Proof. intros L g p H. exact H. Qed.
 
 Lemma eofres_bufs : forall g, (GzStateP.gz_bufs g = false -> gz_in g = None /\ gz_out g = None) ->
-  (GzStateP.gz_bufs (GzReadLoopD.eofres g) = false -> gz_in (GzReadLoopD.eofres g) = None /\ gz_out (GzReadLoopD.eofres g) = None).
+  (GzStateP.gz_bufs (GzReadLoopDS.eofres g) = false -> gz_in (GzReadLoopDS.eofres g) = None /\ gz_out (GzReadLoopDS.eofres g) = None).
 Proof. intros g H. exact H. Qed.
 
-Lemma eofres_blk : forall L g p, GzStateP.blk_is L (gz_self g) p 248 -> GzStateP.blk_is L (gz_self (GzReadLoopD.eofres g)) p 248.
+Lemma eofres_blk : forall L g p, GzStateP.blk_is L (gz_self g) p 248 -> GzStateP.blk_is L (gz_self (GzReadLoopDS.eofres g)) p 248.
 Proof. intros L g p H. exact H. Qed.
 
 Lemma eofres_rep : gzgets_siteP_prefix.eofres_rep_stmt.

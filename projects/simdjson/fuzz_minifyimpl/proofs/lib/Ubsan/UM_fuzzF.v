@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the auxv premise is taken apart in its new shape (the list of auxv values and the CONFIG_RSEQ flag), and the 54-word bound on the auxv is derived from its length in either CONFIG_RSEQ layout. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import RMallocR
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require RMalloc_ifaceP RDriver_facts.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import Prelim Monad Stdio Malloc PState HarnessM ProgP.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Plain Require Import PM_model PM_fzkit.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import PAtexit_cells RunDraw PU_iface PM_kit PM_iface PM_fz1Cert PM_fz2Cert UM_fuzz.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import Ubsan.PAtexit_cells Plain.RunDraw Ubsan.PU_iface Ubsan.PM_kit Ubsan.PM_iface Ubsan.PM_fz1Cert Ubsan.PM_fz2Cert Ubsan.UM_fuzz.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

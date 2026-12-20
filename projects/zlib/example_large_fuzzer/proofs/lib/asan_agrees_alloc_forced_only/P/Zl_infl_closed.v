@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_large_fuzzer. *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -129,7 +132,7 @@ Section Bridge.
     destruct r as [p|]; [| exact PO].
     destruct PO as (As & LPE & A0 & PUB & ZR). exists As. split; [exact LPE|]. split; [exact A0|].
     split; [rewrite (proj1 (zo_iinitL _ the_zapiL_ok)), (proj2 (zo_iinitL _ the_zapiL_ok)); exact PUB|].
-    rewrite ERL. exact ZR.
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow]. rewrite ERL. exact ZR.
   Qed.
 
   Lemma inflateEnd_L : inflateEnd_stmtX Rs -> inflateEnd_stmtL RL.
@@ -179,10 +182,10 @@ Section Bridge.
     exists u0, u1, u2, b0, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F', fc', m', p1', p2', Aw', ni', (cl - zs_total_in (iz_z is) - consumed).
     split; [exact EMS|]. split; [exact LPE|]. split; [exact AWE|]. split; [exact A0|].
     split; [unfold zlength; unfold ZIface.zlength in BSR; lia|].
-    split; [exact PUB'|].
+    split; [rewrite Z.add_0_r in PUB'; exact PUB'|].
     split. { intros E. destruct (OKE E) as (C1 & C2). rewrite C2, wrap64_id by lia. split; [| lia]. rewrite (NIE E), C2, wrap64_id by lia. reflexivity. }
     split. { intros E. rewrite (TOE E). unfold zlength. unfold ZIface.zlength in BSR |- *. apply wrap64_id. lia. }
-    split; [rewrite ERL; exact ZR'| exact UARR'].
+    split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ERL; exact ZR'| exact UARR'].
   Qed.
 End Bridge.
 

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the mmap checks unfold check_mmap_fixed_overflow, the srz_alt2 nodes discharge the read-only-backing premise (rob_auto), and reserved_free_above and slice_args pass the arguments their AsanNodesMmLib lemmas now take. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -20,7 +21,7 @@ From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import
    file's own Import -- [AsanNodesLibE] uses rob_auto but Requires rather than Exports RomBase,
    so it does not carry it here.  RomBase is in this file's transitive Require set via
    NoReserve, so this line loads no further file; it only brings the name into scope. *)
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound AsanNodesIface.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AsanNodesLibE.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import AsanNodesMmLib.

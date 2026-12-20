@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import Tac Image ZBri
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import Prelim Monad Stdio Driver AsanCtrl HarnessP ProgA AsanProgDeps.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import Shadow ITreeA ExecF.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg RtCells AProto ABase AMalloc_iface AU_kit AU_iface AHarnessU_iface.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import F_syscalls StdioFiles Stdio_kit MonadF AExit AAtexit_iface AIos_iface.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.F_syscalls BothW.StdioFiles BothW.Stdio_kit BothW.MonadF BothW.AExit BothW.AAtexit_iface AsanW.AIos_iface.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

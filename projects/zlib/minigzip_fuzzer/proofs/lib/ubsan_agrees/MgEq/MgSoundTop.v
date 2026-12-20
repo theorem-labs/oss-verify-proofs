@@ -1,0 +1,55 @@
+(** * MgEq.MgSoundTop — S5's tops at minigzip's instance, from the row's node facts alone (       , 2026-11-03)
+
+    MgSoundIJ's two tops with [H_UNC] discharged by MgSoundU's [H_UNC_mg] at nameok := [nameok_mg] and        's
+    IJUNK ([RI_mg], [HI_*_mg]):
+    - [sound_P_so_mg_top]:        's SIMW (MgPDHarness 5a27ecb2) shape, [call_pre_mg] unfolded;
+    - [sound_P_mg_top]: MgSoundStmt's [SIM_CALL_SOUND_P], the statement of record.
+    Premises: [NE_NOMEM] (the row's) only. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import ITree Nodes Ceiling.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Monad Stdio.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.Spec Require Prog.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.Gz Require Import GzDefs GzOps.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.GzInst Require Import GzSt GzStW GzOpenMg GzStdioMg GzModelsRS GzOblMg GzStrerrorW.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_agrees.GzM Require Import MRel.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.GzM Require Import MFile.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.MgH Require Import MgHarness.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_agrees.MgEq Require Import MgRefuse MgEqStmt MgPDW MgPDPaths MgPDNodes MgRef MgHarnessG MgSoundStmt MgSound MgSoundZ MgSoundAll MgNameOk MgIJunk MgSoundIJ MgSoundU.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Section T.
+Context {CE__ : Ceiling}.
+Variable vsnprintf : list Z -> list gz_arg -> option (list Z).
+Variable gfuel : nat.
+Variable ne : node -> Model -> Prop.
+Hypothesis NE_NOMEM : forall n mo, ne n mo -> no_enomemG n mo.
+Local Notation ops1 := (gr_opsMg vsnprintf).
+
+Lemma H_UNC_top : forall fuel,
+  RMiE nameok_mg ne eq
+    (mgg_file_uncompress ops1 gfuel true mg_fopen_at mg_fwrite mg_fclose (mg_perror gm_strerrorW) mg_unlink
+       stderr_fprintf fuel)
+    (mg_file_uncompress_r gm_strerrorW vsnprintf gfuel fuel).
+Proof.
+  exact (H_UNC_mg vsnprintf gfuel nameok_mg ne NE_NOMEM nameok_open nameok_set nameok_rem RI_mg
+           (HI_init2_mg vsnprintf nameok_mg ne NE_NOMEM) (HI_inflate_mg vsnprintf nameok_mg ne NE_NOMEM)
+           (HI_reset_mg vsnprintf) (HI_end_mg vsnprintf nameok_mg ne NE_NOMEM)).
+Qed.
+
+Theorem sound_P_so_mg_top : forall d s mo w tr r s' mo' w',
+  Forall (fun b => 0 <= b) d -> (gs_fds s = m_fds mo /\ gs_fs s = m_fs mo /\ nameok_mg (m_fs mo)) ->
+  wpathP (Pn ne) (mg_fuzz_one ops1 gfuel gm_strerrorW d s) mo w tr (Exc.Ok (r, s')) mo' w' ->
+  exists outs, mg_ref_call gm_strerrorW vsnprintf gfuel d (m_fds mo) (m_fs mo) w
+                 = Some (r, outs, m_fds mo', m_fs mo', w')
+    /\ tr = evws outs /\ Prog.ps_so (gs_p s') = Prog.ps_so (gs_p s)
+    /\ (gs_fds s' = m_fds mo' /\ gs_fs s' = m_fs mo' /\ nameok_mg (m_fs mo')).
+Proof. exact (sound_P_so_mg_ij vsnprintf gfuel ne NE_NOMEM H_UNC_top). Qed.
+
+Theorem sound_P_mg_top :
+  SIM_CALL_SOUND_P ops1 gm_strerrorW gfuel (fun _ _ => True) nameok_mg (mg_ref_call gm_strerrorW vsnprintf gfuel) ne.
+Proof. exact (sound_P_mg_ij vsnprintf gfuel ne NE_NOMEM H_UNC_top). Qed.
+
+End T.

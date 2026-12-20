@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/UciPPa.v (itself from proofs/libreac/fuzz_decode/lib/A/Prog/DecodePa.v, from proofs/cgif/cgif_file_fuzzer/lib/YC4a.v through proofs/libreac/fuzz_grant/lib/A/Prog/GrantPa.v) for reac-repacer/fuzz_uci's image B, as fuzz_decode's released lib/B/Prog/DecodeBPa.v twins its lib/A/Prog/DecodePa.v: the listing is image B's (uci_listing over usym of lib/B/Prog/UciPList.v, generated from fuzz_uci.asan-ubsan by provenance/prog-gen/B/run.sh), the image range is lib/B/YImgTop.v's IMG_LO .. IMG_TOP, the listing's 10 objects (uci_nobj of lib/B/Prog/UciPAddr.v) and uci_xcalls (the listing's 5 program functions); the image-generic Pa engine stays lib/A/Prog's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK04 YG00 YG0f YG0n YG0d.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPList.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPList.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

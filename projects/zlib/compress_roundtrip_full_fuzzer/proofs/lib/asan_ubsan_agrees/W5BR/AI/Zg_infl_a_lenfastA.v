@@ -11,6 +11,8 @@
 (* reloc-p4cfb 994aefc643437f92278628b15bc2e622 *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast caller proof. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -278,7 +280,9 @@ Proof.
   { eapply (INFFAST X Σ (w_s (RESTORE (mkW s c r))) (w_c (RESTORE (mkW s c r))) r);
       [exact HM1 | exact (AM _ MU WM) | exact XO | exact HS | exact OLV | repeat split; reflexivity | exact FT | exact FOK | exact GH]. }   (* [N4a]         P4: GH = 6 <= ir_have r feeds the new have >= 6 premise *)
   clear HM1 FT FOK FRM SAV FAK STK ZS GA GT padT Gl Gw Gc GW ARR LAY ZSH IN OUT MI CPA WM0 MU WM AM HA p1 p2 dt p3 resv.
-  cbv beta. intros ms' (x5' & x6' & x7' & x10' & x11' & x12' & x13' & x14' & x15' & x16' & x17' & x28' & x29' & x30' & x31' & F' & fc' & m' & -> & HM' & HA' & MUc & WMc & (EIN & ELEN & PUTM & OB')).
+  cbv beta. intros ms' (x5' & x6' & x7' & x10' & x11' & x12' & x13' & x14' & x15' & x16' & x17' & x28' & x29' & x30' & x31' & F' & fc' & m' & -> & Returned).
+  FastEvent.take Returned.
+  destruct Returned as (HM' & HA' & _ & EIN & ELEN & PUTM & OB').
   rewrite (ret_pc_even 0xa43e8) by lia.
 
   set (w1 := inflate_fast (mkW (w_s (RESTORE (mkW s c r))) (w_c (RESTORE (mkW s c r))) r)) in *.

@@ -2,17 +2,27 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Adler Require ShortSourceUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocP Require Import RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Prog.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Layout Drv_kit F_fwrite Z_kit Zlib_iface Zh_kit Z_irep Z_ikit Z_adler32 Zg_adler32_iface
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Layout Drv_kit F_fwrite Z_kit Zlib_iface Zh_kit Z_irep Z_ikit Zg_adler32_iface
   Z_updwin_pure Z_updwin Zg_updwin_pure Zg_updwin_iface Zg_infl_pure Zg_inflate_glue Z_inflate_mem Zg_zlib_iface Zd_iface_infl.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface ZChkAdl AdlerModel InflateState Inflate HarnessSmall ZApiInst ZTaintI
-  RefUpdWin1 RefInflateRel RefInflateSafeD RefInflateSafeS2 RefInflateSafeTY RefInflateEqD RefInflateEqS RefInflateEqU ZInflDict.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface ZChkAdl AdlerModel InflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import Inflate HarnessSmall ZApiInst ZTaintI RefUpdWin1 RefInflateRel RefInflateSafeD RefInflateSafeS2 RefInflateSafeTY RefInflateEqD RefInflateEqS RefInflateEqU ZInflDict.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -269,7 +279,7 @@ Section ISD.
         split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [eassumption| exact STK]. }
     replace (is_mode s_a =? DICT) with true by (symmetry; apply Z.eqb_eq; unfold DICT; lia). cbn [negb andb].
 
-    do 7 zs. call adler32_null_spec; [lia| lia| lia| assumption|].
+    do 7 zs. call ShortSourceUbsan.adler32_null_spec; [lia| lia| lia| assumption|].
 
     do 3 zs. rewrite <- LDB.
     call (ADLER32 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 1 D lo (to_bytes dict));
@@ -608,7 +618,7 @@ Section ISD.
     split; [reflexivity|].
     split. { unfold lx_post_env. split; [exists errv'; exact ENV'|]. split; [exact FRM0|]. split; [exact PRES|]. split; assumption. }
     split; [exact HAW|]. split; [rewrite EA0, M1; reflexivity|]. split; [exact PB'|].
-    rewrite ER. unfold zr_i_def. exists s'', L', w', sp_.
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow]. rewrite ER. unfold zr_i_def. exists s'', L', w', sp_.
     split; [exact ES|]. split; [rewrite EAs; reflexivity|]. split; [exact HWB|].
     split; [split; [rewrite M3; exact ZQ'| exact ST']|]. split; [exact M2|]. split; [exact AT| exact PQ'].
   Qed.

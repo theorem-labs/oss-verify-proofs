@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Step Mem.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree Startup_kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU GzRepsC GzRepsCFrame GzHandleSU GzSeekSU GzSeekSUK.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzqLeafPfU GzArmCallSU GzArmCallSUf GzRefileMachSU HStoreKitSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzArmCallSU GzArmCallSUf GzRefileMachSU HStoreKitSU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A37_proof SU_A19_H SU_A52_H.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState SysStateBody GzResetOI GzRdErrno GzWrErrno.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RDriver_kit GzqStmtSU.
@@ -1035,7 +1036,7 @@ Section Arm50SU.
         split; [eapply (rw_cells_transport psegsUS); [exact C2| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]|].
         eapply (rw_cells_transport psegsUS); [exact C3| exact MU5| exact WM5| cbn [disjoint_from cells_size csize]; lia]. }
        
-      eapply (GzqLeafPfU.gzerror_stmtSU_proof _ pv (SPD + 80) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg m5' _ _).
+      eapply (InspectUbsan.error _ pv (SPD + 80) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg m5' _ _).
       { exact MI5. }
       { right. split; [exact GEC5| unfold GzHandleSU.gz_ptrU; exact PTR]. }
       { right. pose proof (@ATOP_range rc) as AR. unfold ATOP_MIN, ATOP_MAX in AR.
@@ -1534,7 +1535,7 @@ Section Arm50SU.
           destruct ((GzStateS.gz_mode g =? GzStateS.GZ_READ) || (GzStateS.gz_mode g =? GzStateS.GZ_WRITE)); cbn [negb]; [|reflexivity].
           rewrite <- (Z_to_bv_mod64 (SysState.s64 _)), <- (Z_to_bv_mod64 (GzStateS.gz_pos g + _)).
           rewrite SU_A52_H.s64_mod64U. reflexivity. }
-        eapply (GzqLeafPfU.gztell_stmtSU_proof _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g)
+        eapply (InspectUbsan.tell _ pv (GzStateS.gz_mode g) (GzStateS.gz_past g) (GzStateS.gz_pos g)
                   (GzStateS.gz_skip g) m4 FR fc);
           [exact MEMI5| right; split; [exact GC|]; split; [unfold GzHandleSU.gz_ptrU; exact PTR| exact OFB]|].
         intros t11 t12 t13. rewrite EVT.

@@ -1,19 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B] A2 2026-11-12: draft from G's U1A twin by tools/g2b.py, then hand edits; G's reloc tag was *)
+(* [U14B] made from its U1A twin, then edited by hand *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Arr Bytes ZBridge Tac InitMem SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import SysStep.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit I_asan_memset.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AShadow U2AKit U2ABlob UwAKit.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AObj.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import U2BObj U2BClient U2BCall U2BGlue U2BIface U2BIfaceS U2BKit_p04.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Common Require Import RunDraw StrFun.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U1B Require Import U2BObj.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import U2BClient U2BCall U2BGlue U2BIface U2BIfaceS U2BKit_p04.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw StrFun.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -106,7 +108,7 @@ Section S.
      (+16) and dest (+24); the fake frame header descriptor is 0x1d1ed; the fake frame holds only the z_stream (shadow
      bytes 4 .. 17), with left redzone f1 x4 and right redzone f3 x6; *destLen is not cleared at this point. *)
   Definition UFRA (j8 j16 : list byte) : list cell :=
-    (* [U14B] A2 2026-11-12: the COMBINED 1.4 image keeps the shadow address of sourceLen in slot 16 (0x8ccec sd a3,16(s1));
+    (* [U14B] the COMBINED 1.4 image keeps the shadow address of sourceLen in slot 16 (0x8ccec sd a3,16(s1));
        the ASan 1.4 image keeps destLen there (dis/unc2-asan14-both14-r1.txt) *)
     [CB 8 j8; C8 (Z_to_bv 64 (Z.shiftr DL 3 + 2147450880)); C8 (Z_to_bv 64 (Z.shiftr SL 3 + 2147450880)); C8 (Z_to_bv 64 6341056); CB 16 j16; C8 (Z_to_bv 64 Fu)].
   Definition UFHD : list cell := [C8 (Z_to_bv 64 1102416563); C8 (Z_to_bv 64 119277); C8 (Z_to_bv 64 576336)].
@@ -134,7 +136,7 @@ Section S.
     evtF bsegs RNG (fun ms' => exists m' (y5 y6 y7 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word) (j8 j16 : list byte)
                                      (p1 ti no ao p2 to msg state dt p3 adler reserved : word),
         ms' = MS (mkR (Z_to_bv 64 0x8cd34) (Z_to_bv 64 SPA) gp tp y5 y6 y7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 (Fu + 32)) (Z_to_bv 64 141152) (Z_to_bv 64 112)
-                     (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = *destLen (0x8cd04 ld s5,0(s3)); the ASan 1.4
+                     (* [U14B] the COMBINED 1.4 image: s3 = destLen, s5 = *destLen (0x8cd04 ld s5,0(s3)); the ASan 1.4
                         image has *destLen in s3 and shadow(sourceLen) in s5 *)
                      y13 y14 y15 y16 y17 (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 262144) (Z_to_bv 64 D) (Z_to_bv 64 (Fu + 32))
                      (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 n0) y28 y29 y30 y31)

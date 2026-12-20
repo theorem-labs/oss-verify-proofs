@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Fixed Require Contract.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -54,7 +55,7 @@ Definition infl_fixed_mem (M : word -> option byte) (sp : Z) (ra : word) (S : Z)
                           (zw (S + 136)) (Z_to_le_bytes 4 9))
                   (zw (S + 128)) (Z_to_le_bytes 8 AddrAS.d_distfix))
           (zw (S + 140)) (Z_to_le_bytes 4 5).
-Lemma inflate_fixed_run : forall (RNG : footprint) (M : word -> option byte) (R : bvmap 5 word) (sp S : Z) (ra : word),
+Local Lemma inflate_fixed_machine : forall (RNG : footprint) (M : word -> option byte) (R : bvmap 5 word) (sp S : Z) (ra : word),
   getr R 10 = zw S -> getr R 1 = ra -> ret_ok ra -> getr R 2 = zw sp ->
   0 < S -> S mod 8 = 0 -> S + 7176 < 2 ^ 59 ->
   AddrAS.img_hi + 16 <= sp < 2 ^ 59 -> sp mod 16 = 0 ->
@@ -101,5 +102,65 @@ Proof.
   all: lazymatch goal with |- exists (_ : bvmap 5 word), _ => idtac | |- ?G => idtac "LEFT_FIX" G end.
   exists R'. split; [unfold infl_fixed_mem; first [exact Hms | match type of Hms with ?T => idtac "HMS_FIX" T end; fail]|].
   first [fr_weak Hfr | match type of Hfr with ?T => idtac "HFR_FIX" T end; fail].
+Qed.
+
+Definition fixed_layout sp ra S := Fixed.Store.bind S AddrAS.d_lenfix AddrAS.d_distfix
+  (Fixed.Store.callee s6a_segs sp ra shadow_of).
+Definition fixed_trace RNG M R ra (n : word -> option byte) :=
+  exists R', mstepsF s6a_segs RNG (mkst R (zw AddrAS.f_inflate_fixed) M s6a_rom)
+                    (mkst R' ra n s6a_rom)
+    /\ (forall k, reg_in k [10; 11; 12; 13; 14]%bv = false -> getr R' k = getr R k).
+
+Lemma inflate_fixed_contract : forall (RNG : footprint) (M : word -> option byte) (R : bvmap 5 word) (sp S : Z) (ra : word),
+  getr R 10 = zw S -> getr R 1 = ra -> ret_ok ra -> getr R 2 = zw sp ->
+  0 < S -> S mod 8 = 0 -> S + 7176 < 2 ^ 59 ->
+  AddrAS.img_hi + 16 <= sp < 2 ^ 59 -> sp mod 16 = 0 ->
+  cell s6a_segs M A_SHGOT 8 A_SHVAR -> cell s6a_segs M A_SHVAR 8 SHB ->
+  (shadow_of (S + 144) <= sp - 8 \/ sp <= shadow_of (S + 120)) ->
+  (shadow_of (S + 144) <= S + 120 \/ S + 144 <= shadow_of (S + 120)) ->
+  rng RNG (sp - 16) 16 -> rng RNG (S + 120) 24 -> rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) ->
+  rng RNG ((S + 120) / 2 ^ 3 + 2147450880) 3 ->
+  Fixed.Contract.contract (fixed_layout sp ra S) M (fixed_trace RNG M R ra).
+Proof.
+  intros RNG M R sp S ra H10 H1 HRA H2 HS0 HSa HS1 Hsp Hspa CG CV D2 D3 Rsp RS Rimg Rsh.
+  assert (Fits : Fixed.Store.fits (fixed_layout sp ra S))
+    by (unfold Fixed.Store.fits, fixed_layout; cbn; lia).
+  apply Fixed.Contract.lift; [exact Fits|].
+  - intro Ready. pose proof (Fixed.Contract.side_disjoint _ _ _ _ _ _ _ _ Fits Ready) as D1.
+    destruct Ready as [[_ [Table Stack]] [A [B C]]].
+    apply (inflate_fixed_machine RNG M R sp S ra H10 H1 HRA H2 HS0 HSa HS1 Hsp Hspa CG CV A B C D1).
+    + exact D2.
+    + exact D3.
+    + intros x X. apply Stack. cbn. lia.
+    + exact Table.
+    + exact Rsp.
+    + exact RS.
+    + exact Rimg.
+    + exact Rsh.
+Qed.
+
+Lemma inflate_fixed_run : forall (RNG : footprint) (M : word -> option byte) (R : bvmap 5 word) (sp S : Z) (ra : word),
+  getr R 10 = zw S -> getr R 1 = ra -> ret_ok ra -> getr R 2 = zw sp ->
+  0 < S -> S mod 8 = 0 -> S + 7176 < 2 ^ 59 ->
+  AddrAS.img_hi + 16 <= sp < 2 ^ 59 -> sp mod 16 = 0 ->
+  cell s6a_segs M A_SHGOT 8 A_SHVAR -> cell s6a_segs M A_SHVAR 8 SHB ->
+  cell s6a_segs M (shadow_of (S + 120)) 1 0 -> cell s6a_segs M (shadow_of (S + 128)) 1 0 ->
+  cell s6a_segs M (shadow_of (S + 136)) 1 0 ->
+  (sp <= S + 120 \/ S + 144 <= sp - 8) ->
+  (shadow_of (S + 144) <= sp - 8 \/ sp <= shadow_of (S + 120)) ->
+  (shadow_of (S + 144) <= S + 120 \/ S + 144 <= shadow_of (S + 120)) ->
+  (forall x : word, sp - 8 <= bv_unsigned x < sp -> M x <> None) ->
+  (forall x : word, S + 120 <= bv_unsigned x < S + 144 -> M x <> None) ->
+  rng RNG (sp - 16) 16 -> rng RNG (S + 120) 24 -> rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) ->
+  rng RNG ((S + 120) / 2 ^ 3 + 2147450880) 3 ->
+  let n := infl_fixed_mem M sp ra S in
+  fixed_trace RNG M R ra n /\
+  Spatial.modifies (Spatial.support (Fixed.Store.payload (fixed_layout sp ra S))) M n /\
+  mem_grows M n.
+Proof.
+  intros RNG M R sp S ra H10 H1 HRA H2 HS0 HSa HS1 Hsp Hspa CG CV Z120 Z128 Z136 D1 D2 D3 WS WF Rsp RS Rimg Rsh.
+  exact (Fixed.Contract.framed _ _ _
+    (inflate_fixed_contract RNG M R sp S ra H10 H1 HRA H2 HS0 HSa HS1 Hsp Hspa CG CV D2 D3 Rsp RS Rimg Rsh)
+    (Fixed.Contract.callee_ready _ _ _ _ _ _ _ _ D1 WS WF Z120 Z128 Z136)).
 Qed.
 End FXG.

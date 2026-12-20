@@ -13,8 +13,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP GzReadP 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzUngetcRepP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg LayoutA ShadowA RTlsA SAUSpFrame ArmStmtSAU GzHandleSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzCallAU GzCallInstSAU GzLeafStateAU GzRdOpsKSAU GzRepsCAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require DriverAstrUngetcSiteAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require SAU_A42_walk GzHeapCloseAU GzipFreadInertAU GzipGetcIdleAU GzipGetcCallerAU
-  GzipGetcInvokeAU BufferContractAU DriverAstrRepAU DriverAstrUngetcSiteAU DriverAstrUngetcRoomSiteAU GzipUngetcEmptyAU
+  GzipGetcInvokeAU BufferContractAU DriverAstrRepAU DriverAstrUngetcRoomSiteAU GzipUngetcEmptyAU
   GzipUngetcInsertAU GzipUngetcHandleAU GzipUngetcInputsAU GzipUngetcBufferPostAU DriverAstrUngetcBufferFiledAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzRhinvCAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipUngetcBufferedMainAU GzipUngetcBufferedEntryAU.

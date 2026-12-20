@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/BuildTreeModel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -13,6 +14,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Trees.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import FillWinModel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import TreeModel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_BuildTreeModel () := "I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=deflate_state00I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface3arrI47Corelib7Numbers7BinNums1Z00I47Corelib4Init5Logic2eq00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z>BuildTreeModel6bt_updC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<set_max_codeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>set_static_lenC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;set_opt_lenC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<set_bl_countC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9set_depthC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<set_heap_maxC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<set_heap_lenC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState8set_heapC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;set_tree_dlC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;set_tree_fcK47Corelib4Init5Logic2eq01K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id01K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id02K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id03".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -33,7 +36,8 @@ Lemma bt_upd_setters : forall s t FC DL HP HL HM DP BC OL SL MC,
         (set_bl_count
           (set_depth (set_heap_max (set_heap_len (set_heap (set_tree_dl (set_tree_fc s t FC) t DL) HP) HL) HM) DP)
           BC) OL) SL) t MC.
-Proof. intros. destruct t; reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_BuildTreeModel ()) [] "p%1p'2g0000S10g001US11g0034S12Q12Q12g004GS13Q13Q12Q12Q13Q13Q13Q11g004eQ10g005?f<f0f:f9f8f7f6f5f4f3f2f1O<g006]S14g008?S15g009cS16g00;DS17g00<fS18g00>ES19g00?gS1:g00AIS1;g00BgS1<g00DHS1=f<f0f:O3f0f9O3f8O2f7O2f6O2f5O2f4O2f3O2f2O2f0f1O3O3f:g00EiS1>Q10Q14Q15Q16Q17Q18Q19Q1:Q1;Q1<Q1=f;g00FCS1?f9O3Q1?f8O3f7O2f6O2f5O2f4O2f3O2f2O2f1O2Q1?f0O3O2Q1>Q10Q14Q15Q16Q17Q18Q19Q1:Q1;Q1<Q1=f;g00GbS1@f9O3Q1@f8O3f7O2f6O2f5O2f4O2f3O2f2O2f1O2Q1@f0O3O2Q1>Q10Q14Q15Q16Q17Q18Q19Q1:Q1;Q1<Q1=f;g00IAS1Af9O3Q1Af8O3f7O2f6O2f5O2f4O2f3O2f2O2f1O2Q1Af0O3O2i201tn011200003000000i212MCpB0121i222SLpB0122i232OLpB0123i242BCpB0124i252DPpB0125i262HMpB0126i272HLpB0127i282HPpB0128i292DLpB0129i2:2FCpB012:pB0120i2;1spB012;o").
+Qed.
 
 Lemma bt_upd_self : forall s t,
   bt_upd s t (tree_fc s t) (tree_dl s t) (ds_heap s) (ds_heap_len s) (ds_heap_max s) (ds_depth s)

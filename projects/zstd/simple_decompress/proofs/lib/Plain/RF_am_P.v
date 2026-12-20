@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree Mallo
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Malloc Require Import F_am_A F_am_K F_am_C F_am_D F_am_E F_am_G.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Malloc Require Export F_am_P.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RMallocRep.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope Z_scope.
 

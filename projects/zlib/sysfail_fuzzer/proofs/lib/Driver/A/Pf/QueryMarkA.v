@@ -1,9 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import QueryContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require InfResultA LibRepA ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require QueryFrameA QueryAccessA StreamObjectsA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt A_pureA ZiPureStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt ZiPureStmtA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateApi2.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -39,7 +40,7 @@ Proof.
   assert (range:ExecF.rng R (bv_unsigned (wz sp)-16) 16) by (rewrite lit;eapply ExecF.rng_sub';[exact stkr|lia]).
   destruct (QueryAccessA.inflate G R (psa_m s) m pv (sp-16) la lb (d_blocks d) heap obj ltac:(lia) ist (wz sp) 16 img imgsh range) as [apart fits].
   eapply ExecF.evtF_mono.
-  { eapply (A_pureA.mark_okA R m (LibRepA.bmapA (d_blocks d) lb) ha fr fc) with (lo:=sp-16)(z:=z)(ist:=ist);[exact rep| |exact apart|exact fits].
+  { eapply (BitsAsan.mark R m (LibRepA.bmapA (d_blocks d) lb) ha fr fc) with (lo:=sp-16)(z:=z)(ist:=ist);[exact rep| |exact apart|exact fits].
     unfold A_irwStmt.zi_preA. rewrite lit. change (stk psegsAS m (ac_lo F) (ac_sp F)) in reg.
     destruct (stk_split psegsAS m (ac_lo F) (sp-16) (ac_sp F) reg ltac:(lia)) as [_ r1].
     destruct (stk_split psegsAS m (sp-16) sp (ac_sp F) r1 ltac:(lia)) as [stack _].

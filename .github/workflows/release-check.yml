@@ -116,7 +116,7 @@
 # for one into main; for one into another base, the build-cluster run its tester submits with the stream's N6 driver,
 # which is the verdict there; with none, that it has no such route.  The queue check posts
 # each marker as the App, through the secrets broker.  A merger runs it from its issue pod, under the merger's rules
-# in legion/instructions/ossv.md, and the line names those rules.  The marker's checker line must name this
+# in .legion/roles/merger.md, and the line names those rules.  The marker's checker line must name this
 # commit's own keys.checker, and no base's is compared: the commit's tools judged it when it merged.  The rule that a
 # change is not judged by its own checker is pr.yml's: a change that moves keys.checker takes no marker and merges by
 # a deferred check in tools/oft/migration-pin.yaml, and so does a re-key, which plans every part, about 2,000, where a
@@ -156,6 +156,9 @@
 # files are the ones the release is to publish; if publishing is refused, they
 # were still readable for that day.
 name: release-check
+# A dispatch's request_id, which `legion gh` sends once cybermonklabs/legion#9592 lands, and finds this run by after a
+# lost answer; a run of any other start keeps GitHub's own title.
+run-name: ${{ inputs.request_id && format('{0} · {1}', github.workflow, inputs.request_id) || '' }}
 on:
   push:
     branches: [main]
@@ -163,6 +166,11 @@ on:
     inputs:
       units:
         description: "PROJECT/HARNESS ... to check instead of every harness with a proof or a finding (not on main: the badge says every one)"
+        default: ""
+      request_id:
+        description: The id `legion gh` gives a dispatch, which this run's title carries; leave it empty
+        type: string
+        required: false
         default: ""
 permissions:
   contents: read
@@ -749,7 +757,7 @@ jobs:
         run: |
           set -euo pipefail
           changed="$RUNNER_TEMP/changed.txt"
-          theories=false lps_pin=false checker_repin=false runner_repin=false base= model_yaml=false
+          theories=false lps_pin=false checker_repin=false runner_repin=false base='' model_yaml=false
           model_projects='[]' checker_projects='[]'
           if [ ! -f "$changed" ]; then
             theories=true lps_pin=true model_yaml=true
@@ -1881,7 +1889,7 @@ jobs:
                             keys=[line.split(" ")[1:3] for line in said[1:] if line.startswith("key ")],
                             checkers=[line.split(" ", 1)[1] for line in said[1:] if line.startswith("checker ")])
           judged = plan.vm_evidence_units([p for u in cluster for p in u["parts"]], [marker], checker, checker)
-          lane = "A merger runs it from its issue pod, under the merger's rules in legion/instructions/ossv.md."
+          lane = "A merger runs it from its issue pod, under the merger's rules in .legion/roles/merger.md."
 
 
           def git(*args, stdin=None):

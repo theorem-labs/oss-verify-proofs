@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the nodes discharge the read-only-backing premise (RomBase.sys_rob), the mmap nodes take the decline test (place_declined_b), and grant_ok_nr_intro takes the call's hint; the ASan-init worked example (Section AsanInitReal) and the write, spin and straight-line nodes only it used are removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,7 +12,7 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys.Mm Require Import Mmap.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import SimInv PropExec CatSim MmapSim ShapeAlg DivergeSim LazyFrame SymTac SpinAlg.
 Unset Lia Cache. Unset Nia Cache.  (* [comment removed for export] *) Import ListNotations.
-From OSSVerify.Proofs.skcms.iccprofile_info.lib.Asan Require Import RomBase RomWritev.
+From OSSVerify.Proofs.skcms.iccprofile_info.lib Require Import Info.RomBase Asan.RomWritev.
 Open Scope bv_scope.
 
 Section WithFP1.

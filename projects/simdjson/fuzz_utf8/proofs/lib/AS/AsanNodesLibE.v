@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the munmap node proof rules out munmap's injected errno answers as spurious refusals under the alloc-forced configuration, through a new srz_silent_all, the mmap check proofs unfold the fixed-overflow check, and every node proves RomBase.sys_rob (instruction steps by sys_rob_instr; brk, set_tid_address, munmap and mmap as calls that read no memory). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import
   AsanAcct AsanAcctShape AsanPlacement BackingAlgebra.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import AsanCeil.  (* [comment removed for export] *)
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase.
 (* [comment removed for export] *)
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.

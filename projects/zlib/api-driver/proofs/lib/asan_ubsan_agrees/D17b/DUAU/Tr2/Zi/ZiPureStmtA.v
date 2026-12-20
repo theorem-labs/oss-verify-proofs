@@ -23,6 +23,8 @@
    - One premise beyond U's: inflateValidate takes `0 <= is_wrap ist` (the machine piece avaA's form; srep_infA has
      only the int range). The arm has it from its slot's CAR.
    Statement only. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require ZIface InflateState Inflate InflateApi2 Api14 InflateCarReq.
@@ -52,14 +54,12 @@ Definition ILEAF_STACK_A : Z := 16.
 (** A_irwStmt.zi_retA without its int bound on a0, for the two calls that return a long / unsigned long *)
 Definition zi_retLA (F : bvmap 5 word) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (lo : Z)
     (W : list (Z * Z)) (STK : Z) (m : mem) (rcv : Z) (P : mem -> Prop) (ms' : machine_state) : Prop :=
-  exists (t0' t1' t2' a1 a2 a3 a4 a5 a6 a7 t3' t4' t5' t6' : word) (fc' : bv 32) (m' : mem),
-    ms' = MS (mkR ra sp gp tp t0' t1' t2' s0 s1 (wz rcv) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
-             F (ret_pc ra) fc' None m' (seg_rom psegs)
-    /\ frm0 fc'
-    /\ munch (W ++ [(lo, bv_unsigned sp)]) m m' /\ wmono psegs m m' /\ mem_inv psegs m'
-    /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.RtCellsA.rt_cellsA m'
-    /\ stk psegs m' lo (bv_unsigned sp) /\ stk_shz0 psegs m' (bv_unsigned sp) STK
-    /\ P m'.
+  Result.returning MS mkR ret_pc frm0 F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+    (wz rcv) (seg_rom psegs)
+    (fun n => Result.framed munch (wmono psegs) (mem_inv psegs) W lo sp m
+       (fun m' => OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.RtCellsA.rt_cellsA m'
+          /\ stk psegs m' lo (bv_unsigned sp) /\ stk_shz0 psegs m' (bv_unsigned sp) STK
+          /\ P m') n) ms'.
 
 Section PureStmt.
   Context {rc : runConstT}.

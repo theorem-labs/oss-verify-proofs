@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrepare Require Spec Combined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipBufferMemoryAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipRuntimePinAU GzipPrintShadowAU.
 From Stdlib Require Import ZArith List Lia.
@@ -195,13 +196,19 @@ Section Branch.
     pose proof (GzipPositiveCloseAU.writer_compression resv comp) as full.
     apply WriterDirectAU.gz_write_dirA;try solve [laws].
   Qed.
-  Theorem zero_from (comp:PinnedGzipCloseAU.compress resv) (init:PinnedGzipCloseAU.initialize resv) : zero.
+  Theorem zero_link (comp:PinnedGzipCloseAU.compress resv) (init:PinnedGzipCloseAU.initialize resv) :
+    GzipPrepare.Spec.contract GzipPrepare.Spec.Fill
+      (GzipPrepare.Combined.image resv GzipPrepare.Spec.Fill).
   Proof.
+    apply (GzipPrepare.Combined.lift resv GzipPrepare.Spec.Fill). change zero.
     destruct (GzipPositiveCloseAU.complete resv comp) as (full & short).
     unfold zero. eapply PinnedZeroAU.gz_zero_okA with (Tc:=8) (aclientS := GzCallInstSAU.gzc_aclientA AI);
       try solve [laws | exact (GzCallInstAhSAU.gzc_aheap_blk_shA AI) | apply GzCallInstSAU.gzc_aheap_blk_eqA | exact GzMemsetLawAU.gzc_rt_memset_lawA].
     exact GzCallInstSAU.gzc_xsys_belowA.
   Qed.
+
+  Theorem zero_from (comp:PinnedGzipCloseAU.compress resv) (init:PinnedGzipCloseAU.initialize resv) : zero.
+  Proof. exact (GzipPrepare.Combined.lower resv GzipPrepare.Spec.Fill (zero_link comp init)). Qed.
   Theorem implementation (comp:PinnedGzipCloseAU.compress resv) (init:PinnedGzipCloseAU.initialize resv) : buffered -> write.
   Proof. intro small. exact (head init (zero_from comp init) small (direct comp)). Qed.
 End Branch.

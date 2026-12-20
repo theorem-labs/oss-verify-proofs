@@ -12,6 +12,7 @@
    compressBound_segA; arm 0 calls all four. No arm text states any of them.
    WHAT IS NOT VERBATIM: this header and the imports below (the Orig names; only what the four need), and ONE
    COMMENT: the patched line 377 ended in the patched image's address of the table; that number is left out. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Length LengthSite.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface ZChecksum ZApiMisc Deflate.
 Import -(notations) ZIface ZChecksum ZApiMisc Deflate.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -42,12 +43,7 @@ Definition A_COMPRESSBOUND : Z := AddrA.f_compressBound.
 
 Lemma compressBound_smallA : forall n, 0 <= n < 2^20 ->
   compressBound_m n = n + Z.shiftr n 12 + Z.shiftr n 14 + Z.shiftr n 25 + 13 /\ 0 <= compressBound_m n < 2^21.
-Proof.
-  intros n Hn. unfold compressBound_m, wrap64. rewrite !Z.shiftr_div_pow2 by lia.
-  change (2^12) with 4096. change (2^14) with 16384. change (2^25) with 33554432.
-  change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. change (2^64) with 18446744073709551616.
-  rewrite Z.mod_small by lia. lia.
-Qed.
+Proof. exact Length.small. Qed.
 
 Section LeavesA.
   Context {rc : runConstT}.
@@ -70,28 +66,8 @@ Section LeavesA.
     evtF psegs RNG Q (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 (wz n) x11 x12 x13 x14 x15 x16 x17 x18 x19 x20
                               x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31) F (wz A_COMPRESSBOUND) fc None m (seg_rom psegs)).
   Proof.
-    intros until x31. intros NR K. unfold A_COMPRESSBOUND in *.
-    pose proof (compressBound_smallA n NR) as [E R].
-    (* zlib 1.4 (      ): the sum goes to a1, then sltu a0,a1,a0 ; neg a0,a0 ; or a0,a0,a1 answer -1 on a wrapped
-       sum; for a 20-bit n the sum does not wrap, so a0 is the sum (the walk of A11_segA.cboundA) *)
-    do 10 zstep.
-    lazymatch goal with |- evtF _ _ _ (MS ?r _ _ _ _ _ _) =>
-      lazymatch r with
-      | context [Z_to_bv 64 (Z.lor ?x ?y)] => replace (Z.lor x y) with (compressBound_m n)
-      | _ => idtac "S4-PROBE compressBound_segA regs:"; idtac r; fail 1
-      end end.
-    2:{ rewrite E.
-        assert (SBD14 : n <= n + Z.shiftr n 12 + (Z.shiftr n 14 + Z.shiftr n 25) + 13 < 18446744073709551616).
-        { rewrite !Z.shiftr_div_pow2 by lia. cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. lia. }
-        change 18446744073709551615 with (Z.ones 64). rewrite ?Z.land_ones by lia.
-        rewrite ?(Z.mod_small (n + Z.shiftr n 12 + (Z.shiftr n 14 + Z.shiftr n 25) + 13))
-          by (cbn [Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]; lia).
-        replace (n + Z.shiftr n 12 + (Z.shiftr n 14 + Z.shiftr n 25) + 13 <? n) with false
-          by (symmetry; apply Z.ltb_ge; lia).
-        change (0 + - Z.b2z false) with 0. rewrite ?Z.mod_0_l by (cbn; lia). rewrite ?Z.lor_0_l, ?Z.lor_0_r.
-        first [reflexivity | lia]. }
-    zstep. apply K.
-  Qed.
+  LengthSite.prove ltac:(unfold A_COMPRESSBOUND; do 10 zstep) ltac:(fun _ => zstep).
+Qed.
 End LeavesA.
 
 (* the rest of the patched A_tr_IA (arm 0's own walks, zError, the CRC table's fold) is not in this text *)

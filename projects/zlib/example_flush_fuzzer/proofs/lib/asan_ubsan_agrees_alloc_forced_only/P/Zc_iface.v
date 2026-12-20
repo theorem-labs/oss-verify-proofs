@@ -1,5 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Progress.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -76,13 +80,14 @@ Definition deflateInit_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 
        | Some b => exists As Aw Ap Ah Ab,
            lx_post_env m m' s s' (blk5_blocks b As Aw Ap Ah Ab) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_OK
-           /\ rw_cells psegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-           /\ dsf_tin (df_init zf) = 0 /\ dsf_tout (df_init zf) = 0
-           /\ zr_d R m' S (blk5_blocks b As Aw Ap Ah Ab) (df_init zf)
+           /\ Progress.start
+             (fun i a _ o n _ => rw_cells psegs m' S (zs_pub i a 0 o n 0 p1 p2))
+             (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S (blk5_blocks b As Aw Ap Ah Ab) (df_init zf)) m'
+             ni ai (dsf_tin (df_init zf)) no ao (dsf_tout (df_init zf)) true
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells psegs m' S) CB
        end.
 
 Definition deflateInit_stmtF : Prop :=
@@ -116,9 +121,11 @@ Definition deflate_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
     /\ 0 <= consumed <= zlength inp /\ zlength bs <= ao /\ Forall (fun c => 0 <= c < 256) bs
     /\ 0 <= dsf_tin ds' <= dsf_tin ds + zlength inp /\ 0 <= dsf_tout ds' <= dsf_tout ds + ao
     /\ dsf_tin ds' = dsf_tin ds + consumed /\ dsf_tout ds' = dsf_tout ds + zlength bs
-    /\ rw_cells psegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (dsf_tin ds') (NO + zlength bs) (ao - zlength bs) (dsf_tout ds') p1' p2')
-    /\ zr_d R m' S LBz ds'
-    /\ u8arr psegs m' NO (to_bytes (zstore oldc 0 bs)).
+    /\ Segment.push
+          (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.direct in_block (zr_d R) psegs (zr_d_frame R) S LBz ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (dsf_tin ds') (dsf_tout ds')
+          (fun xs => u8arr psegs m' NO (to_bytes xs)) zstore oldc bs.
 
 Definition deflate_stmtF : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -153,7 +160,7 @@ Definition deflateEnd_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint (dc_end zc ds)
-    /\ (exists j1 j2 : list byte, rw_cells psegs m' S [CB 40 j1; C8 (wz to); CB 64 j2]).
+    /\ Segment.close_output (rw_cells psegs m' S) CB C8 to.
 
 Definition deflateEnd_stmtF : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -183,12 +190,12 @@ Definition inflateInit_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 
        | Some p => exists As,
            lx_post_env m m' s s' (iblocks None 0 p As) LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_OK
-           /\ rw_cells psegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-           /\ zr_i R m' S (iblocks None 0 p As) (if_init zf)
+           /\ Buffers.start (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S (iblocks None 0 p As) (if_init zf)) m' ni ai no ao
        | None =>
            lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
            /\ a0 = wint Z_MEM_ERROR
-           /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+           /\ Buffers.released (rw_cells psegs m' S) CB
        end.
 
 Definition inflateInit_stmtF : Prop :=
@@ -223,10 +230,11 @@ Definition inflate_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wo
                    [(S, S + ZS_SIZEOF); (U + no, U + no + aout)] fc'
     /\ (w <> None -> Aw' = Aw)
     /\ a0 = wint rc
-    /\ rw_cells psegs m' S (zs_pub ni' ai' (if_total_in zf is') (U + no + zlength bs) ao' (if_total_out zf is') p1' p2')
-    /\ (rc = Z_OK -> ni' = C + if_total_in zf is')
-    /\ zr_i R m' S (iblocks w' Aw' sp_ As) is'
-    /\ u8arr psegs m' U (to_bytes (zstore uc no bs)).
+    /\ Segment.pull
+          (fun i a t o b z => rw_cells psegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S (iblocks w' Aw' sp_ As) is') m'
+          C ni' ai' U no (zlength bs) ao' (if_total_in zf is') (if_total_out zf is') rc Z_OK
+          (fun xs => u8arr psegs m' U (to_bytes xs)) zstore uc bs.
 
 Definition inflate_stmtF : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -266,7 +274,8 @@ Definition inflateSync_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 
     /\ stk psegs m' lo (bv_unsigned sp)
     /\ a0 = wint rc
     /\ rw_cells psegs m' S (zs_pub (C + if_total_in zf is') ai' (if_total_in zf is') no ao (if_total_out zf is') p1' p2')
-    /\ (rc = Z_OK -> zr_i R m' S LBz is').
+    /\ (rc = Z_OK ->
+          Spatial.holds (Private.direct in_block (zr_i R) psegs (zr_i_frame R) S LBz is') m').
 
 Definition inflateSync_stmtF : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -299,7 +308,7 @@ Definition inflateEnd_postF (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
              F' (ret_pc ra) fc' None m' (seg_rom psegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint (if_end zf is)
-    /\ (exists j : list byte, rw_cells psegs m' S (zs_pub ni ai ti no ao to p1 p2 ++ [CB 64 j])).
+    /\ Segment.close_input (rw_cells psegs m' S) CB (zs_pub ni ai ti no ao to p1 p2).
 
 Definition inflateEnd_stmtF : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

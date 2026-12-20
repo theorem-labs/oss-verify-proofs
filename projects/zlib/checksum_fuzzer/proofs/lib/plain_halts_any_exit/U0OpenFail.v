@@ -12,13 +12,10 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg Nodes Hoare Frame
-  MmapSim AllocSim FileSim AgentLib ArgvEnv MuslStrlen RefLayout
-  SymExec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX SymDriveH4
-  Spec LibWritev RefNodes U0ExitBase U0Exit RefMemcpyLib U0MemcpyBase U0Memcpy U0Memchr U0Strnlen
-  U0Startup U0StartupFacts U0MainEntry LibTail ArgvSpan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StoreOk ShapeAlg Nodes Hoare Frame MmapSim AllocSim FileSim AgentLib ArgvEnv MuslStrlen RefLayout SymExec SymExec2 SymExec2Sound SymRun SymDrive SymDriveX SymDriveH4 Spec LibWritev RefNodes U0ExitBase U0Exit RefMemcpyLib U0MemcpyBase U0Memcpy U0Memchr U0Strnlen U0Startup U0StartupFacts U0MainEntry LibTail ArgvSpan.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require U0OpenFail_defs U0OpenFail_tail2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

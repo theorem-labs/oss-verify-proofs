@@ -3,6 +3,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_large_fuzzer. *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -311,6 +314,7 @@ Section DINIT_TAIL.
     destruct dz9_init_scalars as (Em & Edt & Ead & Et1 & Et2).
     unfold dsl_tin, dsl_tout. cbn [dl_init9 the_zapiL ZApiInstL.zinstL]. rewrite Et1, Et2.
     split; [exact ZP|]. split; [reflexivity|]. split; [reflexivity|].
+    cbv beta iota delta [Spatial.holds Private.direct Private.shadow].
     rewrite RD.
     change (zr_dL m' (dl_S (Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) (zd_blocks (ps, pw, pp, ph, pb) (Z_drep.mkDL S As Aw Ap Ah Ab 0 0)) zdl_init9).
     apply (zr_dL_intro m' _ (dinit9_of (G5 jks jkw jkp jkh jkb)) _ zdl_init9).

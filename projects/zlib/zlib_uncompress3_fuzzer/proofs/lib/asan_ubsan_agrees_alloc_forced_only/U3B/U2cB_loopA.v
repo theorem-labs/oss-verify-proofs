@@ -1,31 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
+(* [U14B-unc2] carried to unc2's combined image: ours = the unc text (U1B, built at unc c31)
+   moved (the measured unc -> unc2 combined image map), base = the unc ASan twin moved the same
+   way, theirs = the unc2 ASan twin moved.
    Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run loopA1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_loopA (cure C36) moved to the combined image by
-   tools/g2b.py; conflicts take G's side except the depot-chain hypothesis, which stays the combined one (UINB:
+(* [U14B] the 1.4 uncompress chain: the 1.4 ASan twin U1A/U2cA_loopA moved to the combined image, keeping the
+   combined depot-chain hypothesis (UINB:
    [AMALLOC_PC; RA_UW_ZALLOC]); then the combined registers of LOOP by hand (marked [U14B]). *)
-(* [U14B-unc3] A1 2026-11-12: carried to unc3's combined image by tools/merge3_u3.sh: ours = A2's unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved by tools/t23.py (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved by tools/g2b_e.py u2 and t23, theirs = unc3 ASan twin moved by tools/g2b_e.py u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
+(* [U14B-unc3] carried to unc3's combined image: ours = the unc2 text (a2/frozen/unc2-both-c7 U2B, built at unc2 c7) moved (the measured unc2 -> unc3 combined image map), base = unc2 ASan twin moved u2 and t23, theirs = unc3 ASan twin moved u3; conflicts resolved by hand (marked [U14B-unc3]). A comment that names the unc or unc2 merge describes the text this one was carried from. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Bytes InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA SysStepF Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells AProto ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2BObj U2BClient U2BIface U2BGlue U2BIfaceS InfBBase InfBIface.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2cA_glue.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U3B Require Import U2cB_pre U2cB_loop U2cB_inv.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -58,7 +57,6 @@ Hypothesis LOC : ATOP + 4096 <= lo.
 Hypothesis LOS : lo <= SP - UC_STACK.
 Hypothesis SPAB : SP - 176 <= SPA <= SP - 160.
 Hypothesis SPA32 : SPA mod 32 = 0.
-Hypothesis SP16 : SP mod 16 = 0.
 Hypothesis SPTOP : SP + 48 < al_top L.
 Hypothesis FU256 : Fu mod 256 = 0.
 Hypothesis FUB : ablk Fu (Fu + 256).
@@ -86,7 +84,7 @@ Notation LBN := (LBn Fu S ps LB0).
 
 Notation LOOP pc x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 len v10 left x28 x29 x30 x31 mm :=
   (MS (mkR x1 (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) x10 x11 x12 x13 x14 x15 x16 x17
-           (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
+           (* [U14B] the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
            (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 left) v10 (Z_to_bv 64 Zs)
            (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 len) x28 x29 x30 x31)
       FR (Z_to_bv 64 pc) fc None mm (seg_rom bsegs)).
@@ -220,7 +218,7 @@ Proof.
       | destruct SITE as [->| ->]; rewrite unsigned_lit by lia; unfold AMALLOC_PC; lia
       |
       | eapply rng_fp_le; [exact FP| exact RSTK0]| eapply rng_fp_le; [exact FP| exact RIMG0]| eapply rng_fp_le; [exact FP| exact RISH0]| eapply rng_fs_mono; [exact FP| exact RFS0]| exact OK].
-    (* [U14B-unc3] A1: A2's side *)
+    (* [U14B-unc3] the side *)
     intros _. exact UINB. }
   cbv beta. intros ms1 [RET|(_ & IMPL)].
   -

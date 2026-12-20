@@ -22,7 +22,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFa
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import LibRepP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ArmStmtS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Zi Require ZiBackStmtDP ZiBackRepP ZiBackInitPE ZiBackEndP.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.J6BP Require IbFinal9pE.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require Total.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Back Require DecodePlain LibraryPlain.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require RF_free_spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require BrkKeep BrkKeepD BrkKeepMalloc.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require Import zib_libDPS.    
@@ -103,10 +104,6 @@ Section ZibProofS.
   Qed.
 
    
-  Theorem zib_back_PS : inflateBack_stmtS brep_infP.
-  Proof. exact IbFinal9pE.inf_back_P_okE. Qed.
-
-   
   Theorem zib_end_PS : inflateBackEnd_stmtS.
   Proof.
     unfold inflateBackEnd_stmtS.
@@ -131,7 +128,9 @@ Section ZibProofS.
    
   Theorem zib_libDPS_proof : zib_libDPS_stmt.
   Proof.
-    unfold zib_libDPS_stmt.
-    constructor; [exact brep_laws_PS| exact zib_init_PS| exact zib_back_PS| exact zib_end_PS].
+    exact (LibraryPlain.assemble brep_laws_PS
+      (Total.verified (LibraryPlain.initialize zib_init_PS))
+      DecodePlain.verified
+      (Total.verified (LibraryPlain.finish zib_end_PS))).
   Qed.
 End ZibProofS.

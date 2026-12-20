@@ -13,6 +13,8 @@
    calls nothing (aprA's munch [(sp - 16, sp)]).
    Statement only. Its proof composes aprA (A_primeF) with srep_infA's state cells; arm 19's proof takes it as a Section
    hypothesis, as arm 15 takes inflateReset_stmtA. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface InflateState Inflate InflateApi2.
@@ -51,9 +53,10 @@ Section IprwStmt.
       A_irwStmt.zi_apartA L pv ist lo sp -> A_irwStmt.zi_fpA RNG m L pv ist sp IPR_STACK_A ->
       -2^31 <= bits < 2^31 -> -2^31 <= value < 2^31 ->
       evtF psegs RNG
-        (fun ms' => let '(ist', rcv) := InflateApi2.inflatePrime_m ist bits value in
-           A_irwStmt.zi_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (A_irwStmt.strm_ivlsIA L pv ist)
-             IPR_STACK_A m rcv (fun m' => ZiRepA.srep_infA m' L HA pv z ist') ms')
+        (Result.update (InflateApi2.inflatePrime_m ist bits value)
+           (A_irwStmt.zi_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (A_irwStmt.strm_ivlsIA L pv ist) IPR_STACK_A m)
+           (fun n => ZiRepA.srep_infA n L HA pv z))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz pv) (wz bits) (wz value) a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (wz A_primeStmt.A_IPR) fc None m (seg_rom psegs)).

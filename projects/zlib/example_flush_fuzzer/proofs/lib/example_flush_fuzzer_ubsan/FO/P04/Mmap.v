@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/Z/Placement.v at , lines 13-14, 19-35, 37-51, 53-58, 61-65, 68-82. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/Z/Placement.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 13-14, 19-35, 37-51, 53-58, 61-65, 68-82. *)
 (** * FO.P04.Mmap — the placement decision of lps patch 04, as agent-side definitions
 
     The patch-04 proof trees read a handful of names that the dropped patch added to the trusted

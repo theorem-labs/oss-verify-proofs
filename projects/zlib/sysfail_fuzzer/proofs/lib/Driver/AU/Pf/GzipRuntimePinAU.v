@@ -11,11 +11,11 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintShad
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipInterceptorPointerAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Spec Require GzipPinAU.
 Local Open Scope Z_scope.
 Local Notation mem := (word -> option byte).
 Local Notation image := DAUSImg.psegsAUS.
-Definition pin segs loc (m : mem) tp := GzCallAU.gz_locale_pinA segs loc m tp /\
-  (ro_cells segs m (loc+40) [C8 (Z_to_bv 64 0)] /\ GzipInterceptorPointerAU.pointer m) /\ GzipPrintShadowAU.prefix_clean m.
+Definition pin := GzipPinAU.pin.
 Lemma zero_pin segs loc m tp : pin segs loc m tp -> LocPin0SAU.gz_locale_pin0A segs loc m tp.
 Proof. intros [original [[zero ptr] _]]. exact (conj original zero). Qed.
 Lemma make_pin segs loc m tp : LocPin0SAU.gz_locale_pin0A segs loc m tp -> GzipPrintShadowAU.prefix_clean m -> GzipInterceptorPointerAU.pointer m -> pin segs loc m tp.

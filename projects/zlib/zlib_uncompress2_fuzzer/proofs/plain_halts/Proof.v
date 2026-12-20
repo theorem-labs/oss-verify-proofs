@@ -6,7 +6,7 @@
     [world_plain_is_images] below checks by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.zlib_uncompress2_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.World Require Src_zlib_zlib_uncompress2_fuzzer_repro.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Src_zlib_zlib_uncompress2_fuzzer_repro.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts.Thm_halts_fo_okr.
 
 Lemma world_plain_is_images :

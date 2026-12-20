@@ -1,6 +1,9 @@
 # Copyright 2026 Theorem Labs, PBC
 # SPDX-License-Identifier: Apache-2.0
 name: pin-coherence
+# A dispatch's request_id, which `legion gh` sends once cybermonklabs/legion#9592 lands, and finds this run by after a
+# lost answer; a run of any other start keeps GitHub's own title.
+run-name: ${{ inputs.request_id && format('{0} · {1}', github.workflow, inputs.request_id) || '' }}
 # THE RULE, IN ONE SENTENCE. When a pull request changes the `sha256` of a build of a unit -- in
 # `projects/<p>/<h>/harness.yaml` under `builds:`, or in the `index/binaries.tsv` row for that
 # build -- every row of `index/statements.tsv` whose id starts `<p>/<h>/` and whose `builds`
@@ -36,6 +39,12 @@ on:
     types: [opened, synchronize, reopened]
   merge_group:
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: The id `legion gh` gives a dispatch, which this run's title carries; leave it empty
+        type: string
+        required: false
+        default: ""
 
 permissions: {}
 # No job reads or writes the Actions cache, so that no run of a pull request or of a merge group saves an entry that a

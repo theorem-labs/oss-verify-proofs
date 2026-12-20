@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrReadOutputAU DriverAstrRepAU GzipReadCallAU.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlib
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A39_row SA_A39_steps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A39_row SA_A39_steps.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg ArmStmtSAU SAUSpFrame RTlsA ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzReadSAU.
@@ -59,7 +60,7 @@ Proof.
   { apply (positive result bytes g' dx sx Rx ms' has_data (ex_intro _ mm payload) facts). }
   subst ms'. assert (small:result=0 \/ result=(-1)) by (pose proof (lower _ _ _ payload);lia).
   rewrite number in ticks,mem,invariant,selected.
-  set (filed:=SA_A37_proof.hs37 idx (DslState.h_n e) g' dx) in *.
+  set (filed:=ShadowGzipHandle.store idx (DslState.h_n e) g' dx) in *.
   assert (total:ArmKitPA.mfSA k d0 filed) by (exact (ArmKitPA.mf_transA 0 k d0 d filed effects ticks ltac:(lia) ltac:(lia))).
   assert (no_data:(0 <? result)=false) by (apply Z.ltb_ge;destruct small;lia).
   cbn [fst snd]. rewrite no_data.

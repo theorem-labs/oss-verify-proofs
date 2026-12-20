@@ -36,6 +36,13 @@ Local Notation loc:=AciLocaleSA.LOCP_SA.
 Local Notation pin:=(GzipRuntimePinA.pin img loc).
 Local Notation impl:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA.
 Local Notation tgt:=GzReadM.GzToUser.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipDecompress Require Spec Cursor.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipState Require Fields.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipBytes Require ReadPoint.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Hook Require Shadow.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AProto.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA GzReadSA.
+
 Section Public.
 Context {rc:runConstT} (resv:list (Z*Z)) (D:Z) (L:Base.alayout) (R:footprint) (d0:DS) (st0:ModelA.PStateA)
  (lb lib0:list block) (fk:list Base.ablock) (m0:word->option byte)
@@ -59,7 +66,7 @@ Definition result (r:Z*list Z*gzst) dx sx Rx ms : Prop :=
     W.blk_mkeepA g0 (snd r) (tab d0 lib0) (tab dx lib) /\
     Run.returned final (tab dx lib) p dest cap (snd (fst r)) (snd r) /\ (fst (fst r)= -1 \/ fst (fst r)=0).
 
-Theorem call f :
+Theorem native_call f :
   Iter.Native.INFZ_STACK_A<=depth -> 176+GzStackDepthsSA.GZERROR_STACK_SA<=depth ->
   In [Base.AMALLOC_PC] (Base.al_U L) -> In [Base.AMALLOC_PC; GzInflCallSA.GZI_UPW_MRA_SA; AddrAS.f_gz_decomp+232] (Base.al_U L) -> Iter.Pending.Occupancy.sm_free L fk 0 ->
   (GzReadM.GZ_RD_FUEL<=f)%nat -> bv_unsigned a0=p ->
@@ -158,4 +165,32 @@ Proof.
   change (DslZlibS.zt_sys (DState.d_t dx)=sy) in sys. change (DslZlibS.zt_errno (DState.d_t dx)=er) in err.
   rewrite sys,err. exact (conj f2 (conj wf1 er1)).
 Qed.
+
+Section Target.
+Variable f : nat.
+
+Definition prepared : Prop.
+Proof. ReadPoint.pre (native_call f). Defined.
+Definition finished (r : @Shadow.response GzipBytes.Spec.result) : Prop.
+Proof. ReadPoint.post (native_call f) r. Defined.
+
+Definition binding : GzipBytes.Spec.layout.
+Proof.
+  refine (ReadPoint.image img AProto.fstepS resv d0 R st0 initial m0 p g0
+    (GzCallInstSA.gzc_aclientA AInstanceFSA.AI_SA (GzCallA.gz_blocksA lb lib0 fk) top)
+    (fun a => window a \/ GzCallA.gz_xsysA GzCallInstSA.gzc_sched_fpA
+       GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_sys_fpA tp a)
+    prepared finished _ _ _).
+  - ReadPoint.expose result. ReadPoint.preserved GzipGetcIdleA.native_post.
+  - unfold prepared. Fields.extract GzStateA.gzrepA.
+  - ReadPoint.expose result.
+    unfold Run.returned in *. cbn beta iota zeta in *.
+    Cursor.recover GzReadSAW2.rep_hnWA GzReadSA.repA GzStateA.gzrepA.
+Defined.
+
+Theorem certified : GzipDecompress.Spec.contract (GzipDecompress.Spec.Caller cap) f binding.
+Proof. ReadPoint.prove (native_call f). Qed.
+Theorem call : ltac:(let ty := type of (native_call f) in exact ty).
+Proof. ReadPoint.invoke certified. Qed.
+End Target.
 End Public.

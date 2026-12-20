@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F12.v; 350 of its 378 lines of code are new or changed and 817 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/A1.v -- GLUE for stage seg_A1 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    W0 prologue: ENTRY -> A80f54).  Written by a Theorem Labs lane; single writer.  The pattern is
    glue-pattern.md (a working note, not in this delivery) (steps G1-G5), the worked example lib/A/ACtlG/A5.v.
@@ -107,14 +108,14 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState OSSVerify.Proofs.libre
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.Img0 A.AsanRT A.ACfn A.ACeh A.AF0m.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorld A.ProgWorldVisHeap A.ProgWorldVisFrame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlRtC A.ProgWorldCtlRtC A.ProgWorldShadow.
 (* a Theorem Labs lane's class-6 stack_malloc theorem (discharges ASM6). *)
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Rt.StackMalloc6.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit A.ACtlG.KitMem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.Seg.A1Fs.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -126,7 +127,7 @@ Module FI16 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI16.
 Module FI04 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI04.
 Module FG05 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YG05.
 Module APB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.APostBase.
-Module CK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module CK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Module LMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LFR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LR6 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
@@ -288,7 +289,7 @@ Proof.
   destruct HAC as (HK & HG2 & _ & _ & _ & HU & HG1 & _).
   (* G2: the footprint *)
   pose (RNG := A.ProgBridge.RNG_W (Reusable.YA0n.w_H W3)).
-  assert (Hvis_img : forall lo len, A.Prog.ImgBounds.IMG_LO <= lo -> lo + len <= A.Prog.ImgBounds.IMG_HI ->
+  assert (Hvis_img : forall lo len, B.Prog.ImgBounds.IMG_LO <= lo -> lo + len <= B.Prog.ImgBounds.IMG_HI ->
             0 <= len -> LEF.rng RNG lo len).
   { intros lo len H1 H2 H3. apply A.ProgBridge.rng_of_visible.
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W3)); lia. }
@@ -308,14 +309,14 @@ Proof.
     (FK11.getr (ACtlCut.c_regs cx) 26) (FK11.getr (ACtlCut.c_regs cx) 27) (FK11.getr (ACtlCut.c_regs cx) 28)
     (FK11.getr (ACtlCut.c_regs cx) 29) (FK11.getr (ACtlCut.c_regs cx) 30) (FK11.getr (ACtlCut.c_regs cx) 31)
     mem3 S (S - 32768) HS1 HS2 ltac:(lia) ltac:(lia) HST HG1 HG2 HU HK RST
-    (Hvis_img A.AsanRT.GOT_UAR 8 ltac:(unfold A.Prog.ImgBounds.IMG_LO, A.AsanRT.GOT_UAR; lia)
-                  ltac:(unfold A.Prog.ImgBounds.IMG_HI, A.AsanRT.GOT_UAR; lia) ltac:(lia))
-    (Hvis_img A.AsanRT.GOT_CELL_K 8 ltac:(unfold A.Prog.ImgBounds.IMG_LO, A.AsanRT.GOT_CELL_K; lia)
-                  ltac:(unfold A.Prog.ImgBounds.IMG_HI, A.AsanRT.GOT_CELL_K; lia) ltac:(lia))
-    (Hvis_img A.AsanRT.UAR 4 ltac:(unfold A.Prog.ImgBounds.IMG_LO, A.AsanRT.UAR; lia)
-                  ltac:(unfold A.Prog.ImgBounds.IMG_HI, A.AsanRT.UAR; lia) ltac:(lia))
-    (Hvis_img A.AsanRT.CELL_K 8 ltac:(unfold A.Prog.ImgBounds.IMG_LO, A.AsanRT.CELL_K; lia)
-                  ltac:(unfold A.Prog.ImgBounds.IMG_HI, A.AsanRT.CELL_K; lia) ltac:(lia))) as HRUN.
+    (Hvis_img A.AsanRT.GOT_UAR 8 ltac:(unfold B.Prog.ImgBounds.IMG_LO, A.AsanRT.GOT_UAR; lia)
+                  ltac:(unfold B.Prog.ImgBounds.IMG_HI, A.AsanRT.GOT_UAR; lia) ltac:(lia))
+    (Hvis_img A.AsanRT.GOT_CELL_K 8 ltac:(unfold B.Prog.ImgBounds.IMG_LO, A.AsanRT.GOT_CELL_K; lia)
+                  ltac:(unfold B.Prog.ImgBounds.IMG_HI, A.AsanRT.GOT_CELL_K; lia) ltac:(lia))
+    (Hvis_img A.AsanRT.UAR 4 ltac:(unfold B.Prog.ImgBounds.IMG_LO, A.AsanRT.UAR; lia)
+                  ltac:(unfold B.Prog.ImgBounds.IMG_HI, A.AsanRT.UAR; lia) ltac:(lia))
+    (Hvis_img A.AsanRT.CELL_K 8 ltac:(unfold B.Prog.ImgBounds.IMG_LO, A.AsanRT.CELL_K; lia)
+                  ltac:(unfold B.Prog.ImgBounds.IMG_HI, A.AsanRT.CELL_K; lia) ltac:(lia))) as HRUN.
   (* G3: the cut's configuration in the run's state form, the walk moved to the run's canonical map *)
   rewrite A.ProgBridge.cfg_at_MS.
   change (ACtlCut.cut_pc C_ENTRY) with 0x80edc.

@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* kreplay: replayed numerals moved to the unpatched link *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -58,7 +60,7 @@ Definition inflateEnd_cpsAX (R : zrepsA) : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j : list byte, rw_cells asegs m' S (zs_pub ni ai ti no ao to p1 p2 ++ [CB 64 j]))) c
+         /\ Segment.close_input (rw_cells asegs m' S) CB (zs_pub ni ai ti no ao to p1 p2)) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 

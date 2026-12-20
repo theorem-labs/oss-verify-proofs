@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate BuildTree6u_1 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/BuildTree6u_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result PriorityQueue.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -107,7 +108,7 @@ Definition GB : franges := [(S, dsl_SIZE); (SP - 64, 64); (SP + 72, 32)].
 
  
 Definition CI (m1 m : word -> option byte) (X : deflate_state) : Prop :=
-  BRm m X /\ trees_rod_clear6u m /\ agree_out GB m1 m /\ mapped m (SP - 64) 272.
+  Tree.PriorityQueue.workspace BRm trees_rod_clear6u GB (SP - 64) 272 m1 m X.
 
  
 Definition FRM (m : word -> option byte) (regs0 : bvmap 5 word) : Prop :=
@@ -317,7 +318,8 @@ Local Ltac run_with_open C vb fuel dirs rds pins pv FC DL HP DP BC :=
  
 Local Ltac open_ci_gen thin HC :=
   let HB := fresh "HB" in let HRC := fresh "HRC" in let HAG := fresh "HAG" in let MF := fresh "MF" in
-  destruct HC as (HB & HRC & HAG & MF); unfold mapped in MF;
+  pose proof (Tree.Result.read (Tree.PriorityQueue.locals HC)) as HAG;
+  destruct HC as (HB & HRC & _ & MF); unfold mapped in MF;
   let HS' := fresh "HS'" in let HPB' := fresh "HPB'" in let HD := fresh "HD" in
   pose proof HLb as HL'; destruct HL' as (HS' & HPB' & HD & _); unfold dsl_SIZE in HS', HD;
   let MS := fresh "MS" in let MP := fresh "MP" in let Hsc := fresh "Hsc" in let Har := fresh "Har" in let HTL := fresh "HTL" in
@@ -636,7 +638,7 @@ Lemma l1_step : forall regs m1 m DL HP HL DP n mc,
     /\ (forall r : reg, reg_in r CLOBI = false -> getr R r = getr regs r).
 Proof.
   intros regs m1 m DL HP HL DP n mc HC HLOC Hn Hhl LDL LHP LDP HR0.
-  pose proof HC as (_ & _ & HAG0 & _). pose proof (LOC_keep m1 m HAG0 HLOC) as (C16 & C56 & C40 & C32 & C24 & C48). clear HAG0.
+  pose proof (Tree.Result.read (Tree.PriorityQueue.locals HC)) as HAG0. pose proof (LOC_keep m1 m HAG0 HLOC) as (C16 & C56 & C40 & C32 & C24 & C48). clear HAG0.
   open_ciT HC.
   destruct HR0 as (P22 & P26 & P25 & P10 & P11 & P12 & P13 & P14 & P15 & P29 & P16 & P17 & P5 & P6 & P7 & P28 & P2).
   pose proof Hcf as (_ & HFf & _).

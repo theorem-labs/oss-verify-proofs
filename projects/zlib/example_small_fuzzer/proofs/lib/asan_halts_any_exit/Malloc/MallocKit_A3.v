@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/Malloc/MallocKit_A3.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 4 of its 111 lines of code are new or changed and 2 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 
 
@@ -17,6 +18,8 @@ Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import Malloc_fp.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MallocKit_A3 () := "I47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc7CeilWinAceil_window_holdsC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc7CeilWin;ceil_windowI47Corelib4Init5Logic2eq00C45stdpp9bitvector;definitions;bv_unsignedK47Corelib7Numbers7BinNums1N02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc9MallocRep2wzC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc=F_malloc_free3sxvC47Corelib7Classes9MorphismsMtrans_co_eq_inv_impl_morphismI45stdpp9bitvector;definitions2bv00C47Corelib7Classes?RelationClasses=eq_TransitiveC45stdpp9bitvector;definitions7Z_to_bvC45stdpp9bitvector;definitions8bv_swrapC56Stdlib6ZArith6BinInt1Z3addK47Corelib7Numbers7BinNums1Z01C47Corelib7Classes9Morphisms@reflexive_properC47Corelib7Classes9Morphisms:respectfulC47Corelib7Classes9MorphismsIreflexive_reflexive_proxyC47Corelib7Classes9MorphismsJreflexive_eq_dom_reflexiveC47Corelib7Classes?RelationClasses<eq_ReflexiveC47Corelib7Classes9MorphismsNReflexive_partial_app_morphismI47Corelib7Numbers7BinNums1N00C46Stdlib;setoid_ring>Algebra_syntax8equalityC46Stdlib;setoid_ring6Ncring;eq_notationK47Corelib7Numbers7BinNums1Z02C57Corelib7BinNums6PosDef3Pos3addC56Stdlib6ZArith6BinInt1Z7pos_subK47Corelib7Numbers7BinNums1Z03C56Stdlib6ZArith6BinInt1Z3mulC56Stdlib6ZArith6BinInt1Z3subC56Stdlib6ZArith6BinInt1Z3oppC46Stdlib;setoid_ring>Ncring_initial4ZopsC47Corelib7Classes9Morphisms?eq_proper_proxyC46Stdlib;setoid_ring6Ncring>ring_plus_compC46Stdlib;setoid_ring>Ncring_initial2ZrC47Corelib7Classes?RelationClasses8symmetryC47Corelib7Classes?RelationClasses<eq_SymmetricC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc9MallocRep;wz_unsignedC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc=F_malloc_free9sxv_rangeC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit6Malloc=F_malloc_free9sextw_sxv".
 Open Scope Z_scope.
 
 
@@ -52,7 +55,8 @@ Qed.
 
 
 Lemma sextw_sxv0 v : Z_to_bv 64 (bv_swrap 32 (sxv v + 0)) = wz (sxv v).
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). rewrite <- (wz_unsigned (sxv v)) at 1 by (apply sxv_range). apply sextw_sxv. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_MallocKit_A3 ()) [] "p%1p'2g0000S10g000Np,4CE__O1g0024p,4CE__O1g003TS11Q10g003nS12g004XS13g0056S14Q14Q14Q14Q14Q14g005[S15O1O1O1O1O1S16O1O1S17g006@S18g007YS19f1O1O1O2Q19f1O1O3g0097g00:1Q17O1S1:Q11Q1:O1S1;g00:TQ1:O1g00;DS1<Q17g00;jS1=Q13Q16O1S1>g00<QS1?Q19f2O1g00<nS1@O2S1AO2S1BO2Q1<Q17Q1=Q1>Q1?Q12Q17Q18Q19f2O1O1S1CO2S1DQ1@O2S1EO2S1FO2g00=LS1GQ10Q1:i201zpB1120S1Hg00>9S1IQ10Q1:Q11Q10O1Q1;O4S1Jg00>`S1KQ1HQ1Jg00?VS1LQ10Q1:Q1;g00@MS1MQ1:O1O4O3Q1<Q17O1Q1BQ1Fg00A<g00B7S1NQ10Q10pB1120Q11Q1NO1Q1IQ10Q10g00BUQ10g00CBQ10Q1@g00CjS1OQ15O1Q10Q10Q10Q10f1f0Q10Q10f1f2Q1Og00DHf1f0O2S1PO1g00DiS1Qf1f0O2i211yi222y'n011210003001012210122Q10Q10f1f2Q1Qf0f1O2g00EJQ1PO1n011210003001012210122i231xi242x'n011230003001012410124pB0121pB0123S1Rg00EhS1Sg00FES1Tg00FbS1UQ11Q10O1g00G?S1VO9O2Q11Q10O1O4S1WQ1=Q1GQ1NQ10Q10pB1120pB1000S1XQ1IQ1NQ10Q10pB1120Q11Q1NO1Q1WO4S1YQ1KQ1XQ1YQ1LQ1NQ10Q10pB1120Q1WQ1LQ10Q10Q11Q10O1Q1MQ10O1O4O4O3Q1=O4Q1>g00GhS1ZQ1NQ1>O2Q1AQ1Eg00HTQ10Q1@Q1OQ15O1Q1RQ1SQ1TQ1UQ11Q10O1Q1Vg00I?Q19f2O1Q1Dg00IfQ10Q11Q10O1g00JQQ10O1Q1DQ19f2O1f0O6Q1@Q1@Q1ZQ10Q1@O2O@O;O7Q1CQ1CQ1ZQ1:Q1CO2O9i255lemmapB0125g00K@p,4CE__Q19f1O1g00Lbp,4CE__f1O2O3g00NFp,4CE__f1O2O2i26<CEIL_RANGE__pB2126i271vpB0127o").
+Qed.
 Lemma sextw_sxv1 v : Z_to_bv 64 (bv_swrap 32 (sxv v)) = wz (sxv v).
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). rewrite <- (wz_unsigned (sxv v)) at 1 by (apply sxv_range). apply sextw_sxv'. Qed.
 

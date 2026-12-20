@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_sites.v, with its module paths and module names changed; 818 of its 926 lines of code are new or changed and 345 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 1482 of its 1577 lines of code are new or changed and 831 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/take_seg_kit.v; 295 of its 421 lines of code are new or changed and 1451 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* take_cgW: Theorem transport_take_cg_holds, the statement transport_take_cg_holds_stmt of lib/B/Prog/take_cg.v:
    the G-form caller-journal walk of take (transport/src/diginet_session.c:353-386) on fuzz_transport.asan-ubsan at
    0x8a160 = transportb_sigma TB_take (1376 bytes, frame 256).
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import TransportGCg TWorldG.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import TransportGRwB TWorldB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import m_set_cg diginet_body_check_cg take_cg.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import take_seg_model take_seg_run.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Prog.take_seg_model B.Prog.take_seg_run.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TSess0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.

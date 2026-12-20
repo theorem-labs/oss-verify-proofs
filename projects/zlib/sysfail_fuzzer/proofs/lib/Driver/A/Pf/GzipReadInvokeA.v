@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Mem Walk Cells FP SysStep RunConst ZBridge.
@@ -62,7 +63,7 @@ Lemma prepare D F FB R d0 s m c0 sv idx e g p fc :
   let d:=Model.rd39_d4 d0 in let c:=Model.rd39_c3 c0 (to_bytes (d_prog d0)) in
   Site.Row.ctx39 resv F FB sv -> dinv d0 -> arm_roomA d0 -> gz_roomSA d0 -> Site.Row.fcap39 d0 ->
   Site.Row.st39c OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA AI F FB R d s m c sv ->
-  DriverRuntimeKitA.kit m -> frm0 fc -> SA_A37_proof.src37 d c idx e g p ->
+  DriverRuntimeKitA.kit m -> frm0 fc -> ShadowGzipHandle.source d c idx e g p ->
   d_pc d0<=d_fe d0 -> 0<D<=ARM_STACK_A-SA_DS_FRAME ->
   exists la lib, ArmKitPA.mfSA 0 d0 d /\ dinv d /\
     Opened.MemInvAo OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA AI (arm_ctxA F FB) R d s m c la lib (wz (zt_errno (d_t d))) /\
@@ -105,6 +106,7 @@ Proof.
   pose proof (proj1 src) as pv.
   eapply (GzipReadReturnA.join F FB R d m g p len s6 s10 s11 resv d0 s m0 c sv idx e D la lib);
     try solve [eassumption].
+  apply GzipReadReturnA.reader_lift.
   assert (buf:GzReadSA.buf_preA C.gzc_sched_fpA C.gzc_errno_addrA C.gzc_sys_fpA p g io len m (LibBlkMapA.bmapA (d_blocks d) lib) tp).
   { destruct (Z.eq_dec len 0) as [->|positive].
     - split;[|split;[lia|intros x within;unfold GzReadP.in_buf in within;lia]].

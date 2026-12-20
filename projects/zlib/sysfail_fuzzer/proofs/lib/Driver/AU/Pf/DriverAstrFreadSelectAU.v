@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DriverAstrFreadLookupAU DriverAstrFreadOperandsAU DriverAstrRepAU.
 From Stdlib Require Import ZArith NArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
@@ -44,7 +45,7 @@ Theorem select {T:Type} F FB R (d:DS) s m c sv
     0<=byte<256 -> 0<=count<65536 -> 0<=p<2^64 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AFpZone.fpk (ac_L F) R Rx -> fpA F Rx -> MemInvAc LR HP AI (arm_ctxA F FB) Rx dx s mx cx ->
     (exists lo mid,dframeA F FB lo mid sv mx) -> dfkA FB mx -> presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx ->
     ArmKitPA.mfSA 0 d dx -> dinv dx -> frm0 fy -> d_h dx=d_h d -> d_t dx=d_t d ->
-    (match w with None=>p=0 | Some (idx,e)=>exists g,SA_A37_proof.src37 dx cx idx e g p end) ->
+    (match w with None=>p=0 | Some (idx,e)=>exists g,ShadowGzipHandle.source dx cx idx e g p end) ->
     impl Rx (body w (Z.to_N (byte mod 17)) (Z.to_N (count mod 4097)) overflow dx) s Q
       (MS (arm_regsSAU F FB (wz 2) ry (wz (ac_gp F)) (wz RATP_A) u0 u1 u2 (wz (Z.b2z overflow)) b1 b2 b3 b4 b5 b6 b7
         s6 (wz p) (wz (count mod 4097)) (wz byte) (wz ShadowA.SHB) (wz (V_A F)) u3 u4 u5 u6) frx (if p=?0 then wz SAU_DEPI else wz (AddrAUS.f_dsl_step+0x1160)) fy None mx (seg_rom image))) ->
@@ -72,6 +73,6 @@ Proof.
   - change 0 with (0+0). eapply ArmKitPA.mf_transA;eassumption || lia.
   - destruct w as [[idx e]|];[|exact found]. destruct found as (g & pv & slot & n & kind & payload & selected & pointed).
     exists g. split;[exact pv|]. split;[exact slot|]. split;[exact n|]. split;[exact kind|]. split;[exact payload|].
-    split;[now rewrite handles|]. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ArmStmtSA.pws in *. rewrite words;exact pointed.
+    split;[now rewrite handles|]. unfold ShadowGzipHandle.pointers in *. rewrite words;exact pointed.
 Qed.
 End Driver.

@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -32,12 +34,12 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
 Ltac2 kr_t_S9OpenFail () := KReplay.lz_vm "#$0XI47Corelib4Init5Peano2le00K!s@19Datatypes3nat02!sEA1C!sE;6lengthI45stdpp9bitvector;definitions2bv!tO/7Numbers7BinNums1N!tN/!sD38positive!sKI3C:9OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libNubsan_agrees_alloc_forced_only4UnpW:S9OpenFail8!s/'9of_blockAC8!tCtSpec5t_die!t'z?msg_cannot_open!vW~!vW33fs0I!yi;4list00C4ELinuxProcessSemantics5Riscv7Prelude5bvmap!y/G1!t?<6option0!ta35Logic2eq0!t{=!|,$0!whu6SymRun7vals_evC9!wbx;S9MainEntry2p1!t4u=SymExec2Sound4SX2S7regs_ok!z,~!z,4ENV!v`z?!t=,_defs3srA!uP~!uP37RC_a1_!x$~!x$/know_ok!}P;?!s<23Run<run_segments!v7u5WorldVSrcO_!sk$!sp9_repro1M?loaded!t_,!}nuRunCtx6rc_inp!t-|5rc_s!t,~rc_mb!|A~!|A0knAC56Stdlib6ZArith6BinInt1Z2leC!#?B?;bv_unsigned!#?I=Z02!}M~!}M3:path_facts!#9J73and!#9+v8PropExec3rdn!#C:13Nat3addK!#;MB!#Cs<3appK!#=M@2!wtA7Z_to_bv!wp@1!t2B1!yD<3add!#=[9x00!s]<6of_natI!wVuShapeAlg8realizes00K!#6<M6config01!yA~4mkst!zI~3fx!{P~c7seg_rom!~<~!~<36model!uK~c9u64_range!#5o=t!{m=pow!v-~!v-38path_l!#J`~!#J`3;openat_regs!|'~4getrK!#R;C!#4`2!#3{$4True01!#5h@4BvWfC5!~rJSys4Uapi8AT_FDCWDI!#6G>!#5H<5ldiffC6!tEM2Fs4OpenBopen_ignored_flagsK!#MM:!uqBD!#8[%_obligation_1!#E3J>Riscv!sE+:fetch_word!x}u9SymDriveX6ECALLW!z0vRefNodesArz_!{B&toolong!uF~X?is_ecall_!uO&!}x~!}x2=!#6D$_halted!#3A~!#3A2!tG&lazy!#@y+5Lists7ListDef6first!#Ay2!{@%8eq_ind_r!#B?6subC4!}'&9micromega;ZifyClasses;rew_iff_rev!#7h<max!sC=!t3E5mkrel!u587iff_sym!t,34Znat5Nat2Z7inj_iff!t3B6mkapp2!so+5!sn$8PeanoNa!v-,!t7=;inj_sub_max!t;B7!vU&!st>6inj_le!sH>9is_nonneg!v{<8max_spec!#Dv8or!#6T=>pow_po!t2'I!#8c<!sj=:pow!sf+!v04:ZM!v;,!s_$!|:$00K!sRM2!sR6=Ring!sU+5Psatz06!sOK4!sO67EnvRing3Pol!#;f-!#:E53!t6K2!u\N1!sR66VarMap1t!tA8!sD,!sbA2I!sD?!wP75Tauto8GFormula08I!ugC7!sQ'0C!su;5eKind!#dt<uni!t\?4kind!u`8!t|36!sJF5!sJF4K!ulL1!yg>5PExpr!sI8!st13Op2!tg8!sp24!sIE!#p,<!w,%!veG3!u#I1!#TNC2!soI3!yP<8B!tb&!sH6!|]-CZ!sT$Checker_sou!z,?bool!#sl=!sF%1!t@A=!t@0!sR6!|u&4find!#:{76!#=2$!sa+!#=l$4List9app_nil_r!sD7:!#>/$_ap!#_<u7SeqExec:rdn_!#?@%!#C[}9rd!sM&!vB3!#x]%t!#<3Ct!#=k?add!#>|Badd!|eE3!#i,~!#i,+u_small!t^E7!y072In!#ap~!#ap7nonul!#eUy!tD-9I!zM+!|[73not!#NMJ5State9TASK_SIZE!vQ~!vQ3D!vQ$below_task_size!tN~!tN3Aafter!#Ns&fail!vSQ<ENAMETOOLONG!#Ph}?!#Ph+empty!#Te73and!#{q3!sA%5False00!vy~!vy3G!xI7_lt!#t0N:valid_argv!w^Q7in!s\V6ENOENT".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.PropExec.fx0.
 Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.S9OpenFail_defs OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.S9OpenFail_tail2.S0OpenFail_tail OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.S9OpenFail_tail2.
 Import ListNotations.
 Open Scope bv_scope.
 Import SX2. Import SX2S.
-(* a worker port727 (): the entry pc as the launch block sees it. *)
+(* the entry pc as the launch block sees it. *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N SrcO_zlib_zlib_uncompress_fuzzer_repro.M.init_pc)) (only parsing).
 Local Notation RPH := SrcO_zlib_zlib_uncompress_fuzzer_repro.M.phdrs (only parsing).
 
@@ -64,7 +66,7 @@ Proof.
 Qed.
 
 Section OpenFail.
-  (* a worker port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
      the launch's channel reader (valid_input's in_channel_reader; LibWritev's premise). The start model is
      Run.init_config's (with_vdso over init_model); fs0 names its file system. *)
   Variable sp0 : word.
@@ -77,7 +79,7 @@ Section OpenFail.
   Variable mem0 : word -> option byte.
   Variable brk : word.
   Variable mbase : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   (* [comment removed for export] *)
   Variable lim : Z.
   Hypothesis Hav : in_argv inp = [a0s; path].
@@ -127,7 +129,7 @@ Section OpenFail.
     pose proof (argv_str_below_task_size inp mbase sp0 brk rdraw 1%nat Hlau ltac:(rewrite Hav; cbn; lia)) as H.
     unfold p1. rewrite Hav in H |- *. cbn [nth] in H. lia.
   Qed.
-  (* a worker port727 (): the strict form, for RefNodes.path_at's TASK_SIZE conjunct. *)
+  (* the strict form, for RefNodes.path_at's TASK_SIZE conjunct. *)
   Lemma path_below_task_size_lt :
     (bv_unsigned (p1 inp rdraw) + Z.of_nat (length path) < TASK_SIZE)%Z.
   Proof.

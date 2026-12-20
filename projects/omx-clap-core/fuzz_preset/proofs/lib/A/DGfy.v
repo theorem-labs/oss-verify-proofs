@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (4 lines name this file); 5 numerals changed. *)
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's MP delta to proofs/cgif/cgif_file_fuzzer/lib/DGfy.v (-> a working branch, file sha256 2dedfb4cdc6f) applied at A' by the 3-way merge of record (the internal file p2merge.sh): the DIface record and the call rules take the call memory MP, as lib/Reusable/MnEnq.v and lib/A/DGleafE.v now do. 0 conflicts; the added lines equal the source delta's; no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The arm of the frame-generic Deallocate walk whose thread quarantine cache's last batch has room (no new batch,
    no drain), over the interface DGif0.DIface.
 
@@ -36,7 +37,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import AImgA.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import ImgBaseDG.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import ADIfaceA.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoG.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require DGleafE.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Reusable.DGleafE.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
 (* `Require ErrnoG` reaches YA09, whose last non-local `Ltac Zify...flag ::=` leaves the Zify euclidean-division
    conversion OFF (YA09.v:3340).  This file's existing lia calls were written with it ON, so restore it here,

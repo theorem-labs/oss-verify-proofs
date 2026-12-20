@@ -80,6 +80,7 @@ Proof.
     ltac:(exists m;split;[exact kit|apply ASpPresSA.presFA_refl])) as (pre & _).
   eapply (After.join F FB R d m g p 0 s6 s10 s11 resv d0 s m0 c sv idx ent (D+80) la lib);
     try solve [eassumption|apply Site.handles|lia].
+  apply After.reader_lift.
   set (lb:=ac_lb F++la) in *. set (fk:=ac_fk (arm_ctxA F FB)) in *. set (top:=ac_s1 F) in *.
   set (q:=top-80). set (e:=zt_errno (d_t d)). set (cleared:=gz_error_m g 0 None None).
   pose proof opened as (_ & _ & _ & _ & _ & _ & library & _).

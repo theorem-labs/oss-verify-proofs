@@ -10,8 +10,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 Require LinuxProcessSemantics.LinuxProcessSem.Run LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Require OSSVerify.Core.Shapes OSSVerify.Core.ClassifierShapes.
 From OSSVerify.zlib.checksum_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.World Require Clb_checksum_fuzzer_ubsan SrcO_zlib_checksum_fuzzer_repro Src_zlib_checksum_fuzzer_repro TgtO_checksum_fuzzer_ubsan Tgt_checksum_fuzzer_ubsan.
-Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.ClsW.Rows.R_checksum_fuzzer_ubsan OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.S0Fuzz OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.Thm_checksum_ubsan_mr OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.U0Fuzz.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Clb_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require SrcO_zlib_checksum_fuzzer_repro Src_zlib_checksum_fuzzer_repro.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require TgtO_checksum_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_checksum_fuzzer_ubsan.
+Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.R_checksum_fuzzer_ubsan OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.S0Fuzz OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Thm_checksum_ubsan_mr OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.U0Fuzz.
 
 Module SpuriousCfgM <: LinuxProcessSemantics.EquivalenceDefinition.Equivalence.SPURIOUS_CFG.
   Definition cfg := LinuxProcessSemantics.LinuxProcessSem.Run.mkSpuriousCfg false true true true true true.
@@ -41,5 +44,5 @@ Theorem ubsan_cb_sound_holds : Statements.ubsan_cb_sound.
 Proof.
   unfold Statements.ubsan_cb_sound. rewrite <- world_plain_original_is_images, <- world_plain_is_images, <- world_ubsan_original_is_images, <- world_ubsan_is_images, <- world_classifier_b_ubsan_is_images.
   apply OSSVerify.Core.ClassifierShapes.classifies_patch_diff_sound_of_exact. rewrite OSSVerify.Core.ClassifierShapes.classifies_patch_diff_is_lps.
-  exact ((OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.ClsW.Rows.R_checksum_fuzzer_ubsan.cb_iff SpuriousCfgM.cfg (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.Thm_checksum_ubsan_mr.thm_of_fuzz (@OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.S0Fuzz.s0_fuzz) (@OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound.U0Fuzz.u0_fuzz)))).
+  exact ((OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.R_checksum_fuzzer_ubsan.cb_iff SpuriousCfgM.cfg (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Thm_checksum_ubsan_mr.thm_of_fuzz (@OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.S0Fuzz.s0_fuzz) (@OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.U0Fuzz.u0_fuzz)))).
 Qed.

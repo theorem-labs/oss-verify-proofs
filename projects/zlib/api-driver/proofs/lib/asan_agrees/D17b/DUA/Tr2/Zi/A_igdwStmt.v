@@ -16,6 +16,8 @@
      |d| bytes are d, the rest is junk.
    The machine contract is pc-inflate's A_igdStmt.agdA (proved by A_igdF.agdA_ok); its 64-byte frame and
    __asan_memcpy's stack make the stack IGDW_STACK_A. Statement only. NEW. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface InflateState InflateApi2 InflateCarDef.
@@ -66,14 +68,11 @@ Section IgdwStmt.
       (lp + 4 <= dp \/ dp + dcap <= lp) ->
       A_irwStmt.slice_okIA RNG m dp dcap -> A_irwStmt.slice_okIA RNG m lp 4 ->
       evtF psegs RNG
-        (fun ms' => let '(rcv, d) := InflateApi2.inflateGetDictionary_m ist in
-           A_irwStmt.zi_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
-             [(dp, dp + dcap); (lp, lp + 4)] IGDW_STACK_A m rcv
-             (fun m' => ZiRepA.srep_infA m' L HA pv z ist
-                        /\ rw_cells psegs m' lp [C4 (if rcv =? Z_OK then wz (zlength d) else jl)]
-                        /\ zlength d <= dcap /\ Forall (fun b => 0 <= b < 256) d
-                        /\ exists junk', rw_cells psegs m' dp [CB (length d) (Stdio.to_bytes d);
-                                                              CB (Z.to_nat (dcap - zlength d)) junk']) ms')
+        (Result.dictionary (InflateApi2.inflateGetDictionary_m ist)
+           (A_irwStmt.zi_retA F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           [(dp, dp + dcap); (lp, lp + 4)] IGDW_STACK_A m)
+           (fun n => ZiRepA.srep_infA n L HA pv z ist) (rw_cells psegs) C4 CB
+           zlength Stdio.to_bytes (fun x => wz x) Z_OK dp dcap lp jl)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz pv) (wz dp) (wz lp) a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (wz A_igdStmt.A_IGD) fc None m (seg_rom psegs)).

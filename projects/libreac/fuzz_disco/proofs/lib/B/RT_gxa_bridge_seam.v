@@ -15,17 +15,17 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Mem Bytes Cells Step.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Exec.
@@ -38,11 +38,11 @@ Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.RT_gxa_bridge.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
+Module BzP := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
 Module CJP := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.PropExec.
 Module CJS := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.MState.
 Module CJE := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.Exec.

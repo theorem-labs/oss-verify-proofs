@@ -65,6 +65,8 @@
    r16 (                   ,                    , ledger DEFL_BUF_2P31): deflate's input length and out_cap, and
    deflateParams' out_cap, are below 2^31 (the run instance's SAFE, Defl6h_M.dliveh, needs avail_in / avail_out below
    2^31; the driver's buffers are far smaller), as the inflate statements at         *)
+(* Modified by Theorem Labs, 2026-12. Share the stream return conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require ZIface DeflateState InflateState Deflate InflateHead.
@@ -136,12 +138,11 @@ Definition stk_apart (L : N -> option block) (pv : Z) (ds : deflate_state) (lo :
     only inside [W] and the stack below sp *)
 Definition zd_ret (F : bvmap 5 word) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (lo : Z) (W : list (Z * Z))
     (m : mem) (rcv : Z) (P : mem -> Prop) (ms' : machine_state) : Prop :=
-  exists (t0' t1' t2' a1 a2 a3 a4 a5 a6 a7 t3' t4' t5' t6' : word) (fc' : bv 32) (m' : mem),
-    ms' = MS (mkR ra sp gp tp t0' t1' t2' s0 s1 (Z_to_bv 64 rcv) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
-             F (ret_pc ra) fc' None m' (seg_rom psegs)
-    /\ frm0 fc' /\ -2^31 <= rcv < 2^31
-    /\ munch (W ++ [(lo, bv_unsigned sp)]) m m' /\ wmono psegs m m' /\ mem_inv psegs m' /\ stk psegs m' lo (bv_unsigned sp)
-    /\ P m'.
+  Result.returning MS mkR ret_pc frm0 F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+    (Z_to_bv 64 rcv) (seg_rom psegs)
+    (fun n => -2^31 <= rcv < 2^31 /\ Result.framed munch (wmono psegs) (mem_inv psegs) W lo sp m
+       (fun m' => stk psegs m' lo (bv_unsigned sp)
+          /\ P m') n) ms'.
 
 (** the four cursors of the z_stream at [pv] *)
 Definition zs_cursors (m : mem) (pv ni ai no ao : Z) : Prop :=
@@ -198,17 +199,13 @@ Section ZdStmt2DU.
       (forall m' : mem, munch (strm_ivls L pv ds ++ [(outp - 1, outp + out_cap); (lo, bv_unsigned sp)]) m m' ->
          trep m' t LA HA) ->
       evt psegs
-        (fun ms' => let '(ds', zr) := deflate_gm (gzh_of t ds) ds (mkZCall inb out_cap z) flush in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (strm_ivls L pv ds ++ [(outp, outp + out_cap)]) m
-             (zr_rc zr)
-             (fun m' => srep_def m' L HA pv (zr_strm zr) ds'
-                        /\ zs_cursors m' pv (inp + zr_consumed zr) (zlength inb - zr_consumed zr)
-                                         (outp + zlength (zr_output zr)) (out_cap - zlength (zr_output zr))
-                        /\ (exists junk', rw_cells psegs m' outp [CB (length (zr_output zr)) (to_bytes (zr_output zr)); CB (Z.to_nat (out_cap - zlength (zr_output zr))) junk'])
-                        /\ 0 <= zr_consumed zr <= zlength inb /\ zlength (zr_output zr) <= out_cap
-                        /\ Forall (fun b => 0 <= b < 256) (zr_output zr)
-                        /\ DeflateHdrpDef.HDRP (gzh_of t ds) ds')
-             ms')
+        (Result.output (deflate_gm (gzh_of t ds) ds (mkZCall inb out_cap z) flush)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (strm_ivls L pv ds ++ [(outp, outp + out_cap)]) m)
+           zr_rc zr_strm zr_output (fun n => srep_def n L HA pv)
+           (fun n => zs_cursors n pv) (rw_cells psegs) CB to_bytes
+           zlength outp out_cap (Some (inp, zlength inb, zr_consumed))
+           (fun n s => DeflateHdrpDef.HDRP (gzh_of t ds) s))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 flush) a2 a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATE) fc None m (seg_rom psegs)).
@@ -252,15 +249,13 @@ Section ZdStmt2DU.
          (forall l, gzh_name (gzh_of t ds) = Some l -> In 0 l) /\ (forall l, gzh_comment (gzh_of t ds) = Some l -> In 0 l)
          /\ (forall l, gzh_extra (gzh_of t ds) = Some l -> Z.land (gzh_extra_len (gzh_of t ds)) 65535 <= ZIface.zlength l)) ->
       evt psegs
-        (fun ms' => let '(ds', zr) := deflateParams_pm (gzh_of t ds) ds (mkZCall [] out_cap z) level strategy in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (strm_ivls L pv ds ++ [(outp, outp + out_cap)]) m
-             (zr_rc zr)
-             (fun m' => srep_def m' L HA pv (zr_strm zr) ds'
-                        /\ zs_cursors m' pv 0 0 (outp + zlength (zr_output zr)) (out_cap - zlength (zr_output zr))
-                        /\ (exists junk', rw_cells psegs m' outp [CB (length (zr_output zr)) (to_bytes (zr_output zr)); CB (Z.to_nat (out_cap - zlength (zr_output zr))) junk'])
-                        /\ zlength (zr_output zr) <= out_cap /\ Forall (fun b => 0 <= b < 256) (zr_output zr)
-                        /\ DeflateHdrpDef.HDRP (gzh_of t ds) ds')
-             ms')
+        (Result.output (deflateParams_pm (gzh_of t ds) ds (mkZCall [] out_cap z) level strategy)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (strm_ivls L pv ds ++ [(outp, outp + out_cap)]) m)
+           zr_rc zr_strm zr_output (fun n => srep_def n L HA pv)
+           (fun n => zs_cursors n pv) (rw_cells psegs) CB to_bytes
+           zlength outp out_cap None
+           (fun n s => DeflateHdrpDef.HDRP (gzh_of t ds) s))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 level) (Z_to_bv 64 strategy) a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATEPARAMS) fc None m (seg_rom psegs)).
@@ -275,9 +270,10 @@ Section ZdStmt2DU.
       (* r17 (            ,               ): the tuning ranges DeflateInv.cfg_ok asks *)
       (0 <= good <= 258 /\ 0 <= lazy <= 258 /\ 0 <= nice <= 258 /\ 0 <= chain <= 4096 /\ (ds_level ds <> 0 -> 1 <= chain)) ->
       evt psegs
-        (fun ms' => let '(ds', rcv) := deflateTune_m ds good lazy nice chain in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (blk_ivls L (def_blks ds)) m rcv
-             (fun m' => srep_def m' L HA pv z ds') ms')
+        (Result.update (deflateTune_m ds good lazy nice chain)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (blk_ivls L (def_blks ds)) m)
+           (fun n => srep_def n L HA pv z))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 good) (Z_to_bv 64 lazy) (Z_to_bv 64 nice)
                  (Z_to_bv 64 chain) a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATETUNE) fc None m (seg_rom psegs)).
@@ -298,9 +294,10 @@ Section ZdStmt2DU.
       (* r15: with the byte below dp, as deflate_stmtU's input *)
       (forall a, dp - 1 <= a < dp + zlength d -> ~ fp_strm pv a /\ ~ fp_blks L (def_blks ds) a) ->
       evt psegs
-        (fun ms' => let '(ds', zr) := Api14.deflateSetDictionary14_m ds (mkZCall [] 0 z) d in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (strm_ivls L pv ds) m (zr_rc zr)
-             (fun m' => srep_def m' L HA pv (zr_strm zr) ds') ms')
+        (Result.stream (Api14.deflateSetDictionary14_m ds (mkZCall [] 0 z) d)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (strm_ivls L pv ds) m)
+           zr_rc zr_strm (fun n => srep_def n L HA pv))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 dp) (Z_to_bv 64 (zlength d)) a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATESETDICTIONARY) fc None m (seg_rom psegs)).
@@ -319,13 +316,11 @@ Section ZdStmt2DU.
       (lp + 4 <= dp \/ dp + dcap <= lp) ->
       ds_strstart ds + ds_lookahead ds <= ds_high_water ds ->   (* DEQs r3: patch 13x's guard, false at the call *)
       evt psegs
-        (fun ms' => let '(rcv, d) := deflateGetDictionary_m ds in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo [(dp, dp + dcap); (lp, lp + 4)] m rcv
-             (fun m' => srep_def m' L HA pv z ds
-                        /\ rw_cells psegs m' lp [C4 (if rcv =? Z_OK then Z_to_bv 64 (zlength d) else jl)]
-                        /\ zlength d <= dcap /\ Forall (fun b => 0 <= b < 256) d
-                        /\ exists junk', rw_cells psegs m' dp [CB (length d) (to_bytes d); CB (Z.to_nat (dcap - zlength d)) junk'])
-             ms')
+        (Result.dictionary (deflateGetDictionary_m ds)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           [(dp, dp + dcap); (lp, lp + 4)] m)
+           (fun n => srep_def n L HA pv z ds) (rw_cells psegs) C4 CB
+           zlength to_bytes (Z_to_bv 64) Z_OK dp dcap lp jl)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 dp) (Z_to_bv 64 lp) a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATEGETDICTIONARY) fc None m (seg_rom psegs)).
@@ -338,9 +333,10 @@ Section ZdStmt2DU.
       srep_def m L HA pv z ds -> zd_pre m lo sp ra fc -> stk_apart L pv ds lo sp ->
       ArmStmtP.prelro_cells0 m -> ATOP <= lo -> (pv + 112 <= AddrU.img_lo \/ AddrU.img_hi <= pv) ->
       evt psegs
-        (fun ms' => let '(ds', zr) := Api14.deflateReset14_m ds (mkZCall [] 0 z) in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (strm_ivls L pv ds) m (zr_rc zr)
-             (fun m' => srep_def m' L HA pv (zr_strm zr) ds') ms')
+        (Result.stream (Api14.deflateReset14_m ds (mkZCall [] 0 z))
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (strm_ivls L pv ds) m)
+           zr_rc zr_strm (fun n => srep_def n L HA pv))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) a1 a2 a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATERESET) fc None m (seg_rom psegs)).
@@ -359,9 +355,10 @@ Section ZdStmt2DU.
          lemma under this statement reads it at 1.4, and the decided guard does not give it. *)
       ds_lookahead ds = 0 ->
       evt psegs
-        (fun ms' => let '(ds', zr) := Api14.deflateResetKeep14_m ds (mkZCall [] 0 z) in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (strm_ivls L pv ds) m (zr_rc zr)
-             (fun m' => srep_def m' L HA pv (zr_strm zr) ds') ms')
+        (Result.stream (Api14.deflateResetKeep14_m ds (mkZCall [] 0 z))
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (strm_ivls L pv ds) m)
+           zr_rc zr_strm (fun n => srep_def n L HA pv))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) a1 a2 a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATERESETKEEP) fc None m (seg_rom psegs)).
@@ -376,9 +373,10 @@ Section ZdStmt2DU.
       srep_def m L HA pv z ds -> zd_pre m lo sp ra fc -> stk_apart L pv ds lo sp ->
       0 < hid -> HA hid = Some hp -> 0 < hp < 2^64 ->
       evt psegs
-        (fun ms' => let '(ds', rcv) := deflateSetHeader_m ds hid in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (blk_ivls L (def_blks ds)) m rcv
-             (fun m' => srep_def m' L HA pv z ds') ms')
+        (Result.update (deflateSetHeader_m ds hid)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (blk_ivls L (def_blks ds)) m)
+           (fun n => srep_def n L HA pv z))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 hp) a2 a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATESETHEADER) fc None m (seg_rom psegs)).
@@ -393,9 +391,10 @@ Section ZdStmt2DU.
       (* r17 (            ,                       ): a checked state is at INIT or GZIP *)
       (Deflate.deflateStateCheck ds = false -> ds_status ds = INIT_STATE \/ ds_status ds = GZIP_STATE) ->
       evt psegs
-        (fun ms' => let '(ds', rcv) := Api14.deflatePrime14_m ds bits value in
-           zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (blk_ivls L (def_blks ds)) m rcv
-             (fun m' => srep_def m' L HA pv z ds') ms')
+        (Result.update (Api14.deflatePrime14_m ds bits value)
+           (zd_ret F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+           (blk_ivls L (def_blks ds)) m)
+           (fun n => srep_def n L HA pv z))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 pv) (Z_to_bv 64 bits) (Z_to_bv 64 value) a3 a4 a5 a6 a7
                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 U_DEFLATEPRIME) fc None m (seg_rom psegs)).

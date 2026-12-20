@@ -4,6 +4,7 @@
                                *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Return.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP Require AddrP.
 (* tablify: table AddrEP.v md5                                  *)
@@ -65,16 +66,7 @@ Proof using. vm_compute. reflexivity. Qed.
 
 (* [comment removed for export] *)
 Lemma land_of_ret_ok : forall ra : word, ret_ok ra -> Z.land (bv_unsigned ra) (-2) = bv_unsigned ra.
-Proof using.
-  intros ra H. unfold ret_ok, SeqExec.v_jalr, jalr_tgtZ in H. rewrite Z.add_0_r in H.
-  apply (f_equal bv_unsigned) in H. rewrite Z_to_bv_unsigned in H.
-  pose proof (u64_range ra) as B.
-  assert (R0 : 0 <= Z.land (bv_unsigned ra) (-2)) by (apply Z.land_nonneg; lia).
-  assert (R : Z.land (bv_unsigned ra) (-2) < 2 ^ 64).
-  { apply Z_bounded_by_bits; [lia | exact R0 |].
-    intros k Hk. rewrite Z.land_spec, (Z_testbit_high 64 (bv_unsigned ra) k) by lia. reflexivity. }
-  rewrite bv_wrap_small in H; [exact H|]. unfold bv_modulus. lia.
-Qed.
+Proof using. exact Return.aligned. Qed.
 
 Theorem itable_run6p_ok : itable_run6p.
 Proof using.

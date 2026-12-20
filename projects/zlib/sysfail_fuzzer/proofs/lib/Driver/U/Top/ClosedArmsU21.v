@@ -1,4 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateInit Require StartInflateUbsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Copy Require InflateUbsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsUbsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd Require ZdLawsHAU.
 From Stdlib Require Import NArith.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
@@ -7,7 +10,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzCloseRunNoWf
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require ArmStmtSU LibRepP RF_mallocE RF_free_spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require ZtTfpSU A_noteGOU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require F_vfprintf.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiInit2UE ZiMarkUE ZiCopyClosedUE.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require inflateInit2_siteOSU_proof
   want_inf_tail_stmtOSU_proof want_inf_site_stmtOSU_proof inflateMark_siteOSU_proof
   icopy_call_siteSU_proof zalloc_siteA_r2_proof.
@@ -33,7 +35,7 @@ Proof.
           | eapply want_inf_tail_stmtOSU_proof.want_inf_tail_stmtOSU_proof;
             first [ exact A_noteGOU.note_siteGSU_proof | exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf.F_vfprintf.towrite_proof
                   | eapply inflateInit2_siteOSU_proof.inflateInit2_siteOSU_proof;
-                    first [ pending | exact (ZiInit2UE.init2_U_e_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_free_spec.rfree_spec_proof) ] ] ].
+                    first [ pending | exact StartInflateUbsan.window ] ] ].
 Qed.
 
 Lemma slot_inf_U : @AsmArmsU_20.P_20_LR_SLOT_INF rc.
@@ -44,7 +46,7 @@ Proof.
   eapply inflateMark_siteOSU_proof.inflateMark_siteOSU_proof
     with (srep_inf := SINF) (trep := TREP) (tfp := TFP) (hfp := ZtTfpSU.hfp);
     first [ exact asm_frame_s | exact asm_vm | exact slot_inf_U
-          | exact ZiMarkUE.mark_U_e | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.LibRepP.lr_zstrm_ok; repkit ].
+          | exact BitsUbsan.mark_e | eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.LibRepP.lr_zstrm_ok; repkit ].
 Qed.
 
 Definition arm_21_U := @AsmArmsU_21.arm_21_U rc ClosedArmsU27.kill_U want_inf_U mark_U.
@@ -58,7 +60,7 @@ Qed.
 Lemma icopy_U : @AsmArmsU_23.P_23_IC rc.
 Proof.
   eapply icopy_call_siteSU_proof.icopy_call_siteSU_proof;
-    first [ pending | exact (ZiCopyClosedUE.zi_copy_U_e_ok OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_mallocE.rmalloc_spec_e) ].
+    first [ pending | exact (InflateUbsan.copy OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.RF_mallocE.rmalloc_spec_e) ].
 Qed.
 
 Definition arm_23_U := @AsmArmsU_23.arm_23_U rc ClosedArmsU27.kill_U want_inf_U zalloc_U icopy_U.

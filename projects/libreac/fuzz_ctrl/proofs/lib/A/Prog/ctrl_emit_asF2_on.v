@@ -28,9 +28,9 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib RcPorts RcPortsLib RcBox RcSynth RcLay
   RcLayLib RcFin RcFinLib RcEmit RcEmitLib RcAsan RcAsanLib.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT asan_stack_malloc_c RcAsanFP RcAsanFPLib
-  asan_memcpy_c asan_memset_c ctrl_lay_block_c reac_braid_encode_ns0_c ctrl_finish_c reac_box_model_block_c
-  ctrl_emit_as_c ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Prog.RcAsanRT A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
+  A.Prog.asan_memcpy_c A.Prog.asan_memset_c A.Prog.ctrl_lay_block_c A.Prog.reac_braid_encode_ns0_c A.Prog.ctrl_finish_c A.Prog.reac_box_model_block_c
+  A.Prog.ctrl_emit_as_c B.Prog.ImgBounds.
 (* Kept qualified: the route (C) contract texts of the two helpers and their shadow regions, the region itself, and
    the cut-form stretches whose shadow-free lemmas this file reuses. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require rng_asan sh_word_on asan_memcpy_c_on asan_memset_c_on

@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 186 of its 223 lines of code are new or changed and 359 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F27.v, with its module paths and module names changed; 583 of its 701 lines of code are new or changed and 105 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
@@ -36,11 +37,11 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells B.Tk.UL.Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
@@ -59,11 +60,11 @@ Module LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
 Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LPE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
-Module ULMemF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
+Module ULMemF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
-Module F27UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
+Module F27UE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
 
 (* The UL engine's evt from the lib.Lib one: both are msteps of `ms_svc_pending ms = None /\ step = MachineOk ms'`
    (Seg/F10F.v f10F_ul_of_lib). Tac_slot.sl_run takes the UL form, this file's old form gives the lib.Lib one. *)
@@ -74,41 +75,41 @@ Proof.
   eapply F27UE.msteps_cons; [exact Hs | exact IH].
 Qed.
 Section RunF.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 
 (* F27.f27_mkR_of_expand with lib.Lib's mkR (the register map StepF reads). *)
 Lemma f27F_mkR_of_expand : forall regs, Regs6ss.mkR_of regs =
-  LFr.mkR (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 1)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 5)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 6)
-  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 7)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 10)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 11)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 12)
-  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 13)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 14)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 15)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 16)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 17)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18)
-  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 20)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24)
-  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 25)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 27)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 28)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 29)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 30)
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 31).
+  LFr.mkR (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 1)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 5)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 6)
+  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 7)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 10)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 11)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 12)
+  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 13)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 14)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 15)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 16)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 17)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18)
+  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 20)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24)
+  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 25)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 27)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 28)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 29)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 30)
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 31).
 Proof. intros regs. reflexivity. Qed.
 
 (* F27.f27_slti0 over lib.Lib's PropExec.v_slti: `slti a1,s4,0` with s4 = u >= 0 gives 0. *)
@@ -125,44 +126,44 @@ Lemma f27_r0_run_F : forall (regs : bvmap 5 word) (mem : word -> option byte) (A
   rng RNG (A1 + 136) 8 ->
   evtF rsegs RNG
     (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
        (pc' = Z_to_bv 64 0x8265c /\ mem' = mem /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 20 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 20 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 20 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 20 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
     (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs)).
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros regs mem A1 fr phi u RNG Hs9 Hs4 Ha0 H91 H22 Hu63 RD136 R136.
   cbv beta delta [ULMemF.wa] in RD136.
@@ -170,7 +171,7 @@ Proof.
   f27_slot Hs9. f27_slot Hs4. f27_slot Ha0. f27_slot H91. f27_slot H22.
   (* 0x82604 bne a0,s4: both counts are u, not taken *)
   OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.step.
-    f27_br false ltac:(rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.bv_eqb_refl; reflexivity).
+    f27_br false ltac:(rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.bv_eqb_refl; reflexivity).
   (* 0x82608 seqz a0,s9 ; 0x8260c slti a1,s4,0 ; 0x82610 li a2,-7 *)
   OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.step.
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.step.
@@ -211,35 +212,35 @@ Lemma f27_rm_run_F : forall (regs : bvmap 5 word) (mem : word -> option byte) (A
   rng RNG (fr + 128) 4 -> rng RNG (fr + 132) 4 -> rng RNG (fr + 136) 4 ->
   evtF rsegs RNG
     (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
        (pc' = Z_to_bv 64 0x82750 /\ mem' = mem /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
     (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs)).
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros regs mem A1 fr RNG Hs9 Hs4 Ha0 H91 RD136 RD176 RD0 RD4 RD8 R136 R176 RP0 RP4 RP8.
   cbv beta delta [ULMemF.wa] in RD136, RD176, RD0, RD4, RD8.
@@ -284,44 +285,44 @@ Lemma f27_r0_run_of_F_bounded : forall (regs : bvmap 5 word) (mem : word -> opti
   0 <= A1 + 136 -> A1 + 136 + 8 <= 2 ^ 64 ->
   LE.evt rsegs
     (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
        (pc' = Z_to_bv 64 0x8265c /\ mem' = mem /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 20 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 20 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 20 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 20 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
     (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs)).
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros regs mem A1 fr phi u Hs9 Hs4 Ha0 H91 H22 Hu63 RD136 B0 B1.
   eapply evtF_evt, (f27_r0_run_F regs mem A1 fr phi u RNG_all); try assumption.
@@ -347,35 +348,35 @@ Lemma f27_rm_run_of_F_bounded : forall (regs : bvmap 5 word) (mem : word -> opti
   0 <= fr + 136 -> fr + 136 + 4 <= 2 ^ 64 ->
   LE.evt rsegs
     (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
        (pc' = Z_to_bv 64 0x82750 /\ mem' = mem /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+        OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
     (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs)).
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs)).
 Proof.
   intros regs mem A1 fr Hs9 Hs4 Ha0 H91 RD136 RD176 RD0 RD4 RD8
     B0 B1 B2 B3 B4 B5 B6 B7 B8 B9.
@@ -393,44 +394,44 @@ Lemma f27_r0_run_of_F_bounded_shape :
    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.le8 (Z_to_bv 64 (fr + 128))) ->
    LE.evt rsegs
      (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
         (pc' = Z_to_bv 64 0x8265c /\ mem' = mem /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 20 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 20 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 20 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 20 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
      (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs))) ->
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs))) ->
   (forall (regs : bvmap 5 word) (mem : word -> option byte) (A1 fr phi u : Z),
    rg regs 25 0 -> rg regs 20 u -> rg regs 10 u -> rg regs 9 A1 -> rg regs 22 (phi + 18) ->
    0 <= u < 2 ^ 63 ->
@@ -439,44 +440,44 @@ Lemma f27_r0_run_of_F_bounded_shape :
    0 <= A1 + 136 -> A1 + 136 + 8 <= 2 ^ 64 ->
    LE.evt rsegs
      (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
         (pc' = Z_to_bv 64 0x8265c /\ mem' = mem /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 20 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 20 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 20 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 20 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 16 = Z_to_bv 64 0))
      (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-       (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs))).
+       (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs))).
 Proof.
   intros H. intros. eapply H; eassumption.
 Qed.
@@ -496,35 +497,35 @@ Lemma f27_rm_run_of_F_bounded_shape :
    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.le4 (Z_to_bv 64 (-7))) ->
    LE.evt rsegs
      (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
         (pc' = Z_to_bv 64 0x82750 /\ mem' = mem /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
      (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs))) ->
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs))) ->
   (forall (regs : bvmap 5 word) (mem : word -> option byte) (A1 fr : Z),
    rg regs 25 (-1) -> rg regs 20 (-1) -> rg regs 10 (-1) -> rg regs 9 A1 ->
    ov_read_bytes rsegs mem (ULMemF.wa (A1 + 136)) 8 = Some
@@ -544,35 +545,35 @@ Lemma f27_rm_run_of_F_bounded_shape :
    0 <= fr + 136 -> fr + 136 + 4 <= 2 ^ 64 ->
    LE.evt rsegs
      (fun ms => exists R pc' mem', ms = LM.MS R fp_regs pc' fp_csr None mem'
-     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs) /\
+     (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs) /\
         (pc' = Z_to_bv 64 0x82750 /\ mem' = mem /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64)))
      (LM.MS (Regs6ss.mkR_of regs) fp_regs (Z_to_bv 64 0x82604) fp_csr None mem
-       (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom rsegs))).
+       (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom rsegs))).
 Proof.
   intros H. intros. eapply H; eassumption.
 Qed.
@@ -636,11 +637,11 @@ Proof.
   rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.length_le8 in HB136b.
     change (Z.of_nat 8) with 8 in HB136b.
   (* the FRA spill base A and the B7K base A1 are the same register, so they are the same Z *)
-  assert (HA9 : forall A2, OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 = Z_to_bv 64 A2
+  assert (HA9 : forall A2, OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 = Z_to_bv 64 A2
     -> - 408 <= A2 -> A2 < 2 ^ 64 -> A2 = A).
   { intros A2 H2 Hlo2 Hhi2. unfold rg in Hr9. rewrite H2 in Hr9.
     apply (f_equal (@bv_unsigned 64)) in Hr9.
-      rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit_wrap in Hr9.
+      rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit_wrap in Hr9.
     Z.div_mod_to_equations. lia. }
   assert (EA1 : A1 = A) by (apply HA9; [unfold rg in H91; exact H91 | lia | lia]).
   destruct (Z.eq_dec (t_rp (g_in g) j) 0) as [Er|Er].
@@ -650,40 +651,40 @@ Proof.
     rewrite Er in Hs9.
     apply (sl_run regs (Z_to_bv 64 0x82604) mem md
       (fun R pc' mem' => pc' = Z_to_bv 64 0x8265c /\ mem' = mem /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 20 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 20 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 16 = Z_to_bv 64 0)
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 20 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 20 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 7 = Z_to_bv 64 (fr + 128) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 10 = Z_to_bv 64 (phi + 26) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 14 = Z_to_bv 64 (phi + 26) /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 15 = Z_to_bv 64 12 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 11 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 12 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 13 = Z_to_bv 64 0 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 16 = Z_to_bv 64 0)
       (Post B APIf ra g)).
     + exact Hhalt.
     + (* the inline run of F27.v:178-191, as this file's old form *)
@@ -743,31 +744,31 @@ Proof.
     rewrite Er' in Hs9. rewrite Eu in Hs4, Ha0.
     apply (sl_run regs (Z_to_bv 64 0x82604) mem md
       (fun R pc' mem' => pc' = Z_to_bv 64 0x82750 /\ mem' = mem /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 2 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 3 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 3 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 4 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 4 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 8 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 8 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 9 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 9 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 19 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 19 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 26 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 26 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 21 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 21 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 22 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 22 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 23 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 23 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 24 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 24 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 18 =
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr regs 18 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64))
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 2 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 3 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 3 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 4 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 4 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 8 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 8 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 9 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 9 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 19 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 19 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 26 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 26 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 21 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 21 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 22 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 22 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 23 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 23 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 24 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 24 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 18 =
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr regs 18 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.getr R 25 = Z_to_bv 64 (fr + 64))
       (Post B APIf ra g)).
     + exact Hhalt.
     + (* the inline run of F27.v:238-255, as this file's old form *)

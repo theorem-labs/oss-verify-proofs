@@ -14,6 +14,7 @@
     (uncompress2's 1-byte buf at Fr + 176 when *destLen = 0) with its acc / wr_at and apart from the stream.
     Both act arms stay: at destLen 0 the run may still ask for the window (RtU2Arm.u2win_eq0). *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Input Segment Private.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import ITree Nodes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Prelim Canon Stdio Prog.
@@ -106,10 +107,11 @@ Definition inflate_JdMstmtRW : Prop :=
             /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
                  ([(S, S + ZS_SIZEOF); (Q, Q + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksN w As (i_wszA is))) m m'
-            /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (Q + zlength bs) ao' (i_total_out za is') p1' p2')
-            /\ ni' = P + (zlength inp - ai')
-            /\ zr_iA R m' S (i_chunksN w' As (i_wszA is')) is'
-            /\ bytes_at asegs m' Q (to_bytes (zstore old 0 bs)))
+            /\ Input.receive
+              (fun i b t o c z => rw_cells asegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunksN w' As (i_wszA is')) is') m'
+              P (zlength inp) ni' ai' (i_total_in za is') Q (zlength bs) ao' (i_total_out za is')
+              (fun xs => bytes_at asegs m' Q (to_bytes xs)) zstore old bs)
           /\ Permutation (rt_live RT Σ') (i_chunksN w' As (i_wszA is') ++ base) /\ rt_frames RT Σ' = rt_frames RT Σ
           /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_vsh RT Σ' = rt_vsh RT Σ
           /\ rt_credit RT Σ - (if i_wantsPA_fl fl inp is aout w then mcost (i_wszPA fl inp is aout) else 0)
@@ -147,10 +149,11 @@ Definition inflate_JdMstmtW : Prop :=
             /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
                  ([(S, S + ZS_SIZEOF); (U + no, U + no + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
-            /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (U + no + zlength bs) ao' (i_total_out za is') p1' p2')
-            /\ (rc = Z_OK -> ni' = C + i_total_in za is')
-            /\ zr_iA R m' S (i_chunks w' As) is'
-            /\ bytes_at asegs m' U (to_bytes (zstore uc no bs)))
+            /\ Segment.pull
+              (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunks w' As) is') m'
+              C ni' ai' U no (zlength bs) ao' (i_total_in za is') (i_total_out za is') rc Z_OK
+              (fun xs => bytes_at asegs m' U (to_bytes xs)) zstore uc bs)
           /\ rt_live RT Σ' = i_chunks w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
           /\ rt_vsh RT Σ' = rt_vsh RT Σ
           /\ rt_credit RT Σ - (match w with None => mcost (z_wsize za) | Some _ => 0 end)
@@ -205,10 +208,11 @@ Definition inflate_JdMstmtRWE : Prop :=
             /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
                  ([(S, S + ZS_SIZEOF); (Q, Q + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunksN w As (i_wszA is))) m m'
-            /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (Q + zlength bs) ao' (i_total_out za is') p1' p2')
-            /\ ni' = P + (zlength inp - ai')
-            /\ zr_iA R m' S (i_chunksN w' As (i_wszA is')) is'
-            /\ bytes_at asegs m' Q (to_bytes (zstore old 0 bs)))
+            /\ Input.receive
+              (fun i b t o c z => rw_cells asegs m' S (zs_pub i b t o c z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunksN w' As (i_wszA is')) is') m'
+              P (zlength inp) ni' ai' (i_total_in za is') Q (zlength bs) ao' (i_total_out za is')
+              (fun xs => bytes_at asegs m' Q (to_bytes xs)) zstore old bs)
           /\ rt_live RT Σ' = i_chunksN w' As (i_wszA is') ++ base /\ rt_frames RT Σ' = rt_frames RT Σ
           /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_vsh RT Σ' = rt_vsh RT Σ
           /\ rt_credit RT Σ - (if i_wantsPA_fl fl inp is aout w then mcost (i_wszPA fl inp is aout) else 0)
@@ -248,10 +252,11 @@ Definition inflate_JdMstmtWI : Prop :=
             /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
             /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
                  ([(S, S + ZS_SIZEOF); (U + no, U + no + aout)] ++ map (fun c => (fst c, fst c + snd c)) (i_chunks w As)) m m'
-            /\ rw_cells asegs m' S (zs_pub ni' ai' (i_total_in za is') (U + no + zlength bs) ao' (i_total_out za is') p1' p2')
-            /\ (rc = Z_OK -> ni' = C + i_total_in za is')
-            /\ zr_iA R m' S (i_chunks w' As) is'
-            /\ bytes_at asegs m' U (to_bytes (zstore uc no bs)))
+            /\ Segment.pull
+              (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+              (Private.shadow in_live (Zlib_iface.zr_iA R) (Zlib_iface.zr_iA_frame R) S (i_chunks w' As) is') m'
+              C ni' ai' U no (zlength bs) ao' (i_total_in za is') (i_total_out za is') rc Z_OK
+              (fun xs => bytes_at asegs m' U (to_bytes xs)) zstore uc bs)
           /\ rt_live RT Σ' = i_chunks w' As ++ base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
           /\ rt_vsh RT Σ' = rt_vsh RT Σ
           /\ rt_credit RT Σ - (match w with None => mcost (z_wsize za) | Some _ => 0 end)

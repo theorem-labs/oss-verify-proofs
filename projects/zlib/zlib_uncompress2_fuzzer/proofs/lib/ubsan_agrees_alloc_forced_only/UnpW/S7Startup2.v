@@ -12,7 +12,7 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -29,15 +29,15 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import SrcO_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import StartupTac ArgvEnv RefLayout. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import S7Img S7StartupDefs S7_code_18000_19000.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import LiaFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import StartupTac ArgvEnv RefLayout. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require Import S7Img S7StartupDefs S7_code_18000_19000.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 #[local] Existing Instance PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require L10Walk.
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require L10Walk.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step.
 (* [comment removed for export] *)
 
 Abbreviation SEGS := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments.
@@ -162,7 +162,7 @@ Section P3.
           ltac:(apply rd_envp_null) ltac:(apply bytes_le_to_Z_8).
         sv F_18808 D_18808 (Z_to_bv 64 (E + 8 * Z.of_nat (length ev) + 8)).
         stepb_ft F_1880c D_1880c ltac:(pin; cond_compute).
-        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
       apply Hk0; [gres; reflexivity | gres; reflexivity | solve_regs_agree].
     - assert (Hk : (k < length ev)%nat) by lia.
       pose proof (cat_envp_ptr_nz Sv48 inp mbase RPH ENT sp0 brk rdraw Hvl Hlau Hsp_lo' Hsp_hi' k Hk) as Hnz.
@@ -171,7 +171,7 @@ Section P3.
           ltac:(apply rd_envp; exact Hk) ltac:(apply bytes_le_to_Z_8).
         sv F_18808 D_18808 (Z_to_bv 64 (E + 8 * Z.of_nat (S k))).
         stepb_tk F_1880c D_1880c ltac:(pin; apply c_eq_0_false; exact Hnz).
-        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
       eapply (IH (S k)); [lia | gres; reflexivity |].
       intros regs' H9' H10' Hag. apply Hk0; [exact H9' | exact H10' |].
       eapply regs_agree_trans; [|exact Hag]. solve_regs_agree.
@@ -249,7 +249,7 @@ Section P3.
           ltac:(eapply rdn_addr; [apply (rd_argv0_byte _ _ j); [lia | subst j; rewrite app_nth2 by lia; rewrite Nat.sub_diag; reflexivity] | f_equal; lia]).
         stepb_ft F_188cc D_188cc ltac:(pin; cond_compute).
         stepb_ft F_188d0 D_188d0 ltac:(pin; cond_compute).
-        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
       apply Hk0; [gres; pin; f_equal; lia | solve_regs_agree].
     - assert (Hjlt : (j < length s)%nat).
       { pose proof (f_equal (@length byte) Hskip) as HL. rewrite length_skipn in HL. cbn in HL. lia. }
@@ -269,7 +269,7 @@ Section P3.
           stw F_188c0 D_188c0 (Z_to_bv 64 0x93238) (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat j + 1)) ltac:(ok_data).
           rewrite wbytes_shadow by (rewrite ?length_N_to_le_bytes; rewrite ?length_N_to_le_bytes; first [reflexivity | region_side]).
           sv F_188c4 D_188c4 (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat (S j) + 1)).
-          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
         replace (bv_unsigned pn + Z.of_nat j + 1)%Z with (bv_unsigned pn + Z.of_nat (S j))%Z by lia.
         eapply (IH (S j) (S j)); [exact Hskip' | lia | lia | gres; pin; reflexivity | gres; reflexivity | gres; pin; reflexivity |].
         intros regs' H11' Hag. apply Hk0; [exact H11'|].
@@ -280,7 +280,7 @@ Section P3.
           stepb_ft F_188cc D_188cc ltac:(pin; rewrite c_eq_byte47; exact Eb).
           stepb_tk F_188d0 D_188d0 ltac:(pin; apply c_eq_byte0; exact Hbnz).
           sv F_188c4 D_188c4 (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat (S j) + 1)).
-          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
         eapply (IH (S j) acc); [exact Hskip' | lia | lia | gres; pin; reflexivity | gres; reflexivity | gres; pin; reflexivity |].
         intros regs' H11' Hag. apply Hk0; [exact H11'|].
         eapply regs_agree_trans; [|exact Hag]. solve_regs_agree.
@@ -326,7 +326,7 @@ Section P3.
     ld_step F_187fc D_187fc (word_to_le_bytes 8 (Z_to_bv 64 0x72ef0)) (Z_to_bv 64 0x72ef0)
       ltac:(rd_img img_21ab8_8) ltac:(apply bytes_le_to_Z_8).
     stw F_18800 D_18800 (Z_to_bv 64 0x72ef0) (Z_to_bv 64 (bv_unsigned sp0 + 16 + 8 * Z.of_nat (length av))) ltac:(ok_data).
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     (* [comment removed for export] *)
     eapply (envp_loop G HG (length ev) 0); [lia | gres; pin; f_equal; lia |].
     intros regs1 H9a H10a Hag1.
@@ -579,7 +579,7 @@ Section P3.
     stw F_188b4 D_188b4 (Z_to_bv 64 0x93238) (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat 0)) ltac:(ok_data).
     sn F_188b8 D_188b8.   (* [comment removed for export] *)
     sn F_188bc D_188bc.   (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     (* [comment removed for export] *)
     eapply (prog_loop G HG s 0 0); [reflexivity | lia | lia | gres; reflexivity | gres; reflexivity | gres; reflexivity |].
     intros regs2 H11b Hag2.
@@ -587,7 +587,7 @@ Section P3.
     eapply HG.
     { sv F_188d4 D_188d4 (Z_to_bv 64 (bv_unsigned sp0 - 368)).   (* [comment removed for export] *)
       sn F_188d8 D_188d8.   (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk.
     - gres; bveq.
     - gres; exact H2b.
@@ -603,7 +603,7 @@ Section P3.
     ld_step F_187fc D_187fc (word_to_le_bytes 8 (Z_to_bv 64 0x72ef0)) (Z_to_bv 64 0x72ef0)
       ltac:(rd_img img_21ab8_8) ltac:(apply bytes_le_to_Z_8).
     stw F_18800 D_18800 (Z_to_bv 64 0x72ef0) (Z_to_bv 64 (bv_unsigned sp0 + 16 + 8 * Z.of_nat (length av))) ltac:(ok_data).
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     (* [comment removed for export] *)
     eapply (envp_loop G HG (length ev) 0); [lia | gres; pin; f_equal; lia |].
     intros regs1 H9a H10a Hag1.
@@ -838,7 +838,7 @@ Section P3.
     stw F_188b4 D_188b4 (Z_to_bv 64 0x93238) (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat 0)) ltac:(ok_data).
     sn F_188b8 D_188b8.   (* [comment removed for export] *)
     sn F_188bc D_188bc.   (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     (* [comment removed for export] *)
     eapply (prog_loop G HG s 0 0); [reflexivity | lia | lia | gres; reflexivity | gres; reflexivity | gres; reflexivity |].
     intros regs2 H11b Hag2.
@@ -846,7 +846,7 @@ Section P3.
     eapply HG.
     { sv F_188d4 D_188d4 (Z_to_bv 64 (bv_unsigned sp0 - 368)).   (* [comment removed for export] *)
       sn F_188d8 D_188d8.   (* [comment removed for export] *)
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk.
     - gres; bveq.
     - gres; exact H2b.
@@ -861,4 +861,4 @@ End P3.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
 (* [comment removed for export] *)
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step_kit.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step_kit.

@@ -49,7 +49,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require note_siteGS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg Require Import S_Agzq_walk S_Agzq_walk2 S_Agzq_walk3.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg Require S_A55.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Seg Require Import S_A55_walk.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_A55_H.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipDirectFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ArmBudS ExitKitP.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzRdErrno GzWrErrno.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ZliftSExitErrnoP.
@@ -268,7 +268,7 @@ Section Arm55S.
       assert (GMODE : GzStateS.gz_mode g = GzStateS.GZ_READ \/ GzStateS.gz_mode g = GzStateS.GZ_WRITE).
       { destruct HREP as (pa & ma' & ia & oa & nx & st0 & jk & hw & ef & rs & fn & ni & no & ao & pad1 & pad2 & zr1 & zr2 &
                           _ & _ & _ & _ & _ & _ & _ & _ & _ & GM & _). exact GM. }
-      assert (MO : GzReadRun.gz_msgok g) by exact (S_A55_H.gz_msgok_of_rep55 _ _ _ _ _ _ _ HREP).
+      assert (MO : GzReadRun.gz_msgok g) by exact (GzipDirectFacts.gz_msgok_of_rep55 _ _ _ _ _ _ _ HREP).
       assert (SW2 : SysState.sys_wf (DslZlibS.zt_sys (d_t d2))) by exact (SysCellsP.sys_cells_wf _ _ _ _ SYS2).
        
       assert (STB : 1 <= d_steps d <= 65536).
@@ -276,26 +276,26 @@ Section Arm55S.
         pose proof (vw_step_max _ WF2) as W3. rewrite DST2 in W1. first [ (clear - G1 W1 W2 W3; lia) | lia ]. }
       assert (RU0 : GzBoundS.gz_runU (d_steps d - 1) g) by (destruct GR as [_ G2]; exact (G2 slot g SL HPGd)).
       assert (RU2 : GzBoundS.gz_runU (d_steps d2) g) by exact (GZ2 slot g SL HPG2).
-      assert (BND : GzBoundS.gz_bndU g) by (eapply S_A55_H.gz_bndU_of_runU55; [| exact RU2]; rewrite DST2; lia).
+      assert (BND : GzBoundS.gz_bndU g) by (eapply GzipDirectFacts.gz_bndU_of_runU55; [| exact RU2]; rewrite DST2; lia).
       assert (RIE : GzqS.gzdirect_looks g = true -> GzReadRun.gz_rinvE g).
       { intros LK. unfold GzqS.gzdirect_looks in LK. apply andb_prop in LK as [LK H0]. apply andb_prop in LK as [HR _].
         apply Z.eqb_eq in HR. apply Z.eqb_eq in H0.
         split; [| exact MO]. split; [exact (proj1 (HHI HR)) | exact H0]. }
-      assert (KS : GzqS.gzdirect_looks g = true -> S_A55_H.kp55 g g).
+      assert (KS : GzqS.gzdirect_looks g = true -> GzipDirectFacts.kp55 g g).
       { intros LK. pose proof (RIE LK) as ((RH & H0) & _).
         unfold GzqS.gzdirect_looks in LK. apply andb_prop in LK as [LK _]. apply andb_prop in LK as [HR _].
         apply Z.eqb_eq in HR. pose proof (HHI HR) as (_ & WQ & _).
-        pose proof (S_A55_H.rhinv_have_le55 g RH) as (_ & AV).
-        apply S_A55_H.kp55_self; [exact AV | lia | exact WQ]. }
-      pose proof (S_A55_H.gzdirect_runB55 g RIE MO) as RUN.
+        pose proof (GzipDirectFacts.rhinv_have_le55 g RH) as (_ & AV).
+        apply GzipDirectFacts.kp55_self; [exact AV | lia | exact WQ]. }
+      pose proof (GzipDirectFacts.gzdirect_runB55 g RIE MO) as RUN.
       destruct (RUN (ZHooksS.gs0 d2) SW2) as ([r g'] & gh' & es & E & _ & _ & _ & _ & TK & NT & _ & _ & _ & HR).
       cbv beta in E.
-      destruct (S_A55_H.gzdirect_keeps55 (ZHooksS.hooksS ZHooksD.G0) g KS (ZHooksS.gs0 d2) (r, g') gh' I E)
+      destruct (GzipDirectFacts.gzdirect_keeps55 (ZHooksS.hooksS ZHooksD.G0) g KS (ZHooksS.gs0 d2) (r, g') gh' I E)
         as ((ER0 & KP) & _). cbn [fst snd] in ER0, KP.
       assert (MOD' : GzStateS.gz_mode g' = GzStateS.gz_mode g).
-      { destruct KP as [(_ & ->)|(_ & g0 & (K1 & _) & ->)]; [reflexivity | rewrite S_A55_H.skip_have_mode55; exact K1]. }
+      { destruct KP as [(_ & ->)|(_ & g0 & (K1 & _) & ->)]; [reflexivity | rewrite GzipDirectFacts.skip_have_mode55; exact K1]. }
       eapply implMD_bind.
-      { refine (@ZliftSRefileP.zliftS_refile _ raw_malloc raw_free psegsS _ ZHooksD.G0 _ snd (S_A55_H.rdir55 g) 4 4 d2
+      { refine (@ZliftSRefileP.zliftS_refile _ raw_malloc raw_free psegsS _ ZHooksD.G0 _ snd (GzipDirectFacts.rdir55 g) 4 4 d2
                   slot g st _ _ RUN _ SW2 HPG2 PB2 ND2 LT2 _ _ _).
         - intros ax kept (PK0 & _). exact PK0.
         - pose proof (vw_alloc_n _ WF2) as WA. lia.
@@ -423,13 +423,13 @@ Section Arm55S.
       assert (ES' : d_steps d' = d_steps d2) by exact (f_equal d_steps ZX).
       assert (RU' : GzBoundS.gz_runU (d_steps d') g').
       { rewrite ES', DST2.
-        destruct KP as [(_ & ->)|(LK' & g0 & K0 & ->)]; [exact (S_A55_H.gz_runU_same55 (d_steps d) g ltac:(lia) RU0)|].
+        destruct KP as [(_ & ->)|(LK' & g0 & K0 & ->)]; [exact (GzipDirectFacts.gz_runU_same55 (d_steps d) g ltac:(lia) RU0)|].
         unfold GzqS.gzdirect_looks in LK'. apply andb_prop in LK' as [LK' H0]. apply andb_prop in LK' as [HRd _].
         apply Z.eqb_eq in HRd. apply Z.eqb_eq in H0.
         assert (MR' : GzStateS.gz_mode (GzReadM.gz_skip_have_m g0) = GzStateS.GZ_READ)
-          by (rewrite S_A55_H.skip_have_mode55; destruct K0 as (K1 & _); rewrite K1; exact HRd).
-        pose proof (S_A55_H.rhinv_have_le55 _ (proj1 (GRH' MR'))) as (HB & _).
-        exact (S_A55_H.gz_runU_look55 (d_steps d) g g0 STB RU0 H0 K0 (proj2 HB)). }
+          by (rewrite GzipDirectFacts.skip_have_mode55; destruct K0 as (K1 & _); rewrite K1; exact HRd).
+        pose proof (GzipDirectFacts.rhinv_have_le55 _ (proj1 (GRH' MR'))) as (HB & _).
+        exact (GzipDirectFacts.gz_runU_look55 (d_steps d) g g0 STB RU0 H0 K0 (proj2 HB)). }
        
       pose proof NL3 as (V3 & REL3 & WF3 & _).
       pose proof WF3 as WF30. destruct WF30 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ WHL3 WH3 _ _ _ _].
@@ -510,7 +510,7 @@ Section Arm55S.
       rewrite ERRN.
       change (s"gz_direct rc=" ++ sdecZ r ++ s" err=" ++ sdecZ (GzStateS.gz_err g') ++ nl)
         with (dir_lineS r (GzStateS.gz_err g')).
-      assert (RCR : -2^31 <= r < 2^31) by (rewrite ER0; pose proof (S_A55_H.gzdirect_m_range55 g'); lia).
+      assert (RCR : -2^31 <= r < 2^31) by (rewrite ER0; pose proof (GzipDirectFacts.gzdirect_m_range55 g'); lia).
       pose proof (f_equal d_out_bytes ZX) as OBX. pose proof (f_equal d_pc ZX) as PCX. pose proof (f_equal d_fe ZX) as FEX.
       cbn in OBX, PCX, FEX.
       assert (OB4 : d_out_bytes d4 = d_out_bytes d).

@@ -14,6 +14,7 @@
    loaded segments: every read-only segment ends at or below musl's ofl_head 0x5f49d0 and none meets errno's four bytes
    at TFIB_ERRNO 0x5d4234 (lib/B/YF0m.v), which lie in a writable segment. The A twin is lib/A/DecodeASinkRo.v. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YE00.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import DecodeTFIB.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import DecodeCalloc.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.A.Prog Require PaBase.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require YD2l YE2k YE01 YD1u YF0m.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib Require B.YD2l B.YE2k Reusable.YE01 B.YD1u B.YF0m.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.B.Prog Require check_round_trip_cg.
 Import ListNotations.
 Open Scope Z_scope.
@@ -34,7 +35,7 @@ Module YE00 := OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable.YE00.
 Module PaBase := OSSVerify.Proofs.libreac.fuzz_decode.lib.A.Prog.PaBase.
 Module BD2l := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YD2l.
 Module BE2k := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YE2k.
-Module BE01 := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YE01.
+Module BE01 := OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable.YE01.
 Module BD1u := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YD1u.
 Module BF0m := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.YF0m.
 Module PC := OSSVerify.Proofs.libreac.fuzz_decode.lib.B.Prog.check_round_trip_cg.

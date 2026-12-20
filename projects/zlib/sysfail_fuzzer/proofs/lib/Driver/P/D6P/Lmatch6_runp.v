@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate Lmatch6_runp to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/Lmatch6_run.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate window contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -1003,20 +1005,13 @@ Theorem longest_match_correct : forall regs cur,
         then Z.shiftr (ds_max_chain_length ds) 2 else ds_max_chain_length ds) ->
   1 <= cur < 2 ^ 31 ->
   Forall (fun c => 0 <= c < strstart) (lm_visited ds cur) ->
-  exists regs' mem',
-    msteps DPSImg.psegsS (mkst regs ((waddr! AddrPS.f_longest_match) : word) mem s6p_rom) (mkst regs' ra mem' s6p_rom)
-    /\ reg_get regs' 10 = zw (snd (longest_match ds cur))
-    /\ reg_get regs' 2 = zw sp
-    /\ reg_get regs' 8 = reg_get regs 8 /\ reg_get regs' 9 = reg_get regs 9
-    /\ reg_get regs' 18 = reg_get regs 18 /\ reg_get regs' 19 = reg_get regs 19
-    /\ reg_get regs' 20 = reg_get regs 20 /\ reg_get regs' 21 = reg_get regs 21
-    /\ reg_get regs' 22 = reg_get regs 22
-    /\ (forall r : reg, reg_in r lmatch_clob = false -> getr regs' r = getr regs r)
-    /\ ds6p_scalars mem' S p (fst (longest_match ds cur))
-    /\ agree_out [(sp - 64, 64); (S + 176, 4)] mem mem'
-    /\ (forall x, mem x <> None -> mem' x <> None).
+  DeflateWindow.Spec.search
+    (fun regs' mem' => msteps DPSImg.psegsS (mkst regs ((waddr! AddrPS.f_longest_match) : word) mem s6p_rom) (mkst regs' ra mem' s6p_rom))
+    (fun n => ds6p_scalars n S p) regs sp lmatch_clob ds mem
+    DeflateWindow.Spec.Through22 S 64 cur agree_out.
 Proof.
   intros regs cur H1 H2 H10 H11 Hch1 Hcur Hvis.
+  cbv beta iota zeta delta [DeflateWindow.Spec.search].
   change (getr regs 1 = ra) in H1. change (getr regs 2 = zw sp) in H2.
   change (getr regs 10 = zw S) in H10. change (getr regs 11 = zw cur) in H11.
   assert (Hst1 : 1 <= strstart).
@@ -1058,7 +1053,7 @@ Proof.
   exists R3, m2. rewrite Es'. rewrite !sms_lookahead.
   split; [eapply msteps_trans; [exact Hms1 | eapply msteps_trans; [exact Hms2 | exact Hms3]] |].
   split.
-  { change (reg_get R3 10) with (getr R3 10). rewrite C10.
+  { rewrite C10.
     destruct (best' <=? ds_lookahead ds); reflexivity. }
   split; [exact C2|].
   unfold sv_of in C8, C9, C18, C19, C20, C21, C22; cbn [v8 v9 v18 v19 v20 v21 v22] in C8, C9, C18, C19, C20, C21, C22.

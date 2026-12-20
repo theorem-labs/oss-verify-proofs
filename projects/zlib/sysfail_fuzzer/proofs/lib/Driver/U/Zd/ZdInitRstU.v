@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface DeflateState Trees TreeModel.
@@ -20,22 +21,9 @@ Open Scope Z_scope.
 Definition ds6u_scalarsI (m : mem) (S : Z) (p : DSLayout.ds_ptrs) (ds : deflate_state) : Prop :=
   exists d, MemRel.fields Segs6u.s6u_segs m S DSLayout.dsl_layout (TrApi6u.dvals6u ds p S d).
 
-Lemma list_upd_same' : forall {A} (l : list A) k d, MemRel.list_upd l k (nth k l d) = l.
-Proof.
-  intros A l. induction l as [|x l IH]; intros k d; [destruct k; reflexivity|].
-  destruct k as [|k]; cbn [MemRel.list_upd nth]; [reflexivity|]. rewrite IH. reflexivity.
-Qed.
-
 Lemma scalarsI_of : forall (m : mem) S p ds, DS6u.ds6u_scalars m S p ds -> ds6u_scalarsI m S p ds.
 Proof.
-  intros m S p ds H.
-  exists (nth 37 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 39 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 40 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 42 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 43 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0,
-          nth 45 (DSLayout.dsl_vals AddrUS.d_static_l_desc AddrUS.d_static_d_desc AddrUS.d_static_bl_desc ds p S) 0).
-  unfold TrApi6u.dvals6u. cbv beta iota zeta. rewrite !list_upd_same'. exact H.
+  intros m S p ds H. exact (Tree.Result.forget_scalars _ _ _ _ S p m ds H).
 Qed.
 
  

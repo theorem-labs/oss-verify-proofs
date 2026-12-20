@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require FrameAlignment.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
@@ -70,7 +71,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsD
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DslRunD.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Seg Require SA_A44.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzCallInstSA GzRepsCA LibRepFullA LocPin0InstSA LocPin0SA PenvA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require PublicWriteCallA GzipPrintShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzRhinvCA LibRepA DriverRuntimeKitA DriverDispatchA SA_s0kit.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AMalloc_iface ABase.
@@ -117,7 +118,7 @@ Section Core44.
   Hypothesis LR_KINDS : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LawsGlueA.LR_KINDS_lawA librep hp.
   Hypothesis STAGE_IO44 : stage_siteSA_stmt.stage_siteSA_io_stmt librep hp AI.
   Hypothesis NOTE : A_nsiteS.note_siteA_stmt librep hp AI.
-  Hypothesis GZWRITE44 : PublicWriteCallA.entry RESV.
+  Hypothesis GZWRITE44 : GzipPublic.Spec.contract (GzipPublic.Asan.image RESV).
   Hypothesis LR_BLOCKS44 : SA_A44_write_defs.write_blocks44 librep.
   Local Lemma READ_WANT44 : SA_A44_write_pre.write_rwant44 gr.
   Proof.

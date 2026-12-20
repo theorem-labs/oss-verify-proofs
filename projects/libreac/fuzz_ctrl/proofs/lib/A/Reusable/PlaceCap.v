@@ -1,5 +1,5 @@
 From Stdlib Require Import ZArith Lia.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM05 YO0i.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YM05 A.Reusable.YO0i.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 Definition KRES : Z := 8.

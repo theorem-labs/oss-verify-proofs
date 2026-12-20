@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/ItableModel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import InflateState.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Inftrees.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ModelRel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ItableModel () := "C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface3arrK47Corelib4Init5Logic2eq01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z;ItableModel:itm_offs_kC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<InflateState7MAXBITS".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -322,7 +325,8 @@ Definition itm_offs_k (count : arr) (k : Z) : arr :=
   forZ 1 k (fun len o => arr_set o (len + 1) (wrap16 (arr_get o len + arr_get count len))) (arr_set (arr_make 16 0) 1 0).
 
 Lemma itm_offs_eq : forall count, itm_offs count = itm_offs_k count MAXBITS.
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_ItableModel ()) [] "p%1p'2g0000S10g001CQ10g001]f0g003<O2O2i205countpB0120o").
+Qed.
 
 Lemma itm_offs_k_1 : forall count, itm_offs_k count 1 = arr_set (arr_make 16 0) 1 0.
 Proof. intro. unfold itm_offs_k. apply forZ_nil. lia. Qed.

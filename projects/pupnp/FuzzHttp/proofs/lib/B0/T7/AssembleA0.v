@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (walks lifted to the run's segment list; the launch's input, mmap base and entry draw). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Spec Require Import Prelim Monad Stdio 
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require Import Realize SafeReach Bridge TSim DriverSim.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require AssembleP0.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Spec Require Import MSafe.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7 Require Import TSimS RealizeS RealizeS2 A0Prog TopA0 DriverModelA.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import A0.T7.TSimS A0.T7.RealizeS A0.T7.RealizeS2 B0.T7.A0Prog B0.T7.TopA0 B0.T7.DriverModelA.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require RomBase.
 Import ListNotations.
 Import ITree.Exc.

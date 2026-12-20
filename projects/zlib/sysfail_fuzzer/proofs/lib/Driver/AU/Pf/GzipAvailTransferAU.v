@@ -35,16 +35,29 @@ Proof.
   apply Stdio_pure.rw_cells_app in pair. cbn [cells_size csize] in pair. now rewrite Nat.add_0_r in pair.
 Qed.
 
+Inductive destination := Allocated (obj : AsanCtrl.aptr * Z * Z) | Direct (offset : Z).
+
+Definition address place :=
+  match place with Allocated obj => ab3_addr obj | Direct off => AddrAUS.d_sc_io + off end.
+
+Definition available {rc : runConstT} place lib cap used :=
+  match place with
+  | Allocated obj =>
+      In obj lib /\ AddrAUS.img_hi <= ab3_addr obj /\ cap <= ab3_size obj /\
+      ab3_addr obj + ab3_size obj <= ATOP /\ amem_rng (ab3_addr obj) cap /\ cap <= 131072
+  | Direct off => 0 <= off /\ off + cap <= 32768 /\ used < cap
+  end.
+
 Section Transfer.
 Context {rc:runConstT} (resv:list (Z*Z)).
-Theorem call (T:Z) L R m st d lb lib fk lo B (obj:AsanCtrl.aptr*Z*Z) (old:list byte) (already fd:Z)
+Definition transfer (place:destination) :=
+  forall (T:Z) L R m st d lb lib fk lo B (old:list byte) (already fd:Z)
     (ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word)
-    (fr:bvmap 5 word) (fc:bv 32) r err bs sy :
-  let base:=ab3_addr obj in let cap:=Z.of_nat (length old) in let dst:=base+already in let room:=cap-already in
+    (fr:bvmap 5 word) (fc:bv 32) r err bs sy,
+  let base:=address place in let cap:=Z.of_nat (length old) in let dst:=base+already in let room:=cap-already in
   let X:=F.writes (bv_unsigned sp-depth) (bv_unsigned sp) tp dst room in
   F.pre resv depth T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
-  In obj lib -> AddrAUS.img_hi<=base -> cap<=ab3_size obj -> base+ab3_size obj<=ATOP ->
-  shz psegsAUS m base cap /\ amem_rng base cap -> 0<=already<=cap -> 0<cap<=65536 -> -2^31<=fd<2^31 ->
+  available place lib cap already -> shz psegsAUS m base cap -> 0<=already<=cap -> 0<cap -> -2^31<=fd<2^31 ->
   rw_cells psegsAUS m base [CB (length old) old] ->
   SysState.sys_read (DslZlibS.zt_sys (DState.d_t d)) (bv_unsigned (wz (DslZlibS.zt_errno (DState.d_t d)))) fd room false=(r,err,bs,sy) ->
   evtF psegsAUS R (fun ms=>exists i0 i1 i2 b1 b2 b3 b4 b5 b6 b7 i3 i4 i5 i6 mf,
@@ -56,8 +69,16 @@ Theorem call (T:Z) L R m st d lb lib fk lo B (obj:AsanCtrl.aptr*Z*Z) (old:list b
     weak mf tp /\ (strong m tp -> strong mf tp))
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz fd) (wz dst) (wz room) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
       fr (wz AddrAUS.f_tramp_sys_read) fc None m (seg_rom psegsAUS)).
+
+Theorem call obj : transfer (Allocated obj).
 Proof.
-  intros base cap dst room X entry locale member above size below owned part bounded fd32 contents model.
+  intros T L R m st d lb lib fk lo B old already fd
+    ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 fr fc r err bs sy
+    base cap dst room X entry locale area shadow part width fd32 contents model.
+  cbn [address] in base. cbn [available] in area.
+  destruct area as (member & above & size & below & application & limit).
+  pose proof (conj shadow application) as owned.
+  assert (bounded:0<cap<=131072) by (split;assumption).
   pose proof entry as [(_ & _ & _ & _ & ceiling & sys0 & _ & _ & floor & _ & _ & _ & stack_shadow & _)
     (thread & _ & _ & _ & top_bound & _)].
   pose proof (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys0) as (_ & _ & space).

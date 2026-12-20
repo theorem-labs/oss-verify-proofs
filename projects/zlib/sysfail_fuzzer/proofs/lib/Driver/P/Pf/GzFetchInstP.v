@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipStage Require Spec Plain.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap.
@@ -14,20 +15,14 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzErrorSpecDP 
 Section GzFetchInstP.
   Context {rc : runConstT}.
 
-  Theorem gz_fetch_instP :
-    @GzReadPW2C.gz_look_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
-      GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
-      GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
-      GzCallConcP.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC AddrPS.f_gz_look GzRocDS.GZLOOK_DEPTH_P ->
+  Theorem fetch_machine :
+    GzipStage.Plain.stages GzipStage.Spec.Inspect ->
     @GzReadPW2C.gz_decomp_out_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
       GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
       GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
       GzCallConcP.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC AddrPS.f_gz_decomp GzRocDS.GZDECOMP_DEPTH_P ->
     TrampSysStmt.tramp_sys_read_stmt GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B AddrPS.f_tramp_sys_read ->
-    @GzReadPW2C.gz_fetch_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
-      GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
-      GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
-      GzCallConcP.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC AddrPS.f_gz_fetch GzRocDS.GZFETCH_DEPTH_P.
+    GzipStage.Plain.machine_fetch.
   Proof using.
     intros HL HD HT.
     eapply (@GzFetchPfP.gz_fetch_walkP rc GzCallConcP.gzc_RHEAP GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel
@@ -35,7 +30,7 @@ Section GzFetchInstP.
               GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient GzCallConcP.gzc_bmap GzRepsC.gz_defrepC
               GzRepsC.gz_infrepC).
     all: first
-      [ exact HL | exact HD | exact HT
+      [ exact (GzipStage.Plain.lower GzipStage.Spec.Inspect HL) | exact HD | exact HT
       | exact GzCallConcP.gzc_rheap_frame | exact GzCallConcP.gzc_rheap_below | exact GzCallConcP.gzc_rauxv_frame
       | exact GzCallConcP.gzc_sched_frame | exact GzCallConcP.gzc_sched_below | exact GzCallConcP.gzc_prelro_frame
       | exact GzRpresLawsP.gz_tls_belowP | exact GzCallConcP.gzc_rpres_stk | exact GzCallConcP.gzc_rheap_hstore
@@ -61,4 +56,9 @@ Section GzFetchInstP.
                | exact strlen_spec_r2_proof.strlen_spec_r2 | exact RF_mallocE.rmalloc_spec_e
                | exact SnprintfDynSL_proof.snprintf_dyn_proofSL | exact RF_freeE.rfree_spec_e ].
   Qed.
+
+  Definition fetch_contract look decomp read :=
+    GzipStage.Plain.lift_fetch (fetch_machine look decomp read).
+  Definition gz_fetch_instP look decomp read :=
+    GzipStage.Plain.lower_fetch (fetch_contract look decomp read).
 End GzFetchInstP.

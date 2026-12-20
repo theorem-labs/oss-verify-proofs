@@ -4,15 +4,19 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.BothW Require Import BImg.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.zspec.zmodel Require Import ZIface InflateState Inftrees InftreesCoverage ItableModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.IK Require IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure UbFit2 ItBGlue.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AShadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AKit ItAKit ItAPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import UbFit2.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import ItBGlue.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import ItBTac ItB_base ItB_ldefs ItB_switch ItB_here ItB_fill ItB_cnt2 ItB_sub ItB_loop.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -92,11 +96,11 @@ Section P.
   Lemma it_tail : forall (st : ItSt) (m : amem) (v0 v8 v16 v128 v136 : word) (of : Z -> Z)
       (x5 x6 x7 x10 x11 x12 x16 x17 x25 x29 x30 x31 : word),
     MINV m st v0 v8 v16 (Z_to_bv 64 (Z.shiftl (t_len st - t_drop st) 8)) v128 v136 of -> SPU st ->
-    (* [U14B] A2 2026-11-12: 81920 = 65536 + 16384 as at 1.3.1 (the mover had moved the bound as an address, to 81908) *)
+    (* [U14B] 81920 = 65536 + 16384 as at 1.3.1 (the mover had moved the bound as an address, to 81908) *)
     0 <= t_len st - t_drop st <= 15 -> 0 <= t_used st < 65536 -> 0 <= t_huff st < 81920 ->
     (t_huff st <> 0 -> 0 <= t_next st + t_huff st < 1444) ->
     evtF bsegs RNG (RET 0 w1 (arr_get (fin_tbl st)) (Z_to_bv 64 (S + 1384 + 4 * (nx + t_used st))) (Z_to_bv 64 rt))
-      (* [U14B] A2 2026-11-12: huff is in t4 (x29) at 1.4 (0x9763c beqz t4; 1.3.1 t3 = x28), as break_post in ItB_loop *)
+      (* [U14B] huff is in t4 (x29) at 1.4 (0x9763c beqz t4; 1.3.1 t3 = x28), as break_post in ItB_loop *)
       (BST (Z_to_bv 64 (S + 1384 + 4 * t_next st)) x5 x6 x7 x10 x11 x12 SHPB (Z_to_bv 64 rt) (Z_to_bv 64 mx) x16 x17 x25
            x29 (Z_to_bv 64 (t_huff st)) x30 x31 0x9762c m).
   Proof using All.

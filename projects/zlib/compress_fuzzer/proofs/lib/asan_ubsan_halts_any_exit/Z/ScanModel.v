@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/ScanModel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -11,6 +12,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateState.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Trees.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import FillWinModel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ScanModel () := "I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=deflate_state00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface3arrI99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id00C47Corelib4Init5Logic3notI47Corelib4Init5Logic2eq00K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id03C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_fcC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>set_bl_tree_fcK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id01K47Corelib4Init5Logic2eq01K99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7tree_id02C47Corelib4Init5Logic9False_ind".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -27,7 +30,8 @@ Lemma sbf_FreqB : forall s b n, Freq (set_bl_tree_fc s b) TB n = arr_get b n.
 Proof. intros. reflexivity. Qed.
 
 Lemma sbf_tree_fc : forall s b t, t <> TB -> tree_fc (set_bl_tree_fc s b) t = tree_fc s t.
-Proof. intros s b [| |] H; [reflexivity | reflexivity | congruence]. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_ScanModel ()) [] "p%1p'2g0000g001US10g002hS11Q11g004GS12g004`S13Q11f0g005:S14O3O1Q13Q10g006YS15g0086f4f3O2S16f1O2Q15f4f1O2O3pB1000f0Q12Q13Q11g009ZS17Q14O3O1g00;9S18Q10Q15f3Q17O2O2i201HpB0120Q12Q13Q11g00;SS19Q14O3O1Q18Q10Q15f3Q19O2O2pB0120Q12Q13Q11Q14Q14O3S1:O1Q18Q11Q14O2Q1:g00=2Q13Q10Q15Q16Q14O2Q15f4Q14O2O3f1f0O1O2i213HeqpB2121pB0120i221tn011220003000000pB0122i231bpB0123i241spB0124o").
+Qed.
 
 Lemma Len_set_Len : forall s t i v n, 0 <= i < arr_len (tree_dl s t) ->
   Len (set_Len s t i v) t n = if i =? n then wrap16 v else Len s t n.

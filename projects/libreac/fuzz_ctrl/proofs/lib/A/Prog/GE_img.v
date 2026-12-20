@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 440 of its 488 lines of code are new or changed and 963 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_ctrl_build_asG.v, with its module paths and module names changed; 210 of its 278 lines of code are new or changed and 420 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fuzz_ctrl image A, ctrl_emit_as (0x849d8): the part of a Theorem Labs lane's cgif-form glue that gives the facts about
    the IMAGE OBJECTS the lifted stretch reads, at the call state (W, memc) of `tctrl_emit_as_spec`:
      f  = VAL (A_OBJ A_FRAMES) + ROW_BYTES * r   row r of CTRL_FRAMES, 24 bytes, 3 <= r <= 9;
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import GEbase.
    and ProgBridge's image bounds, the last three qualified *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import C_reac_box_model_block.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcLay.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_box_model_block_c ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_box_model_block_c B.Prog.ImgBounds.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPutc Require Spec Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
@@ -148,13 +149,13 @@ Local Ltac p3arith := lazymatch goal with
 Local Ltac p3leafS := first [ p3law | assumption | p3arith ].
 
 Definition P_46_GZPUTC {rc : runConstT} : Prop :=
-  @GzPutCallsU.gzputc_stmtU rc GzCallConcU.gzc_RHEAPU GzCallConcU.gzc_rpresU GzCallConcU.gzc_lbl_relU GzCallConcU.gzc_sched_repU GzCallConcU.gzc_sched_fpU GzCallConcU.gzc_rauxv_okU GzCallConcU.gzc_RATPU GzCallConcU.gzc_prelro0U GzCallConcU.gzc_bmapU OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_defrepC OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.GzRepsC.gz_infrepC.
+  @GzipPutc.Ubsan.native rc.
 Definition P_46_GZPUTC_RUN {rc : runConstT} : Prop :=
   GzPutRun.gzputc_run_stmt.
 
 Section ArmU46.
   Context {rc : runConstT}.
-  Hypothesis H_GZPUTC : P_46_GZPUTC.
+  Hypothesis H_GZPUTC : GzipPutc.Spec.contract (@GzipPutc.Ubsan.image rc).
   Hypothesis H_GZPUTC_RUN : P_46_GZPUTC_RUN.
   Lemma arm_46_U : arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 46%N.
   Proof.
@@ -172,7 +173,7 @@ Section ArmU46.
     - p3law.
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.hget0_siteSU_proof.hget0_siteSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.hget0_siteSU_proof.hget0_siteSU_proof; p3leafS) ].
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof; p3leafS) ].
-    - exact H_GZPUTC.
+    - exact (GzipPutc.Ubsan.lower (H_GZPUTC)).
     - exact H_GZPUTC_RUN.
   Qed.
 End ArmU46.

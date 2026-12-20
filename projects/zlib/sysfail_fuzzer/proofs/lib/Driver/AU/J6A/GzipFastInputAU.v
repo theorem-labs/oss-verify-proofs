@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require FastResult.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import MemRel.
@@ -25,7 +26,7 @@ Lemma fast_post segs lfx dfx mem sp c r zp s base out win mem' w' prefix :
   FPOST segs lfx dfx mem sp (cpad prefix (padc c)) (padr r) zp s base out win mem'
     (spad prefix (wpad w')).
 Proof.
-  destruct w' as [state after regs]. unfold FPOST. rewrite wpad_eq. unfold spad.
+  destruct w' as [state after regs]. unfold FPOST, FastResult.post, FastResult.with_output. rewrite wpad_eq. unfold spad.
   cbv zeta. cbn [w_s w_c w_r].
   intros (-> & same_input & totals & size & bytes & cells_out & next_in & avail_in &
           next_out & avail_out & scalars & msg & frame & grows & input_bound & rest).

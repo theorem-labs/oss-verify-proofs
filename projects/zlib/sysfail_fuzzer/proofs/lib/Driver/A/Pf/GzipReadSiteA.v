@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MState Walk FP RunConst ZBridge.
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFull
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AFpZone AMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA DriverRuntimeKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A39_walk SA_A39_steps SA_A39_model SA_A39_proof GzipReadDriverA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A39_walk SA_A39_steps SA_A39_model SA_A39_proof GzipReadDriverA.
 Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation DS := (dstate AsanCtrl.aptr zt zobj).
@@ -45,7 +46,7 @@ forall (F : actxA) (FB : Z) (RNG : ExecF.footprint) (d0 : DS) (s : PStateA) (m0 
     presFA AI (arm_ctxA F FB) (winArmSA F FB) m0 m ->
     Row.gzf39 hp d0 c0 slot e g pv ->
     DriverRuntimeKitA.kit m -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.kill_stmtSA.LOCALE_OK_SA m -> frm0 fc ->
-    SA_A37_proof.src37 (rd39_d4 d0) (rd39_c3 c0 (to_bytes (d_prog d0))) slot e g pv ->
+    ShadowGzipHandle.source (rd39_d4 d0) (rd39_c3 c0 (to_bytes (d_prog d0))) slot e g pv ->
     0 <= Z.of_N (rd39_b d0) <= 32768 -> d_pc d0 <= d_fe d0 -> cases (Z.of_N (rd39_b d0)) g ->
     impl RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.SA_A39_steps.rd39_mRD resv (Z.of_N (rd39_b d0)) g (rd39_d4 d0)) s
       (fun x s' RNG' ms' => Row.rd_post39 lr hp AI F FB RNG d0 m0 sv slot (DslState.h_n e) pv s6 (wz (Z.of_N (rd39_b d0))) s10 s11
@@ -70,7 +71,7 @@ Qed.
 Lemma source F FB R d s m c sv slot e g p :
   dinv d -> Row.st39c lr hp AI F FB R (rd39_d4 d) s m (rd39_c3 c (to_bytes (d_prog d))) sv ->
   Row.gzf39 hp d c slot e g p ->
-  SA_A37_proof.src37 (rd39_d4 d) (rd39_c3 c (to_bytes (d_prog d))) slot e g p.
+  ShadowGzipHandle.source (rd39_d4 d) (rd39_c3 c (to_bytes (d_prog d))) slot e g p.
 Proof.
   intros inv (_ & mem & _) (_ & entry & slot_ok & payload & _ & pos & word).
   apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.MemInvAc_iff in mem as (la & lib & err & opened).

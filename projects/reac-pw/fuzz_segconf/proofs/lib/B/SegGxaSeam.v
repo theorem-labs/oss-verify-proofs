@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMgxaSeamReadyX.v, with its module paths and module names changed; 324 of its 355 lines of code are new or changed and 727 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/SegGxaSeam.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* THE GXA SEAM AT MUSL VFPRINTF FOR SEGCONF'S FORMATS: lib/A/FMgxaSeam.v fm_vfprintf_seamP over segconf's grammar
    (lib/A/Rt/RtPFSeg.v), closed as FMgxaSeamFm.v fm_vfprintf_seam_closedP and instantiated at this image's cells as
    FMsnprintfSeamI.v fm_seam_instP.
@@ -27,8 +28,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0d YA0n.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Rt.RtPFupoison A.Rt.RtPFPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.FMpfStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFShared RtPFSx RtPFCmd RtPFSeg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require Mem Frame MState FP Cells Step Exec.
@@ -40,9 +41,9 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX Require G_printf_core_co
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.G Require G_pad G_pop_arg G_fmt_fp_lib.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require
 AsanFacts SetCall StrnlenCall CopyCall G_printf_core_common G_printf_snfsink G_vfprintf_snf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import
-RT_IImgA FMgxa_bridge FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCall
-FMgxaSeamPost FMgxaSeamCells FMgxaSeamFam FMgxaSeamGuard.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+B.RT_IImgA B.FMgxa_bridge B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCall
+B.FMgxaSeamPost B.FMgxaSeamCells B.FMgxaSeamFam B.FMgxaSeamGuard.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxaSeamNorm FMgxaSeamReady.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMgxaSeam.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require FMgxa_mem RT_gxa_strnlen FMsnprintfImg FMsnprintfSeamI.

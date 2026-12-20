@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -171,6 +174,7 @@ Proof.
         apply MU1. cbn [outside]. split; [lia| exact I]. }
       unfold strm_cells in CELLS1. apply rw_cells_app in CELLS1 as [PUB1 ZQ1].
       split; [exact PUB1|].
+      cbv beta iota delta [Spatial.holds Private.shadow].
       rewrite RD. exists L, sa. split; [exact EQ|]. split; [exact ES|]. split; [| split; [exact IR'| split; [exact TY| exact PT]]].
       split.
       - exists dt, p3, resv. rewrite EZ'. cbn [cells_size csize Nat.add zs_pub] in ZQ1. rewrite ES. exact ZQ1.
@@ -325,6 +329,7 @@ Proof.
     split; [exact RT3|].
     split; [apply PRESF; intros x _ Hox Hin; cbn [i_chunks map app fst snd outside] in Hox; cbv [z_wsize z_isize the_zapi zinst] in Hox; subst Aw Awx; lia|].
     split; [exact PUB3|].
+    cbv beta iota delta [Spatial.holds Private.shadow].
     rewrite RD. exists (il_setw L Aw), (iset_havedict s2' 1).
     split.
     { rewrite EQ. unfold ichunks. change (is_window_blk (iset_havedict s2' 1)) with (is_window_blk s2'). rewrite EWB, EW. subst Aw. reflexivity. }
@@ -361,6 +366,7 @@ Proof.
       - destruct Hfs as (f' & k' & Hf' & Hfx).
         pose proof (proj1 (af_fshadow_apart RT AF Σ1 m2 f' k' ART2 ltac:(rewrite FRS1; exact Hf')) Aw 32768 INw1). lia. }
     split; [exact PUB3|].
+    cbv beta iota delta [Spatial.holds Private.shadow].
     rewrite RD. exists (il_setw L Aw), (iset_havedict s2' 1).
     split.
     { unfold ichunks, i_chunks. change (is_window_blk (iset_havedict s2' 1)) with (is_window_blk s2'). rewrite EWB.

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Checksum Require CombineCombined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -64,7 +65,7 @@ Proof.
   change (OP.getr regs 1) with (reg_get regs 1) in H1. change (OP.getr regs 10) with (reg_get regs 10) in H10.
   change (OP.getr regs 11) with (reg_get regs 11) in H11. change (OP.getr regs 12) with (reg_get regs 12) in H12.
    
-  pose proof (CrcA_cop.crc32_combine_op_proofA (fun _ _ => True)
+  pose proof (Contracts.Checksum.CombineCombined.apply_op (fun _ _ => True)
                 (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4) (reg_get regs 5) (reg_get regs 6)
                 (reg_get regs 7) (reg_get regs 8) (reg_get regs 9) (reg_get regs 10) (reg_get regs 11) (reg_get regs 12)
                 (reg_get regs 13) (reg_get regs 14) (reg_get regs 15) (reg_get regs 16) (reg_get regs 17)

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Bulk.
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst SysStep FP.
@@ -125,9 +126,8 @@ Section PutsIdle.
     unfold GzRdOpsNrLeafPfA.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
     unfold GzPutSA.gzputs_zA.
     apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (-1, g) d st).
-    { unfold GzPut_m.gzputs_m, GzPut_m.gz_guard_w. cbv beta.
-      replace (gz_mode g =? GZ_WRITE) with false by (symmetry; apply Z.eqb_neq; exact NW).
-      reflexivity. }
+    { exact (Bulk.no_string g str s (ZHooksS.hooksS ZHooksD.G0)
+        (ZHooksS.gs0 d) (Bulk.denied g (or_introl NW))). }
     pose proof (GzWriteLeafPfA.gzw_word_of_unsigned a0 p Ha0) as E0. subst a0.
     pose proof (GzWriteLeafPfA.gzw_word_of_unsigned sp _ eq_refl) as SPE.
     remember (bv_unsigned sp) as spz eqn:Espz in *.
@@ -194,11 +194,8 @@ Section PutsIdle.
     unfold GzRdOpsNrLeafPfA.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
     unfold GzPutSA.gzputs_zA.
     apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (-1, g) d st).
-    { unfold GzPut_m.gzputs_m. cbv beta.
-      match goal with |- (if ?c then _ else _) _ = _ => replace c with true end; [reflexivity |].
-      symmetry. unfold GzPut_m.gz_guard_w. rewrite HM, AG0, !Z.eqb_refl.
-      replace (gz_err g =? Z_OK) with false by (symmetry; apply Z.eqb_neq; exact EN).
-      reflexivity. }
+    { exact (Bulk.no_string g str s (ZHooksS.hooksS ZHooksD.G0)
+        (ZHooksS.gs0 d) (Bulk.denied g (or_intror (conj EN AG0)))). }
     pose proof (GzWriteLeafPfA.gzw_word_of_unsigned a0 p Ha0) as E0. subst a0.
     pose proof (GzWriteLeafPfA.gzw_word_of_unsigned sp _ eq_refl) as SPE.
     remember (bv_unsigned sp) as spz eqn:Espz in *.

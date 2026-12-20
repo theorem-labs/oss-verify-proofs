@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipStage Require Spec Plain.
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMap GzBmapHead.
@@ -45,11 +46,7 @@ Section GzLookInstP.
    
   Local Ltac str_out_ro := unfold GZ_STR_OUT_RO_lawS.GZ_STR_OUT_RO; intros; exact I.
 
-  Theorem look_inst_P :
-    @GzReadPW2C.gz_look_stmtPW2 rc GzCallConcP.gzc_psegs GzCallConcP.gzc_SYS_B GzCallConcP.gzc_RHEAP
-      GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp
-      GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP GzCallConcP.gzc_prelro0 GzCallConcP.gzc_rclient
-      GzCallConcP.gzc_bmap GzRepsC.gz_defrepC GzRepsC.gz_infrepC AddrPS.f_gz_look GzRocDS.GZLOOK_DEPTH_P.
+  Theorem look_inst_P_machine : GzipStage.Plain.native GzipStage.Spec.Inspect.
   Proof using.
     eapply (@GzLookPfP.gz_look_walkP rc GzCallConcP.gzc_RHEAP GzCallConcP.gzc_rpres GzCallConcP.gzc_lbl_rel
               GzCallConcP.gzc_sched_rep GzCallConcP.gzc_sched_fp GzCallConcP.gzc_rauxv_ok GzCallConcP.gzc_RATP
@@ -86,4 +83,7 @@ Section GzLookInstP.
       | exact GzRheapWrP.gz_rheap_wrP | exact (@GzRheapWrP.gz_rheap_wrP rc)
       | depth ].
   Qed.
+
+  Definition look_inst_P_contract := GzipStage.Plain.lift GzipStage.Spec.Inspect look_inst_P_machine.
+  Definition look_inst_P := GzipStage.Plain.lower GzipStage.Spec.Inspect look_inst_P_contract.
 End GzLookInstP.

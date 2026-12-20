@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Segment Private.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -9,12 +13,14 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX Frame.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.MallocP Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import STree Malloc.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad Stdio ZApi ZHarness ZInst ZTarget ZApiL ZHarnessL ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Z Require ZIface ZApiInst ZApiInstC ZApiOkC ZLoopFactsC.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Layout Exit Startup_glue F_stdio_exit Printf_lib Drv_kit Zlib_iface Zh_kit Z_deflate Zc_kit Zc_wkit Zc_drc Zc_c2facts Zc_iface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Zc_zrd.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Z_dview.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -321,7 +327,8 @@ Section C2.
           | nm 24 ltac:(exact ZLS1) | nm 25 ltac:(unfold strm_in_frame, ZS_SIZEOF; lia)
           | nm 26 ltac:(exact ST1) | nm 27 ltac:(exact LOC) | nm 28 ltac:(unfold GLOBALS_TOP; lia) | nm 29 ltac:(lia) | nm 30 ltac:(exact SPM)
           | nm 31 ltac:(lia) | nm 32 ltac:(exact B63) | nm 33 ltac:(exact MI1) | nm 34 ltac:(reflexivity) | nm 35 ltac:(reflexivity) ]. }
-      cbv beta. intros ms' PO. unfold deflate_postC in PO. rewrite ED in PO.
+      cbv beta. intros ms' PO. unfold deflate_postC in PO.
+      cbv beta iota delta [Segment.push Spatial.holds Private.direct Private.shadow] in PO. rewrite ED in PO.
       destruct PO as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & m' & p1' & p2' & -> & MU' & WM' & MI' & ST' & -> &
                       CRG & BSR' & BSF & TIN' & TOUT2 & PUB' & ZR' & OUT').
       rewrite ?E160 in MU', ST'.
@@ -545,6 +552,7 @@ Section C2.
       pose proof (munch_refl ([] : list (Z * Z)) m2) as MU. pose proof (wmono_refl psegs m2) as WM.
       zstep.
       eapply c2_epilogue; [exact STR2| exact FRH2| exact ST2| exact MI2|]. intros. unfold rcompress2_post.
+      cbv beta iota zeta delta [Codec.packed Codec.destination].
       do 15 eexists. exists F2, fc2, m2, Z_MEM_ERROR. split; [reflexivity|].
       split.
       { unfold lx_post_env. split; [exists errv2; eapply lx_env_sp; [exact ENV2| assumption| exact SPB]|]. split; [exact FRM2|].
@@ -552,7 +560,7 @@ Section C2.
         eapply lx_pres_trans; [exact PRES1|]. eapply lx_pres_sub; [exact LXP2| apply client_inner]. }
       split; [reflexivity|]. split; [reflexivity|]. split; [change Z_MEM_ERROR with (-4); lia|].
       split; [cbn [fst]; rewrite zstore_nil; exact CARR2|]. cbn [fst snd].
-      split; [reflexivity|]. split; [change (zlength (@nil Z)) with 0; lia|]. split; [constructor| exact PLC2]. }
+      split; [reflexivity|]. split; [change (Z.of_nat (length (@nil Z))) with 0; lia|]. split; [constructor| exact PLC2]. }
 
     destruct PO as (As & Aw & Ap & Ah & Ab & ((errv2 & ENV2) & FRM2 & LXP2 & ESO2 & EFA2) & -> & PUB2 & TI0 & TO0 & ZR2).
     rewrite E160 in LXP2.
@@ -675,6 +683,7 @@ Section C2.
     pose proof (munch_refl ([] : list (Z * Z)) m6) as MU6. pose proof (wmono_refl psegs m6) as WM6.
     zstep. zstep. zstep. zstep.
     eapply c2_epilogue; [exact STR6| exact FRH6| exact ST6| exact MI6|]. intros. unfold rcompress2_post.
+      cbv beta iota zeta delta [Codec.packed Codec.destination].
     (* road (ii): the return code is c2_pure's (rc2); k3: its a0 goal is the second bullet below (k1's probe goal closed). *)
     lazymatch goal with |- context [mkR ra sp gp tp _ _ _ S0 S1 ?av _ _ _ _ _ _ _ S2] =>
       do 15 eexists; exists F3, fc3, m6, rc2;
@@ -714,7 +723,7 @@ Section C2.
           by (symmetry; rewrite Z.land_comm; change 18446744073709551615 with (Z.ones 64); rewrite Z.land_ones by lia;
               apply Z.mod_small; lia).
         reflexivity.
-    - cbn [fst snd]. split; [exact OUT6|]. split; [lia|]. split; [lia|]. split; [rewrite <- EOUT; apply Forall_rev; exact ORF4|].
+    - cbn [fst snd]. split; [exact OUT6|]. fold (zlength out). split; [lia|]. split; [lia|]. split; [rewrite <- EOUT; apply Forall_rev; exact ORF4|].
       (* 1.4 stores next_out - dest (1.3.1: total_out); its value is C + tout - C *)
       lazymatch type of PLC6 with rw_cells _ _ _ [C8 ?v] =>
         first [exact PLC6
@@ -856,6 +865,7 @@ Section C2W.
     release_frame FR2 ST' (bv_unsigned sp).
     zstep.
     apply evt_done. unfold rcompress2_post.
+      cbv beta iota zeta delta [Codec.packed Codec.destination].
     do 15 eexists. exists F', fc', m2, rc. split; [reflexivity|].
     split.
     { unfold lx_post_env. split; [exists errv'; eapply lx_env_sp; [exact ENV2| exact ST'| exact SPB]|].

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -30,7 +31,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKit
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A52_H.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzqStmtSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_hsiteS A_hsiteSA ArmGzLeafRetStmtSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A50_frame.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SA_A50_walk.
@@ -135,7 +135,7 @@ Section TELL50cl.
     { first [ (apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.MState.ret_pc_even;
                [vm_compute; split; [discriminate| reflexivity]| vm_compute; reflexivity])
             | dbgT "T_RPC"; fail 1 ]. }
-    pose proof OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.GzqLeafPfA.gztell_stmtSA_proof as GTP.
+    pose proof InspectAsan.tell as GTP.
     unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.GzqStmtSA.gztell_stmtSA in GTP.
     unfold arm_regsSA.
     first [ eapply (GTP RNG Q pv (gz_mode g) (gz_past g) (gz_pos g) (gz_skip g) (ac_lo F) m FR fc)

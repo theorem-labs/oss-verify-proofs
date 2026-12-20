@@ -8,7 +8,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState ZHook
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog ZIface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipGetsSkipResult GzRdSFuel GzReadM GzReadRun GzReadRunL GzRunFacts GzBoundS GzRunS ZHooksS GzStateBlkA LibBlkMapA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadPW2 GzReadLoopD GzReadSkipW ZliftSKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadPW2 GzReadSkipW ZliftSKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_closePf gzgets_siteP_prefix GzLiftDropP GzLiftSeqP gzgets_siteP_kit gzgets_siteP_inv gzgets_siteP_model gzgets_siteP_loop.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg ArmStmtSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzLiftSeqA GzDpostMonoAU GzCallAU GzCallInstSAU GzDpostSeqAU GzReadSAUW2 GzReadSAUW2C GzRepsCAU GzWriteSAU ZliftDexitA.
@@ -65,7 +66,7 @@ Theorem call_from frame_size (frame_nonnegative:0<=frame_size) (frame_aligned:fr
   (forall code h gh es d' st' R' t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' fr' fc' mf lib',
     program fuel sf g (ZHooksS.hooksS ZHooksD.G0) (ZHooksS.gs0 d)=Prog.MRet ((code,h),gh) ->
     ZHooksS.gs_log gh=rev es -> GzReadRun.rrelI GzReadSkipW.INVW g (code,h) (GzRunS.gz_kept (gz_blks g) es) ->
-    GzRunS.gz_events_ok (DState.d_alloc_n d) (gz_blks g) [] es -> Z.of_nat (GzRunS.gz_ntick es)<=GzReadLoopD.nsk GzReadRunL.gz_psiL g (code,h) ->
+    GzRunS.gz_events_ok (DState.d_alloc_n d) (gz_blks g) [] es -> Z.of_nat (GzRunS.gz_ntick es)<=GzReadLoopDS.nsk GzReadRunL.gz_psiL g (code,h) ->
     ZHooksS.gs_tick gh=GzRunFacts.gz_tick_end (DState.d_alloc_n d) es -> fresh_blocks d d' -> kept_blocks d d' g ->
     (code= -1 \/ (code=0 /\ gz_skip h=0)) ->
     DState.d_alloc_n d'=DState.d_alloc_n d+Z.of_nat (GzRunS.gz_ntick es) -> DState.d_sched32 d'=DState.d_sched32 d -> DState.d_cfg d'=DState.d_cfg d -> DState.d_alloc_n d'=ZHooksS.gs_tick gh ->

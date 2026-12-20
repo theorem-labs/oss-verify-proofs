@@ -5,9 +5,9 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit HaltsAl
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.libreac.fuzz_ctrl Require Images.
 From OSSVerify.libreac.fuzz_ctrl.images Require Ubsan.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04
-  YH00 YH02 YI14 YI5b YI5c YL01 YL0g YL0i YL0s YL0j YO0d_mf YO06_mf YL0j_mf.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+  U.Reusable.YK11 U.Reusable.YK15 U.Reusable.YM05 U.Reusable.YM02 U.Reusable.YM0b A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO05 U.Reusable.YO09 U.Reusable.YO06 U.Reusable.YO04
+  U.Reusable.YH00 U.Reusable.YH02 U.Reusable.YI14 U.Reusable.YI5b U.Reusable.YI5c U.Reusable.YL01 U.Reusable.YL0g U.Reusable.YL0i U.Reusable.YL0s U.Reusable.YL0j U.Reusable.YO0d_mf U.Reusable.YO06_mf U.Reusable.YL0j_mf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import
   ZImage TraceHalting TraceHaltingB TraceHaltingMF ZTraceSpec ZTraceSpecMF AllocSlots AllocRoom ZComplete.

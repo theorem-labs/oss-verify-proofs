@@ -11,10 +11,11 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzErrMsgRo2A GzErrMsgH3A.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AciRowsSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require CalleeSnp6a GlobShzA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipPinA.
 Local Open Scope Z_scope.
 Local Notation image := DASImg.psegsAS.
 Local Notation P := CalleeSnp6a.A6A_PFX.
-Definition prefix_clean (m : word -> option byte) := Shadow.unpoisoned m P (P + 9).
+Definition prefix_clean := GzipPinA.prefix_clean.
 Definition prefix_byte y := AsanEmbed.shad P <= y <= AsanEmbed.shad (P+8).
 Lemma prefix_bounds y : prefix_byte y -> 0 <= y < 2^64 /\ ABase.AIMG_HI < y /\ SHB <= y < HIGHMEM_LO.
 Proof. unfold prefix_byte; intros range. change (0 <= y < 2^64 /\ ABase.AIMG_HI < y /\ SHB <= y < HIGHMEM_LO).

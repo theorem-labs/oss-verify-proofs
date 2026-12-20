@@ -7,6 +7,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec.PngMode
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import DeclIface.
 Import ListNotations.
 Import SymbolIdDeclIface.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ZRepro () := "K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes6option00I47Corelib4Init9Datatypes4list00I47Corelib7Numbers7BinNums1Z00K47Corelib4Init9Datatypes6option01K47Corelib4Init9Datatypes4list02K47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03K47Corelib4Init9Datatypes4list01C89OSSVerify6Proofs4zlib?compress_fuzzer3libDubsan_halts_any_exit6ZRepro:zr_deflateK47Corelib7Numbers7BinNums1Z03C89OSSVerify6Proofs4zlib?compress_fuzzer3libDubsan_halts_any_exit6ZRepro<ZR_FramedRawI47Corelib4Init5Logic5False00".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -534,7 +536,8 @@ Example zr_frame_raw_control :
   | Some enc => ZR_FramedRaw enc [65; 66; 65; 66; 65; 66; 65; 66]
   | None => False
   end.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_ZRepro ()) [] "p%1p'2g0000g000JS10g000lS11g001LS12O1O1g001jQ11Q12O1g002LS13Q12g002lS14g003JS15g003oS16Q16Q16Q16Q16g004TS17O1O1O1O1S18O1O1O1S19Q13Q12Q14Q16Q15Q18O1O1O1S1:Q13Q12Q19Q13Q12Q1:Q13Q12Q19Q13Q12Q1:Q13Q12Q19Q13Q12Q1:g0059Q12O1O3O3O3O3O3O3O3O3S1;O2O2Q10Q11Q12O1p-0g005YQ14Q17O1g006lQ15Q15Q15Q17O1O1O1O1Q1;O3g007Jf0Q1;O2g008_i201xi213encn10112000021112100do").
+Qed.
 
 Example zr_control_l9_gzip :
   match zr_deflate 9 31 [72; 73; 72; 73] with

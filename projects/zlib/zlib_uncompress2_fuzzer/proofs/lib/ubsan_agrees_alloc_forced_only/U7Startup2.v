@@ -2,22 +2,22 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import
-  StartupTac ArgvEnv RefLayout U7Img U7StartupDefs U7_code_19000_1a000  .
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import LiaFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import StartupTac ArgvEnv RefLayout.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import U7Img U7StartupDefs U7_code_19000_1a000.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 #[local] Existing Instance PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require L10Walk.
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require L10Walk.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step.
 
 Abbreviation SEGS := Tgt_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments.
 
@@ -133,7 +133,7 @@ Section P3.
           ltac:(apply rd_envp_null) ltac:(apply bytes_le_to_Z_8).
         sv F_19ad8 D_19ad8 (Z_to_bv 64 (E + 8 * Z.of_nat (length ev) + 8)).
         stepb_ft F_19adc D_19adc ltac:(pin; cond_compute).
-        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
       apply Hk0; [gres; reflexivity | gres; reflexivity | solve_regs_agree].
     - assert (Hk : (k < length ev)%nat) by lia.
       pose proof (cat_envp_ptr_nz Sv48 inp mbase RPH ENT sp0 brk rdraw Hvl Hlau Hsp_lo' Hsp_hi' k Hk) as Hnz.
@@ -142,7 +142,7 @@ Section P3.
           ltac:(apply rd_envp; exact Hk) ltac:(apply bytes_le_to_Z_8).
         sv F_19ad8 D_19ad8 (Z_to_bv 64 (E + 8 * Z.of_nat (S k))).
         stepb_tk F_19adc D_19adc ltac:(pin; apply c_eq_0_false; exact Hnz).
-        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
       eapply (IH (S k)); [lia | gres; reflexivity |].
       intros regs' H9' H10' Hag. apply Hk0; [exact H9' | exact H10' |].
       eapply regs_agree_trans; [|exact Hag]. solve_regs_agree.
@@ -213,7 +213,7 @@ Section P3.
           ltac:(eapply rdn_addr; [apply (rd_argv0_byte _ _ j); [lia | subst j; rewrite app_nth2 by lia; rewrite Nat.sub_diag; reflexivity] | f_equal; lia]).
         stepb_ft F_19b9c D_19b9c ltac:(pin; cond_compute).
         stepb_ft F_19ba0 D_19ba0 ltac:(pin; cond_compute).
-        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+        OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
       apply Hk0; [gres; pin; f_equal; lia | solve_regs_agree].
     - assert (Hjlt : (j < length s)%nat).
       { pose proof (f_equal (@length byte) Hskip) as HL. rewrite length_skipn in HL. cbn in HL. lia. }
@@ -233,7 +233,7 @@ Section P3.
           stw F_19b90 D_19b90 (Z_to_bv 64 0x944e8) (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat j + 1)) ltac:(ok_data).
           rewrite wbytes_shadow by (rewrite ?length_N_to_le_bytes; rewrite ?length_N_to_le_bytes; first [reflexivity | region_side]).
           sv F_19b94 D_19b94 (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat (S j) + 1)).
-          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
         replace (bv_unsigned pn + Z.of_nat j + 1)%Z with (bv_unsigned pn + Z.of_nat (S j))%Z by lia.
         eapply (IH (S j) (S j)); [exact Hskip' | lia | lia | gres; pin; reflexivity | gres; reflexivity | gres; pin; reflexivity |].
         intros regs' H11' Hag. apply Hk0; [exact H11'|].
@@ -244,7 +244,7 @@ Section P3.
           stepb_ft F_19b9c D_19b9c ltac:(pin; rewrite c_eq_byte47; exact Eb).
           stepb_tk F_19ba0 D_19ba0 ltac:(pin; apply c_eq_byte0; exact Hbnz).
           sv F_19b94 D_19b94 (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat (S j) + 1)).
-          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+          OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
         eapply (IH (S j) acc); [exact Hskip' | lia | lia | gres; pin; reflexivity | gres; reflexivity | gres; pin; reflexivity |].
         intros regs' H11' Hag. apply Hk0; [exact H11'|].
         eapply regs_agree_trans; [|exact Hag]. solve_regs_agree.
@@ -287,7 +287,7 @@ Section P3.
     ld_step F_19acc D_19acc (word_to_le_bytes 8 (Z_to_bv 64 0x741a0)) (Z_to_bv 64 0x741a0)
       ltac:(rd_img img_22d88_8) ltac:(apply bytes_le_to_Z_8).
     stw F_19ad0 D_19ad0 (Z_to_bv 64 0x741a0) (Z_to_bv 64 (bv_unsigned sp0 + 16 + 8 * Z.of_nat (length av))) ltac:(ok_data).
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     eapply (envp_loop G HG (length ev) 0); [lia | gres; pin; f_equal; lia |].
     intros regs1 H9a H10a Hag1.
     carry Hag1 H2 (2 : reg) H2a. carry Hag1 H8 (8 : reg) H8a.
@@ -535,14 +535,14 @@ Section P3.
     stw F_19b84 D_19b84 (Z_to_bv 64 0x944e8) (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat 0)) ltac:(ok_data).
     sn F_19b88 D_19b88.
     sn F_19b8c D_19b8c.
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     eapply (prog_loop G HG s 0 0); [reflexivity | lia | lia | gres; reflexivity | gres; reflexivity | gres; reflexivity |].
     intros regs2 H11b Hag2.
     carry Hag2 H2a (2 : reg) H2b.
     eapply HG.
     { sv F_19ba4 D_19ba4 (Z_to_bv 64 (bv_unsigned sp0 - 368)).
       sn F_19ba8 D_19ba8.
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk.
     - gres; bveq.
     - gres; exact H2b.
@@ -558,7 +558,7 @@ Section P3.
     ld_step F_19acc D_19acc (word_to_le_bytes 8 (Z_to_bv 64 0x741a0)) (Z_to_bv 64 0x741a0)
       ltac:(rd_img img_22d88_8) ltac:(apply bytes_le_to_Z_8).
     stw F_19ad0 D_19ad0 (Z_to_bv 64 0x741a0) (Z_to_bv 64 (bv_unsigned sp0 + 16 + 8 * Z.of_nat (length av))) ltac:(ok_data).
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     eapply (envp_loop G HG (length ev) 0); [lia | gres; pin; f_equal; lia |].
     intros regs1 H9a H10a Hag1.
     carry Hag1 H2 (2 : reg) H2a. carry Hag1 H8 (8 : reg) H8a.
@@ -788,14 +788,14 @@ Section P3.
     stw F_19b84 D_19b84 (Z_to_bv 64 0x944e8) (Z_to_bv 64 (bv_unsigned (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 0) + Z.of_nat 0)) ltac:(ok_data).
     sn F_19b88 D_19b88.
     sn F_19b8c D_19b8c.
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     eapply (prog_loop G HG s 0 0); [reflexivity | lia | lia | gres; reflexivity | gres; reflexivity | gres; reflexivity |].
     intros regs2 H11b Hag2.
     carry Hag2 H2a (2 : reg) H2b.
     eapply HG.
     { sv F_19ba4 D_19ba4 (Z_to_bv 64 (bv_unsigned sp0 - 368)).
       sn F_19ba8 D_19ba8.
-      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_mst_refl. }
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_mst_refl. }
     apply Hk.
     - gres; bveq.
     - gres; exact H2b.
@@ -809,4 +809,4 @@ End P3.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
-Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.L10Walk.l10_chain_step_kit.
+Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StepTac.chain_step ::= OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.L10Walk.l10_chain_step_kit.

@@ -5,6 +5,8 @@
 
 
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -297,13 +299,15 @@ Proof.
       | subst spre; cbn [is_lens iset_distcode iset_lencode iset_next iset_lenbits]; intros i Hi; rewrite Z.add_0_l; exact (HL15 i Hi)
       | cbn; lia | reflexivity | f_equal; lia | reflexivity | f_equal; lia | f_equal; lia | f_equal; lia ]. }
   intros ms' PO.
-  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & MUc & WMc & MIc & STKc & EA0 & STc).
+  destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & -> & Returned).
+  ReturnFrame.direct_return Returned.
+  destruct Returned as (MUc & (WMc & MIc) & STKc & Table).
   rewrite unsigned_lit in MUc, STKc by lia.
   assert (ER : it_result CODES false 0 19 spre = (ret, ll_tab s tbl nxt lb wk)).
   { unfold it_result. subst spre. cbn [it_bits_get it_bits_set is_lens is_codes is_next is_work is_lenbits iset_distcode iset_lencode iset_next iset_lenbits].
     rewrite EIT.
     unfold ll_tab, it_bits_set. reflexivity. }
-  rewrite ER in EA0, STc. cbn [fst snd] in EA0, STc. subst a0'. clear ER ST' spre.
+  ReturnFrame.read_table Table ER. destruct Table as [EA0 STc]. subst a0'. clear ER ST' spre.
   lazymatch type of WMc with wmono _ ?ma _ => itr_groups MUc WMc; transport_after_call usegs ma m' MUc WMc end. clear MUc WMc MI ARRS LAY.
   replace (ret_pc (wz 129920)) with (wz 129920) by (symmetry; apply ret_pc_even; [lia| reflexivity]).
   unfold ll_s2.

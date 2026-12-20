@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib Require Import HeapCeil.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Lib Require Import Tac Arr Bytes ZBridge SysStep Exec CellsX TacX Frame.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Spec Require Import StrFun.
-From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Ub Require Import USegs RMalloc_iface_stmt HeapSR_iface ECH_Img ECH_Xpres ECH_SR ECH_Kit ECH_Kit2 ECH_KitH ECH_Rep ECH_B64 ECH_LibState ECH_LibStateMF ECH_LibFrame ECH_Rostr ECH_C1_stmt ECH_C1_malloc ECH_C1_free ECH_C3_stmt ECH_C3_phase ECH_C4_stmt ECH_C4_frame ECH_C4_frame2 ECH_C4_raise ECH_C4 ECH_C5_stmt ECH_C6_stmt ECH_C6_acc ECH_C7_stmt ECH_C7_newmembuf ECH_C8_stmt ECH_C9_stmt ECH_C9_bionew ECH_C9_push ECH_C9_biofreeall ECH_C10_stmt ECH_C13_stmt ECH_C14_stmt ECH_KitSeg ECH_LibMid F_time ECH_C14_bio2buf ECH_C14_ladder ECH_C14_ladloop ECH_C14_tail ECH_C14_b2b ECH_C14_fcc ECH_C14_dec ECH_C14_decexts ECH_C14_flat_seg ECH_C14_fmt ECH_C14_flatten ECH_C14_readcfg ECH_C8_blockA ECH_C9_rdloop ECH_C9_bioread ECH_UbKit.
+From OSSVerify.Proofs.openssl.echconfiglist_parser.lib Require Import Ub.USegs Ub.RMalloc_iface_stmt Ub.HeapSR_iface Ub.ECH_Img Ub.ECH_Xpres Ub.ECH_SR Ub.ECH_Kit Ub.ECH_Kit2 Ub.ECH_KitH Ub.ECH_Rep Ref.ECH_B64 Ub.ECH_LibState Ub.ECH_LibStateMF Ub.ECH_LibFrame Ub.ECH_Rostr Ub.ECH_C1_stmt Ub.ECH_C1_malloc Ub.ECH_C1_free Ub.ECH_C3_stmt Ub.ECH_C3_phase Ub.ECH_C4_stmt Ub.ECH_C4_frame Ub.ECH_C4_frame2 Ub.ECH_C4_raise Ub.ECH_C4 Ub.ECH_C5_stmt Ub.ECH_C6_stmt Ub.ECH_C6_acc Ub.ECH_C7_stmt Ub.ECH_C7_newmembuf Ub.ECH_C8_stmt Ub.ECH_C9_stmt Ub.ECH_C9_bionew Ub.ECH_C9_push Ub.ECH_C9_biofreeall Ub.ECH_C10_stmt Ub.ECH_C13_stmt Ub.ECH_C14_stmt Ub.ECH_KitSeg Ub.ECH_LibMid Ub.F_time Ub.ECH_C14_bio2buf Ub.ECH_C14_ladder Ub.ECH_C14_ladloop Ub.ECH_C14_tail Ub.ECH_C14_b2b Ub.ECH_C14_fcc Ub.ECH_C14_dec Ub.ECH_C14_decexts Ub.ECH_C14_flat_seg Ub.ECH_C14_fmt Ub.ECH_C14_flatten Ub.ECH_C14_readcfg Ub.ECH_C8_blockA Ub.ECH_C9_rdloop Ub.ECH_C9_bioread Ub.ECH_UbKit.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Spec Require Import Prelim STree Malloc Prog.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

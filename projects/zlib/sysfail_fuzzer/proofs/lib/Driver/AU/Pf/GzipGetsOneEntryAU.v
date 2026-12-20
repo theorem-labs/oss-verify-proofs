@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -48,7 +49,7 @@ Definition exit F FB R d m sv s6 s8 s9 s10 s11 item (dx:DS) sx Rx ms :=
     presFA AI (arm_ctxA F FB) (winArmSAU F FB) m mx /\ ArmKitPA.mfSA 0 d dx /\ dinv dx /\
     match item with
     | None => BufferContractAU.ret37 F FB (wz 2) SAU_DEPI (wz 1) s6 (wz 0) s8 s9 s10 s11 fc mx ms
-    | Some (i,e,(out,g)) => exists p, SA_A37_proof.src37 dx c i e g p /\ gz_mode g=GZ_READ /\
+    | Some (i,e,(out,g)) => exists p, ShadowGzipHandle.source dx c i e g p /\ gz_mode g=GZ_READ /\
         out=Some [0] /\ rw_cells image mx io [C1 (Z_to_bv 8 0)] /\
         BufferContractAU.ret37 F FB (wz 2) (AddrAUS.f_dsl_step+1140) (wz io) (wz 1) (wz p)
           (wz (FB+208)) s9 s10 s11 fc mx ms
@@ -106,7 +107,7 @@ Proof.
   destruct w as [[idx e]|].
   - destruct slot as (g & source). pose proof source as (positive & index & serial & kind & payload & table & mapped).
     pose proof (proj1 (ordinary idx e g (eq_sym drawn) payload)) as accepted.
-    assert (source':SA_A37_proof.src37 dy cy idx e g p) by exact source.
+    assert (source':ShadowGzipHandle.source dy cy idx e g p) by exact source.
     rewrite payload. apply ExecF.evtF_done.
     unfold bindD,mbind at 1. rewrite (GzipGetsOneValueA.model resv g dy s accepted).
     cbn [retD mret mbind ITree.ebind ITree.bind fst snd]. apply ITreeAU2.implF_ret_ok.

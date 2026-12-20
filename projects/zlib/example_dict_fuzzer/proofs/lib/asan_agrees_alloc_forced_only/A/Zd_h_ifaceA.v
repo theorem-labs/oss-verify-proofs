@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Buffers Segment Dictionary.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
@@ -87,9 +89,9 @@ Definition deflateInit2_cpsD (p : Z) : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint Z_OK) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ rw_cells asegs m' S (zs_pub ni ai 0 no ao 0 p1 p2)
-         /\ dsd_tin (dd_init zd p) = 0 /\ dsd_tout (dd_init zd p) = 0
-         /\ zr_dA R m' S (d_chunksD p As Aw Ap Ah Ab) (dd_init zd p)) c
+         /\ Dictionary.initialize (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1 p2))
+             (Private.shadow in_live (zr_dA R) (zr_dA_frame R) S (d_chunksD p As Aw Ap Ah Ab) (dd_init zd p)) m'
+             ni ai no ao (dsd_tin (dd_init zd p)) (dsd_tout (dd_init zd p))) c
        /\ rt_live RT Σ' = d_chunksD p As Aw Ap Ah Ab ++ rt_live RT Σ /\ rt_frames RT Σ' = rt_frames RT Σ
        /\ rt_sp0 RT Σ' = rt_sp0 RT Σ /\ rt_credit RT Σ - ZDA_DINIT2_COST <= rt_credit RT Σ').
 
@@ -114,8 +116,9 @@ Definition deflateSetDictionary_cpsD : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint rc1) m' ms
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp) ([(S, S + ZS_SIZEOF)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
-         /\ rw_cells asegs m' S (zs_pub ni ai (dsd_tin ds1) no ao (dsd_tout ds1) p1' p2')
-         /\ zr_dA R m' S ch ds1) c
+         /\ Dictionary.install (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+             (Private.shadow in_live (zr_dA R) (zr_dA_frame R) S ch ds1) m'
+             ni ai (dsd_tin ds1) no ao (dsd_tout ds1)) c
        /\ za_same RT Σ Σ' ZDA_SETDICT_COST).
 
 Definition deflateBound_cpsD : Prop :=
@@ -159,9 +162,11 @@ Definition deflate_cpsD : Prop :=
          /\ rt_after RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)
               ([(S, S + ZS_SIZEOF); (NO, NO + zlength bs)] ++ map (fun c => (fst c, fst c + snd c)) ch) m m'
-         /\ rw_cells asegs m' S (zs_pub (NI + consumed) (zlength inp - consumed) (dsd_tin ds') (NO + zlength bs) (ao - zlength bs) (dsd_tout ds') p1' p2')
-         /\ zr_dA R m' S ch ds'
-         /\ bytes_at asegs m' NO (to_bytes (zstore oldc 0 bs))) c
+         /\ Segment.push
+          (fun i a t o b z => rw_cells asegs m' S (zs_pub i a t o b z p1' p2'))
+          (Private.shadow in_live (zr_dA R) (zr_dA_frame R) S ch ds') m'
+          NI (zlength inp) NO ao consumed (zlength bs) (dsd_tin ds') (dsd_tout ds')
+          (fun xs => bytes_at asegs m' NO (to_bytes xs)) zstore oldc bs) c
        /\ za_same RT Σ Σ' ZDA_DEFLATE_COST).
 
 Definition deflateEnd_cpsD : Prop :=
@@ -178,7 +183,7 @@ Definition deflateEnd_cpsD : Prop :=
        ASTA RT Σ' PMc (fun ms => exists m', ret_st ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (wint (dd_end zd ds)) m' ms
          /\ rt_after_f RT Σ' (bv_unsigned sp) lo m m'
          /\ rt_pres_fp base (rt_frames RT Σ) (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m'
-         /\ (exists j : list byte, rw_cells asegs m' S [CB 112 j])) c
+         /\ Buffers.released (rw_cells asegs m' S) CB) c
        /\ rt_live RT Σ' = base /\ rt_frames RT Σ' = rt_frames RT Σ /\ rt_sp0 RT Σ' = rt_sp0 RT Σ
        /\ rt_credit RT Σ - ZA_END_COST <= rt_credit RT Σ').
 

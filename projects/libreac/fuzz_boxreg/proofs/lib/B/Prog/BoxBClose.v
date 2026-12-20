@@ -5,6 +5,7 @@
    libreac/fuzz_boxreg's ASan+UBSan build (fuzz_boxreg.asan-ubsan) and its walk layer (lib/B/Prog); the image side is
    fuzz_decode's TFIB_TB form (DecodeTFIB.v) as lib/A/BoxTFIB.v states
    it; module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The closing composition of fuzz_boxreg's ASan+UBSan side (rule 24: no function proved; this file is assembly):
    TFIB_TB (lib/A/BoxTFIB.v) and the two statements asan_ubsan_agrees and asan_ubsan_halts, from named parts, one row
    each (rows 1-26 below; proofs/libreac/fuzz_boxreg/provenance/OBLIGATIONS.md); lib/A/Prog/BoxClose.v explains the
@@ -36,7 +37,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Export BoxBCloseDef
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import
 BoxBCheck BoxBReadName BoxBReadMac BoxBRangeFree BoxBRangeTaken BoxBLowestFreeBase BoxBMacIsZero
 BoxBReacBoxregInit BoxBReacBoxregFind BoxBReacBoxregDeclare BoxBReacBoxregAdd BoxBReacBoxregSetName.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require SnprintfDefB StrncmpDefB SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require B.Rt.SnprintfDefB B.Rt.StrncmpDefB A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require MemchrDef.
 From OSSVerify.libreac.fuzz_boxreg Require Statements.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Prog Require Boxreg.
@@ -58,7 +59,7 @@ Open Scope Z_scope.
 Module BRSNP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.SnprintfDefB.
 Module BRSTR := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.StrncmpDefB.
 Module BRMCH := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.MemchrDef.
-Module BRSSH := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.SetShadowDef.
+Module BRSSH := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.SetShadowDef.
 
 (* ---- per-image values of fuzz_boxreg.asan-ubsan ------------------------------------------------------------------ *)
 (* `ofl_head` (musl's open-file list head): .bss, 0x5f4a48, 8 bytes. *)

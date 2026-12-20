@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Malloc Prog LibProg CtSizes CtWire CtModel ApBase ApState ApErr ApBridge.
@@ -14,9 +15,9 @@ From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlock
 From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMallocTree RMalloc_iface RAligned_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import STree Monad Stdio ProgG.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit Driver_iface.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit BnHeap BnRep W_crypto.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit CtBnP.BnHeap CtBnP.BnRep CtBnP.W_crypto.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpInit HxpFacts HxpLaws.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApRep ApWalkTac ApErrKit ApIface.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApRep CtRepP.ApWalkTac CtRepP.ApErrKit CtRepP.ApIface.
 From OSSVerify.Proofs.openssl.ct.lib.CtParseP Require Import PzDefs.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctDefs W_sct_list_free SctRep W_sct_leaves W_sk_leaves SctStmt.
 From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncKit.

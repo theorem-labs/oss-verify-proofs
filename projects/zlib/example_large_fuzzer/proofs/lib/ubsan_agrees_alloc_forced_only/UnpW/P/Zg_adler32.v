@@ -1,7 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Adler Require SourceWindow.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -196,10 +199,12 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-Lemma adler32_g : adler32_stmt.
+Local Lemma adler32_native : adler32_stmt.
 Proof.
   unfold adler32_stmt. intros until d. intros HA HB HBL HL BY MI STK LO SP63 SEP.
   unfold Z_ADLER32. do 3 zstep. rewrite (Z.mod_small (Z.of_nat (length d)) 4294967296) by lia.
   eapply adler32_z_g; eassumption.
 Qed.
 
+Lemma adler32_g : adler32_stmt.
+Proof. exact (SourceWindow.link (SourceWindow.verified adler32_native)). Qed.

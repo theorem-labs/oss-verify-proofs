@@ -18,6 +18,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec.PngMode
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import
   ZReproQ6F ZReproQ6P.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require ZReproQ6M.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_ZReproQ6R () := KReplay.lz_vm "##+'K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!tD<3nat00C89OSSVerify6Proofs4zlib?compress_fuzzer3libDplain_halts_any_exit9ZReproQ6R=zr_ownl_ok_atC!tF+!tc%7ListDef3seqK!tb@1!sEA2!u%n>zr_ents!u&&".
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.
@@ -122,7 +124,8 @@ Definition zr_ownd_ok_at (i : nat) : bool :=
   end.
 
 Lemma zr_ownl_all : forallb zr_ownl_ok_at (seq 0 512) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ZReproQ6R ()) [] "##E$p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002_g0048g004TS12g0053S13Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%q2O1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$92O3Q11O3do").
+Qed.
 
 Lemma zr_ownd_all : forallb zr_ownd_ok_at (seq 0 32) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -226,7 +229,8 @@ Definition zr_entsd_ok_at (sym : nat) : bool :=
   end.
 
 Lemma zr_entsl_all : forallb zr_entsl_ok_at (seq 0 288) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ZReproQ6R ()) [] "##8@p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g005Rg0048g004TS12g0053S13Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%N2O1!s$~!s$~!s$~!s$~!s$~!s$~!s$@2O3Q11O3do").
+Qed.
 
 Lemma zr_entsd_all : forallb zr_entsd_ok_at (seq 0 32) = true.
 Proof. vm_compute. reflexivity. Qed.

@@ -5,14 +5,22 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Prelim Monad STree AsanCtrl AsanEmbed AsanProgDeps Harness.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import ExecF ITreeA SysStepF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr FP.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import AsanEmbed AsanProgDeps Harness.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.LibA Require Import ITreeA SysStepF Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.BothW Require Import BImg RtCells AProto ABase AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AArr.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U2A Require Import U2AObj.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.U1B Require Import U2BObj.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_halts_any_exit.Common Require Import DrvAgree RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U1B Require Import U2BObj.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -40,15 +48,15 @@ Definition rt_suar (m : amem) : Prop := rw_cells bsegs m ASUAR [C4 (Z_to_bv 64 1
 
 Definition u2_img (m : amem) : Prop :=
      rw_cells bsegs m AGOT_SUAR [C8 (Z_to_bv 64 ASUAR)]
-  (* [U14B] A2 2026-11-12: the second conjunct is True at 1.4, as in G's twin U2AIface. 1.3.1
+  (* [U14B] the second conjunct is True at 1.4, as in the twin U2AIface. 1.3.1
      inflateInit_ loaded zcalloc / zcfree from GOT words at AGOT_ZCALLOC; the 1.4 combined inflateInit_ forms them
      pc-relative (0x8dba0 auipc + 0x8dba4 add -> 0x94cdc; 0x8dbe4 / 0x8dbe8 -> 0x94cec), and the 1.4 image word at
      0xd19d8 does not hold them (measured: InfB_itcall's vm_compute of that image fact failed in build c1). The
      conjunct is kept, as True, so every (GSU & GZC) pattern still parses. *)
   /\ True.
 
-(* [U14B] A2 2026-11-12: the 1.4 version string at 0x22760 is "1.4" + NUL (4 bytes; objdump -s of the deliver image), so
-   its partial-granule shadow byte is 4 (1.3.1: "1.3.1" + NUL, 6); as G's twin U2AIface *)
+(* [U14B] the 1.4 version string at 0x22760 is "1.4" + NUL (4 bytes; objdump -s of the deliver image), so
+   its partial-granule shadow byte is 4 (1.3.1: "1.3.1" + NUL, 6); as the twin U2AIface *)
 Definition ver_sh (m : amem) : Prop := shadow_bytes m 2147468524 2147468525 (fun _ => 4).
 
 Definition u2_tabsh (m : amem) : Prop :=
@@ -153,7 +161,7 @@ Definition init_post (L : alayout) (RNG : footprint)
            /\ S mod 16 = 0 /\ ablk S (S + 7176)
            /\ rw_cells bsegs m' Zs (strm_cells next_in avail_in (Z_to_bv 64 0) next_out avail_out (Z_to_bv 64 0) (Z_to_bv 64 0)
                                       (Z_to_bv 64 S) (Z_to_bv 64 A_ZCALLOC) (Z_to_bv 64 A_ZCFREE) (Z_to_bv 64 0)
-                                      (* [U14B] A2 2026-11-12: STATEMENT CHANGE (old: data_type, the caller's value kept).  zlib 1.4's
+                                      (* [U14B] STATEMENT CHANGE (old: data_type, the caller's value kept).  zlib 1.4's
                                          inflateResetKeep sets strm->data_type = 0; measured: InitB_fin's strm cells at the closing
                                          step of build c19.  The binder data_type stays. *)
                                       (Z_to_bv 64 0)

@@ -3,7 +3,8 @@ From Stdlib Require Import List ZArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog ZIface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzReadM GzReadRunL.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadSkipW GzReadLoopD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadSkipW.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require gzgets_siteP_prefix.
 Local Open Scope Z_scope.
 
@@ -35,8 +36,8 @@ Proof.
 Qed.
 
 Lemma tick_bound g (code:Z) h :
-  GzReadLoopD.nsk GzReadRunL.gz_psiL g (code,h)<=7.
+  GzReadLoopDS.nsk GzReadRunL.gz_psiL g (code,h)<=7.
 Proof.
-  pose proof (GzReadLoopD.nsk_le GzReadRunL.gz_psiL GzReadSkipW.psiL_ge0 g (code,h)).
+  pose proof (GzReadLoopDS.nsk_le GzReadRunL.gz_psiL GzReadSkipW.psiL_ge0 g (code,h)).
   pose proof (GzReadSkipW.psiL_range g);lia.
 Qed.

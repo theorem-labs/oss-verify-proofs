@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -346,6 +349,7 @@ Proof.
           unfold sd_W. cbn [outside]. destruct Ho as (O1 & O2 & O3 & O4 & O5 & O6 & _).
           repeat split; first [clear - AL; lia| clear - O1 ES; lia| clear - O2; lia| clear - O3; lia| clear - O4; lia| clear - O5; lia| clear - O6; lia]. }
         split; [unfold dsd_tin, dsd_tout; rewrite EZ; cbn [zs_total_in zs_total_out]; rewrite <- ES; exact PUBf|].
+        cbv beta iota delta [Spatial.holds Private.shadow].
         rewrite RD, ECH, <- ES.
         apply (zr_dDA_intro m3 L (set_strm (P.Zd_sdfill.sd_finP (P.Zd_sdmodel.sd_Tm sa (dz_z ds) dict))
                                       (P.Zd_sdfill.sd_rest (P.Zd_sdmodel.sd_saved sa (dz_z ds) dict) (ds_strm (P.Zd_sdmodel.sd_Tm sa (dz_z ds) dict)))) x');
@@ -492,6 +496,7 @@ Proof.
     split; [split; [exact ART1| split; [exact MI1| split; [exact WM1| exact STK1]]]|].
     split; [exact PRES1|].
     split; [unfold dsd_tin, dsd_tout; rewrite EZ, <- ES; exact PUB1|].
+    cbv beta iota delta [Spatial.holds Private.shadow].
     rewrite RD, ECH, <- ES. apply (zr_dDA_intro m1 L (set_strm sa (P.Zd_sdmodel.sd_cs0 (dz_z ds))) x'); [| exact DR'| exact PTf| exact ZO'].
     split.
     + exists p3, resv. rewrite EZ. exact ZQ1.

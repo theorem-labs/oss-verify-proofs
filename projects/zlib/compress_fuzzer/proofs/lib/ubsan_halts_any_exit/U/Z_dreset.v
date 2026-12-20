@@ -5,12 +5,13 @@
 
 
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require ShortUbsan.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface Z_dview Z_drep Z_dkit Z_trees_iface Z_adler32 F_memset Z_dinit_kit Z_ukit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface Z_dview Z_drep Z_dkit Z_trees_iface F_memset Z_dinit_kit Z_ukit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
 (* kr_t_Z_dreset: the encoded 1.3.1 proofs, dropped with them *)
@@ -175,7 +176,7 @@ Section RESET.
     zs. zs. zs.
     assert (ESP : bv_unsigned (wz (bv_unsigned sp + -32)) = bv_unsigned sp + -32) by (apply unsigned_lit; lia).
     lazymatch goal with |- evt ?segs _ (MS _ _ _ _ _ ?mm _) =>
-      eapply evt_cut; [eapply adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ADLER32_FRAME in *; lia)] | post_call segs mm] end.
+      eapply evt_cut; [eapply ShortUbsan.adler32_null_spec with (adler := 0) (len := 0); [lia| lia| lia| eassumption | (rewrite ESP; eassumption) | (rewrite ESP; unfold ShortUbsan.ADLER32_FRAME in *; lia)] | post_call segs mm] end.
     zs. zs. zs. zs. zs. zs. zs.
     eapply (evt_cut usegs (fun ms' => ms' = _)).
     { zstep. if_cases K.

@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* kreplay: replayed numerals moved to the unpatched link *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -807,6 +810,7 @@ Proof.
       assert (TIN : dsl_tin (dl_init9 za) = 0) by (unfold dsl_tin; rewrite zl_dz9_zsG; reflexivity).
       assert (TOUT : dsl_tout (dl_init9 za) = 0) by (unfold dsl_tout; rewrite zl_dz9_zsG; reflexivity).
       rewrite TIN, TOUT. split; [exact ZS|]. split; [reflexivity|]. split; [reflexivity|].
+      cbv beta iota delta [Spatial.holds Private.shadow].
       rewrite HR.
       assert (DQ9 : DREPq haI bsegs m' (Z_drep.mkDL S As Aw Ap Ah Ab 0 0) (dinit9_of G) (dz_z (dl_init9 za)))
         by (rewrite zl_dz9_zsG; exact DQ).

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up stack layout (the strings above the random bytes, up to ed_top); the channel-reader conjunct of FxChMain.INV). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -10,7 +11,7 @@ From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import ShapeSet RealizesCfg AsanAcct FxLin FxCore FxSound FxMem FxStep FxSubst FxPlan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChAdd FxChStart FxChain FxChDir FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require Import AsanImgScan AsanImg AsanTbl AsanEntry AsanPlan AsanStart AsanFinC AsanTMain2.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcFam.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcFam.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxDirConv AsanRdErr.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require FxChWv.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require FxDirConvOwn.

@@ -6,7 +6,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Mem Cells
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrRngU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzZrRng.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateRebuildP GzSkW4.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzCallConcU GzRepsC GzReadFrameHU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zr Require GzZrW4U.
@@ -39,7 +39,7 @@ Proof.
       gz_in gz_out gz_strm gz_msg]. repeat split. left. reflexivity.
   - exact Hrest.
   -  
-    unfold GzZrW4U.zupd. exact (GzZrRngU.ranges_zupd g (n - gz_avail_in g) Hr Hk).
+    unfold GzZrW4U.zupd. exact (GzZrRng.ranges_zupd g (n - gz_avail_in g) Hr Hk).
   - exact Hbf.
   - right. exact Hmd.
   - exact L1.

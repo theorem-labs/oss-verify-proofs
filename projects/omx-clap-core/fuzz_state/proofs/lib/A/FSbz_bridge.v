@@ -21,7 +21,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import
 YK11 YK04 YK0i YK14 YK1b YK1a YK18 YP09 YP02 YG0n YG00 YG0a YG01 YG0f YG0d YA0n YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB1v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Import ImageA.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Bz.Lib Require Exec Mem Frame.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require B.Bz.Lib.Exec B.Bz.Lib.Mem B.Bz.Lib.Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import FSbz_str.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

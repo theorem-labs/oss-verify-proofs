@@ -6,6 +6,8 @@
    writes (ZdLiftKitA.srep_updA, the stream's new message cell zsrep_msgA, last_flush's cell rewritten with its own
    value dsl_lfA), the cursors and the output buffer transported, the tables' shadows and the heap kept. The statement
    is deflate_hkGA r2's text (ZdDeflW4F6A's) with `flush = Z_TREES` replaced by the class premise. NEW. *)
+(* Modified by Theorem Labs, 2026-12. Share the stream output conditions. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Result.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
 Import -(notations) DslBytes DslState.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface DeflateState Deflate.
@@ -315,8 +317,7 @@ Section E12.
              /\ DeflateHdrpDef.HDRP gzh ds'
              /\ ZdDeflRepA.zs_cursorsA m' pv (inp + zr_consumed zr) (zlength inb - zr_consumed zr)
                   (outp + zlength (zr_output zr)) (out_cap - zlength (zr_output zr))
-             /\ rw_cells psegs m' outp [CB (length (zr_output zr)) (Stdio.to_bytes (zr_output zr));
-                                         CB (Z.to_nat (out_cap - zlength (zr_output zr))) junk']
+             /\ Result.prefix (rw_cells psegs) CB Stdio.to_bytes zlength m' outp out_cap (zr_output zr) junk'
              /\ 0 <= zr_consumed zr <= zlength inb /\ zlength (zr_output zr) <= out_cap
              /\ Forall (fun b => 0 <= b < 256) (zr_output zr))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz pv) (wz flush) a2 a3 a4 a5 a6 a7
@@ -604,6 +605,7 @@ Section E12.
     cbn [zr_consumed zr_output zret_of_cs].
     replace (cs_next_in (cset_msg (cstrm_of_call (mkZCall inb out_cap z)) (MSG_ERR e))) with 0 by reflexivity.
     replace (cs_output (cset_msg (cstrm_of_call (mkZCall inb out_cap z)) (MSG_ERR e))) with (@nil Z) by reflexivity.
+    unfold Result.prefix.
     change (zlength (@nil Z)) with 0. change (length (@nil Z)) with 0%nat. rewrite ?Z.add_0_r, ?Z.sub_0_r.
     split.
     { destruct CUR as (C1 & C2 & C3 & C4). split; [|split; [|split]].
@@ -710,8 +712,7 @@ Section E12.
              /\ ds_gzhead ds' = 0
              /\ ZdDeflRepA.zs_cursorsA m' pv (inp + zr_consumed zr) (zlength inb - zr_consumed zr)
                   (outp + zlength (zr_output zr)) (out_cap - zlength (zr_output zr))
-             /\ rw_cells psegs m' outp [CB (length (zr_output zr)) (Stdio.to_bytes (zr_output zr));
-                                         CB (Z.to_nat (out_cap - zlength (zr_output zr))) junk']
+             /\ Result.prefix (rw_cells psegs) CB Stdio.to_bytes zlength m' outp out_cap (zr_output zr) junk'
              /\ 0 <= zr_consumed zr <= zlength inb /\ zlength (zr_output zr) <= out_cap
              /\ Forall (fun b => 0 <= b < 256) (zr_output zr))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz pv) (wz flush) a2 a3 a4 a5 a6 a7
@@ -996,6 +997,7 @@ Section E12.
     cbn [zr_consumed zr_output zret_of_cs].
     replace (cs_next_in (cset_msg (cstrm_of_call (mkZCall inb out_cap z)) (MSG_ERR e))) with 0 by reflexivity.
     replace (cs_output (cset_msg (cstrm_of_call (mkZCall inb out_cap z)) (MSG_ERR e))) with (@nil Z) by reflexivity.
+    unfold Result.prefix.
     change (zlength (@nil Z)) with 0. change (length (@nil Z)) with 0%nat. rewrite ?Z.add_0_r, ?Z.sub_0_r.
     split.
     { destruct CUR as (C1 & C2 & C3 & C4). split; [|split; [|split]].

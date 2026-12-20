@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState SysAb
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmKitPA ZArmsModelSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipModel FrameAlignment.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A39_row SA_A39_model SA_A39_steps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A39_row SA_A39_model SA_A39_steps.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import D_DISPATCH_proofSAU DAUSImg ArmStmtSAU SAUSpFrame RTlsA ShadowA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS LibRepFullA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AInstanceFSAU AFpZone ABase AMalloc_iface.
@@ -47,13 +48,13 @@ Definition site_for (request:Z) (domain:SysState.sysS->gzst->Prop)
   (result:actxA -> Z -> ExecF.footprint -> DS -> (word->option byte) -> list word ->
     ExecF.footprint -> DS -> PStateA -> (word->option byte) -> N -> DslState.handle zobj -> gzst -> Z -> bool -> machine_state -> Prop) := forall F FB R0 (d0:DS) m0 sv R d s m c idx e g p keep
     (t0 t1 t2 a3 a4 a5 a6 a7 t3 t4 t5 t6:word) fr fc,
-  actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> ABase.ablk FB (FB+1024) -> FB mod 64=0 -> length sv=13%nat ->
+  actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablk FB (FB+1024) -> FB mod 64=0 -> length sv=13%nat ->
   FP.fpk (ac_L F) R0 R -> fpA F R -> MemInvAc lr hp AI (arm_ctxA F FB) R d s m c ->
   (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d -> frm0 fc ->
   presFA AI (arm_ctxA F FB) (winArmSAU F FB) m0 m -> ArmKitPA.mfSA 0 d0 d -> d_pc d<=d_fe d ->
   d_out_bytes d0+239*64<2^63 -> d_alloc_n d+ARM_TICKS_MAX<2^31 ->
   H.aresv_ok (ac_L F) resv -> Kit.kit m -> 1<=d_steps d -> GzBoundS.gz_runU (d_steps d-1) g ->
-  0<zlength (d_prog d) -> SA_A37_proof.src37 d c idx e g p -> domain (zt_sys (d_t d)) g ->
+  0<zlength (d_prog d) -> ShadowGzipHandle.source d c idx e g p -> domain (zt_sys (d_t d)) g ->
   result F FB R0 d0 m0 sv R d s m idx e g p keep
     (MS (arm_regsSAU F FB (wz 2) (pc 9952) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2
      (wz p) (wz AddrAUS.d_sc_io) (wz request) a3 a4 a5 a6 a7 (wz (Z.b2z keep)) (wz request)

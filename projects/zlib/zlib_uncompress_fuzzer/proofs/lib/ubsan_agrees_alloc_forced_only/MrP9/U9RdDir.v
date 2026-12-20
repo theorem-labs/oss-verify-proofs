@@ -134,7 +134,7 @@ Proof.
   (* argv[1]'s string sits at the launch's cat_argv_ptr (StackLayout's block top). *)
   edestruct (OMN.main_strN sp0 inp mbase brk rdraw tid regs0 mem0 Hva' Hvl Hlau Hvsp ME 1%nat) as (Sr & Slo & Shi & Slen & t8 & Ht8);
     [rewrite Hav; cbn; lia|].
-  change (CatExec.cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 1) with pp in Sr, Slo, Shi, Ht8.
+  change (ubsan_agrees_alloc_forced_only.CatExec.cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 1) with pp in Sr, Slo, Shi, Ht8.
   rewrite Hav in Sr, Slen, Ht8.
   cbn [nth length Nat.add OSp.dot_path app] in Sr, Slo, Shi, Slen, Ht8.
   change (Z.of_nat 1) with 1 in Ht8.

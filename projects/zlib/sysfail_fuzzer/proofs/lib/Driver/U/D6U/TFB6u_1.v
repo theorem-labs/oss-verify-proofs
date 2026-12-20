@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate TFB6u_1 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/TFB6u_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -258,7 +259,7 @@ Proof.
                 Ht Hmc Hlen' Hdl Hbc (FI_call_frame m1 m X 64 HF ltac:(lia)) HUB P10 P11 P12 P2 P1)
     as (R & m' & Hms & HB' & Q2 & Hfr).
   unfold A6U_SCAN_TREE' in Hms. replace (zw AddrUS.f_scan_tree) with ((waddr! AddrUS.f_scan_tree) : word) in Hms by (apply bv_eq; reflexivity).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 64 HF ltac:(lia) HB' (rod_after m m' 64 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HC|]. split; [exact Q2 | exact Hfr].
 Qed.
@@ -282,7 +283,7 @@ Proof.
                 (BRH_min F S p PBL SP 0 HLb) (Fmin_S _ _ _ _ _) Hret' (BR_self F _ mem0 S p PBL m X HB) HUB P10 P1)
     as (R & m' & Hms & HB' & Hfr).
   unfold A6U_INIT_BLOCK in Hms. replace (zw AddrUS.f_init_block) with ((waddr! AddrUS.f_init_block) : word) in Hms by (apply bv_eq; reflexivity).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 0 HF ltac:(lia) HB' (rod_after m m' 0 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HC | exact Hfr].
 Qed.
@@ -336,7 +337,7 @@ Proof.
                 (tsb_src_min m X 48 ltac:(lia) (tsb_src_now m X HB EW Hb)) HUB P10 P11 P12 P13 P2 P1)
     as (R & m' & Hms & HB' & Hfr).
   unfold A6U_TR_STORED_BLOCK in Hms. replace (zw AddrUS.f__tr_stored_block) with ((waddr! AddrUS.f__tr_stored_block) : word) in Hms by (apply bv_eq; reflexivity).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 48 HF ltac:(lia) HB' (rod_after m m' 48 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HC | exact Hfr].
 Qed.
@@ -372,7 +373,7 @@ Proof.
               sth_len := Hlen'; sth_dl := Hdl; sth_bc := Hbc; sth_bl := Hbl; sth_binv := HBI; sth_pbl := HPBL0; sth_ub := HUB |}. }
   destruct (send_tree_run _ m m S p PBL X ra' SP t mc HH' regs P10 P11 P12 P2 P1 Hsafe)
     as (R & m' & Hms & HB' & HPU & Q2 & Hfr).
-  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB') as (_ & _ & _ & _ & Hag & _).
+  pose proof (Tree.Result.read (Tree.Result.frame_of HB')) as Hag.
   destruct (FI_after m1 m m' X _ 112 HF ltac:(lia) HB' (rod_after m m' 112 ltac:(lia) HRC MS MP MF Hag)) as [HF' HC].
   exists R, m'. split; [exact Hms|]. split; [exact HF'|]. split; [exact HPU|]. split; [exact HC|]. split; [exact Q2 | exact Hfr].
 Qed.

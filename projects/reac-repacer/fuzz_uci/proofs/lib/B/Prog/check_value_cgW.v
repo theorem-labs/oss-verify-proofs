@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 1106 of its 1229 lines of code are new or changed and 398 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* check_value_cgW: uci_check_value_cg (uci_sigma US_check_value) at image B (fuzz_uci.asan-ubsan, check_value at
    0x7f6b0) from the callee contracts the statement names, proving the frozen statement lib/B/Prog/check_value_cg.v
    uci_check_value_cg_holds_stmt. The image-B twin of lib/A/Prog/check_value_cgW.v, in the walk style and with the
@@ -41,11 +42,11 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require ExecF.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k Img0 AsanCells.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr UciCg check_value_cg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciCg B.Prog.check_value_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciCvBIface UciCvBSegs.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require LeafCgKit LeafCgFacts LeafCgGlue UciPImg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cg UciCvBEv1 UciCvBEv2.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import ConstsViewDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Rt.ConstsViewDef.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_uci_int_c.
 Import ListNotations.
 Open Scope Z_scope.

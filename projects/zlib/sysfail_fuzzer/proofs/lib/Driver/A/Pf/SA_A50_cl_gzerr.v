@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipQuery Require InspectAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -29,7 +30,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA GzStateBlkA GzqLeaf.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import GzHandleSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA GzqStmtSA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzqLeafPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShzArithA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LblNoDupA GzSlotLeafSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA ArmSlotCallSA.
@@ -273,7 +273,7 @@ Section GZERR50cl.
     assert (WSL : LK.slot_winA FB (FB + 96) (FB + 96 + 4))
       by (unfold LK.slot_winA; left; unfold SA_DS_LOC, SA_DS_FKN; lia).
     unfold arm_regsSA.
-    first [ eapply (GzqLeafPfA.gzerror_stmtSA_proof RNG Q pv (FB + 96) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
+    first [ eapply (InspectAsan.error RNG Q pv (FB + 96) (GzStateS.gz_mode g') (GzStateS.gz_err g') msg
                       (ac_lo F) m FR fc)
           | dbgE "G_LEAF"; fail 1 ]; rewrite ?US.
     - exact MI.

@@ -39,8 +39,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YCfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal UciPSyms UciPList UciPAddr UciPPa
-  UciPPaLib UciPImg UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaJournal A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa
+  B.Prog.UciPPaLib B.Prog.UciPImg B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import LLVMFuzzerTestOneInput_cg
   LLVMFuzzerTestOneInput_segs LLVMFuzzerTestOneInput_seg_lib LLVMFuzzerTestOneInput_seg_turnb_lib.
 Import ListNotations.

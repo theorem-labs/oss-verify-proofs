@@ -8,7 +8,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 Require LinuxProcessSemantics.LinuxProcessSem.Run LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Require OSSVerify.Core.Shapes OSSVerify.Core.ClassifierShapes.
 From OSSVerify.zlib.zlib_uncompress3_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Cla_zlib_uncompress3_fuzzer_ubsan W_aefw2_zlib_zlib_uncompress3_fuzzer.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Cla_zlib_uncompress3_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.World Require W_aefw2_zlib_zlib_uncompress3_fuzzer.
 Require OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.ClsW.Rows.R_zlib_uncompress3_fuzzer_ubsan.
 
 Definition b_zlib_uncompress3_fuzzer_ubsan_bound_good : Q := 0%Q.

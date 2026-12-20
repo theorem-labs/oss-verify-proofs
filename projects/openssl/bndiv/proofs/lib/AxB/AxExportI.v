@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (new hypothesis Hnk that no segment is a kernel map, seg_kernel_map, passed to in_segs_reserved; maps_not_segs reads membership from mr_res's new append form instead of rewriting with it); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -9,8 +10,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Mem RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.Common Require PropExec.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie AxLazy AxLin AxVal AxBytes AxImg AxMem AxRng AxZZ AxScan AxState AxSys AxAcct AxMeasure AxGrant AxEntryS AxModelRel.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxBytes VCommon.Ax.AxImg VCommon.Ax.AxMem VCommon.Ax.AxRng VCommon.Ax.AxZZ VCommon.Ax.AxScan VCommon.Ax.AxState VCommon.Ax.AxSys VCommon.Ax.AxAcct VCommon.Ax.AxMeasure VCommon.Ax.AxGrant VCommon.Ax.AxEntryS VCommon.Ax.AxModelRel.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxA Require Import AxExport.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

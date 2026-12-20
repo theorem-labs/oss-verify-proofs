@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import AcctCore Exec
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.AS Require Import BackingAlgebra.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import Prelim Monad STree Stdio AsanCtrl AsanCtrlProps SizeHist AsanEmbed AsanProgDeps
 AsanInv AsanBudget AsanTotalCore AsanNodeSem AsanTotal AsanFree RSim RSimProg AsanOK.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import AProto ATsafeCore ATsafeEv ATsafeAlloc.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import BothW.AProto BothW.ATsafeCore AsanW.ATsafeEv BothW.ATsafeAlloc.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import ITree.Exc.

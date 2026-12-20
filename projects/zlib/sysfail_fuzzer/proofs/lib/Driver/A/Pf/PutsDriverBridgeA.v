@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPuts Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Export SA_A44_write_pre.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipRestoreA GzSlotUpdatesA GzipRuntimePinA MessageStringA WriterDirectA
   PutsDriverA PutsDriverWalkA PutsStringA PutsSlotA PutsAfterA PutsCallA PutsEntryA PutsDriverModelA PutsArenaA PutsReadA SlotStringCallA.
@@ -36,8 +37,7 @@ Section Call.
   #[local] Abbreviation gr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.GzRhinvCA.gz_rhinvCA.
   Local Notation Kit := DriverRuntimeKitA.kit.
   Local Notation depth := PutsEntryA.depth.
-  Variable compress : PinnedGzipCloseA.compress RESV.
-  Variable initialize : PinnedGzipCloseA.initialize RESV.
+  Variable service : GzipPuts.Spec.contract (GzipPuts.Asan.image RESV).
   Local Notation block_law := (Laws.LR_BLKS_lawA_ok Zd.srep_defA Zi.srep_infA Zt.trepA Zt.tfpA gd gi gr).
   Local Notation slot_law := (Lib.LR_GZ_REP_LAW_A_ok Zd.srep_defA Zi.srep_infA Zt.trepA Zt.tfpA gd gi gr).
   Theorem run : PutsDriverA.GZPUTS47_stmt RESV librep hp AI Kit (PutsStringA.CS47c librep hp AI) PutsAfterA.slot 0 8.
@@ -98,7 +98,7 @@ Section Call.
       change (AddrAS.img_hi<=base) in above. lia. }
     assert (W:write_rwant44 gr).
     { intros m0 L p gg [INV _] _ _. destruct (GzReadM.gz_rhinv_want gg INV) as [[_ HW] _]. change (2*GzStateS.gz_want gg<=536805376);lia. }
-    pose proof (PutsCallA.call RESV compress initialize ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2
+    pose proof (GzipPuts.Asan.lower RESV service ret (w44 (ac_s1 F)) (w44 (ac_gp F)) (w44 RATP_A) t0 t1 t2
       (w44 (ac_sp F)) (w44 (ac_s1 F)) (w44 pv) (w44 a) a2 a3 a4 a5 a6 a7 (w44 FB) (w44 (shadow_of FB)) (w44 (V_A F))
       (w44 (FB+144)) (w44 pv) (w44 a) s8 s9 s10 (w44 SHB) t3 t4 t5 t6 FR fc m (ac_L F) R s d (ac_lb F++LA) LBL fk pv g a str (ac_lo F) (ac_ab F)
       ltac:(apply unsigned_lit;lia) ltac:(lia) ltac:(apply unsigned_lit;lia) ltac:(change (n<2^31);lia) HND ltac:(lia) data ascii

@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK15.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed node_ok, node_ok_of_pnode, realizes_star_only, realizes_step, realizes_no_sserror, node_instr and 11 more; added rz_silent_all, node_munmap_cfg). *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK16 YK0n YK0i YK0v YK02 YK1i.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK16 B.Reusable.YK0n B.Reusable.YK0i B.Reusable.YK0v B.Reusable.YK02 B.Reusable.YK1i.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.R.Cfg.
 (* RomBase/RomWrite have no A/ twin and need none: sys_rob and its producer lemmas are plain
    Definitions/Lemmas over MODEL types (config, syscall_spec, rom_ext) inside RomBase's
    `Section Seg` with `Variable segs`, so nothing here is a field of, or indexed by, a class this

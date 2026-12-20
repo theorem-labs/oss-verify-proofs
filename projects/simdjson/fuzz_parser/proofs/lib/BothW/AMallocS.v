@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,9 +11,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import ExecF ITreeA StepF SysStepF.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg AProto ABase ABytes ASecFacts AMalloc_iface ADepot_iface APoisonR_iface ARep ALayout AHeapP
-     ARepKit ARepFrame ARepExt ARepExt2 AKit AKit2 AKitQ AModelFacts APrimFacts ASec ASecFrame ASecModel ASecStore
-     F_apoison F_ammap F_aalloc1 F_amalloc_icpt F_amalloc_preS F_alarge F_acallocS F_amalloc_tailS F_amalloc_arep.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.ASecFacts BothW.AMalloc_iface BothW.ADepot_iface BothW.APoisonR_iface BothW.ARep BothW.ALayout BothW.AHeapP
+     BothW.ARepKit BothW.ARepFrame BothW.ARepExt BothW.ARepExt2 BothW.AKit BothW.AKit2 BothW.AKitQ AsanW.AModelFacts AsanW.APrimFacts BothW.ASec BothW.ASecFrame BothW.ASecModel BothW.ASecStore
+     BothW.F_apoison BothW.F_ammap BothW.F_aalloc1 BothW.F_amalloc_icpt BothW.F_amalloc_preS BothW.F_alarge BothW.F_acallocS BothW.F_amalloc_tailS BothW.F_amalloc_arep.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

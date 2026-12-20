@@ -10,7 +10,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require GzLdModelU GzL
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzLeafStateAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzUngetcFrameA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipCopyTransferAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipAvailTransferAU.
 Import ListNotations. Local Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation count bs := (Z.of_nat (length bs)).
@@ -49,7 +49,7 @@ Proof.
   pose proof (GzReadFacts.write_at_slice0 oo 0%nat bytes ltac:(unfold cap in size;lia)) as contents.
   cbn [firstn app Nat.add] in contents. rewrite contents.
   change (rw_cells psegsAUS m out ([CB 0 []]++[CB (length bytes) (octets bytes)]++[CB (Z.to_nat (cap-count bytes)) spare])).
-  apply GzUngetcFrameA.gzua_cells_join;[rewrite <- (length_map (Z_to_bv 8) bytes) in filled;exact (proj1 (GzipCopyTransferAU.parts m out (octets bytes) 0 ltac:(lia) filled))|].
+  apply GzUngetcFrameA.gzua_cells_join;[rewrite <- (length_map (Z_to_bv 8) bytes) in filled;exact (proj1 (GzipAvailTransferAU.parts m out (octets bytes) 0 ltac:(lia) filled))|].
   change (rw_cells psegsAUS m (out+0) ([CB (length bytes) (octets bytes)]++[CB (Z.to_nat (cap-count bytes)) spare]));rewrite Z.add_0_r.
   apply GzUngetcFrameA.gzua_cells_join;[exact filled|]. change (rw_cells psegsAUS m (out+Z.of_nat (length bytes+0)) [CB (Z.to_nat (cap-count bytes)) spare]);now rewrite Nat.add_0_r.
 Qed.

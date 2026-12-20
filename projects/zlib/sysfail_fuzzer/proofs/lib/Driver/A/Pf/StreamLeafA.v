@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBound Require ReadBoundAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.InflateBits Require BitsAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SnapshotContextA SerializerLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SerializerBodyA SerializerWritesA SerializerRegionA SerializerRangesA SerializerOutputA SerializerPreparedA SerializerLocalsA SerializerWordA SerializerDigestA StructuredStateA StructuredLayoutA DescriptorQueryA DescriptorStepsA DescriptorInlineA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require EntryKitA A_serU32A.
@@ -30,8 +32,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Z
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import StreamFields.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require StreamQueryStateA StreamAccessA StreamObjectsA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_pureA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdStmtA A_dbA A_dbStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdStmtA A_dbStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateApi2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
 Module A:=StreamAccessA.
@@ -74,7 +75,7 @@ Proof.
  pose proof FP as (_ & _ & RI & RS & _).
  destruct (A.inflate F R (psa_m st) m live pv (sp-16) LA LBL (d_blocks d) INC HEAP OBJ ltac:(floor_bound) ist (wz sp) 16 RI RS FRAME) as [AP FPR].
  unfold initial. eapply evtF_cut.
- { eapply (A_pureA.mark_okA R m lm ha FR fc) with (lo:=sp-16)(z:=z)(ist:=ist);[exact REP|exact PRE0|exact AP|exact FPR]. }
+ { eapply (BitsAsan.mark R m lm ha FR fc) with (lo:=sp-16)(z:=z)(ist:=ist);[exact REP|exact PRE0|exact AP|exact FPR]. }
  intros ms [BOUND POST]. destruct POST as (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & -> & FNEW & MU & WM1 & MI1 & _).
  finish MU FNEW.
 Qed.
@@ -89,7 +90,7 @@ Proof.
  assert (LA_IN:forall blk,In blk LA -> In (to_ablock blk) live).
  { intros blk IN. eapply INC,A_minvA.In_LBa_l,in_or_app;right;apply in_or_app;left;exact IN. }
  unfold initial. eapply evtF_cut.
- { eapply (A_dbA.deflateBound_okA R lm ha LA (d_t d) m FR fc) with (lo:=sp-16)(z:=z)(ds:=ds);
+ { eapply (ReadBoundAsan.lower R lm ha LA (d_t d) m FR fc) with (lo:=sp-16)(z:=z)(ds:=ds);
    [exact REP|exact TR|exact NUL|exact PRE0|exact AP|exact FPR| | |lia].
    - intros blk IN. exact (A.slicing F R (psa_m st) m live HEAP blk (LA_IN blk IN)).
    - intros blk IN. left. exact (A.below F R (psa_m st) m live (sp-16) HEAP ltac:(floor_bound) blk (LA_IN blk IN)). }

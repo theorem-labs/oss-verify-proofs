@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Pending Require ReadPendingAsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SnapshotContextA SerializerLayoutA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SerializerBodyA SerializerWritesA SerializerRegionA SerializerRangesA SerializerOutputA SerializerPreparedA SerializerLocalsA SerializerWordA SerializerDigestA StructuredStateA StructuredLayoutA DescriptorQueryA DescriptorStepsA DescriptorInlineA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require EntryKitA A_serU32A.
@@ -31,11 +32,10 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import StreamF
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require StreamQueryStateA StreamAccessA StreamObjectsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_pureA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdStmtA A_dbA A_dbStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdStmtA A_dbStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateApi2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA.
 Module A:=StreamAccessA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdPendingA2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require StreamLeafA StreamOutputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Deflate DeflateApi2.
 Section Pending.
@@ -74,7 +74,7 @@ Proof.
  pose proof (StreamOutputA.cell F K SPE R (psa_m st) LB live m0 sav fk loc sp acc m 6 0 CTX FP B0 ltac:(lia) BT) as BS.
  destruct P as [PD PH],BT as [BD BH]. destruct (G.geometry F K SPE LB live fk loc sp CTX PL) as (AL & POS & _).
  destruct (A.deflate F R (psa_m st) m live pv (sp-16) LA LBL (d_blocks d) INC HEAP OBJ ltac:(floor_bound) ds (wz sp) 16 RI RS FRAME) as [AP FPR].
- pose proof (ZdPendingA2.deflatePending_stmtA_ok R lm ha m FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+ pose proof (ReadPendingAsan.lower R lm ha m FR fc ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
  (sp-16) pv (loc+32) (loc+48) z ds (wz 0) (wz 0) REP PRE0 AP FPR PD BD
  ltac:(clear -AL;Z.div_mod_to_equations;lia) ltac:(clear -AL;Z.div_mod_to_equations;lia)
  ltac:(geom) ltac:(geom) ltac:(geom) ltac:(geom) ltac:(left;lia)) as EX.

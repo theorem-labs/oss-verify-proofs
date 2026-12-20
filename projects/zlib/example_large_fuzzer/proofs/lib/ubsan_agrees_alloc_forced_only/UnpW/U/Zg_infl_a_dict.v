@@ -1,8 +1,12 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Adler Require ShortUbsanWindow.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Lib Require Import Tac Image. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_adler32 Zg_infl_a_type Z_ukit.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Zg_infl_a_type Z_ukit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZIface AdlerModel InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefInflateArmLib.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
 Ltac2 kr_t_Zg_infl_a_dict () := KReplay.lz_vm "##KSI47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only3Lib7ZBridge;Z_to_bv_eqmC56Stdlib6ZArith6BinInt1Z3add!sC<4landC45stdpp9bitvector;definitions8bv_swrapK!u^=N02!sD=8positive!sKI3!u@=sub!tS>Z!t-I1!wXs1Z6ZIface6wrap64!t-~rap32C!u[+4Init5Logic8eq_ind_r!v\<6modulo!v|=powI!t%72eq00!yX=ones!sD<7div_mod!u&83not!x>@1!t{=mul!sC=div!sC<=mod_pos_boun!|#=2lt!v'83and!v+>2le!tHAneg!tH25omega8PreOmega1Z;div_0_r_ext!sL>mod!sL'K!tx19Datatypes4list02I4!sl&9micr!sp$:ZM!s1';!tv%!zh$00K!sRM3!sR6=Ring!sU+5Psatz06!sOK2!u@<3nat!sEC1!t5K4!sO67EnvRing3Pol01!zU@!unL5!sOK7!w<N2!sRN1!sRN!v3D2!sGC3!zFB1I!sFA!z:76VarMap1t!w<8!sD,2!sD@1I!sD?!tF75Tauto8GFormula08I!x9C7!sQ'0C!su;5eKind!u|=uni!t\?4kind!xB8!t|37!sJF4K!uHL1!xh>5PExpr!}2F3Op2!|g/!us8!sF=6option!zD@!tZ&!sIF3!sIE5!uHI5!w1F!sqJ!tcF4!yr<8B!t<&!sH6!~Q-CZ!sT$Checker_soundK!#>4:!}g>bool00K!sFA1!tZA=!tZ0!sR6!}Y&4f!|D5!ts%5False!#@+?f_N!sD<9land_ones!#C:{:!#C:$_mod!t2~rap64_mod".
@@ -106,9 +110,9 @@ Proof.
     do 4 zs.
     remember (wz (bv_unsigned (ix_sp X) + -256)) as spw eqn:Espw.
     assert (ESP : bv_unsigned spw = bv_unsigned (ix_sp X) + -256) by (rewrite Espw; apply unsigned_lit; lia).
-    call (adler32_null_spec (ix_lo X)).
+    call (ShortUbsanWindow.adler32_null_spec (ix_lo X)).
     1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ eassumption. }
-    1:{ rewrite ESP. exact STK. } 1:{ rewrite ESP. unfold ADLER32_FRAME. lia. }
+    1:{ rewrite ESP. exact STK. } 1:{ rewrite ESP. unfold ShortUbsanWindow.ADLER32_FRAME. lia. }
     lazymatch goal with H : stk usegs _ _ (bv_unsigned spw) |- _ => rewrite ESP in H; rename H into STK end.
     subst spw.
     do 8 zs.

@@ -1,5 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require Read.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame.
@@ -112,12 +114,12 @@ Definition rd_after (file : Z) (f' : option G) (s' : St) (m' : mem) : Prop :=
     overwrites). *)
 Definition rd_buf (c : Cl) (s : St) (m : mem) (sp : word) (Bf n : Z) : Prop :=
   0 < Bf /\ Bf + n < 2 ^ 63 /\ client c s sp Bf n
-  /\ exists bs : list byte, Z.of_nat (length bs) = n /\ u8arr segs m Bf bs.
+  /\ Spatial.holds (Read.array (seg_rom segs) segs Bf n) m.
 
 (** After the call the caller's buffer is still an array of its [n] bytes (readable and writable), so a
     caller that pops a stack cell gets its stack back. *)
 Definition rd_arr (m : mem) (Bf n : Z) : Prop :=
-  exists bs : list byte, Z.of_nat (length bs) = n /\ u8arr segs m Bf bs.
+  Spatial.holds (Read.array (seg_rom segs) segs Bf n) m.
 
 (* ------------------------------------------------------------------------- *)
 (* The API                                                                   *)
@@ -136,8 +138,7 @@ Definition gzread_stmt : Prop :=
   gzc FGzread f (gzread gops gfuel f len) [(Bf, Bf + len)] (fun r => fst (fst r))
     (fun c s m sp a0 a1 a2 _ _ _ _ _ => atf f file s m a0 /\ a1 = wz Bf /\ a2 = wz len /\ rd_buf c s m sp Bf len
                                         /\ rd_ok f s)
-    (fun r s' m' a0' => rapi f len file (fst r) s' m' a0' /\ rd_ok (fst (fst r)) s'
-                        /\ bytes_at segs m' Bf (gz_bytes (snd r)) /\ rd_arr m' Bf len).
+    (Read.bulk rapi rd_ok Read.Direct f len file (seg_rom segs) segs Bf).
 
 (** gzfread(buf, size, nitems, file), [size * nitems] below 2^31 (the harness: at most 255 * 255). *)
 Definition gzfread_stmt : Prop :=
@@ -146,8 +147,7 @@ Definition gzfread_stmt : Prop :=
   gzc FGzfread f (gzfread gops gfuel size nitems f) [(Bf, Bf + size * nitems)] (fun r => fst (fst r))
     (fun c s m sp a0 a1 a2 a3 _ _ _ _ => a0 = wz Bf /\ a1 = wz size /\ a2 = wz nitems /\ atf f file s m a3
                                          /\ rd_buf c s m sp Bf (size * nitems) /\ rd_ok f s)
-    (fun r s' m' a0' => rapi f (size * nitems) file (fst r) s' m' a0' /\ rd_ok (fst (fst r)) s'
-                        /\ bytes_at segs m' Bf (gz_bytes (snd r)) /\ rd_arr m' Bf (size * nitems)).
+    (Read.bulk rapi rd_ok Read.Direct f (size * nitems) file (seg_rom segs) segs Bf).
 
 (** gzgetc(file) and gzgetc_ (the same code at two addresses). *)
 Definition gzgetc_at_stmt (fn : gz_fn) : Prop :=
@@ -155,7 +155,7 @@ Definition gzgetc_at_stmt (fn : gz_fn) : Prop :=
   api_ok f -> gz_room f 1 ->
   gzc fn f (gzgetc gops gfuel f) [] fst
     (fun _ s m _ a0 _ _ _ _ _ _ _ => atf f file s m a0 /\ rd_ok f s)
-    (fun r s' m' a0' => rapi f 1 file r s' m' a0' /\ rd_ok (fst r) s').
+    (Read.scalar rapi rd_ok Read.Direct f 1 file).
 
 Definition gzgetc_stmt : Prop := gzgetc_at_stmt FGzgetc.
 Definition gzgetc__stmt : Prop := gzgetc_at_stmt FGzgetc_.
@@ -167,7 +167,7 @@ Definition gzungetc_stmt : Prop :=
   in_int c -> api_ok f -> gz_room f 0 -> (forall g, f = Some g -> - POS_MAX < x_pos (g_x g)) ->
   gzc FGzungetc f (gzungetc gops gfuel c f) [] fst
     (fun _ s m _ a0 a1 _ _ _ _ _ _ => a0 = gzw c /\ atf f file s m a1 /\ rd_ok f s)
-    (fun r s' m' a0' => rapi f 0 file r s' m' a0' /\ rd_ok (fst r) s').
+    (Read.scalar rapi rd_ok Read.Direct f 0 file).
 
 (** gzgets(file, buf, len), [len] a C int (the harness: 0..255): NULL, or [buf] holding the bytes read
     and a NUL. *)
@@ -179,11 +179,8 @@ Definition gzgets_stmt : Prop :=
                                         /\ rd_buf c s m sp Bf (Z.max len 0) /\ rd_ok f s)
     (fun r s' m' a0' => match fst r with Some _ => gzh s' m' file (fst r) | None => True end
                         /\ gz_step f (fst r) (Z.max len 0) /\ api_ok (fst r) /\ rd_ok (fst r) s'
-                        /\ match snd r with
-                           | None => a0' = wz 0
-                           | Some bs => a0' = wz Bf /\ bytes_at segs m' Bf (gz_bytes (bs ++ [0]))
-                           end
-                        /\ rd_arr m' Bf (Z.max len 0)).
+                        /\ Read.line (seg_rom segs) Bf (snd r) m' a0'
+                        /\ Read.finish Read.Direct f (fst r) m' (rd_arr m' Bf (Z.max len 0))).
 
 (** gzdirect(file). *)
 Definition gzdirect_stmt : Prop :=
@@ -191,7 +188,7 @@ Definition gzdirect_stmt : Prop :=
   api_ok f ->
   gzc FGzdirect f (gzdirect gops gfuel f) [] fst
     (fun _ s m _ a0 _ _ _ _ _ _ _ => atf f file s m a0 /\ rd_ok f s)
-    (fun r s' m' a0' => rapi f 0 file r s' m' a0' /\ rd_ok (fst r) s').
+    (Read.scalar rapi rd_ok Read.Direct f 0 file).
 
 (** gzclose_r(file) (reached through gzclose): a read handle is gone; NULL or a write handle gets
     Z_STREAM_ERROR and stays. *)

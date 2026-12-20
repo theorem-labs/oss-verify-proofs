@@ -17,6 +17,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Bridge 
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Bridge.DEmit Require DEmitDefs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Bridge.DMatch Require Import DMatchDefs MBasic MLz MReadBuf MFill1.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MFill2 () := "I99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=deflate_state00I47Corelib7Numbers7BinNums1Z00K47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4prod00I47Corelib4Init9Datatypes4bool00I:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge8IRelDefl2DS=deflate_state00C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MFill26s5_preC56Stdlib6ZArith6BinInt1Z3eqbC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge8IRelDefl2DS;cs_avail_inC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge8IRelDefl2DS7ds_strmK47Corelib7Numbers7BinNums1Z01K47Corelib4Init9Datatypes4prod01K47Corelib4Init9Datatypes4bool01C;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MFill23SLz8read_bufK;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MFill23SLz6rb_dst01C56Stdlib6ZArith6BinInt1Z3addC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge8IRelDefl2DS;ds_strstartC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge8IRelDefl2DS<ds_lookaheadC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MFill17s5_seedC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge8IRelDefl2DS=set_lookaheadK47Corelib4Init9Datatypes4bool02I:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel5Chunk8DeflGeom00I;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MBasic2RD3LSt00I;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MBasic2RD5ZStrm00C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit4Spec8PngModel5Chunk4zlenC;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MBasic2RD5zs_inC47Corelib4Init9Datatypes3fstC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MFill26rt_preC;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MBasic2RD7fw_seedC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MFill27rt_blitI47Corelib4Init9Datatypes4list00C;9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit6Bridge6DMatch6MBasic2RD8read_bufC47Corelib4Init9Datatypes3snd".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
@@ -94,7 +96,8 @@ Lemma m_s5_body_shape : forall s wsize,
              | (s2, n) => (s5_seed (DS.set_lookahead s2 (DS.ds_lookahead s2 + n)), false)
              end
     end.
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_MFill2 ()) [] "p%1p'2g0000S10g001US11g0023g002MS12Q10g002mS13O2S14Q12g003MS15Q11Q14g0056f1f0O2Q13Q14g006Xg0075g008Zf1O1O1g00:;O2g00:YS16Q15Q13f1g00;9O4Q12Q10Q11Q14g00;Yf1g00=Ag00>iS17g00?Ff1O1g00@kS18f1O1O2O1f0O3Q16Q15Q13g00BQg00D4f1Q17Q18f1O1f0O2O2O1g00E[O4i201xi212s2i221nn2001120000120121122n0100000020000i232s1i244moren2001120000120123124O2i255wsizepB0125i261spB0126o").
+Qed.
 
 Definition rt_slide (g : RC.DeflGeom) (l : RD.LSt) (more0 : Z) : RD.LSt :=
   let wsize := RC.dg_w_size g in
@@ -122,7 +125,8 @@ Lemma m_rt_body_shape : forall g wrap l st,
     else (false,
           RD.fw_seed g (rt_blit (fst (RD.read_buf wrap (snd (rt_pre g l)) st)) (fst (rt_pre g l))),
           snd (RD.read_buf wrap (snd (rt_pre g l)) st)).
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_MFill2 ()) [] "p%1p'2g00F;g001US10g00G`S11g00IDS12g0023g002MS13Q13g002mS14Q11O2S15Q12O2S16Q14Q16g006Xg00Jjg00LIf0O1O1g00:;O2g00:YS17Q15Q12Q17Q14Q11g00;9g00MmS18Q11Q10g00NJf3f1O2S19O3S1:O4f0O4Q17Q15Q12Q17Q14Q11g00E[g00Olf3g00QRQ18g00S5S1;Q10O1Q12g00SUf2g00U<S1<Q11Q10Q19O3f0O3S1=O3Q1:O2O2O4Q1<Q1;Q10O1Q12Q1=O3O4n0100000020000O2i202stpB0120i211lpB0121i224wrappB0122i231gpB0123o").
+Qed.
 
 (* ------------------------------------------------------------------------- *)
 (* 3.  The slide                                                             *)

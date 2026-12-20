@@ -378,7 +378,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_kind_name_c
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require memcmp_c reac_box_catalogue_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_identity_fragment_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memset_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -409,7 +409,7 @@ Module MCA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcmp_c.
 Module CATA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_box_catalogue_c.
 Module FGA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_identity_fragment_c.
 Module AMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_memset_c.
-Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 
 (* The core's segment list, as ACtlCut.v takes it: a notation, not a Variable, so that `world segs` is the
    pre's type and not a new one (ACtlCut.v, 22:37Z; the donor's A/AB1v.v:12). *)

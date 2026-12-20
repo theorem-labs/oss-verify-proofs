@@ -1,10 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Update Require AdjustCombined.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import DeflateResetContextA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require DeflateDictionaryCallPreA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA LibRepAP ShadowKitA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdStmtA ZdStmt2A ZdDeflRepA ZdSetHeaderA3.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdRdiPostU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zd Require ZdRepA ZdStmtA ZdStmt2A ZdDeflRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateApi2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require KitFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.
@@ -37,7 +37,7 @@ Proof.
  pose proof (DeflateDictionaryCallPreA.dsd_callpreSA (LibRepFullA.librepFullAH HA) HP AI F R d s m c LA LB err pv ds b (ac_lo F+4096) sp ra fc
      site fp opened (LibRepAP.pay_arenaA_sub _ _ live) ltac:(lia) ltac:(lia) eq_refl room aligned deep ret f0)
      as ((mi & rt & stk & low & image & hi & upper & align & sh & r2 & frm) & apart & ir & isr & sr & ranges).
- eapply (ZdSetHeaderA3.deflateSetHeader_stmtA_ok ZdRdiPostU.rdi_sethdr R L HA m);
+ eapply (AdjustCombined.header R L HA m);
      first [exact stream|exact apart|exact idpos|exact pin|exact hbpos|idtac].
  - unfold ZdStmtA.zd_preA. split;[exact mi|]. split;[exact rt|]. split;[exact stk|].
    split;[unfold ZdStmt2A.SETHEADER_STACK_A,ZdStmtA.SD_STACK_A in *;lia|].

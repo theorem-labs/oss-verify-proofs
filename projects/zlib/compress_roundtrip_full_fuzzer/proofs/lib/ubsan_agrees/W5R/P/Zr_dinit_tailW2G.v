@@ -7,6 +7,8 @@
     GZIP_STATE, the stream's adler crc32's 0), the post [deflateInit_postGAS2G] over [dinitGSG_of G 2 wb ml lv st] with
     the private zstrm [zsG2W].  NEW. *)
 
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -113,7 +115,7 @@ Section DINIT_TAILW2G.
          | None =>
              lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
              /\ a0 = wint Z_MEM_ERROR
-             /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+             /\ Buffers.released (rw_cells psegs m' S) CB
          end.
 
   Lemma dinitGAS2_tailG : forall (lv st wb ml : Z), 0 <= lv <= 9 -> 0 <= st <= 4 -> 9 <= wb <= 15 -> 1 <= ml <= 9 ->

@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1c.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO12 YO0w YO0s YO0x
-YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO0a YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0h U.Reusable.YO12 U.Reusable.YO0w U.Reusable.YO0s U.Reusable.YO0x
+U.Reusable.YO0z U.Reusable.YO14 U.Reusable.YO0v U.Reusable.YO0q U.Reusable.YO0u U.Reusable.YO15 U.Reusable.YO10 U.Reusable.YO0a U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YN03 YN2b YN31 YN25_cf YN26_cf YN2a_cf YN2p_cf YN30_cf YN2h YN2n
 YN2k YN2f_cf YN2w YN13_cf YN16_cf YN17_cf YN18_cf YN1b_cf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05.

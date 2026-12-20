@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BnW Require Import BnTac BnTacX BnMem B
 From OSSVerify.Proofs.openssl.bignum.lib.BnP Require Import BnArr.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnW2 Require W_from_mont_loops.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnE Require W_gueron_arr.
-From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import AsKit AsLoop UbKit.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BnAsan.AsKit BnBoth.AsLoop BnBoth.UbKit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vprintf emit proof discharges the new channel-reader premise from PMfd). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -10,9 +11,9 @@ From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac ITree Nodes Decode SysStep ImageA RzCPS NodesA.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Import Prelim Monad Stdio Canon PrintfModel.
 From OSSVerify.Proofs.openssl.bndiv.lib.P Require Import Printf_pieces Printf_bridge.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow R_small R_m2s I_consts I_qck RT_iface D_iface D_defs D_kit D_clx
-  X_bridge X_bridge2 I_iodefs I_lift F_achk F_printf_iface Printf_stdio_iface F_stdout_write F_fwritex_stdout F_vfprintf_stdout
-  I_pcbits I_pchead I_pcfmt I_vprintfw I_vpbridge F_fwrite FX_lib F_pop_arg F_pkit X_open I_read.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.R_small A.R_m2s A.I_consts A.I_qck A.RT_iface A.D_iface A.D_defs A.D_kit A.D_clx
+  A.X_bridge B.X_bridge2 A.I_iodefs A.I_lift A.F_achk A.F_printf_iface A.Printf_stdio_iface A.F_stdout_write A.F_fwritex_stdout A.F_vfprintf_stdout
+  A.I_pcbits A.I_pchead A.I_pcfmt A.I_vprintfw A.I_vpbridge A.F_fwrite A.FX_lib A.F_pop_arg A.F_pkit A.X_open A.I_read.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

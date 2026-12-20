@@ -41,7 +41,7 @@ Proof.
     | exact GzBmapLawsInstP.rheap_nodup_P | exact GzBmapLawsInstP.bmap_lookup_inst | exact GzBmapLawsInstP.lbl_named_inst
     | exact GzGrantInst.gz_grant_unkeptP | exact GzMsgRoKitP.rheap_not_ro_P
     | exact (@GzLookInstP.look_inst_P rc)
-    | exact (@GzReadClose2P.fetch_hyp_P rc (@GzLookInstP.look_inst_P rc))
+    | exact (@GzReadClose2P.fetch_hyp_P rc (@GzLookInstP.look_inst_P_contract rc))
     | exact (@GzErrorSpecDP.gz_error_spec_s_stmtD_P rc strlen_spec_r2_proof.strlen_spec_r2 (@RF_mallocE.rmalloc_spec_e rc)
                SnprintfDynSL_proof.snprintf_dyn_proofSL (@RF_freeE.rfree_spec_e rc) (fun _ _ => True)
                GzWriteDS.GZERROR_DEPTH_P ltac:(apply Z.leb_le; vm_compute; reflexivity))

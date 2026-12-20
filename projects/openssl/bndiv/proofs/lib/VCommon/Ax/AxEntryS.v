@@ -3,20 +3,21 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the initial state is restated over valid_sp_va, entry_launch_ok_va, the cache words and min_sigframe_size; zero_window bounds stack_window_lo by a vendored mmap-base floor; the launch ledger holds the vDSO pair and the channel reader); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import PrimString.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import VCommon.PropExec Common.FastWord.
 (* BootLayout supplies length_bsb, which len_B rewrites with.  AsanWEb below REQUIRES
    BootLayout, so the module was always loaded; what was missing is the IMPORT that puts
    the name in scope here, and Require is transitive for loading while Import is not.
    length_bsb is the only one of BootLayout's 51 top-level names this file uses.  Placed
    inside the Require block at :7-24, above `Local Open Scope Z_scope` at :28 (shape 6). *)
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep BootLayout.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AsanWEntry AsanWEb.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Cli Require Import CliVerdict.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxAcct AxMeasure.

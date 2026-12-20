@@ -8,7 +8,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZHooksS StrErr
      GzRdSFuel.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require OIdef.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzGetsDinv43S.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadSkipW GzReadReadW GzReadLoopD GzReadRunW2Pf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadSkipW GzReadReadW GzReadRunW2Pf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.Arms Require GzReadLoopDS.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -222,23 +223,23 @@ Section GetsX.
           pose proof (IH f (left - n) (acc ++ firstn (Z.to_nat n) chunk) (GzGetsM.gz_x_consume n g1)
                         ltac:(lia) HI2) as HR.
           rewrite gg_psiL_consume, gg_blks_consume in HR.
-          eapply GzRunFacts.gz_runL_perm; [exact P1 | intros a k k' Pk H; exact (GzReadLoopD.rrelI_perm INVX g a k k' Pk H) |].
+          eapply GzRunFacts.gz_runL_perm; [exact P1 | intros a k k' Pk H; exact (GzReadLoopDS.rrelI_perm INVX g a k k' Pk H) |].
           eapply GzRunFacts.gz_runL_weaken; [| | | exact HR]; [lia | lia |].
-          intros a k H. exact (GzReadLoopD.rrelI_trans INVX g _ a k (eq_trans (gg_self_consume n g1) S1) H). }
+          intros a k H. exact (GzReadLoopDS.rrelI_trans INVX g _ a k (eq_trans (gg_self_consume n g1) S1) H). }
       destruct (gz_have g =? 0) eqn:EH.
       +  
         apply Z.eqb_eq in EH.
         pose proof HI as [[RH M] W].
         assert (RI : GzReadRun.gz_rinvE g) by exact (conj (conj RH EH) M).
-        apply (GzReadLoopD.lpd_runL_repeak (psiL g + 1) (5 + (psiL g + 1))). apply GzReadReadW.rdl_runL_of_runLd.
-        eapply (GzReadLoopD.lpd_runLd_bindD (GzReadRunL.gz_fetch_nL g) (fun _ => psiL g + 1) 5 (psiL g + 1));
+        apply (GzReadLoopDS.lpd_runL_repeak (psiL g + 1) (5 + (psiL g + 1))). apply GzReadReadW.rdl_runL_of_runLd.
+        eapply (GzReadLoopDS.lpd_runLd_bindD (GzReadRunL.gz_fetch_nL g) (fun _ => psiL g + 1) 5 (psiL g + 1));
           [lia | exact (gg_runLd_keep (PDL g f RI W) (FTX g f RI W XG)) |].
         intros [rc g1] kept [((((RH1 & M1) & P & S) & W1) & PL1 & AT1 & _) X1]. cbn [fst snd] in *. cbv beta iota.
         pose proof (GzReadSkipW.psiL_range g1) as PR1.
         assert (HI1 : INVW g1) by exact (conj (conj RH1 M1) W1).
         destruct (true && (rc =? -1) && (gz_have g1 =? 0)) eqn:EX.
         *  
-          apply GzReadLoopD.lpd_runLd_ret; [| lia |].
+          apply GzReadLoopDS.lpd_runLd_ret; [| lia |].
           -- unfold GzReadRunL.gz_fetch_nL, GzReadRun.gz_exitR. cbn [fst snd]. cbn [andb] in EX. rewrite EX. lia.
           -- split; [exact (conj HI1 X1)|]. exact (conj P S).
         * assert (EXR : GzReadRun.gz_exitR (rc, g1) = false) by exact EX.
@@ -249,7 +250,7 @@ Section GetsX.
             by (unfold GzReadRun.gz_chg; destruct (negb (GzReadM.gz_serious g) && GzReadRun.gz_atE g && (gz_how g =? GZIP)); lia).
           destruct (gz_have g1 =? 0) eqn:EH1.
           --  
-             apply GzReadLoopD.lpd_runLd_ret; [rewrite NL; lia | lia |].
+             apply GzReadLoopDS.lpd_runLd_ret; [rewrite NL; lia | lia |].
              destruct (GzReadReadW.rdl_INVW_past1 g1 HI1) as [RH2 W2].
              split; [exact (conj (conj RH2 W2) (X_past1 g1 X1))|]. exact (conj P S).
           --  
@@ -324,27 +325,27 @@ Section GetsX.
         eapply GzReadRunPf.gz_runL_bindN with (n1 := psiL g0 + 1) (j1 := psiL g0 + 1) (n2 := 0) (j2 := 0);
           [lia | lia | lia | |].
         + eapply GzRunFacts.gz_runL_perm;
-            [exact P0 | intros a k k' Pk H; exact (GzReadLoopD.rrelI_perm INVX g0 a k k' Pk H) |].
+            [exact P0 | intros a k k' Pk H; exact (GzReadLoopDS.rrelI_perm INVX g0 a k k' Pk H) |].
           apply gzgets_loop_runX; [lia | exact HI0].
         + intros [bytes g2] kept2 (HI2 & P2 & _). cbv beta iota.
           destruct (_ && _); apply GzRunFacts.gz_runL_ret; [lia | lia | exact (conj P2 HI2) | lia | lia | exact (conj P2 HI2)]. }
     destruct (negb (gz_skip g1 =? 0)) eqn:EK.
     -  
       destruct HI1 as [[HR1 HW1] X1].
-      apply (GzReadLoopD.lpd_runL_repeak 8 (psiL g1 + 1 + 8)). apply GzReadReadW.rdl_runL_of_runLd.
-      eapply (GzReadLoopD.lpd_runLd_bindD (GzReadLoopD.nsk psiL g1) (fun _ => 8) (psiL g1 + 1) 8);
+      apply (GzReadLoopDS.lpd_runL_repeak 8 (psiL g1 + 1 + 8)). apply GzReadReadW.rdl_runL_of_runLd.
+      eapply (GzReadLoopDS.lpd_runLd_bindD (GzReadLoopDS.nsk psiL g1) (fun _ => 8) (psiL g1 + 1) 8);
         [lia | eapply GzRunFacts.gz_runLd_perm;
                  [exact P1 | | exact (gg_runLd_keep
                                         (GzReadRunW2Pf.gz_skip_runWd2_of_PdL PDL g1 fuelS (GzRdSFuel.GZ_RD_SFUEL g) HR1 HW1)
                                         (SKX g1 fuelS (GzRdSFuel.GZ_RD_SFUEL g) HR1 HW1 X1))] |].
-      { intros a k k' Pk [H XA]. exact (conj (GzReadLoopD.rrelI_perm INVW g1 a k k' Pk H) XA). }
+      { intros a k k' Pk [H XA]. exact (conj (GzReadLoopDS.rrelI_perm INVW g1 a k k' Pk H) XA). }
       intros [rc0 g0] kept0 [(HI0 & P0 & _) X0]. cbn [fst snd] in *. cbv beta iota.
-      pose proof (GzReadSkipW.psiL_range g0) as PR0. pose proof (GzReadLoopD.eofc_range g0) as EC0.
+      pose proof (GzReadSkipW.psiL_range g0) as PR0. pose proof (GzReadLoopDS.eofc_range g0) as EC0.
       destruct (rc0 =? -1) eqn:ER.
-      + apply GzReadLoopD.lpd_runLd_ret; [unfold GzReadLoopD.nsk; cbn [fst]; rewrite ER; lia | lia |].
+      + apply GzReadLoopDS.lpd_runLd_ret; [unfold GzReadLoopDS.nsk; cbn [fst]; rewrite ER; lia | lia |].
         exact (conj P0 (conj HI0 X0)).
-      + assert (NS : GzReadLoopD.nsk psiL g1 (rc0, g0) = psiL g1 - psiL g0 + GzReadLoopD.eofc g0)
-          by (unfold GzReadLoopD.nsk; cbn [fst snd]; rewrite ER; reflexivity).
+      + assert (NS : GzReadLoopDS.nsk psiL g1 (rc0, g0) = psiL g1 - psiL g0 + GzReadLoopDS.eofc g0)
+          by (unfold GzReadLoopDS.nsk; cbn [fst snd]; rewrite ER; reflexivity).
         apply GzRunFacts.gz_runLd_of_runL.
         eapply GzRunFacts.gz_runL_weaken with (n := psiL g0 + 1) (j := psiL g0 + 1); [| | intros a k H; exact H |].
         * rewrite NS. lia.

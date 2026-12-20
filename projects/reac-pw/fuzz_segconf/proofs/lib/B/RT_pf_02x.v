@@ -13,13 +13,13 @@
      of libreac/fuzz_disco's ASan build, sha256 5e39150dd8104df9...): it parses to six Px02 pieces and five literals,
      renders a concrete MAC, and pcomx_K at pf_pc_02x accepts it with six None coverage entries; fm's pf_fm_pc does
      not cover it. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import I_pcxgram.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.I_pcxgram.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0d YG0f YG0n.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YF0x.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMpfStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.FMpfStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import RT_pf_sh.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

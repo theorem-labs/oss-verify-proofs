@@ -2,6 +2,8 @@
 (* reloc_lits: moved to the unpatched link (v14-ubsan-dry) *)
 
 (* gp-strip (                  ): live W5V/U/Zg_dend2.v md5                                 , record proofs -> DEV STUB (record-base) *)
+(* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -87,7 +89,7 @@ Definition deflateEnd_post2G (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 
              F' (ret_pc ra) fc' None m' (seg_rom usegs)
     /\ lx_post_env m m' s s' [] LB sp tp B lo canary [(S, S + ZS_SIZEOF)] fc'
     /\ a0 = wint rc
-    /\ (exists j : list byte, rw_cells usegs m' S [CB 112 j]).
+    /\ Buffers.released (rw_cells usegs m' S) CB.
 
 (*         G pass (plain W5R/P/Zg_dend2G): the five heap blocks deflateEnd frees, sized by the geometry *)
 Definition zd_blocksG (b : bptr * bptr * bptr * bptr * bptr) (L : dlay) (WSz HSz LBz : Z) : list block :=

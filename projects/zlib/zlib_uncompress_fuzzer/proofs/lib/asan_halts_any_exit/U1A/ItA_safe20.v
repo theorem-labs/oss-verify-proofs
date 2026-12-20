@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* the U1A twin of A-series
    W5A/A/ZA_itab_safe29.v (), over the spec/zmodel model (ItableModel, ItCov* ).
    1.4's inflate_table stores base = extra = 0 for CODES ("dummy value--not used"), so its table loop must never take the
@@ -6,7 +7,8 @@
    LENS needs nothing here: spec/zmodel's lext_l already holds 1.4's entries (16, 71, 77), so the LENS arm reads the
    model's own table entry for every w - 257 < 31.  No model text is changed. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel Require Import Prog ZIface InflateState Inftrees ModelRel InftreesCoverage.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel Require Import ZIface InflateState Inftrees ModelRel InftreesCoverage.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel Require Import ItableModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.zspec.zmodel Require Import ItCovBits ItCovPre ItCovMath ItCovStep ItCovLoop ItCovMain.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_halts_any_exit.U2A Require Import ItAPure.

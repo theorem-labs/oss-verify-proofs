@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import PropExec MSta
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim Monad.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import PrintfModelA PrintfFormatsA.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Stdio.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_mlib.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import U.Printf_mlib.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

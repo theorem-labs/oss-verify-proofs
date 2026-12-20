@@ -6,6 +6,8 @@
 (* [comment removed for export] *)
 (* reloc_lits: moved to the unpatched link *)
 
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast caller proof. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -157,7 +159,9 @@ Proof.
   clear FRM STK ZS GA GT Gl Gw Gc Gwin IN OUT MU WM MUf WMf LOB.
   eapply evt_cut.
   { eapply (INFFAST X (w_s (RESTORE (mkW s c r))) (w_c (RESTORE (mkW s c r))) r); [exact HM1 | exact XO | repeat split; reflexivity | exact FT | exact FOK]. }
-  cbv beta. intros ms' (x5' & x6' & x7' & x10' & x11' & x12' & x13' & x14' & x15' & x16' & x17' & x28' & x29' & x30' & x31' & m' & -> & HM' & (EIN & ELEN & PUTM & OB')).
+  cbv beta. intros ms' (x5' & x6' & x7' & x10' & x11' & x12' & x13' & x14' & x15' & x16' & x17' & x28' & x29' & x30' & x31' & m' & -> & Returned).
+  FastEvent.take Returned.
+  destruct Returned as (HM' & _ & _ & EIN & ELEN & PUTM & OB').
   replace (ret_pc (wz 128772)) with (wz 128772) by (symmetry; apply ret_pc_even; [lia| reflexivity]).
   clear HM1 FT FOK.
 

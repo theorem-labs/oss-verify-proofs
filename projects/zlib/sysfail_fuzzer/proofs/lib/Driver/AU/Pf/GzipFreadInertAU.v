@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ShadowGzipHandle.
 From Stdlib Require Import List ZArith Lia Strings.String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Frame Walk RunConst MState PropExec ZBridge Image Mem Cells.
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS GzqS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Step.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver Require GzipFreadModel.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof.
+
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require Import CoreCallsAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipFreadCallAU GzipGetcCallerAU GzErrorCallAU GzRdOpsNrLeafPfAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require GzRepsCAU.
@@ -62,7 +63,7 @@ Variables (idx:N) (e:DslState.handle zobj) (g:gzst) (p:Z) (overflow:bool) (size 
 Local Notation shown n := (if overflow then 0 else n).
 Theorem native_frame :
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> Blocks.ablk FB (FB+1024) -> fpA F R ->
-  MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> dinv d -> SA_A37_proof.src37 d c idx e g p ->
+  MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> dinv d -> ShadowGzipHandle.source d c idx e g p ->
   exists mapping, GzStateAU.gzrepA GzRepsCAU.gz_defrepCA GzRepsCAU.gz_infrepCA m mapping p g /\
   mem_inv image m /\ stk image m (ac_lo F) (ac_s1 F) /\ Native.nrl_geoA 64 (ac_s1 F) (ac_lo F) /\
   Native.nrl_fpA R 64 (ac_s1 F) /\ p+248<=ac_s1 F-64 /\ shbase_ok image m /\ gz_blkA m p /\ gz_fpA R p /\
@@ -107,7 +108,7 @@ Qed.
 Theorem restore_state (mm:word->option byte) a1 a2 a3 a4 a5 a6 a7 rresult rerr t0 t1 t2 t3 t4 t5 t6 fr fc :
   actx_okA F -> ac_sp F=ac_s1 F+SAU_DS_FRAME -> Blocks.ablk FB (FB+1024) -> fpA F R -> length sv=13%nat ->
   MemInvAc lr hp AI (arm_ctxA F FB) R d s m c -> (exists lo mid,dframeA F FB lo mid sv m) -> dfkA FB m -> dinv d ->
-  SA_A37_proof.src37 d c idx e g p -> frm0 fc -> Call.spills F overflow size items m ->
+  ShadowGzipHandle.source d c idx e g p -> frm0 fc -> Call.spills F overflow size items m ->
   munch [(ac_s1 F-64,ac_s1 F)] m mm -> mem_inv image mm -> stk image mm (ac_lo F) (ac_s1 F) -> wmono image m mm ->
   Call.returned F FB sv idx (DslState.h_n e) p overflow size items R d m ((0,[],g),d) s R
     (MS (arm_regsSAU F FB (wz (FB+256)) (pc 0x3a6c) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz 0)
@@ -124,8 +125,8 @@ Proof.
     as (memory & frame' & fake' & kept).
   assert (entry:{| DslState.h_kind:=K_GZ;DslState.h_p:=Some (ZO_gz g);DslState.h_n:=DslState.h_n e |}=e)
     by (destruct e;cbn in *;subst;reflexivity).
-  assert (ident:SA_A37_proof.hs37 idx (DslState.h_n e) g d=d).
-  { unfold SA_A37_proof.hs37. rewrite entry,<-selected,A_A04_cur.set_nthN_nthN_id4c by (rewrite (vw_h_len _ (di_wf _ inv));lia).
+  assert (ident:ShadowGzipHandle.store idx (DslState.h_n e) g d=d).
+  { unfold ShadowGzipHandle.store. rewrite entry,<-selected,A_A04_cur.set_nthN_nthN_id4c by (rewrite (vw_h_len _ (di_wf _ inv));lia).
     destruct d;reflexivity. }
   unfold Call.returned. rewrite ident.
   exists 0,c,mm,fc,fr,(pc 0x3a6c),a1,a2,a3,a4,a5,a6,a7,rresult,rerr,t0,t1,t2,t3,t4,t5,t6.

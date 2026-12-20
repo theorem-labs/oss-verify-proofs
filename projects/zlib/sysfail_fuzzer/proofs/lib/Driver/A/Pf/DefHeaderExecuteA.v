@@ -6,8 +6,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Streams Require DefHeaderMo
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmFrameKitSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA LibLawsSlotSetA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA ZdStmtA ZdStmt2A ZdDeflRepA ZdSetHeaderA3.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdRdiPostU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA ZdStmtA ZdStmt2A ZdDeflRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require DeflateApi2.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require KitFacts.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
@@ -16,14 +15,14 @@ Section Call.
 Context {rc:runConstT}.
 Variables (F:actxA)(R:footprint)(d:DS)(s:PStateA)(m:mem)(c:vmc)(LA LB:list(aptrA*Z*Z))(err:word)
  (HA:Z->option Z)(i:N)(hn:Z)(z:zstrm)(ds:deflate_state)(pv hb hid:Z).
-Let L:=LibRepA.bmapA (d_blocks d) LB.
+Let L:=Driver.A.Sp.LibRepA.bmapA (d_blocks d) LB.
 Variables (ra:word)(sp:Z)(gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word)
  (fr:bvmap 5 word)(fc:bv 32).
 Definition outcome (post:deflate_state->mem->Prop) : Prop :=
  evtFA psegsAS R
   (fun ms => let '(ds',r):=DeflateApi2.deflateSetHeader_m ds hid in
-    ZdStmtA.zd_retA fr ra (wz sp) gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (ac_lo F+4096)
-      (ZdDeflRepA.blk_ivlsA L (LibRepA.def_blksA ds)) ZdStmt2A.SETHEADER_STACK_A m r
+    Driver.A.Zd.ZdStmtA.zd_retA fr ra (wz sp) gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (ac_lo F+4096)
+      (Driver.A.Zd.ZdDeflRepA.blk_ivlsA L (Driver.A.Sp.LibRepA.def_blksA ds)) ZdStmt2A.SETHEADER_STACK_A m r
       (post ds') ms)
   (MS (mkR ra (wz sp) gp tp t0 t1 t2 s0 s1 (wz pv) (wz hb) a2 a3 a4 a5 a6 a7
     s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) fr (wz AddrAS.f_deflateSetHeader) fc None m (seg_rom psegsAS)).

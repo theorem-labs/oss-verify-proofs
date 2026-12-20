@@ -9,8 +9,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require AsanRTFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrStr StrBytes TwoWay TwSearch TwSearchPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch U.Spec.TwSearchPf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import twoway_strstr_c memchr_c memchr_wrap_c TwFrame1 TwFrame2.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMss_shv FMss_TwAsan FMss_twoway_strstr_c FMss_memchr_wrap_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require TacDiet2.

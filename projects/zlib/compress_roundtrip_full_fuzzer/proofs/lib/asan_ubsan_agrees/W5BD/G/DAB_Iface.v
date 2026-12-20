@@ -14,6 +14,8 @@
     deflate_fast's stack bound.              's B deflate top states these as its hypotheses (seam of       );
     gz-deflate-arms-2's DAB_Rl files prove the rle one. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -89,8 +91,9 @@ Definition deflate_huff_cpsB : Prop :=
                                          F fc ZB_DEFLATE_HUFF m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L wsG hsG lbG rest0 lo (bv_unsigned sp))
             (Z.min (zb_wpost d (fst (deflate_huff d flush)) (zb_huff_forced d flush)) (ZB_HUFF_COSTG d flush)) m
-            (fun v m' => v = wz (bs_code (snd (deflate_huff d flush)))
-                         /\ DREPAGs haI bosegs m' L (fst (deflate_huff d flush)) wsG hsG lbG /\ dout bosegs m' L rest0 (ds_strm (fst (deflate_huff d flush))))).
+            (fun v m' => v = ReturnFrame.status bs_code (deflate_huff d flush) /\
+               ReturnFrame.block (fun next => DREPAGs haI bosegs m' L next wsG hsG lbG)
+                 (fun next => dout bosegs m' L rest0 (ds_strm next)) None (deflate_huff d flush))).
 
 Definition deflate_rle_cpsB : Prop :=
   forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -112,7 +115,8 @@ Definition deflate_rle_cpsB : Prop :=
                                          F fc ZB_DEFLATE_RLE m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L wsG hsG lbG rest0 lo (bv_unsigned sp))
             (Z.min (zb_wpost d (fst (deflate_rle d flush)) (zb_rle_forced d flush)) (ZB_RLE_COSTG d flush)) m
-            (fun v m' => v = wz (bs_code (snd (deflate_rle d flush)))
-                         /\ DREPAGs haI bosegs m' L (fst (deflate_rle d flush)) wsG hsG lbG /\ dout bosegs m' L rest0 (ds_strm (fst (deflate_rle d flush))))).
+            (fun v m' => v = ReturnFrame.status bs_code (deflate_rle d flush) /\
+               ReturnFrame.block (fun next => DREPAGs haI bosegs m' L next wsG hsG lbG)
+                 (fun next => dout bosegs m' L rest0 (ds_strm next)) None (deflate_rle d flush))).
 
 End Stmts.

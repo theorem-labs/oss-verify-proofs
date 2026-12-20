@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate SetDict6uA to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/FillWin6uA.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate window contract. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateWindow Require Spec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -105,10 +108,11 @@ Proof.
   pose proof HRI as (Hz & Hag & Hgr & Hrom).
   pose proof HC as (Cwl & Cpl & Chl & Cin & Cwr & Cws & Chs).
   assert (HLFs : FillWin6uA.LF S sp p s = LFW) by (unfold FillWin6uA.LF; rewrite Cws, Chs; reflexivity).
-  destruct (fill_window_correct m S sp p zp s ra regs ROM Hret HFWs
+  destruct (DeflateWindow.Spec.invoke (fill_window_correct m S sp p zp s ra regs ROM Hret HFWs
               ltac:(unfold rb_wrap; rewrite Cwr, Hwrap0; left; reflexivity) HD2 PV2 Hrom ROM_local MEMCPY MEMSET ADLER HUB
-              ltac:(rewrite Cin; exact HINP) ltac:(rewrite HLFs; exact HLFimg) H1 H2 H10 HBS)
-    as (R & m' & Hms & A2 & Hfr & Hz' & HW' & HK' & HB' & Hag' & Hgr' & Hrom').
+              ltac:(rewrite Cin; exact HINP) ltac:(rewrite HLFs; exact HLFimg) H1 H2 H10 HBS))
+    as (R & m' & Hms & A2 & Hfr & Hz' & HW' & HK' & HB' & Outside' & Hgr' & Hrom').
+  pose proof (DeflateBlock.Spec.outside Outside') as Hag'.
   rewrite HLFs in Hag'.
   exists R, m'. split; [exact Hms|]. split; [exact A2|]. split; [exact Hfr|].
   split.

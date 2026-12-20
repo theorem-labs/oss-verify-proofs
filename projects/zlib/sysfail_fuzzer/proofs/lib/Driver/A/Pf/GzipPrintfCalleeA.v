@@ -1,4 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipPrintfLinkA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrint Require Spec.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState Mem Step Frame Cells PropExec.
@@ -55,5 +57,11 @@ Proof.
   - eapply (run resv comp init);[exact input|exact pin].
   - intros result sy Ry ms returned. apply evtF_done. split;[exact returned|].
     eapply GzipPrintfMiddleA.return_pin;[exact input|exact pin|exact returned].
+Qed.
+
+Theorem linked resv (comp : PinnedGzipCloseA.compress resv) (init : PinnedGzipCloseA.initialize resv) :
+  GzipPrint.Spec.contract (GzipPrintfLinkA.image resv).
+Proof.
+  apply GzipPrintfLinkA.lift. exact (pinned resv comp init).
 Qed.
 End Callee.

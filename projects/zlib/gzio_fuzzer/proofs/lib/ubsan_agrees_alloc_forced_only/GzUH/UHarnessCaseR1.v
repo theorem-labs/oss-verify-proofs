@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.Contracts.Command Require ErrorTable.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -23,20 +24,17 @@ Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Notation mem := (word -> option byte).
 
-(** A load inside the image's segments succeeds whatever the memory holds there (GzH/HarnessCaseR's text). *)
-Fixpoint rom_all (segs : list Segment) (a : word) (n : nat) : bool :=
-  match n with
-  | O => true
-  | S n' => match seg_rom segs a with Some _ => rom_all segs (a + 1)%bv n' | None => false end
-  end.
+Local Lemma zerrmsg_mapped : ErrorTable.mapped (seg_rom usegs) 199696.
+Proof. vm_compute. reflexivity. Qed.
 
-Lemma rom_all_read : forall segs m n a, rom_all segs a n = true -> exists bs, ov_read_bytes segs m a n = Some bs.
+Local Lemma zerrmsg_entry (m : mem) (idx : Z) : 0 <= idx < 10 ->
+  exists bs, ov_read_bytes usegs m (wz (199696 + 8 * idx)) 8 = Some bs.
 Proof.
-  intros segs m n. induction n as [|n IH]; intros a H.
-  - exists []. rewrite ov_rdn. reflexivity.
-  - cbn [rom_all] in H. destruct (seg_rom segs a) as [b0|] eqn:E; [|discriminate].
-    destruct (IH (a + 1)%bv H) as [bs Hb]. rewrite ov_rdn in Hb |- *. cbn [rdn]. rewrite Hb.
-    destruct (m a) as [b|]; [exists (b :: bs); reflexivity|]. rewrite E. exists (b0 :: bs). reflexivity.
+  intros I.
+  destruct (ErrorTable.entry (seg_rom usegs) 199696 m idx zerrmsg_mapped
+    ltac:(lia) ltac:(lia) I) as (bs & L & B).
+  pose proof (Mem.bytes_at_ov_read usegs m (199696 + 8 * idx) bs 0 8 B ltac:(lia)) as R.
+  rewrite Z.add_0_r in R. eexists. exact R.
 Qed.
 
 (** Step (refuting branches on literals) until the pc is the literal [pc]. *)
@@ -180,7 +178,8 @@ Proof.
   - cbn [dec_op_body byte_or byte_map fst snd run_op_p run_op].
     rewrite GRET. apply implM_ret.
     change (zlen (@nil Z)) with 0.
-    destruct (rom_all_read usegs m 8 (wz 199712) ltac:(vm_compute; reflexivity)) as [bs HR].
+    destruct (zerrmsg_entry m 2 ltac:(lia)) as [bs HR].
+    change (ov_read_bytes usegs m (wz 199712) 8 = Some bs) in HR.
     run_until 95336. apply evt_done.
     replace (dp + zlen [b] - 0) with (dp + zlen [b]) by lia.
     eapply (r_join_same k c s0st m00 lo sp0 gp tp rsav s m r file dp [b] []); [exact HW | exact FRM | exact ROOM].
@@ -200,19 +199,23 @@ Proof.
     assert (EC : e = 0 \/ e = 1 \/ e = 2 \/ 3 <= e) by lia.
     (* z_errmsg[2 - err] for err in 0..2, z_errmsg[9] otherwise *)
     destruct EC as [->|[->|[->|E3]]].
-    + destruct (rom_all_read usegs m 8 (wz 199712) ltac:(vm_compute; reflexivity)) as [bs HR].
+    + destruct (zerrmsg_entry m 2 ltac:(lia)) as [bs HR].
+    change (ov_read_bytes usegs m (wz 199712) 8 = Some bs) in HR.
       run_until 95336. apply evt_done.
       replace (zlen (b :: 0 :: d2) + -2) with (zlen d2) by lia.
       eapply (r_join_same k c s0st m00 lo sp0 gp tp rsav s m r file dp [b; 0] d2); [exact HW | exact FRM | exact ROOM].
-    + destruct (rom_all_read usegs m 8 (wz 199704) ltac:(vm_compute; reflexivity)) as [bs HR].
+    + destruct (zerrmsg_entry m 1 ltac:(lia)) as [bs HR].
+    change (ov_read_bytes usegs m (wz 199704) 8 = Some bs) in HR.
       run_until 95336. apply evt_done.
       replace (zlen (b :: 1 :: d2) + -2) with (zlen d2) by lia.
       eapply (r_join_same k c s0st m00 lo sp0 gp tp rsav s m r file dp [b; 1] d2); [exact HW | exact FRM | exact ROOM].
-    + destruct (rom_all_read usegs m 8 (wz 199696) ltac:(vm_compute; reflexivity)) as [bs HR].
+    + destruct (zerrmsg_entry m 0 ltac:(lia)) as [bs HR].
+    change (ov_read_bytes usegs m (wz 199696) 8 = Some bs) in HR.
       run_until 95336. apply evt_done.
       replace (zlen (b :: 2 :: d2) + -2) with (zlen d2) by lia.
       eapply (r_join_same k c s0st m00 lo sp0 gp tp rsav s m r file dp [b; 2] d2); [exact HW | exact FRM | exact ROOM].
-    + destruct (rom_all_read usegs m 8 (wz 199768) ltac:(vm_compute; reflexivity)) as [bs HR].
+    + destruct (zerrmsg_entry m 9 ltac:(lia)) as [bs HR].
+    change (ov_read_bytes usegs m (wz 199768) 8 = Some bs) in HR.
       do 8 step.
       rewrite (zxb_byte e) by lia. rewrite (swrap32_small (e + -3)) by lia.
       if_cases K3; zify_cond K3; [exfalso; lia|].

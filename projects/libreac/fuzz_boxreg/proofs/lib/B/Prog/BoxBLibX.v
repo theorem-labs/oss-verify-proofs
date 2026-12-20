@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCfn.v (theorem-labs/oss-verify-proofs@a6839bb9e433), the ASan+UBSan twin of lib/A/ACfn.v, as lib/A/Prog/BoxLibX.v copies ACfn.v for the ASan build, with its module paths changed, its addresses moved to libreac/fuzz_boxreg's ASan+UBSan build (fuzz_boxreg.asan-ubsan), its names given the B forms of lib/B/Prog (A_ -> AB_, RA_ -> RAB_, a B suffix on the constants, tfib_ -> tbfib_, so that a file may import both), and the three changes below. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The whole-run contract of LLVMFuzzerTestOneInput on fuzz_boxreg.asan-ubsan (0x7ffac, 1058 instructions): the
    hypothesis that the ported ASan+UBSan top (TFIB_TB, lib/A/BoxTFIB.v) consumes, in cgif's shape (tbfib_lib_pre_x,
    tbfib_lib_post_x, tbfib_lib_contract_x, tbfib_lib_contract_x_all). Statement only.
@@ -140,7 +141,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import BoxBSyms Box
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import
 BoxBReacBoxregInit BoxBCheck BoxBReadMac BoxBReadName BoxBRangeFree BoxBReacBoxregFind
 BoxBReacBoxregDeclare BoxBReacBoxregAdd BoxBReacBoxregSetName.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import StrncmpDefB SetShadowDef SnprintfDefB StrncmpViewB.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import B.Rt.StrncmpDefB A.Rt.SetShadowDef B.Rt.SnprintfDefB B.Rt.StrncmpViewB.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import BoxRo.
 From OSSVerify.libreac.fuzz_boxreg.images Require AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.

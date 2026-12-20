@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the first half of a turn of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_early.v (input bytes as regions added after the branch that guards them, each shadow check closed by the token rule against the input block, the kept bytes of each run) and LLVMFuzzerTestOneInput_seg_entry.v (the seat and the closing lemma): fuzz_uci.asan's byte loop of cur, its length byte and the slice length. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_seg_turna.v, with its module paths, module names and numbers changed; 123 of its 489 lines of code are new or changed and 96 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* LLVMFuzzerTestOneInput_seg_turna: u_turn_a_ok : u_turn_a_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the first
    half of turn i of the image-B (asan-ubsan) walk of fuzz_uci's LLVMFuzzerTestOneInput, ported from the image-A
    walk's lib/A/Prog/LLVMFuzzerTestOneInput_seg_turna.v (same run, same comb of branches, same closing lemma) at image
@@ -48,8 +49,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YCfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal UciPSyms UciPList UciPAddr UciPPa
-  UciPPaLib UciPImg UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import B.Prog.PaJournal A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPAddr B.Prog.UciPPa
+  B.Prog.UciPPaLib B.Prog.UciPImg B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import LLVMFuzzerTestOneInput_cg
   LLVMFuzzerTestOneInput_segs LLVMFuzzerTestOneInput_seg_lib.
 Import ListNotations.

@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3a.v, with its module names changed; 1977 of its 2075 lines of code are new or changed and 2368 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3b.v, with its module paths and module names changed; 987 of its 1046 lines of code are new or changed and 2016 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R18.v -- GLUE for stage seg_R18 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v (at head lib/A/ACtl.v:700) (an earlier version, blob c4edf0be7fe, not in this delivery), a Theorem Labs lane's route (C) walk shell (from a working branch)).
    Written by a Theorem Labs lane's two workers (a Theorem Labs lane, under a Theorem Labs lane's glue programme); single
@@ -177,7 +178,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.declaration_of_c A.Pr
 (* the run (this lane's route (C) twin) and its callee's route (C) proofs *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.R18Fon A.Prog.sh_word_on A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.memset A.Prog.asan_memsetF_on A.Prog.asan_memcpyF_on.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Prog.RcDecl Prog.RcLeaf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF MState Regs6ss Frame Mem.
@@ -929,13 +930,13 @@ Proof.
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ (HVfr (fr + 2528) 4 ltac:(lia) ltac:(lia)))).
   next_premise HRUN ltac:(apply A.ProgBridge.rng_of_visible;
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W3));
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia).
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia).
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ (HVwin (A + 0) 8 ltac:(lia) ltac:(lia)))).
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ HVk20)).
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ (HVfr (fr + 2528 + 4) 4 ltac:(lia) ltac:(lia)))).
   next_premise HRUN ltac:(apply A.ProgBridge.rng_of_visible;
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W3));
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia).
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia).
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ HSH4)).
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ (HVwin (A + 112) 8 ltac:(lia) ltac:(lia)))).
   specialize (HRUN (A.ProgBridge.rng_bytes_RNG_W _)).
@@ -945,7 +946,7 @@ Proof.
   specialize (HRUN (A.ProgBridge.rng_of_visible _ _ _ (A.ProgBridge.rt_vis_W W3))).
   next_premise HRUN ltac:(apply A.ProgBridge.rng_of_visible;
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W3));
-    unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia).
+    unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia).
   next_premise HRUN ltac:(apply A.ProgBridge.rng_of_visible;
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ HVrowsh);
     unfold A.Prog.rng_asan.sh_al8_lo, A.Prog.rng_asan.sh_al8_hi, A.AsanRT.shadow_addr; lia).

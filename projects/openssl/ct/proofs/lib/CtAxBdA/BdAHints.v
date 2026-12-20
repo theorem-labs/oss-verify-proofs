@@ -1,10 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Bool List.
 From Stdlib Require Import Uint63.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import FastWord.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.FastWord.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxLin AxEntryRel AxSys AxRun.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

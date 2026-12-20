@@ -12,7 +12,7 @@
    %d in place of %s, the %d step as in a working branch
    proofs/omx-clap-core/fuzz_preset/lib/A/PSnpPcGram.v (its %c case) and a working branch
    proofs/libreac/fuzz_disco/lib/A/Prog/pf_bridge.v pcx_cargs_ok (its Pd case). *)
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A Require Import I_pcxgram.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Rt Require Import PfFacts.

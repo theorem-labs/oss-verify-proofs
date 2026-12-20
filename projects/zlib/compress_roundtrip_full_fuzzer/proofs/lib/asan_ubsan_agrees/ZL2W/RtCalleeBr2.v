@@ -8,6 +8,8 @@
       the whole result to agree, which rzc_spec's arm does not give on a refused allocation (it answers (-4, [], 0)
       where W5P's run keeps the bytes made so far and *sourceLen), and the post does not need. *)
 
+(* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Codec.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac Image ZBridge ITree Nodes Arr Mem Frame.
@@ -107,7 +109,11 @@ Proof.
   cbn [fst snd] in EC, OK. subst uret.
   unfold runcompress2_post in PO.
   destruct PO as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & fc' & m' & -> &
-                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & OUTA & LOUT & TO64 & PLC2 & PSC2 & _).
+                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & Decoded).
+  apply Codec.expand_size in Decoded.
+  destruct Decoded as (OUTA & [_ LOUT] & TO64 & PLC2 & PSC2 & _).
+  change (zlength out <= n) in LOUT.
+  change (u8arr psegs m' (raddr q) (to_bytes (ZHarness.zstore uc 0 out))) in OUTA.
   unfold gz_post. do 15 eexists. exists F', fc', m'. split; [reflexivity|].
   split; [exact FRM2|].
   split; [exact (br_lx_env _ _ _ _ _ _ _ _ ENV2 HLOsp)|].
@@ -231,7 +237,10 @@ Proof.
   cbn [fst snd] in EC, OK. subst uret.
   unfold runcompress2_post in PO. cbv beta iota in PO.
   destruct PO as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & fc' & m' & -> &
-                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & OUTA & LOUT & TO64 & PLC2 & PSC2 & _).
+                  ((errv' & ENV2) & FRM2 & PRES & ESO & EFA) & HA0 & Decoded).
+  apply Codec.expand_size in Decoded.
+  destruct Decoded as (OUTA & [_ LOUT] & TO64 & PLC2 & PSC2 & _).
+  change (zlength out <= 0) in LOUT.
   unfold gz_post. do 15 eexists. exists F', fc', m'. split; [reflexivity|].
   split; [exact FRM2|].
   split; [exact (br_lx_env _ _ _ _ _ _ _ _ ENV2 HLOsp)|].

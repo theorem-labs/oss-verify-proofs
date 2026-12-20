@@ -1,6 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintfWrapperAU GzipWriterCompressionAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipInitNativeA GzipInitializeAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipPrintfLinkAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPrint Require Spec.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst MState Mem Step Frame Cells PropExec.
@@ -58,9 +60,15 @@ Proof.
   - intros result sy Ry ms returned. apply evtF_done. split;[exact returned|].
     eapply GzipPrintfMiddleAU.return_pin;[exact input|exact pin|exact returned].
 Qed.
+
+Theorem linked resv (comp : PinnedGzipCloseAU.compress resv) (init : PinnedGzipCloseAU.initialize resv) :
+  GzipPrint.Spec.contract (GzipPrintfLinkAU.image resv).
+Proof.
+  apply GzipPrintfLinkAU.lift. exact (pinned resv comp init).
+Qed.
 Theorem driver resv : GzipPrintfWrapperAU.inner resv.
 Proof.
-  exact (pinned resv (GzipWriterCompressionAU.remaining resv)
+  apply GzipPrintfLinkAU.lower. exact (linked resv (GzipWriterCompressionAU.remaining resv)
     (GzipInitializeAU.initialize resv (GzipInitNativeA.initialize resv))).
 Qed.
 End Callee.

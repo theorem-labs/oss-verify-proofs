@@ -142,8 +142,11 @@ status 79, a Go one on the fuzz target's goroutine (80 on another)
 ([Rust](building.md#rust-fuzz-targets),
 [Python](building.md#python-fuzz-targets), [Go](building.md#go-fuzz-targets))),
 `where` (the lines in the source copy, the call that ends the process included,
-and in a C or C++ source the comment directly above them), `what` (the property
-in words), `exit_status`, `exit_reaches_guard` (both below), and `live`:
+and in a C or C++ source the comment directly above them, as
+`source/<file>:<first>` or `source/<file>:<first>-<last>`, with a first line of
+1 or more and no more than the last), `what` (the property in words),
+`exit_status`, `exit_reaches_guard` (both below), and `live`, which says whether
+the check was found in the binary. It has four values:
 
 - `true` when the check's text (the message it writes right before its stop,
   or an assert's expression) is, in every build, passed to a call in the
@@ -155,6 +158,9 @@ in words), `exit_status`, `exit_reaches_guard` (both below), and `live`:
   for this.
 - `false` when a person read the build as compiling the check out and the
   bytes agree (facts.py never writes it).
+- `code` when the check stops with a trap (`stops_with: trap`), prints no text
+  before the trap, and was found in the binary's code (below: only a release
+  pull request records it).
 - `unknown` otherwise. `unknown` is not "compiled out": often the check has no
   text that can be traced (a bare `abort()`, say).
 
@@ -313,7 +319,13 @@ first, or the block of its message's call up to them, hold a universal
 character name or a `\N{...}` name in code, or a line splice inside a word,
 which clang reads as one identifier where facts.py's words cut it
 (`x\N{...}msg`, or `x`, a splice, then a first line's `assert(...)`, read as
-`xassert(...)`).
+`xassert(...)`). Nor has a trap check a text where one of its lines, or a line
+that a line splice joins to its first or its last line, names in code, not in a
+comment or a literal, a macro whose `#define` or `#undef` in the harness's
+sources names `__builtin_trap`, `__builtin_debugtrap` or
+`__builtin_verbose_trap`. `oft lint` refuses `live: true` only on a range that
+calls the bare trap macro, defined as the source part below says, since that
+call prints no text. facts.py reads every such macro, which fails closed.
 
 These are gaps: facts.py does not see them, so a `true` may be wrong. The
 review reads the harness's sources, `build.sh` and the Dockerfile for them:
@@ -478,27 +490,445 @@ stop, or in a callee where it calls, makes a system call, loads, stores or
 moves sp, a callee with a trap or a call facts.py cannot resolve, and a shared
 `__assert_fail` call whose line no one instruction sets.
 
-A check that the base's facts give `true` and a new enrollment's do not is
-listed, with why, in that enrollment's facts pull request; so is one of which
-no check of the new enrollment's is surely the same. facts.py matches the two
-lists one to one, by place (the same `where`, then the most lines in common,
-then the same `what`) and by wording; where the base's copy of the source file
-is the new one byte for byte nothing moved, so only a new check whose lines
-cover the base check's or lie inside them may be it. It never picks between two
-checks that match equally well, and lists no base check it matches to a live
-new check.
+A check that the base's facts give `true` or `code` and a new enrollment's do
+not give `true` is listed, with why, in that enrollment's facts pull request; so
+is one of which no check of the new enrollment's is surely the same. facts.py
+matches the two lists one to one, by place (the same `where`, then the most
+lines in common, then the same `what`) and by wording; where the base's copy of
+the source file is the new one byte for byte nothing moved, so only a new check
+whose lines cover the base check's or lie inside them may be it. It never picks
+between two checks that match equally well, and lists no base check it matches
+to a live new check.
 
 The facts' review (review.md) cannot read a binary, so it takes `live` as
 facts.py gives it. For the review, a `live: true` has no text to find where its
 `where` lines do not hold the check's message and its stop, and where the
 harness's sources, `build.sh` or the Dockerfile show a case that this section
 calls a gap: facts.py does not see such a case, so the text it found may not
-be the check's. The review also reads the **Checks no
-longer live** list of a facts pull request, and says for each check whether the
-loss comes from the build (it compiles the check out, or the check's code
-changed) or from facts.py's rule failing closed (the code above that reads
-`unknown`, or a literal it cannot read), since no halts statement binds a check
-that is not `true`.
+be the check's. The facts pull request's reviewer, not this review, weighs the
+**Checks no longer live** list of its description, since only a check that is
+`true` or `code` may bind a halts statement. Each item gives the base's value,
+`true` or `code`, so the reviewer tells a `code` loss from a `true` one without
+opening the base's `harness.yaml`, and says for each check whether the loss
+comes from the build (it compiles the check out, or the check's code changed),
+from facts.py's rule failing closed (the code above that reads `unknown`, or a
+literal it cannot read), or from facts.py never writing `code`: a check that
+was `code` is on the list each time its fuzz target is judged again, and its
+next release pull request records `code` again.
+
+The evidence for `live: code` has two parts. A check that fails either part is
+not `live: code`: it stays `unknown`.
+
+First, the source. In the source copy, the file that the check's `where` names,
+and the `where` range in it, have this plain form. `oft lint` reads only this
+form, and refuses every other:
+
+- The file is a `.c` file, which the build compiles as C. It is a regular file
+  that `oft lint` can read whole.
+- Outside comments and string and character literals, the file holds only
+  these characters: ASCII letters, digits and `_`, spaces, tabs, line feeds (a
+  carriage return just before a line feed is part of the line end), and the
+  punctuator characters `[ ] ( ) { } . - + & * ~ ! / % < > = ^ | ? : ; , #`.
+- Its tokens are those of C11's translation phase 3, in these forms only:
+  - a name of ASCII letters, digits and `_`;
+  - a number: a digit, or `.` and a digit, then letters, digits, `_`, `.` and
+    `e+`, `e-`, `E+`, `E-`, `p+`, `p-`, `P+` or `P-`, with no `'`;
+  - a punctuator, but no digraph (`<:`, `:>`, `<%`, `%>`, `%:`);
+  - a comment that ends, and a `//` comment with no `/*` in it;
+  - a string or character literal that ends on its line, with no encoding
+    prefix (`L`, `u`, `U`, `u8`), no raw string, and no letter, digit or `_`
+    directly after it.
+- The file holds no directive but `#define` and `#include`, anywhere in the
+  file. So the null directive (`#` alone on its line), a conditional
+  directive (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`,
+  `#else`, `#endif`), `#undef`, `#pragma`, `#line`, a line marker, `#error`,
+  `#warning`, `#embed`, `#include_next`, `#import` and every other directive
+  are refused.
+- The names `_Pragma`, `__has_include`, `__has_include_next` and
+  `__has_embed` stand nowhere outside comments and literals, in code or in a
+  directive. `_Pragma` makes a pragma, and each of the other three takes a
+  header name, as `#include` does.
+- An `#include` holds `#include` and one plain header name. Only blanks
+  stand between the two, and only blanks and comments stand after the header
+  name. A plain header name is `<...>` or `"..."` of one or more ASCII
+  letters, digits, `_`, `-`, `.` and `/`, with no `//` in it. So the file is
+  refused when an `#include` names a macro in place of a header name, or
+  holds a comment between `include` and the header name or a token after it.
+  A compiler reads a header name as one token, so a `/*` or `//` in it starts
+  no comment to the compiler. A token after the header name can hide the code
+  below it: in its GNU modes, gcc reads `R"(` as the start of a raw string that
+  runs over the next lines. In place of a header name, a macro name stands for
+  the text of the macro, which `oft lint` does not expand.
+- In a `#define`, no `##` stands at the start or at the end of the replacement
+  list. `oft lint` finds some names by their spelling, and it does not see a
+  name that `##` makes. So a paste chain, such as `x ## y ## z`, is judged by
+  the left operand of its first `##`. The file is refused when that operand is a
+  parameter of the macro (`__VA_ARGS__` and a `__VA_OPT__` group count too), a
+  punctuator that can begin a longer one (`& ## &` makes `&&`, and `< ## %`
+  makes `<%`, which is `{`), a number (`0 ## x0` makes the constant `0x0` of a
+  name), a literal prefix (`L`, `u`, `U`, `u8`, `R`, or one of the first four
+  with `R` after it: `R ## x` makes a raw string in the GNU modes), or a name
+  that begins one of the names that `oft lint` finds by their spelling:
+  `_Pragma`, `__has_include`, `__has_include_next`, `__has_embed`, the trap
+  builtins, `abort`, `__builtin_abort`, `assert`, `if`, `else`, `while`, `for`,
+  `do`, `switch`, `return`, `goto`, `break`, `continue`, `exit` and the other
+  calls that do not return, `_Noreturn`, `noreturn`, `__noreturn__`,
+  `__attribute__`, `__attribute`, `__declspec`, each name that the file
+  `#define`s (the name of this `#define` too), and each name that a `(` follows
+  in the code, also with a line end, a comment or a directive between them, or
+  inside one `#define`, such as a function that the file defines, declares or
+  calls (`#define BOOM bo ## om()` makes a call of `boom`). It is also refused
+  when the left operand begins `defined`, a name that the preprocessor itself
+  reads by its spelling in an `#if` or an `#elif`, as it reads `__has_include`.
+  The file holds neither directive, so a pasted `defined` does nothing in it.
+  `oft lint` refuses it anyway, so that the rule has no exception. The left
+  operand decides, because the name that `##` makes begins with the spelling of
+  its left operand. A left operand that is a fixed name, and that begins none of
+  those names, cannot make one of them. A parameter can be anything. For
+  example, `cmd##n` in `#define CMD(n)` is taken. `a ## b` in
+  `#define CAT(a, b)` is refused, because `CAT(_Pra, gma)` makes `_Pragma`.
+  Every `##` of the file, the later ones of a chain too, is refused when its
+  right operand is a string or character literal, which `##` can join with a
+  literal prefix (`L ## 'a'` makes `L'a'`, a literal with a prefix).
+- Anywhere in the file, also in comments and literals, there is no byte-order
+  mark, no carriage return without a line feed after it, no trigraph, and no
+  backslash with blanks after it at the end of a line. A backslash at the very
+  end of a line, where it joins the next line, stands only on the lines of a
+  `#define`.
+- The file defines a function-like macro with one parameter as
+  `do { if (!(c)) __builtin_trap(); } while (0)`, token for token, with the
+  parameter in place of `c`. The parameter can have any name but `do`, `if`,
+  `while` and `__builtin_trap`: with one of those names, the macro calls no
+  trap. That `#define` is the file's only `#define` of the macro's name.
+- No `#define` in the file names `do`, `if`, `while`, `__builtin_trap` or any
+  other C keyword, which `oft lint` reads by its spelling (`#define else struct
+  S` makes the reader's `else` none).
+- A line of the range calls the macro. The call is below the `#define`, and no
+  directive is between the macro's name and its `(`. Between the `#define` and
+  the range's last line, the only directives are `#define`s of other names.
+- No `(` is open at that call: inside a `(`, the call can be an argument of
+  another macro. Each directive in the file closes each `(` that it opens,
+  and no other `(`. For a `#define`, only the tokens after its name count.
+  Each directive balances its `{` and `}` in the same way.
+- The `(` and `)` of the file's code balance, and so do its `{` and `}`:
+  those outside comments, literals and directive lines. A `)` that closes no
+  `(` of the code can close a `(` that a macro of a header opens before the
+  call. A `}` that closes no `{` of the code, or a `{` that no `}` closes,
+  can pair with a `{` or a `}` that a macro opens or closes. Then `oft lint`
+  closes another block than the compiler does, and the rules below read the
+  wrong block.
+- The range ends the process only through that macro. Outside comments,
+  literals and directive lines, the range's lines hold none of these forms:
+  - the names `__builtin_trap`, `__builtin_debugtrap` and
+    `__builtin_verbose_trap`;
+  - a call of `abort`, `__builtin_abort` or `assert`;
+  - the name of a macro of the file, other than the trap macro, whose
+    replacement names `__builtin_trap`, `__builtin_debugtrap`,
+    `__builtin_verbose_trap`, `abort`, `__builtin_abort` or `assert`, with or
+    without a `(` after the name;
+  - a call of a function that the file defines whose body names one of these
+    six names, with or without a `(` after it.
+
+  `oft lint` follows the file's macros and functions as far as they go: a
+  replacement or a body that names another macro or function of the file,
+  whose replacement or body names one of these six names, counts too. A call
+  of the trap macro is never another way, in the range or in a body or a
+  replacement that `oft lint` reads: a range that calls a function of the
+  file whose body calls `CHECK` is taken. `oft lint` reads one call form,
+  `name (`, and one definition form, `<specifiers> name ( ... ) {`.
+  The facts review flags a call or a definition in any other form: a K&R
+  definition, a parenthesised declarator (`void (die)(void) { abort(); }`), a
+  definition of a function that returns a function pointer, a definition
+  whose name or whole text a macro makes (`void NAME(void) {` under
+  `#define NAME die`), a function defined inside another (GNU C's nested
+  functions: `oft lint` reads the definitions at the file's scope), and a
+  parenthesised callee (`(abort)();`). Any other way to end the process, such
+  as a trap through a macro or a function of a header, a call through a
+  function pointer, `raise` or `exit`, is the facts review's.
+- The range, and the lines of its function above the range, name no macro of
+  the file, other than the trap macro, whose replacement holds `if`, `else`,
+  `while`, `for`, `do`, `switch`, `return`, `goto`, `break`, `continue`, `?`,
+  `&&` or `||`, a call that does not return (`exit`, `_exit`, `_Exit`,
+  `quick_exit`, `longjmp`, `siglongjmp`, `__builtin_unreachable`, or a
+  function that the file declares no-return, as the item "No call of the
+  macro in the range follows a jump" below reads one), or the name of such a
+  macro. Such a macro can make a call conditional, or end its block:
+  `WHEN(b) CHECK(b);` is refused under `#define WHEN(c) if (c)`, and
+  `DIE; CHECK(b);` under `#define DIE exit(1)`. Under `#define BAIL return 0`,
+  a range `CHECK(b); CHECK(x);` is refused when `BAIL;` stands above it in
+  its function, and taken when `BAIL;` stands only below it. A name in the
+  arguments of a call of the trap macro does not count: `CHECK(b AND b);` is
+  taken under `#define AND &&`.
+- Each call of the macro in the range stands inside no `(` that the file
+  shows, stands in a compound statement, and starts its statement:
+  - No call of the macro may stand inside a `(` that the file shows. The
+    macro's replacement is a statement, so a call of it can stand in an
+    expression only inside a statement expression `({ ... })` or a clang
+    block `^{ ... }`, where a `&&`, a `||` or a `?:` around it can keep it
+    from running. This rule refuses each call in a statement expression
+    whose `(` the file shows: `y = x && ({ CHECK(b); 1; });` is refused,
+    whatever stands around it.
+  - Each `{` around the call, at any depth, opens a compound statement: a
+    function's body (a `{` at the file's scope after the `)` of a
+    declarator), or a block that starts a statement (a `{` after `;`, `{`,
+    `}`, the `:` of a label or a case, `else`, `do`, or the `)` of an `if`,
+    `while`, `for` or `switch` head). Any other `{` can stand in an
+    expression, in a clang block or in a statement expression whose `(` the
+    file does not show. So the clang block
+    `y = 0 && ^{ CHECK(b); return 1; }();` and
+    `y = 0 && LP { CHECK(b); 1; } RP;`, under `#define LP (` and
+    `#define RP )` in a header, are refused.
+  - The token before the call is `;`, `{`, `}`, `else`, `do`, the `:` of a
+    label (`name:`, `case ...:` or `default:`, not the `:` of `?:`), or the
+    `)` that ends the head of an `if`, `while` or `for`. A label stands at the
+    start of a statement in a block that opens a compound statement, and the
+    name of a `name:` label is no keyword and no macro of the file, which can
+    stand for any tokens: a bit-field `int : 3;` in a struct body, a designator
+    `{ y: 1 }` in an initializer and `EN : int { A };` under `#define EN enum E`
+    are no labels. So `x = 1, CHECK(b);` is refused, and so is
+    `NEVER CHECK(b);`, where a header can define `NEVER` as `if (0)`.
+    `do CHECK(b); while (0);` is taken.
+- No call of the macro in the range stands under a constant condition that
+  keeps it from running. A condition is constant when it holds only numbers,
+  character and string literals, punctuators, names of object-like macros of
+  the file, and calls of a constant function-like macro of the file. Such a
+  macro is one that the file `#define`s once, whose replacement holds only
+  numbers, character and string literals, punctuators and names of
+  object-like macros of the file, and no parameter. The names in its
+  arguments do not count, so `if (F(b)) CHECK(b);` is refused under
+  `#define F(x) 0`. The call can stand there as the body of an `if` or of its
+  `else`, of a `while`, of a `for` (its condition is the part between its two
+  `;`) or of a `switch`. Each counts directly, through a label, another head
+  or a `do`, and inside a block at any depth. So
+  `if (0) do { CHECK(b); } while (0);` is refused. An `else` after a `do`
+  statement pairs with the `if` that owns the `do`, so
+  `if (1) do if (c) g = 1; while (a); else CHECK(b);` is refused. A `do`
+  whose body is not a `{ }` block refuses the range when that body names any
+  macro of the file other than the bare trap macro, in the range or its
+  function's lines before it: `oft lint` does not expand the macro, so it
+  cannot tell where the body ends (`#define SEMI ;`, then
+  `if (1) do if (c) g = 1 SEMI while (a); else CHECK(b);`).
+  - For an `if`, a `while` and a `for`, a condition of one integer literal,
+    or of one object-like macro of the file whose replacement is one integer
+    literal, decides by its value. `0` stops the body, and another value
+    stops an `else`. So `if (0) CHECK(b);` and `if (1) ; else CHECK(b);` are
+    refused, and `if (1) CHECK(b);`, `if (0) ; else CHECK(b);`,
+    `while (1) { CHECK(b); }` and `while (ON) { CHECK(b); }` under
+    `#define ON 1` are taken.
+  - An empty `for` condition is not 0 (C11 6.8.5.3), so
+    `for (;;) { CHECK(b); }` is taken.
+  - Any other constant condition stops each branch, so `if (!"a") CHECK(b);`,
+    `if (1 + 1 == 3) ; else CHECK(b);` and `if (ONE()) CHECK(b);` under
+    `#define ONE() 1` are refused.
+  - Any constant condition stops the body of a `switch`.
+  - The condition of a `do` is not judged: its body runs at least once, so
+    its condition cannot keep a call in it from running. So
+    `do { CHECK(b); } while (0);` is taken.
+  - A condition that holds any other name is not judged, so
+    `if (sizeof (char) == 2) CHECK(b);` and `if (x && 0) CHECK(b);` are
+    taken, and so is `if (G(b)) CHECK(b);` under `#define G(x) (x)`, whose
+    replacement holds its parameter.
+- No call of the macro in the range follows a jump in its block, or in a
+  block around it. A jump is a `return`, `goto`, `break` or `continue`, or a
+  call of `exit`, `_exit`, `_Exit`, `quick_exit`, `longjmp`, `siglongjmp`,
+  `__builtin_unreachable`, or a function that the file declares with
+  `_Noreturn`, `noreturn`, `__noreturn__` or `__attribute__((noreturn))`,
+  directly or through a macro of the file that leads to one of these
+  (`NORET void die(void);` under `#define NORET _Noreturn`). `oft lint` reads
+  one declaration form, `<specifiers> name ( ... )`, with the mark in the
+  specifiers (`_Noreturn`, `noreturn`, `__noreturn__`), in `[[ ]]` before the
+  name (`[[noreturn]]`), or in an attribute in the specifiers or after its `)`
+  (`__attribute__((noreturn))` or `__attribute__((__noreturn__))`, also as
+  `noreturn()`, or with `__attribute` or `__declspec`). It reads one call
+  form, `name (`. A name `noreturn` of a function (`int noreturn(int value)`)
+  or of a parameter (`int gate(int noreturn)`) marks nothing, and neither does
+  a member or a call named `noreturn` in a macro's replacement
+  (`(f)->noreturn`, `noreturn(x)`). A `noreturn` that the file `#define`s
+  counts only through its replacement: under `#define noreturn _Noreturn` or
+  `#define noreturn __attribute__((noreturn))` it marks, and under
+  `#define noreturn x` it does not. In a function's body, a declaration
+  counts with `_Noreturn`, with `[[noreturn]]`, with an `__attribute__` or
+  `__declspec`, or with a macro of the file that leads to a mark. A bare
+  `noreturn` or `__noreturn__` there marks nothing, so the statement
+  `noreturn = f(1);` declares nothing. A jump that is the body of an `if`,
+  `else`, `while`, `for` or `do` does not count, whatever that head's
+  condition, so `if (1) return; CHECK(b);` is taken. A jump that `oft lint`
+  cannot place, as after a `,`, counts. A jump inside an inner block counts
+  only in that block, so `if (b) { return; } CHECK(b);` is taken. The rule
+  stops at any label: when a `case`, `default` or named label stands between
+  the jump and the call, the call is not refused, so `break; case 2: CHECK(b);`
+  is taken. This holds also for a named label that no `goto` names.
+
+The binary part below has this limit on the range's code: it refuses the check
+only when no line of the range has a branch that reaches a trap instruction.
+So it can pass a range on the branch of another trap in the range, or on the
+branch of another call of the macro when a call cannot run or another macro
+can make it conditional, because such a call has no branch of its own. The
+item "The range ends the process only through that macro" and the last four
+items are there because of this limit.
+
+The items above are a fixed list. `oft lint` refuses the forms that they
+name, and it does not prove that each call of the macro can run. It reads the
+failure path only through these items. Anything outside them is the facts
+review's: any other way that the range can end the process or print, and any
+other call that cannot run. Examples of such a call are:
+
+- a call after a jump under a condition that always holds
+  (`if (1) return; CHECK(b);`, `while (1) return 1; CHECK(b);`);
+- a call after a jump that is a `do`'s body
+  (`do return 1; while (0); CHECK(b);`);
+- a call after a loop that never ends (`for (;;) ; CHECK(b);`);
+- a call after an inner block or a `switch` whose every path jumps
+  (`{ return; } CHECK(b);`);
+- a call after a label that no `goto` names (`return; L: CHECK(b);`);
+- a call before the first label of a `switch` body
+  (`switch (x) { CHECK(b); case 1: ... }`);
+- a call after a jump inside a statement expression
+  (`y = ({ return 0; 1; }); CHECK(b);`).
+
+A condition that the compiler folds to false, but that the file does not show
+as constant (a `const` variable, an `enum` constant, `sizeof`, `x && 0`), is
+left to the binary part and to the facts review, which reads it also when
+another call of the macro in the range gives the binary part its branch. A
+call that the compiler removes because its condition is always true can never
+fail, so it makes no false claim: the facts review does not flag `live: code`
+for it.
+
+This part is read in the file alone. The file does not show what a header or
+the compile command defines, and the rules above see only the `(`, `)`, `{`
+and `}` that the file shows, and pair them only with each other. So the facts
+review reads each header in `source/` that the file includes above the
+`#define`, and the macros that the compile command defines (`-D`). A check is
+not `live: code` when one of those headers, or the compile command, defines:
+
+- a macro whose replacement does not balance its own `(` and `)` or its own
+  `{` and `}`, whether that `(`, `)`, `{` or `}` pairs with one of another
+  macro or with one of the file. Such forms are a statement expression `({ })`
+  or a clang block `^{ }` whose opening and closing both come from macros
+  (`#define SE_BEGIN ({` and `#define SE_END })`), a pair such as `NEVER_BEGIN`
+  and `NEVER_END`, and `#define SKIP } if (0) {`, which closes a block of the
+  file and opens another one;
+- any C keyword, `__builtin_trap` or the macro's name: under
+  `#define else (`, the file shows `else`, and `oft lint` reads it as the
+  keyword;
+- a macro whose replacement holds a jump (`return`, `goto`, `break`,
+  `continue`), a label, a call that ends the process, or a control keyword
+  (`if`, `else`, `while`, `for`, `do`, `switch`), only when the range, or the
+  lines of its function before the range, use it: under `#define NEVER if (0)`
+  in a header, `oft lint` takes `NEVER do CHECK(b); while (0);`, whose call
+  cannot run.
+
+The facts review flags a call, before a call of the macro in its function,
+of a function that does not return but that the file does not declare so, or
+that `oft lint` does not read as declared so: for example, a function that
+loops forever. `oft lint` does not read as declared so a mark that reaches the
+declaration only through an argument of a function-like macro
+(`ATTR(noreturn) void die(void);` under `#define ATTR(x) __attribute__((x))`),
+or a bare `noreturn` in a function's body that comes from `<stdnoreturn.h>`
+(`noreturn void die(void);` in a block), or a bare `__noreturn__` there. It
+flags too a no-return mark, or a call of a function declared so, in a form
+other than the one declaration form and the one call form that the item "No
+call of the macro in the range follows a jump" above names: a parenthesised
+declarator (`void (die)(void)`), a function type from a `typedef` or
+`typeof`, an attribute after the name (`void die [[noreturn]] (void)`), a
+declared name from a macro, a struct body in the specifiers, a pointer
+declared noreturn, a parenthesised callee (`(die)();`), and a call built in a
+macro argument (`CALL(die);` under `#define CALL(f) f()`). The compiler can
+drop a call of the macro for any of these reasons, and the binary part's limit
+above then applies.
+
+For these marks, `oft lint` uses the `#define`s that the file holds,
+collected for the whole file, and not C's macro expansion at each
+declaration. So a `#define` of `noreturn`, `__noreturn__` or `_Noreturn` in
+the file can hide a real no-return mark from this reading. It does so even
+when the `#define` is function-like and the mark does not invoke it
+(`#define noreturn(x) x` with `__attribute__((noreturn))`, where no `(`
+follows `noreturn`), and when it stands below the declaration
+(`#define noreturn x` after `void die(void) __attribute__((noreturn));`).
+The compiler still reads such a function as one that does not return, so a
+call of it is one that the facts review flags as above, also when `oft lint`
+takes the check: the facts review reads the declaration itself.
+
+On the check's failure path, the range ends the process only through that
+macro, and nothing on that path prints. So the check calls a trap instruction
+in every build and prints no text.
+
+Second, the binary. Each build without UBSan (`plain`, and `asan` where the
+harness has it) has a line fact, `lines/<build>.tsv` beside `harness.yaml`. Its
+first line names the `builds.<build>.sha256` that the facts pin. It holds each
+sequence of the build's line table (`llvm-dwarfdump --debug-line` of the
+build's unstripped binary) that has a row of one of the fuzz target's own
+files: a file whose DWARF md5 checksum is the md5 of its copy under `source/`.
+Each row of such a sequence gives its address, and its file and line when the
+file is one of the fuzz target's own. A row of another file (an inlined header,
+say) gives no file and no line. The end of each sequence has a row of its own.
+An `asan` fact also gives the address of `__asan_handle_no_return`.
+
+The statements part of `oft check` reads each line fact with the published
+stripped binary (`tools/oft/binary_code.py`). It refuses the check for that
+build when:
+
+- the binary or the line fact is not the one the facts pin, or the build has
+  no line fact;
+- a row lies outside `.text`, or the rows of a sequence go back in address;
+- a sequence does not start and end where one and the same frame record of the
+  binary's `.eh_frame` starts and ends;
+- no conditional branch whose row names the file of `where` and a line of the
+  range has a target or a fall-through that reaches a trap instruction (`unimp`
+  or `ebreak`), directly or through unconditional jumps and calls of
+  `__asan_handle_no_return`. The row of a branch is the last row, of any file,
+  at or before it in its sequence. A row with line 0 names no line.
+
+A build with UBSan is left out of this part, because UBSan's own checks branch
+to the same trap instructions. The `ubsan` and `asan-ubsan` builds have UBSan.
+So does a `plain` or `asan` build when `deviation.sanitizer` gives it
+`undefined` or `address+undefined`, because the recipe adds
+`-fsanitize-trap=all` only with `-fsanitize=undefined`
+([building.md](building.md#the-builds)). Such a build has no line fact, and
+the statements part does not check it.
+
+The evidence shows that the check's code is in the binary. It does not show
+that each part of the check's condition is tested there. A part that the binary
+does not test is one that the compiler proved true, for runs with no undefined
+behaviour, as for a `live: true` check.
+
+Only a release pull request records `live: code`. Its author writes the line
+fact of each build without UBSan with `oft lines` (`tools/oft/README.md`), from
+the build's unstripped binary and its `llvm-dwarfdump --debug-line` text.
+Enrollment keeps both with the build's result for 30 days, and a build made
+elsewhere is run again to make them. `oft lines` refuses an unstripped binary
+whose `.text` is not that of the pinned stripped binary, and a fact whose
+structure the tool check would refuse: each sequence must lie in `.text`, its
+rows must not go back, and it must be one frame record of `.eh_frame`. The
+tool check of each check's branch runs in `oft check`, not in `oft lines`.
+`oft lines` leaves out a sequence whose rows are all outside `.text`: the
+linker removed its code. A line fact is a fact: only a release pull request
+changes it, and `oft lint` refuses one whose first line does not name its
+build's pinned `sha256`.
+
+`oft lint` checks the source part as far as a program can read it. Each
+refusal says which item of the list above fails, and most refusals also give
+the line where it fails. It refuses `live: code` on a check whose
+`stops_with` is not `trap`. It refuses `live: true` on a trap check whose
+range calls a macro defined as the source part says, because such a check
+prints no text. For this refusal, a `#define` of a C keyword other than `do`,
+`if` and `while` does not count: it does not change what the macro does. A
+call above the macro's `#define` counts as such a call when an `#include`
+stands above the call: the file that it reads can `#define` the macro first.
+The statements part of `oft check` checks the binary part wherever a unit's
+statements are checked: in CI, on the build cluster and in a check of record.
+
+An enrollment's judge, the agent that writes each harness's checks, reads the
+source and no binary, and does not set `live`. facts.py sets it for a new fuzz
+target from the binaries, `true` or `unknown`, never `code`: a trap check that
+prints no text has no text to trace, so it is `unknown`. A later enrollment of
+the harness carries a fuzz target forward when each of its builds has the
+SHA-256 that the facts pin. Such a fuzz target keeps its checks and its line
+facts, `lines/`. A fuzz target whose binaries differ, or that has a build more
+or less, is judged again and loses both: its checks are the judge's, with the
+`live` that facts.py writes, and it has no line facts. A check that was `code`
+is then `unknown` until its next release pull request writes the line facts and
+records `code` again.
 
 A check with `stops_with: exit` has two more fields:
 
@@ -555,8 +985,8 @@ gives, for each harness whose `failure_handlers` is `none`, what was read and
 how ([README](../analyses/failure-handlers/README.md)).
 
 A halts statement proves a check (`binds_checks`, computed in
-`tools/oft/shapes.py`) only when the check is `live: true`, the harness's
-`failure_handlers` is `none`, and, for `stops_with: exit`,
+`tools/oft/shapes.py`) only when the check is `live: true` or `live: code`, the
+harness's `failure_handlers` is `none`, and, for `stops_with: exit`,
 `exit_reaches_guard` is `true` and the statement's allowed statuses exclude 77.
 
 ### Classifiers

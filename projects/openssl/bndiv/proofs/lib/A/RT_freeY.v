@@ -1,18 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS MState.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import ShapeAlg AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface D_defs D_kit R_sizeclass R_cache_defs R_prim_defs
-  R_thread R_m2s R_leaves R_poison R_setshadow R_glue_defs R_sec_defs R_depot_defs R_fs_defs R_tlsgetaddr R_intalloc
-  R_quar_defs R_qput R_qenqueue R_qenqueue_N R_qenqueue_F R_qenqueue_M R_qenqueue_MF R_asan_free R_prim_kit R_refill
-  RT_state RT_rep RT_frame RT_trans RT_facts0 RT_sep RT_malstate RT_freelift RT_geo0 RT_fkit RT_freestate RT_freeA RT_freeA2
-  RT_freestmt RT_freeC RT_freeD RT_freeF RT_freeG RT_freeE RT_freeH RT_freeI RT_freeJ RT_freeK RT_freeL RT_freeM RT_freeN
-  RT_freeS RT_freeT RT_freeU RT_freeV RT_freeW RT_freeX
-  RT_refillstmt RT_refillst RT_refillwf RT_rfkit RT_refillrun RT_count RT_refill RT_sys_stmt.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface A.D_defs A.D_kit B.R_sizeclass A.R_cache_defs A.R_prim_defs
+  A.R_thread A.R_m2s A.R_leaves A.R_poison A.R_setshadow A.R_glue_defs A.R_sec_defs A.R_depot_defs A.R_fs_defs A.R_tlsgetaddr A.R_intalloc
+  A.R_quar_defs A.R_qput A.R_qenqueue A.R_qenqueue_N A.R_qenqueue_F A.R_qenqueue_M A.R_qenqueue_MF A.R_asan_free A.R_prim_kit A.R_refill
+  A.RT_state A.RT_rep A.RT_frame A.RT_trans A.RT_facts0 A.RT_sep A.RT_malstate A.RT_freelift A.RT_geo0 A.RT_fkit A.RT_freestate A.RT_freeA A.RT_freeA2
+  A.RT_freestmt A.RT_freeC A.RT_freeD A.RT_freeF A.RT_freeG A.RT_freeE A.RT_freeH A.RT_freeI A.RT_freeJ A.RT_freeK A.RT_freeL A.RT_freeM A.RT_freeN
+  A.RT_freeS A.RT_freeT A.RT_freeU A.RT_freeV A.RT_freeW A.RT_freeX
+  A.RT_refillstmt A.RT_refillst A.RT_refillwf A.RT_rfkit A.RT_refillrun A.RT_count A.RT_refill A.RT_sys_stmt.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

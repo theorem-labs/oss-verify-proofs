@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3817 of its 3853 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its addresses changed; 109 of its 234 lines of code are new or changed and 3728 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* ctrl_lay_block, image A (asan, entry 0x855f4): STRETCH k = 3 of the footprint (_F) re-run of its proved v1.9
    run -- the silent stretch 0x85718 -> 0x85824, from the dispatch entry (DISP_T) to the cut
    `jal 85b44 <reac_box_model_block>`, on the 3 <= ly_k fr <= 9 path.  The split of record is
@@ -50,7 +51,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsa
   asan_stack_malloc_c asan_memset_c asan_memcpy_c reac_box_model_block_c ctrl_lay_block_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import ctrl_lay_block.
 (* IMG_LO / IMG_HI come from ImgBounds.v only (a Theorem Labs lane, 23:53Z). *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Prog.ImgBounds.
 (* Last: StepF's step / if_false / finish / store_done (evtF goals) shadow the evt engine's. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.

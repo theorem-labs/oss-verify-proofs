@@ -24,7 +24,7 @@ Open Scope Z_scope.
 Definition SAFEU3 (gzh : gz_header) (ds : deflate_state) (f : Z) : Prop :=
   (ZdLib2DU.SAFEU gzh ds f \/ DeflRank6u.SAFER gzh ds f) \/ DeflFront6u.SAFEF gzh ds f.
 
-Definition DRGU3 : forall fx : PropExec.FPState, @DeflEarly6u.deflate_run6uge fx CalleeKits6u.ROM6u SAFEU3 :=
+Definition DRGU3 : forall fx : asan_ubsan_agrees.PropExec.FPState, @DeflEarly6u.deflate_run6uge fx CalleeKits6u.ROM6u SAFEU3 :=
   fun fx => ZdLib2DU.uge_or fx CalleeKits6u.ROM6u _ _
               (ZdLib2DU.uge_or fx CalleeKits6u.ROM6u _ _ (ZdLib2DU.DRGU fx) (@DeflRank6u.deflate_run6uge_rank_U6 fx))
               (@DeflFront6u.deflate_run6uge_front_U6 fx).

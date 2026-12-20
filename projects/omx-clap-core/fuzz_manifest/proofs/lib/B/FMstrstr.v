@@ -14,6 +14,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/rec_canonical.v, with its module paths, module names, addresses and numbers changed; 520 of its 641 lines of code are new or changed and 714 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 442 lines of code are new or changed and 598 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMstrstr.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
 (* fm's strstr runtime contract in the donor's form: astrstr_realizes PC_strstr (lib/A/FMH_Rt.v), the strstr
    interceptor (trampoline 0x4133c -> __interceptor_strstr 0x429bc -> musl strstr 0x93294 -> StrstrCheck 0x42a98)
@@ -42,9 +43,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require PropExec MStat
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Img0 AsanRT.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require FMss_shv FMss_TwAsan FMss_strstr_wrap_c FMss_strstr_wrap.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require strstr_wrap_c asan_memcpy.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require StrStr.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A Require I_qck Shadow.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib Require Mem.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require U.Spec.StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require B.Bz.A.I_qck A.Bz.A.Shadow.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require A.Bz.Lib.Mem.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -64,10 +65,10 @@ Module SSW := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMss_strstr_wra
 Module SWc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.strstr_wrap_c.
 Module AMC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.asan_memcpy.
 Module SPS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMspec_str.
-Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec.StrStr.
+Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec.StrStr.
 Module BzQ := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_qck.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.Shadow.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
+Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
 
 (* ---- image facts (computed on fm.asan's segment table) ---- *)
 

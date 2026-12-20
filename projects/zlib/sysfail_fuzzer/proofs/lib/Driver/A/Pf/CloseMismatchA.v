@@ -56,7 +56,7 @@ Local Ltac shz_rd H k :=
                   (zeros_nth n (Z.to_nat k) ltac:(lia)) ltac:(lia) eq_refl) as RD
   end.
 
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CloseMismatchSpecA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require CloseMismatchSpecA.
 Lemma r_mismatch : CloseMismatchSpecA.call true.
 Proof.
   unfold CloseMismatchSpecA.call. cbn iota.

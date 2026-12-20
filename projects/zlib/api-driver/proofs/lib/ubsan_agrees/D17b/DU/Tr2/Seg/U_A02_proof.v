@@ -28,6 +28,8 @@
    SPF+1152 = P_LOCALS_OFF (was 1184), the statics base in s8 = x24 (was s6), the rc flag in s10 = x26 (was s11), the
    accounting tail P_ACCT = target_run+0x2944 (was +0x3c88); dsl_u8 is CALLED twice (the plain pin inlines the u16) and
    dsl_flag is CALLED (the plain pin inlines it); the mod 16385 is clang's multiply-by-65533 form. *)
+(* Modified by Theorem Labs, 2026-12. Share the output cells and reported lengths. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Stream Require Output.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU Require AddrU.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Lib Require Import AddrEval.
@@ -864,7 +866,11 @@ Section ArmU2.
     intros F d st m AOK scr SB0 sc2 SB0b sc3 SB0c hl loc NOK NLE NSK NB0 LA LBL HP P EP IB1 IB2 IB3 A16 CE ALO AAB AB47 PPOS PTOP RM1 RM2 RM3 T1 T2 T3 T4 p1 p2 A1 A2 IN1L IN2L inb d3 m3 c3 MF03 n En ILEN IBY MU3 WM3 PR03 NR J3P J3C J3F J3H J3T J3A J3B J3S J3N J3OB J3OW J3DG J3TE LA3 LBL3 V3 REL3 WF3 BAND3 CH3 HP3 LR3 SO3 PAY3 CFG3 IB13 IB23 IB33 UP3 UR3 PTOP3 F31 F32 F33 F34 F35 F3rest PC3 d4 c4 Ec4 MF34 PC4 d5 KF5 EF5 c5 Ec5 REL5 WF5 K4P MF45 DI5 dl Edl h2 Eh2 SH2 l1 El1 SL1 T13 T23 T33 T43 LA03 p1' p2' p3' p4' A3' A4' j1' j2' j3' J13 ELA3 SCC3 J33 IN1L3 IN2L3 D12 UB z9 m5 V5 W45 EW45 MU35 WM35 TWC TWR FV1 E5P E5C E5F E5H E5T E5A E5B E5S E5N E5OB E5OW E5DG E5TE DLR E16384 DSThi ALN5 rcv out dlen' slen' d6 st6 ms6 PO.
     unfold zc_postu in PO. pose proof ATOP_lo as AL. pose proof ATOP_hi as AH. pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP IN1L) as (B1 & B2 & B3 & B4 & B5). cbn in B1, B2, B3, B4, B5. pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP IN2L) as (G1 & G2 & G3 & G4 & G5). cbn in G1, G2, G3, G4, G5.
         destruct PO as (w0 & w1 & w2 & y1 & y2 & y3 & y4 & y5' & y6' & y7' & w3 & w4 & w5 & w6 & FR6 & fc6 & m6 & errv6 & junk6 & -> & FC6 & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6
-                        & OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+                        & Answer).
+        apply Output.receive in Answer.
+        destruct Answer as (OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+        cbn [Output.length_fact] in EDL6.
+        fold (zlength out) in OL, EDL6.
         rewrite ?unsigned_lit in ST6, PR6 by (clear - CE AL ALO AAB AB47; lia).
         specialize (SLC6 ltac:(clear - CE AL ALO AH; lia)).
         (* ---- the D-state after the call: the tick counter only ---- *)
@@ -1362,7 +1368,11 @@ Section ArmU2.
     intros F d st m AOK scr SB0 sc2 SB0b sc3 SB0c hl loc NOK NLE NSK NB0 LA LBL HP P EP IB1 IB2 IB3 A16 CE ALO AAB AB47 PPOS PTOP RM1 RM2 RM3 T1 T2 T3 T4 p1 p2 A1 A2 IN1L IN2L inb d3 m3 c3 MF03 n En ILEN IBY MU3 WM3 PR03 NR J3P J3C J3F J3H J3T J3A J3B J3S J3N J3OB J3OW J3DG J3TE LA3 LBL3 V3 REL3 WF3 BAND3 CH3 HP3 LR3 SO3 PAY3 CFG3 IB13 IB23 IB33 UP3 UR3 PTOP3 F31 F32 F33 F34 F35 F3rest PC3 d4 c4 Ec4 MF34 PC4 d5 KF5 EF5 c5 Ec5 REL5 WF5 K4P MF45 DI5 dl Edl h2 Eh2 SH2 l1 El1 SL1 T13 T23 T33 T43 LA03 p1' p2' p3' p4' A3' A4' j1' j2' j3' J13 ELA3 SCC3 J33 IN1L3 IN2L3 D12 UB z9 m5 V5 W45 EW45 MU35 WM35 SLW5 TWC TWR FV0 E5P E5C E5F E5H E5T E5A E5B E5S E5N E5OB E5OW E5DG E5TE DLR E16384 DSThi ALN5 rcv out dlen' slen' d6 st6 ms6 PO.
     unfold zc_postu in PO. pose proof ATOP_lo as AL. pose proof ATOP_hi as AH. pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP IN1L) as (B1 & B2 & B3 & B4 & B5). cbn in B1, B2, B3, B4, B5. pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP IN2L) as (G1 & G2 & G3 & G4 & G5). cbn in G1, G2, G3, G4, G5.
         destruct PO as (w0 & w1 & w2 & y1 & y2 & y3 & y4 & y5' & y6' & y7' & w3 & w4 & w5 & w6 & FR6 & fc6 & m6 & errv6 & junk6 & -> & FC6 & HP6 & SO6 & ED6 & TK6 & AEF6 & MI6 & ST6 & ERR6 & AUX6
-                        & OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+                        & Answer).
+        apply Output.receive in Answer.
+        destruct Answer as (OL & OB & DST6 & DLC6 & SLC6 & PR6 & RCR & EDL6 & DLR6 & SLR).
+        cbn [Output.length_fact] in EDL6.
+        fold (zlength out) in OL, EDL6.
         rewrite ?unsigned_lit in ST6, PR6 by (clear - CE AL ALO AAB AB47; lia).
         (* ---- the D-state after the call: the tick counter only ---- *)
         pose proof (sd_alloc_n_same d5 (d_alloc_n d6)) as X6. rewrite <- ED6 in X6.

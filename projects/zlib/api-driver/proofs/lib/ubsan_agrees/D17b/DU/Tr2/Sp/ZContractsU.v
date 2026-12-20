@@ -283,7 +283,7 @@ Qed.
   Proof. intros garb. exact (HookUProof.zfree_hookU_ok garb FREE). Qed.
 
   (** the checksum record: r4 PROVED by G11's D17b/DU/Ck/CkLibDU.ck_libDU_all (BUILT in      , round l0bh) *)
-  Lemma CK_U : forall fx : PropExec.FPState, @CkStmtDU.ck_libDU fx.
+  Lemma CK_U : forall fx : ubsan_agrees.PropExec.FPState, @CkStmtDU.ck_libDU fx.
   Proof. intros fx. exact (CkLibDU.ck_libDU_all fx). Qed.
 
   (** r4: the compress record (11-15 DslZlibClosed ZC_U), over the site's record                                      

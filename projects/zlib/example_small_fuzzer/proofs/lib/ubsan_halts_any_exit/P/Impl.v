@@ -10,7 +10,7 @@ Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.M
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Startup Exit F_stdio_exit Driver_iface.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit Require Import TopLevel.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -69,7 +69,7 @@ Section Compose.
                              (fun code => exit_model io code))
                 s0 (fun _ _ _ => True) ms').
       eapply (implM_bind psegs).
-      + (* port727 (geometry (ii)): rmain_stmt takes the launch's geometry; P/Startup's run_launch_ok gives it *)
+      + (* (geometry (ii)): rmain_stmt takes the launch's geometry; P/Startup's run_launch_ok gives it *)
         exact (MAIN CE0 RN0 sp0 (in_argv inp) (in_envp inp) (in_uid inp) ms' VSP CEIL VARGV VENVP FITS
                  (run_launch_ok sp0 brk mbase inp draw LOK) AM).
       + intros code s' ms'' AE. cbn in AE. apply exit_impl. exact AE.

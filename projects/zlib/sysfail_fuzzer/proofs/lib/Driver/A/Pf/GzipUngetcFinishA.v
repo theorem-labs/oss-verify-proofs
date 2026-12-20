@@ -18,8 +18,9 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInst
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA ArmLocalKitSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A42_note.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Spec Require GzipUngetcSiteA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SA_A37_proof SA_A42_walk
-  ErrnoSlotA GzErrorCallA GzipNoteA GzipFinishA GzipUngetcSiteA.
+  ErrnoSlotA GzErrorCallA GzipNoteA GzipFinishA.
 Local Open Scope Z_scope.
 Module B := SA_A37_proof.
 Module W := SA_A42_walk.

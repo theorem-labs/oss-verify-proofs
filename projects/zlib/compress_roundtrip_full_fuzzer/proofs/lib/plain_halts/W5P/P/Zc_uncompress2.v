@@ -4,7 +4,9 @@
 (* [comment removed for export] *)
 (* reloc_lits: moved to the unpatched link *)
 
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require Input.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -213,14 +215,23 @@ Section U2.
       unfold ZC_WRAP_STACK, Z_INFLATE_STACK, RMALLOC_STACK, GLOBALS_TOP in LOSP, LOG. pose proof N_facts as (NF1 & NF2 & _).
       rewrite unsigned_lit in LXP by lia.
       pose proof CR as (C0 & _ & _ & CC & CI). pose proof UR as (U0 & _ & _ & UC & UI).
-      assert (NX : forall a, ~ ((SS <= a < SS + ZS_SIZEOF) \/ (U <= a < U + dlen)) -> ~ rin_ivs X a) by (intros a Ha Hi; apply Ha; exact (HX a Hi)).
+      assert (Read : agree_on (fun a => SS + ZS_SIZEOF <= a \/ C <= a < C + cl) m m').
+      { eapply (Input.freeze (wview psegs) m m' SS ZS_SIZEOF C cl U dlen
+          (rin_ivs X) (lx_client LB SP_ X) unsigned_lit).
+        - unfold ZS_SIZEOF. lia.
+        - clear - CC LOC LOSP. lia.
+        - clear - UC LOC KU LOSP. lia.
+        - clear - CU KU. lia.
+        - exact HX.
+        - intros a. apply stack_client.
+        - intros a Range. eapply block_client; [exact INC|exact Range].
+        - exact LXP. }
       unfold EINV. split; [exact ENV'|].
       split; [exact I|].
-      split. { unfold FRHI in *. eapply cells_lx; [exact LXP| exact FRH|]. intros a Ha. cbn in Ha. apply stack_client; [lia| apply NX; unfold ZS_SIZEOF; lia]. }
-      split. { eapply u8arr_agree; [exact (agree_of_lx_pres _ _ _ _ _ LXP)| exact CARR|]. intros a Ha. rewrite to_bytes_len in Ha. unfold zlength in CCL.
-               eapply block_client; [exact INC| cbn [blk_addr blk_size fst snd]; lia| apply NX; unfold ZS_SIZEOF; lia]. }
-      split. { eapply cells_lx; [exact LXP| exact PLC|]. intros a Ha. cbn in Ha. apply stack_client; [lia| apply NX; unfold ZS_SIZEOF; lia]. }
-      split. { eapply cells_lx; [exact LXP| exact PSC|]. intros a Ha. cbn in Ha. apply stack_client; [lia| apply NX; unfold ZS_SIZEOF; lia]. }
+      split. { unfold FRHI in *. eapply rw_cells_agree; [exact Read| exact FRH|]. intros a Ha. left. unfold ZS_SIZEOF. lia. }
+      split. { eapply u8arr_agree; [exact Read| exact CARR|]. intros a Ha. right. rewrite to_bytes_len in Ha. unfold zlength in CCL. lia. }
+      split. { eapply rw_cells_agree; [exact Read| exact PLC|]. intros a Ha. left. unfold ZS_SIZEOF. lia. }
+      split. { eapply rw_cells_agree; [exact Read| exact PSC|]. intros a Ha. left. unfold ZS_SIZEOF. lia. }
       split. { eapply lx_pres_trans; [exact PRES|]. eapply lx_pres_sub; [exact LXP|]. intros a Ha. apply (client_inner X a HX Ha). }
       split; [rewrite ESO'; exact ESO|]. split; [rewrite EFA'; exact EFA| exact FRM'].
     Qed.
@@ -642,6 +653,7 @@ Section U2.
                 POST (u2_rcm x' err, rev_append (u2_orev zc x') [], dlen - (u2_left zc x' + u2_aout zc x'), u2_slen_out slen x') s6
                      (MS (mkR ra sp gp tp t0' t1' t2' S0 S1 a0v a1' a2' a3' a4' a5' a6' a7' S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 t3' t4' t5' t6') F6 (ret_pc ra) fc6 None m6 (seg_rom psegs))).
       { intros a0v t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' STK EA0. unfold runcompress2_post.
+      cbv beta iota zeta delta [Codec.expanded Codec.destination].
         lazymatch type of PSC6 with rw_cells _ _ _ [C8 ?v] =>
           assert (EV : v = wz (u2_slen_out slen x'));
           [ apply bv_eq; unfold MallocRep.wz; rewrite !unsigned_lit_wrap; unfold u2_slen_out; rewrite Z.mod_mod by lia;
@@ -654,7 +666,7 @@ Section U2.
         split; [exact EA0|].
         split. { rewrite rev_append_rev', app_nil_r. rewrite zstore0_app by (rewrite length_rev; unfold zlength in *; lia). rewrite length_rev.
                                 unfold destc in UARR6. exact UARR6. }
-        split; [rewrite rev_append_rev', app_nil_r, zlength_rev'; exact OREV|]. split; [lia|].
+        split; [rewrite rev_append_rev', app_nil_r, length_rev; exact OREV|]. split; [lia|].
         (* 1.4 stores dlen - (left + avail_out) (          's u2_result length); the loaded avail_out is a 32-bit read *)
         split.
         { rewrite !Z.mod_small in PLC6 by lia. rewrite W5LEFT.
@@ -802,6 +814,7 @@ Section U2.
       (* 1.4: bnez a0 ->         (the epilogue) *)
       zstep.
       eapply u2_epilogue; [exact I| exact STR2| exact FRH2| exact ST2| exact MI2|]. intros. unfold runcompress2_post.
+      cbv beta iota zeta delta [Codec.expanded Codec.destination].
       do 15 eexists. exists F2, fc2, m2. split; [reflexivity|].
       split.
       { unfold lx_post_env. split; [exists errv2; eapply lx_env_sp; [exact ENV2| assumption| exact SPB]|]. split; [exact FRM2|].
@@ -809,7 +822,7 @@ Section U2.
         eapply lx_pres_trans; [exact PRES1|]. eapply lx_pres_sub; [exact LXP2|]. intros a Ha. apply (client_inner _ a); [| exact Ha].
         intros a' Ha'. cbn [rin_ivs fst snd] in Ha'. left. lia. }
       split; [reflexivity|]. split; [rewrite zstore_nil; exact UARR2|].
-      split; [change (zlength (@nil Z)) with 0; lia|]. split; [lia|]. split; [exact PLC2|]. split; [exact PSC2|].
+      split; [change (Z.of_nat (length (@nil Z))) with 0; lia|]. split; [lia|]. split; [exact PLC2|]. split; [exact PSC2|].
       left. reflexivity. }
 
     destruct PO as (As & ((errv2 & ENV2) & FRM2 & LXP2 & ESO2 & EFA2) & -> & PUB2 & ZR2).

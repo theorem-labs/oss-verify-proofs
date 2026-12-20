@@ -4,15 +4,17 @@
 (* the memset spec the I8U walks call, for this binary: musl memset at
    0x218b0 (137392) with n = 7176 (inflateInit_'s memset of the whole inflate_state, from state + 0), from
    U8Memset7176R.memset7176_run through IGlueMemset.memset_glue. The plain build's I9S/SMemsetOk.v, moved. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit Require Import RunCtx. (* the memset spec the I7U walks call, for this binary: musl memset at
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx. (* the memset spec the I7U walks call, for this binary: musl memset at
    0x21820 (137248) with n = 7176 (inflateInit_'s memset of the whole inflate_state, from state + 0), from
    U7Memset7176R.memset7176_run through IGlueMemset.memset_glue. The plain build's I9S/SMemsetOk.v, moved. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit Require Import PropExec CatSim Hoare ZStores.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit Require U7Memset U7Memset7176R.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit.IK Require Import ZStep IGlueMemset.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import Hoare ZStores.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require U7Memset U7Memset7176R.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.IK Require Import ZStep IGlueMemset.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit.I7U Require Import i7u_code.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

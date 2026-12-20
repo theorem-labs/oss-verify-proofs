@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require GzipFreshWindowGeometry.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require GzipTableInputA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
@@ -25,7 +26,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ImplA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA CalleeF6a Callee6a Segs6a ShadowSym.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel SymAux.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require ISLayout.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require GzipBoundaryCtxA GzipBoundaryMemA InflA_Lv5a InflA_UwB InflA_UwC InflMemS6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ZLiftSplitA ShadowKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_hookStmt A_updwinStmt UncompressWindowFrameA A_uwGDm A_uwLmA UncompressWindowGeoA A_infwUwc A_infwWX A_uwbodyF.
@@ -113,7 +113,7 @@ Qed.
 Lemma uw_core_wsizeA : forall t src e copy, is_wsize t = 0 -> 0 <= is_wbits t <= 23 ->
   is_wsize (HarnessFacts.uw_core t src e copy) = 2 ^ is_wbits t.
 Proof.
-  intros t src e copy H0 Hb. rewrite <- (UpdWin6.shl32_1_pow (is_wbits t) Hb).
+  intros t src e copy H0 Hb. rewrite <- (WindowUpdate.Core.shl32_1_pow (is_wbits t) Hb).
   unfold HarnessFacts.uw_core. cbv zeta. rewrite H0. cbn [Z.eqb].
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; destruct t; reflexivity.
 Qed.
@@ -185,7 +185,7 @@ Section UwcZ.
     unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI, ATOP_MAX, ATOP_MIN in *.
      
     eapply (A_uwGDm.uw_unset_splitA (amallocD RESV) afreeD req_zc G0 s (ic_outbuf c) (ir_put r) copy KD RNG d st Q _ Hw).
-    rewrite (UpdWin6.shl32_1_pow (is_wbits s)) by lia.
+    rewrite (WindowUpdate.Core.shl32_1_pow (is_wbits s)) by lia.
     set (dcb := InflA_UwB.fbytes (fun i => arr_get (ic_outbuf c) (ir_put r - copy + i)) copy).
     eapply ZLiftSplitA.implMDA_bindD_fwdA.
     {  

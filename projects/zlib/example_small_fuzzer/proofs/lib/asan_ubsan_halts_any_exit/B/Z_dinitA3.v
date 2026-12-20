@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
 
 
+(* Modified by Theorem Labs, 2026-12. Expose the private state before substituting its representation. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -826,7 +827,7 @@ Proof using AF AXF MAL MSET TRINIT.
     exists Σ', As, Aw, Ap, Ah, Ab. split.
     + eapply ASTA_conseq; [exact HA|]. intros ms (m' & RET & AFT & PRES & ZS & DQ).
       exists m'. split; [exact RET|]. split; [exact AFT|]. split; [exact PRES|]. split; [exact ZS|].
-      rewrite HR. change (d_init za) with zd_init.
+      Zlib_iface.expose_stream_state. rewrite HR. change (d_init za) with zd_init.
       set (L := Z_drep.mkDL S As Aw Ap Ah Ab 0 0).
       change S with (dl_S L). change (d_chunks As Aw Ap Ah Ab) with (dchunks L).
       apply (zr_dA_intro m' L (dinit_of G) zd_init).

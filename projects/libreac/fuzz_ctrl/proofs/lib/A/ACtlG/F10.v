@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/F12.v; 218 of its 245 lines of code are new or changed and 818 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F10.v -- GLUE for stage seg_F10 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:770-772,
    piece W4b).  Written by a Theorem Labs lane; single writer.  rule 24: no function proved
    (stage glue of a walk).
@@ -109,7 +110,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcReply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.F10 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.F10F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit A.ACtlG.KitMem.
 Import ListNotations.
@@ -145,7 +146,7 @@ Local Notation C_A820fc_at := (ACtlCutP.C_A820fc_at B).
 (* F10F's runs live over ctrl's lib/A/Reusable/YK11 FPState (F10F.v:102); this is the core's fx in that class
    (glue-pattern.md section 6): its projections reduce by iota to the core's fp_regs / fp_csr. *)
 Local Notation fxA :=
-  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.mkFP
+  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.mkFP
      (@OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_regs fx)
      (@OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_csr fx)).
 

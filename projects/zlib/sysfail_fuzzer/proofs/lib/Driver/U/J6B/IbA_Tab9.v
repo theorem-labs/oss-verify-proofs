@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -101,7 +102,8 @@ Section Codes.
                 ltac:(intros s0 Hs0; pose proof (L7 (0 + s0) ltac:(lia)); lia)
                 ltac:(intros _; split; [lia|]; split; [reflexivity|]; intros s0 Hs0; pose proof (L7 (0 + s0) ltac:(lia)); lia)
                 ltac:(intros E; discriminate E) ltac:(lia) ltac:(lia) ltac:(cbn; lia))
-      as (R2 & M2 & MS2 & R2_10 & Hrt & R2_2 & FR2 & Cl2 & Cc2 & Cw2 & C144 & C120 & Lt2 & Lw2 & Bt2 & Bw2 & Hok & G2 & A2).
+      as (R2 & M2 & MS2 & R2_10 & Hrt & R2_2 & FR2 & Cl2 & Cc2 & Cw2 & C144 & C120 & Lt2 & Lw2 & Bt2 & Bw2 & Hok & G2 & TableFrame).
+      pose proof (DecodeTable.Spec.read TableFrame) as A2.
     change (inflate_table CODES (is_lens (w_s w)) 0 19 (is_codes (w_s w)) 0 7 (is_work (w_s w))) with (tab_itr w) in *.
     unfold tab_okw, tab_badw2.
     destruct (tab_itr w) as [[[[rt tbl] nx] lb] wk] eqn:Er.

@@ -3,7 +3,8 @@
 (* Modified by Theorem Labs, 2026-11. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase StackLayout State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.plain_halts_any_exit Require Import CatExec SeqExec.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -21,7 +22,7 @@ Qed.
 (* the argv strings now sit at the TOP of the entry block, under the launch's stack top
    (ed_top draw), so their bound below TASK_SIZE comes from the launch (entry_launch_ok_va: the top is at most
    va_stack_top Sv48 = TASK_SIZE) and Common/CatExec's launch_string_base_arith, as Common/SeqExec's argv_ptr_bounds
-   does. r30q2's cat_struct_size_span / argv_str_within_span (the old layout's span; their one user was this lemma)
+   does. the old model's cat_struct_size_span / argv_str_within_span (the old layout's span; their one user was this lemma)
    are gone with that layout. *)
 Lemma argv_str_below_task_size : forall inp mbase (sp brk : word) draw k,
   entry_launch_ok_va Sv48 (mkEntry sp brk mbase draw) inp ->

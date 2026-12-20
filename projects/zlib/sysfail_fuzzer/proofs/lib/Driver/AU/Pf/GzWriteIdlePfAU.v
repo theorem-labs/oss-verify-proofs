@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipWrite Require Results.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require WriterRepFrameAU.
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -190,7 +191,7 @@ Section GzWriteIdleAU.
     unfold GzRdOpsNrLeafPfAU.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
     unfold GzWriteSAU.gz_write_zAU.
     apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (0, g) d st).
-    { unfold GzWrite_m.gz_write_m. cbv beta. rewrite Z.eqb_refl. reflexivity. }
+    { exact (GzipWrite.Results.empty g src buf (ZHooksS.hooksS ZHooksD.G0) (ZHooksS.gs0 d)). }
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned a0 p Ha0) as E0. subst a0.
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned a1 buf Ha1) as E1. subst a1.
     pose proof (GzWriteLeafPfAU.gzw_word_of_unsigned a2 0 Ha2) as E2. subst a2.

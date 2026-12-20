@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW3a.v, with its module names changed; 4006 of its 4152 lines of code are new or changed and 2320 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4b.v, with its module paths and module names changed; 782 of its 845 lines of code are new or changed and 4089 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F12.v -- GLUE for stage seg_F12 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v (at head lib/A/ACtl.v:778-779) (an earlier version, blob a3c6b7b3501, not in this delivery)).  Written by a Theorem Labs lane; single writer of this file.
    rule 24: no function proved (stage glue of a walk).
@@ -100,12 +101,12 @@
 From Coq Require Import ZArith List Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK1b YM05 YO09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YA0n YA0nR YK04 YG00 YG01 YG0f YG0n YG0d YC5d YCbq.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require AB1v ACfn AE2k AF0m Img0 AsanRT AsanRTFacts ACtlK ACtlCut ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorld ProgWorld_Fs ProgWorldVisWin ProgWorldVisFrame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ACtlRtC ProgWorldRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds rng_asan SlotModel asan_memcpy_c sh_word_on.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.SlotModel A.Prog.asan_memcpy_c A.Prog.sh_word_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_memcpy_c_on asan_memcpy_cF_on asan_memcpyF_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require F12 F12F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcParse RcFrag.
@@ -117,7 +118,7 @@ Local Open Scope Z_scope.
 (* Module aliases, each to a FULL path (the six-module rule for K11c / K11u / K1bc / M05c; the others only to keep
    short names unambiguous next to the _F file's closure). *)
 Module K11c := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
-Module K11u := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module K11u := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Module K1bc := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Module M05c := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Module LMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
@@ -127,7 +128,7 @@ Module LMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LRegs := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module ARF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRTFacts.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
 Module RPA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog.RcParse.
 Module F12S := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.F12.

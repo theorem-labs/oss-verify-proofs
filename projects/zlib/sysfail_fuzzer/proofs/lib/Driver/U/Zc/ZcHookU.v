@@ -1,4 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Release Require Direct.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Binders Ports Premises.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Allocator Require Direct.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 Import -(notations) DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface.
@@ -356,12 +360,85 @@ Section Discharge.
   Hypothesis FREE : rfree_stmt.
 
    
-  Theorem zc_zalloc_denied_ok : zc_zalloc_denied.
+  Theorem denied_machine : zc_zalloc_denied.
   Proof. exact zc_zalloc_denied_proof. Qed.
 
-  Theorem zc_zalloc_granted_ok : zc_zalloc_granted.
+  Definition denied_valid (t : Direct.site) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_denied t in Binders.read_pre ty. Defined.
+  Definition denied_start (t : Direct.site) : machine_state.
+  Proof. let ty := Direct.signature_at zc_zalloc_denied t in Direct.read_start ty. Defined.
+  Definition denied_post (t : Direct.site) (r : machine_state) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_denied t in Direct.read_denied ty r. Defined.
+
+  Definition denied_layout : Allocator.Spec.layout.
+  Proof.
+    refine (Allocator.Spec.bind
+      (Direct.refusal psegsUS rclient_addr zc_X denied_start denied_valid denied_post ltac:(Direct.frame rpres))
+      psegsUS PAEF_BLOCK _ _).
+    - Direct.supply denied_valid (@hook_preR).
+    - Direct.recover.
+  Defined.
+
+  Theorem denied_contract : Allocator.Spec.contract denied_layout.
+  Proof.
+    apply Ports.lift. intros t V. pose proof denied_machine as Run.
+    hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zalloc_denied_ok : zc_zalloc_denied.
+  Proof. intros until errv. Direct.invoke denied_contract dd st LB lo ab items size errv. Qed.
+
+  Theorem granted_machine : zc_zalloc_granted.
   Proof. apply zc_zalloc_granted_proof. intros. unfold rmalloc_stmt in MALLOC. eapply MALLOC; eassumption. Qed.
 
-  Theorem zc_zfree_raw_ok : zc_zfree_raw.
+  Definition granted_valid (t : Direct.site) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_granted t in Binders.read_pre ty. Defined.
+  Definition granted_start (t : Direct.site) : machine_state.
+  Proof. let ty := Direct.signature_at zc_zalloc_granted t in Direct.read_start ty. Defined.
+  Definition granted_post (t : Direct.site) (r : bptr * PState * machine_state) : Prop.
+  Proof. let ty := Direct.signature_at zc_zalloc_granted t in Direct.read_granted ty r. Defined.
+
+  Definition granted_layout : Allocator.Spec.layout.
+  Proof.
+    refine (Allocator.Spec.bind
+      (Direct.allocation psegsUS rclient_addr zc_X granted_start granted_valid granted_post ltac:(Direct.frame rpres))
+      psegsUS PAEF_BLOCK _ _).
+    - Direct.supply granted_valid (@hook_preR).
+    - Direct.recover.
+  Defined.
+
+  Theorem granted_contract : Allocator.Spec.contract granted_layout.
+  Proof.
+    apply Ports.lift. intros t V. pose proof granted_machine as Run.
+    hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zalloc_granted_ok : zc_zalloc_granted.
+  Proof. intros until errv. Direct.invoke granted_contract dd st LB lo ab items size errv. Qed.
+
+  Theorem release_machine : zc_zfree_raw.
   Proof. apply zc_zfree_raw_proof. intros. unfold rfree_stmt in FREE. eapply FREE; eassumption. Qed.
+
+  Definition release_valid (t : Release.Direct.site) : Prop.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw t in Binders.read_pre ty. Defined.
+  Definition release_start (t : Release.Direct.site) : machine_state.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw t in Release.Direct.read_start ty. Defined.
+  Definition release_post (t : Release.Direct.site) (r : Release.Direct.result) : Prop.
+  Proof. let ty := Release.Direct.signature_at zc_zfree_raw t in Release.Direct.read_post ty r. Defined.
+
+  Definition release_layout : Release.Spec.layout :=
+    Release.Direct.image psegsUS rclient_addr release_start release_valid release_post ltac:(Release.Direct.frame).
+
+  Theorem release_contract : Release.Spec.contract release_layout.
+  Proof.
+    apply Release.Spec.lift.
+    - intros t [Heap [Member _]]. apply Release.Direct.remove_one.
+      + exact (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ Heap).
+      + exact Member.
+    - intros t V. pose proof release_machine as Run.
+      hnf in Run. Premises.apply_premises Run V.
+  Qed.
+
+  Theorem zc_zfree_raw_ok : zc_zfree_raw.
+  Proof. intros until n. Release.Direct.invoke release_contract st LB lo ab errv p A n. Qed.
 End Discharge.

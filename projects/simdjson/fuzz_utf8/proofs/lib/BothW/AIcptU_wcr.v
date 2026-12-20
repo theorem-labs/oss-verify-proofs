@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -8,8 +9,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import Tac ITree Nodes Decode SysStep ZBridge Cells InitMem.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import Shadow ITreeA StepF StrwF.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import BImg AKit RtCells ShadowTac F_syscalls StdioFiles Stdio_kit F_tryinit F_memcpy AIos_iface AExitU_wr
-     AIcptU_hmap AIcptU_fflush AIcptU_mem0 AIcptU_defs AIcptU_wdefs.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.BImg BothW.AKit BothW.RtCells AsanW.ShadowTac BothW.F_syscalls BothW.StdioFiles BothW.Stdio_kit BothW.F_tryinit BothW.F_memcpy BothW.AIos_iface BothW.AExitU_wr
+     BothW.AIcptU_hmap BothW.AIcptU_fflush BothW.AIcptU_mem0 BothW.AIcptU_defs BothW.AIcptU_wdefs.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

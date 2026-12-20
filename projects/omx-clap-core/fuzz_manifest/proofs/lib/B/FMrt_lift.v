@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 203 of its 227 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMrt_lift.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
 (* fm's runtime contracts in the donor's form, the generic half (a Theorem Labs lane).
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
@@ -34,7 +35,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Exec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.MState.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.RegisterBridge.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -44,7 +45,7 @@ Module LE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

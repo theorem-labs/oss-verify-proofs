@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/YCbq.v (donor image sha256 c2c7559b29bd), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: a new file, lib/A/Prog/check_no_overread_cgW.v, that proves reac-repacer/fuzz_uci's check_no_overread on image A (fuzz_uci.asan 0x7f4fc; lib/A/Prog/check_no_overread_cg.v uci_check_no_overread_cg_holds_stmt); from the donor lib/Reusable/YCbq.v it takes aj_intrin_at's proof, carried to rp_uci_int's realizes contract at uci_sigma US_rp_uci_int and its stack window RUI_STK (cnoW_rui_at), and mbyte_of_aview's case split, at two addresses (cnoW_garr8_move); everything else is new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_no_overread_cgW.v, with its module paths, module names and numbers changed; 41 of its 1063 lines of code are new or changed and 3 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* check_no_overread_cgW: the walk of check_no_overread on image B (fuzz_uci.asan-ubsan 0x7f56c, 81 slots of
    lib/B/Prog/UciPList.v from AF_check_no_overread = 0x284) in the PA engine (lib/A/Prog/PaRun.v, lib/B/Prog/UciPPaLib.v:
    paj_run_tok, psrr_branch_tok), in the form of the released image-A walk of fuzz_boxreg's read_name
@@ -50,7 +51,7 @@ YG00 YG0a YG01 YG0f YG0n YG0d YI00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YCbq YC5d.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG0s.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaRun PaShadow.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPList UciPPa.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPList B.Prog.UciPPa.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import PaJournal.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YImgTop.
@@ -58,7 +59,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaStep.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPPaLib UciPImg UciPAddr.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import ConstsViewDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Rt.ConstsViewDef.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cg check_no_overread_cg.

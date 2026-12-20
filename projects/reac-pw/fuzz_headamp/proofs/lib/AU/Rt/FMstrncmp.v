@@ -11,6 +11,7 @@
    is pin's proof. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgWrapNcmpH.v, with its module paths and module names changed; 165 of its 262 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMstrncmp.v, through reac-pw/fuzz_pin's lib/A/Rt/FMstrncmp.v, unchanged apart from names and this unit's image and values. omx-clap-core/fuzz_manifest's runtime contract for the strncmp interceptor in the donor's form: astrncmp_realizes (FMH_Rt.v:124) at
    PC_strncmp = 0x41c24, the one-instruction trampoline `j 0x4270c` (lib/AU/Bz/A/I_tramp.v tramp_strncmp) in front of
    the interceptor body, whose effect A/Bz/A/I_strncmp.v istrncmp_spec states (its range check's Section
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt Require Import FMupoison.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require Import FMrt_lift FMrt_pre FMbz_clean.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require Import StrncmpFmh.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_tramp.
@@ -43,7 +44,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_tramp.

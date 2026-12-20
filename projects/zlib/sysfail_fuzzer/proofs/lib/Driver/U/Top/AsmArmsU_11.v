@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Query Require Ubsan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -64,7 +65,6 @@ Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.LibRepBudSU_proo
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.LibRepCurDef_r2_proof.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.LibRepDef2SU_proof.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.LibRepThemesSU_proof.
-Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.compressBound_seg_r2_proof.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.deflateBound_siteO_r2_proofSU.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.deflateParams_siteOSU_proof.
 Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.deflatePending_siteO_r2_proofSU.
@@ -174,7 +174,7 @@ Section ArmU11.
     - exact H_WD_SU.
     - exact H_PEND_SU.
     - exact H_BOUND_SU.
-    - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.compressBound_seg_r2_proof.compressBound_seg_r2 | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.compressBound_seg_r2_proof.compressBound_seg_r2; p3leafS) ].
+    - first [ exact Ubsan.compress_bound | (intros; eapply Ubsan.compress_bound; p3leafS) ].
     - first [ exact OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof | (intros; eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp.A_noteGOU.note_siteGSU_proof; p3leafS) ].
     - first [reflexivity | (vm_compute; reflexivity)].
     - p3law.

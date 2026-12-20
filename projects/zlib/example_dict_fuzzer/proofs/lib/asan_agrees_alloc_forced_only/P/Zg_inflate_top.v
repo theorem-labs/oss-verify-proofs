@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -569,7 +572,7 @@ Section TOP.
       split; [|split; reflexivity].
       exact (top_pres W m' MU' WM' HWc). }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [intros E; rewrite (C7 E); lia|]. split; [rewrite ER; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [intros E; rewrite (C7 E); lia|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR'].
   Qed.
 
   Lemma top_model_ask : forall w' ans,
@@ -763,7 +766,7 @@ Section TOP.
       + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW.
       + intros H. apply WM'. apply W2. apply WM1. exact H. }
     split; [exact HWA|]. split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|].
-    split; [exact PUB'|]. split; [intros E; discriminate E|]. split; [rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
+    split; [exact PUB'|]. split; [intros E; discriminate E|]. split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; rewrite EWN in ZR'; exact ZR'| exact UARR'].
   Qed.
 
   Definition topX2 (A : Z) (mb : mem) : ictx :=
@@ -994,7 +997,7 @@ Section TOP.
         + rewrite (MU' (wa a)) by (rewrite EUNS by lia; exact OUTW). rewrite E2. apply MU1. rewrite EUNS by lia. exact OUTW1.
         + intros H. apply WM'. apply W2. apply WM1. exact H. } }
     (split; [intros NE; exfalso; apply NE; exact EWN|]). (split; [unfold wint; apply Z_to_bv_eqm; rewrite Z.mod_mod by lia; reflexivity|]).
-    (split; [exact PUB'|]). (split; [intros E; rewrite (C7 E); lia|]). (split; [rewrite ER; exact ZR'| exact UARR']).
+    (split; [exact PUB'|]). (split; [intros E; rewrite (C7 E); lia|]). (split; [cbv beta iota delta [Spatial.holds Private.direct Private.shadow]; rewrite ER; exact ZR'| exact UARR']).
   Qed.
 
   Lemma TOP_ASK : forall w' ms1,

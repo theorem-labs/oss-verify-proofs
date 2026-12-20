@@ -16,7 +16,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg Lay
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFullA ZRepA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmLocalKitSA LibRepA StreamInitStaticA ShadowKitA A_minvA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShzArithA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ibewA A_ibewStmt A_hookStmt InflateBackStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.BackEnd Require FinishAsan.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ibewStmt A_hookStmt InflateBackStmtA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface AInstanceFSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit RtCellsA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require InflateBackNativeFrameA InflateBackFillA InflateBackCallsA.
@@ -39,7 +40,6 @@ Module EZRepA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZRepA.
 Module EA_hookStmt := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.A_hookStmt.
 Module ERtCellsA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.RtCellsA.
 Module EImplA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.
-Module EA_ibewA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.A_ibewA.
 Module EShadowKitA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ShadowKitA.
 Section EndCall.
 Context {rc:runConstT}.
@@ -80,7 +80,7 @@ Proof.
  assert (fake_cell:Bk.in_fake_listA (ac_fk G) pv Bk.ZSTRM_SIZE_BA).
  { exists SA_DS_FKC,fb,1024;split;[left;reflexivity|unfold Bk.ZSTRM_SIZE_BA;lia]. }
  assert (actual:bv_unsigned (wz sp)=sp) by (apply unsigned_lit;lia).
- eapply (EA_ibewA.inflateBackEnd_A AI resv (ac_L F) R d s (ac_lb G++la) lbl (ac_fk G) mx)
+ eapply (FinishAsan.lower AI resv (ac_L F) R d s (ac_lb G++la) lbl (ac_fk G) mx)
     with (S:=S) (j1:=j1) (j2:=j2); rewrite ?actual;
  first [exact reserve|exact labels|exact grant|exact mi|exact rt|exact stack|exact ra_ok|exact fc_ok|exact stream|exact zsh|
    exact fake_cell|exact stkr|exact stks|exact image|exact images|exact body|exact sfp'|reflexivity|

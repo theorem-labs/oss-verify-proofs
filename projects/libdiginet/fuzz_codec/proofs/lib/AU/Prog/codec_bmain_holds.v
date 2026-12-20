@@ -18,7 +18,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG00 YG0
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG05 YG0q YG0t YCbp.
 From OSSVerify.libdiginet.fuzz_codec.images Require AsanUbsan.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import AWalkFw0 YCeh YCfm YF0m YD2l.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A.Prog Require Import CodecCJ CPgBase CPgMainC.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU.Prog Require Import
 CPgBaseU CPgEncU CPgChkU CodecRo CodecGlobs CPgWalkU CPgWalkRoU.

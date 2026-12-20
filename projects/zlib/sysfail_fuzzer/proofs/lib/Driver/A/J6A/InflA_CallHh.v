@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.WindowUpdate Require Core.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Infl6C.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_updwinStmt.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Import Ck6aStmt Ck6aStmtF.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.CkP Require Import RegsFull.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zi Require ZiHdKept.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflCtx6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6B. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6C. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require UpdWin6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflCallC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflInvC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflHdLoop. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflHd6C.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflCtx6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6B. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require Infl6C. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflCallC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6U Require InflInvC. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflHdLoop. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflHd6C.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbCtx6a IbLib6a.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflCtx6a InflFr6a InflMemS6a InflA_En1a InflA_En5a InflA_Lv5a InflA_Lv7a InflA_LvR3a InflA_LvR4a InflA_LvR5a InflA_LvR6a InflA_LvR7a InflA_LvR8a InflA_CallA InflA_CallB InflA_CallD InflA_CallE InflA_CallF InflA_UwF InflA_CallG InflA_CallH InflHdSA InflHdFrA InflA_CallAh InflA_CallGh.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require InflArmT6a InflHdLoopATH.
@@ -35,23 +36,23 @@ Proof.
   destruct (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6B.noupd s r); reflexivity.
 Qed.
 
-Lemma uw_s1_len : forall s l, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 (iset_length s l) = iset_length (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) l.
+Lemma uw_s1_len : forall s l, WindowUpdate.Core.uw_s1 (iset_length s l) = iset_length (WindowUpdate.Core.uw_s1 s) l.
 Proof.
-  intros s l. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1. change (is_wsize (iset_length s l)) with (is_wsize s).
-  change (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_ws (iset_length s l)) with (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_ws s). destruct (is_wsize s =? 0); reflexivity.
+  intros s l. unfold WindowUpdate.Core.uw_s1. change (is_wsize (iset_length s l)) with (is_wsize s).
+  change (WindowUpdate.Core.uw_ws (iset_length s l)) with (WindowUpdate.Core.uw_ws s). destruct (is_wsize s =? 0); reflexivity.
 Qed.
 
 Lemma uwc_len : forall s l src e copy,
-  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc (iset_length s l) src e copy = iset_length (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc s src e copy) l.
+  WindowUpdate.Core.uwc (iset_length s l) src e copy = iset_length (WindowUpdate.Core.uwc s src e copy) l.
 Proof.
   intros s l src e copy.
-  assert (ED : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_dist (iset_length s l) copy = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_dist s copy)
-    by (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_dist; rewrite uw_s1_len; reflexivity).
-  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc. rewrite uw_s1_len, ED. change (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_ws (iset_length s l)) with (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_ws s).
+  assert (ED : WindowUpdate.Core.uw_dist (iset_length s l) copy = WindowUpdate.Core.uw_dist s copy)
+    by (unfold WindowUpdate.Core.uw_dist; rewrite uw_s1_len; reflexivity).
+  unfold WindowUpdate.Core.uwc. rewrite uw_s1_len, ED. change (WindowUpdate.Core.uw_ws (iset_length s l)) with (WindowUpdate.Core.uw_ws s).
   cbv zeta.
-  change (is_whave (iset_length (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) l)) with (is_whave (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s)).
-  change (is_wnext (iset_length (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) l)) with (is_wnext (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s)).
-  change (is_window (iset_length (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s) l)) with (is_window (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uw_s1 s)).
+  change (is_whave (iset_length (WindowUpdate.Core.uw_s1 s) l)) with (is_whave (WindowUpdate.Core.uw_s1 s)).
+  change (is_wnext (iset_length (WindowUpdate.Core.uw_s1 s) l)) with (is_wnext (WindowUpdate.Core.uw_s1 s)).
+  change (is_window (iset_length (WindowUpdate.Core.uw_s1 s) l)) with (is_window (WindowUpdate.Core.uw_s1 s)).
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; reflexivity.
 Qed.
 
@@ -84,12 +85,11 @@ Proof.
   pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6C.sL_fields (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6B.sR s r) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6B.cR c r) r) as (_ & _ & E1 & _).
   pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6B.sR_fields s r) as (_ & _ & E2 & _).
   destruct (needvA v s r); [| rewrite E1, E2; reflexivity].
-  match goal with |- is_mode (?upd ?x ?a ?b ?d) = _ =>
-      first [pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U.Infl6C.uwc_fields x a b d) as T;
-             cbv zeta in T;destruct T as (_ & _ & T & _);rewrite T
-            |pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6C.uwc_fields x a b d) as T;
-             cbv zeta in T;destruct T as (_ & _ & T & _);rewrite T] end.
-  rewrite E1,E2. reflexivity.
+  match goal with |- is_mode (WindowUpdate.Core.uwc ?x ?a ?b ?d) = _ =>
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.Infl6C.uwc_fields x a b d) as U end.
+  cbv zeta in U. destruct U as (_ & _ & Mode & _).
+  change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.UpdWin6.uwc with WindowUpdate.Core.uwc in Mode.
+  rewrite Mode, E1, E2. reflexivity.
 Qed.
 
  

@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipCompress Require Spec Asan.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateS.
@@ -43,7 +44,7 @@ Section Branch.
       (GzStateS.gz_size g = 0 -> GzipInitialResult.returned 0 g (ZHooksS.gs0 d))) /\
     compression (@GzipPositiveGuardA.guarded rc) 7 (fun g _ _ => GzStateS.gz_size g <> 0 /\ GzStateS.gz_direct g = 0).
 
-  Lemma complete : remaining -> compression (@PinnedWriteA.gz_comp_stmtA rc) 8 /\
+  Local Lemma native_calls : remaining -> compression (@PinnedWriteA.gz_comp_stmtA rc) 8 /\
                                compression (@PinnedWriteAtA.gz_comp_bufs_stmtA rc) 7.
   Proof.
     intros [full buffered]. apply PinnedCompDirectA.complete. split.
@@ -65,5 +66,22 @@ Section Branch.
       destruct (initialized_case g ext d size open_ ranges) as [compressed|[ok accepted]].
       + eapply buffered; first [eassumption|split; assumption].
       + eapply (GzipDirectSuccessA.execute resv 7 ok); first [eassumption|intros _; apply Z.leb_le; reflexivity].
+  Qed.
+
+  Lemma compress_link : remaining ->
+    GzipCompress.Spec.contract (GzipCompress.Asan.image resv GzipCompress.Asan.Writer) /\
+    GzipCompress.Spec.contract (GzipCompress.Asan.image resv GzipCompress.Asan.Buffered).
+  Proof.
+    intro C. destruct (native_calls C) as [Full Short].
+    exact (conj (GzipCompress.Asan.lift resv GzipCompress.Asan.Writer Full)
+                (GzipCompress.Asan.lift resv GzipCompress.Asan.Buffered Short)).
+  Qed.
+
+  Lemma complete : remaining -> compression (@PinnedWriteA.gz_comp_stmtA rc) 8 /\
+                               compression (@PinnedWriteAtA.gz_comp_bufs_stmtA rc) 7.
+  Proof.
+    intro C. destruct (compress_link C) as [Full Short].
+    exact (conj (GzipCompress.Asan.lower resv GzipCompress.Asan.Writer Full)
+                (GzipCompress.Asan.lower resv GzipCompress.Asan.Buffered Short)).
   Qed.
 End Branch.

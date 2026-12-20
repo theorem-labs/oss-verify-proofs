@@ -18,6 +18,7 @@
    The shadow half of the bridge (chk_ok from the donor's range facts) is RtStr's, in FMbz_str.v. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMbz_bridge.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMbz_bridge.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMbz_bridge.v keeps its donor's comment text) is kept as lib/A/FMbz_bridge.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -26,7 +27,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK04 YK
 
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Import ImageA.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Exec Mem Frame.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.Bz.Lib.Exec A.Bz.Lib.Mem A.Bz.Lib.Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMbz_str.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

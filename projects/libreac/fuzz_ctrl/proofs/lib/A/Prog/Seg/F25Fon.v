@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module names changed; 544 of its 583 lines of code are new or changed and 357 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F25.v; 59 of its 220 lines of code are new or changed and 422 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/F25Fon.v -- route (C) twin of Seg/F25F.v's (not in this delivery) f25_evt_F (a Theorem Labs lane 12:52Z twin rule: an ADDITIVE
    beside-file; Seg/F25F.v (not in this delivery) stays byte-identical).  Writer: a Theorem Labs lane, for glue stage seg_F25.
    proves no function (kind: segment lemma).
@@ -23,8 +24,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -100,12 +101,12 @@ Proof.
     Hsfra Hfra Haspill Hspaa Hsfrw Hsh160 Happ160 Hdjfs Hdjps Hdjfsp Hdjpsp Hdjpf Hstk Hlo Hwr1 Hwr2 Hq120 Hlen Hbs
     HAC HADp HADsh HOUT RS20 RF160 RQ120 RP20 RSHp RFR RGOT RCK.
   assert (Hspu : bv_unsigned (Z_to_bv 64 spv) = spv) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit; lia).
   assert (Hm8 : (fr + 160) mod 8 = 0) by (revert Hfr32; Z.div_mod_to_equations; lia).
   assert (Hsfr0 : 0 <= sfr) by (unfold LOWMEM_END in *; lia).
   assert (HfrGT0 : 0 < fr) by (unfold AC.GT in *; lia).
   assert (HS1 : store_ok rsegs m (wa (sfr + 20)) 1 = true).
-  { pose proof (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.wr_at_store_ok rsegs m (sfr + 20) 1 0 1%nat
+  { pose proof (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.wr_at_store_ok rsegs m (sfr + 20) 1 0 1%nat
     Hwr1 ltac:(lia) ltac:(cbn; lia)) as H.
     rewrite Z.add_0_r in H. exact H. }
   (* 0x825d4 mv s9,a0 ; 0x825d8 li a0,1 ; 0x825dc sb a0,20(s3) *)
@@ -117,7 +118,7 @@ Proof.
       assert (HV1 : bv_signed (nth 0 bsx (Z_to_bv 8 0)) = 1) by (vm_compute; reflexivity);
       assert (HB1 : bytes_at rsegs (write_to_mem mm aa bsx) (sfr + 20) [nth 0 bsx (Z_to_bv 8 0)])
         by (rewrite Haa; rewrite <- (f25_one bsx (Z_to_bv 8 0) HL1);
-            apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.bytes_at_write_same; [lia | rewrite HL1;
+            apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.bytes_at_write_same; [lia | rewrite HL1;
               cbn [Z.of_nat]; lia]);
       assert (MU1 : munch [(sfr + 20, sfr + 21); (fr + 160, fr + 161)] m (write_to_mem mm aa bsx))
         by (rewrite Haa; apply munch_write;
@@ -126,7 +127,7 @@ Proof.
       assert (WM1 : wmono rsegs m (write_to_mem mm aa bsx))
         by (apply wmono_write; apply wmono_refl);
       assert (HSTK1 : stk rsegs (write_to_mem mm aa bsx) lo spv)
-        by (rewrite Haa; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.stk_write;
+        by (rewrite Haa; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.stk_write;
           [exact Hstk | lia | rewrite HL1; cbn [Z.of_nat]; lia]);
       set (b1 := nth 0 bsx (Z_to_bv 8 0)) in HV1, HB1 |- *;
       set (m1 := write_to_mem mm aa bsx) in *
@@ -139,8 +140,8 @@ Proof.
   step.
   (* 0x825e4 li a0,-18 ; 0x825e8 sb a0,0(a1) *)
   assert (HS2 : store_ok rsegs m1 (wa (fr + 160)) 1 = true).
-  { pose proof (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.wr_at_store_ok rsegs m1 (fr + 160) 1 0 1%nat
-                  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wr_at_transport rsegs m m1 (fr + 160) 1
+  { pose proof (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.wr_at_store_ok rsegs m1 (fr + 160) 1 0 1%nat
+                  (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wr_at_transport rsegs m m1 (fr + 160) 1
                     Hwr2 WM1) ltac:(lia) ltac:(cbn; lia)) as H.
     rewrite Z.add_0_r in H. exact H. }
   step. step.
@@ -155,10 +156,10 @@ Proof.
       assert (WM2 : wmono rsegs m (write_to_mem mm2 aa2 bsy))
         by (apply wmono_write; exact WM1);
       assert (HSTK2 : stk rsegs (write_to_mem mm2 aa2 bsy) lo spv)
-        by (rewrite Haa2; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.stk_write;
+        by (rewrite Haa2; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.stk_write;
           [exact HSTK1 | lia | rewrite HL2; cbn [Z.of_nat]; lia]);
       assert (HB2 : bytes_at rsegs (write_to_mem mm2 aa2 bsy) (sfr + 20) [b1])
-        by (rewrite Haa2; apply (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.bytes_at_write_other rsegs
+        by (rewrite Haa2; apply (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.bytes_at_write_other rsegs
           mm2 (fr + 160) bsy (sfr + 20) [b1] HB1);
             [ lia | rewrite HL2; cbn [Z.of_nat]; lia
             | rewrite HL2; cbn [length Z.of_nat]; destruct Hdjfs as [Hd|Hd]; lia ]);
@@ -189,16 +190,16 @@ Proof.
   step. step.
   eapply ExecF.evtF_cut.
   { eapply PU with (p := phi + 18) (c := fr + 160) (bs := bs) (lo := lo) (RNG := RNG).
-    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia;
+    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia;
       lia | reflexivity].
-    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia;
+    - first [rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia;
       lia | reflexivity].
     - rewrite Hspu. exact HSTK2.
     - rewrite Hspu. unfold REAC_PORTS_UNKNOWN_FRAME. lia.
     - intros _. split; [lia|]. split; [exact Hlen|]. split; [exact Hbs2|].
       rewrite Hspu. unfold REAC_PORTS_UNKNOWN_FRAME. lia.
     - intros _. split.
-      + exact (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wr_at_transport rsegs m m2 (fr + 160) 1 Hwr2
+      + exact (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wr_at_transport rsegs m m2 (fr + 160) 1 Hwr2
         WM2).
       + split; [intros _; destruct Hdjpf as [Hd|Hd]; lia|].
         rewrite Hspu. unfold REAC_PORTS_UNKNOWN_FRAME. lia.
@@ -219,8 +220,8 @@ Proof.
   lazymatch goal with
   | |- ExecF.evtF _ _ _ (MS _ _ ?pcx _ _ _ _) =>
       replace pcx with (Z_to_bv 64 0x825f4)
-        by (symmetry; first [ rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_fold;
-          apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; lia
+        by (symmetry; first [ rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_fold;
+          apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; lia
                             | apply bv_eq; vm_compute; reflexivity
                             | vm_compute; reflexivity ])
   end.
@@ -232,15 +233,15 @@ Proof.
   split; [reflexivity|].
   split.
   { eapply (munch_trans _ m m2 m').
-    - eapply munch_weaken; [|exact MU2]. unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.sub_fp.
+    - eapply munch_weaken; [|exact MU2]. unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.sub_fp.
       cbn [outside].
       intros x (Hx1 & Hx2 & _). split; [exact Hx1|]. split; [exact Hx2 | exact I].
     - eapply munch_weaken; [|exact MUc].
-      unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.sub_fp, reac_ports_unknown_W.
+      unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.sub_fp, reac_ports_unknown_W.
       replace (fr + 160 =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
       cbn [app outside]. intros x (Hx1 & Hx2 & Hx3 & _). unfold REAC_PORTS_UNKNOWN_FRAME.
       split; [intros Hc; apply Hx3; lia|]. split; [intros Hc; apply Hx2; lia | exact I]. }
-  split; [exact (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono_trans rsegs m m2 m' WM2 WMc)|].
+  split; [exact (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono_trans rsegs m m2 m' WM2 WMc)|].
   split.
   { eapply fl_bytes; [exact HB2 | exact MUc |].
     cbn [length Z.of_nat]. intros x Hx. unfold reac_ports_unknown_W.

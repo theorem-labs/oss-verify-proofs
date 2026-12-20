@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,11 +8,11 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StepTac StoreOk Hoare WalkTac ShapeAlg SpinAlg AsanAcct HeapIface HeapIfaceA HeapIfaceAEx As0StepLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StepTac S8.StoreOk S8.Hoare S8.WalkTac S8.ShapeAlg S8.SpinAlg S8.AsanAcct S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S8.As0StepLib.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem ArtTac EbtInitCache EbtPopulate1 ArtRuns ArtRunsMem EbtCls EbtFp EbtClsRep EbtClsGfa2 EbtClsRefill EbtCellEx EbtByteCell EbtCARSpec EbtAlloc3Pure EbtDepot EbtUnwind ArtBridge EbtAllocate3 EbrInv EbtInvMallocPure EbtInvMallocFp EbrInvMalloc EbtLift EbtWrapPure EbrWrapKit EbtWrapMallocH EbrWrapMallocA EbrCredit EbrCreditT EbrWrapMallocX EbrWrapMallocC EbrWrapMalloc EbtLeaf EbtAllocG EbtPoison EbtRzLog EbtAllocA EbtDepotA EbtMallocTop3 EbtAllocate3A16 EbtAlignedTop3.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S8.ArtTac S9.EbtInitCache S9.EbtPopulate1 S8.ArtRuns S8.ArtRunsMem S9.EbtCls S9.EbtFp S9.EbtClsRep S9.EbtClsGfa2 S9.EbtClsRefill S9.EbtCellEx S9.EbtByteCell S9.EbtCARSpec S9.EbtAlloc3Pure S9.EbtDepot S9.EbtUnwind S8.ArtBridge S9.EbtAllocate3 S9.EbrInv S9.EbtInvMallocPure S9.EbtInvMallocFp S9.EbrInvMalloc S9.EbtLift S9.EbtWrapPure S9.EbrWrapKit S9.EbtWrapMallocH S9.EbrWrapMallocA S9.EbrCredit S9.EbrCreditT S9.EbrWrapMallocX S9.EbrWrapMallocC S9.EbrWrapMalloc S9.EbtLeaf S9.EbtAllocG S9.EbtPoison S9.EbtRzLog S9.EbtAllocA S9.EbtDepotA S9.EbtMallocTop3 S9.EbtAllocate3A16 S9.EbtAlignedTop3.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import Eb0_code_r5fac4_60344.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import HeapIfaceAEx ShadowRLawsB.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.HeapIfaceAEx S8.ShadowRLawsB.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import EbrCredit EbrCreditT EbrTopAligned3.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

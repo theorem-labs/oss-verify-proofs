@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -12,8 +13,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode SysStep.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import SysStepF.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg AProto ABase AKit AKit2 AKitQ AKitR ABytes AQConst AModelFacts ARep ARepKit ARepFrame ALayout AHeapP
-     AMalloc_iface ARepQ ARepQP AFreeRep AFreeGeo AFreeRead AFrameD ASecFacts ARefillP F_arefill F_acdealloc F_arecyc1 ASecRecycle_iface ARecyc1P.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.AKit BothW.AKit2 BothW.AKitQ BothW.AKitR BothW.ABytes BothW.AQConst AsanT.AModelFacts BothW.ARep BothW.ARepKit BothW.ARepFrame BothW.ALayout BothW.AHeapP
+     BothW.AMalloc_iface BothW.ARepQ BothW.ARepQP BothW.AFreeRep BothW.AFreeGeo BothW.AFreeRead BothW.AFrameD BothW.ASecFacts BothW.ARefillP BothW.F_arefill BothW.F_acdealloc BothW.F_arecyc1 BothW.ASecRecycle_iface BothW.ARecyc1P.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

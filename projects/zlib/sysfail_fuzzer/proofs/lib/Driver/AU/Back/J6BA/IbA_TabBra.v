@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DecodeTable Require Spec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -341,7 +342,9 @@ Section BrT.
                   (fp_sh v RNG FP S 7176 ltac:(left; cbn; tauto)) FsT) as P.
     cbv zeta in P.
     destruct P as (R' & M' & MS & R10 & Hret & R2 & Rcl & Cl' & Ct' & Cw' & C144' & Cpb' & Lt' & Lw' & Bt' & Bw' & Hok
-                   & HG & HA & FK & Hheap' & Hrt' & Hinv' & ZS' & Stk' & Stw' & Tlb' & Tle' & Tdb' & Tde').
+                   & HG & TableFrame & FK & Hheap' & Hrt' & Hinv' & ZS' & Stk' & Stw' & Tlb' & Tle' & Tdb' & Tde').
+    pose proof (DecodeTable.Spec.outside TableFrame) as HA.
+    unfold DecodeTable.Spec.fields in HA.
     exists R', M'.
     split; [exact MS|]. split; [exact R10|]. split; [exact Hret|]. split; [exact Rcl|].
     assert (HA' : agree_out (frg_minus (fake_out L) (ib_live v) ++ stk_out CSP ITSTK_a ++ it_areas S pb) M M').
@@ -463,7 +466,9 @@ Section BrT.
                   (fp_sh v RNG FP S 7176 ltac:(left; cbn; tauto)) FsT) as P.
     cbv zeta in P.
     destruct P as (R' & M' & MS & R10 & Hret & R2 & Rcl & Cl' & Ct' & Cw' & C144' & Cpb' & Lt' & Lw' & Bt' & Bw' & Hok
-                   & HG & HA & FK & Hheap' & Hrt' & Hinv' & ZS' & Stk' & Stw' & Tlb' & Tle' & Tdb' & Tde').
+                   & HG & TableFrame & FK & Hheap' & Hrt' & Hinv' & ZS' & Stk' & Stw' & Tlb' & Tle' & Tdb' & Tde').
+    pose proof (DecodeTable.Spec.outside TableFrame) as HA.
+    unfold DecodeTable.Spec.fields in HA.
     exists R', M'.
     split; [exact MS|]. split; [exact R10|]. split; [exact Hret|]. split; [exact Rcl|].
     assert (HA' : agree_out (frg_minus (fake_out L) (ib_live v) ++ stk_out CSP ITSTK_a ++ it_areas S pb) M M').

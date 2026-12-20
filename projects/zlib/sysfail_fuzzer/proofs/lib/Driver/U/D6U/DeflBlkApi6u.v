@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: separate the native image values and relocate the DeflBlkApi6u proof to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/DeflBlkApi6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared deflate block interface. *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateBlock Require Spec.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require DeflBlkApi6uImageOffsets.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
@@ -102,18 +104,11 @@ Definition lz_contract6u (ROM : (word -> option byte) -> Prop) (entry K : Z)
          (flush : Z) (ra : word) (sp : Z) (regs : bvmap 5 word),
     ZRH6u K mem S sp p zp ds -> ret_ok ra -> ZR6u mem S p zp ds -> ROM mem -> SAFE ds flush ->
     0 <= flush <= 5 ->
-    getr regs 10 = zw S -> getr regs 11 = zw flush -> getr regs 2 = zw sp -> getr regs 1 = ra ->
-    exists R m',
-      msteps s6u_segs (mkst regs (zw entry) mem s6u_rom) (mkst R ra m' s6u_rom)
-      /\ ZR6u m' S p zp (fst (f ds flush))
-      /\ getr R 10 = zw (bs_code (snd (f ds flush)))
-      /\ getr R 2 = zw sp
-      /\ (forall r : reg, reg_in r LZ_CLOB = false -> getr R r = getr regs r)
-      /\ agree_out (ZRFo K S sp p zp ds (Z.of_nat (length (cs_out_rev (ds_strm (fst (f ds flush))))))) mem m'
-      /\ rod6u m'
-      /\ ROM m'
-      /\ (forall x, mem x <> None -> m' x <> None)
-      /\ lzk ds (fst (f ds flush)).
+    DeflateBlock.Spec.enter regs S flush sp ra
+      (DeflateBlock.Spec.post None
+        (fun R m' => msteps s6u_segs (mkst regs (zw entry) mem s6u_rom) (mkst R ra m' s6u_rom))
+        (fun m' => ZR6u m' S p zp) (ZRFo K S sp p zp ds)
+        rod6u ROM ds (f ds flush) regs sp mem agree_out).
 
 Definition A6U_DEFLATE_SLOW : Z := AddrUS.f_deflate_slow.
 

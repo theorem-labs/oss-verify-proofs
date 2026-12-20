@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v at , lines 6-7, 9-9, 11-11, 15-20, 22-810, 812-830, 832-1852, 1854-1865, 1867-2046, 2069-2096, 2106-2107, 2120-2120, 2123-2126, 2129-2130, 2139-2140, 2142-2159, 2172-2174, 2177-2187, 2220-2222, 2230-2232, ported to the model. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-7, 9-9, 11-11, 15-20, 22-810, 812-830, 832-1852, 1854-1865, 1867-2046, 2069-2096, 2106-2107, 2120-2120, 2123-2126, 2129-2130, 2139-2140, 2142-2159, 2172-2174, 2177-2187, 2220-2222, 2230-2232, ported to the model. *)
 (** * Common.PropExec — propositional symbolic-execution engine.
 
     Image-INDEPENDENT proof infrastructure: a propositional single-step
@@ -23,7 +23,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan R
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Import ListNotations.
 Open Scope bv_scope.
-(* port727 (a worker): this copy's own header lines, kept verbatim *)
+(* this copy's own header lines, kept verbatim *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Export LiaTuning.
 
@@ -2808,7 +2808,7 @@ Proof.
 Qed.
 End WithFP3.
 
-(* port727 (a worker): this copy's own page_round_up_Z_le, kept verbatim *)
+(* this copy's own page_round_up_Z_le, kept verbatim *)
 Lemma page_round_up_Z_le : forall z b,
   (z <= b)%Z -> (b mod page_size = 0)%Z -> (page_round_up_Z z <= b)%Z.
 Proof.

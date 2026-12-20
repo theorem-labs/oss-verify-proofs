@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Memory Require CopyUbsan.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
@@ -10,7 +11,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImag
 From LinuxProcessSemantics.Riscv Require Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require ZIface InflateState InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec CatExec CatSim SeqExec StoreOk ShapeAlg Frame Hoare.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RefMemcpyLib FuzzMem U8MemcpyBase U8Memcpy U8AdlerBase U8AdlerIface U8Adler.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RefMemcpyLib FuzzMem U8MemcpyBase U8AdlerBase U8AdlerIface.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.Contracts.Adler Require Ubsan.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require U8LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require TBase T_U2C T_U2A T_It1.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require Inftrees InftreesCoverage ItableModel.
@@ -41,7 +43,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg Frame Hoare.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RefMemcpyLib FuzzMem U8MemcpyBase U8Memcpy U8AdlerBase U8AdlerIface U8Adler.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RefMemcpyLib FuzzMem U8MemcpyBase U8AdlerBase U8AdlerIface.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import U8LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require Import TBase. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require T_U2C. Import OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U.T_U2C.T_LeaveA. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require Import T_U2A. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require T_U2C. Import OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U.T_U2C.T_U2B. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require Import T_U2C T_It1. Import T_It7. From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U Require T_Fast2. Import OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.ubsan_agrees_alloc_forced_only.I8U.T_Fast2.T_Fast1. Import T_Fast7.
 Import ListNotations.
@@ -59,7 +61,7 @@ Lemma msteps_memcpy_U8 {RCa1 : RunCtx}  : msteps_memcpy (run_segments R_segs rc_
 Proof.
   intros mem0 dst src n bs rom Hn Hlen Hsrc Hdst Hdisj Hnws Hnwd regs ret Hret H1 H10 H11 H12.
   unfold A_MEMCPY. rewrite (w64_lit 136448 (0x21500%bv : word)) by reflexivity.
-  apply (ref_memcpy mem0 dst src n bs rom); try assumption.
+  apply (CopyUbsan.ref_memcpy mem0 dst src n bs rom); try assumption.
   constructor; assumption.
 Qed.
 Theorem memcpy_ok_t {RCa1 : RunCtx}  : memcpy_spec_t.
@@ -75,7 +77,7 @@ Qed.
 Lemma msteps_adler32_U8 {RCa1 : RunCtx}  : msteps_adler32 (run_segments R_segs rc_inp rc_sp rc_mb) A_ADLER32 FR_AD rom_ok.
 Proof.
   intros regs m rom retw usp a adr v len. unfold A_ADLER32, FR_AD. rewrite (w64_lit 99168 (0x18360%bv : word)) by reflexivity.
-  intros. eapply (u8_adler32 regs m rom retw usp a adr v len); try eassumption. apply img_ok_of_rom_ok. assumption.
+  intros. eapply (Ubsan.u8_adler32 regs m rom retw usp a adr v len); try eassumption. apply img_ok_of_rom_ok. assumption.
 Qed.
 Theorem adler32_ok_t {RCa1 : RunCtx}  : adler32_spec_t.
 Proof. unfold adler32_spec_t. apply adler32_glue; [cbv [FR_AD]; lia_std | apply msteps_adler32_U8]. Qed.
@@ -83,7 +85,7 @@ Proof. unfold adler32_spec_t. apply adler32_glue; [cbv [FR_AD]; lia_std | apply 
 Lemma msteps_adler32_null_U8 {RCa1 : RunCtx}  : msteps_adler32_nullF (run_segments R_segs rc_inp rc_sp rc_mb) A_ADLER32 FR_AD.
 Proof.
   intros regs m rom retw usp. unfold A_ADLER32, FR_AD. rewrite (w64_lit 99168 (0x18360%bv : word)) by reflexivity.
-  intros. eapply (u8_adler32_null regs m rom retw usp); try eassumption.
+  intros. eapply (Ubsan.u8_adler32_null regs m rom retw usp); try eassumption.
 Qed.
 Theorem adler32_null_ok_t {RCa1 : RunCtx}  : adler32_null_spec_t.
 Proof. unfold adler32_null_spec_t. apply adler32_nullF_glue; [cbv [FR_AD]; lia_std | apply msteps_adler32_null_U8]. Qed.

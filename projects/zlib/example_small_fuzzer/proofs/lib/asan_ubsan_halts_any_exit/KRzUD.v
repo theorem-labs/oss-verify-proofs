@@ -1,19 +1,55 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: index the relocation pairs while retaining exact, first-match substitution. *)
 
+From Ltac2 Require FMap FSet.
 From Ltac2 Require Import Ltac2 Constr.
 From Stdlib Require Import ZArith NArith.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
 
-Ltac2 zrep_with (pairs : (constr * constr) list) (c : constr) : constr :=
+(* A proof can use hundreds of relocations. Index the positive literals
+   once per replay. A collision still needs an exact match. *)
+Ltac2 zrep_index (pairs : (constr * constr) list) :=
+  let xo := constr:(xO) in
+  let xi := constr:(xI) in
+  let xh := constr:(xH) in
+  let zp := constr:(Z.pos) in
+  let np := constr:(N.pos) in
+  let rec key c :=
+    match Constr.Unsafe.kind c with
+    | Constr.Unsafe.Cast x _ _ => key x
+    | Constr.Unsafe.App f args =>
+        if Int.equal (Array.length args) 1 then
+          if Constr.equal f xo then Int.mul 2 (key (Array.get args 0))
+          else if Constr.equal f xi then Int.add 1 (Int.mul 2 (key (Array.get args 0)))
+          else if Constr.equal f zp then key (Array.get args 0)
+          else if Constr.equal f np then key (Array.get args 0)
+          else 0
+        else 0
+    | _ => if Constr.equal c xh then 1 else 0
+    end in
+  let get m i := match FMap.find_opt i m with Some l => l | None => [] end in
+  let rec index m ps :=
+    match ps with
+    | [] => m
+    | h :: t =>
+        let (a, _) := h in
+        let i := key a in
+        index (FMap.add i (h :: get m i) m) t
+    end in
+  let candidates :=
+    if Int.le (List.length pairs) 8 then (fun _ => pairs)
+    else
+      let table := index (FMap.empty FSet.Tags.int_tag) (List.rev pairs) in
+      fun c => get table (key c) in
   let rec lk (ps : (constr * constr) list) (c : constr) : constr option :=
     match ps with
     | [] => None
     | p :: rest => let (n, r) := p in if Constr.equal c n then Some r else lk rest c
     end in
   let rec go (c : constr) : constr :=
-    match lk pairs c with
+    match lk (candidates c) c with
     | Some r => r
     | None =>
     match Constr.Unsafe.kind c with
@@ -28,15 +64,19 @@ Ltac2 zrep_with (pairs : (constr * constr) list) (c : constr) : constr :=
     | _ => c
     end
     end in
-  go c.
+  go.
+
+Ltac2 zrep_with (pairs : (constr * constr) list) (c : constr) : constr :=
+  zrep_index pairs c.
 
 Ltac2 run_rw (pairs : (constr * constr) list) (tab : string) (secs : string list) (s : string) : unit :=
   KReplay.kr_revert ();
   let ph := { contents := [] } in
   let c := KReplay.decode_ph (Some ph) tab (KReplay.kr_secs secs) s in
-  let c := zrep_with pairs c in
+  let relocate := zrep_index pairs in
+  let c := relocate c in
   Std.exact_no_check c;
-  List.iter (fun (e, b) => Control.new_goal e; Control.enter (fun () => Std.exact_no_check (zrep_with pairs b))) (ph.(contents)).
+  List.iter (fun (e, b) => Control.new_goal e; Control.enter (fun () => Std.exact_no_check (relocate b))) (ph.(contents)).
 
 Ltac2 pairs_d () : (constr * constr) list :=
   [(constr:(5952%Z), constr:(5968%Z)); (constr:(5952%positive), constr:(5968%positive)); (constr:(5952%N), constr:(5968%N))].

@@ -62,7 +62,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMgxa_bridge FMgxa
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require SnShared.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMgxaSeamCall FMgxaSeamGuard.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require PfFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMgxaSeamPf FMgxaSeamNormG.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require A.FMgxaSeamPf A.FMgxaSeamNormG.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require SnUpoison.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -92,10 +92,10 @@ Module AF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.AsanFacts.
 Module GC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GV := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module NG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.FMgxaSeamNormG.
 Module SPF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt.PfFacts.
 Module SSH := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt.SnShared.
-Module GPF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamPf.
+Module GPF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.FMgxaSeamPf.
 
 #[local] Existing Instance N_img_asan_vf.
 

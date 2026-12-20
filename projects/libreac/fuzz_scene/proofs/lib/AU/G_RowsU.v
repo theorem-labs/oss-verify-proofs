@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the glue's rows stack_malloc_8_sz / ASF8 / ASH00 / ASHF8 (AU/G_Top.v, Section g) at the
    concrete B := YD2l.TfibB, HB := YD2l.TfibB_syms, asan-ubsan image. The four proofs are a Theorem Labs lane's
    (at lib/AU/ZZ_GlueRowsU.v, ZZ_GlueRowsU.v (sha256 82be105f2097; internal record)),
@@ -19,8 +20,8 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
   YK11 YK15 YK18 YK0c YK0e YG0f YG00 YG01 YG0n YG0d YG05 YG0q YG0t YK04 YA0i YA0n YI16
   YO05 YO09 YO06 YO01 YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import AsStackSz StackFreeDef SetShadowDef.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
-  PaTable PaSym SceneSyms SceneList SceneCode ScenePa SceneImg ScenePaLib SceneBase SceneRo SceneFrame.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import
+  A.Prog.PaTable A.Prog.PaSym AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.SceneCode AU.Prog.ScenePa AU.Prog.SceneImg AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require YF0m SceneBCertU YD2l.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Rt Require Import StackMalloc8Tbl.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Rt Require StackMalloc8Closed StackFree8Closed StackFree8Tbl.

@@ -5,6 +5,7 @@
    P_infO_lib.acct_postL / acct_from_tailK) does on UBSan. Module OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sites.acct_post_r2_proof.
        local: fnv_fold2_acctA / norm_rc_smallA (DU Tr2/Sp/P_fr_core.v l.71-74, pure), the accounting's VM facts, the
    presFA transitivity / widening, the V bounds and the transports of the cells the tail's V stores do not touch. *)
+(* Modified by Theorem Labs, 2026-12. Use the shared client memory frame. *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
@@ -29,6 +30,7 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require VmCe
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sp Require A_minvA ArmReadA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sites Require acct_tailK_r2 acct_tailK_r2_proof acct_post_r2.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework Require Client.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -110,10 +112,8 @@ Section PresF.
   Variable AI : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW.AMalloc_iface.AMallocIface.
 
   Lemma presFA_trans : forall F W m1 m2 m3, presFA AI F W m1 m2 -> presFA AI F W m2 m3 -> presFA AI F W m1 m3.
-  Proof.
-    intros F W m1 m2 m3 P12 P23 a Ha C. destruct (P12 a Ha C) as [E1 W1]. destruct (P23 a Ha C) as [E2 W2].
-    split; [congruence| intros H; apply W2, W1, H].
-  Qed.
+  Proof. intros F W m n p.
+    exact (Client.trans (Client.Build_interpretation (aclientA AI F W) (fun m x => wview psegs m x <> None)) m n p). Qed.
 
   Lemma aclientA_anti : forall F (W W' : Z -> Prop) a, (forall x, W x -> W' x) -> aclientA AI F W' a -> aclientA AI F W a.
   Proof.

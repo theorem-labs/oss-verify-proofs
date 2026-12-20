@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipPublic Require Spec Ubsan.
 From Stdlib Require Import ZArith NArith Lia.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Top Require Import AsmBindU.
@@ -63,7 +64,7 @@ Lemma arm_43_U (gets : AsmArmsU_43.P_43_GZGETS) :
   ArmStmtSU.arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 43%N.
 Proof. apply AsmArmsU_43.arm_43_U; [keep_read | keep_read | exact gets]. Qed.
 
-Lemma arm_44_U (write : AsmArmsU_44.P_44_GZWRITE) :
+Lemma arm_44_U (write : GzipPublic.Spec.contract GzipPublic.Ubsan.image) :
   ArmStmtSU.arm_stmtSUxB ZS KD KI KG SD SI SG SF LIBU HPU 44%N.
 Proof.
   apply AsmArmsU_44.arm_44_U.
@@ -74,7 +75,7 @@ Proof.
       first [exact asm_frame_s | exact asm_vm | exact asm_bytes | exact asm_kinds | exact asm_hp_none].
   - exact dsl_flag_spec_r2_proof.dsl_flag_spec_r2.
   - exact A_noteGOU.note_siteGSU_proof.
-  - exact write.
+  - exact (GzipPublic.Ubsan.lower write).
 Qed.
 
 Definition arm_45_U (fwrite : AsmArmsU_45.P_45_GZFWRITE) :=

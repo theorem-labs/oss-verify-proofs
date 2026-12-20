@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
 (* Modified by Theorem Labs, 2026-11: relocate FlushPendF6aE to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/FlushPend6u.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+(* Modified by Theorem Labs, 2026-12. Share the deflate buffer and transfer contracts. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
@@ -22,6 +23,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.DeflateTransfer Require Output.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Tree Require Result.
 Unset Lia Cache. Unset Nia Cache.
 Local Ltac symex_read_hook ::= sh_rd.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
@@ -548,10 +551,7 @@ Qed.
 Definition FP_CLOB6a : list reg := [1; 5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%bv.
 
 Definition fp_preA (X : deflate_state) : Prop :=
-  let X1 := tr_flush_bits X in
-  BINV PBL X /\ 0 <= ds_pending X1 <= PBL /\ ds_pending X1 < 2 ^ 31 /\ 0 <= ds_pending_out X1
-  /\ ds_pending_out X1 + fp_len X1 <= PBL
-  /\ 0 <= cs_avail_out (ds_strm X1) < 2 ^ 32 /\ 0 <= cs_total_out (ds_strm X1) < 2 ^ 64.
+  DeflateTransfer.Output.room PBL fp_len 32 X.
 
 Local Ltac regback :=
   repeat (first
@@ -580,12 +580,11 @@ Qed.
 
 Theorem call_fpA : forall regs m1 m X (r : word),
   DI m1 m X -> AF m -> getr regs 10 = zw strm -> getr regs 2 = zw SP -> getr regs 1 = r -> ret_ok r -> fp_preA X ->
-  exists R M,
-    mstepsF s6a_segs RNG (mkst regs ((waddr! AddrAS.f_flush_pending) : word) m s6a_rom) (mkst R r M s6a_rom)
-    /\ DI m1 M (flush_pending X) /\ AF M
-    /\ getr R 2 = zw SP /\ getr R 1 = r
-    /\ (forall r' : reg, reg_in r' FP_CLOB6a = false -> getr R r' = getr regs r').
+  DeflateTransfer.Output.flush
+    (fun R M => mstepsF s6a_segs RNG (mkst regs ((waddr! AddrAS.f_flush_pending) : word) m s6a_rom) (mkst R r M s6a_rom))
+    (DI m1) regs FP_CLOB6a X (Some AF) (fun R => getr R 2 = zw SP) r.
 Proof.
+  cbv beta iota zeta delta [DeflateTransfer.Output.flush Tree.Result.post].
   intros regs m1 m X r HDI HAF P10 P2 P1 Hret (HBI & Hp1 & Hp31 & Hpo0 & Hpo1 & Hav & Htot).
   pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
   pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF. pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI.

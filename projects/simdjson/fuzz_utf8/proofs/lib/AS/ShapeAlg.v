@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the write lemmas take the access_ok range premise, munmap's node rules out its injected -ENOMEM under the alloc-forced configuration (node_munmap_cfg) while rz_munmap takes the errno arms, rz_mmap takes the placement-decline premise, and the shape and cat theorems are stated over the run's segments and the vDSO-initialised model, the cat theorems with the channel-reader premise; rz_node takes RomBase.sys_rob (the node's system call is the same over the run's larger read-only backing) and each node lemma proves it; case comments added; taken in part from projects/simdjson/fuzz_utf8/proofs/lib/Common/ShapeAlg.v, 266 lines within its lines 10-1457. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -11,7 +12,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun Vdso.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import SimInv ExitSim CatSim MmapSim AllocSim WallSim.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Import RomBase RomWrite.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import Common.RomBase AS.RomWrite.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.AS Require Export CfgRun.
 
 Import ListNotations.

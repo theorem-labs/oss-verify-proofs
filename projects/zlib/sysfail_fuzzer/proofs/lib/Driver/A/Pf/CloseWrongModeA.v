@@ -60,14 +60,14 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmGzLeafRetSt
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import CoreCallsA.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CloseMismatchA CloseMismatchSpecA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipMismatch Require Spec Asan.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ArmReadKitSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzCloseSA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 Section Eof.
   Context {rc:runConstT}.
-  Lemma call (reader:bool) F FB RNG (d:DS) (s:PStateA) (m:mem) c sv slot g pv
+  Lemma call (reader:bool) (service : GzipMismatch.Spec.contract (GzipMismatch.Asan.image reader)) F FB RNG (d:DS) (s:PStateA) (m:mem) c sv slot g pv
       (Q:machine_state->Prop) (FR:bvmap 5 word) (fc:bv 32)
       (x1 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31:word) :
     actx_okA F -> ac_sp F=ac_s1 F+SA_DS_FRAME -> ABase.ablk FB (FB+1024) -> length sv=13%nat ->
@@ -96,7 +96,7 @@ Section Eof.
       unfold ATOP_MIN in IMG. repeat split; try lia; Z.div_mod_to_equations;lia. }
     assert (fp:GzCloseSA.gzc_fpA RNG 32 (ac_s1 F)).
     { split;[exact RIMG|]. eapply rng_sub;[exact RLO|lia|lia]. }
-    assert (raw:CloseMismatchSpecA.call reader) by (destruct reader;[exact CloseMismatchA.r_mismatch|exact CloseMismatchA.w_mismatch]).
+    pose proof (GzipMismatch.Asan.lower reader service) as raw.
     pose proof EOFC as (_ & hb & _ & _ & cell & _). rewrite MODE in cell.
     eapply ExecF.evtF_cut;[eapply (raw x1 (wz (ac_s1 F)) x3 x4 x5 x6 x7 x8 x9 (wz pv) x11 x12 x13 x14 x15 x16 x17
       x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 FR fc m pv RNG (ac_lo F));

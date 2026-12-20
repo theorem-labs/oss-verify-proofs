@@ -79,7 +79,7 @@ Proof.
   { eapply rw_cells_transport;[exact next|exact write|exact total|].
     unfold writes,Run.writes,F.writes,TrampSysStmt.errno_ivl;rewrite thread;cbn [disjoint_from cells_size csize];intuition lia. }
   assert (full:rw_cells psegsAUS mx base [CB (length updated) updated]) by (rewrite ulen;exact bytesx).
-  destruct (GzipCopyTransferAU.parts mx base updated (length got) ltac:(unfold cap in used;lia) full) as (prefix & suffix).
+  destruct (GzipAvailTransferAU.parts mx base updated (length got) ltac:(unfold cap in used;lia) full) as (prefix & suffix).
   assert (start:firstn (length got) updated=map (Z_to_bv 8) got).
   { change (firstn (length got) (map (Z_to_bv 8) got++skipn (length got) old)=map (Z_to_bv 8) got).
     rewrite firstn_app,length_map,Nat.sub_diag. rewrite firstn_all2 by (rewrite length_map;lia).

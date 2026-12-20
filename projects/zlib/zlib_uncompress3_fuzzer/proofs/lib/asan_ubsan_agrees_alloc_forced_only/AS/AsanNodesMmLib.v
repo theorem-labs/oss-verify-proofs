@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* AS/AsanNodesMmLib = our text + 's own edits to theories/Common/AsanNodesMmLib.v, 3-way merged (proposal md5 ); the old text is kept aside *)
 (* AS/AsanNodesMmLib = our text + 's own edits to theories/Common/AsanNodesMmLib.v, 3-way merged (proposal md5 ); the old text is kept aside. rdr: grant_post / slice_post + the channel reader, carried to cs_ok's co_rdr *)
-(* A1 split: is_ecall_at_sound_r / _rE (the ecall fetch over SEGS ++ VSEGS); Section Nodes gains VSEGS; refuse_cont over the run's list *)
+(* split: is_ecall_at_sound_r / _rE (the ecall fetch over SEGS ++ VSEGS); Section Nodes gains VSEGS; refuse_cont over the run's list *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -14,13 +14,12 @@ From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap Mprotect.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import
   ExecutableSpecs Placement.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes AllocSim
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04 NodesFO.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
-From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanCeil.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes AllocSim AsanAcct AsanAcctShape AsanPlacement BackingAlgebra MmapSim RefNodes Gap04 NodesFO.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlanCore AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
 From Stdlib Require Import Zify.
 Unset Lia Cache.
 Unset Nia Cache.
@@ -1522,7 +1521,7 @@ Lemma reserved_free_above : forall E cs R FULL model (lo n : word),
   bv_unsigned lo + bv_unsigned n <= a_ylo cs ->
   region_free (vm_reserved (m_vmmaps model)) lo n = true.
 Proof.
-  (* port727 candidate: the image's own reservations lie below img_hi; the vDSO entries rx start at or above
+  (* the image's own reservations lie below img_hi; the vDSO entries rx start at or above
      a_ylo cs (co_res' fifth conjunct, AsanPlanSound r2), and the region ends at or below it *)
   intros E cs R FULL model lo n HC Hlo Hhi.
   destruct (co_res _ _ _ _ _ _ _ _ _ _ _ HC) as (rx & Hres & _ & _ & _ & Hrxy).
@@ -1541,7 +1540,7 @@ Proof.
   pose proof (proj1 (Forall_forall _ _) RES_hullH _ Hin) as [H1 H2]. cbn [fst snd] in H1, H2. lia.
 Qed.
 
-(* port727 candidate: a region inside an existing map misses every reserved range, by co_mres (lps Common
+(* a region inside an existing map misses every reserved range, by co_mres (lps Common
    's lemma, at our cs_ok arity). *)
 Lemma reserved_free_inside : forall E cs R FULL model (iv : word * word) (lo n : word),
   CSOK E cs R FULL model ->
@@ -1596,7 +1595,7 @@ Record grant_post (kd : mkind) (a n : word) (model model' : Model) : Prop := GP 
   gp_kernel : m_kernel model' = m_kernel model;
   gp_rdr : m_channel_reader model' = m_channel_reader model   (* for cs_ok's co_rdr *) }.
 
-(* port727 candidate: the vDSO window moves only with the mmap base and the initial sp (lps Common 's
+(* the vDSO window moves only with the mmap base and the initial sp (lps Common 's
    lemma, word for word). *)
 Lemma vdso_top_eq : forall h h',
   vm_mmap_base h' = vm_mmap_base h -> vm_init_sp h' = vm_init_sp h ->
@@ -1848,7 +1847,7 @@ Qed.
 
 Lemma grant_cs1_ok : forall E cs R FULL model kd (a n : word) nZ model' FULL' sr' R' knew be ne nhi (eager : bool) ylo' nx',
   CSOK E cs R FULL model ->
-  ylo' <= a_ylo cs ->   (* port727 candidate: co_res' fifth conjunct moves down only *)
+  ylo' <= a_ylo cs ->   (* co_res' fifth conjunct moves down only *)
   bv_unsigned n = nZ -> 0 < nZ -> nZ mod 4096 = 0 -> bv_unsigned a mod 4096 = 0 ->
   fresh_iv_ok E (bv_unsigned a) nZ ->
   region_free (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) a n = true ->

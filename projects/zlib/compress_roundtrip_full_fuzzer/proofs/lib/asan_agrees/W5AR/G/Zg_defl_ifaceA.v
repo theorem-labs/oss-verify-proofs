@@ -4,6 +4,8 @@
 (* reloc-w5rta f7dc6bd173c0e39351ac0eee8e55a150 *)
 (* [comment removed for export] *)
 
+(* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -131,7 +133,7 @@ Definition fill_window_cpsG : Prop :=
   fw_wf wsG hsG d -> cs_avail_in (ds_strm d) < 2^31 ->
   cps asegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_FILL_WINDOW m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (fw_W L wsG hsG lbG lo (bv_unsigned sp)) ZA_FW_COST m
-            (fun _ m' => DREPAGs haR asegs m' L (fill_window d) wsG hsG lbG)).
+            (fun _ m' => ReturnFrame.window (fun next => DREPAGs haR asegs m' L next wsG hsG lbG) None (fill_window d))).
 
 Definition deflate_slow_cpsG : Prop :=
   forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -150,8 +152,9 @@ Definition deflate_slow_cpsG : Prop :=
   cps asegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_DEFLATE_SLOW m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L wsG hsG lbG rest0 lo (bv_unsigned sp))
             (Z.min (za_wpost d (fst (deflate_slow d flush)) (slow_forced d flush)) (ZA_SLOW_COSTG d flush)) m
-            (fun v m' => v = wz (bs_code (snd (deflate_slow d flush)))
-                         /\ DREPAGs haR asegs m' L (fst (deflate_slow d flush)) wsG hsG lbG /\ dout asegs m' L rest0 (ds_strm (fst (deflate_slow d flush))))).
+            (fun v m' => v = ReturnFrame.status bs_code (deflate_slow d flush) /\
+               ReturnFrame.block (fun next => DREPAGs haR asegs m' L next wsG hsG lbG)
+                 (fun next => dout asegs m' L rest0 (ds_strm next)) None (deflate_slow d flush))).
 
 Definition deflate_stored_cpsA : Prop :=
   forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -167,8 +170,9 @@ Definition deflate_stored_cpsA : Prop :=
   (length (cs_out_rev (ds_strm (fst (deflate_stored d flush)))) <= length rest0)%nat ->
   cps asegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_DEFLATE_STORED m)))
     (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L wsG hsG lbG rest0 lo (bv_unsigned sp)) ZA_STO_COST m
-            (fun v m' => v = wz (bs_code (snd (deflate_stored d flush)))
-                         /\ DREPAGs haR asegs m' L (fst (deflate_stored d flush)) wsG hsG lbG /\ dout asegs m' L rest0 (ds_strm (fst (deflate_stored d flush))))).
+            (fun v m' => v = ReturnFrame.status bs_code (deflate_stored d flush) /\
+               ReturnFrame.block (fun next => DREPAGs haR asegs m' L next wsG hsG lbG)
+                 (fun next => dout asegs m' L rest0 (ds_strm next)) None (deflate_stored d flush))).
 
 Definition tr_stored_block_cpsAg : Prop :=
   forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

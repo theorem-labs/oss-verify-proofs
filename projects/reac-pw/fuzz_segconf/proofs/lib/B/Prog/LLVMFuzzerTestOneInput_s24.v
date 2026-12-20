@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: segment F of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86a3c .. 0x86a60): the three frees of the words blocks (pointers reloaded from sp + 120 .. 136) and the latch s1 + 1 <> 32 back to the loop head or out to the second rec_clear, the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s71.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACbk.v (pb_wcb: run, branch, exit) and A/ACh6.v (a segment statement proved from the statements of the points it leaves to). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_s71.v, with its module paths, module names and numbers changed; 1941 of its 2010 lines of code are new or changed and 315 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): segments S16 .. S20
    of the walk of the test harness's entry function LLVMFuzzerTestOneInput (0x85e50 .. 0x85ec4): the two declared
    calls, the four frees of mt, tab, m and c, and the store that puts n out of scope.
@@ -28,10 +29,10 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI04 YI09 YI00 YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
@@ -40,9 +41,9 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d Y
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaRun PaShadow PaJournal SegSyms SegList SegPa SegPaLib PaCall PaNoChain SegObj SegGlob SegPgBase SegABase
-SegRo SegRecBase SegRecCells PaDenot PaSB PaLibF PaLibG.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaCall B.Prog.PaNoChain B.Prog.SegObj B.Prog.SegGlob B.Prog.SegPgBase B.Prog.SegABase
+B.Prog.SegRo B.Prog.SegRecBase B.Prog.SegRecCells B.Prog.PaDenot B.Prog.PaSB B.Prog.PaLibF B.Prog.PaLibG.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_c SegInstB LLVMFuzzerTestOneInput_defs
 reac_declared_vlan_add_c reac_segconf_declared_c check_declared_c.
