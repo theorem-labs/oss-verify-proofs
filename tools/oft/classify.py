@@ -2,7 +2,9 @@
 
 A function is the names of a fact that share an address and a size: a name and its aliases.  A fact's data objects
 (kind object) and its functions of size 0 (musl's _start), which have no bytes to compare, are not classified: no row
-names one.  The two builds' functions are matched through their names, in order:
+names one.  A whole program's fact names each function's object file too (revision 4, symbols.py), which no class
+reads, so its functions are classed as the same rows with no object are.  The two builds' functions are matched
+through their names, in order:
 
   * a name with one function in each build matches those two;
   * then a name with more functions in either build (static functions of different files) matches each of its

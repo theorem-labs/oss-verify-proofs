@@ -833,19 +833,20 @@ class PythonTargets(unittest.TestCase):
     def test_asan_instruments_the_interpreter_not_the_python_code(self):
         pages = self.render()
         asan = self.doc(pages["projects/pyhtml/fuzz_html/Statements.v"], "asan_agrees")
-        self.assertIn("(the C code: the CPython interpreter, which runs the harness and pyhtml as bytecode, the "
-                      "port's interpreter host, and the driver,", asan)
-        self.assertNotIn("(the harness, pyhtml and the driver", asan)
-        self.assertIn("(the harness, nlohmann/json and the driver",
-                      self.doc(pages["projects/json/fuzzer-parse_bjdata/Statements.v"], "asan_agrees"))
+        self.assertIn("(the C code: the CPython interpreter, which runs the harness and pyhtml as bytecode, and "
+                      "the port's interpreter host, less", asan)
+        self.assertNotIn("the driver", asan)
+        json_asan = self.doc(pages["projects/json/fuzzer-parse_bjdata/Statements.v"], "asan_agrees")
+        self.assertIn("(the harness and nlohmann/json, less", json_asan)
+        self.assertNotIn("the driver", json_asan)
 
     def test_the_asan_ubsan_pair_names_the_same_instrumented_c_code(self):
         pages = self.render()
         pair = self.doc(pages["projects/pyhtml/fuzz_html/Statements.v"], "asan_ubsan_agrees")
         self.assertIn("neither sanitizer fires on any such input in the code they instrument (the C code: the CPython "
-                      "interpreter, which runs the harness and pyhtml as bytecode, the port's interpreter host, and "
-                      "the driver,", pair)
-        self.assertNotIn("(the harness, pyhtml and the driver", pair)
+                      "interpreter, which runs the harness and pyhtml as bytecode, and the port's interpreter host, "
+                      "less", pair)
+        self.assertNotIn("the driver", pair)
 
     def test_a_python_pair_read_alloc_forced_only_says_why(self):
         pages = self.render()

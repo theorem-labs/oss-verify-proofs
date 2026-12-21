@@ -1800,9 +1800,13 @@ def compare(record, derived, scans, builds):
     builds.<build>.sha256.  A withheld build (builds.<build>.withheld) has no sha256 to hold a scan to, so its scan is
     neither required nor compared: tls_backend is what the scans of the other builds give.  When every build is
     withheld, no scan gives tls_backend, so compare takes the record's value, and the harness README says that no
-    published build has a scan, so no check reads that value (harness-README.md.tmpl's deviation_tls_unscanned)."""
+    published build has a scan, so no check reads that value (harness-README.md.tmpl's deviation_tls_unscanned).  A
+    record with no harness_origin, a whole program's, which has no harness source (facts.WHOLE_PROGRAM_FIELDS), is held
+    to no reading of one."""
     out = []
     for field in ("library_commit", "enable_debug", "unittests", "harness_origin"):
+        if field == "harness_origin" and field not in record:
+            continue
         if record.get(field) != derived.values[field]:
             out.append("deviation.%s is %s, but %s gives %s" % (field, _show(record.get(field)),
                                                                 derived.sources[field], _show(derived.values[field])))

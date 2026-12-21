@@ -1,479 +1,741 @@
-# The seconds each test class of tools/oft/tests takes in pr.yml's tests job, by which that job's pool starts the
-# heaviest class first, runs one that weighs more than parallel.py's CAP (300 s) in parts, a process each, its tests
-# shared out by name, and runs the other classes of one module in groups of CAP or less, a process each
-# (python -B -m oft.tests.parallel --weights FILE, from tools/; tools/oft/tests/parallel.py says how): one row a
-# class, tab-separated: the class, as the pool's `ok <seconds>s <class>` lines name it, and the median of its seconds.
-# A class with no row weighs the median of the rows.  A third field `whole` (`<class><TAB><seconds><TAB>whole`) keeps
-# a class in a process of its own, never in parts or in a group, for a class whose tests read what another of its
-# tests writes, or what another class of its module left in the process.  The rows decide only the order in which the
-# pool starts the classes, how many parts a class runs in and which classes share a process, never whether a class
-# runs.  tools/oft/README.md, "tests", says how to refresh them.
-# Source: the median class times of three runs of the tests job over the tools' tests of pull request #2869's head of
-# 2026-11-21 14:32Z (Dispatch issue OSSV-737): run 44915292609 (job 136884739395), at #2869's merge of that head into
-# main's render of the shared generated files after #2881, and runs 44915657764 (job 136881697024) and 44915666284
-# (job 136881687853), at the merges into that head of scratch pull requests #3268 and #3269, each of which adds one
-# line to tools/publish/changelog.py.  Their pools took 669.3, 890.1 and 657.6 s, and ran 401 classes each.
-# Refreshed 2026-11-22 (Dispatch issue OSSV-737) after main's merge of #2907: each row of a class run alone or in
-# parts whose median moved by more than a quarter and 5 s, from the median of its seconds (its parts' sum) in runs
-# 45002038704 (job 137146256797, pull request #2869's merge of its head of 08:10Z into main), 45003739489
-# (137151363926) and 45003745021 (137151363147), at the merges into that head of scratch pull requests #3334 and
-# #3335: 19 rows, PrStepsTest 515.7 to 807.9 s among them; their pools took 570.6, 747.6 and 786.3 s.  A class run in
-# a group keeps its row: a group's seconds hold its module's setUpModule once.
-# Added 2026-12-03 (Dispatch issue OSSV-737), at the merge of main's #4256 (Dispatch issue OSSV-1033), which runs the
-# tests of the longest classes in classes of their own: a row for each class #4256 adds that holds a test here, with
-# the seconds of its `ok <seconds>s <class>` line in the tests job of main's merge group of #4256: job
-# 143841309328 of run 46984781091, on ubuntu-24.04-16core.  A class that #4256 split keeps its row: it still holds a
-# part of its tests.  The rows of ten classes that hold no test here (test_regenerate_shared.Script and
-# test_workflow_verdicts.IndexPushTest among them; none is in this tree's tools/oft/tests) are dropped.
-# Timed again 2026-12-03 (Dispatch issue OSSV-737), each class alone in one process (`python3 -B -m unittest
-# <class>`, from tools/) in a 2-CPU development pod, at #2869's merge of main after #4397: PrStepsTest, whose
-# 807.9 s row no longer holds since #4256 moved every rehearsal out of it, 3.5 s; and the two classes that
-# merge adds for #2869's rehearsals, which no runner's log times, PrStepsPlanOnlyTest 24.2 s and
-# PrStepsOldLayoutTest 18.4 s.
-# The rows of the classes of the old review's two test modules, which Dispatch issue OSSV-612 deletes with the public
-# repository's old review workflow, are dropped (2026-12-10).
-oft.tests.test_keys.Plan	151.1
-oft.tests.test_fetch_check.Check	125.3
-oft.tests.test_workflow_verdicts.ReleaseWindowTest	63.6
-oft.tests.test_workflow_verdicts.QueueVmEvidenceTest	53.3
-oft.tests.test_held_content.PrivateErrors	57.7
-oft.tests.test_workflow_verdicts.RekeyGuardTest	49.2
-oft.tests.test_workflow_verdicts.MadeFromReachTest	55.7
-oft.tests.test_check_run.PostCheck	34.8
-oft.tests.test_fetch_check.ReachStep	62.7
-oft.tests.test_release_tree.ReleaseTree	38.7
-oft.tests.test_held_content.PrivateScan	37.2
-oft.tests.test_keys.Keys	37.1
-oft.tests.test_held_content.PrivateScanReads	25.7
-oft.tests.test_proof_audit.Deadline	25.5
-oft.tests.test_port.PortBranch	28.0
-oft.tests.test_held_content.PrivateControlCharacters	28.2
-oft.tests.test_keys.PlanReleaseCheckPin	25.2
-oft.tests.test_fetch_check.CheckProofs	24.7
-oft.tests.test_workflow_verdicts.PrStepsPlanOnlyTest	24.2
-oft.tests.test_workflow_verdicts.QueueVmEvidencePullRequestMarkersAndDeferralTest	23.9
-oft.tests.test_held_content.PrivateErrorReads	23.7
-oft.tests.test_keys.PlanReleaseCheckDefer	22.6
-oft.tests.test_workflow_verdicts.QueueVmEvidencePullRequestRunTest	21.7
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart1Test	21.5
-oft.tests.test_held_content.ApiReads	21.3
-oft.tests.test_prove_pr.Driver	30.4
-oft.tests.test_fetch_check.CheckWrapperAndFacts	21.1
-oft.tests.test_keys.PlanStreamTools	20.5
-oft.tests.test_workflow_verdicts.ReleaseWindowRekeyTest	20.2
-oft.tests.test_workflow_verdicts.QueueVmEvidenceHeadMarkerAndKeysTest	20.1
-oft.tests.test_fetch_check.CheckStatements	20.0
-oft.tests.test_pr_archive_check.PinKeptGroup	19.9
-oft.tests.test_workflow_verdicts.RekeyGuardOwnCodeAndNotHeldTest	19.8
-oft.tests.test_fetch_check.ReachStepRoutes	19.6
-oft.tests.test_workflow_verdicts.QueueVmEvidenceEditorsAndOutputsTest	19.5
-oft.tests.test_fetch_check.CheckUnits	19.3
-oft.tests.test_keys.PlanGateway	19.1
-oft.tests.test_workflow_verdicts.QueueVmEvidenceCommitsAndRulingsTest	19.1
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart5Test	18.7
-oft.tests.test_keys.PlanStep	18.6
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart2Test	18.6
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart3Test	18.6
-oft.tests.test_workflow_verdicts.RekeyGuardMoveFailsTest	18.5
-oft.tests.test_keys.KeysHandWrittenDune	18.4
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart4Test	18.4
-oft.tests.test_workflow_verdicts.PrStepsOldLayoutTest	18.4
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart6Test	18.3
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart8Test	18.3
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart7Test	18.2
-oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart9Test	18.1
-oft.tests.test_lint.LicencePerProject	17.4
-oft.tests.test_pr_archive_check.PinKeptNarrow	17.4
-oft.tests.test_lint.Licence	17.3
-oft.tests.test_workflow_verdicts.LpsPinTest	29.5
-oft.tests.test_keys.PlanReleaseCheck	16.9
-oft.tests.test_pr_archive_check.PinKeptShared	16.8
-oft.tests.test_workflow_verdicts.QueueVmEvidenceGroupReadsAndClusterTest	16.8
-oft.tests.test_pr_archive_check.PinKeptData	16.5
-oft.tests.test_plan_store.Reader	15.8
-oft.tests.test_port.PortBranchNamespace	15.6
-oft.tests.test_pr_archive_check.PinKeptJudges	15.4
-oft.tests.test_held_content.PrivateErrorVerdicts	15.1
-oft.tests.test_workflow_verdicts.MadeFromJobTest	15.1
-oft.tests.test_fetch_check.CheckLibraries	15.0
-oft.tests.test_held_content.PrivateErrorCauses	14.9
-oft.tests.test_check_run.Post	14.7
-oft.tests.test_hold.EnrolledHold	20.0
-oft.tests.test_keys.PlanReleaseCheckQueueCredit	14.7
-oft.tests.test_hold.HeldBack	13.2
-oft.tests.test_pr_archive_check.ArchiveCheckLegs	12.7
-oft.tests.test_facts_review_scripts.RunTest	12.5
-oft.tests.test_fetch_check.ReachStepLpsPin	12.4
-oft.tests.test_check_run.PostCheckRefusedBeforeTheReport	12.3
-oft.tests.test_workflow_verdicts.ReleaseWindowPlatformPart1Test	12.2
-oft.tests.test_fetch_check.ReachStepLpsPinMergeGroup	12.1
-oft.tests.test_fetch_api.Draft	11.8
-oft.tests.test_keys.Layout	11.7
-oft.tests.test_workflow_verdicts.ReleaseWindowPlatformPart2Test	11.7
-oft.tests.test_workflow_verdicts.PrStepsUnrunRecordJobsTest	11.6
-oft.tests.test_nsrename.Verify	11.5
-oft.tests.test_keys.PlanUnreadLegs	11.4
-oft.tests.test_workflow_verdicts.LpsPinPushPathRepinsAndModelsTest	11.2
-oft.tests.test_lint.QueueCheckedPush	11.1
-oft.tests.test_stack.Words	17.4
-oft.tests.test_lint.Proofs	16.8
-oft.tests.test_contracts.ContractKeys	17.2
-oft.tests.test_workflow_verdicts.ReleaseWindowPlatformPart3Test	10.7
-oft.tests.test_workflow_verdicts.PrStepsRekeyOwnStepTest	10.6
-oft.tests.test_release_tree.ReleaseTree2	10.5
-oft.tests.test_lint.Paths	10.3
-oft.tests.test_workflow_verdicts.PrStepsUnrunJobsTest	10.3
-oft.tests.test_oss_verify.Linting	10.1
-oft.tests.test_fetch_check.Findings	10.0
-oft.tests.test_prove_workflow.PlanStep	10.0
-oft.tests.test_facts_review_served.Run	9.8
-oft.tests.test_workflow_verdicts.LpsPinCheckerAndRunnerImagesTest	9.8
-oft.tests.test_workflow_verdicts.LpsPinRunnerAttestationAndPushPathTest	9.8
-oft.tests.test_workflow_verdicts.PrStepsStepInputsTest	9.8
-oft.tests.test_fetch_check.ReachStepProjectModel	9.7
-oft.tests.test_port.PortBranchStopsAndRenders	9.5
-oft.tests.test_workflow_verdicts.PlanToolsTest	9.5
-oft.tests.test_facts_review_scripts.GatherTest	9.4
-oft.tests.test_port.PortBranchNamespaceKeptAndDroppedFiles	9.3
-oft.tests.test_keys.LayoutWorkflows	9.0
-oft.tests.test_pr_archive_check.ArchiveCheckPins	9.0
-oft.tests.test_lint.PrivateData	8.6
-oft.tests.test_workflow_verdicts.PrStepsUnreadTablesTest	8.6
-oft.tests.test_workflow_verdicts.PrStepsJobOutputsTest	8.4
-oft.tests.test_facts_review_run.RunTest	8.3
-oft.tests.test_fetch_check.ReachStepControls	8.2
-oft.tests.test_lint.Links	8.2
-oft.tests.test_release_tree.ReleaseTree5	8.2
-oft.tests.test_workflow_verdicts.BaseStepTest	8.2
-oft.tests.test_workflow_verdicts.PrStepsUnrunGatewayModelTest	8.2
-oft.tests.test_records.Records	8.1
-oft.tests.test_keys.PlanReleaseCheckPinTable	7.8
-oft.tests.test_keys.PlanUnreadLegsWide	7.8
-oft.tests.test_release_tree.HeldFuzzTarget	7.5
-oft.tests.test_held_content.PrivateFind	7.2
-oft.tests.test_keys.PlanCluster	7.1
-oft.tests.test_prove.Prove	7.1
-oft.tests.test_workflow_verdicts.StripStepTest	7.0
-oft.tests.test_release_tree.ReleaseTree3	6.9
-oft.tests.test_plan_store.Create	6.8
-oft.tests.test_lint.PerFileScope	6.7
-oft.tests.test_facts_review_session.Session	6.6
-oft.tests.test_release_tree.ReleaseTree6	6.6
-oft.tests.test_workflow_verdicts.ReleaseSweepTest	6.6
-oft.tests.test_release_tree.ReleaseTree4	6.5
-oft.tests.test_release_tree.ReleaseTree7	6.4
-oft.tests.test_revisions.Revisions	6.4
-oft.tests.test_ledger.Evidence	6.3
-oft.tests.test_lint.PrivateHarnesses	6.3
-oft.tests.test_workflow_verdicts.PrStepsRekeyWindowTest	6.3
-oft.tests.test_workflow_verdicts.PrStepsSetupChecksTest	6.2
-oft.tests.test_workflow_verdicts.PrStepsCorpusRowsTest	6.1
-oft.tests.test_nsrename.Tree	5.8
-oft.tests.test_port.PortCheck	5.6
-oft.tests.test_plan_store.PlanStore	5.5
-oft.tests.test_stack.Stack	5.5
-oft.tests.test_workflow_verdicts.ReleaseCheckRunTest	5.5
-oft.tests.test_lint.Changes	5.3
-oft.tests.test_lint.ContractLiterals	5.3
-oft.tests.test_workflow_verdicts.EnrollPublishTestsJobTest	5.2
-oft.tests.test_proof_audit.Audit	5.1
-oft.tests.test_keys.View	5.0
-oft.tests.test_generate.InstanceList	4.9
-oft.tests.test_keys.ProofsDrop	4.8
-oft.tests.test_parallel.Folders	4.8
-oft.tests.test_ledger.Drafts	4.6
-oft.tests.test_findings.Record	4.2
-oft.tests.test_proof_audit.Run	4.2
-oft.tests.test_release_tree.ReleasedTests	4.0
-oft.tests.test_workflow_verdicts.ImagesForkScanHeldTest	3.9
-oft.tests.test_fetch_api.Public	3.8
-oft.tests.test_ledger.Deletion	3.7
-oft.tests.test_lint.ReadFrom	3.7
-oft.tests.test_release_tree.WriteApprovals	3.7
-oft.tests.test_workflow_verdicts.ImagesAttestationTest	3.7
-oft.tests.test_lint.Schemas	3.6
-oft.tests.test_prove_workflow.RunStep	3.6
-oft.tests.test_records.Enrolled	3.6
-oft.tests.test_stale_base.BaseMovedUnderTheChecks	3.6
-oft.tests.test_fetch_check.Fetch	3.5
-oft.tests.test_prove_workflow.ReportStep	3.5
-oft.tests.test_release_tree.KeepRule	3.5
-oft.tests.test_workflow_verdicts.StatementBuildFilesTest	3.5
-oft.tests.test_workflow_verdicts.PrStepsTest	3.5
-oft.tests.test_parallel.Parts	3.4
-oft.tests.test_facts_review.FactsReviewGather	3.3
-oft.tests.test_keys.Checker	3.3
-oft.tests.test_ledger.Errors	3.3
-oft.tests.test_lint.BareLicenceCount	3.3
-oft.tests.test_lint.Recipes	3.3
-oft.tests.test_lint.Withheld	3.3
-oft.tests.test_lint.InternalEnrollment	3.2
-oft.tests.test_lint.Layout	3.2
-oft.tests.test_workflow_verdicts.LpsPinVerifierTest	3.2
-oft.tests.test_workflow_verdicts.RequiredNamesEachFailureTest	3.2
-oft.tests.test_lint.ProofsException	3.1
-oft.tests.test_generate.StatementText	3.0
-oft.tests.test_sparse_workspace.SparseWorkspace	3.0
-oft.tests.test_lint.InstanceFile	2.8
-oft.tests.test_lint.StatementInstance	2.8
-oft.tests.test_parallel.Legs	2.8
-oft.tests.test_release_tree.WrittenHere	2.8
-oft.tests.test_workflow_verdicts.ImagesProofsOfFalseTest	2.8
-oft.tests.test_lint.ReadFromRelocated	2.7
-oft.tests.test_held_content.HeldContentFetches	2.6
-oft.tests.test_lint.SharedFiles	2.5
-oft.tests.test_oss_verify.GoTargets	2.5
-oft.tests.test_oss_verify.ProjectsOwnTargets	2.5
-oft.tests.test_workflow_verdicts.CollectTest	2.5
-oft.tests.test_workflow_verdicts.PrHoldTest	2.5
-oft.tests.test_workflow_verdicts.StatementsCommittedTest	2.5
-oft.tests.test_generate.HeldAndExitWitness	2.4
-oft.tests.test_lint.LintOnlyHand	2.4
-oft.tests.test_release_tree.EnrollmentEntry	2.4
-oft.tests.test_findings.PatchEntries	2.3
-oft.tests.test_parallel.EnrollPublishLegs	2.3
-oft.tests.test_fetch_check.Listing	2.2
-oft.tests.test_generate.ProjectBudgets	2.2
-oft.tests.test_lint.DeviationRecord	2.2
-oft.tests.test_workflow_verdicts.ImageWheelsJobTest	2.2
-oft.tests.test_workflow_verdicts.LeftOutStepTest	2.2
-oft.tests.test_change_ledger.Git	2.1
-oft.tests.test_change_ledger.Targets	2.1
-oft.tests.test_comment_sweep.CommentSweep	2.1
-oft.tests.test_lint.DeviationCheck	2.1
-oft.tests.test_lint.DeviationDebugAdditions	2.1
-oft.tests.test_parallel.EnrollToolsReport	2.1
-oft.tests.test_shellcheck_cache.PipWheelsRehearsal	2.1
-oft.tests.test_classifier_statements.Rules	2.0
-oft.tests.test_held_content.HeldContentWorkflow	2.0
-oft.tests.test_lint.ExcludedScenarios	2.0
-oft.tests.test_lint.RecipeShapes	2.0
-oft.tests.test_plan_store.Record	2.0
-oft.tests.test_port.PortLayout	2.0
-oft.tests.test_generate.Layout	1.9
-oft.tests.test_ledger.Layouts	1.9
-oft.tests.test_lint.InternalOnly	1.9
-oft.tests.test_lint.WitnessRefutes	1.9
-oft.tests.test_oss_verify.PythonTargets	1.9
-oft.tests.test_generate.ExcludedScenariosAndDebugBuild	1.8
-oft.tests.test_lint.Memory	1.8
-oft.tests.test_lint.Uninstrumented	1.8
-oft.tests.test_records.PortRecords	1.8
-oft.tests.test_facts_review_gate.GateTest	1.7
-oft.tests.test_held_content.PrivateDemonstration	1.7
-oft.tests.test_ledger.Anchors	1.7
-oft.tests.test_prove_workflow.PostsStep	1.7
-oft.tests.test_prove_workflow.Shape	1.7
-oft.tests.test_public_guards.StatementFreeze	1.7
-oft.tests.test_workflow_verdicts.PlanRunsNoChangeCodeTest	1.7
-oft.tests.test_workflow_verdicts.PublicRowsJobTest	1.7
-oft.tests.test_check_logs.CheckLogs	1.6
-oft.tests.test_findings.Rules	1.6
-oft.tests.test_lint.FailureHandlers	1.6
-oft.tests.test_lint.NoticeImages	1.6
-oft.tests.test_lint.ProofHarnessDirs	1.6
-oft.tests.test_model.PinsRule	1.6
-oft.tests.test_oss_verify.Rendering	1.6
-oft.tests.test_pr_scripts.ScriptCalls	1.6
-oft.tests.test_prove_workflow.Edits	1.6
-oft.tests.test_stale_base.BaseMovedWithoutTheChecks	1.6
-oft.tests.test_symbols.SymbolFacts	1.6
-oft.tests.test_workflow_verdicts.ImagesOpamPackagesTest	1.6
-oft.tests.test_lint.CopyleftSources	1.5
-oft.tests.test_lint.ExitChecks	1.5
-oft.tests.test_lint.OldNamespace	1.5
-oft.tests.test_prove_pr.NotTheChecker	1.5
-oft.tests.test_public_guards.PinCoherence	1.5
-oft.tests.test_workflow_verdicts.ReleaseLatestTest	1.5
-oft.tests.test_check_run.Summary	1.4
-oft.tests.test_disclosure.RecordRefused	1.4
-oft.tests.test_fetch_check.ImagesDailyRun	1.4
-oft.tests.test_fetch_check.LogErrors	1.4
-oft.tests.test_instance.InstanceSteps	1.4
-oft.tests.test_lint.Namespace	1.4
-oft.tests.test_lint.Placeholders	1.4
-oft.tests.test_model.ModelRule	1.4
-oft.tests.test_prove_workflow.LegStep	1.4
-oft.tests.test_shellcheck_cache.WheelsJob	1.4
-oft.tests.test_statement_twins.Rules	1.4
-oft.tests.test_workflow_verdicts.ImagesForkTagTest	1.4
-oft.tests.test_workflow_verdicts.PrConcurrencyTest	1.4
-oft.tests.test_workflow_verdicts.SparseCheckoutTest	1.4
-oft.tests.test_change_ledger.Journal	1.3
-oft.tests.test_classifier_statements.Proofs	1.3
-oft.tests.test_facts_review_run.FailureStepTest	1.3
-oft.tests.test_facts_review_served.Check	1.3
-oft.tests.test_generate.PrivateHarnessesFile	1.3
-oft.tests.test_generate.Schemas	1.3
-oft.tests.test_generate.SharedFiles	1.3
-oft.tests.test_generate.SymbolsModule	1.3
-oft.tests.test_lint.ScheduledProofCheck	1.3
-oft.tests.test_oss_verify.PortBuiltRecipe	1.3
-oft.tests.test_workflow_verdicts.FetchDraftsTagTest	1.3
-oft.tests.test_workflow_verdicts.ImagesCompareTest	1.3
-oft.tests.test_workflow_verdicts.PublicPushTest	1.3
-oft.tests.test_workflow_verdicts.StreamChangedRowsTest	1.3
-oft.tests.test_change_ledger.Checks	1.2
-oft.tests.test_change_ledger.NoWork	1.2
-oft.tests.test_facts_review_scripts.ReviewJobTest	1.2
-oft.tests.test_facts_review_served.Comment	1.2
-oft.tests.test_facts_review_served.RunScript	1.2
-oft.tests.test_generate.ClaimsFollowDeclarations	1.2
-oft.tests.test_generate.Fingerprints	1.2
-oft.tests.test_generate.Rendering	1.2
-oft.tests.test_lint.Clean	1.2
-oft.tests.test_lint.NoDuneCache	1.2
-oft.tests.test_lint.Pending	1.2
-oft.tests.test_records.PerProjectRecords	1.2
-oft.tests.test_stack.Limits	1.2
-oft.tests.test_stale_base.ShallowCheckout	1.2
-oft.tests.test_workflow_verdicts.ImagesForkReleaseTest	1.2
-oft.tests.test_workflow_verdicts.ImagesGhcrOnlyTest	1.2
-oft.tests.test_workflow_verdicts.ImagesPlanInputTest	1.2
-oft.tests.test_workflow_verdicts.LintBaseTest	1.2
-oft.tests.test_workflow_verdicts.PlanSizeTest	1.2
-oft.tests.test_workflow_verdicts.PrTriggerTest	1.2
-oft.tests.test_change_ledger.Machines	1.1
-oft.tests.test_change_ledger.Windows	1.1
-oft.tests.test_check_run.Text	1.1
-oft.tests.test_classifier_images.Rules	1.1
-oft.tests.test_classifier_statements.Fingerprints	1.1
-oft.tests.test_comment_sweep.ReviewFindings	1.1
-oft.tests.test_disclosure.PublicBeforeHold	1.1
-oft.tests.test_disclosure.Search	1.1
-oft.tests.test_facts_review_scripts.CommentTest	1.1
-oft.tests.test_facts_review_served.Managed	1.1
-oft.tests.test_held_content.ScannerSelfTest	1.1
-oft.tests.test_layout.Loader	1.1
-oft.tests.test_lint.FactsPool	1.1
-oft.tests.test_lint.FreeText	1.1
-oft.tests.test_lint.TestsJobCheckout	1.1
-oft.tests.test_release_tree.ToolsProblems	1.1
-oft.tests.test_shellcheck_cache.Rehearsal	1.1
-oft.tests.test_stale_base.CannotTell	1.1
-oft.tests.test_symbols.RealLoadedTailCalls	1.1
-oft.tests.test_workflow_verdicts.CheckTreeTest	1.1
-oft.tests.test_workflow_verdicts.FactsReviewConcurrencyTest	1.1
-oft.tests.test_workflow_verdicts.ImagesDifferencesTest	1.1
-oft.tests.test_workflow_verdicts.ImagesLegsTest	1.1
-oft.tests.test_workflow_verdicts.ImagesPushAfterChecksTest	1.1
-oft.tests.test_workflow_verdicts.LintStepConditionsTest	1.1
-oft.tests.test_workflow_verdicts.PrStaleBaseTest	1.1
-oft.tests.test_change_ledger.Sessions	1.0
-oft.tests.test_check_run.Payload	1.0
-oft.tests.test_check_store.LibrarySide	1.0
-oft.tests.test_classifier_statements.Rendering	1.0
-oft.tests.test_classify.ClassifyCommand	1.0
-oft.tests.test_deviation.LibraryBlocks	1.0
-oft.tests.test_deviation.Recipes	1.0
-oft.tests.test_disclosure.WholeHold	1.0
-oft.tests.test_generate.Namespace	1.0
-oft.tests.test_instance.InstanceType	1.0
-oft.tests.test_instance.InstancesToCheck	1.0
-oft.tests.test_keys.VmEvidence	1.0
-oft.tests.test_lint.DistributionBodies	1.0
-oft.tests.test_lint.LintJobCheckout	1.0
-oft.tests.test_lint.ThirdPartyTable	1.0
-oft.tests.test_nsrename.ToolFiles	1.0
-oft.tests.test_parallel.Runner	1.0
-oft.tests.test_prove.WithSymbolFacts	1.0
-oft.tests.test_stale_base.BaseMovingWhileTheStepRuns	1.0
-oft.tests.test_symbols.Symbols	1.0
-oft.tests.test_check_store.OneCacheModePerTree	0.9
-oft.tests.test_classifier_statements.Revisions	0.9
-oft.tests.test_facts_review_run.GatherFetchTest	0.9
-oft.tests.test_generate.DistributionBody	0.9
-oft.tests.test_generate.DuneProject	0.9
-oft.tests.test_generate.UninstrumentedWords	0.9
-oft.tests.test_instance.AuditInstance	0.9
-oft.tests.test_instance.InstanceInput	0.9
-oft.tests.test_model.Model	0.9
-oft.tests.test_shellcheck_cache.Structure	0.9
-oft.tests.test_verdicts_workflow.VerdictsWorkflowTest	0.9
-oft.tests.test_wrapper.FromAWorker	0.9
-oft.tests.test_wrapper.MissingRequirement	0.9
-oft.tests.test_wrapper.Requirements	0.9
-oft.tests.test_check_store.StatementSide	0.8
-oft.tests.test_classifier_images.Rendering	0.8
-oft.tests.test_classifier_statements.Names	0.8
-oft.tests.test_classifier_statements.Terms	0.8
-oft.tests.test_classify.Targets	0.8
-oft.tests.test_deviation.Compare	0.8
-oft.tests.test_disclosure.ClosedList	0.8
-oft.tests.test_disclosure.HistoryReads	0.8
-oft.tests.test_facts_review_gate.StepTest	0.8
-oft.tests.test_fetch_api.TokenStaysHome	0.8
-oft.tests.test_generate.ProofLibrary	0.8
-oft.tests.test_generate.PublishedModel	0.8
-oft.tests.test_held_content.GuardSelfTests	0.8
-oft.tests.test_hold.Hold	0.8
-oft.tests.test_lps_impact.Flags	0.8
-oft.tests.test_proof_index.ProofIndexLayouts	0.8
-oft.tests.test_shellcheck_cache.PipWheels	0.8
-oft.tests.test_stale_base.TheRule	0.8
-oft.tests.test_symbols.LoadedTailCalls	0.8
-oft.tests.test_symbols.RuntimeNoreturn	0.8
-oft.tests.test_workflow_size.PlanJobGuard	0.8
-oft.tests.test_classify.Classify	0.7
-oft.tests.test_comment_sweep.RefusedFileCitedOnlyByDeletedLines	0.7
-oft.tests.test_generate.Code	0.7
-oft.tests.test_generate.PartialCheckouts	0.7
-oft.tests.test_generate.Shapes	0.7
-oft.tests.test_layout.Rows	0.7
-oft.tests.test_nsrename.LZ	0.7
-oft.tests.test_nsrename.Text	0.7
-oft.tests.test_proof_index.ProofIndex	0.7
-oft.tests.test_stale_base.BaseHasNotMoved	0.7
-oft.tests.test_statement_twins.Rendering	0.7
-oft.tests.test_symbols.JumpTableWords	0.7
-oft.tests.test_workflow_size.OwnWorkflowGuard	0.7
-oft.tests.test_classifier_images.FetchAndCheck	0.6
-oft.tests.test_classifier_images.LpsCopy	0.6
-oft.tests.test_disclosure.Canonical	0.6
-oft.tests.test_disclosure.GitHubReads	0.6
-oft.tests.test_disclosure.HeldFuzzTarget	0.6
-oft.tests.test_disclosure.ShortEvidence	0.6
-oft.tests.test_disclosure.StatementHold	0.6
-oft.tests.test_facts_review_gate.ServedTest	0.6
-oft.tests.test_facts_review_gate.WorkflowTest	0.6
-oft.tests.test_findings.SeriesNames	0.6
-oft.tests.test_held_match.TheScannersReading	0.6
-oft.tests.test_layout.Paths	0.6
-oft.tests.test_lps_impact.StandInDocker	0.6
-oft.tests.test_nsrename.Bytes	0.6
-oft.tests.test_nsrename.CDefForms	0.6
-oft.tests.test_nsrename.CDefTable	0.6
-oft.tests.test_nsrename.KReplayStream	0.6
-oft.tests.test_nsrename.KReplayTable	0.6
-oft.tests.test_nsrename.Literals	0.6
-oft.tests.test_own_tmpdir.OwnTmpdir	0.6
-oft.tests.test_pack.Cap	0.6
-oft.tests.test_pack.SweepTimes	0.6
-oft.tests.test_release_tree.CutHandlerRows	0.6
-oft.tests.test_release_tree.CutLineEdits	0.6
-oft.tests.test_release_tree.StripInternalBlocks	0.6
-oft.tests.test_statement_twins.Fingerprints	0.6
-oft.tests.test_symbols.SymbolsModule	0.6
-oft.tests.test_classifier_images.Names	0.5
-oft.tests.test_disclosure.RowCheck	0.5
-oft.tests.test_facts_review_scripts.CodeOwnersTest	0.5
-oft.tests.test_facts_review_scripts.SkillTest	0.5
-oft.tests.test_facts_review_scripts.WorkflowTest	0.5
-oft.tests.test_held_match.Entries	0.5
-oft.tests.test_held_match.TheOneTable	0.5
-oft.tests.test_lps_impact.Rows	0.5
-oft.tests.test_pack.Cpus	0.5
-oft.tests.test_pack.Shards	0.5
-oft.tests.test_pack.Table	0.5
-oft.tests.test_statement_twins.Names	0.5
-oft.tests.test_check_jobs.Jobs	0.4
-oft.tests.test_deviation.Scans	0.4
-oft.tests.test_lps_impact.Checker	0.4
-oft.tests.test_lps_impact.Classes	0.4
-oft.tests.test_lps_impact.Diagnostic	0.4
-oft.tests.test_lps_impact.Outcomes	0.4
-oft.tests.test_lps_impact.Timeout	0.4
-oft.tests.test_lps_impact.Units	0.4
-oft.tests.test_unit_memory.UnitMemoryTest	0.4
-oft.tests.test_check_timeout.Timeout	0.3
-oft.tests.test_toy_controls.ToyControls	0.1
+# The seconds each test class of tools/oft/tests takes, by which pr.yml's tests job deals its legs, and each leg's pool
+# starts the heaviest class first, runs one that weighs more than parallel.py's CAP (120 s) in parts, a process each,
+# its tests shared out by name, and runs the other classes of one module in groups of CAP or less, a process each
+# (python -B -m oft.tests.parallel --leg K/N --weights FILE, from tools/; tools/oft/tests/parallel.py says how): one
+# row a class, tab-separated: the class, as the pool's `ok <seconds>s <class>` lines name it; its seconds alone, the
+# median of its runs alone in one process (or, where none measured it, its seconds pooled, below); and its seconds
+# pooled, the median of its seconds in the job's pool, on its runner at its number of processes, by which alone the
+# legs deal and run it.  tools/oft/tests/test_ci_budget.py holds each row's seconds alone to its bound.  A class with
+# no row weighs the median of the rows' seconds pooled.  A fourth field `whole`
+# (`<class><TAB><seconds alone><TAB><seconds pooled><TAB>whole`) keeps a class in a process of its own, never in parts
+# or in a group, for a class whose tests read what another of its tests writes, or what another class of its module left
+# in the process.  The rows decide only which leg runs a class, the order in which its pool starts the classes, how many
+# parts a class runs in and which classes share a process, never whether a class runs.  tools/oft/README.md, "tests",
+# says how to refresh them.
+# Measured 2026-12-03 (Dispatch issue OSSV-1029, W12).  The seconds pooled are the tests job's one leg's on
+# ubuntu-24.04-16core, 16 processes, the median of a class's seconds in two runs: job 144395686067 of run 47146227957
+# (scratch pull request #4587, c1's first run) and job 144415687643 of run 47151685586 (#4211), every row's but
+# the last 285 (below).  Their units took 1.4 times the seconds pooled of run 47106821910 (scratch pull request
+# #4563), whose three legs, the rows' source before, did less work each.  A row's seconds are those of its class's `ok
+# <seconds>s <class>` (or `FAIL`) line; a class the legs ran in a group of its module (`<module> (a group of n classes:
+# ...)`) has the group's seconds dealt over the group's classes in proportion to their rows' seconds pooled before this
+# refresh (a class of the group with no row in proportion to the median), so that the group's one import and
+# setUpModule is shared by its classes.  The seconds alone are the median of each class's seconds in OSSV-1033's five c1
+# runs (46743822352, 46743995420, 46688615810, 46525765992 and 46520367902, on ubuntu-24.04-16core), in which each class
+# ran in a process of its own beside up to 15 others, not by itself; but oft.tests.test_lint.Clean's, 113.9 s: its one
+# test over 60 s, test_this_repository_is_clean, which the tests job's legs skip (OFT_SKIP_REPOSITORY_LINT=1) and
+# whole_tree_lint runs alone on 16 cores, took 74.472, 113.921 and 72.167 s in OSSV-1032's jobs 142026019642,
+# 142026019782 and 142026020255 (`dispatch results --issue OSSV-1032`), the slowest kept.  14 rows, of classes those
+# runs did not time, have their seconds pooled in the column of the seconds alone: an upper bound, since contention only
+# slows a class.
+# Rows added 2026-12-07 (Dispatch issue OSSV-1029, at the merge of main into #4211 that day), the 11 before the last
+# 274: the classes
+# main added since #4211's previous merge of main, test_fork_pin's ForkPinEnrollment, ForkPinGenerate, ForkPinKeys,
+# ForkPinLint, ForkPinReaders, ForkPinSchema and ForkPinStreamCopy, test_unitmodel.OneValue and
+# test_workflow_verdicts.ImagesRecordTest (#3071, Dispatch issue OSSV-135), and test_symbols' CodeOfNoFunction and
+# OtherCodeSection (#4814, OSSV-951).  Each has in both columns its seconds in the legs of one run, no run having timed
+# it alone: jobs 146603953041 and 146603953005 (legs 0 and 1) of run 47811619934 (#4211), on
+# ubuntu-24.04-16core at two legs of 16 processes each, where test_fork_pin's group of 7 classes (10.9 s) and
+# test_unitmodel's group of 8 (7.1 s) on leg 0, and test_symbols' group of 9 (3.4 s) and test_workflow_verdicts' group
+# of 38 (144.9 s) on leg 1, held them, each group's seconds dealt over its classes in proportion to the seconds of each
+# class's tests in the group's own output (its lines under `Slowest test durations`, unittest's `--durations 0`).  Until
+# then each had the median of the rows' seconds pooled, 1.5 s, the weight a class with no row had (now 1.4 s).
+# Rows added 2026-12-09 (Dispatch issue OSSV-1029, after #4211's merges of main's #4917 and #4562), originally 274
+# rows: the classes of tools/oft/tests that had no row, each weighing the median of the rows'
+# seconds pooled (1.4 s) until then; and oft.tests.test_review.RescreenJobTest's row is gone with its class, which the
+# tree no longer has. Except for the split estimates below, each has in both columns its seconds in one run's legs: 251
+# from jobs 147943645989 and 147943646034 (legs 0 and 1) of run 48197955366 (#4211, after its merge of
+# main's #4917), on ubuntu-24.04-16core at two legs of 16 processes each; the other 23, of classes that run's commit
+# did not have (test_lint_provenance_path's 14 and test_lint_sources' 5, test_lint's DeletedProofFiles and
+# HeadAlteredProofFiles, test_parallel.HostedLeg and test_workflow_verdicts.LintChangedOnlyDeletedProofFileTest), from
+# jobs 147986378734 and 147986378824 (legs 0 and 1) of run 48210567144 (#4211), on the self-hosted pool's
+# 16-CPU set at two legs of 16 processes each.  A class a leg ran in a group of its module has the group's seconds dealt
+# over the group's classes in proportion to the seconds of each class's tests in the group's own `Slowest test
+# durations`.  test_review's 90 classes ran in one group, the tests job's longest unit, of 663.8 s (832.9 s in run
+# 48210567144): by its tests' seconds there ImportTest took 308.5 s and OrderTest 68.3 s, over the 60 s to which
+# tools/oft/tests/test_ci_budget.py holds a row's seconds alone. oft.tests.test_enroll_tools.EnrollTools, which the legs
+# leave to enroll_publish_tests, has no row.
+# Refreshed 2026-12-10 (Dispatch issue OSSV-1029, the architect's decision of that day): the seconds pooled of the 754
+# rows are now the median of a class's seconds in 4 runs of the tests job, each at 3 legs of 16 processes on the
+# self-hosted pool's 16-CPU set (linux-16cpu-ephemeral): runs 48545837251 and 48578830735 (#4211's own), and
+# 48583244503 and 48587881975 (c1's), jobs 149150396866, 149150396778 and 149150396821; 149267882771, 149267882973
+# and 149267882769; 149283083645, 149283084085 and 149283083612; and 149299870768, 149299870725 and 149299870656
+# (legs 0, 1 and 2 of each run).  Run 48546989563 is left out: its leg 1 ran on a slow pod, at 1.13 to 1.25 times the
+# seconds of each of its units over 10 s in the other runs.  A class's seconds in a run are those of its `ok <seconds>s
+# <class>` line; a class that a leg ran in a group of its module has the group's seconds dealt over the group's classes
+# in proportion to the seconds of each class's tests in the group's own `Slowest test durations`, as above, so a group's
+# rows sum to its seconds.  607 rows changed and 147 came out the same to the tenth of a second; no row was added or
+# dropped, and the seconds alone and the fourth fields are as they were.  Why: the pool runs test_review about 1.4
+# times slower than
+# the hosted 16-core where its rows were measured (its 97 rows sum to 928.5 s now, 612.1 s before), and some rows were
+# wrong from the start (PlanToolsTest weighed 5.1 s and takes 42.6 s by its tests): the 2026-12-03 refresh dealt a
+# group's seconds in proportion to the rows before it (above).  The 10 largest changes, in seconds pooled:
+# test_keys.Plan 62.1 to 7.2, test_held_content.PrivateErrors 56.6 to 10.6, test_fetch_check.Check 53.1 to 11.1,
+# test_workflow_verdicts.PlanToolsTest 5.1 to 42.6, test_review.ImportTest7 39.8 to 72.7, ImportTest3 42.7 to 75.2,
+# test_workflow_verdicts.QueueVmEvidenceTest 35.8 to 8.6, RekeyGuardTest 39.1 to 12.2, test_review.ImportTest5 42.8 to
+# 69.4 and HeldWorkTest 38.5 to 63.8.  test_review.HttpRetryTest, test_parallel.Cap and
+# test_facts_review_scripts.TrimRequestTest ran in those runs and have no row, so each still weighs the median of the
+# rows' seconds pooled.
+# Merged 2026-12-11 with main's #3949 (Dispatch issue OSSV-665), with no new measurement: the rows of
+# test_keys.PlanCluster and test_keys.PlanClusterPullRequest name their classes as #3949 renamed them, each with the
+# seconds its class had under its old name, and the row of test_fetch_check.ReachStepRunOnce is gone with its class,
+# which #3949 removed with the proofs clone of stream_outside_tests that it tested: 753 rows.
+# Merged 2026-12-18 with that day's main (Dispatch issue OSSV-1029), with no new measurement: the rows of the classes of
+# the old review's two test modules, test_review.py and test_screen.py, which Dispatch issue OSSV-612 deletes with the
+# public repository's old review workflow, are dropped with them: 655 rows.
+oft.tests.test_keys.Plan	14.8	7.2
+oft.tests.test_fetch_check.Check	16.9	11.1
+oft.tests.test_workflow_verdicts.ReleaseWindowTest	19.3	14.1
+oft.tests.test_workflow_verdicts.QueueVmEvidenceTest	26.0	8.6
+oft.tests.test_held_content.PrivateErrors	10.6	10.6
+oft.tests.test_workflow_verdicts.RekeyGuardTest	27.7	12.2
+oft.tests.test_workflow_verdicts.MadeFromReachTest	12.7	10.8
+oft.tests.test_check_run.PostCheck	8.7	6.5
+oft.tests.test_fetch_check.ReachStep	7.2	6.4
+oft.tests.test_release_tree.ReleaseTree	10.9	4.1
+oft.tests.test_held_content.PrivateScan	16.3	14.9
+oft.tests.test_keys.Keys	19.9	14.2
+oft.tests.test_held_content.PrivateScanReads	17.6	17.3
+oft.tests.test_proof_audit.Deadline	27.4	25.4
+oft.tests.test_port.PortBranch	18.2	7.4
+oft.tests.test_held_content.PrivateControlCharacters	29.6	20.6
+oft.tests.test_keys.PlanReleaseCheckPin	29.0	12.1
+oft.tests.test_fetch_check.CheckProofs	21.9	17.7
+oft.tests.test_workflow_verdicts.PrStepsPlanOnlyTest	9.6	8.6
+oft.tests.test_workflow_verdicts.QueueVmEvidencePullRequestMarkersAndDeferralTest	31.7	14.0
+oft.tests.test_held_content.PrivateErrorReads	20.6	17.3
+oft.tests.test_keys.PlanReleaseCheckDefer	32.4	11.9
+oft.tests.test_workflow_verdicts.QueueVmEvidencePullRequestRunTest	29.9	11.0
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart1Test	32.4	3.4
+oft.tests.test_held_content.ApiReads	21.1	21.1
+oft.tests.test_prove_pr.Driver	21.9	9.9
+oft.tests.test_fetch_check.CheckWrapperAndFacts	15.1	8.6
+oft.tests.test_keys.PlanStreamTools	26.1	8.7
+oft.tests.test_workflow_verdicts.ReleaseWindowRekeyTest	24.3	12.7
+oft.tests.test_workflow_verdicts.QueueVmEvidenceHeadMarkerAndKeysTest	24.7	8.1
+oft.tests.test_fetch_check.CheckStatements	16.7	10.8
+oft.tests.test_pr_archive_check.PinKeptGroup	29.7	15.6
+oft.tests.test_workflow_verdicts.RekeyGuardOwnCodeAndNotHeldTest	30.5	11.1
+oft.tests.test_fetch_check.ReachStepRoutes	15.5	10.9
+oft.tests.test_workflow_verdicts.QueueVmEvidenceEditorsAndOutputsTest	27.3	8.1
+oft.tests.test_fetch_check.CheckUnits	15.7	9.0
+oft.tests.test_keys.PlanGateway	30.2	14.7
+oft.tests.test_workflow_verdicts.QueueVmEvidenceCommitsAndRulingsTest	29.6	8.3
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart5Test	25.5	2.7
+oft.tests.test_keys.PlanStep	25.2	9.4
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart2Test	24.5	2.7
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart3Test	25.7	2.7
+oft.tests.test_workflow_verdicts.RekeyGuardMoveFailsTest	26.7	9.1
+oft.tests.test_keys.KeysHandWrittenDune	17.9	11.2
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart4Test	24.8	2.7
+oft.tests.test_workflow_verdicts.PrStepsOldLayoutTest	7.3	4.4
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart6Test	23.7	2.9
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart8Test	26.5	3.1
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart7Test	24.5	3.0
+oft.tests.test_workflow_verdicts.MadeFromReachScriptsPart9Test	25.1	4.2
+oft.tests.test_lint.LicencePerProject	26.4	9.0
+oft.tests.test_pr_archive_check.PinKeptNarrow	27.2	10.3
+oft.tests.test_lint.Licence	25.1	9.5
+oft.tests.test_workflow_verdicts.LpsPinTest	23.3	21.5
+oft.tests.test_keys.PlanReleaseCheck	19.6	7.9
+oft.tests.test_pr_archive_check.PinKeptShared	26.0	10.6
+oft.tests.test_workflow_verdicts.QueueVmEvidenceGroupReadsAndClusterTest	25.0	7.3
+oft.tests.test_pr_archive_check.PinKeptData	26.4	9.0
+oft.tests.test_plan_store.Reader	7.6	2.3
+oft.tests.test_port.PortBranchNamespace	17.0	6.7
+oft.tests.test_pr_archive_check.PinKeptJudges	23.5	12.1
+oft.tests.test_held_content.PrivateErrorVerdicts	10.8	7.9
+oft.tests.test_workflow_verdicts.MadeFromJobTest	32.2	12.0
+oft.tests.test_fetch_check.CheckLibraries	13.8	8.1
+oft.tests.test_held_content.PrivateErrorCauses	10.8	25.6
+oft.tests.test_check_run.Post	3.2	1.9
+oft.tests.test_hold.EnrolledHold	18.5	17.3
+oft.tests.test_keys.PlanReleaseCheckQueueCredit	19.6	7.1
+oft.tests.test_hold.HeldBack	16.8	14.3
+oft.tests.test_pr_archive_check.ArchiveCheckLegs	19.7	13.2
+oft.tests.test_facts_review_scripts.RunTest	14.8	24.7
+oft.tests.test_fetch_check.ReachStepLpsPin	8.6	9.5
+oft.tests.test_check_run.PostCheckRefusedBeforeTheReport	9.3	7.4
+oft.tests.test_workflow_verdicts.ReleaseWindowPlatformPart1Test	23.8	10.7
+oft.tests.test_fetch_check.ReachStepLpsPinMergeGroup	8.3	6.6
+oft.tests.test_fetch_api.Draft	3.6	4.5
+oft.tests.test_keys.Layout	19.5	10.1
+oft.tests.test_workflow_verdicts.ReleaseWindowPlatformPart2Test	22.5	10.2
+oft.tests.test_workflow_verdicts.PrStepsUnrunRecordJobsTest	22.6	8.4
+oft.tests.test_nsrename.Verify	35.0	15.0
+oft.tests.test_keys.PlanUnreadLegs	17.1	5.9
+oft.tests.test_workflow_verdicts.LpsPinPushPathRepinsAndModelsTest	18.7	10.0
+oft.tests.test_lint.QueueCheckedPush	27.1	9.6
+oft.tests.test_stack.Words	25.6	10.4
+oft.tests.test_lint.Proofs	20.8	11.1
+oft.tests.test_contracts.ContractKeys	14.9	12.6
+oft.tests.test_workflow_verdicts.ReleaseWindowPlatformPart3Test	21.7	10.6
+oft.tests.test_workflow_verdicts.PrStepsRekeyOwnStepTest	18.4	6.5
+oft.tests.test_release_tree.ReleaseTree2	15.9	5.9
+oft.tests.test_lint.Paths	22.3	5.7
+oft.tests.test_workflow_verdicts.PrStepsUnrunJobsTest	18.4	8.0
+oft.tests.test_oss_verify.Linting	14.6	7.3
+oft.tests.test_fetch_check.Findings	12.2	5.9
+oft.tests.test_prove_workflow.PlanStep	21.8	9.3
+oft.tests.test_facts_review_served.Run	12.2	10.3
+oft.tests.test_workflow_verdicts.LpsPinCheckerAndRunnerImagesTest	15.7	10.4
+oft.tests.test_workflow_verdicts.LpsPinRunnerAttestationAndPushPathTest	16.4	6.3
+oft.tests.test_workflow_verdicts.PrStepsStepInputsTest	16.3	13.7
+oft.tests.test_fetch_check.ReachStepProjectModel	7.7	7.5
+oft.tests.test_port.PortBranchStopsAndRenders	15.4	9.4
+oft.tests.test_workflow_verdicts.PlanToolsTest	28.7	42.6
+oft.tests.test_facts_review_scripts.GatherTest	14.1	10.7
+oft.tests.test_port.PortBranchNamespaceKeptAndDroppedFiles	14.4	5.8
+oft.tests.test_keys.LayoutWorkflows	12.1	6.0
+oft.tests.test_pr_archive_check.ArchiveCheckPins	14.4	8.3
+oft.tests.test_lint.PrivateData	24.2	12.6
+oft.tests.test_workflow_verdicts.PrStepsUnreadTablesTest	14.6	12.0
+oft.tests.test_workflow_verdicts.PrStepsJobOutputsTest	15.0	3.2
+oft.tests.test_facts_review_run.RunTest	10.4	8.7
+oft.tests.test_fetch_check.ReachStepControls	5.3	5.7
+oft.tests.test_lint.Links	18.1	5.5
+oft.tests.test_release_tree.ReleaseTree5	12.8	3.9
+oft.tests.test_workflow_verdicts.BaseStepTest	19.2	20.5
+oft.tests.test_workflow_verdicts.PrStepsUnrunGatewayModelTest	13.7	4.5
+oft.tests.test_records.Records	12.9	6.4
+oft.tests.test_keys.PlanReleaseCheckPinTable	10.7	3.7
+oft.tests.test_keys.PlanUnreadLegsWide	11.8	3.1
+oft.tests.test_release_tree.HeldFuzzTarget	24.7	7.1
+oft.tests.test_held_content.PrivateFind	27.6	25.4
+oft.tests.test_keys.PlanCluster	7.6	14.3
+oft.tests.test_prove.Prove	16.8	5.8
+oft.tests.test_workflow_verdicts.StripStepTest	15.6	6.5
+oft.tests.test_release_tree.ReleaseTree3	9.8	4.9
+oft.tests.test_plan_store.Create	5.0	0.8
+oft.tests.test_lint.PerFileScope	16.1	5.8
+oft.tests.test_facts_review_session.Session	7.6	6.6
+oft.tests.test_release_tree.ReleaseTree6	8.9	3.5
+oft.tests.test_workflow_verdicts.ReleaseSweepTest	14.0	4.8
+oft.tests.test_release_tree.ReleaseTree4	10.1	4.1
+oft.tests.test_release_tree.ReleaseTree7	9.9	2.5
+oft.tests.test_revisions.Revisions	18.1	9.2
+oft.tests.test_ledger.Evidence	17.1	7.5
+oft.tests.test_lint.PrivateHarnesses	13.7	4.6
+oft.tests.test_workflow_verdicts.PrStepsRekeyWindowTest	10.8	2.5
+oft.tests.test_workflow_verdicts.PrStepsSetupChecksTest	9.6	3.8
+oft.tests.test_workflow_verdicts.PrStepsCorpusRowsTest	11.0	2.1
+oft.tests.test_nsrename.Tree	15.2	8.4
+oft.tests.test_port.PortCheck	12.0	3.3
+oft.tests.test_plan_store.PlanStore	10.7	2.2
+oft.tests.test_stack.Stack	9.1	4.7
+oft.tests.test_workflow_verdicts.ReleaseCheckRunTest	9.5	6.7
+oft.tests.test_lint.Changes	10.9	4.4
+oft.tests.test_lint.ContractLiterals	10.5	4.3
+oft.tests.test_workflow_verdicts.EnrollPublishTestsJobTest	2.5	1.8
+oft.tests.test_proof_audit.Audit	11.3	5.9
+oft.tests.test_keys.View	16.5	8.4
+oft.tests.test_generate.InstanceList	6.6	6.0
+oft.tests.test_keys.ProofsDrop	12.3	4.5
+oft.tests.test_parallel.Folders	3.0	5.2
+oft.tests.test_ledger.Drafts	13.8	6.9
+oft.tests.test_findings.Record	4.9	3.5
+oft.tests.test_proof_audit.Run	5.1	3.6
+oft.tests.test_release_tree.ReleasedTests	12.8	5.5
+oft.tests.test_workflow_verdicts.ImagesForkScanHeldTest	8.1	2.9
+oft.tests.test_fetch_api.Public	1.6	1.1
+oft.tests.test_ledger.Deletion	9.6	3.6
+oft.tests.test_lint.ReadFrom	8.8	2.0
+oft.tests.test_release_tree.WriteApprovals	4.6	0.9
+oft.tests.test_workflow_verdicts.ImagesAttestationTest	16.9	4.9
+oft.tests.test_lint.Schemas	7.7	1.8
+oft.tests.test_prove_workflow.RunStep	5.7	1.1
+oft.tests.test_records.Enrolled	6.8	2.2
+oft.tests.test_stale_base.BaseMovedUnderTheChecks	7.8	3.2
+oft.tests.test_fetch_check.Fetch	5.0	2.3
+oft.tests.test_prove_workflow.ReportStep	6.5	1.3
+oft.tests.test_release_tree.KeepRule	7.8	3.0
+oft.tests.test_workflow_verdicts.StatementBuildFilesTest	7.2	2.0
+oft.tests.test_workflow_verdicts.PrStepsTest	3.3	0.3
+oft.tests.test_parallel.Parts	2.1	3.5
+oft.tests.test_facts_review.FactsReviewGather	3.5	3.4
+oft.tests.test_keys.Checker	4.3	2.2
+oft.tests.test_ledger.Errors	7.4	1.1
+oft.tests.test_lint.BareLicenceCount	8.1	1.9
+oft.tests.test_lint.Recipes	6.6	1.6
+oft.tests.test_lint.Withheld	6.3	1.4
+oft.tests.test_lint.InternalEnrollment	6.5	1.5
+oft.tests.test_lint.Layout	6.1	1.4
+oft.tests.test_workflow_verdicts.LpsPinVerifierTest	6.5	2.1
+oft.tests.test_workflow_verdicts.RequiredNamesEachFailureTest	0.9	6.4
+oft.tests.test_lint.ProofsException	6.6	1.7
+oft.tests.test_generate.StatementText	3.8	3.3
+oft.tests.test_sparse_workspace.SparseWorkspace	6.7	2.8
+oft.tests.test_lint.InstanceFile	5.9	1.3
+oft.tests.test_lint.StatementInstance	5.7	1.4
+oft.tests.test_parallel.Legs	1.8	2.1
+oft.tests.test_release_tree.WrittenHere	4.9	1.1
+oft.tests.test_workflow_verdicts.ImagesProofsOfFalseTest	7.3	1.4
+oft.tests.test_lint.ReadFromRelocated	6.0	1.1
+oft.tests.test_held_content.HeldContentFetches	2.4	12.4
+oft.tests.test_lint.SharedFiles	9.1	2.1
+oft.tests.test_oss_verify.GoTargets	4.8	1.9
+oft.tests.test_oss_verify.ProjectsOwnTargets	4.0	1.4
+oft.tests.test_workflow_verdicts.CollectTest	10.3	6.9
+oft.tests.test_workflow_verdicts.PrHoldTest	5.5	1.2
+oft.tests.test_workflow_verdicts.StatementsCommittedTest	5.6	1.7
+oft.tests.test_generate.HeldAndExitWitness	3.2	1.4
+oft.tests.test_lint.LintOnlyHand	10.6	2.3
+oft.tests.test_release_tree.EnrollmentEntry	4.0	1.0
+oft.tests.test_findings.PatchEntries	2.3	2.2
+oft.tests.test_parallel.EnrollPublishLegs	1.5	0.1
+oft.tests.test_fetch_check.Listing	2.9	1.0
+oft.tests.test_generate.ProjectBudgets	3.7	1.3
+oft.tests.test_lint.DeviationRecord	3.9	1.0
+oft.tests.test_workflow_verdicts.ImageWheelsJobTest	1.0	0.4
+oft.tests.test_workflow_verdicts.LeftOutStepTest	5.1	1.2
+oft.tests.test_change_ledger.Git	3.4	1.5
+oft.tests.test_change_ledger.Targets	3.3	1.7
+oft.tests.test_comment_sweep.CommentSweep	2.4	1.6
+oft.tests.test_lint.DeviationCheck	5.1	1.2
+oft.tests.test_lint.DeviationDebugAdditions	5.3	0.9
+oft.tests.test_parallel.EnrollToolsReport	1.3	1.0
+oft.tests.test_shellcheck_cache.PipWheelsRehearsal	2.2	1.7
+oft.tests.test_classifier_statements.Rules	2.2	1.4
+oft.tests.test_held_content.HeldContentWorkflow	2.4	22.1
+oft.tests.test_lint.ExcludedScenarios	4.5	0.7
+oft.tests.test_lint.RecipeShapes	4.9	0.7
+oft.tests.test_plan_store.Record	5.1	0.3
+oft.tests.test_port.PortLayout	4.2	1.3
+oft.tests.test_generate.Layout	3.2	1.5
+oft.tests.test_ledger.Layouts	4.3	1.0
+oft.tests.test_lint.InternalOnly	4.5	0.5
+oft.tests.test_lint.WitnessRefutes	4.2	0.5
+oft.tests.test_oss_verify.PythonTargets	3.2	0.9
+oft.tests.test_generate.ExcludedScenariosAndDebugBuild	2.8	1.4
+oft.tests.test_lint.Memory	4.5	0.5
+oft.tests.test_lint.Uninstrumented	4.6	0.5
+oft.tests.test_records.PortRecords	3.5	1.4
+oft.tests.test_facts_review_gate.GateTest	2.2	1.3
+oft.tests.test_held_content.PrivateDemonstration	1.8	1.0
+oft.tests.test_ledger.Anchors	4.0	0.9
+oft.tests.test_prove_workflow.PostsStep	3.2	0.1
+oft.tests.test_prove_workflow.Shape	2.6	0.1
+oft.tests.test_public_guards.StatementFreeze	4.6	7.3
+oft.tests.test_workflow_verdicts.PlanRunsNoChangeCodeTest	4.2	0.9
+oft.tests.test_workflow_verdicts.PublicRowsJobTest	4.5	0.6
+oft.tests.test_check_logs.CheckLogs	3.8	1.7
+oft.tests.test_findings.Rules	1.8	1.4
+oft.tests.test_lint.FailureHandlers	5.0	0.5
+oft.tests.test_lint.NoticeImages	5.2	0.4
+oft.tests.test_lint.ProofHarnessDirs	4.0	0.5
+oft.tests.test_model.PinsRule	4.5	1.6
+oft.tests.test_oss_verify.Rendering	2.7	1.2
+oft.tests.test_pr_scripts.ScriptCalls	14.7	7.5
+oft.tests.test_prove_workflow.Edits	3.2	0.0
+oft.tests.test_stale_base.BaseMovedWithoutTheChecks	3.5	1.0
+oft.tests.test_symbols.SymbolFacts	2.8	1.0
+oft.tests.test_workflow_verdicts.ImagesOpamPackagesTest	4.1	0.4
+oft.tests.test_lint.CopyleftSources	3.8	0.7
+oft.tests.test_lint.ExitChecks	3.8	0.4
+oft.tests.test_lint.OldNamespace	4.7	0.6
+oft.tests.test_prove_pr.NotTheChecker	3.0	0.0
+oft.tests.test_public_guards.PinCoherence	2.7	1.1
+oft.tests.test_workflow_verdicts.ReleaseLatestTest	3.3	0.4
+oft.tests.test_check_run.Summary	1.8	0.3
+oft.tests.test_disclosure.RecordRefused	1.8	1.5
+oft.tests.test_fetch_check.ImagesDailyRun	2.0	0.5
+oft.tests.test_fetch_check.LogErrors	2.1	0.5
+oft.tests.test_instance.InstanceSteps	2.3	1.1
+oft.tests.test_lint.Namespace	2.9	0.3
+oft.tests.test_lint.Placeholders	3.5	0.2
+oft.tests.test_model.ModelRule	4.7	1.8
+oft.tests.test_prove_workflow.LegStep	3.1	0.0
+oft.tests.test_shellcheck_cache.WheelsJob	1.4	1.4
+oft.tests.test_statement_twins.Rules	3.2	1.1
+oft.tests.test_workflow_verdicts.ImagesForkTagTest	3.4	0.5
+oft.tests.test_workflow_verdicts.PrConcurrencyTest	2.6	0.2
+oft.tests.test_workflow_verdicts.SparseCheckoutTest	3.4	0.7
+oft.tests.test_change_ledger.Journal	1.9	0.1
+oft.tests.test_classifier_statements.Proofs	1.4	0.5
+oft.tests.test_facts_review_run.FailureStepTest	1.4	1.0
+oft.tests.test_facts_review_served.Check	1.4	1.2
+oft.tests.test_generate.PrivateHarnessesFile	2.9	0.7
+oft.tests.test_generate.Schemas	2.1	0.2
+oft.tests.test_generate.SharedFiles	2.4	0.8
+oft.tests.test_generate.SymbolsModule	2.3	0.7
+oft.tests.test_lint.ScheduledProofCheck	3.3	0.5
+oft.tests.test_oss_verify.PortBuiltRecipe	2.0	0.7
+oft.tests.test_workflow_verdicts.FetchDraftsTagTest	3.4	0.2
+oft.tests.test_workflow_verdicts.ImagesCompareTest	4.0	0.2
+oft.tests.test_workflow_verdicts.PublicPushTest	3.0	0.4
+oft.tests.test_workflow_verdicts.StreamChangedRowsTest	2.8	0.3
+oft.tests.test_change_ledger.Checks	1.7	0.2
+oft.tests.test_change_ledger.NoWork	2.3	0.1
+oft.tests.test_facts_review_scripts.ReviewJobTest	1.3	2.1
+oft.tests.test_facts_review_served.Comment	1.2	1.8
+oft.tests.test_facts_review_served.RunScript	1.2	0.6
+oft.tests.test_generate.ClaimsFollowDeclarations	2.1	0.7
+oft.tests.test_generate.Fingerprints	2.2	1.0
+oft.tests.test_generate.Rendering	2.7	0.5
+oft.tests.test_lint.Clean	113.9	0.6
+oft.tests.test_lint.NoDuneCache	3.4	0.4
+oft.tests.test_lint.Pending	2.8	0.1
+oft.tests.test_records.PerProjectRecords	2.4	0.6
+oft.tests.test_stack.Limits	2.7	0.2
+oft.tests.test_stale_base.ShallowCheckout	2.8	0.7
+oft.tests.test_workflow_verdicts.ImagesForkReleaseTest	3.6	0.1
+oft.tests.test_workflow_verdicts.ImagesGhcrOnlyTest	3.1	0.1
+oft.tests.test_workflow_verdicts.ImagesPlanInputTest	3.0	0.2
+oft.tests.test_workflow_verdicts.LintBaseTest	3.5	0.4
+oft.tests.test_workflow_verdicts.PlanSizeTest	2.9	0.1
+oft.tests.test_workflow_verdicts.PrTriggerTest	3.6	0.1
+oft.tests.test_change_ledger.Machines	1.8	0.2
+oft.tests.test_change_ledger.Windows	2.1	0.3
+oft.tests.test_check_run.Text	1.6	0.1
+oft.tests.test_classifier_images.Rules	1.3	0.7
+oft.tests.test_classifier_statements.Fingerprints	1.1	0.5
+oft.tests.test_comment_sweep.ReviewFindings	1.2	0.6
+oft.tests.test_disclosure.PublicBeforeHold	1.2	0.9
+oft.tests.test_disclosure.Search	1.2	0.4
+oft.tests.test_facts_review_scripts.CommentTest	1.2	1.1
+oft.tests.test_facts_review_served.Managed	1.2	0.6
+oft.tests.test_held_content.ScannerSelfTest	1.4	3.0
+oft.tests.test_layout.Loader	2.7	0.7
+oft.tests.test_lint.FactsPool	2.6	0.3
+oft.tests.test_lint.FreeText	3.4	0.1
+oft.tests.test_lint.TestsJobCheckout	2.8	0.2
+oft.tests.test_release_tree.ToolsProblems	3.5	0.6
+oft.tests.test_shellcheck_cache.Rehearsal	2.7	0.7
+oft.tests.test_stale_base.CannotTell	2.7	0.7
+oft.tests.test_symbols.RealLoadedTailCalls	2.0	0.6
+oft.tests.test_workflow_verdicts.CheckTreeTest	2.3	0.0
+oft.tests.test_workflow_verdicts.FactsReviewConcurrencyTest	3.1	0.0
+oft.tests.test_workflow_verdicts.ImagesDifferencesTest	3.1	0.0
+oft.tests.test_workflow_verdicts.ImagesLegsTest	2.9	0.1
+oft.tests.test_workflow_verdicts.ImagesPushAfterChecksTest	2.4	0.0
+oft.tests.test_workflow_verdicts.LintStepConditionsTest	0.5	0.8
+oft.tests.test_workflow_verdicts.PrStaleBaseTest	2.2	0.1
+oft.tests.test_change_ledger.Sessions	2.8	0.3
+oft.tests.test_check_run.Payload	2.0	0.0
+oft.tests.test_check_store.LibrarySide	1.2	0.5
+oft.tests.test_classifier_statements.Rendering	1.3	0.4
+oft.tests.test_classify.ClassifyCommand	1.0	0.9
+oft.tests.test_deviation.LibraryBlocks	1.0	0.5
+oft.tests.test_deviation.Recipes	1.1	0.6
+oft.tests.test_disclosure.WholeHold	1.2	0.5
+oft.tests.test_generate.Namespace	1.9	0.4
+oft.tests.test_instance.InstanceType	1.5	0.0
+oft.tests.test_instance.InstancesToCheck	1.4	0.0
+oft.tests.test_keys.VmEvidence	2.8	1.1
+oft.tests.test_lint.DistributionBodies	3.2	0.0
+oft.tests.test_lint.LintJobCheckout	2.8	0.1
+oft.tests.test_lint.ThirdPartyTable	2.8	0.0
+oft.tests.test_nsrename.ToolFiles	1.8	0.1
+oft.tests.test_parallel.Runner	6.1	1.4
+oft.tests.test_prove.WithSymbolFacts	3.2	0.2
+oft.tests.test_stale_base.BaseMovingWhileTheStepRuns	2.4	0.5
+oft.tests.test_symbols.Symbols	2.3	0.2
+oft.tests.test_check_store.OneCacheModePerTree	1.0	0.2
+oft.tests.test_classifier_statements.Revisions	1.1	0.1
+oft.tests.test_facts_review_run.GatherFetchTest	0.8	0.4
+oft.tests.test_generate.DistributionBody	2.0	0.7
+oft.tests.test_generate.DuneProject	1.5	0.3
+oft.tests.test_generate.UninstrumentedWords	1.6	0.3
+oft.tests.test_instance.AuditInstance	1.4	0.0
+oft.tests.test_instance.InstanceInput	1.4	0.0
+oft.tests.test_model.Model	2.6	0.5
+oft.tests.test_shellcheck_cache.Structure	2.2	0.7
+oft.tests.test_verdicts_workflow.VerdictsWorkflowTest	2.3	0.6
+oft.tests.test_wrapper.FromAWorker	2.0	0.9
+oft.tests.test_wrapper.MissingRequirement	1.7	0.0
+oft.tests.test_wrapper.Requirements	1.4	0.0
+oft.tests.test_check_store.StatementSide	1.1	0.4
+oft.tests.test_classifier_images.Rendering	0.8	0.2
+oft.tests.test_classifier_statements.Names	0.9	0.0
+oft.tests.test_classifier_statements.Terms	0.9	0.0
+oft.tests.test_classify.Targets	0.8	0.0
+oft.tests.test_deviation.Compare	0.8	0.3
+oft.tests.test_disclosure.ClosedList	1.0	0.6
+oft.tests.test_disclosure.HistoryReads	1.1	0.7
+oft.tests.test_facts_review_gate.StepTest	0.8	0.2
+oft.tests.test_fetch_api.TokenStaysHome	0.8	0.0
+oft.tests.test_generate.ProofLibrary	2.4	0.1
+oft.tests.test_generate.PublishedModel	2.2	0.1
+oft.tests.test_held_content.GuardSelfTests	0.9	0.1
+oft.tests.test_hold.Hold	1.1	0.2
+oft.tests.test_lps_impact.Flags	2.0	0.0
+oft.tests.test_proof_index.ProofIndexLayouts	2.0	0.6
+oft.tests.test_shellcheck_cache.PipWheels	0.8	0.3
+oft.tests.test_stale_base.TheRule	2.0	0.3
+oft.tests.test_symbols.LoadedTailCalls	1.7	0.0
+oft.tests.test_symbols.RuntimeNoreturn	1.5	0.0
+oft.tests.test_workflow_size.PlanJobGuard	2.2	0.6
+oft.tests.test_classify.Classify	0.8	0.0
+oft.tests.test_comment_sweep.RefusedFileCitedOnlyByDeletedLines	0.7	0.2
+oft.tests.test_generate.Code	1.4	0.0
+oft.tests.test_generate.PartialCheckouts	1.6	0.1
+oft.tests.test_generate.Shapes	1.9	0.0
+oft.tests.test_layout.Rows	2.2	0.0
+oft.tests.test_nsrename.LZ	1.5	0.0
+oft.tests.test_nsrename.Text	1.5	0.0
+oft.tests.test_proof_index.ProofIndex	1.4	0.3
+oft.tests.test_stale_base.BaseHasNotMoved	1.6	0.1
+oft.tests.test_statement_twins.Rendering	1.4	0.1
+oft.tests.test_symbols.JumpTableWords	1.5	0.0
+oft.tests.test_workflow_size.OwnWorkflowGuard	1.4	0.3
+oft.tests.test_classifier_images.FetchAndCheck	0.7	0.1
+oft.tests.test_classifier_images.LpsCopy	0.6	0.1
+oft.tests.test_disclosure.Canonical	0.7	0.0
+oft.tests.test_disclosure.GitHubReads	0.6	0.0
+oft.tests.test_disclosure.HeldFuzzTarget	0.7	0.0
+oft.tests.test_disclosure.ShortEvidence	0.7	0.0
+oft.tests.test_disclosure.StatementHold	0.7	0.0
+oft.tests.test_facts_review_gate.ServedTest	0.6	0.1
+oft.tests.test_facts_review_gate.WorkflowTest	0.6	0.1
+oft.tests.test_findings.SeriesNames	0.7	0.0
+oft.tests.test_held_match.TheScannersReading	0.7	0.2
+oft.tests.test_layout.Paths	2.5	0.0
+oft.tests.test_lps_impact.StandInDocker	2.3	0.3
+oft.tests.test_nsrename.Bytes	1.3	0.0
+oft.tests.test_nsrename.CDefForms	1.2	0.0
+oft.tests.test_nsrename.CDefTable	1.8	0.0
+oft.tests.test_nsrename.KReplayStream	1.7	0.0
+oft.tests.test_nsrename.KReplayTable	1.3	0.0
+oft.tests.test_nsrename.Literals	1.3	0.0
+oft.tests.test_own_tmpdir.OwnTmpdir	2.7	0.8
+oft.tests.test_pack.Cap	1.2	0.0
+oft.tests.test_pack.SweepTimes	1.3	0.2
+oft.tests.test_release_tree.CutHandlerRows	2.2	0.3
+oft.tests.test_release_tree.CutLineEdits	1.7	0.0
+oft.tests.test_release_tree.StripInternalBlocks	2.0	0.0
+oft.tests.test_statement_twins.Fingerprints	1.5	0.1
+oft.tests.test_symbols.SymbolsModule	1.4	0.0
+oft.tests.test_classifier_images.Names	0.6	0.0
+oft.tests.test_disclosure.RowCheck	0.6	0.0
+oft.tests.test_facts_review_scripts.CodeOwnersTest	0.6	0.0
+oft.tests.test_facts_review_scripts.SkillTest	0.6	0.0
+oft.tests.test_facts_review_scripts.WorkflowTest	0.6	0.0
+oft.tests.test_held_match.Entries	0.6	0.0
+oft.tests.test_held_match.TheOneTable	0.5	0.0
+oft.tests.test_lps_impact.Rows	2.6	0.4
+oft.tests.test_pack.Cpus	1.0	0.0
+oft.tests.test_pack.Shards	1.0	0.0
+oft.tests.test_pack.Table	0.9	0.0
+oft.tests.test_statement_twins.Names	1.3	0.0
+oft.tests.test_check_jobs.Jobs	0.7	0.2
+oft.tests.test_deviation.Scans	0.6	0.0
+oft.tests.test_lps_impact.Checker	1.6	0.0
+oft.tests.test_lps_impact.Classes	1.5	0.0
+oft.tests.test_lps_impact.Diagnostic	1.6	0.0
+oft.tests.test_lps_impact.Outcomes	1.6	0.0
+oft.tests.test_lps_impact.Timeout	1.4	0.0
+oft.tests.test_lps_impact.Units	2.4	0.5
+oft.tests.test_unit_memory.UnitMemoryTest	0.7	0.1
+oft.tests.test_check_timeout.Timeout	0.2	0.1
+oft.tests.test_toy_controls.ToyControls	0.2	0.1
+oft.tests.test_fork_pin.ForkPinEnrollment	2.3	2.9
+oft.tests.test_fork_pin.ForkPinGenerate	0.3	0.8
+oft.tests.test_fork_pin.ForkPinKeys	0.4	0.7
+oft.tests.test_fork_pin.ForkPinLint	6.1	8.6
+oft.tests.test_fork_pin.ForkPinReaders	1.6	1.6
+oft.tests.test_fork_pin.ForkPinSchema	0.2	0.2
+oft.tests.test_fork_pin.ForkPinStreamCopy	0.0	0.0
+oft.tests.test_unitmodel.OneValue	0.3	0.2
+oft.tests.test_workflow_verdicts.ImagesRecordTest	1.1	1.0
+oft.tests.test_symbols.CodeOfNoFunction	0.0	0.0
+oft.tests.test_symbols.OtherCodeSection	0.0	0.0
+oft.tests.test_budgetwit_tools.BudgetwitCarriers	0.2	0.2
+oft.tests.test_budgetwit_tools.BudgetwitGroups	22.7	15.6
+oft.tests.test_budgetwit_tools.BudgetwitImage	17.3	14.2
+oft.tests.test_budgetwit_tools.BudgetwitLean	0.3	0.3
+oft.tests.test_budgetwit_tools.BudgetwitModules	0.0	0.0
+oft.tests.test_budgetwit_tools.BudgetwitReleased	19.9	17.7
+oft.tests.test_budgetwit_tools.BudgetwitReleasedUnits	1.6	1.9
+oft.tests.test_budgetwit_tools.BudgetwitRetarget	0.6	0.6
+oft.tests.test_budgetwit_tools.BudgetwitStreamTools	1.8	2.1
+oft.tests.test_budgetwit_tools.BudgetwitUnits	0.1	0.1
+oft.tests.test_cache_mode.CacheModeTest	9.2	8.5
+oft.tests.test_check_job_isolation.GitObjectsStoreTest	1.2	0.9
+oft.tests.test_check_job_isolation.PrCheckIsolationWorkflowTest	1.7	1.2
+oft.tests.test_check_logs.CheckOutputGuard	2.3	1.6
+oft.tests.test_ci_budget.DraftsSkipWithoutLint	0.1	0.1
+oft.tests.test_ci_budget.JobsAreClassified	0.1	0.1
+oft.tests.test_ci_budget.LegsFitTheirBudget	2.0	2.5
+oft.tests.test_ci_budget.NoWholeTreeCheckout	0.0	0.0
+oft.tests.test_ci_budget.NonProofJobsWaitForPlanAlone	0.1	0.0
+oft.tests.test_ci_budget.UnitAndLegBounds	0.0	0.0
+oft.tests.test_ci_budget.WholeTreeLintInEveryGroup	2.0	2.0
+oft.tests.test_draft_ids.CheckDraftsTest	0.4	0.8
+oft.tests.test_draft_ids.DraftIdsTest	10.9	9.5
+oft.tests.test_draft_ids.FetchDraftsLogTest	0.2	0.2
+oft.tests.test_draft_ids.PlaceDraftsCallersTest	0.1	0.0
+oft.tests.test_facts_review_run.OutputsReachTheCommentTest	0.0	0.0
+oft.tests.test_facts_review_session.RestoreTest	0.0	0.0
+oft.tests.test_generate.MovedUnitCommand	1.7	1.7
+oft.tests.test_generate.MovedUnitPages	3.0	3.0
+oft.tests.test_generate.OwnModel	1.0	1.1
+oft.tests.test_held_content.PrivateNoPublicWrite	5.8	4.2
+oft.tests.test_held_content.PrivateRecord	8.1	6.6
+oft.tests.test_held_content.PrivateReport	19.3	19.7
+oft.tests.test_held_content.PrivateWorkflowShape	0.0	0.0
+oft.tests.test_held_content.PublicWorkflowInvariants	0.0	0.1
+oft.tests.test_held_content.ReleasedTexts	0.0	0.0
+oft.tests.test_held_content.ScannerArguments	4.6	5.3
+oft.tests.test_held_content.StandInAnswers	0.4	0.5
+oft.tests.test_keys.AnotherModel	3.7	4.2
+oft.tests.test_keys.LpsImpactIsNotTheChecker	0.1	0.1
+oft.tests.test_keys.PlanDeferred	18.5	18.6
+oft.tests.test_keys.PlanClusterPullRequest	8.7	12.8
+oft.tests.test_keys.VmEvidenceUnits	0.1	0.2
+oft.tests.test_ledger.Fetches	2.6	2.6
+oft.tests.test_lint.BuildFiles	0.9	1.1
+oft.tests.test_lint.ClusterWord	2.4	3.7
+oft.tests.test_lint.DeletedProofFiles	0.0	0.0
+oft.tests.test_lint.HeadAlteredProofFiles	0.1	0.1
+oft.tests.test_lint.Held	8.4	10.0
+oft.tests.test_lint.InternalFirstSegment	8.7	6.8
+oft.tests.test_lint.ModelField	1.4	1.9
+oft.tests.test_lint.ModelImport	1.1	1.5
+oft.tests.test_lint.NoticePins	0.2	0.3
+oft.tests.test_lint.PlanPathsStep	2.9	5.1
+oft.tests.test_lint.PrivateDataGates	0.0	0.0
+oft.tests.test_lint.RepoPairPaths	0.3	0.2
+oft.tests.test_lint.StaticAsanPins	0.2	0.2
+oft.tests.test_lint_equivalence.ModelImportRule	16.8	15.1
+oft.tests.test_lint_equivalence.PathsPool	0.4	0.4
+oft.tests.test_lint_equivalence.PooledEqualsSerial	0.3	0.3
+oft.tests.test_lint_equivalence.ReferenceRules	7.2	6.8
+oft.tests.test_lint_provenance_path.Carried	5.3	6.8
+oft.tests.test_lint_provenance_path.CutSources	1.2	1.3
+oft.tests.test_lint_provenance_path.Deletion	2.9	2.8
+oft.tests.test_lint_provenance_path.DeriveY	0.7	0.6
+oft.tests.test_lint_provenance_path.Entries	2.5	2.5
+oft.tests.test_lint_provenance_path.HeadEdit	2.0	1.7
+oft.tests.test_lint_provenance_path.HoldMatrix	3.1	3.3
+oft.tests.test_lint_provenance_path.Judged	1.8	1.9
+oft.tests.test_lint_provenance_path.LongLines	0.9	0.9
+oft.tests.test_lint_provenance_path.Malformed	0.2	0.2
+oft.tests.test_lint_provenance_path.Release	1.0	1.0
+oft.tests.test_lint_provenance_path.RemovedByCut	2.3	2.3
+oft.tests.test_lint_provenance_path.Shipped	3.1	2.9
+oft.tests.test_lint_provenance_path.Taken	3.3	3.0
+oft.tests.test_lint_sources.SourcesLongLines	0.3	0.3
+oft.tests.test_lint_sources.SourcesNames	3.2	2.8
+oft.tests.test_lint_sources.SourcesRuns	2.0	1.6
+oft.tests.test_lint_sources.SourcesShape	0.4	0.3
+oft.tests.test_lint_sources.SourcesTaken	1.2	1.1
+oft.tests.test_lint_split.Cli	2.4	2.7
+oft.tests.test_lint_split.DueDates	0.5	0.5
+oft.tests.test_lint_split.EdgeRuns	0.2	0.2
+oft.tests.test_lint_split.FactUrls	0.0	0.0
+oft.tests.test_lint_split.ModesEqualTheWholeRun	6.1	5.7
+oft.tests.test_lint_split.ProjectInputs	2.3	3.0
+oft.tests.test_lint_split.RuleFiles	2.0	1.7
+oft.tests.test_lint_split.StepInventory	2.5	2.1
+oft.tests.test_lint_split.Subjects	0.1	0.0
+oft.tests.test_lint_split.Walk	0.2	0.2
+oft.tests.test_model.NotTheDefault	0.0	0.0
+oft.tests.test_oss_verify.ApiDriverOrigin	0.8	0.7
+oft.tests.test_pack.ClusterLines	0.0	0.0
+oft.tests.test_pack.ClusterTimes	0.6	0.5
+oft.tests.test_parallel.Bytecode	0.8	1.1
+oft.tests.test_parallel.Groups	1.2	1.3
+oft.tests.test_parallel.HostedLeg	1.8	2.0
+oft.tests.test_parallel.OutcomeRecordOptions	0.4	0.3
+oft.tests.test_parallel.PublishingStep	0.6	0.6
+oft.tests.test_parallel.RecordedRun	0.1	0.1
+oft.tests.test_parallel.Start	2.0	2.0
+oft.tests.test_parallel.ToolsTestsPool	0.1	0.1
+oft.tests.test_pr_archive_check.ArchiveCheckJob	13.3	15.1
+oft.tests.test_pr_archive_check.ArchiveFactsJob	14.5	11.9
+oft.tests.test_pr_archive_check.ArchiveJoin	11.8	12.3
+oft.tests.test_pr_archive_check.ArchiveRouteSteps	5.0	5.8
+oft.tests.test_pr_archive_check.FetchDraftsPrefix	0.3	0.3
+oft.tests.test_pr_archive_check.Jobs	2.2	2.1
+oft.tests.test_pr_archive_check.PinKept	8.3	10.0
+oft.tests.test_pr_archive_check.PlaceDrafts	0.1	0.1
+oft.tests.test_pr_archive_check.PlanStep	11.8	10.0
+oft.tests.test_pr_scripts.BaseDecides	2.8	3.0
+oft.tests.test_pr_scripts.BaseFromPlan	1.0	1.0
+oft.tests.test_pr_scripts.Comments	0.0	0.0
+oft.tests.test_pr_scripts.ElsewhereTable	1.0	2.2
+oft.tests.test_pr_scripts.ReadNoWorkflow	0.5	0.5
+oft.tests.test_pr_scripts.ReleaseBase	0.0	0.0
+oft.tests.test_pr_scripts.SparsePatterns	0.0	0.0
+oft.tests.test_proof_index.Branches	1.0	0.9
+oft.tests.test_proof_index.CppNames	0.0	0.0
+oft.tests.test_public_guards.PinCoherenceStarts	0.1	0.2
+oft.tests.test_public_guards.StatementFreezeStarts	0.3	0.3
+oft.tests.test_queue_cancel.CancelStartedRun	4.6	3.3
+oft.tests.test_queue_cancel.CancelStartedShape	0.1	0.0
+oft.tests.test_queue_cancel.DequeuedRun	6.4	5.4
+oft.tests.test_queue_cancel.DequeuedShape	0.0	0.0
+oft.tests.test_queue_cancel.NoPrJobMayCancel	0.1	0.1
+oft.tests.test_queue_run_wait.QueueRunWait	9.6	14.2
+oft.tests.test_records.PortPatchSources	2.8	3.6
+oft.tests.test_records.RecordPinsEveryLint	1.9	3.0
+oft.tests.test_release_models.PublishedClaims	1.8	1.2
+oft.tests.test_release_tree.CutClusterTimes	0.2	0.3
+oft.tests.test_release_tree.CutPackData	0.2	0.2
+oft.tests.test_release_tree.KeptPublic	0.3	0.3
+oft.tests.test_release_tree.PublicTree	0.8	0.5
+oft.tests.test_release_tree.RecordAloneScans	1.1	0.8
+oft.tests.test_release_tree.ReleaseTreeModels	1.5	1.6
+oft.tests.test_release_tree.ReleasedPrYml	0.2	0.6
+oft.tests.test_release_tree_option_gone.ReleaseTreeTakesNoHeldArchivesOption	0.3	0.2
+oft.tests.test_rocq_dev_workflow.RocqDevWorkflowTest	0.9	0.8
+oft.tests.test_rocq_dev_workflow.RouteInputControlTest	2.2	1.7
+oft.tests.test_scripted_split.CountingHalf	0.0	0.0
+oft.tests.test_scripted_split.Fingerprints	0.5	0.7
+oft.tests.test_scripted_split.Names	0.0	0.0
+oft.tests.test_scripted_split.ReadmeScopes	0.8	0.9
+oft.tests.test_scripted_split.Rendering	0.6	0.6
+oft.tests.test_scripted_split.Rules	0.6	0.5
+oft.tests.test_scripted_split.Shapes	0.0	0.0
+oft.tests.test_scripted_split.SplitCounterexamples	0.4	0.4
+oft.tests.test_scripted_split.SplitFindings	0.5	0.4
+oft.tests.test_scripted_split.SplitHold	0.1	0.1
+oft.tests.test_scripted_split.SplitInstances	0.1	0.1
+oft.tests.test_scripted_split.SplitWitnesses	0.1	0.1
+oft.tests.test_shared_readers.FixtureReaders	0.7	0.6
+oft.tests.test_shared_readers.GitignoreBlock	0.1	0.0
+oft.tests.test_unitmodel.Contract798	0.4	0.5
+oft.tests.test_unitmodel.Own	0.0	0.0
+oft.tests.test_unitmodel.Readers	4.8	5.8
+oft.tests.test_unitmodel.Resolve	0.7	1.1
+oft.tests.test_unitmodel.Schema	0.0	0.0
+oft.tests.test_unitmodel.StripModel	0.1	0.1
+oft.tests.test_unitmodel.Trees	0.8	2.1
+oft.tests.test_unread_tables_job.Callers	0.7	0.7
+oft.tests.test_unread_tables_job.Credentials	0.2	0.4
+oft.tests.test_unread_tables_job.Legs	1.8	1.7
+oft.tests.test_unread_tables_job.Overlay	2.5	3.1
+oft.tests.test_unread_tables_job.Packing	5.5	5.6
+oft.tests.test_unread_tables_job.Ratchet	0.7	0.8
+oft.tests.test_unread_tables_job.Touched	0.5	0.5
+oft.tests.test_workflow_size.PlanJobGuardRunsFirst	0.1	0.0
+oft.tests.test_workflow_size.SetGuardScript	1.3	1.1
+oft.tests.test_workflow_verdicts.CorpusRowsJobTest	7.3	7.3
+oft.tests.test_workflow_verdicts.EnrollCheckerTest	1.1	1.0
+oft.tests.test_workflow_verdicts.FastFilterRouteTest	18.3	18.9
+oft.tests.test_workflow_verdicts.GatewayScriptsTest	2.1	2.7
+oft.tests.test_workflow_verdicts.ImagesModelLegTest	3.0	3.6
+oft.tests.test_workflow_verdicts.ImportStartsNoProcess	0.2	0.3
+oft.tests.test_workflow_verdicts.LintChangedOnlyDeletedProofFileTest	5.4	5.3
+oft.tests.test_workflow_verdicts.LintChangedOnlyTest	9.7	15.5
+oft.tests.test_workflow_verdicts.LintSkipsSharedFilesTest	0.1	0.1
+oft.tests.test_workflow_verdicts.ModelProjectsTest	6.7	7.9
+oft.tests.test_workflow_verdicts.NameScanCutInputsTest	0.0	0.0
+oft.tests.test_workflow_verdicts.NameScanReleasePlanTest	21.2	18.7
+oft.tests.test_workflow_verdicts.OutsideInputsJobTest	2.1	2.4
+oft.tests.test_workflow_verdicts.PlanRunnerTest	0.2	0.2
+oft.tests.test_workflow_verdicts.PrLegsStepTest	1.0	1.3
+oft.tests.test_workflow_verdicts.PrRequiredRouteTest	1.2	1.7
+oft.tests.test_workflow_verdicts.PrRouteJobTest	0.3	0.8
+oft.tests.test_workflow_verdicts.PrRouteSparseTest	1.5	2.8
+oft.tests.test_workflow_verdicts.PullRequestSweepTest	0.2	0.2
+oft.tests.test_workflow_verdicts.ReleaseCheckMarkerTest	9.3	11.1
+oft.tests.test_workflow_verdicts.ReleaseDraftTest	2.1	2.2
+oft.tests.test_workflow_verdicts.ReleasePublishOneAssetTest	0.9	1.0
+oft.tests.test_workflow_verdicts.RequiredCancelledNeedTest	0.3	0.3
+oft.tests.test_workflow_verdicts.StreamTestsJobTest	0.5	0.5
+oft.tests.test_workflow_verdicts.TagCheckoutTest	1.8	2.8
+oft.tests.test_workflow_verdicts.WeeklyDiskTest	0.7	0.8
+oft.tests.test_workflow_verdicts.WeeklyElfSnapshotTest	1.1	1.3
+oft.tests.test_workflow_verdicts.WeeklySnapshotTest	0.5	0.6
+oft.tests.test_workflow_verdicts.WorkflowFileSizeTest	0.0	0.0

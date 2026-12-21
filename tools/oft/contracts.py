@@ -280,14 +280,15 @@ def _contract_components(repo, unit, commit, read):
                 build = symbols.BUILD_OF[module]
                 row, sized = symbols.resolve(tables.get(build), path)
                 references.setdefault((build, path), {
-                    "build": build, "written": path, "name": None if row is None else row.name,
+                    "build": build, "written": path, "name": None if row is None else symbols.label(row),
                     "status": "unresolved" if row is None else "resolved", "kind": None if row is None else row.kind})
                 if row is None:
                     problems.append((i, line, "%s:%d: %s cannot be resolved: %s" % (
                         where, line, written, "%s has no symbol fact" % build if build not in tables else
                         "the symbol fact of %s has no row that Symbols.v names %s" % (build, path))))
                 else:
-                    found[build, row.name] = (row, sized or found.get((build, row.name), (row, False))[1])
+                    label = symbols.label(row)
+                    found[build, label] = (row, sized or found.get((build, label), (row, False))[1])
                     if row.kind == "func" and row.size and row.targets == "?":
                         problems.append((i, line, "%s:%d: %s is a function with an address immediate that the "
                                          "symbol fact of %s cannot resolve, so no key says what it points at"
@@ -310,7 +311,7 @@ def _difference(component, now, old):
     """One component of a contract's key whose id differs between old (at the base) and now (_Contract), as data."""
     if component in now.named or component in old.named:
         build, row = now.named.get(component) or old.named[component]
-        return {"component": component, "type": "symbol", "build": build, "name": row.name,
+        return {"component": component, "type": "symbol", "build": build, "name": symbols.label(row),
                 "before": _size(old.named, component), "after": _size(now.named, component)}
     kind = ("contract" if component == "contract" else "library" if component.startswith(("lib/", "harness/"))
             else "environment")
@@ -338,7 +339,9 @@ def contract_keys(repo, unit, ref, base=None):
         <build>:<name>  for each function, data object or section the contract or those files name from Symbols.v
                         (Symbols.<Build>.s_<name>, .Size.s_<name>, .Sec.s_<name>, as lint's contract-literals reads a
                         reference), from the symbol fact at ref: _symbol_id, its masked bytes or bytes, and its size
-                        when it has no bytes or a reference names its size
+                        when it has no bytes or a reference names its size.  <name> is the row's name, and for a
+                        function of a whole program, whose fact names its object file, <name>@<object>
+                        (symbols.label), since functions of one name are told apart there by their object files
         checker, image  the checker of the tools at ref (keys.checker) and the checker image the unit is checked in
                         at ref, as its build key holds it (keys.checker_images: its harness.yaml's own when it names
                         its own model, else its project.yaml's, else release.yaml's)
@@ -359,9 +362,9 @@ def contract_keys(repo, unit, ref, base=None):
         references      {"build", "written", "name", "status", "kind"} of each reference of the contract and of the
                         files it requires to Symbols.v, by build and then written: written is its path in the build's
                         module as the reference writes it (s_<name>, Size.s_<name>, Sec.s_<name>, Sec.Size.s_<name>);
-                        status "resolved", with the name and kind of the symbol fact's row it names, or "unresolved",
-                        with None for both.  An identifier is never read as a symbol's name: it names the row the
-                        fact's identifiers give it (names.symbol_idents), or none
+                        status "resolved", with the name (symbols.label) and kind of the symbol fact's row it names, or
+                        "unresolved", with None for both.  An identifier is never read as a symbol's name: it names the
+                        row the fact's identifiers give it (names.symbol_idents), or none
         base            "no base", "not at the base", "unknown at the base", or "keyed at the base"
         base_unknown    why the key at the base is unknown, or None
         changed         when both keys are known, {"component", "type", "build", "name", "before", "after"} of each

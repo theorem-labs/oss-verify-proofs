@@ -10,7 +10,9 @@ of the tree, so a check reads no file of another unit, and no change that the ke
                     unitmodel.at_another_model, only its files that compile at every model and theories/dune:
                     theories_drop),
                     toolchain/allowed-axioms.txt; of dune-project, the forms
-                    that a build of p's harnesses reads (dune_project_forms)
+                    that a build of p's harnesses reads (dune_project_forms); for a whole program whose dependency
+                    file names a dependency (proofs/lib/dependencies.yaml, dependencies.py), that dependency's
+                    folder (dev/gateway-model/theories/), and for any other unit nothing of it
     counterexamples the unit's counterexamples folder
     findings        the unit's findings folder, its project's unpatched.yaml
 
@@ -43,7 +45,7 @@ A view holds three more groups of files.  The first is the binaries that `oft fe
 projects/<p>/bin/<h>/ for build and counterexamples, and projects/<p>/unpatched-bin/<h>/ for findings
 (layout.unpatched_bin_dir).  No key holds them by path, since harness.yaml and unpatched.yaml (in the key) pin each
 one's SHA-256 and the check verifies them.  The second is a dune-project that holds only the forms dune_project_forms
-keeps, so a check can read of it only what the key holds.  The third is the harness.yaml of each other fuzz target of
+keeps, so a check can read of it only what the key holds.  The third is the harness.yaml of each other unit of
 the project whose bytes hold `semantics` or `images` (D4 of OSSV-775: one that may name a model), as its text less
 its two blocks (filtered, unitmodel.strip_model), the text keys._project digests for it, so that no unit's view, as no
 unit's key, holds another harness's model (OSSV-775 plan, D6); the unit's own harness.yaml is in its statement folder,
@@ -61,14 +63,15 @@ filtered copy of each sibling harness.yaml of the view whose bytes hold either w
 in the list, and the file to mount there is DIR's copy, never ROOT's.  Without --siblings-to a view with such a
 sibling is refused, naming the file, so that no caller mounts ROOT's copy, which holds a model no key of this unit
 holds; a view with none needs no DIR, and a caller that finds none (unitmodel.may_name) may run this as before
-OSSV-775.  This module imports nothing of oft but names, layout and unitmodel, and facts for that stem, so
-check-units.sh can run it as it runs the checker (keys.NOT_THE_CHECKER)."""
+OSSV-775.  This module imports nothing of oft but names, layout, unitmodel and dependencies, with what they import
+(shapes, render and yamlio, which import nothing of oft), and facts for that stem, so check-units.sh can run it as it
+runs the checker (keys.NOT_THE_CHECKER)."""
 import argparse
 import os
 import re
 import sys
 
-from . import layout, names, unitmodel
+from . import dependencies, layout, names, unitmodel
 
 PARTS = ("build", "counterexamples", "findings")
 # What the statement folder's component leaves out: its README.md (generated, and no check reads it) and the folders
@@ -76,15 +79,19 @@ PARTS = ("build", "counterexamples", "findings")
 HARNESS_DROP = ("README.md",) + layout.CHANGE_NAMES
 
 
-def own(unit, part, unit_layout=layout.NEW):
+def own(unit, part, unit_layout=layout.NEW, deps=()):
     """{component: path} of the paths of unit's part that its key holds, by component name, with the unit's proofs,
     counterexamples and findings in unit_layout (layout.OLD or layout.NEW).  A build's theories component is theories/
-    at every model; what a unit at another model leaves out of it is theories_drop's, which keys.keys and view apply."""
+    at every model; what a unit at another model leaves out of it is theories_drop's, which keys.keys and view apply.
+    A build of a unit whose dependency file names deps (dependencies.of_unit, a whole program's) holds each one's
+    folder too, as the component `dependency:<path>` (dependencies.root), the same in both layouts; a unit that names
+    none holds nothing of any."""
     p, h = unit.split("/", 1)
     out = {"harness": layout.statement_dir(p, h)}
     if part == "build":
         out.update({"proofs": layout.proofs_dir(p, h, unit_layout), "theories": "theories",
                     "allowed-axioms": "toolchain/allowed-axioms.txt"})
+        out.update({"dependency:" + dep: dependencies.root(dep) for dep in deps})
     elif part == "counterexamples":
         out["counterexamples"] = layout.counterexamples_dir(p, h, unit_layout)
     elif part == "findings":
@@ -292,14 +299,17 @@ def view(root, unit, part):
     build of a unit at another model, as root's release.yaml, its project.yaml and its harness.yaml say
     (unitmodel.unit_models_of_tree: for a unit whose harness.yaml root does not hold, its project's answer, as
     keys.unit_models reads them at a commit; unitmodel.at_another_model; a unitmodel.UnitModelError, a ValueError, for
-    a file the resolver refuses), theories/ without what theories_drop leaves out of it; project_files, of which each
+    a file the resolver refuses), theories/ without what theories_drop leaves out of it; for a build, the folder of each
+    dependency the unit's dependency file names (dependencies.of_unit: a dependencies.DependencyError, a ValueError, for
+    one that does not read), and of no other; project_files, of which each
     sibling's harness.yaml that may name a model is mounted as its filtered copy (siblings); and binaries(unit, part);
     less any path under another of them."""
     p, _h = unit.split("/", 1)
     project = os.path.join(root, "projects", p)
     subdirs = sorted(d for d in os.listdir(project) if os.path.isdir(os.path.join(project, d))) \
         if os.path.isdir(project) else []
-    new, old = own(unit, part, layout.NEW), own(unit, part, layout.OLD)
+    deps = dependencies.of_unit(root, unit) if part == "build" else ()
+    new, old = own(unit, part, layout.NEW, deps), own(unit, part, layout.OLD, deps)
     another = False
     if part == "build":
         release, models = unitmodel.unit_models_of_tree(root, [unit])

@@ -7,9 +7,13 @@ if [ -e "$guard" ]; then
   narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
   [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
   echo "checkout_filter=blob:none" >> "$GITHUB_OUTPUT"
-  for job in check controls made_from; do
+  for job in check controls made_from enroll_publish_tests; do
+    # The K/N legs take the head's added reads too, so a change that adds a read of an enroll or publish test sees it
+    # in its own run: the union of the base's set and the head's, which the base reads from head/'s commit without
+    # running it, and to which no head adds a ! line.
+    more=(); [ "$job" != enroll_publish_tests ] || more=(--head head)
     { echo "checkout_${job}<<CHECKOUT_INPUTS"
-      python3 base/tools/publish/pr_checkout.py patterns "$job"
+      python3 base/tools/publish/pr_checkout.py patterns "$job" "${more[@]}"
       echo CHECKOUT_INPUTS; } >> "$GITHUB_OUTPUT"
   done
 else
@@ -33,8 +37,8 @@ fi
 echo "lint_changed_only=$answer" >> "$GITHUB_OUTPUT"
 echo "lint reads only the changed files: $answer"
 # Whether the lint job checks out the tree without the proof libraries (4.56 GB of the 4.66 GB this job's
-# own checkout leaves out, the checkout step above): only for a pull request whose lint reads only the
-# changed files, only when the base's tools judge the names of the files such a checkout leaves out
+# own checkout leaves out, the checkout step above): only for a pull request or a merge queue group whose lint reads
+# only the changed files, only when the base's tools judge the names of the files such a checkout leaves out
 # (lint.check_paths takes `unread`), only when the change deletes or renames no proof file, and only when
 # it edits no line that a verdict of the provenance-path rule on another file can read, in a proof file that
 # the base holds.  A deletion or a rename of a proof .v file takes the whole tree, because the
@@ -56,11 +60,17 @@ echo "lint reads only the changed files: $answer"
 # which costs time and misses nothing.  The lint job then checks out every left-out file that differs from
 # the base, so lint reads the bytes of every changed file, and an unchanged file keeps the verdict its bytes
 # had there.
-# A merge queue group and a push to main keep the whole tree: their lint can take --changed-only too, and the
-# whole checkout lets the provenance-path rule read every proof file when a change needs it.  What the
-# deletion clause costs, measured on 2026-11-17 (Dispatch issue OSSV-744): the lint job of a change that
-# deletes one proof file took 92 s without the whole tree and 342 s with it (lint jobs 134183632699 and
-# 134184102121), and one that renames 230 took 143 s and 298 s (lint jobs 134182581153 and 134182706429).
+# A merge queue group takes this checkout by decision 3 of Dispatch issue OSSV-1029 under every clause above, the
+# deletion clause and the head-edit clause too, so a group's lint takes the whole tree wherever a pull request's
+# would.  The decision holds only while the whole_tree_lint job runs in every merge queue group and required judges
+# it: that job reads every file's bytes with the change's own tools, the rules main has after the merge, so nothing
+# reaches main that a whole-tree lint did not read.  For the same change, lint's step took 41 s in this checkout and
+# 189 s in the whole tree (lint jobs 141550913445 and 140052902239).  A group or a pull request whose lint reads
+# every file lints in four parts (lint_parts, at the end).  A push to main keeps the whole tree: its lint can take
+# --changed-only too, and the whole checkout lets the provenance-path rule read every proof file when a change needs
+# it.  What the deletion clause costs, measured on 2026-11-17 (Dispatch issue OSSV-744): the lint job of a change that
+# deletes one proof file took 92 s without the whole tree and 342 s with it (lint jobs 134183632699 and 134184102121),
+# and one that renames 230 took 143 s and 298 s (lint jobs 134182581153 and 134182706429).
 # The whole-tree checkout took 108 s and 89 s (the restore of main's object store and the checkout) on the
 # 4-core runner (the lint job's runs-on), against 23 s and 25 s for the checkout without the proof libraries
 # on the standard runner.  From 2026-11-17 to 2026-11-24, 2 of the 248 pull requests merged into main
@@ -74,7 +84,7 @@ echo "lint reads only the changed files: $answer"
 # lines 1 to 11 alone: the clause also compares the source statements of the leading comments and each
 # later `by derive_y.py` line, which it does not count.
 left_out=false
-if [ "$answer" = true ] && [ "${GITHUB_EVENT_NAME:-}" = pull_request ] \
+if [ "$answer" = true ] && [[ "${GITHUB_EVENT_NAME:-}" =~ ^(pull_request|merge_group)$ ]] \
     && PYTHONPATH=base/tools python -c '
 import inspect, subprocess, sys
 from oft import lint
@@ -102,3 +112,26 @@ if altered:
 fi
 echo "lint_files_left_out=$left_out" >> "$GITHUB_OUTPUT"
 echo "lint checks out the tree without the proof libraries: $left_out"
+# The parts the lint job lints in, one a leg of its matrix (`part`, which lint.sh reads as LINT_PART): in a pull
+# request or a merge queue group whose lint reads every file (both answers above false: the whole tree, on 16 cores),
+# the four parts that the whole_tree_lint job lints the whole tree in, `cross` (lint's cross-project mode) and K/3
+# (its per-project mode over group K of 3 of the tree's projects, tools/oft/tests/lint_part.py), which together find
+# what the whole lint finds, each finding once; else one leg, `all`, the one lint of before, as on a push to main.
+# In run 48655769055 the one leg of such a group took 255 s, the lint step 168 s of them (tools/oft/README.md, "lint:
+# each check's own result", THE PARTS, says what the parts cost and save).  A pull request takes the parts too, by
+# comments d3b4dbc8 and c682f984 on Dispatch issue OSSV-1029: in run 48997931738, on the pool's 16-CPU set, the one
+# leg `all` took 300 s, over a job's 225 s, and each of the four parts 211 to 222 s.  A base whose copy of this script
+# writes no lint_parts gives one leg too: the matrix falls back to `all` (Dispatch issue OSSV-1029).  The matrix is the
+# internal repository's alone, in a marked block of pr.yml, so the public repository's lint job has one leg, whatever
+# this step names: the release gate's J3 refuses a matrix whose legs are an expression (tools/publish/plan.py,
+# public_ci_limits).
+parts='["all"]'
+if [[ "${GITHUB_EVENT_NAME:-}" =~ ^(pull_request|merge_group)$ ]] && [ "$answer" = false ] \
+    && [ "$left_out" = false ]; then
+  parts='["cross","0/3","1/3","2/3"]'
+  echo "a pull request or a merge queue group whose lint reads every file: four parts, $parts, for a lint job" \
+    "whose matrix takes them"
+else
+  echo "the lint job lints in one leg: $parts"
+fi
+echo "lint_parts=$parts" >> "$GITHUB_OUTPUT"

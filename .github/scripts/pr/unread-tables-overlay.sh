@@ -3,12 +3,21 @@ basic=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
 echo "::add-mask::$basic"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
   GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic"
+# The walk below reads the base's workflow files one at a time, and this blobless checkout would fetch each blob it
+# lacks over a connection to github.com of its own: so the blobs of the base's .github/workflows/ that it lacks come
+# first, in one fetch, and the reads fetch nothing.
+want=$RUNNER_TEMP/base-workflows.want
+git -C head ls-tree "$BASE" -- .github/workflows/ | awk '$2 == "blob" {print $3}' | sort -u |
+  GIT_NO_LAZY_FETCH=1 git -C head cat-file --batch-check | awk '$2 == "missing" {print $1}' > "$want"
+[ ! -s "$want" ] ||
+  git -C head -c fetch.negotiationAlgorithm=noop fetch -q --no-tags --no-write-fetch-head --stdin origin < "$want" ||
+  { echo "::error::the base's .github/workflows/ cannot be fetched at $BASE"; exit 1; }
 # the base has the job when its pr.yml, or a workflow file that pr.yml calls (`uses: ./.github/workflows/<file>`,
 # followed through each called file too), holds the job's key; a call that a comment names is none
 files=(.github/workflows/pr.yml) found=
 declare -A seen=([.github/workflows/pr.yml]=1)
 for ((i = 0; i < ${#files[@]}; i++)); do
-  git -C head show "$BASE:${files[i]}" > "$RUNNER_TEMP/base-workflow.yml" ||
+  GIT_NO_LAZY_FETCH=1 git -C head show "$BASE:${files[i]}" > "$RUNNER_TEMP/base-workflow.yml" ||
     { echo "::error::the base's ${files[i]} cannot be read at $BASE"; exit 1; }
   if grep -qx '  unread_tables:' "$RUNNER_TEMP/base-workflow.yml"; then found=${files[i]}; break; fi
   while read -r called; do

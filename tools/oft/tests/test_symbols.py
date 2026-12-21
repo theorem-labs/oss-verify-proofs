@@ -3,6 +3,7 @@ harness.yaml pins, lists every function and alias with the SHA-256 of its bytes,
 immediates masked, and its source lines, and every data object with the SHA-256 of its bytes when it has any, and
 reads back as it was written."""
 import contextlib
+import glob
 import hashlib
 import io
 import json
@@ -15,8 +16,8 @@ import tempfile
 import unittest
 
 from oft import __main__ as cli
-from oft import binary_code, elf, facts, keys, symbols
-from oft.tests.helpers import HERE, tree
+from oft import binary_code, elf, facts, keys, layout, symbols
+from oft.tests.helpers import HERE, PROGRAM, PROGRAM_FACT, PROGRAM_UNIT, REPO, program_binary, program_tree, tree
 
 ELF = os.path.join(HERE, "fixtures", "elf")
 UNSTRIPPED = os.path.join(ELF, "two.unstripped")
@@ -47,6 +48,60 @@ def fixture(lines=None):
     """symbols.read of the fixture, pinned at its own sha256: {name: Sym}."""
     return {s.name: s for s in symbols.read(UNSTRIPPED, STRIPPED, lines_text() if lines is None else lines,
                                             STRIPPED_SHA)}
+
+
+# the toy whole program (fixtures/program/README.md): its lld 18 map, the lld 20 lines of the model gateway's map, the
+# sha256 of toy.stripped, which the unit's plain build pins, and its fact as the fixture holds it
+TOY_MAP = os.path.join(PROGRAM, "toy.map")
+GATEWAY_MAP = os.path.join(PROGRAM, "gateway-map-sample.txt")
+TOY_SHA = "98c116a12f9a5cc7527b346c404d13d118b867b8a03e30bec27681392bc8bf36"
+TOY_FACT = os.path.join(PROGRAM, "symbols", "plain.tsv")
+# the object file of each function of the toy, (name, address): object, as readelf's FILE symbols and the map give it
+# (fixtures/program/README.md)
+TOY_OBJECTS = {("_start", 0x11160): "start.o", ("dup", 0x11174): "a.o", ("shared", 0x11194): "a.o",
+               ("b_entry", 0x111a4): "b.o", ("dup", 0x111c4): "b.o", ("shared", 0x111e4): "b.o",
+               ("c_entry", 0x11200): "libtoy.a(c.o)", ("shared", 0x11254): "libtoy.a(c.o)"}
+
+
+def without(text, part):
+    """text less each line that holds part."""
+    return "".join(line for line in text.splitlines(True) if part not in line)
+
+
+@contextlib.contextmanager
+def toy_files():
+    """(unstripped, stripped): the toy's two ELF files, decoded from their hex text into a new folder."""
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for name in ("toy.unstripped", "toy.stripped"):
+            paths.append(os.path.join(d, name))
+            with open(paths[-1], "wb") as f:
+                f.write(program_binary(name))
+        yield tuple(paths)
+
+
+def toy(map_text=None, lines=None):
+    """symbols.read of the toy, pinned at the sha256 of toy.stripped, with the map map_text and the line table lines
+    (none by default: the toy has none)."""
+    with toy_files() as (unstripped, stripped):
+        return symbols.read(unstripped, stripped, lines, TOY_SHA, map_text)
+
+
+def written(syms, sha256):
+    """The text symbols.write writes of syms."""
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "plain.tsv")
+        symbols.write(path, syms, sha256)
+        return facts.read(path)
+
+
+def oft_symbols(root, unit, unstripped, stripped, *flags):
+    """`oft symbols` of unit's plain build in the tree at root, with flags: (exit status, what it printed)."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        rc = cli.main(["--root", root, "symbols", "--unstripped", unstripped, "--stripped", stripped, "--harness", unit,
+                       "--build", "plain"] + list(flags))
+    return rc, out.getvalue()
 
 
 class Symbols(unittest.TestCase):
@@ -766,7 +821,7 @@ class Symbols(unittest.TestCase):
         """A fact of `oss-fuzz-theorems/symbols/1` has no targets column: `oft prove` of a change that adds the
         column reads the base's facts, which are of that revision.  Each of its functions with a size gets `?`,
         the targets that are equal to nothing, so every one of them is changed against a fact that has them; the
-        rows with no masked bytes get `-` as they always had.  write() only ever writes the new revision."""
+        rows with no masked bytes get `-` as they always had.  write() never writes this revision."""
         syms = symbols.read(UNSTRIPPED, STRIPPED, lines_text(), STRIPPED_SHA)
         rows = ["# oss-fuzz-theorems/symbols/1 sha256=%s" % STRIPPED_SHA]
         rows += ["\t".join((s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.lines))
@@ -777,6 +832,224 @@ class Symbols(unittest.TestCase):
         self.assertEqual({s.targets for s in old if s.kind == "func" and s.size}, {"?"})
         self.assertEqual({s.targets for s in old if not (s.kind == "func" and s.size)}, {"-"})
         self.assertTrue(any(s.targets not in ("-", "?") for s in syms))
+
+    def test_revision_4_round_trips(self):
+        """A fact whose rows name their object file (revision 4, a whole program's) loads back as written: a function
+        with its object, a data object and a section with `-`.  The toy's fact in the fixture is what write gives of
+        what load reads of it, byte for byte."""
+        syms = toy(facts.read(TOY_MAP))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "symbols", "plain.tsv")
+            symbols.write(path, syms, TOY_SHA)
+            self.assertEqual(symbols.load(path), (TOY_SHA, syms))
+            self.assertEqual(facts.read(path), facts.read(TOY_FACT))
+        self.assertEqual(written(*reversed(symbols.load(TOY_FACT))), facts.read(TOY_FACT))
+
+    def test_revisions_1_2_and_4_all_read(self):
+        """parse reads revision 1 (no targets column), revision 2 (eight columns) and revision 4 (a ninth, the object
+        file); a row of revision 1 or 2 has no object (None).  Revision 3 is draft #2900's, which this tool does not
+        read; a row of one revision's columns under another's header, an object on a section and an empty object are
+        refused, each naming its line."""
+        two = symbols.read(UNSTRIPPED, STRIPPED, lines_text(), STRIPPED_SHA)
+        rev1 = "".join(["# oss-fuzz-theorems/symbols/1 sha256=%s\n" % STRIPPED_SHA] + [
+            "\t".join((s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.lines)) + "\n"
+            for s in two])
+        rev2, rev4 = written(two, STRIPPED_SHA), facts.read(TOY_FACT)
+        self.assertTrue(rev2.startswith("# oss-fuzz-theorems/symbols/2 sha256="), rev2)
+        self.assertTrue(rev4.startswith("# oss-fuzz-theorems/symbols/4 sha256="), rev4)
+        sha1, old = symbols.parse(rev1)
+        self.assertEqual((sha1, {s.object for s in old}), (STRIPPED_SHA, {None}))
+        self.assertEqual(symbols.parse(rev2), (STRIPPED_SHA, two))
+        self.assertEqual({s.object for s in two}, {None})
+        sha4, toy_rows = symbols.parse(rev4)
+        self.assertEqual((sha4, {(s.name, s.address): s.object for s in toy_rows if s.kind == "func"}),
+                         (TOY_SHA, TOY_OBJECTS))
+        self.assertEqual([(s.name, s.object) for s in toy_rows if s.kind != "func"], [(".text", "-")])
+        text_row = next(line for line in rev4.splitlines(True) if line.startswith(".text\t"))
+        for case, text, error in (
+                ("revision 3", rev4.replace("/symbols/4 ", "/symbols/3 ", 1), "line 1: not "),
+                ("eight columns under revision 4", rev2.replace("/symbols/2 ", "/symbols/4 ", 1),
+                 "line 2: 8 fields, not 9"),
+                ("nine columns under revision 2", rev4.replace("/symbols/4 ", "/symbols/2 ", 1),
+                 "line 2: 9 fields, not 8"),
+                ("an object on a section", rev4.replace(text_row, text_row[:-2] + "a.o\n"), "line 2: the section "),
+                ("an empty object", rev4.replace("\ta.o\n", "\t\n", 1), "line 4: the object '' ")):
+            with self.subTest(case=case):
+                self.assertRaisesRegex(ValueError, "^" + error, symbols.parse, text)
+
+    def test_the_map_gives_each_function_its_object(self):
+        """symbols.read with lld's map gives each function of the toy the object file of the input section that holds
+        its address: the three `shared` and the two `dup` each their own; a data object and a section have none."""
+        syms = toy(facts.read(TOY_MAP))
+        self.assertEqual({(s.name, s.address): s.object for s in syms if s.kind == "func"}, TOY_OBJECTS)
+        self.assertEqual({s.object for s in syms if s.kind != "func"}, {"-"})
+
+    def test_the_object_is_the_archive_member_or_the_object_basename(self):
+        """The map names an input section by the path the link gave its file, with the build's folders: the
+        gateway's OpenSSL members under out/openssl/src and musl's under /opt/musl-sysroot/usr/lib (lld 20), the
+        toy's in its build folder (lld 18).  The object is the archive's base name and the member, or the object's
+        base name, which a rebuild in other folders keeps; the input section keeps the whole path."""
+        for name, text, cases in (
+                ("gateway", facts.read(GATEWAY_MAP), [
+                    (0x16dc8c, "out/openssl/src/libcrypto.a(libcrypto-lib-bss_mem.o)",
+                     "libcrypto.a(libcrypto-lib-bss_mem.o)"),
+                    (0x209890, "out/openssl/src/libcrypto.a(libcrypto-lib-property_parse.o)",
+                     "libcrypto.a(libcrypto-lib-property_parse.o)"),
+                    (0x320300, "/opt/musl-sysroot/usr/lib/libc.a(__libc_start_main.lo)", "libc.a(__libc_start_main.lo)"),
+                    (0x320a44, "/opt/musl-sysroot/usr/lib/libc.a(exit.lo)", "libc.a(exit.lo)")]),
+                ("toy", facts.read(TOY_MAP), [(0x11194, "a.o", "a.o"), (0x11254, "libtoy.a(c.o)", "libtoy.a(c.o)")])):
+            with self.subTest(map=name):
+                held = symbols.objects_of([("f", address) for address, _path, _object in cases], symbols.link_map(text))
+                self.assertEqual([(s.path, symbols.object_name(s.path)) for s in held],
+                                 [(path, object_) for _address, path, object_ in cases])
+        self.assertEqual([symbols.object_name(p) for p in ("out/rv64/mem.o", "mem.o", "lib/libx.a(sub/y.o)",
+                                                           "/a(1)/libx.a(y.o)")],
+                         ["mem.o", "mem.o", "libx.a(sub/y.o)", "libx.a(y.o)"])
+
+    def test_the_map_columns_parse_in_both_lld_versions(self):
+        """lld 18 (the toy's map) and lld 20 (the gateway's lines, with its `$x` and `.L0 ` mapping symbols) write the
+        same columns: VMA, LMA and Size in hexadecimal, Align in decimal (the toy's 16-aligned c_entry has Align `16`,
+        which hexadecimal would read as 22), then the output section, the input section or the symbol by its indent.
+        An input section of no size places nothing, and a line of another shape is refused, naming it."""
+        toy_map = symbols.link_map(facts.read(TOY_MAP))
+        self.assertEqual([(s.out, s.path, s.section) for s in toy_map if s.out == ".text"],
+                         [(".text", "start.o", ".text"), (".text", "a.o", ".text.dup"), (".text", "a.o", ".text.shared"),
+                          (".text", "b.o", ".text.b_entry"), (".text", "b.o", ".text.dup"),
+                          (".text", "b.o", ".text.shared"), (".text", "libtoy.a(c.o)", ".text.c_entry"),
+                          (".text", "libtoy.a(c.o)", ".text.shared")])
+        self.assertIn(symbols.InputSection(0x11200, 0x54, 16, ".text", "libtoy.a(c.o)", ".text.c_entry"), toy_map)
+        self.assertEqual({s.align for s in toy_map if s.out == ".text" and s.section != ".text.c_entry"}, {4})
+        self.assertIn(symbols.InputSection(0, 0x288, 8, ".symtab", "<internal>", ".symtab"), toy_map)
+        gateway = symbols.link_map(facts.read(GATEWAY_MAP))
+        self.assertEqual(len(gateway), 34)
+        self.assertEqual(gateway[0], symbols.InputSection(0x16dc8c, 0x84, 4, None,
+                                                          "out/openssl/src/libcrypto.a(libcrypto-lib-bss_mem.o)",
+                                                          ".text.mem_free"))
+        self.assertEqual(gateway[-1].section, ".text.__lseek")
+        self.assertEqual({s.align for s in gateway}, {4})
+        line = "           11174            11174       20     4         a.o:(.text.dup)\n"
+        for case, text, error in (
+                ("Align in hexadecimal", facts.read(TOY_MAP).replace("    16         libtoy", "    1a         libtoy"),
+                 "line 21: "),
+                ("a short line", facts.read(TOY_MAP).replace(line, "           11174            11174       20\n"),
+                 "line 6: "),
+                ("no header", without(facts.read(TOY_MAP), "VMA"), "line 1: "),
+                ("an indent of no column", facts.read(TOY_MAP).replace(line, line.replace("    a.o", "a.o")),
+                 "line 6: ")):
+            with self.subTest(case=case):
+                self.assertRaisesRegex(ValueError, "^" + error, symbols.link_map, text)
+        self.assertEqual(symbols.link_map(facts.read(TOY_MAP).replace("       20     4         a.o:(.text.dup)",
+                                                                      "        0     4         a.o:(.text.dup)")),
+                         [s for s in toy_map if s.section != ".text.dup" or s.path != "a.o"])
+
+    def test_a_function_in_no_input_section_is_refused_and_named(self):
+        """With b.o's input section of dup taken out of the map, no input section holds 0x111c4 (b_entry's ends there,
+        and the next starts at 0x111e4): symbols.read and `oft symbols` refuse the map and name the function, and
+        `oft symbols` writes no fact."""
+        cut = without(facts.read(TOY_MAP), "b.o:(.text.dup)")
+        with self.assertRaises(ValueError) as e:
+            toy(cut)
+        self.assertIn("dup at 0x111c4", str(e.exception))
+        with tree() as t, toy_files() as (unstripped, stripped), tempfile.TemporaryDirectory() as d:
+            program_tree(t)
+            before = t.read(PROGRAM_FACT)
+            path = os.path.join(d, "toy.map")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(cut)
+            rc, said = oft_symbols(t.root, PROGRAM_UNIT, unstripped, stripped, "--map", path)
+            self.assertEqual(rc, 1, said)
+            self.assertTrue(said.startswith("FAIL oft symbols: "), said)
+            self.assertIn("dup at 0x111c4", said)
+            self.assertEqual(t.read(PROGRAM_FACT), before)
+
+    def test_two_functions_of_one_name_whose_object_files_have_one_name_are_refused_with_their_paths(self):
+        """The fact keeps an object's base name, so b.o linked from another folder under the name a.o (other/a.o)
+        would give the two dup and two of the shared one object each, which nothing could tell apart: read refuses
+        the map and names each such function with the path the map gives its file."""
+        with self.assertRaises(ValueError) as e:
+            toy(facts.read(TOY_MAP).replace(" b.o:(", " other/a.o:("))
+        self.assertEqual(str(e.exception), "functions of one name are told apart by their object files, but 2 functions "
+                                           "named 'dup' have one object file, a.o: at 0x11174 in a.o and at 0x111c4 in "
+                                           "other/a.o; 2 functions named 'shared' have one object file, a.o: at 0x11194 "
+                                           "in a.o and at 0x111e4 in other/a.o")
+
+    def test_a_size_zero_function_at_a_section_start_takes_that_section(self):
+        """_start has no size (assembly with no .size, as musl's) and is the first byte of start.o:(.text), [0x11160,
+        0x11174): the half-open range holds it, so it takes start.o, and dup at 0x11174, where that range ends, takes
+        a.o:(.text.dup), which starts there.  With start.o:(.text) taken out, no input section holds 0x11160 and
+        _start is refused, named."""
+        syms = {(s.name, s.address): s for s in toy(facts.read(TOY_MAP))}
+        self.assertEqual((syms["_start", 0x11160].size, syms["_start", 0x11160].object), (0, "start.o"))
+        self.assertEqual(syms["dup", 0x11174].object, "a.o")
+        with self.assertRaises(ValueError) as e:
+            toy(without(facts.read(TOY_MAP), "start.o:(.text)"))
+        self.assertIn("_start at 0x11160", str(e.exception))
+
+    def test_a_fuzz_target_refuses_the_map_and_a_whole_program_needs_it(self):
+        """`oft symbols` knows a whole program from its harness.yaml (whole_program: true): it needs --map, which gives
+        each function its object file, and takes no --lines when the program has no line table.  A fuzz target
+        refuses --map, since its fact stays revision 2, and still needs --lines.  A refusal writes no fact."""
+        with tree() as t, toy_files() as (unstripped, stripped):
+            program_tree(t)
+            before = t.read(PROGRAM_FACT)
+            rc, said = oft_symbols(t.root, PROGRAM_UNIT, unstripped, stripped)
+            self.assertEqual((rc, said), (1, "FAIL oft symbols: projects/toy/prog is a whole program: its symbol fact "
+                                             "needs the link map that gives each function its object file (--map)\n"))
+            self.assertEqual(t.read(PROGRAM_FACT), before)
+            rc, said = oft_symbols(t.root, PROGRAM_UNIT, unstripped, stripped, "--map", TOY_MAP)
+            self.assertEqual(rc, 0, said)
+            self.assertEqual(t.read(PROGRAM_FACT), facts.read(TOY_FACT))
+        with tree(render=False) as t:
+            rel = "projects/zlib/checksum_fuzzer/harness.yaml"
+            t.write(rel, t.read(rel).replace(PLAIN_PIN, STRIPPED_SHA))
+            before = t.read(FACT)
+            for flags, why in ((["--lines", LINES, "--map", TOY_MAP], "takes no link map (--map): its symbol fact "
+                                                                      "names no object file"),
+                               ([], "needs the line table of its unstripped twin (--lines)")):
+                with self.subTest(flags=flags):
+                    rc, said = oft_symbols(t.root, UNIT, UNSTRIPPED, STRIPPED, *flags)
+                    self.assertEqual((rc, said), (1, "FAIL oft symbols: projects/%s is a fuzz target: it %s\n"
+                                                     % (UNIT, why)))
+                    self.assertEqual(t.read(FACT), before)
+
+    def test_a_fact_with_a_map_is_revision_4_and_without_is_revision_2(self):
+        """write writes revision 4, nine columns, when a row has an object (read was given a map), and revision 2,
+        eight columns, as it always did, when none has: a fuzz target's fact is the same text as before."""
+        for map_text, header, fields in ((facts.read(TOY_MAP), "# oss-fuzz-theorems/symbols/4 sha256=", 9),
+                                         (None, "# oss-fuzz-theorems/symbols/2 sha256=", 8)):
+            with self.subTest(map=map_text is not None):
+                lines = written(toy(map_text), TOY_SHA).splitlines()
+                self.assertEqual(lines[0], header + TOY_SHA)
+                self.assertEqual({len(line.split("\t")) for line in lines[1:]}, {fields})
+        self.assertEqual([s._replace(object=None) for s in toy(facts.read(TOY_MAP))], toy())
+
+    def test_a_binary_with_no_line_table_gives_dash_lines(self):
+        """The toy is built with -g0 and has no debug section: `oft symbols` takes it with no --lines, and every
+        function's lines are `-`, as read gives them with an empty line table."""
+        with tree() as t, toy_files() as (unstripped, stripped):
+            program_tree(t)
+            os.remove(t.path(PROGRAM_FACT))
+            rc, said = oft_symbols(t.root, PROGRAM_UNIT, unstripped, stripped, "--map", TOY_MAP)
+            self.assertEqual(rc, 0, said)
+            self.assertEqual(said, "%s: 8 functions, 0 data objects, 1 sections\n" % PROGRAM_FACT)
+            _sha, rows = symbols.load(t.path(PROGRAM_FACT))
+        self.assertEqual({s.lines for s in rows if s.kind == "func"}, {"-"})
+        self.assertEqual(rows, toy(facts.read(TOY_MAP), ""))
+
+    @unittest.skipUnless(os.path.isdir(os.path.join(REPO, "projects")),
+                         "no projects/ around tools/oft: the runner image holds tools/oft alone")
+    def test_the_existing_facts_round_trip_byte_for_byte(self):
+        """The symbol facts of the repository's fuzz targets (three units when this was written), read and never
+        written here: write of what load gives of each is the file, byte for byte, since a fact with no object is
+        revision 2, as it always was.  The units are found, not named: a unit of a held project may not be named in a
+        file the release keeps (lint's held)."""
+        found = sorted(glob.glob(os.path.join(REPO, "projects", "*", "*", "symbols", "*.tsv")))
+        self.assertGreaterEqual(len({layout.unit_of(os.path.relpath(p, REPO)) for p in found}), 3, found)
+        for path in found:
+            with self.subTest(fact=os.path.relpath(path, REPO)):
+                sha256, rows = symbols.load(path)
+                self.assertEqual({r.object for r in rows}, {None})
+                self.assertEqual(written(rows, sha256), facts.read(path))
 
     def test_a_file_that_is_no_64_bit_little_endian_elf_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1340,6 +1613,14 @@ class SymbolFacts(unittest.TestCase):
             self.assertEqual(self.oft_symbols(t, pin=STRIPPED_SHA)[0], 0)
             h = facts.load(t.root).projects["zlib"].harnesses["checksum_fuzzer"]
             self.assertEqual(h.symbols(), {"plain": (STRIPPED_SHA, list(fixture().values()))})
+
+    def test_the_facts_load_a_revision_4_fact(self):
+        """facts.Harness.symbols reads a whole program's fact, revision 4, with each function's object file: the toy's,
+        as oft symbols reads it from the toy and its map."""
+        with tree() as t:
+            program_tree(t)
+            h = facts.load(t.root).projects["toy"].harnesses["prog"]
+            self.assertEqual(h.symbols(), {"plain": (TOY_SHA, toy(facts.read(TOY_MAP)))})
 
     def test_a_symbol_fact_of_the_pinned_binary_is_clean(self):
         with tree() as t:

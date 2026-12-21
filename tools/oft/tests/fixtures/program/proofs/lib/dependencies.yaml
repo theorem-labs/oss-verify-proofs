@@ -1,0 +1,4 @@
+# The toy's dependencies: the model gateway's formal model, whose stand-in is dev/gateway-model/theories/ of the
+# fixture (tools/oft/dependencies.py)
+schema: oss-fuzz-theorems/dependencies/1
+dependencies: [dev/gateway-model]

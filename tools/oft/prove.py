@@ -90,13 +90,14 @@ def _commit(repo, ref):
 def _functions(references, of, base_tables):
     """{"build", "name", "class", "lines"} of each classified function that references (contracts.contract_keys) name,
     once each: a resolved reference's symbol, and an unresolved one's identifier resolved through the base's identifiers
-    (base_tables(), contracts.symbol_tables), never read as a name.  of is {(build, name): classify.Row}."""
+    (base_tables(), contracts.symbol_tables), never read as a name.  of is {(build, name): classify.Row}, by the name
+    symbols.label gives a row."""
     out, seen = [], set()
     for ref in references:
         name = ref["name"]
         if ref["status"] == "unresolved":
             row, _sized = symbols.resolve(base_tables().get(ref["build"]), ref["written"])
-            name = None if row is None else row.name
+            name = None if row is None else symbols.label(row)
         r = of.get((ref["build"], name))
         if r is not None and (ref["build"], name) not in seen:
             seen.add((ref["build"], name))
@@ -142,12 +143,15 @@ def report(root, unit, base, head):
     gone = sorted(set(contracts.contract_files(root, unit, base)) - set(got))
     if not got and not gone and not before and not after:
         raise ValueError("%s has no symbol fact and no contract file at %s or %s" % (unit, base, head))
-    # each function by (build, name): the one the head has under that name, else the base's
+    # each function by (build, name), its name as symbols.label gives it: the one the head has under that name, else
+    # the base's
     of = {}
     for b, r in rows:
-        for n in r.names:
-            if r.head is not None or (b, n) not in of:
-                of[b, n] = r
+        for s in (x for x in (r.base, r.head) if x is not None):
+            for n in r.names:
+                key = b, symbols.label(s._replace(name=n))
+                if s is r.head or key not in of:
+                    of[key] = r
     blob = keys.object_ids(root, ["%s:%s" % (c, f) for f in got for c in (base, head)])
     lazy = {}
 

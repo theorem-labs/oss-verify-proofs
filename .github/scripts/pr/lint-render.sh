@@ -3,14 +3,15 @@ set -euo pipefail
 # the pinned .github/aw/actions-lock.json.  gh-aw reads actions-lock.json as its cache of the commit SHA of each
 # action's tag, writes those SHAs into review.lock.yml, and writes the cache back unchanged: a compile passes any SHA
 # that a change writes into both files, so actions-lock.json is held by its sha256 pin below.
-# pr.yml's lint step runs the base's copy of this script where that copy holds the pin of actions-lock.json (a line
-# that starts `actions_sha256=`), as each copy that compiles review.md does, and the head's copy where it holds none,
-# as main's copy before that compile, which rendered the other generated files alone.  So the pull request that brings
-# the compile runs it on itself, and once main holds it, a change cannot move a pin together with the file the pin
-# guards, since the change's own copy of the pin does not run.  The step reads the base's copy as text to choose, and
-# runs no code of the change to choose.  A move to another gh-aw version or another action SHA changes the pins here in
-# one pull request and the compiled files in the next.  The two pull requests merge one right after the other, because
-# between them every other pull request fails this check against the new pins.
+# The last step of pr.yml's lint_records job, "generated files equal their rendering", runs the base's copy of this
+# script where that copy holds the pin of actions-lock.json (a line that starts `actions_sha256=`), as each copy that
+# compiles review.md does, and the head's copy where it holds none, as main's copy before that compile, which rendered
+# the other generated files alone.  So the pull request that brings the compile runs it on itself, and once main holds
+# it, a change cannot move a pin together with the file the pin guards, since the change's own copy of the pin does
+# not run.  The step reads the base's copy as text to choose, and runs no code of the change to choose.  A move to
+# another gh-aw version or another action SHA changes the pins here in one pull request and the compiled files in the
+# next.  The two pull requests merge one right after the other, because between them every other pull request fails
+# this check against the new pins.
 # The pinned binary compiles a copy of the change's .github/ and .gitattributes, in a git repository of its own, as in
 # an author's checkout.  Then each file of the copy must hold the bytes it held before: the two files whole, and no
 # other file written or removed.  A check of gh-aw's hash lines alone passes a hand edit of a generated step.  gh-aw

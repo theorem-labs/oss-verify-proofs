@@ -17,10 +17,15 @@
 #             (pr.yml)
 #   TOOLS     the tools/ directory to run, as above
 #
-#   UNITS     the units whose build (statements and proofs) is checked;
+#   UNITS     the units whose build (statements, proofs and lemmas) is checked;
 #             PROOF_UNITS: those of them with a proof, as a JSON string (the
 #             plan job's proof_units through toJSON; "" when none has one, and
 #             null, a plan that does not say, is refused);
+#             LEMMA_UNITS: optional, those of them whose proof library lists
+#             its top lemmas (a whole program's, checked with --parts lemmas
+#             too), as a JSON string (the plan job's lemma_units through
+#             toJSON; null, a plan that does not say, is refused; unset or
+#             empty, as a caller that passes none, is none);
 #             PROJECTS: the projects whose binaries they and the counterexamples
 #             run on; CX_UNITS: the units whose counterexamples are run;
 #             FINDINGS: the units whose findings are run, including a finding
@@ -39,8 +44,8 @@
 #             that repository is public, since GitHub allows unauthenticated
 #             API requests 60 an hour per IP address
 #   CPUS      optional: the plan's `cpus` for this job (pack.job_cpus): the
-#             fewest CPUs tools/oft/proof-times.tsv gives any unit whose proofs
-#             it checks (the job's proof_units),
+#             fewest CPUs tools/oft/proof-times.tsv gives any unit whose proof
+#             library it builds (the union of the job's proof_units and lemma_units),
 #             where a unit measured to pass at the runner's full width asks
 #             for no limit at all.  The checker container gets that many CPUs;
 #             dune and the proof compiles run as many jobs as the container
@@ -69,14 +74,18 @@
 # project that may name a model (its bytes hold `semantics` or `images`) as the
 # filtered copy that unitpaths writes (--siblings-to: the text less its two
 # blocks, unitmodel.strip_model), which is what the key holds of it, so no check
-# reads another unit's model (OSSV-775, D6).  `oft check --facts-to` first
+# reads another unit's model (OSSV-775, D6).  The build view of a whole program
+# whose proof library names a dependency (proofs/lib/dependencies.yaml:
+# tools/oft/dependencies.py, dev/gateway-model) holds that dependency's folder,
+# as its key does, and no other unit's view holds it.  `oft check --facts-to` first
 # loads the facts of the whole tree and checks its rules, once, in a container
 # that mounts the tree read-only; each part's check then reads its unit's
 # facts with --facts-from, from a read-only mount of that unit's file alone.
 # Nothing a check writes outlives its container but its unit's view directory,
 # which is removed before the next view is made: no cache is shared between
-# units, and dune's is off.  The one file this script writes into WORK is a
-# proof library's lib/dune (step 1b), with these tools, before any view is made.
+# units, and dune's is off.  The files this script writes into WORK are a proof
+# library's lib/dune (step 1b) and a dependency's untracked dune file (step 1c),
+# with these tools, before any view is made.
 #
 # Every step fails loudly; `oft check` itself fails on a unit it examined
 # nothing in, and on a unit with no proof when it is asked for proofs, so a
@@ -92,12 +101,27 @@ set -euo pipefail
 # the real path: unitpaths refuses a view path under a symbolic link, and a mount follows one
 WORK="$(cd -- "$WORK" && pwd -P)"
 read -r -a units <<< "${UNITS:-}"
-proof_text="$(python3 -c 'import json, sys
-v = json.loads(sys.argv[1])
+# json_units NAME VALUE WHAT: the units the JSON string VALUE of the variable NAME holds (the plan's job field, as the
+# workflows pass it: toJSON), or a stop that says the plan does not say which units WHAT
+json_units() {
+  python3 -c 'import json, sys
+v = json.loads(sys.argv[2])
 if not isinstance(v, str):
-    sys.exit("PROOF_UNITS is %s, not a JSON string: the plan does not say which units have proofs" % json.dumps(v))
-print(v)' "$PROOF_UNITS")"
+    sys.exit("%s is %s, not a JSON string: the plan does not say which units %s" % (sys.argv[1], json.dumps(v),
+                                                                                   sys.argv[3]))
+print(v)' "$1" "$2" "$3"
+}
+# in_units NAME UNIT...: a stop when NAME names a unit that UNITS does not
+in_units() {
+  local u
+  for u in "${@:2}"; do
+    [[ " ${units[*]} " == *" $u "* ]] || { echo "$1 names $u, which UNITS does not" >&2; exit 1; }
+  done
+}
+proof_text="$(json_units PROOF_UNITS "$PROOF_UNITS" "have proofs")"
 read -r -a proof_units <<< "$proof_text"
+lemma_text="$(json_units LEMMA_UNITS "${LEMMA_UNITS:-\"\"}" "list top lemmas")"
+read -r -a lemma_units <<< "$lemma_text"
 read -r -a projects <<< "${PROJECTS:-}"
 read -r -a cx_units <<< "${CX_UNITS:-}"
 read -r -a finding_units <<< "${FINDINGS:-}"
@@ -105,9 +129,8 @@ if [ "${#units[@]}" -eq 0 ] && [ "${#cx_units[@]}" -eq 0 ] && [ "${#finding_unit
   echo "no units, counterexamples or findings to check" >&2
   exit 1
 fi
-for u in "${proof_units[@]}"; do
-  [[ " ${units[*]} " == *" $u "* ]] || { echo "PROOF_UNITS names $u, which UNITS does not" >&2; exit 1; }
-done
+in_units PROOF_UNITS "${proof_units[@]}"
+in_units LEMMA_UNITS "${lemma_units[@]}"
 # the projects whose unpatched binaries the findings run on
 read -r -a finding_projects <<< "$(printf '%s\n' "${finding_units[@]%%/*}" | sort -u | tr '\n' ' ')"
 fetch() { PYTHONPATH="$TOOLS" python3 -m oft.fetch --root "$WORK" "$@"; }
@@ -152,13 +175,17 @@ fi
 #     to the template does.  In a view the unit's proofs folder (either layout,
 #     layout.py) is a read-only mount, so that write is made here, on the host,
 #     by these tools, before the facts and the views; `oft check` then finds
-#     lib/dune as it renders it.  A library or a lib/dune that is not a plain
-#     directory or file, or that a symbolic link leads to, is left as it is:
-#     `oft check` refuses it.
-if [ "${#proof_units[@]}" -gt 0 ]; then
-  PYTHONPATH="$TOOLS" python3 - "$WORK" "${proof_units[@]}" <<'PY'
-import os, stat, sys
-from oft import facts, generate, layout
+#     lib/dune as it renders it (dependencies.write_if_changed, which follows
+#     no link, writes it, as it writes a dependency's dune file in step 1c).  A
+#     library or a lib/dune that is not a plain directory or file, or that a
+#     symbolic link leads to, is left as it is: `oft check` refuses it.  The
+#     libraries are those of PROOF_UNITS and LEMMA_UNITS: their checks build
+#     them.
+lib_units=("${proof_units[@]}" "${lemma_units[@]}")
+if [ "${#lib_units[@]}" -gt 0 ]; then
+  PYTHONPATH="$TOOLS" python3 - "$WORK" "${lib_units[@]}" <<'PY'
+import os, sys
+from oft import dependencies, facts, generate, layout
 root = sys.argv[1]
 namespace, opam_stem = facts.read_release_names(root)   # the names this tree's release.yaml gives its theories
 for unit in sys.argv[2:]:
@@ -170,22 +197,46 @@ for unit in sys.argv[2:]:
         # every component of the path a directory of its own, none reached through a link (root is a real path)
         if os.path.realpath(lib) != lib or not os.path.isdir(lib):
             continue
-        dune, want = os.path.join(lib, "dune"), generate.proof_lib_dune(namespace, opam_stem, p, hn).encode()
         try:
-            st = os.lstat(dune)
-        except FileNotFoundError:
-            st = None
-        if st is not None:
-            if not stat.S_ISREG(st.st_mode):
-                continue
-            if st.st_size == len(want):
-                with open(dune, "rb") as f:
-                    if f.read() == want:
-                        continue
-        fd = os.open(dune, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
-        with os.fdopen(fd, "wb") as f:
-            f.write(want)
-        print("%s: written as these tools render it, before the view is made" % os.path.join(rel, "dune"))
+            # the theory of each dependency its dependency file names (a whole program's: tools/oft/dependencies.py);
+            # a file that does not read is left to the unit's check, which refuses it
+            deps = dependencies.of_lib(root, rel)
+        except ValueError:
+            continue
+        dune, want = os.path.join(lib, "dune"), generate.proof_lib_dune(namespace, opam_stem, p, hn, deps).encode()
+        # None for a lib/dune that is not a plain file, left as it is
+        if dependencies.write_if_changed(dune, want):
+            print("%s: written as these tools render it, before the view is made" % os.path.join(rel, "dune"))
+PY
+fi
+
+# 1c. The dune file of each dependency a unit of UNITS names (its proof library's dependencies.yaml, a whole
+#     program's: tools/oft/dependencies.py), written by these tools before the facts and the views, as step 1b writes
+#     lib/dune: the unit's build view mounts the dependency's folder read-only, and `oft check` finds there the file
+#     as it renders it (check.render_dependencies; both write it by dependencies.write_dune, which follows no link).
+#     The file is never a tracked one (.gitignore names it, and keys.check_hand_dune refuses a tracked one that
+#     declares the dependency's theory).  A dependency's folder that is not a plain directory, or that a symbolic link
+#     leads to, and a dune path that is not a plain file, are left as they are, and so is a unit whose dependency file
+#     does not read: its view and its check refuse it.
+if [ "${#units[@]}" -gt 0 ]; then
+  PYTHONPATH="$TOOLS" python3 - "$WORK" "${units[@]}" <<'PY'
+import sys
+from oft import dependencies, facts, generate
+root = sys.argv[1]
+opam_stem = facts.read_release_names(root)[1]   # the core's package, which the stanza names, is of this stem
+named = set()
+for unit in sys.argv[2:]:
+    try:
+        named.update(dependencies.of_unit(root, unit))
+    except ValueError as e:
+        print("%s: %s; its check refuses it" % (unit, e))
+for dep in sorted(named):
+    try:
+        wrote = dependencies.write_dune(root, dep, generate.dependency_dune(dep, opam_stem))
+    except dependencies.DependencyError:
+        continue
+    if wrote:
+        print("%s: written as these tools render it, before the views are made" % dependencies.dune_path(dep))
 PY
 fi
 
@@ -332,9 +383,11 @@ if [ "${#units[@]}" -gt 0 ]; then
   fi
   echo "checker CPUs: ${CPUS:-0} asked (0: every CPU), $(nproc) on this runner, cpuset: ${cpuset[*]:-none}"
   for u in "${units[@]}"; do
-    # A unit the plan lists in proof_units is checked with its proofs; any other has only its statements to check.
+    # A unit the plan lists in proof_units is checked with its proofs, and one it lists in lemma_units with its top
+    # lemmas; any other has only its statements to check.
     parts=statements
-    [[ " ${proof_units[*]} " != *" $u "* ]] || parts=statements,proofs
+    [[ " ${proof_units[*]} " != *" $u "* ]] || parts+=,proofs
+    [[ " ${lemma_units[*]} " != *" $u "* ]] || parts+=,lemmas
     make_view build "$u" || { failed "$?"; continue; }
     docker run --rm --network none -u "$(id -u):$(id -g)" "${cpuset[@]}" "${stack[@]}" \
       -e HOME=/tmp -e DUNE_CACHE=disabled -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONSAFEPATH=1 \

@@ -1,12 +1,13 @@
 """How `oft plan` deals units into check jobs, from the minutes the sweep measured for each unit (sweep-times.tsv).
 
-A check job runs its units one after the other, and a unit with proofs takes from minutes to hours (no cache: a pull
-request saves none), while a unit without proofs takes seconds.  Dealt in name order, the heavy units piled up in a
-few jobs and those jobs hit the 6-hour limit.  So the units with proofs go first, longest first, each to the job with
-the least time so far (ties to the lowest index), and then the rest each to the job with the fewest units.  The result
-depends only on the units, the set with proofs, the job count and the two tables, so it is deterministic.
+A check job runs its units one after the other.  A unit whose proof library it builds (for a proof or a list of top
+lemmas) can take minutes to hours (no cache: a pull request saves none), while other units take seconds.  Dealt in
+name order, the heavy units piled up in a few jobs and those jobs hit the 6-hour limit.  So the units with proof-library
+work go first, longest first, each to the job with the least time so far (ties to the lowest index), and then the rest
+each to the job with the fewest units.  The result depends only on the units, the set whose proof libraries it builds,
+the job count and the two tables, so it is deterministic.
 
-A unit measured above CAP, and a unit with proofs the sweep has not measured at all, is dealt a job of its own.  An
+A unit whose proof library it builds gets a job of its own when the sweep measured it above CAP or not at all.  An
 unmeasured one counts as longer than any measured one, and never as a middling one: that is what lost shard 29 of
 run 42556340137 (2026-11-09).  Its longest unit takes 236 minutes, no table listed it, the packer gave it the
 listed median of 41, and the shard reached the 6-hour limit and was cancelled with no result.
@@ -16,22 +17,23 @@ release-gate measurements with later full-width runs on the build cluster.  Its 
 The build cluster's job sizing reads every row as a 32-vCPU figure (minutes * 60 * 32/n).  Those figures and the
 sweep's minutes are not interchangeable.  proof-times.tsv also supplies the `cpus` planning limits.
 
-A job also carries `cpus`, the CPUs its check may use: the fewest proof-times.tsv gives any of its units, where a unit
-at the column's largest value, the runner's full width (full_width), counts for no limit (job_cpus).  So the column
+A job also carries `cpus`, the CPUs its check may use: the fewest proof-times.tsv gives any unit whose proof library
+it builds, where a unit at the column's largest value, the runner's full width (full_width), counts for no limit
+(job_cpus).  So the column
 is a planning limit, not the width that a unit's run had.  A value under the full width is the CPUs measured to be
 safe on a 16-core 64 GB runner (leptonica/paintcmap_fuzzer ran out of memory at 16, and openssl/hashtable swapped);
 a row at the full width, as each row read from the build cluster is, sets no limit.  0 means every CPU the runner
 has, so a larger runner is never held to 16.  ci/check-units.sh gives the checker container that many CPUs.
-Since every unit of a limited job then runs on fewer CPUs, a proved unit the table limits gets a job with no other
-proved unit, while there are jobs enough for the rest.
+Since every unit of a limited job then runs on fewer CPUs, a proof-library unit the table limits gets a job with no
+other proof-library unit, while there are jobs enough for the rest.
 
-The cap reads the sweep's minutes too, and the build cluster's seconds where the sweep has no finished minutes
-(cluster_units): a unit no hosted job can check within HOSTED_CAP gets its verdict from the build cluster.  The
-rules, in order: a sweep reading over the cap, finished or cut, names the unit (too_long_for_hosted); a unit with no
-finished sweep reading is named when its longest build-cluster check on 16 CPUs or more, projected to the runner's 16
-(at_16), is over the cap, and a check on fewer counts as none, since it can show that 16 CPUs finish in time but not
-that they do not; any other unit stays on the hosted runner, a proved unit read by neither table in a job of its own
-(unmeasured), since nothing measured says it does not fit."""
+For units whose proof libraries it builds, the cap reads the sweep's minutes too, and the build cluster's seconds
+where the sweep has no finished minutes (cluster_units): a unit no hosted job can check within HOSTED_CAP gets its
+verdict from the build cluster.  The rules, in order: a sweep reading over the cap, finished or cut, names the unit
+(too_long_for_hosted); a unit with no finished sweep reading is named when its longest build-cluster check on 16 CPUs
+or more, projected to the runner's 16 (at_16), is over the cap, and a check on fewer counts as none, since it can show
+that 16 CPUs finish in time but not that they do not; any other unit stays on the hosted runner, a proof-library unit
+read by neither table in a job of its own (unmeasured), since nothing measured says it does not fit."""
 import math
 import os
 import re
@@ -291,21 +293,22 @@ def at_16(seconds, cpus):
     return seconds * cpus / HOSTED_CPUS if cpus > HOSTED_CPUS else seconds
 
 
-def cluster_units(proved, sweep=None, cluster=None, cap=HOSTED_CAP):
-    """{unit: reason}, in name order, for each unit of PROVED that a hosted job cannot be planned to check within
-    CAP minutes, so that its verdict comes from the build cluster.  SWEEP is the sweep's rows with their runs
-    (sweep_runs() when None) and CLUSTER the build cluster's readings (cluster_times() when None).  The rules, in
-    order: a unit too_long_for_hosted names, a reading over CAP whether its check finished or was cut, since a floor
-    over the cap settles it; then a unit with no finished sweep reading (none at all, or only cut ones, which are at
-    or under CAP here), whose longest build-cluster run on HOSTED_CPUS or more, projected to the runner by at_16, is
-    over CAP * 60 seconds.  A run on fewer CPUs counts as none (at_16 says why), so a unit with no other run is
-    decided as one with no build-cluster run.  No other unit is named: one that neither table reads stays on the
-    hosted runner in a job of its own (unmeasured), since nothing measured says it does not fit."""
+def cluster_units(libraries, sweep=None, cluster=None, cap=HOSTED_CAP):
+    """{unit: reason}, in name order, for each unit of LIBRARIES that a hosted job cannot be planned to check within
+    CAP minutes, so that its verdict comes from the build cluster.  LIBRARIES are the units whose proof library the
+    job builds, for a proof or a list of top lemmas.  SWEEP is the sweep's rows with their runs (sweep_runs() when None)
+    and CLUSTER the build cluster's readings (cluster_times() when None).  The rules, in order: a unit
+    too_long_for_hosted names, a reading over CAP whether its check finished or was cut, since a floor over the cap
+    settles it; then a unit with no finished sweep reading (none at all, or only cut ones, which are at or under CAP
+    here), whose longest build-cluster run on HOSTED_CPUS or more, projected to the runner by at_16, is over CAP * 60
+    seconds.  A run on fewer CPUs counts as none (at_16 says why), so a unit with no other run is decided as one with no
+    build-cluster run.  No other unit is named: one that neither table reads stays on the hosted runner in a job of its
+    own (unmeasured), since nothing measured says it does not fit."""
     rows = sweep_runs() if sweep is None else sweep
     cluster = cluster_times() if cluster is None else cluster
     over = set(too_long_for_hosted({u: (m, o) for u, (m, _run, o) in rows.items()}, cap))
     out = {}
-    for unit in sorted(proved):
+    for unit in sorted(libraries):
         if unit in over:
             minutes, run, outcome = rows[unit]
             out[unit] = ("its hosted check took %d minutes in run %s (%s), over the %d a hosted job may take"
@@ -401,10 +404,11 @@ def full_width(table):
     return max((row[2] for row in table.values()), default=0)
 
 
-def unmeasured(units, proved, measured):
-    """Those of units with proofs that `measured` gives no time, in name order: each is dealt a job of its own, and
-    `oft plan` names them, since a unit enrolled since the last sweep has no measured time yet."""
-    return sorted(u for u in units if u in proved and u not in measured)
+def unmeasured(units, libraries, measured):
+    """Those of UNITS in LIBRARIES that `measured` gives no time, in name order: each is dealt a job of its own, and
+    `oft plan` names them, since a unit enrolled since the last sweep has no measured time yet.  LIBRARIES are the units
+    whose proof library the job builds, for a proof or a list of top lemmas."""
+    return sorted(u for u in units if u in libraries and u not in measured)
 
 
 def jobs_needed(table, measured, cap=CAP, skip=()):
@@ -420,20 +424,21 @@ def jobs_needed(table, measured, cap=CAP, skip=()):
     return len(alone) + math.ceil(rest / cap)
 
 
-def shards(units, n, proved, table, measured, cap=CAP):
-    """units dealt into n lists (n >= 1, at most len(units) when units is not empty), each sorted.  First each unit in
-    `proved` that needs a job to itself, slowest first, when that leaves a job for the other proved units: one the
-    table gives fewer CPUs than its most, one `measured` puts above `cap`, and one `measured` does not time at all.
-    Then the other units in `proved` longest first, each to the job with the least time so far among the jobs not
-    given to one of those; then the rest each to the job with the fewest units, so no job is empty.  Where there are
-    not jobs enough for one each, no unit gets a job to itself and an untimed one counts as the longest timed one (an
-    untimed unit is never a middling one: see the module's docstring)."""
+def shards(units, n, libraries, table, measured, cap=CAP):
+    """units dealt into n lists (n >= 1, at most len(units) when units is not empty), each sorted.  LIBRARIES are the
+    units whose proof library the job builds, for a proof or a list of top lemmas.  First each unit in `libraries` that
+    needs a job to itself, slowest first, when that leaves a job for the other library units: one the table gives fewer
+    CPUs than its most, one `measured` puts above `cap`, and one `measured` does not time at all.  Then the other units in
+    `libraries` longest first, each to the job with the least time so far among the jobs not given to one of those;
+    then the rest each to the job with the fewest units, so no job is empty.  Where there are not jobs enough for one
+    each, no unit gets a job to itself and an untimed one counts as the longest timed one (an untimed unit is never a
+    middling one: see the module's docstring)."""
     full = full_width(table)
     longest = max(measured.values(), default=1)
     minutes = lambda u: measured.get(u, longest)
     # math.inf for an untimed unit: above any cap, and first among the units dealt a job of their own
     weight = lambda u: measured.get(u, math.inf)
-    alone = sorted((u for u in units if u in proved
+    alone = sorted((u for u in units if u in libraries
                     and ((u in table and table[u][2] < full) or weight(u) > cap)),
                    key=lambda u: (-weight(u), u))
     if len(alone) >= n:
@@ -443,19 +448,20 @@ def shards(units, n, proved, table, measured, cap=CAP):
     for i, u in enumerate(alone):
         out[i].append(u)
         load_[i] = math.inf
-    for u in sorted((u for u in units if u in proved and u not in alone), key=lambda u: (-minutes(u), u)):
+    for u in sorted((u for u in units if u in libraries and u not in alone), key=lambda u: (-minutes(u), u)):
         i = min(range(n), key=lambda j: (load_[j], j))
         out[i].append(u)
         load_[i] += minutes(u)
-    for u in sorted(u for u in units if u not in proved):
+    for u in sorted(u for u in units if u not in libraries):
         out[min(range(n), key=lambda j: (len(out[j]), j))].append(u)
     return [sorted(s) for s in out]
 
 
 def job_cpus(units, table):
-    """The CPUs a job may use, for the units whose proofs it checks (the plan passes only those: a unit checked for
-    its statements, counterexamples or findings alone never needs fewer): the fewest the table gives any of them, or 0
-    (every CPU) when it lists none of them or gives each of them the most it gives any unit, the runner's full width."""
+    """The CPUs a job may use, for UNITS, whose proof libraries it builds (for proofs or listed top lemmas).  The plan
+    passes only those: statements, counterexamples or findings alone never need fewer CPUs.  The result is the fewest
+    the table gives any of them, or 0 (every CPU) when it lists none of them or gives each of them the most it gives
+    any unit, the runner's full width."""
     full = full_width(table)
     fewest = min([table[u][2] for u in units if u in table], default=0)
     return 0 if fewest >= full else fewest

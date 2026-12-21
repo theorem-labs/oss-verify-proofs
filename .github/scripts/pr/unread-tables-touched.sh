@@ -98,6 +98,9 @@ if [ ! -s "$list/units" ]; then
   exit 0
 fi
 if [ "${#dirs[@]}" -gt 0 ]; then
+  if [ -e "$guard" ]; then
+    (cd head && python3 "$GITHUB_WORKSPACE/base/tools/publish/pr_checkout.py" unread-blobs "$list/units")
+  fi
   git -C head sparse-checkout add "${dirs[@]}"
 fi
 # the base's guard, which answered true above, checks the folders this leg added to the checkout

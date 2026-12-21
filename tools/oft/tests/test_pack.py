@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from oft import facts, pack
+from oft import pack
 from oft.tests import helpers
 from oft.tests.helpers import REPO, internal_paths
 
@@ -30,7 +30,7 @@ def tree_units():
     of no other unit.  So a release has the rows of fewer units than this repository.  In a release's tree a count of
     rows is the tree's own count (carried_readings); in this repository's tree (helpers.internal_paths) it is a fixed
     number."""
-    return frozenset("%s/%s" % (h.project.name, h.name) for h in facts.load(REPO).harnesses())
+    return frozenset("%s/%s" % (h.project.name, h.name) for h in helpers.load_whole().harnesses())
 
 
 def carried_readings():

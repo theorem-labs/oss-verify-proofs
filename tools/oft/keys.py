@@ -27,7 +27,10 @@ that part's check reads, so a part whose key has a recorded pass is not checked 
                     among them (_dune_path); of dune-project, what the project's build reads (dune_project); the
                     checker image the unit is checked in (unit_models: its harness.yaml's own when it names its own
                     model, else its project.yaml's, else release.yaml's, as unitmodel.py reads them); whether
-                    rocqchk runs
+                    rocqchk runs; for a whole program whose dependency file names a dependency
+                    (proofs/lib/dependencies.yaml, dependencies.py), the component dependency:<path>, that
+                    dependency's folder of Rocq files (dev/gateway-model/theories/), read at `change` as the unit's
+                    proofs are (dependencies.is_dependency_path), and for any other unit nothing of it
     counterexamples the unit's counterexamples folder; the runner image (runner_image: release.yaml's)
     findings        the unit's findings folder and its project's unpatched.yaml; the runner image
 
@@ -51,9 +54,10 @@ VERSION is 6 for Statements.v's code id, and keys.checker, which digests these t
 The proofs, counterexamples and findings are in either layout (layout.py): the proofs folder is proofs/<p>/<h>/ or
 projects/<p>/<h>/proofs/, and so on; a unit with one of them in both layouts has no key.  A part's components come
 from two commits: `facts`, the commit whose statements are checked, and `change`, the commit whose proofs,
-counterexamples and findings are checked (layout.is_change says which files those are).  They are one commit for a
-release; for any other change, pr.yml checks the base's statements with the change's proofs, counterexamples and
-findings.
+counterexamples and findings are checked (layout.is_change says which files those are, and
+dependencies.is_dependency_path which dependency's folder a unit's dependency file has read with them).  They are one
+commit for a release; for any other change, pr.yml checks the base's statements with the change's proofs,
+counterexamples, findings and dependencies.
 
 Each path's id is a digest of its entries (the mode, type, id and name of each, as git ls-tree gives them; a file's
 own entry) and a digest of the checkout attributes of its files (CHECKOUT_ATTRIBUTES), since a .gitattributes
@@ -106,7 +110,7 @@ import tempfile
 
 import yaml
 
-from . import facts, layout, names, paths, rocq, unitmodel, unitpaths
+from . import dependencies, facts, layout, names, paths, rocq, unitmodel, unitpaths
 
 # What each part's key holds by path is in unitpaths.py, which the views that CI checks each part in hold, too.
 PARTS = unitpaths.PARTS
@@ -600,8 +604,9 @@ def dune_project(repo, commit, projects, attrs, opam_stem):
 # The paths of a commit a key reads, as git ls-tree takes them: every root dune file among them, since a build key
 # holds the dune files of the unit's build path (_dune_path), and the rest of that path is under projects/ in the
 # new layout and under layout.OLD_TOPS in the old one, which keys() adds for the commit that carries a change's
-# proofs, counterexamples and findings.
-FACTS_PATHS = ("projects", "theories", "toolchain/allowed-axioms.txt") + layout.DUNE_FILES
+# proofs, counterexamples and findings; and each dependency's folder (dependencies.ROOTS), which a unit whose
+# dependency file names it reads at that commit too (unit_dependencies), so that Attributes.id does not refuse it.
+FACTS_PATHS = ("projects", "theories", "toolchain/allowed-axioms.txt") + layout.DUNE_FILES + dependencies.ROOTS
 
 
 def dune_path_files(project, harness):
@@ -696,14 +701,16 @@ def check_hand_dune(repo, facts, change=None):
     in the workspace first), or holds a stanza HAND_DUNE_STANZAS does not name (include, subdir, a library: what it
     brings in cannot be seen here).  Every file with a dune file's name that paths.is_gen does not call generated, but
     dune-project (dune_project): from change for what a change brings (layout.is_change: the proofs, counterexamples
-    and findings of either layout), and from facts elsewhere, each read with the namespace release.yaml names at the
-    commit it is read from (hand_theory)."""
+    and findings of either layout) and for a dependency's folder, which the key reads at change too
+    (dependencies.is_dependency_path), and from facts elsewhere, each read with the namespace release.yaml names at the
+    commit it is read from (hand_theory).  A dependency's dune file that oft check writes is untracked, so ls_tree
+    never lists it."""
     for commit, in_change in ((facts, False), (change or facts, True)):
         namespace = release_names(repo, commit)[0]
         allowed_theory = hand_theory(namespace)
         for _mode, _kind, _oid, path in ls_tree(repo, "-r", commit):
             if (path.rsplit("/", 1)[-1] not in layout.DUNE_FILES or path == "dune-project" or paths.is_gen(path)
-                    or layout.is_change(path) != in_change):
+                    or (layout.is_change(path) or dependencies.is_dependency_path(path)) != in_change):
                 continue
             allowed = THEORIES_DUNE_STANZAS if path == "theories/dune" else HAND_DUNE_STANZAS
             for form in _forms(git(repo, "show", "%s:%s" % (commit, path)), path):
@@ -772,6 +779,32 @@ def have_unit(repo, commit, units):
             if path in want and a_harness_folder(want[path], "%s %s %s" % (mode, kind, oid))}
 
 
+def unit_dependencies(repo, at, units):
+    """{unit: the dependencies its dependency file names} at the commit of the listing at (an Attributes), for each of
+    units that has one there (dependencies.parse of proofs/lib/dependencies.yaml in either layout), read by one git
+    and only when a unit has such a file.  NoKey, naming the file, for one that does not read and for one in both
+    layouts."""
+    held = {}
+    for unit in units:
+        unit_name(unit)   # NoKey, naming it, for a name that is no <project>/<harness>
+        try:
+            lib = dependencies.held_lib(unit, lambda rel: rel in at.entry)
+        except dependencies.DependencyError as e:
+            raise NoKey(str(e)) from None
+        if lib:
+            held[unit] = dependencies.path(lib)
+    blobs = blob_bytes(repo, ["%s:%s" % (at.commit, rel) for rel in held.values()])
+    out = {}
+    for unit, rel in held.items():
+        try:
+            out[unit] = dependencies.parse(blobs["%s:%s" % (at.commit, rel)][1].decode("utf-8"), rel)
+        except UnicodeDecodeError as e:
+            raise NoKey("%s at %s does not read: %s" % (rel, at.commit, e)) from None
+        except dependencies.DependencyError as e:
+            raise NoKey("%s at %s does not read: %s" % (rel, at.commit, e.why)) from None
+    return out
+
+
 def keys(repo, wanted, facts, change, tools, rocqchk=False):
     """{(unit, part): (key, {component: id})} for each (unit, part) in wanted, with the statements of commit facts,
     the proofs, counterexamples and findings of commit change, in either layout, and the checker of the tools at
@@ -782,8 +815,11 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
     (unitmodel.at_another_model: a harness at its own model is, though its project is not, and a sibling of it at its
     project's model is not) holds only the files of theories/ that compile at every model and theories/dune
     (unitpaths.theories_drop), all of theories/ that such a unit builds; at release.yaml's model it holds all of
-    theories/.  NoKey for a unit with what a part of it reads (its proofs, counterexamples or findings, or its project's
-    unpatched.yaml) in both layouts at change, for a unit whose harness.yaml, project.yaml or release.yaml the resolver
+    theories/.  A build of a unit whose dependency file at change names a dependency (unit_dependencies) holds that
+    dependency's folder at change too (dependency:<path>), and a unit that names none holds nothing of it.  NoKey for a
+    unit with what a part of it reads (its proofs, counterexamples or findings, or its project's
+    unpatched.yaml) in both layouts at change, for a dependency file that does not read at change, for a unit whose
+    harness.yaml, project.yaml or release.yaml the resolver
     refuses at facts (unit_models), and for a name that is a fuzz target's statement folder at neither commit (no_unit,
     by a_harness_folder: a folder under projects/<p>/ whose name is none of layout.NOT_A_HARNESS, so a typo, a harness
     nobody enrolled, a name that lands on a file of the project and one of the project's own reserved folders are each
@@ -795,22 +831,27 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
     runner = runner_image(repo, facts)
     attrs = {facts: Attributes(repo, facts, FACTS_PATHS + (layout.OLD_TOPS if change == facts else ()))}
     if change != facts:
-        attrs[change] = Attributes(repo, change, layout.OLD_TOPS + ("projects",))
+        attrs[change] = Attributes(repo, change, layout.OLD_TOPS + ("projects",) + dependencies.ROOTS)
     project = {p: _project(repo, facts, p, attrs[facts]) for p in projects}
     dune_ids = dune_project(repo, facts, projects, attrs[facts], release_names(repo, facts)[1])
     if any(part == "build" for _u, part in wanted):
         check_hand_dune(repo, facts, change)
     at = attrs[change]
+    # the dependencies each build names, in the dependency file of its proofs folder, read at change as that folder is
+    deps = unit_dependencies(repo, at, sorted({u for u, part in wanted if part == "build"}))
     code_ids = statement_ids(attrs[facts], {unitpaths.own(u, "build", layout.NEW)["harness"] for u in models})
     out = {}
     for unit, part in wanted:
         p, h = unit_name(unit)
         # component: (commit, root, the paths left out of it).  unitpaths.own gives each path in each layout: one that
         # a change brings (layout.is_change) is read at change, in the layout it has there (Attributes.either: NoKey
-        # for both), with what unitpaths.drop leaves out of it in that layout; every other path, the same in both
-        # layouts, is read at facts.
+        # for both), with what unitpaths.drop leaves out of it in that layout; a dependency's folder, which a build
+        # whose dependency file names it holds (dependencies.is_dependency_path), at change too, whole; every other
+        # path, the same in both layouts, is read at facts.
         try:
-            new, old = unitpaths.own(unit, part, layout.NEW), unitpaths.own(unit, part, layout.OLD)
+            unit_deps = deps.get(unit, ()) if part == "build" else ()
+            new = unitpaths.own(unit, part, layout.NEW, unit_deps)
+            old = unitpaths.own(unit, part, layout.OLD, unit_deps)
         except ValueError as e:
             raise NoKey(str(e)) from None
         no_unit(unit, new["harness"], facts, change, attrs)
@@ -819,6 +860,8 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
             if layout.is_change(rel):
                 own[name] = (change,) + at.either(unit, rel, old[name], unitpaths.drop(name, layout.NEW),
                                                  unitpaths.drop(name, layout.OLD))
+            elif dependencies.is_dependency_path(rel):
+                own[name] = (change, rel, ())
             else:
                 drop = unitpaths.drop(name, layout.NEW)
                 if name == "theories" and unit in elsewhere:
@@ -847,9 +890,11 @@ def key_of(comp):
 def wanted(tree):
     """[(unit, part)] of every part the tree has to check: build for a harness with published builds and a statement
     Statements.v carries (one whose every statement is withdrawn has none, and rules.check refuses one whose every
-    statement is withheld), counterexamples for one with a counterexample, findings for one with a finding."""
+    statement is withheld), or for a whole program with published builds, with a statement or none, since its check
+    compiles its images and its symbols (facts.Harness.whole_program); counterexamples for one with a counterexample,
+    findings for one with a finding."""
     out = {("%s/%s" % (h.project.name, h.name), "build") for h in tree.harnesses()
-           if h.builds() and any(st.rendered() for st in h.statements.values())}
+           if h.builds() and (h.whole_program() or any(st.rendered() for st in h.statements.values()))}
     out |= {(sid.rsplit("/", 1)[0], "counterexamples") for sid in tree.counterexamples}
     out |= {(f.unit, "findings") for f in tree.findings.values()}
     return sorted(out)

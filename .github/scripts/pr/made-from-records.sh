@@ -88,7 +88,7 @@ guard() {
 rc=0
 # First, for every unit to check and before any code of the change runs: its made_from.py files and its
 # made-from.tsv files under proofs/provenance/.  A made_from.py reads its record only at
-# proofs/provenance/evidence/licence/made-from.tsv (the job's comment says why).  So a made_from.py or a
+# proofs/provenance/evidence/licence/made-from.tsv (tools/oft/README.md, "made_from", says why).  So a made_from.py or a
 # made-from.tsv in any other directory fails here, and so does one of the two at evidence/licence/ without the
 # other.  This holds for both kinds of unit.  The step runs no made_from.py of a unit with such a file.  A
 # unit that holds neither file gets one line and no check.  The step keeps each other unit, which holds both

@@ -15,19 +15,26 @@ if [ "$KIND" = release ]; then
 else
   # This change's proofs, counterexamples and findings replace the base's, in either layout: each folder
   # proofs/, counterexamples/, findings/, projects/<p>/<h>/proofs/, projects/<p>/<h>/counterexamples/ and
-  # projects/<p>/<h>/findings/, and each projects/<p>/unpatched.yaml, that head or base has.  What the change
-  # deleted is deleted.  Nothing else under projects/ is copied: the statements stay the base's.
+  # projects/<p>/<h>/findings/, and each projects/<p>/unpatched.yaml, that head or base has.  So does the
+  # model's dev/gateway-model/theories/, which a whole program's proof library may name
+  # (tools/oft/dependencies.py): the key of such a unit holds the change's model, so its check reads that.
+  # What the change deleted is deleted.  Nothing else under projects/ is copied: the statements stay the
+  # base's.
   # The next step writes the tree's generated files, and a link would carry a write out of the tree; a link on
-  # the way to a folder under projects/ would have this copy take what it points at.
+  # the way to a folder under projects/, or at dev/ or dev/gateway-model/, would have this copy take what it
+  # points at.
   if [ -e head/projects ] || [ -L head/projects ]; then
     links="$(find head/projects -maxdepth 2 -type l)"
     [ -z "$links" ] || { echo "::error::symbolic links on the way to the change's folders: $links"; exit 1; }
   fi
+  for d in head/dev head/dev/gateway-model; do
+    [ ! -L "$d" ] || { echo "::error::symbolic links on the way to the change's folders: $d"; exit 1; }
+  done
   shopt -s nullglob
   declare -A roots=()
   for side in head base; do
     for r in "$side"/{proofs,counterexamples,findings} "$side"/projects/*/*/{proofs,counterexamples,findings} \
-             "$side"/projects/*/unpatched.yaml; do
+             "$side"/projects/*/unpatched.yaml "$side"/dev/gateway-model/theories; do
       if [ -e "$r" ] || [ -L "$r" ]; then roots["${r#"$side"/}"]=1; fi
     done
   done
