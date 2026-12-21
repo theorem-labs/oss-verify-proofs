@@ -6,10 +6,17 @@
 # and no other approval. So a change to a path below needs the approval of one member of either team, and a change
 # that touches none of them needs nobody.
 #
-# Only the agent files have an owner: every AGENTS.md, CLAUDE.md and SKILL.md, and every file under a skills/
-# directory, at any depth (.claude/skills/ and .github/review/skills/ among them), and this file
-# (dispatch://LINUX-2221/comment/c991b290-a827-47c9-bbe8-3d5f8ace4bfe). A release keeps public main's copy of this
-# file (`release keep-codeowners`).
+# Two kinds of file have an owner. The first is what every proof claims and may assume: the definitions under
+# theories/, each fuzz target's Statements.v, and toolchain/allowed-axioms.txt, which a change may not widen without
+# approval (dispatch://OSSV-129/ask/35de6a48-7173-430f-92c7-a09c9dbae148). The second is the agent files: every
+# AGENTS.md, CLAUDE.md and SKILL.md, and every file under a skills/ directory, at any depth (.claude/skills/ and
+# .github/review/skills/ among them), and this file
+# (dispatch://LINUX-2221/comment/c991b290-a827-47c9-bbe8-3d5f8ace4bfe). GitHub takes the last line whose pattern
+# matches a path, so the agent-file lines decide the owners of an agent file under theories/. A release keeps public
+# main's copy of this file (`release keep-codeowners`).
+/theories/ @theorem-labs/engineering @theorem-labs/research
+/projects/*/*/Statements.v @theorem-labs/engineering @theorem-labs/research
+/toolchain/allowed-axioms.txt @theorem-labs/engineering @theorem-labs/research
 **/AGENTS.md @theorem-labs/engineering @theorem-labs/research
 **/CLAUDE.md @theorem-labs/engineering @theorem-labs/research
 **/SKILL.md @theorem-labs/engineering @theorem-labs/research
