@@ -81,10 +81,10 @@ Definition asan_ubsan_halts : Prop :=
     the two write the same bytes and exit with the same status.  An ASan report
     aborts, so a proof shows that ASan reports nothing on any such input: no
     memory error that this build's ASan detects happens in the code it
-    instruments (the harness, MapServer and the driver, less the code the
-    harness README lists as uninstrumented).  Stated with abort() read as death
-    by SIGABRT rather than as a step the model does not cover; the statement
-    still forbids it.
+    instruments (the harness and MapServer, less the code the harness README
+    lists as uninstrumented).  Stated with abort() read as death by SIGABRT
+    rather than as a step the model does not cover; the statement still forbids
+    it.
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -103,7 +103,7 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, MapServer and the driver, less the code the harness README lists as
+    harness and MapServer, less the code the harness README lists as
     uninstrumented).  Stated with abort() read as death by SIGABRT rather than
     as a step the model does not cover; the statement still forbids it. *)
 Definition asan_ubsan_agrees : Prop :=

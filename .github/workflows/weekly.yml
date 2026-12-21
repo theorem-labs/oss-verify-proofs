@@ -161,7 +161,8 @@ jobs:
       matrix:
         job: ${{ fromJSON(needs.plan.outputs.plan) }}
     steps:
-      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/ (pr.yml's lint set):
+      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/ and a whole
+      # program's lib/top-lemmas.txt and lib/dependencies.yaml (pr.yml's lint set):
       # check-units.sh reads the facts of the whole tree once, and the check of a unit reads the library of that unit
       # alone (tools/oft/unitpaths.py).  The next step adds the library of each unit that this leg checks.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
@@ -175,9 +176,13 @@ jobs:
             !/proofs/*/*/lib/*
             /proofs/*/*/lib/dune
             /proofs/*/*/lib/Instances/
+            /proofs/*/*/lib/top-lemmas.txt
+            /proofs/*/*/lib/dependencies.yaml
             !/projects/*/*/proofs/lib/*
             /projects/*/*/proofs/lib/dune
             /projects/*/*/proofs/lib/Instances/
+            /projects/*/*/proofs/lib/top-lemmas.txt
+            /projects/*/*/proofs/lib/dependencies.yaml
       # Each library whole, with its blobs in one fetch, by the job's token that the checkout keeps in work/.git/config.
       # A unit is a fuzz target's name (tools/oft/schema.py), so its pattern names no other library.
       - name: the proof library of each unit that this leg checks
@@ -214,6 +219,7 @@ jobs:
           TOOLS: ${{ runner.temp }}/tools
           UNITS: ${{ matrix.job.check_units }}
           PROOF_UNITS: ${{ toJSON(matrix.job.proof_units) }}  # JSON: check-units.sh refuses null, a plan without it
+          LEMMA_UNITS: ${{ toJSON(matrix.job.lemma_units) }}  # JSON too: a whole program's top lemmas are checked
           PROJECTS: ${{ matrix.job.projects }}
           CX_UNITS: ${{ matrix.job.counterexamples }}
           FINDINGS: ${{ matrix.job.findings }}

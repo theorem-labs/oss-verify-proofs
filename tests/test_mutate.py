@@ -11,10 +11,18 @@ The tests hold that mutate.py:
   - takes its width as oft check does (tools/oft/check.py, _jobs: OFT_JOBS, else the cgroup's CPU quota, at most the
     CPUs it may run on), written out so that it runs with no PyYAML to import, and equal to _jobs wherever PyYAML is
     there to load oft.check; plans up to four copies at once that together run no more dune jobs than that width;
-    and main() builds at that plan (as many copies at once, and that many jobs each).
+    and main() builds at that plan (as many copies at once, and that many jobs each);
+  - with --part K/M, builds the unmutated copy and the mutations whose index in MUTATIONS is K modulo M, and no
+    other, so that the parts of each M share the mutations out once each; closes with its share's count
+    (`mutations caught: c of n kinds (part K/M)`); holds that a part with no mutation builds nothing and exits 0,
+    that with no --part it builds every mutation and closes with the count of them all (`mutations caught: c of n
+    kinds`), and that any other argument is a usage error (exit status 2).
 
 The stand-in dune runs no build: it appends its arguments to a log and fails, printing a `File "./<path>"` line, only
 for the target the test names.  So each test takes milliseconds and depends on no Rocq, no image and no clock.
+
+The tests of the parts fail against a mutate.py that takes no argument and builds every mutation whatever it is
+given; the one of the run with no --part passes there.
 """
 import contextlib
 import importlib.util
@@ -24,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -49,22 +58,28 @@ def load():
     return module
 
 
+def stand_in(test):
+    """A root for mutate.py (theories/, tests/, toolchain/ and dune-project), removed when test ends, and the stand-in
+    dune: (root, the environment that puts the stand-in first on PATH, the stand-in's log)."""
+    tmp = tempfile.mkdtemp(prefix="test-mutate-")
+    test.addCleanup(shutil.rmtree, tmp, True)
+    root = os.path.join(tmp, "root")
+    for d in ("theories", "tests", "toolchain"):
+        os.makedirs(os.path.join(root, d))
+    with open(os.path.join(root, "dune-project"), "w") as f:
+        f.write("(lang dune 3.0)\n")
+    bin_dir = os.path.join(tmp, "bin")
+    os.makedirs(bin_dir)
+    with open(os.path.join(bin_dir, "dune"), "w") as f:
+        f.write(DUNE)
+    os.chmod(os.path.join(bin_dir, "dune"), 0o755)
+    log = os.path.join(tmp, "dune.log")
+    return root, {"PATH": bin_dir + os.pathsep + os.environ.get("PATH", ""), "MUTATE_STUB_LOG": log}, log
+
+
 class Build(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="test-mutate-")
-        self.addCleanup(shutil.rmtree, self.tmp, True)
-        root = os.path.join(self.tmp, "root")
-        for d in ("theories", "tests", "toolchain"):
-            os.makedirs(os.path.join(root, d))
-        with open(os.path.join(root, "dune-project"), "w") as f:
-            f.write("(lang dune 3.0)\n")
-        bin_dir = os.path.join(self.tmp, "bin")
-        os.makedirs(bin_dir)
-        with open(os.path.join(bin_dir, "dune"), "w") as f:
-            f.write(DUNE)
-        os.chmod(os.path.join(bin_dir, "dune"), 0o755)
-        self.log = os.path.join(self.tmp, "dune.log")
-        self.env = {"PATH": bin_dir + os.pathsep + os.environ.get("PATH", ""), "MUTATE_STUB_LOG": self.log}
+        root, self.env, self.log = stand_in(self)
         self.mutate = load()
         self.mutate.ROOT = root
 
@@ -207,6 +222,105 @@ class Width(unittest.TestCase):
         self.assertEqual(rc, 0, out.getvalue())
         self.assertEqual(seen["workers"], [1])
         self.assertEqual(seen["jobs"], {1})
+
+
+class Parts(unittest.TestCase):
+    def setUp(self):
+        # mutate.py run as its usage line says, from a root that holds this repository's Shapes.v and
+        # ClassifierShapes.v, with the stand-in dune: every copy builds, so each mutation is MISSED and names its kind
+        self.root, self.env, self.log = stand_in(self)
+        for path in ("theories/Shapes.v", "theories/ClassifierShapes.v"):
+            shutil.copy2(os.path.join(REPO, path), os.path.join(self.root, path))
+        self.kinds = [kind for _, kind, _, _ in load().MUTATIONS]
+
+    def run_mutate(self, *args):
+        env = dict(os.environ, OFT_JOBS="2", **self.env)
+        env.pop("MUTATE_STUB_FAIL", None)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "mutate.py"), *args], cwd=self.root, env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+        calls = []
+        if os.path.exists(self.log):
+            with open(self.log) as f:
+                calls = f.read().splitlines()
+        return r.returncode, r.stdout.splitlines(), calls
+
+    def missed(self, lines):
+        return [l.split()[1] for l in lines if l.startswith("MISSED  ")]
+
+    def test_the_parts_of_m_share_the_mutations_out_once_each(self):
+        # For every M from 1 to one more than there are mutations: part K builds the base and the mutations whose index
+        # is K modulo M, and the M parts together build each mutation once.
+        mutate = load()
+        mutate.ROOT = REPO   # main() reads theories/Shapes.v and ClassifierShapes.v
+        self.assertEqual(len(set(self.kinds)), len(self.kinds), "a kind names its mutation")
+        lock = threading.Lock()
+
+        def build(label, texts, jobs):
+            with lock:
+                built.append(label)
+            return (True, [], "") if label == "base" else (False, ["theories/Premises.v"], "")
+
+        for m in range(1, len(self.kinds) + 2):
+            every = []
+            for k in range(m):
+                built = []
+                with mock.patch.object(mutate, "build", build), contextlib.redirect_stdout(io.StringIO()) as out:
+                    rc = mutate.main(["--part", "%d/%d" % (k, m)])
+                share = [kind for i, kind in enumerate(self.kinds) if i % m == k]
+                with self.subTest(part="%d/%d" % (k, m)):
+                    self.assertEqual(rc, 0, out.getvalue())
+                    self.assertCountEqual(built, (["base"] if share else []) + share)
+                every += [label for label in built if label != "base"]
+            with self.subTest(M=m):
+                self.assertCountEqual(every, self.kinds)
+
+    def test_a_part_builds_only_its_share_and_counts_it(self):
+        rc, lines, calls = self.run_mutate("--part", "1/3")
+        share = self.kinds[1::3]
+        self.assertEqual(rc, 1, lines)
+        self.assertEqual(lines[0], "PASS    unmutated copy builds", lines)
+        self.assertEqual(self.missed(lines), share, lines)
+        self.assertEqual(lines[-1], "mutations caught: 0 of %d kinds (part 1/3)" % len(share), lines)
+        # the unmutated copy and each of the share: theories/, then tests/
+        self.assertEqual(len(calls), 2 * (1 + len(share)), calls)
+
+    def test_no_part_builds_every_mutation_and_closes_with_the_count_of_them_all(self):
+        rc, lines, calls = self.run_mutate()
+        self.assertEqual(rc, 1, lines)
+        self.assertEqual(self.missed(lines), self.kinds, lines)
+        self.assertEqual(lines[-1], "mutations caught: 0 of %d kinds" % len(self.kinds), lines)
+        self.assertEqual(len(calls), 2 * (1 + len(self.kinds)), calls)
+
+    def test_a_part_with_no_mutation_builds_nothing(self):
+        n = len(self.kinds)
+        rc, lines, calls = self.run_mutate("--part", "%d/%d" % (n, n + 1))
+        self.assertEqual(rc, 0, lines)
+        self.assertEqual(lines, ["part %d/%d holds no mutation: there are %d kinds" % (n, n + 1, n)])
+        self.assertEqual(calls, [])
+
+    def test_any_other_argument_is_a_usage_error(self):
+        # main(argv) is what the script gives its arguments (sys.exit(main(sys.argv[1:]))): argparse ends it with exit
+        # status 2 before any build, here in this process, and once as the script, which then runs no dune
+        mutate = load()
+        mutate.ROOT = REPO   # where a main() that took the argument would read theories/ and go on to build
+        built = []
+
+        def build(label, texts, jobs):
+            built.append(label)
+            return True, [], ""
+
+        for args in (["--part"], ["--part", ""], ["--part", "3/3"], ["--part", "4/3"], ["--part", "0/0"],
+                     ["--part", "-1/3"], ["--part", "01/3"], ["--part", "1/03"], ["--part", "1/3x"], ["--part", "a/b"],
+                     ["--part", "1"], ["--parts", "0/1"], ["--par", "0/1"], ["0/1"]):
+            with self.subTest(args=args):
+                with mock.patch.object(mutate, "build", build), contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+                    mutate.main(args)
+                self.assertEqual(stopped.exception.code, 2)
+                self.assertEqual(built, [])
+        rc, lines, calls = self.run_mutate("--part", "3/3")
+        self.assertEqual(rc, 2, lines)
+        self.assertEqual(calls, [])
 
 
 if __name__ == "__main__":
