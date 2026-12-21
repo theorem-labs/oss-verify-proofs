@@ -9143,12 +9143,8 @@ TAG = "v2026.11.3"
 # payload names it (it carries no App id); and a person's
 PUBLISHER = {"login": "theorem-publisher[bot]", "type": "Bot", "id": 352244880}
 PERSON = {"login": "a-maintainer", "type": "User", "id": 4242}
-# The lines of the step's run that accept a tag that theorem-publisher pushed, and the lines after them that accept a
-# code owner's approval (APPROVAL_BLOCK): from their first comment up to the comment on PUBLISH_APP_ID, which
-# release.yml of internal main before OSSV-838 (as internal pull request 765 left it) held right after the check that
-# the commit is on main
-PUBLISHER_BLOCK = re.compile(r"^# A tag that theorem-publisher pushed is .*?(?=^# An empty PUBLISH_APP_ID)",
-                             re.M | re.S)
+# The sender check, before the code-owner check.
+PUBLISHER_BLOCK = re.compile(r"^# A tag that theorem-publisher pushed is .*?(?=^# The other evidence:)", re.M | re.S)
 # .github/CODEOWNERS of the public main, in its form: the last line whose pattern matches a path decides its owners
 CODEOWNERS = """\
 # Who must approve a change to this repository, and why.
@@ -9163,9 +9159,8 @@ skills/ @acme/engineering
 """
 # An owner that is an e-mail address, built from its parts so that no address is in this file's bytes
 EMAIL_OWNER = "someone" + "@" + "example.com"
-# The lines of the step's run that accept a code owner's approval: from their first comment up to the comment on
-# PUBLISH_APP_ID, which release.yml before them held right after the check that the commit is on main
-APPROVAL_BLOCK = re.compile(r"^# The other evidence: .*?(?=^# An empty PUBLISH_APP_ID)", re.M | re.S)
+# The code-owner check, before the project publishing check.
+APPROVAL_BLOCK = re.compile(r'^# The other evidence: .*?(?=^if ! \[\[ "\$PUBLISH_APP_ID")', re.M | re.S)
 
 
 def merged_pr(number=7, base="main", head=HEAD, merged=True):
@@ -9179,14 +9174,10 @@ def review(id, login="owner-one", state="APPROVED", commit=HEAD):
     return {"id": id, "user": {"login": login, "type": "User"}, "state": state, "commit_id": commit}
 
 
-def check_run(id, name="ossv-publish/checked", app=77, conclusion="success", status="completed", sha=HEAD):
+def check_run(id, name="ossv-publish/checked", app=5447700, conclusion="success", status="completed", sha=HEAD):
     """A check run as GitHub lists it for a commit."""
     return {"id": id, "name": name, "app": {"id": app}, "head_sha": sha, "status": status, "conclusion": conclusion,
             "output": {"title": "run %d" % id}}
-
-
-def gate_run(id, **kw):
-    return check_run(id, **dict({"name": "ossv-gate/publish", "app": 5447700}, **kw))
 
 
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
@@ -9196,11 +9187,8 @@ class ReleaseCheckRunTest(StandIn):
     OSSV-838): the push event's sender, read from the event's payload, is its bot user theorem-publisher[bot], of type
     Bot and user id 352244880.  Or the tagged commit is the head of a pull request merged into main, and a code owner
     of release.yaml, by .github/CODEOWNERS on main, approved that pull request at exactly that commit.  Or the newest
-    check run on exactly the tagged commit passed, of those the publishing workflow makes (ossv-publish/checked, by the
-    App PUBLISH_APP_ID names: the OSS Verify App 5447700) and of those the publishing gate makes (ossv-gate/publish, by
-    App 5447700).  The step reads them in that order.  The cases set PUBLISH_APP_ID to another App's id, so the two
-    pairs stay apart; an empty one trusts only the gate's runs, so a tag with no gate run fails closed.  A person
-    pushed the tag, and the tagged commit is the head of no merged pull request, unless a case says otherwise."""
+    project publishing check on exactly the tagged commit passed (ossv-publish/checked by App 5447700).
+    A person pushed the tag, and the tagged commit is the head of no merged pull request, unless a case says otherwise."""
 
     def setUp(self):
         super().setUp()
@@ -9214,25 +9202,21 @@ class ReleaseCheckRunTest(StandIn):
         with open(os.path.join(self.api, endpoint.replace("/", "_") + suffix), "w") as f:
             json.dump(value, f)
 
-    def publish(self, runs=(), app_id="77", on_main="identical", answers=None, pulls=(), reviews=None,
+    def publish(self, runs=(), app_id=None, on_main="identical", pulls=(), reviews=None,
                 codeowners=CODEOWNERS, sender=PERSON, rerun_by=None, step=None):
         """The step, or STEP (a copy of it), against a stand-in GitHub whose main has the tagged commit as `on_main`
-        says and whose check runs on it are `runs`, with PUBLISH_APP_ID set to app_id: (its exit status, its output).
-        With answers, each call of the check-runs list gets the next of them in turn, the last one staying: a list of
-        runs, or "error", a failed call (the step asks for the publishing App's pair first, when it asks for it, then
-        for the gate's).  The tagged commit's pull requests are `pulls` ("error": a failed call), the reviews of each
-        are reviews[number] (a list of pages, or "error"), and .github/CODEOWNERS on main is `codeowners` (None: no
-        such file).  The run is the run of the push of TAG whose sender is SENDER (a user as the event's payload
-        names it, or None for no sender), with the contexts and the variables that GitHub gives it: each env value is
-        read from them, and the event's payload is a file of its own.  With rerun_by, the run is attempt 2, which that
-        person started: GitHub keeps the event and github.actor, and github.triggering_actor names that person."""
+        says and whose check runs on it are `runs` ("error": a failed read): (its exit status, its output). With app_id,
+        override the workflow's configured App. The tagged commit's pull requests are `pulls` ("error": a failed call),
+        the reviews of each are reviews[number] (a list of pages, or "error"), and .github/CODEOWNERS on main is
+        `codeowners` (None: no such file). SENDER is the user in the push event for TAG (None: no sender).
+        The step reads its environment from the GitHub contexts. The event's payload is a separate file.
+        With rerun_by, that person starts attempt 2: GitHub keeps the event and github.actor, and
+        github.triggering_actor names that person."""
         for name in os.listdir(self.api):   # the answers and the calls of an earlier call of this test
             os.remove(os.path.join(self.api, name))
         self.answer("repos/%s/compare/main...%s" % (REPOSITORY, HEAD), {"status": on_main})
-        listed = "repos/%s/commits/%s/check-runs" % (REPOSITORY, HEAD)
-        for suffix, answer in ([(".json", list(runs))] if answers is None else
-                               [(".%d.json" % n, a) for n, a in enumerate(answers, 1)]):
-            self.answer(listed, answer if answer == "error" else {"check_runs": answer}, suffix)
+        self.answer("repos/%s/commits/%s/check-runs" % (REPOSITORY, HEAD),
+                    runs if runs == "error" else {"check_runs": list(runs)})
         self.answer("repos/%s/commits/%s/pulls" % (REPOSITORY, HEAD), pulls if pulls == "error" else list(pulls))
         for number, pages in (reviews or {}).items():
             endpoint = "repos/%s/pulls/%d/reviews" % (REPOSITORY, number)
@@ -9253,7 +9237,9 @@ class ReleaseCheckRunTest(StandIn):
                               "triggering_actor": triggering, "run_attempt": attempt}}
         step = step or self.step
         env = {name: helpers.gh_text(helpers.gh_value(value, context)) for name, value in step["env"].items()}
-        env.update(PUBLISH_APP_ID=app_id, GITHUB_REPOSITORY=REPOSITORY, GITHUB_SHA=HEAD, GITHUB_REF=event["ref"],
+        if app_id is not None:
+            env["PUBLISH_APP_ID"] = app_id
+        env.update(GITHUB_REPOSITORY=REPOSITORY, GITHUB_SHA=HEAD, GITHUB_REF=event["ref"],
                    GITHUB_REF_NAME=TAG, GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=event_path, GITHUB_ACTOR=actor,
                    GITHUB_TRIGGERING_ACTOR=triggering, GITHUB_RUN_ATTEMPT=attempt, RUNNER_TEMP=self.dir)
         rc, out, _ = self.run_step(step["run"], env)
@@ -9265,33 +9251,27 @@ class ReleaseCheckRunTest(StandIn):
         return self.publish(**dict(dict(pulls=[merged_pr()], reviews={7: [[review(70)]]}), **kw))
 
     def assertNeedsACheckRun(self, **kw):
-        """publish(**KW) with no check run fails, as a tag with no evidence does; with a gate run it passes."""
+        """publish(**KW) with no check run fails; with a passing project publishing check it passes."""
         rc, out = self.publish(**kw)
         self.assertEqual(rc, 1, out)
         self.assertIn("no code owner of release.yaml approved a pull request merged into main at %s" % HEAD, out)
         self.assertIn("::error::no check run passed %s" % HEAD, out)
-        rc, out = self.publish([gate_run(10)], **kw)
+        rc, out = self.publish([check_run(10)], **kw)
         self.assertEqual(rc, 0, out)
-        self.assertIn("ossv-gate/publish check run 10 (App 5447700)", out)
+        self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
         return out
 
-    def test_an_api_error_on_either_pair_fails_closed(self):
-        """A failed call is no answer.  With the publishing App's call failing, the gate's older pass must not decide:
-        a newer ossv-publish/checked run may have withdrawn it.  A failed gate call fails as well, with or without the
-        variable."""
-        for app_id, answers in (("77", ["error", [gate_run(10)]]), ("77", [[check_run(10)], "error"]),
-                                ("", ["error"])):
-            with self.subTest(app_id=app_id, answers=answers):
-                rc, out = self.publish(app_id=app_id, answers=answers)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("HTTP 502", out)
-                self.assertNotIn("the publishing check passed", out)
+    def test_an_api_error_on_the_project_check_fails_closed(self):
+        rc, out = self.publish(runs="error")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("HTTP 502", out)
+        self.assertNotIn("the publishing check passed", out)
 
     def test_a_publish_app_id_that_is_not_a_number_is_refused(self):
         """The variable goes into the API's query: anything but an App id is refused before any check run is read."""
-        for app_id in ("abc", "77 ", "77&app_id=5447700", "-1"):
+        for app_id in ("", "abc", "77 ", "77&app_id=5447700", "-1"):
             with self.subTest(app_id=app_id):
-                rc, out = self.publish([check_run(10), gate_run(11)], app_id=app_id)
+                rc, out = self.publish([check_run(10)], app_id=app_id)
                 self.assertEqual(rc, 1, out)
                 self.assertIn("not an App id", out)
                 self.assertNotIn("the publishing check passed", out)
@@ -9299,39 +9279,31 @@ class ReleaseCheckRunTest(StandIn):
     def test_a_passing_run_of_the_publishing_app_publishes(self):
         rc, out = self.publish([check_run(10)])
         self.assertEqual(rc, 0, out)
-        self.assertIn("ossv-publish/checked check run 10 (App 77)", out)
+        self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
 
-    def test_a_passing_run_of_the_gate_publishes_with_or_without_the_variable(self):
-        for app_id in ("77", ""):
-            with self.subTest(app_id=app_id):
-                rc, out = self.publish([gate_run(10)], app_id=app_id)
-                self.assertEqual(rc, 0, out)
-                self.assertIn("ossv-gate/publish check run 10 (App 5447700)", out)
-
-    def test_with_the_variable_unset_and_no_gate_run_it_fails_closed(self):
-        """No App id to trust: a run named ossv-publish/checked counts for nothing, whichever App made it."""
-        for runs in ([], [check_run(10)], [check_run(10, app=5447700)]):
-            with self.subTest(runs=runs):
-                rc, out = self.publish(runs, app_id="")
+    def test_retired_checks_do_not_authorize_publication_or_override_the_project_check(self):
+        for name in ("ossv-gate/publish", "ossv-gate/citations"):
+            with self.subTest(name=name):
+                rc, out = self.publish([check_run(20, name=name)])
                 self.assertEqual(rc, 1, out)
-                self.assertIn("::error::", out)
-                self.assertIn("PUBLISH_APP_ID is not set", out)
+                self.assertIn("::error::no check run passed %s" % HEAD, out)
+                rc, out = self.publish([check_run(10), check_run(20, name=name, conclusion="failure")])
+                self.assertEqual(rc, 0, out)
+                self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
 
     def test_a_run_of_another_name_app_or_commit_does_not_count(self):
         for runs in ([check_run(10, app=78)], [check_run(10, name="ossv-publish/other")],
-                     [gate_run(10, app=77)], [check_run(10, sha="d" * 40)], [gate_run(10, sha="d" * 40)]):
+                     [check_run(10, sha="d" * 40)]):
             with self.subTest(runs=runs):
                 rc, out = self.publish(runs)
                 self.assertEqual(rc, 1, out)
                 self.assertIn("::error::", out)
 
-    def test_the_newest_run_of_either_decides(self):
-        """Either side can withdraw a pass by creating a newer run; one still running is no pass."""
-        for runs, want in (([gate_run(10), check_run(11, conclusion="failure")], 1),
-                           ([check_run(10, conclusion="failure"), gate_run(11)], 0),
-                           ([check_run(12), gate_run(11, conclusion="failure")], 0),
+    def test_the_newest_run_of_the_project_check_decides(self):
+        """A newer run can withdraw a pass. A run still in progress is no pass."""
+        for runs, want in (([check_run(10), check_run(11, conclusion="failure")], 1),
                            ([check_run(10), check_run(12, conclusion=None, status="in_progress")], 1),
-                           ([gate_run(10), gate_run(9, conclusion="failure")], 0)):
+                           ([check_run(10), check_run(9, conclusion="failure")], 0)):
             with self.subTest(runs=runs):
                 rc, out = self.publish(runs)
                 self.assertEqual(rc, want, out)
@@ -9378,9 +9350,9 @@ class ReleaseCheckRunTest(StandIn):
                 self.assertIn("not by theorem-publisher[bot]: a code owner's approval of %s or a check run must pass it"
                               % HEAD, out)
                 self.assertIn("::error::no check run passed %s" % HEAD, out)
-                rc, out = self.publish([gate_run(10)], sender=sender)
+                rc, out = self.publish([check_run(10)], sender=sender)
                 self.assertEqual(rc, 0, out)
-                self.assertIn("ossv-gate/publish check run 10 (App 5447700)", out)
+                self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
 
     def test_a_theorem_publisher_tag_on_a_commit_that_is_not_on_main_is_refused(self):
         for status in ("ahead", "diverged"):
@@ -9390,11 +9362,9 @@ class ReleaseCheckRunTest(StandIn):
                 self.assertIn("is not on main", out)
                 self.assertNotIn("pushed %s" % TAG, out)
 
-    def test_c20_negative_control_release_yml_before_c20_refuses_a_theorem_publisher_tag(self):
-        """Check c20's negative control: release.yml of internal main before OSSV-838 (as internal pull request 765
-        left it) counts a check run alone.  Its step's run is this run without PUBLISHER_BLOCK.  It refuses
-        theorem-publisher's tag with no check run, so the case above that accepts that tag fails there.  It still
-        passes a check run."""
+    def test_c20_negative_control_without_the_sender_check_refuses_a_theorem_publisher_tag(self):
+        """Without the sender check, theorem-publisher's tag needs independent evidence.
+        This run has no code owner approval. It fails without a check run and passes with one."""
         run, found = PUBLISHER_BLOCK.subn("", self.step["run"])
         self.assertEqual(found, 1, "the step has no block that reads the push event's sender")
         old = dict(self.step, run=run)
@@ -9510,7 +9480,7 @@ class ReleaseCheckRunTest(StandIn):
                         ("read .github/CODEOWNERS on main", dict(pulls=[merged_pr()], reviews={7: [[review(70)]]},
                                                                  codeowners=None))):
             with self.subTest(why):
-                rc, out = self.publish([gate_run(10)], **kw)
+                rc, out = self.publish([check_run(10)], **kw)
                 self.assertEqual(rc, 1, out)
                 self.assertIn("::error::could not " + why, out)
                 self.assertNotIn("the publishing check passed", out)

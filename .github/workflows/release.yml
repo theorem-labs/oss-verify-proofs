@@ -12,8 +12,7 @@
 # (the rows of `./oft fetch --all --list` whose first field is the tag): the
 # publishing workflow of the internal repository makes it, or a maintainer, or
 # the enrollment workflow's upload (tools/enroll/upload) for a project's
-# archives.  The tag is pushed on a commit of main once that commit passed the
-# publishing check.  This workflow publishes it only if
+# archives. This workflow publishes the release only if
 #   - the tag is v<release> or v<release>-src, for the release that
 #     release.yaml at the tag describes;
 #   - the tagged commit is on main, and the publishing check passed exactly
@@ -34,11 +33,9 @@
 # attaches no file and needs no draft: this workflow creates its v<release>
 # when there is none, and it has no v<release>-src.
 #
-# The publishing check runs outside this repository, on the whole commit, before
-# the commit is pushed here.  It passes the commit with one check run on it,
-# made by a GitHub App: ossv-publish/checked by the publishing workflow and,
-# until the gate's publish path retires, ossv-gate/publish by the gate, both
-# with the OSS Verify App 5447700.  The newest check run of the two decides.
+# The project publishing workflow checks the whole commit outside this
+# repository and writes ossv-publish/checked on it with the OSS Verify App
+# (App 5447700). The newest check run with that name and App decides.
 #
 # A platform release is checked outside this repository too, on the whole
 # release commit, before the commit is pushed here.  The workflow that makes it
@@ -146,12 +143,9 @@ jobs:
           # creates one check run of a fixed name on it, with its own GitHub App.  Only a check run of that name made by
           # that App counts: a check run is bound to the App whose token created it, and any account or workflow with
           # write access can create one of any name (a workflow's token creates it as the github-actions App), so the
-          # name alone proves nothing.  Two such pairs count: the publishing workflow's, and, until the gate's publish
-          # path retires, the gate's; both are the OSS Verify App's (publish.yml says how it mints its token).
+          # name alone proves nothing. The project publishing workflow (publish.yml) writes this check.
           PUBLISH_CHECK: ossv-publish/checked
           PUBLISH_APP_ID: "5447700"
-          GATE_CHECK: ossv-gate/publish
-          GATE_APP_ID: "5447700"
           # A tag that theorem-publisher pushed needs no check run (a platform release, above).  The push event's
           # payload names its sender, the App's bot user, by login, type and user id.  The push event carries no App
           # id.  A re-run of this workflow's run keeps that event, so a person's re-run of the run of such a tag still
@@ -168,8 +162,8 @@ jobs:
           set -euo pipefail
           # The check run is the evidence, not a run of this repository's workflows: pr.yml's and release-check.yml's
           # runs of a push check what that push changes, and a run can be cancelled or stopped by a runner limit while
-          # the commit it would have checked is the one the publishing check passed.  The newest check run of the two
-          # pairs on the commit decides, so either can withdraw a pass by creating another.
+          # the commit it would have checked is the one the publishing check passed. A newer run of that check
+          # can withdraw an earlier pass.
           on_main="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)"
           case "$on_main" in
             identical|behind) ;;
@@ -234,37 +228,21 @@ jobs:
             done < "$RUNNER_TEMP/approvals.tsv"
           fi
           echo "no code owner of $OWNED_PATH approved a pull request merged into main at $GITHUB_SHA, its head: a check run must pass $GITHUB_SHA"
-          # An empty PUBLISH_APP_ID trusts no publishing App, and one that is no App id is refused: either fails closed.
-          unset_note=
-          if [ -z "$PUBLISH_APP_ID" ]; then
-            unset_note="; PUBLISH_APP_ID is not set, so only $GATE_CHECK (App $GATE_APP_ID) counts"
-            echo "::warning::PUBLISH_APP_ID is not set: only the gate's $GATE_CHECK check run (App $GATE_APP_ID) counts"
-          elif ! [[ "$PUBLISH_APP_ID" =~ ^[0-9]+$ ]]; then
+          if ! [[ "$PUBLISH_APP_ID" =~ ^[0-9]+$ ]]; then
             echo "::error::PUBLISH_APP_ID is '$PUBLISH_APP_ID', not an App id"; exit 1
           fi
-          # every check run of one name and App on exactly this commit: "<id> <name> <App> <status> <conclusion>
-          # <title>", tab-separated
-          runs() {
-            NAME="$1" APP="$2" gh api --paginate \
-              "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$1&app_id=$2&filter=all&per_page=100" \
-              --jq '.check_runs[] | select(.name == env.NAME and (.app.id | tostring) == env.APP
-                                         and .head_sha == env.GITHUB_SHA)
-                    | [.id, .name, (.app.id | tostring), .status, .conclusion // "none", .output.title // ""] | @tsv'
-          }
-          # Both pairs into one list, each call a command of its own: a failed call fails the step, since no answer is no
-          # pass (one pair's older pass must not decide while the other's newer run is unread).  Then the newest (the
-          # highest id) decides.
-          : > "$RUNNER_TEMP/check-runs.tsv"
-          if [ -n "$PUBLISH_APP_ID" ]; then
-            runs "$PUBLISH_CHECK" "$PUBLISH_APP_ID" >> "$RUNNER_TEMP/check-runs.tsv" || {
+          # Read every run of this check on the tagged commit. A failed read cannot authorize publication.
+          gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$PUBLISH_CHECK&app_id=$PUBLISH_APP_ID&filter=all&per_page=100" \
+            --jq '.check_runs[] | select(.name == env.PUBLISH_CHECK and (.app.id | tostring) == env.PUBLISH_APP_ID
+                                       and .head_sha == env.GITHUB_SHA)
+                  | [.id, .name, (.app.id | tostring), .status, .conclusion // "none", .output.title // ""] | @tsv' \
+            > "$RUNNER_TEMP/check-runs.tsv" || {
               echo "::error::could not list the $PUBLISH_CHECK check runs (App $PUBLISH_APP_ID) on $GITHUB_SHA: no answer is no pass; re-run this workflow"; exit 1; }
-          fi
-          runs "$GATE_CHECK" "$GATE_APP_ID" >> "$RUNNER_TEMP/check-runs.tsv" || {
-            echo "::error::could not list the $GATE_CHECK check runs (App $GATE_APP_ID) on $GITHUB_SHA: no answer is no pass; re-run this workflow"; exit 1; }
           newest="$(LC_ALL=C sort -t $'\t' -k1,1nr "$RUNNER_TEMP/check-runs.tsv" | awk 'NR == 1')"
           IFS=$'\t' read -r id name app status conclusion title <<< "$newest"
           if [ "${status:-}" != completed ] || [ "${conclusion:-}" != success ]; then
-            echo "::error::no check run passed $GITHUB_SHA: the newest $PUBLISH_CHECK (App ${PUBLISH_APP_ID:-unset}) or $GATE_CHECK (App $GATE_APP_ID) check run on it is ${id:+$name $id, }${status:-missing}${conclusion:+ $conclusion}${title:+ ($title)}$unset_note; $PUBLISHER_LOGIN did not push $GITHUB_REF_NAME; and no code owner of $OWNED_PATH approved $GITHUB_SHA in a pull request merged into main; publish this commit again, then re-run this workflow"
+            echo "::error::no check run passed $GITHUB_SHA: the newest $PUBLISH_CHECK (App $PUBLISH_APP_ID) check run on it is ${id:+$name $id, }${status:-missing}${conclusion:+ $conclusion}${title:+ ($title)}; $PUBLISHER_LOGIN did not push $GITHUB_REF_NAME; and no code owner of $OWNED_PATH approved $GITHUB_SHA in a pull request merged into main; publish this commit again, then re-run this workflow"
             exit 1
           fi
           echo "the publishing check passed $GITHUB_SHA: $name check run $id (App $app): $title"

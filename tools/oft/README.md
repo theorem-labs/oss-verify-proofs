@@ -1214,10 +1214,10 @@ run checks nothing again: queue_run skips plan, lint and every job after them, w
 main-gate still run, as they always do, and pass by naming those merge queue runs (required's step
 for it).  A queue that merges several groups in one push (the ruleset's max_entries_to_merge) brings
 one such commit per group, each on the one before it.  What this repository's CI says of such a
-commit is then queue_run's conditions alone: never loosen them.  Publishing is decided elsewhere:
-release.yml tags a commit only when the newest check run on exactly it of the publishing workflow
-(ossv-publish/checked) or, until the gate's publish path retires, of the gate (ossv-gate/publish),
-both by GitHub App 5447700, passed, which is evidence of its own and not a run of this workflow.
+commit is then queue_run's conditions alone: never loosen them. The release workflow has its own
+checks. A release can rely on a tag push from the `theorem-publisher` App, a code owner's approval
+at the exact tagged head of a pull request merged into main, or a successful result from the
+newest `ossv-publish/checked` check run on the tagged commit by the OSS Verify App (App 5447700).
 Any other push (one with a commit no merge queue run passed on its parent, as a push past the queue,
 or one to a main with no queue, as on theorem-labs/oss-verify-proofs) is checked by its own diff, as
 below; on theorem-labs/oss-verify-proofs its harnesses are left to release-check.yml (above).
