@@ -49,8 +49,7 @@ PATHS = [".github/workflows/rocq-dev.yml", "dev/stream/bin/" + DRIVER]
 TYPES = ["opened", "synchronize", "reopened", "ready_for_review"]
 CRON = "41 3 * * 6"
 # The three units of the rehearsal (D20): one with no proof, one narrow, and one wide whose time in
-# tools/oft/proof-times.tsv is under 30 minutes.  zlib/checksum_fuzzer has 12 minutes, but its binaries are in a
-# release with no public download URL.
+# tools/oft/proof-times.tsv is under 30 minutes.
 REHEARSAL = [{"unit": "expat/xml_parse_fuzzer_UTF-8", "part": "build"},
              {"unit": "libdiginet/fuzz_frame", "part": "build"},
              {"unit": "double-conversion/string_to_double_fuzzer", "part": "build"}]

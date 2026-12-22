@@ -414,21 +414,34 @@ def cmd_revisions(a):
 
 
 def cmd_symbols(a):
-    return symbols.run(_root(a), a.unstripped, a.stripped, a.lines, a.harness, a.build, out=sys.stdout)
+    return symbols.run(_root(a), a.unstripped, a.stripped, a.lines, a.harness, a.build, out=sys.stdout,
+                       map_path=a.map)
 
 
 def cmd_lines(a):
     return symbols.run_lines(_root(a), a.unstripped, a.stripped, a.lines, a.harness, a.build, out=sys.stdout)
 
 
-def _binary_fact_options(p):
-    """The options of `oft symbols` and `oft lines`, which each write a fact of one build from its unstripped twin."""
+def _binary_fact_options(p, symbols=False):
+    """The options of `oft symbols` (symbols) and `oft lines`, which each write a fact of one build from its unstripped
+    twin.  `oft symbols` also writes a whole program's fact, which needs the link map and may have no line table."""
     p.add_argument("--unstripped", required=True, metavar="U",
                    help="the build's unstripped twin, the same link without --strip-all, which has the symbol table")
     p.add_argument("--stripped", required=True, metavar="S",
                    help="the build's published binary, whose sha256 harness.yaml pins")
-    p.add_argument("--lines", required=True, metavar="L",
-                   help="the output of `llvm-dwarfdump --debug-line U`, run in the toolchain image of release.yaml")
+    if symbols:
+        p.add_argument("--lines", metavar="L",
+                       help="the output of `llvm-dwarfdump --debug-line U`, run in the toolchain image of "
+                            "release.yaml; a fuzz target needs it, and a whole program with no line table takes none "
+                            "(each function's lines are then -)")
+        p.add_argument("--map", metavar="M",
+                       help="lld's link map of the build (ld.lld -Map=M), which gives each function its object file: "
+                            "a whole program (harness.yaml's whole_program: true) needs it, and a fuzz target takes "
+                            "none")
+    else:
+        p.add_argument("--lines", required=True, metavar="L",
+                       help="the output of `llvm-dwarfdump --debug-line U`, run in the toolchain image of "
+                            "release.yaml")
     p.add_argument("--harness", required=True, metavar="PROJECT/HARNESS")
     p.add_argument("--build", required=True, choices=schema.BUILDS)
 
@@ -720,7 +733,7 @@ def main(argv=None):
 
     sy = sub.add_parser("symbols", help="write a build's symbol fact, projects/<p>/<h>/symbols/<build>.tsv, from its "
                                         "unstripped twin")
-    _binary_fact_options(sy)
+    _binary_fact_options(sy, symbols=True)
     sy.set_defaults(fn=cmd_symbols)
 
     li = sub.add_parser("lines", help="write the line fact of a build without UBSan, projects/<p>/<h>/lines/"

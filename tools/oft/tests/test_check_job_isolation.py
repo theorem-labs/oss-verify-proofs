@@ -597,6 +597,9 @@ STORE_REFS = ("refs/heads/main", "refs/heads/x", QUEUE_REF, "refs/pull/1/merge")
 # unit)
 PLAN_OUTPUTS = {"lint_files_left_out": "false", "made_from": "true", "repository_lint": "true", "controls": "true",
                 "private_ids": "true", "units": "1", "hold": "none"}
+# The keys job's outputs that start pr.yml's check (Dispatch issue OSSV-1029 moved oft plan into that job): a plan of
+# one unit with a leg of check, checked here, and no draft
+KEYS_OUTPUTS = {"units": "1", "plan": '[{"index": 0}]', "checked_elsewhere": "false", "draft_legs": "[]"}
 # GitHub's startsWith(), which ignores case, as test_pr_archive_check.py gives it: the one function the if: and env:
 # values these tests read call beside those of helpers.gh_value and test_facts_review_gate.evaluate
 STORE_FUNCTIONS = {"startsWith": lambda text, start: gh_text(text).lower().startswith(gh_text(start).lower())}
@@ -605,7 +608,8 @@ STORE_FUNCTIONS = {"startsWith": lambda text, start: gh_text(text).lower().start
 # that repository, and in the internal one every run (OSSV-1117's D1); EVERY, every run; QUEUE, a merge queue group
 # (pr.yml's private_ids, whose job runs there alone: Dispatch issue OSSV-636); MAIN, a push to main and a run by hand
 # (release-check.yml has no pull request trigger); SAVED, the runs on which git_objects keeps a store (store_saved).
-# The lint job's step after its restore is a row too: it reads the store, under an if: of its own.
+# The lint job's step after its restore is a row too: it reads the store, under an if: of its own.  Each row's runs are
+# read under each plan of STORE_PLANS (T6 says why a plan with no checkout_filter checks out the whole tree).
 GUARDED, EVERY, QUEUE, MAIN, SAVED = "guarded", "every", "queue", "main", "saved"
 STORE_RESTORES = {
     ("pr.yml", "lint", "git_objects"): GUARDED,
@@ -619,6 +623,30 @@ STORE_RESTORES = {
     ("images.yml", "git_objects", "is today's store kept already"): SAVED,
     ("images.yml", "git_objects_used", "the store the save job kept"): SAVED,
 }
+# T4's plans, each read over PLAN_OUTPUTS: (its outputs, the route it stands for, the rows that run on no run under
+# it).  The plan's lint_gate writes checkout_filter blob:none where the base's guard (tools/publish/checkout_inputs.py)
+# narrows the checkouts (tools/publish/tests/test_checkout_inputs.py holds that answer); made_from, check and controls
+# then check out their sparse sets blobless, fetch the blobs of their own sets alone (pr_checkout.py) and restore on no
+# run (Dispatch issue OSSV-1029).  It writes lint_files_left_out true for a pull request's or a merge queue group's lint
+# that reads only the changed files, and lint's restore and the step after it then run on no run
+# (test_workflow_verdicts.LintChangedOnlyTest and LintChangedOnlyDeletedProofFileTest hold that answer for each kind of
+# change).  The first plan, PLAN_OUTPUTS alone, is a base with no guard and a lint that reads every file.
+STORE_PLANS = (
+    ({}, "", frozenset()),
+    ({"checkout_filter": "blob:none", "lint_files_left_out": "true"},
+     " for a plain change under the base's guard (checkout_filter blob:none, lint_files_left_out true)",
+     frozenset({("pr.yml", "made_from", "git_objects"), ("pr.yml", "check", "git_objects"),
+                ("pr.yml", "controls", "git_objects"), ("pr.yml", "lint", "git_objects"),
+                ("pr.yml", "lint", "the object store this checkout starts from")})),
+    ({"checkout_filter": "blob:none"},
+     " for a change to a file every verdict reads, or to a proof file's provenance, under the base's guard "
+     "(checkout_filter blob:none, lint_files_left_out false)",
+     frozenset({("pr.yml", "made_from", "git_objects"), ("pr.yml", "check", "git_objects"),
+                ("pr.yml", "controls", "git_objects")})),
+    ({"lint_files_left_out": "true"},
+     " for a plain change on a base with no guard (no checkout_filter, lint_files_left_out true)",
+     frozenset({("pr.yml", "lint", "git_objects"), ("pr.yml", "lint", "the object store this checkout starts from")})),
+)
 # T4's pull requests of the public repository, as GitHub's API gave them on 2026-12-03 to the command beside each
 # (but #55's login, which its comment names), where JQ='{number, user: {login: .user.login}, author_association, head:
 # {ref: .head.ref, repo: {full_name: .head.repo.full_name, fork: .head.repo.fork}}, base: {ref: .base.ref}} |
@@ -669,9 +697,11 @@ STORE_KEEPERS = {
                                    "request",
 }
 # T6: the jobs of the workflows a pull request or a merge queue group starts that check out the whole tree, each after
-# a restore of the store.  check, controls and made_from among them: their checkout's filter and sparse-checkout are
-# the plan's outputs, which a base with no guard (tools/publish/checkout_inputs.py) leaves empty, so that each checks
-# out the whole tree there, as before (plan-lint-gate.sh)
+# a restore of the store.  check, controls and made_from among them, check and made_from in each leg of their matrices
+# (Dispatch issue OSSV-1029): their checkout's filter and sparse-checkout are the plan's outputs, which a base
+# with no guard (tools/publish/checkout_inputs.py) leaves empty, so that each checks out the whole tree there, as
+# before (plan-lint-gate.sh); made_from, check and controls restore there alone, where the plan writes no
+# checkout_filter (T4)
 WHOLE_TREE_JOBS = ("pr.yml/check", "pr.yml/controls", "pr.yml/lint", "pr.yml/made_from", "pr.yml/private_ids",
                    "pr.yml/whole_tree_lint")
 
@@ -779,32 +809,33 @@ class GitObjectsStoreTest(unittest.TestCase):
         needs = job.get("needs") or []
         return [needs] if isinstance(needs, str) else list(needs)
 
-    def scope(self, job, github):
+    def scope(self, job, github, plan=None):
         """The contexts an if: of JOB reads on the run of GITHUB: each job it needs passed, the plan with
-        PLAN_OUTPUTS."""
+        PLAN_OUTPUTS, over which PLAN ({output: value}) writes its own, and the keys job with KEYS_OUTPUTS."""
+        outputs = {"plan": {**PLAN_OUTPUTS, **(plan or {})}, "keys": KEYS_OUTPUTS}
         return {"github": github,
-                "needs": {n: {"result": "success", "outputs": PLAN_OUTPUTS if n == "plan" else {}}
-                          for n in self.needs(job)}}
+                "needs": {n: {"result": "success", "outputs": dict(outputs.get(n, {}))} for n in self.needs(job)}}
 
-    def job_runs(self, workflow, name, github):
-        """Whether job NAME of WORKFLOW runs on the run of GITHUB: the workflow's on: starts it and the job's if: holds,
-        and, when that if: calls no status function, each job it needs runs."""
+    def job_runs(self, workflow, name, github, plan=None):
+        """Whether job NAME of WORKFLOW runs on the run of GITHUB, the plan's outputs as scope gives them with PLAN:
+        the workflow's on: starts it and the job's if: holds, and, when that if: calls no status function, each job it
+        needs runs."""
         if not self.starts(workflow, github):
             return False
         job = self.job(workflow, name)
         condition = job.get("if")
-        if not STATUS_CALL.search(str(condition or "")) and not all(self.job_runs(workflow, n, github)
+        if not STATUS_CALL.search(str(condition or "")) and not all(self.job_runs(workflow, n, github, plan)
                                                                     for n in self.needs(job)):
             return False
-        return condition is None or self.holds(condition, self.scope(job, github))
+        return condition is None or self.holds(condition, self.scope(job, github, plan))
 
-    def step_runs(self, workflow, name, index, github):
-        """Whether the step INDEX of job NAME of WORKFLOW runs on the run of GITHUB: the job runs, and the step's if:
-        holds, each step before it having passed."""
+    def step_runs(self, workflow, name, index, github, plan=None):
+        """Whether the step INDEX of job NAME of WORKFLOW runs on the run of GITHUB, the plan's outputs as scope gives
+        them with PLAN: the job runs, and the step's if: holds, each step before it having passed."""
         job = self.job(workflow, name)
         condition = job["steps"][index].get("if")
-        return self.job_runs(workflow, name, github) and (condition is None
-                                                          or self.holds(condition, self.scope(job, github)))
+        return self.job_runs(workflow, name, github, plan) and (
+            condition is None or self.holds(condition, self.scope(job, github, plan)))
 
     def git_objects_step(self, name):
         """(index, step, where): images.yml/git_objects's one step named NAME, and where the file has it."""
@@ -978,12 +1009,16 @@ class GitObjectsStoreTest(unittest.TestCase):
         verdict the change's own code decides already, on every run; private_ids, whose verdict the change's own
         private-ids decides, in a merge queue group, where its job's if: runs it alone; release-check.yml's check on a
         push to main and on a run by hand; images.yml's two jobs where git_objects saves.  A restore the table does not
-        name fails, so that a new one is classified before it lands."""
+        name fails, so that a new one is classified before it lands.  Each row is read over each route of STORE_PLANS:
+        under the first, a base with no guard and a lint that reads every file, it runs on those runs; under each other
+        route it runs on the same runs but where that route names it, and then on none.  So each route is the others'
+        control."""
         wrong = []
         for workflow, name, i, s in self.store_restores():
             if (workflow, name, label(s, i)) not in STORE_RESTORES:
                 wrong.append("%s: %s/%s's step %r restores the object store, and STORE_RESTORES does not say where it "
                              "may" % (self.at(workflow, "jobs", name, "steps", i), workflow, name, label(s, i)))
+        self.assertLessEqual(set().union(*(rows for _plan, _under, rows in STORE_PLANS)), set(STORE_RESTORES))
         events = store_events()
         for (workflow, name, step), row in STORE_RESTORES.items():
             steps = self.job(workflow, name).get("steps") or []
@@ -993,11 +1028,13 @@ class GitObjectsStoreTest(unittest.TestCase):
                                                                      workflow, name, len(found), step))
                 continue
             for what, github, admitted in events:
-                runs = self.step_runs(workflow, name, found[0], github)
-                if runs != store_admits(row, github, admitted):
-                    wrong.append("%s: %s/%s's step %r %s on %s" % (
-                        self.at(workflow, "jobs", name, "steps", found[0]), workflow, name, step,
-                        "runs" if runs else "does not run", what))
+                for plan, under, narrowed in STORE_PLANS:
+                    runs = self.step_runs(workflow, name, found[0], github, plan)
+                    want = store_admits(row, github, admitted) and (workflow, name, step) not in narrowed
+                    if runs != want:
+                        wrong.append("%s: %s/%s's step %r %s on %s%s" % (
+                            self.at(workflow, "jobs", name, "steps", found[0]), workflow, name, step,
+                            "runs" if runs else "does not run", what, under))
         self.assertEqual(wrong, [], "where the object store is restored:\n" + "\n".join(wrong))
 
     def test_the_jobs_that_restore_the_store_for_a_pull_request_or_a_push_hold_no_secret_write_scope_or_id_token(self):

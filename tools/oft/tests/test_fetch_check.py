@@ -18,14 +18,16 @@ import types
 import unittest
 from unittest import mock
 
-from oft import check, facts, fetch, generate, layout, plan, port, rules, schema, symbols, unitmodel, unitpaths, yamlio
+from oft import (check, dependencies, facts, fetch, generate, layout, names, plan, port, rules, schema, symbols,
+                 unitmodel, unitpaths, yamlio)
 from oft.tests import test_binary_code
-from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN,
-                               OWN_RECIPE, OWN_YAML, PUB_YAML, PUBLIC, REPO, SIB, SIB_YAML, Tree, TreeCopy,
-                               add_findings, fork_build, gh_text, gh_value, git_commit, git_repo, later_release,
-                               name_harness_model, older_shape, own_recipe, pub_fixture, recipe_built_zlib,
-                               recipe_only_rebuild, rename_namespace, tree, with_record,
-                               with_scripts)
+from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN, OWN_RECIPE,
+                               OWN_YAML, PROGRAM, PROGRAM_HARNESS, PROGRAM_LEMMA, PROGRAM_MODEL, PROGRAM_MODEL_FILES,
+                               PROGRAM_PROJECT, PROGRAM_SHAPE, PROGRAM_UNIT, PROGRAM_UNTIL_STOPPED, PUBLIC, PUB_YAML,
+                               REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, edit, fork_build, gh_text, gh_value,
+                               git_commit, git_repo, later_release, name_harness_model, older_shape, own_recipe,
+                               program_binary, program_lib, program_tree, pub_fixture, recipe_built_zlib,
+                               recipe_only_rebuild, rename_namespace, tree, unread_reads, with_record, with_scripts)
 
 HAVE_ZSTD = shutil.which("zstd") is not None
 PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
@@ -54,23 +56,36 @@ def make_release(t, assets, members=None, tamper=None, padding=0):
         t.put_yaml(os.path.join(h.dir, "harness.yaml"), y)
     if tamper:
         files = tamper(files)
+    pack_release(t, "projects/zlib/project.yaml", members or files, os.path.join(assets, "zlib-bin.tar"), padding)
+    return files
+
+
+def pack_release(t, project_yaml, members, tar, padding=0):
+    """Pack members ({name: bytes}) as the tar at the path tar, padding zero bytes after its end-of-archive blocks,
+    compress it with zstd to tar + .zst, the release asset, and pin that archive's bytes and SHA-256 in the
+    project.yaml at project_yaml; then render."""
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w") as tf:
-        for name, data in (members or files).items():
+        for name, data in members.items():
             info = tarfile.TarInfo(name)
             info.size = len(data)
             tf.addfile(info, io.BytesIO(data))
-    tar = os.path.join(assets, "zlib-bin.tar")
     with open(tar, "wb") as f:
         f.write(raw.getvalue() + b"\0" * padding)
     subprocess.run(["zstd", "-q", "-f", "--rm", tar], check=True)
-    arc = tar + ".zst"
-    p = t.yaml("projects/zlib/project.yaml")
-    p["assets"]["bin"]["bytes"] = os.path.getsize(arc)
-    p["assets"]["bin"]["sha256"] = facts.sha256_file(arc)
-    t.put_yaml("projects/zlib/project.yaml", p)
+    p = t.yaml(project_yaml)
+    p["assets"]["bin"].update(bytes=os.path.getsize(tar + ".zst"), sha256=facts.sha256_file(tar + ".zst"))
+    t.put_yaml(project_yaml, p)
     assert t.generate() == 0, t.last_output
-    return files
+
+
+def program_release(t, assets):
+    """Pack the toy's binary as its project's release asset in assets, and pin the archive in its project.yaml, as
+    make_release does for zlib's: check-units.sh then fetches the toy's binaries from it."""
+    os.makedirs(assets, exist_ok=True)
+    tar = os.path.join(assets, t.yaml(PROGRAM_PROJECT)["assets"]["bin"]["file"][:-len(".zst")])
+    pack_release(t, PROGRAM_PROJECT, {"prog/" + rec["file"]: program_binary("toy.stripped")
+                                      for rec in t.yaml(PROGRAM_HARNESS)["builds"].values()}, tar)
 
 
 JSON_PLAIN = "projects/json/bin/fuzzer-parse_bjdata/fuzzer-parse_bjdata.plain"
@@ -343,14 +358,39 @@ def fake_docker(tl, d):
     tl.put("docker", 'exec "%s" "%s" "$@"\n' % (sys.executable, script))
 
 
+def check_units(tl, d, root, **env):
+    """Run check-units.sh over the tree at root with a docker that runs oft here (fake_docker), its log in d and its
+    release assets in d/assets (where make_release or program_release put them), for the projects zlib unless env gives
+    PROJECTS; env gives the rest of the job (UNITS, PROOF_UNITS, ...) and may change any of these: (the completed
+    process, the docker calls)."""
+    log = os.path.join(d, "check-units.log")
+    open(log, "w").close()
+    fake_docker(tl, d)
+    tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ, **dict(dict(
+        WORK=root, TOOLS=os.path.dirname(tools), PROJECTS="zlib", CX_UNITS="", FINDINGS="",
+        ASSETS=os.path.join(d, "assets"), PYDEPS=d, GITHUB_REPOSITORY="example/proofs", CHECK_UNITS_LOG=log,
+        PYTHONDONTWRITEBYTECODE="1"), **env))
+    r = subprocess.run(["bash", os.path.join(tools, "ci", "check-units.sh")], env=env, capture_output=True, text=True)
+    with open(log) as f:
+        return r, f.read()
+
+
+def docker_mounts(calls, unit):
+    """{mount point: its source} of the docker run of unit's build in calls, check_units' docker calls."""
+    line = next(l for l in calls.splitlines() if " --facts-from /facts %s --parts " % unit in l)
+    return dict(reversed(m.split(":", 1)) for m in re.findall(r"-v (\S+)", line))
+
+
 # Stands in for `rocq compile .../Defined.v` (check.check_defined): each name in the tuple oft_listed must be the
-# Definition of a statement in the harness's Statements.v (the source beside the -Q mapping of its _build directory);
+# Definition of a statement in the harness's Statements.v (the source beside the -Q mapping of its _build directory,
+# not the core's nor a dependency's: tools/oft/dependencies.py);
 # one stated by Axiom or Parameter, or closed by Admitted, is an axiom Print Assumptions lists, as the kernel's does.
 DEFINED_STUB = r'''import re, sys
 args = sys.argv[1:]
 src = None
 for i, a in enumerate(args[:-2]):
-    if a == "-Q" and args[i + 2] not in ("OssFuzzTheorems.Core", "OftDefined"):
+    if a == "-Q" and args[i + 2] not in ("OssFuzzTheorems.Core", "OftDefined", "GatewayModel"):
         src = args[i + 1].replace("/_build/default/", "/")
 listed = re.search(r"Definition oft_listed := \((.*)\)\.", open(args[-1]).read()).group(1)
 try:
@@ -369,6 +409,59 @@ for name in (t.strip().lstrip("@") for t in listed.split(",")):
 # Defined.v prints its assumptions with Redirect "assumptions": into assumptions.out in the compile's working directory
 with open("assumptions.out", "w") as f:
     f.write("Axioms:\n" + "\n".join(axioms) + "\n")
+'''
+
+# the outputs Rocq 9.2 wrote for the wrapper of fixtures/program/README.md, which LEMMA_STUB answers with
+ASSUMPTIONS = os.path.join(PROGRAM, "assumptions")
+# Stands in for `rocq compile .../Wrapper.v` of check.check_lemmas, as the kernel answers it: the module each wrapper
+# requires is the library's file beside the -Q mapping of its _build directory (as DEFINED_STUB reads Statements.v),
+# and each `Redirect "<out>" Print Assumptions <name>.` line, read in order, writes <out>.out in the compile's working
+# directory with what Rocq 9.2 printed for a lemma of that kind (ASSUMPTIONS): a lemma closed by Qed or Defined that
+# names proof_irrelevance prints axiom.out, any other closed.out; one closed by Admitted, or declared by Axiom or
+# Parameter, prints admitted.out with its own name.  A name the file does not define fails as missing.err does, on its
+# line; a lemma whose text holds `(* overflows the stack *)` fails on its line as Rocq's Stack_overflow does; a module
+# the library does not have fails on the Require line.
+LEMMA_STUB = r'''import os, re, sys
+args = sys.argv[1:]
+wrapper = args[-1]
+text = open(wrapper).read().split("\n")
+module = re.fullmatch(r"Require (\S+)\.", text[0]).group(1)
+src = None
+for i, a in enumerate(args[:-1]):
+    if a == "-Q" and module.startswith(args[i + 2] + "."):
+        src = os.path.join(args[i + 1].replace("/_build/default/", "/"),
+                           *module[len(args[i + 2]) + 1:].split(".")) + ".v"
+if src is None or not os.path.isfile(src):
+    sys.stderr.write('File "%s", line 1, characters 8-%d:\nError: Unable to locate library\n%s (while searching for a '
+                     '.vos file).\n\n' % (wrapper, 8 + len(module), module))
+    sys.exit(1)
+body = open(src).read()
+def captured(name):
+    return open(os.path.join(os.environ["ASSUMPTIONS"], name), newline="").read()
+for n, line in enumerate(text, 1):
+    m = re.fullmatch(r'Redirect "([^"]+)" Print Assumptions (\S+)\.', line)
+    if not m:
+        continue
+    out, name = m.groups()
+    open(out + ".out", "w").close()   # Redirect makes the file before the command runs (missing.out)
+    lemma = name.rsplit(".", 1)[1]
+    d = re.search(r"^(Lemma|Theorem|Definition|Axiom|Parameter) %s\b(.*?)(?=^(?:Lemma|Theorem|Definition|Axiom|Parameter"
+                  r"|From) |\Z)" % re.escape(lemma), body, re.M | re.S)
+    if d is None:
+        sys.stderr.write(captured("missing.err").replace('"./Wrapper.v", line 6', '"%s", line %d' % (wrapper, n))
+                         .replace("Lib.L.nothere", name))
+        sys.exit(1)
+    if "(* overflows the stack *)" in d.group(2):
+        sys.stderr.write('File "%s", line %d, characters 0-%d:\nError: Stack overflow.\n\n' % (wrapper, n, len(line)))
+        sys.exit(1)
+    if d.group(1) in ("Axiom", "Parameter") or "Admitted." in d.group(2):
+        said = captured("admitted.out").replace("Lib.L.admitted_one", name)
+    elif "proof_irrelevance" in d.group(2):
+        said = captured("axiom.out")
+    else:
+        said = captured("closed.out")
+    with open(out + ".out", "w", newline="") as f:
+        f.write(said)
 '''
 
 
@@ -827,6 +920,20 @@ class Tools:
             return f.read()
 
 
+def lemma_tools(d, **kw):
+    """Tools in d, on PATH, with LEMMA_STUB answering the compile of each lemmas wrapper."""
+    tl = Tools(d, **kw)
+    os.environ["PATH"] = tl.bin + os.pathsep + os.environ["PATH"]
+    stub = os.path.join(d, "lemma_stub.py")
+    with open(stub, "w") as f:
+        f.write(LEMMA_STUB)
+    tl.put("rocq", 'echo "rocq $*" >> "%s"\n'
+                   'case "$*" in *Defined.v) exec python3 "%s" "$@" ;; esac\n'
+                   'case "$*" in *Wrapper.v) ASSUMPTIONS="%s" exec python3 "%s" "$@" ;; esac\n'
+                   'exit 0\n' % (tl.log, os.path.join(d, "defined_stub.py"), ASSUMPTIONS, stub))
+    return tl
+
+
 # The proofs of zlib/checksum_fuzzer's statements plain_halts and plain_halts_may_fail that most of oft check's tests
 # give the fixture (add_proof): each a theorem of True, which the stand-in tools compile and prove (Tools)
 PLAIN_HALTS_PROOF = "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n"
@@ -1044,19 +1151,9 @@ class CheckCase:
         self.assertNotIn("dune build", tl.calls())
 
     def _check_units(self, t, tl, **env):
-        """Run check-units.sh over t with a docker that runs oft here; (the completed process, the docker calls)."""
-        log = os.path.join(self.d.name, "check-units.log")
-        open(log, "w").close()
-        fake_docker(tl, self.d.name)
-        tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        env = dict(os.environ, WORK=t.root, TOOLS=os.path.dirname(tools), PROJECTS="zlib", CX_UNITS="", FINDINGS="",
-                   ASSETS=os.path.join(self.d.name, "assets"),  # ready() and prepared() put the release asset here
-                   PYDEPS=self.d.name, GITHUB_REPOSITORY="example/proofs",
-                   CHECK_UNITS_LOG=log, PYTHONDONTWRITEBYTECODE="1", **env)
-        r = subprocess.run(["bash", os.path.join(tools, "ci", "check-units.sh")], env=env, capture_output=True,
-                           text=True)
-        with open(log) as f:
-            return r, f.read()
+        """check_units over t, with this case's stand-ins and assets (ready() and prepared() put the release asset
+        there)."""
+        return check_units(tl, self.d.name, t.root, **env)
 
     def _another_commits_binary(self, t, build="plain"):
         """Put another build's bytes where one published ELF of zlib/checksum_fuzzer is, as a bins archive staged
@@ -1104,7 +1201,7 @@ class CheckCase:
 
 class CheckStatements(CheckCase, unittest.TestCase):
     """oft check of a unit's statements, the counts of what it compiled and the runs it voids, and CI's check job
-    (check-units.sh) on a plan's job.  oft check's 98 tests, which take 180 to 300 s in the pod together as its load
+    (check-units.sh) on a plan's job.  oft check's 107 tests, which take 180 to 300 s in the pod together as its load
     varies, where a class has 60 s on CI's runner, are this class's and those of the five below it."""
 
     def test_missing_facts_are_void_and_stop_before_the_next_unit(self):
@@ -1471,6 +1568,150 @@ class CheckStatements(CheckCase, unittest.TestCase):
             self.assert_void(rc, out, "COMPILED 0")
             self.assertIn("is withheld or withdrawn, so Statements.v defines none: nothing to check", out)
             self.assertFalse(os.path.exists(tl.log) and "dune build" in tl.calls(), "nothing is built")
+
+    def test_statements_of_a_unit_with_no_statement_compile_its_images_and_symbols(self):
+        """A whole program may hold no statement (OSSV-980, D6): its statements part builds its statement side, its
+        images and its Symbols.v, from the binary in place (no fetch), and has no statement to define."""
+        with tree() as t:
+            program_tree(t)
+            t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+            tl = self.tools()
+            rc, out = run(check.run, t.root, [PROGRAM_UNIT], parts="statements")
+            self.assertEqual(rc, 0, out)
+            calls = tl.calls()
+            for target in ("projects/toy/prog/Images.vo", "projects/toy/prog/Symbols.vo",
+                           "@@projects/toy/prog/images/default"):
+                self.assertIn(target, calls)
+            self.assertNotIn("Statements.vo", calls)
+            self.assertNotIn("Defined.v", calls, "no statement is defined")
+            self.assertIn("projects/toy/prog: statement side compiled (its images and symbols); no statement is "
+                          "listed, so none is defined; ", out)
+            self.assertIn("oft check: 1 step(s) passed, 0 failed", out)
+
+    def test_a_unit_with_shape_files_and_no_statement_compiles_them(self):
+        """A whole program with shape files and no statement (shapes; OSSV-980, D13): its statements part builds the
+        default alias of shape/ beside its images and its Symbols.v, defines no statement, and its line counts the shape
+        files it compiled.  Its statement theory's dune file lists the model's theory, by its shape files alone
+        (generate.harness_dune), and the check writes the model's dune file before that build."""
+        with tree() as t:
+            program_tree(t, "shapes")
+            t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+            tl = self.tools()
+            rc, out = run(check.run, t.root, [PROGRAM_UNIT], parts="statements")
+            self.assertEqual(rc, 0, out)
+            calls = tl.calls()
+            (build,) = [line for line in calls.splitlines() if line.startswith("dune build ")]
+            for target in ("projects/toy/prog/Images.vo", "projects/toy/prog/Symbols.vo",
+                           "@@projects/toy/prog/images/default", "@@" + PROGRAM_SHAPE + "/default"):
+                self.assertIn(target, build.split())
+            self.assertNotIn("Defined.v", calls, "no statement is defined")
+            self.assertIn("projects/toy/prog: statement side compiled (its images and symbols, and its 3 shape files); "
+                          "no statement is listed, so none is defined; ", out)
+            self.assertIn("oft check: 1 step(s) passed, 0 failed", out)
+            self.assertIn(" GatewayModel)", t.read("projects/toy/prog/dune"))
+            self.assertLess(out.index("%s/dune: written as this oft generate renders it" % PROGRAM_MODEL),
+                            out.index("statement side compiled"))
+
+    def test_a_shape_file_that_does_not_compile_fails_and_is_named(self):
+        """dune's own output for a shape file that does not compile (fixtures/program/dune-shape-error.txt, captured in
+        the pod: Shape.v with a type error at its line 27): the statements part fails with a CheckError whose text
+        names shape/Shape.v at that line and quotes the error."""
+        with tree() as t:
+            program_tree(t, "shapes")
+            t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+            self.tools(dune_fails_on="@@%s/default" % PROGRAM_SHAPE,
+                       dune_fail_output=os.path.join(PROGRAM, "dune-shape-error.txt"))
+            rc, out = run(check.run, t.root, [PROGRAM_UNIT], parts="statements")
+            self.assertNotEqual(rc, 0, out)
+            fail = out[out.index("FAIL statements: "):]
+            self.assertTrue(fail.startswith("FAIL statements: dune build failed (see "), out)
+            self.assertIn('| File "./projects/toy/prog/shape/Shape.v", line 27, characters 27-31:', fail)
+            self.assertIn('| The term "true" has type "bool" while it is expected to have type "nat".', fail)
+            self.assertNotIn("statement side compiled", out)
+            h = facts.load(t.root).projects["toy"].harnesses["prog"]
+            named = r'(?s)^dune build failed .*"\./projects/toy/prog/shape/Shape\.v", line 27'
+            with self.assertRaisesRegex(check.CheckError, named):
+                check.check_statements(t.root, h, {"Corelib.Init.Something.prim"}, self.d.name, io.StringIO())
+
+    def test_a_unit_that_names_the_model_builds_it_and_asks_dune_for_nothing_of_extract(self):
+        """The toy whose dependency file names the model (OSSV-980, R5), with a statement (full): oft check writes the
+        model's dune file before it builds, a stanza of the theory GatewayModel that leaves out Extract, the module
+        that writes a file; the statement side's dune file lists GatewayModel; dune is asked to build no module of the
+        model itself (the unit's files require the ones it builds) and nothing named Extract; and the wrapper that
+        defines the statements has the model's load path.  The same toy with no dependency file writes no such file
+        and gives no such path."""
+        model_dune = PROGRAM_MODEL + "/dune"
+        with tree() as t:
+            program_tree(t, "full")
+            t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+            tl = self.tools()
+            rc, out = run(check.run, t.root, [PROGRAM_UNIT], parts="statements")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("%s: written as this oft generate renders it" % model_dune, out)
+            stem = facts.read_release_names(t.root)[1]
+            self.assertEqual(t.read(model_dune), generate.dependency_dune("dev/gateway-model", stem))
+            self.assertIn(" GatewayModel", t.read("projects/toy/prog/dune"))
+            calls = tl.calls()
+            builds = [l for l in calls.splitlines() if l.startswith("dune ")]
+            self.assertTrue(builds)
+            self.assertEqual([l for l in builds if "gateway-model" in l or "Extract" in l], [])
+            defined = next(l for l in calls.splitlines() if l.startswith("rocq ") and l.endswith("Defined.v"))
+            self.assertIn(" -Q %s GatewayModel " % os.path.join(t.root, "_build", "default", PROGRAM_MODEL), defined)
+            # the same unit with no dependency file, and so with neither its until-stopped statements nor its shape
+            # files, which only a whole program that names the model has
+            os.remove(t.path(model_dune))
+            os.remove(t.path(program_lib(t), "dependencies.yaml"))
+            edit(t, PROGRAM_HARNESS, lambda y: [y["statements"].pop(n) for n in PROGRAM_UNTIL_STOPPED])
+            shutil.rmtree(t.path(PROGRAM_SHAPE))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            os.remove(tl.log)
+            rc, out = run(check.run, t.root, [PROGRAM_UNIT], parts="statements")
+            self.assertEqual(rc, 0, out)
+            self.assertFalse(os.path.exists(t.path(model_dune)))
+            self.assertNotIn("GatewayModel", tl.calls())
+
+    def test_a_module_in_exclude_is_not_a_module_of_the_theory(self):
+        """The model's stanza (generate.dependency_dune) is the rocq.theory GatewayModel of the core's package, with the
+        registry's flags and theories and `(modules :standard \\ Extract)`: Extract.v, which runs Extraction, is no
+        module of it, so dune has no rule to build it and none writes its file."""
+        dep = "dev/gateway-model"
+        text = generate.dependency_dune(dep, names.OPAM_STEM_DEFAULT)
+        (stanza,) = [f for f in unitpaths.forms(text) if f.startswith("(rocq.theory")]
+        fields = {f[1:].split(None, 1)[0]: f[1:-1].split(None, 1)[1]
+                  for f in unitpaths.forms(stanza[len("(rocq.theory"):-1])}
+        entry = dependencies.REGISTRY[dep]
+        self.assertEqual(fields, {"name": "GatewayModel",
+                                  "package": names.opam_package(names.OPAM_STEM_DEFAULT, "core"),
+                                  "flags": ":standard " + entry["flags"], "theories": " ".join(entry["theories"]),
+                                  "modules": ":standard \\ Extract"})
+        self.assertEqual(entry["exclude"], ("Extract",))
+
+    @unittest.skipUnless(shutil.which("dune") and shutil.which("rocq"), "dune and rocq are not both on PATH")
+    def test_dune_builds_the_model_from_its_stanza_and_refuses_extract(self):
+        """Where dune and rocq are on PATH (the checker image, the pod), dune builds the stand-in model's TraceProps
+        from the model's stanza (generate.dependency_dune), has no rule to build Extract, and so writes none of the
+        files the extraction would."""
+        dep = "dev/gateway-model"
+        text = generate.dependency_dune(dep, names.OPAM_STEM_DEFAULT)
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "dune-project"), "w") as f:
+                f.write("(lang dune 3.23)\n(using rocq 0.13)\n(package (name %s))\n"
+                        % names.opam_package(names.OPAM_STEM_DEFAULT, "core"))
+            folder = os.path.join(d, dependencies.root(dep))
+            shutil.copytree(os.path.join(PROGRAM, PROGRAM_MODEL), folder)
+            with open(os.path.join(folder, "dune"), "w") as f:
+                f.write(text)
+            build = lambda target: subprocess.run(["dune", "build", "--root", d, target], capture_output=True,
+                                                  text=True, env=dict(os.environ, DUNE_CACHE="disabled"))
+            done = build(dependencies.root(dep) + "/TraceProps.vo")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            built = os.path.join(d, "_build", "default", dependencies.root(dep))
+            self.assertTrue(os.path.isfile(os.path.join(built, "Trace.vo")))
+            done = build(dependencies.root(dep) + "/Extract.vo")
+            self.assertNotEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertIn("Don't know how to build", done.stdout + done.stderr)
+            self.assertEqual([os.path.join(dp, f) for dp, _ds, fs in os.walk(d) for f in fs
+                              if f.startswith("trace.ml") or f.startswith("Extract.vo")], [])
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_proofs_asked_of_a_unit_with_no_proof_fail(self):
@@ -1844,17 +2085,12 @@ class Check(CheckCase, unittest.TestCase):
             r, calls = self._check_units(t, tl, UNITS="%s %s" % (OWN, SIB), PROOF_UNITS='""', FAKE_DOCKER_KEEP=keep)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-            def mounts(unit):
-                """{mount point: its source} of unit's build."""
-                line = next(l for l in calls.splitlines() if " --facts-from /facts %s --parts " % unit in l)
-                return dict(reversed(m.split(":", 1)) for m in re.findall(r"-v (\S+)", line))
-
             def seen(unit, rel):
                 """What unit's build was given at /work/rel."""
                 with open(os.path.join(keep, unit.replace("/", "__") + ".statements", rel), encoding="utf-8") as f:
                     return f.read()
             work = os.path.realpath(t.root)
-            own, sib = mounts(OWN), mounts(SIB)
+            own, sib = docker_mounts(calls, OWN), docker_mounts(calls, SIB)
             self.assertRegex(sib["/work/%s:ro" % OWN_YAML], r"/check-units\.\w+/siblings/%s\Z" % re.escape(OWN_YAML))
             self.assertEqual(own["/work/%s:ro" % OWN_YAML], os.path.join(work, OWN_YAML))
             for unit in (own, sib):
@@ -3038,6 +3274,111 @@ class CheckWrapperAndFacts(CheckCase, unittest.TestCase):
             self.assertIn("oft check: 4 step(s) passed, 0 failed", out)
 
 
+@unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+class CheckUnitsWholeProgram(unittest.TestCase):
+    """check-units.sh on the toy whole program (OSSV-980): a unit the plan lists in lemma_units (LEMMA_UNITS, R4) is
+    checked with --parts lemmas after its statements, and its proof library's lib/dune is rendered before the views,
+    as for a unit with a proof; and the model a unit's dependency file names (R5) is in that unit's view alone, with
+    its dune file written before the views."""
+
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.old_path = os.environ["PATH"]
+
+    def tearDown(self):
+        os.environ["PATH"] = self.old_path
+        self.d.cleanup()
+
+    def test_check_units_passes_lemmas_for_a_unit_with_a_list(self):
+        with tree() as t:
+            program_tree(t, "lemmas")
+            program_release(t, os.path.join(self.d.name, "assets"))
+            t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+            tl = lemma_tools(self.d.name)
+            dune = program_lib(t) + "/dune"
+            t.write(dune, t.read(dune) + "; not as these tools render it\n")
+            r, calls = check_units(tl, self.d.name, t.root, UNITS=PROGRAM_UNIT, PROOF_UNITS='""',
+                                   LEMMA_UNITS=json.dumps(PROGRAM_UNIT), PROJECTS="toy")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("python3 -m oft.check --root /work --facts-from /facts %s --parts statements,lemmas\n"
+                          % PROGRAM_UNIT, calls)
+            self.assertIn("%s: written as these tools render it, before the view is made" % dune, r.stdout)
+            self.assertIn("%s/top-lemmas.txt: %s: assumptions: closed under the global context" % (program_lib(t),
+                                                                                                  PROGRAM_LEMMA),
+                          r.stdout)
+            self.assertIn("2 step(s) passed, 0 failed", r.stdout)
+            # with no LEMMA_UNITS, as a caller that passes none (publish-gate.yml's sweep, one unit of a public release
+            # at a time), the unit is checked on its statements alone; a plan that does not say (null) and one that
+            # names a unit UNITS does not are refused before any check
+            r, calls = check_units(tl, self.d.name, t.root, UNITS=PROGRAM_UNIT, PROOF_UNITS='""', PROJECTS="toy")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("--facts-from /facts %s --parts statements\n" % PROGRAM_UNIT, calls)
+            for lemma_units, why in (("null", "LEMMA_UNITS is null"),
+                                     ('"zlib/checksum_fuzzer"', "LEMMA_UNITS names zlib/checksum_fuzzer")):
+                with self.subTest(lemma_units=lemma_units):
+                    r, calls = check_units(tl, self.d.name, t.root, UNITS=PROGRAM_UNIT, PROOF_UNITS='""',
+                                           LEMMA_UNITS=lemma_units, PROJECTS="toy")
+                    self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+                    self.assertIn(why, r.stderr)
+                    self.assertNotIn("docker run", calls)
+
+    MODEL_DUNE = PROGRAM_MODEL + "/dune"
+
+    def toy_with_model(self, t):
+        """The toy whose dependency file names the model (shapes), released, with the allowlist its lemma needs."""
+        program_tree(t, "shapes")
+        program_release(t, os.path.join(self.d.name, "assets"))
+        t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+
+    def test_check_units_writes_the_model_dune_before_the_view(self):
+        """Step 1c writes the model's dune file in WORK with these tools, before the facts and the view (OSSV-980,
+        R5): the toy's build view mounts the model's folder read-only, holding that file, and its check finds it as it
+        renders it, so writes nothing there.  A second run finds it written, and writes nothing either."""
+        with tree() as t, tempfile.TemporaryDirectory() as keep:
+            self.toy_with_model(t)
+            tl = lemma_tools(self.d.name)
+            env = dict(UNITS=PROGRAM_UNIT, PROOF_UNITS='""', LEMMA_UNITS=json.dumps(PROGRAM_UNIT), PROJECTS="toy",
+                       FAKE_DOCKER_KEEP=keep)
+            r, calls = check_units(tl, self.d.name, t.root, **env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            said = "%s: written as these tools render it, before the views are made" % self.MODEL_DUNE
+            self.assertIn(said, r.stdout)
+            self.assertLess(r.stdout.index(said), r.stdout.index("view of %s build:" % PROGRAM_UNIT))
+            want = generate.dependency_dune("dev/gateway-model", facts.read_release_names(t.root)[1])
+            self.assertEqual(t.read(self.MODEL_DUNE), want)
+            self.assertIn("(modules :standard \\ Extract)", want)
+            view = os.path.join(keep, "%s.statements,lemmas" % PROGRAM_UNIT.replace("/", "__"))
+            with open(os.path.join(view, self.MODEL_DUNE)) as f:
+                self.assertEqual(f.read(), want)
+            self.assertNotIn("%s: written as this oft generate renders it" % self.MODEL_DUNE, r.stdout)
+            self.assertIn("python3 -m oft.check --root /work --facts-from /facts %s --parts statements,lemmas\n"
+                          % PROGRAM_UNIT, calls)
+            r, _calls = check_units(tl, self.d.name, t.root, **dict(env, FAKE_DOCKER_KEEP=""))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn(said, r.stdout)
+
+    def test_check_units_mounts_the_model_for_a_reading_unit_alone(self):
+        """In one job, the toy, whose dependency file names the model, and zlib/api-driver, a fuzz target that names
+        none: the toy's build view mounts the model's folder from WORK, and the fuzz target's view holds nothing of
+        dev/."""
+        with tree() as t, tempfile.TemporaryDirectory() as keep:
+            self.toy_with_model(t)
+            make_release(t, os.path.join(self.d.name, "assets"))
+            tl = lemma_tools(self.d.name)
+            r, calls = check_units(tl, self.d.name, t.root, UNITS="%s zlib/api-driver" % PROGRAM_UNIT,
+                                   PROOF_UNITS='""', LEMMA_UNITS=json.dumps(PROGRAM_UNIT), PROJECTS="toy zlib",
+                                   FAKE_DOCKER_KEEP=keep)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            work = os.path.realpath(t.root)
+            self.assertEqual(docker_mounts(calls, PROGRAM_UNIT)["/work/%s:ro" % PROGRAM_MODEL],
+                             os.path.join(work, PROGRAM_MODEL))
+            self.assertEqual([m for m in docker_mounts(calls, "zlib/api-driver") if m.startswith("/work/dev")], [])
+            toy = os.path.join(keep, "%s.statements,lemmas" % PROGRAM_UNIT.replace("/", "__"))
+            self.assertEqual(sorted(os.listdir(os.path.join(toy, PROGRAM_MODEL))),
+                             sorted(PROGRAM_MODEL_FILES + ("dune",)))
+            self.assertFalse(os.path.exists(os.path.join(keep, "zlib__api-driver.statements", "dev")))
+
+
 class LogErrors(unittest.TestCase):
     """check.log_errors: what the CheckError of a failed build quotes from its log."""
 
@@ -3167,12 +3508,16 @@ class LogErrors(unittest.TestCase):
 
 
 @functools.cache
+def pr_yml():
+    """pr.yml, each step's script in place of its call (with_scripts), read once a process: parsed whole with the
+    script read in, it took about 0.1 s in the pod for each of the 137 runs of the reach step below.  No case writes
+    it."""
+    return with_scripts(yamlio.load_file(PR_YML))
+
+
 def reach_step():
-    """pr.yml's reach step, its script in place of its call (with_scripts), its text and its env:, read once a process:
-    pr.yml parsed whole and the script read in took about 0.1 s in the pod for each of the 137 runs of the step below.
-    No case writes it."""
-    return next(s for s in with_scripts(yamlio.load_file(PR_YML))["jobs"]["plan"]["steps"]
-                if s.get("id") == "reach")
+    """pr.yml's reach step (pr_yml), its text and its env:."""
+    return next(s for s in pr_yml()["jobs"]["plan"]["steps"] if s.get("id") == "reach")
 
 
 def head_checkout(head, head_release, projects):
@@ -3285,6 +3630,9 @@ class ReachCase:
             step = reach_step()
             with open(script, "w") as f:
                 f.write(step["run"])
+            reads = os.path.join(d, "reads.sh")
+            with open(reads, "w") as f:
+                f.write(unread_reads(pr_yml()))
             out = os.path.join(d, "output")
             # the step starts python itself, and -B of this process does not reach that child: without this the run
             # leaves tools/oft/__pycache__ behind, which the repository's own lint then refuses.  FAST_FILTER as the
@@ -3295,8 +3643,14 @@ class ReachCase:
                        GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=os.path.join(d, "summary"), BASE=base, ROUTED=routed,
                        GITHUB_EVENT_NAME=event, PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8",  # a runner's locale
                        FAST_FILTER=fast)
-            r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], cwd=d, env=env,
-                               capture_output=True, text=True)
+            # the base step's reads for the unread-tables legs, which the reach step waits for, in a shell of their own
+            # before it, as the plan job runs the two steps: no head/ here holds a .v file under a fuzz target's
+            # proofs/, so they read no tree
+            for step_script in (reads, script):
+                r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", step_script], cwd=d, env=env,
+                                   capture_output=True, text=True)
+                if r.returncode:
+                    break
             got = {}
             if os.path.exists(out):
                 with open(out) as f:
@@ -3311,8 +3665,8 @@ class ReachStepControls(ReachCase, unittest.TestCase):
     def test_the_reach_step_hands_the_controls_job_the_checker_release_yaml_names(self):
         """The controls run in the checker image release.yaml names: the plan job hands the change's checker to the
         controls job, and anything but a checker digest, or a release.yaml that does not parse, is handed over as
-        nothing, which the controls job refuses.  Whether the controls run is the fast filter's answer alone, whatever
-        release.yaml names (test_the_reach_step_starts_the_slow_jobs_by_the_kind_of_run_alone)."""
+        nothing, which the controls job refuses.  Pull requests and merge groups share the controls' input rule:
+        each image change, or an unreadable release.yaml, runs them; docs/checking.md alone does not."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             base = f.read()
         checker = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "1" * 64
@@ -3327,52 +3681,83 @@ class ReachStepControls(ReachCase, unittest.TestCase):
             ("a checker that is not a digest", base.replace("@sha256:" + "1" * 64, ":latest"), base,
              ["release.yaml"], ""),
         ]
-        for event, controls in (("pull_request", "false"), ("merge_group", "true")):
+        for event in ("pull_request", "merge_group"):
             for name, head_release, base_release, changed, handed in cases:
+                controls = "false" if changed == ["docs/checking.md"] else "true"
                 with self.subTest(case=name, event=event):
                     rc, output, got = self.pr_reach_step(head_release, base_release, changed, event=event)
                     self.assertEqual(rc, 0, output)
                     self.assertEqual((got.get("controls"), got.get("checker")), (controls, handed), output)
 
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_controls_inputs_run_on_both_routes_without_reaching_unrelated_tools(self):
+        """Both routes cover the scripts, their checker imports and data, and Dune inputs, without selecting
+        unrelated tools. Generated proof Dune files count only beside a renderer change."""
+        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
+            release = f.read()
+        inputs = [
+            "tests/check.sh", "tests/scripted/check.sh", "tests/mutate.py", "tests/test_check.py",
+            "tests/test_mutate.py", "tests/toy/make_elf.py", "toolchain/checker.Dockerfile",
+            "dune-project", "nested/dune-workspace",
+            "proofs/lib/dune", "tools/oft/phrasebook.yaml", "tools/oft/requirements.txt",
+            "tools/publish/pr_checkout.py", "tools/publish/checkout_inputs.py",
+        ]
+        inputs += ["tools/oft/%s.py" % name for name in
+                   ("__init__", "check", "claims", "facts", "fetch", "layout", "names", "render", "rocq",
+                    "rules", "schema", "shapes", "unitmodel", "yamlio")]
+        generated = "projects/zlib/checksum_fuzzer/proofs/plain_halts/dune"
+        cases = [([path], "true") for path in inputs]
+        cases += [([generated], "false"), ([generated, "tools/oft/lint.py"], "true"),
+                  (["tools/oft/README.md"], "false"), (["tools/publish/README.md"], "false")]
+        for event in ("pull_request", "merge_group"):
+            for changed, want in cases:
+                with self.subTest(event=event, changed=changed):
+                    rc, output, got = self.pr_reach_step(release, release, changed, event=event)
+                    self.assertEqual(rc, 0, output)
+                    self.assertEqual(got.get("controls"), want, output)
+
 
 class ReachStepRoutes(ReachCase, unittest.TestCase):
-    """The reach step starts the slow jobs by the kind of run alone (the fast filter): 40 runs of the step in one test,
-    in a class of its own."""
+    """Controls use their input rule on both internal routes; other slow jobs still run whole in a merge group."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_reach_step_starts_the_slow_jobs_by_the_kind_of_run_alone(self):
-        """The fast filter (Dispatch issue OSSV-737, R6 and R10).  A pull request of the internal repository starts
-        none of the tools' tests, the whole-tree lint and the controls, whatever it changes: a workflow, a
-        .gitattributes, a quoted path, a tool, theories/, dev/stream's copy of the fork pin and a run with no base
-        among them.  A merge queue group, a push and a pull request of theorem-labs/oss-verify-proofs start all three,
-        whatever they change: CHANGELOG.md alone and a proof among them.  A filter that kept a path rule on either
-        side fails here."""
+    def test_the_reach_step_starts_the_slow_jobs_by_their_path_rules_on_a_pull_request(self):
+        """The fast filter (Dispatch issue OSSV-737, R6 and R10, and OSSV-1029, R3).  On a pull request of the
+        internal repository the tools' tests start whatever the change touches, and the whole-tree lint
+        (repository_lint) and the controls each by their path rule: a workflow, a .gitattributes, a quoted path and a
+        run with no base start the controls (FULL), the whole-tree lint for all but the workflow; a tool the
+        whole-tree lint; theories/ the controls; and release.yaml with the same images, dev/stream's copy of the fork
+        pin, CHANGELOG.md, or docs and a proof, neither. A merge queue group applies the same controls rule while
+        running the other two jobs whole. A push and a public pull request start all three, whatever they change."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         cases = [
-            # (case, changed, routed)
-            ("CHANGELOG.md only", ["CHANGELOG.md"], "true"),
-            ("docs and a proof", ["docs/checking.md", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v"], "true"),
-            ("a workflow", [".github/workflows/pr.yml"], "true"),
-            ("a .gitattributes", ["proofs/.gitattributes"], "true"),
-            ("a quoted path", ['"docs/a\\tb.md"'], "true"),
-            ("release.yaml, the same images", ["release.yaml"], "true"),
-            # test_fork_pin.ForkPinStreamCopy holds dev/stream's copy of the fork pin equal to the record of the fork
-            # build, and the tools' tests read it: before the fast filter a change of it alone ran them
-            ("dev/stream's copy of the fork pin", ["dev/stream/bin/testdata/fork-pin-images.yaml"], "true"),
-            ("a tool", ["tools/oft/lint.py"], "true"),
-            ("theories", ["theories/Shapes.v"], "true"),
-            ("not routed", ["CHANGELOG.md"], "false"),
+            # (case, changed, routed, (repository_lint, tests, controls) on a pull request of this repository)
+            ("CHANGELOG.md only", ["CHANGELOG.md"], "true", ("false", "true", "false")),
+            ("docs and a proof", ["docs/checking.md", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v"], "true",
+             ("false", "true", "false")),
+            ("a workflow", [".github/workflows/pr.yml"], "true", ("false", "true", "true")),
+            ("another .github path", [".github/README.md"], "true", ("false", "true", "true")),
+            ("a .gitattributes", ["proofs/.gitattributes"], "true", ("true", "true", "true")),
+            ("a quoted path", ['"docs/a\\tb.md"'], "true", ("true", "true", "true")),
+            ("release.yaml, the same images", ["release.yaml"], "true", ("false", "true", "false")),
+            ("dev/stream's copy of the fork pin", ["dev/stream/bin/testdata/fork-pin-images.yaml"], "true",
+             ("false", "true", "false")),
+            ("a tool", ["tools/oft/lint.py"], "true", ("true", "true", "false")),
+            ("theories", ["theories/Shapes.v"], "true", ("false", "true", "true")),
+            ("not routed", ["CHANGELOG.md"], "false", ("true", "true", "true")),
         ]
-        for event, repository, want in (("pull_request", INTERNAL, "false"), ("merge_group", INTERNAL, "true"),
-                                        ("push", INTERNAL, "true"), ("pull_request", PUBLIC, "true")):
-            for name, changed, routed in cases:
+        for event, repository in (("pull_request", INTERNAL), ("merge_group", INTERNAL), ("push", INTERNAL),
+                                  ("pull_request", PUBLIC)):
+            for name, changed, routed, by_path in cases:
+                want = (by_path if event == "pull_request" and repository == INTERNAL else
+                        ("true", "true", by_path[2]) if event == "merge_group" else ("true",) * 3)
                 with self.subTest(event=event, repository=repository, case=name):
                     rc, output, got = self.pr_reach_step(release, release, changed, routed=routed, event=event,
                                                          repository=repository)
                     self.assertEqual(rc, 0, output)
-                    self.assertEqual((got.get("repository_lint"), got.get("tests"), got.get("controls")),
-                                     (want, want, want), output)
+                    self.assertEqual((got.get("repository_lint"), got.get("tests"), got.get("controls")), want,
+                                     output)
 
 
 class LpsPinCases(ReachCase):

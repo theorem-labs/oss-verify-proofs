@@ -8,8 +8,8 @@ import sys
 import unittest
 
 from oft import contracts, keys, layout, names, plan, symbols
-from oft.tests.helpers import (A_CHECKER, B_CHECKER, NEW_NAMESPACE, SIB, name_harness_model, name_project_model,
-                               rename_namespace, tree)
+from oft.tests.helpers import (A_CHECKER, B_CHECKER, NEW_NAMESPACE, PROGRAM_UNIT, SIB, name_harness_model,
+                               name_project_model, program_tree, put_program_fact, rename_namespace, tree)
 from oft.tests.test_fetch_check import OWN_CHECKER, name_own_model
 from oft.tests.test_keys import CX_UNIT, TOOLS, UNIT, commit, repo
 
@@ -85,6 +85,26 @@ def refs(row):
 ENTRY_REFS = [("plain", "Size.s_crc_table", "crc_table", "resolved", "object"),
               ("plain", "s_LLVMFuzzerTestOneInput", "LLVMFuzzerTestOneInput", "resolved", "func")]
 
+# the toy whole program (helpers.program_tree) with two contracts in its proof library, in the fixture's layout: b_entry
+# names b.o's shared and the size of a.o's dup by their object identifiers, c_entry the archive member's shared
+TOY_LIB = layout.proof_lib_dir("toy", "prog", layout.OLD)
+TOY_B, TOY_C = ("%s/Prog/%s_c.v" % (TOY_LIB, n) for n in ("b_entry", "c_entry"))
+
+
+def toy_contract_repo(t):
+    """t with the toy and its two contracts, as repo() makes it: its first commit."""
+    program_tree(t)
+    t.write(TOY_B, "Definition B : Z := Symbols.Plain.s_shared__b_o.\nDefinition D : Z := Symbols.Plain.Size.s_dup__a_o.\n")
+    t.write(TOY_C, "Definition C : Z := Symbols.Plain.s_shared__libtoy_a_c_o_.\n")
+    return repo(t)
+
+
+def put_toy_row(t, name, object_, **fields):
+    """Rewrite the row of the function name of the object file object_ in the toy's symbol fact with fields changed
+    (helpers.put_program_fact)."""
+    put_program_fact(t, lambda rows: [r._replace(**fields) if (r.name, r.object) == (name, object_) else r
+                                      for r in rows])
+
 
 class ContractKeys(unittest.TestCase):
     """contracts.contract_keys: a work key, which says which contracts need an agent after a change; never a verdict
@@ -98,6 +118,31 @@ class ContractKeys(unittest.TestCase):
 
     def whys(self, t, head, base):
         return {p: r["why"] for p, r in self.keys(t, head, base).items()}
+
+    def test_a_reference_to_a_shared_function_resolves_by_its_object_identifier(self):
+        """A whole program's contract names a function whose name other functions share by its object identifier
+        (Symbols.Plain.s_shared__b_o): the reference resolves to that function, which the key and the report name with
+        its object (shared@b.o), and the key holds it and no other function of the name: other bytes of a.o's shared
+        change no key, and other bytes of b.o's change the key of the contract that names it alone."""
+        with tree() as t:
+            base = toy_contract_repo(t)
+            got = contracts.contract_keys(t.root, PROGRAM_UNIT, base)
+            self.assertEqual(refs(got[TOY_B]), [("plain", "Size.s_dup__a_o", "dup@a.o", "resolved", "func"),
+                                                ("plain", "s_shared__b_o", "shared@b.o", "resolved", "func")])
+            self.assertEqual(refs(got[TOY_C]), [("plain", "s_shared__libtoy_a_c_o_", "shared@libtoy.a(c.o)", "resolved",
+                                                 "func")])
+            self.assertEqual({p: r["state"] for p, r in got.items()}, {TOY_B: "keyed", TOY_C: "keyed"})
+            put_toy_row(t, "shared", "a.o", exact="1e" * 32, masked="2d" * 32)
+            head = commit(t)
+            got = contracts.contract_keys(t.root, PROGRAM_UNIT, head, base)
+            self.assertEqual({p: r["why"] for p, r in got.items()}, unchanged(TOY_B, TOY_C))
+            put_toy_row(t, "shared", "b.o", exact="3c" * 32, masked="4b" * 32)
+            head = commit(t)
+            got = contracts.contract_keys(t.root, PROGRAM_UNIT, head, base)
+        self.assertEqual({p: r["why"] for p, r in got.items()},
+                         dict(unchanged(TOY_C), **{TOY_B: "changed: plain:shared@b.o"}))
+        self.assertEqual([(c["name"], c["before"], c["after"]) for c in got[TOY_B]["changed"]],
+                         [("shared@b.o", {"kind": "func", "size": 16}, {"kind": "func", "size": 16})])
 
     def test_a_moved_function_changes_no_key_but_its_address_component(self):
         """The function moved, so its pc-relative instructions changed: its exact bytes are other, its masked bytes

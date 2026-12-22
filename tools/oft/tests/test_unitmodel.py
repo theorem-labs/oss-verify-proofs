@@ -984,6 +984,8 @@ READERS = tuple(Reader(*row) for row in (
     ("dev/stream/bin/ossv-declined-calls",
      "dev/stream/tests/test_ossv_declined_calls.py", None,
      "test_a_harness_whose_harness_yaml_names_its_own_model_needs_lps"),
+    ("dev/stream/bin/ossv-unit-rows",
+     "dev/stream/tests/test_ossv_unit_rows.py", None, "test_planted_unit_with_its_own_checker"),
     # the paired run's check step (D9), ship-cluster.sh: it takes each unit's own checker from the line of the checked
     # commit's resolver.  ns.py beside it reads release.yaml's checker alone, names no unitmodel and changes nothing, so
     # it is no row; the rest of the retired VM route went with the lane folder (OSSV-665).

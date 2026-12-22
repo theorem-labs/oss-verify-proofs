@@ -94,8 +94,29 @@ def statements_v(namespace, project, harness, data, project_data, ordered, heade
                        classifier_shapes=" ClassifierShapes" if classifier else "",
                        scripted_shapes=("\n" + render.fill(T, "scripted_require", rocq=rocq(namespace, project, harness),
                                                            module=shapes.SCRIPTED_SHAPES) if scripted else ""),
+                       unit_requires="".join("\n" + r for r in unit_requires(namespace, project, harness, live)),
                        sections="\n" + "\n\n".join(sections) + "\n",
                        proving=comment(proving, False)) + "\n"
+
+
+def unit_requires(namespace, project, harness, live):
+    """The Require lines Statements.v takes for its until-stopped statements among live (shapes.UNTIL_STOPPED; the
+    kind doc, section 3(i) item 6): the unit's shape modules they name, Shape, and TrustBase when one assumes a part of
+    the trust base; then, for each theory a property names, the modules of it the properties name.  [] without such a
+    statement."""
+    T = "Statements.v.tmpl"
+    until = [st for st in live if st["kind"] == shapes.UNTIL_STOPPED]
+    if not until:
+        return []
+    modules = ["Shape"] + (["TrustBase"] if any(st.get("assumes") for st in until) else [])
+    out = [render.fill(T, "shape_require", rocq=rocq(namespace, project, harness), modules=" ".join(modules))]
+    theories = {}
+    for st in until:
+        theory, *module, _definition = st["property"].split(".")
+        if module:
+            theories.setdefault(theory, set()).add(".".join(module))
+    return out + [render.fill(T, "model_require", theory=t, modules=" ".join(sorted(m)))
+                  for t, m in sorted(theories.items())]
 
 
 def scripted_shapes_v(namespace, project, harness):

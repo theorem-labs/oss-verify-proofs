@@ -191,6 +191,56 @@ def default_budget_words(san_build):
     return size_words(plain), size_words(san)
 
 
+# The statement of a program that runs until it is stopped (OSSV-976's kind doc, section 3): Shape.until_stopped, a
+# Definition of the unit's own shape/Shape.v (a hand-written file of its statement folder), applied to the halts
+# budget, the parts of the trust base it assumes, each a Definition of shape/TrustBase.v, the model's property and the
+# build's image; then, for each name of `also` in list order, one conjunct, that Definition of shape/Shape.v applied
+# the same way but for the property:
+#   Shape.until_stopped <lim> <assumes> <property> Images.<build>
+#   /\ Shape.<also> <lim> <assumes> Images.<build>
+# Statements.v opens no list_scope (EXIT_SETS), so the assumptions are a term of cons and nil (assumes_term).  Only a
+# whole program whose proof library names the model has one (rules._until_stopped).
+UNTIL_STOPPED = "until-stopped"
+# the fields of the other kinds that this one refuses: it has no exit set, budget pair, abort or machine reading, twin,
+# classifier, originals, checks to bind or instance input
+UNTIL_STOPPED_REFUSED = ("exits", "budgets", "abort", "machine", "twin", "classifier", "originals", "binds_checks",
+                         "instance")
+# the fields that only this kind has
+UNTIL_STOPPED_FIELDS = ("property", "assumes", "also")
+# the Definition of the unit's shape/Shape.v that each until-stopped statement applies (shape_name)
+UNTIL_STOPPED_SHAPE = "until_stopped"
+# the refusal of an until-stopped statement with no property, here and in rules._statement
+UNTIL_STOPPED_PROPERTY = "an until-stopped statement names its property, the definition of the model its events meet"
+
+
+def assumes_term(parts):
+    """The Rocq list of the trust-base parts named parts, in their order: nil, or
+    (cons TrustBase.<a> (cons ... nil))."""
+    out = "nil"
+    for name in reversed(parts):
+        out = "(cons TrustBase.%s %s)" % (name, out)
+    return out
+
+
+def until_stopped_term(st):
+    """(parameters, body) of until-stopped statement st (UNTIL_STOPPED): its one build, read may-fail, its property,
+    and its assumes and also, each absent for none.  A field of UNTIL_STOPPED_REFUSED is refused, naming it."""
+    refused = [k for k in UNTIL_STOPPED_REFUSED if k in st]
+    if refused:
+        raise ShapeError("an until-stopped statement takes no %s" % " and no ".join(refused))
+    if len(st["builds"]) != 1:
+        raise ShapeError("builds names %d builds, and an until-stopped statement names exactly one"
+                         % len(st["builds"]))
+    if st.get("reading") != "may-fail":
+        raise ShapeError("reading: an until-stopped statement is read may-fail, as the judgments of its shape run, "
+                         "and this one is read %s" % st.get("reading", "with none"))
+    if "property" not in st:
+        raise ShapeError(UNTIL_STOPPED_PROPERTY)
+    lim, img, hs = HALTS_BUDGET[0], image(st["builds"][0]), assumes_term(st.get("assumes", []))
+    body = "Shape.%s %s %s %s %s" % (UNTIL_STOPPED_SHAPE, lim, hs, st["property"], img)
+    return "", body + "".join("\n  /\\ Shape.%s %s %s %s" % (n, lim, hs, img) for n in st.get("also", []))
+
+
 def term(st, project=None, *, distribution):
     """(parameters, body) of the Definition for statement fields `st`; `project` is the statement's
     project.yaml, whose project-level settings (`budgets`) the term depends on, and `distribution` says whether its
@@ -200,6 +250,11 @@ def term(st, project=None, *, distribution):
     `parameters` is the text between the name and the colon ("" or
     " (b : Q)")."""
     kind, builds, reading = st["kind"], st["builds"], st.get("reading")
+    if kind == UNTIL_STOPPED:
+        return until_stopped_term(st)
+    for k in UNTIL_STOPPED_FIELDS:
+        if k in st:
+            raise ShapeError("%s applies to until-stopped statements only" % k)
     if kind not in CLASSIFIER_KINDS:
         for k in ("classifier", "originals"):
             if k in st:
@@ -364,7 +419,11 @@ def agreement_shape(st):
 
 def shape_name(st, *, distribution):
     """The Shapes.v (or ClassifierShapes.v) definition a statement uses; `distribution` as term() takes it, which
-    chooses a classifier-maybe statement's shape."""
+    chooses a classifier-maybe statement's shape.  An until-stopped statement uses the unit's own, UNTIL_STOPPED_SHAPE
+    of its shape/Shape.v, once term() takes its fields."""
+    if st["kind"] == UNTIL_STOPPED:
+        term(st, distribution=distribution)
+        return UNTIL_STOPPED_SHAPE
     return agreement_shape(st) if st["kind"] == "agreement" else term(st, distribution=distribution)[1].split()[0]
 
 
@@ -456,10 +515,13 @@ def instance_type(st, project=None):
     (kind, reading, abort, machine), and fields that choose no shape are refused there.  For the bound and
     decidability shapes, the finite input is valid and both builds have a valid entry on it (with the RV64GC word for
     machine: rv64gc): that the builds disagree on it is the event a bound measures, not a premise.  A classifier
-    statement has no instance form (ShapeError; rules._classifier_statement refuses its `instance`)."""
+    statement has no instance form (ShapeError; rules._classifier_statement refuses its `instance`), and neither has an
+    until-stopped statement, which refuses its `instance` (until_stopped_term)."""
     kind, builds, i = st["kind"], st["builds"], INSTANCE_INPUT
     if kind in CLASSIFIER_KINDS:
         raise ShapeError("a %s statement has no instance form" % kind)
+    if kind == UNTIL_STOPPED:
+        raise ShapeError("an until-stopped statement has no instance form")
     term(st, project, distribution=False)   # a classifier-maybe term alone reads it, and no classifier kind is here
     if kind == "halts":
         img = image(builds[0])

@@ -7,16 +7,17 @@ module's whole output, when any of its tests fails.  Layer 2 of its group census
 unit, are in dev/stream/budgetwit-layer2/ (its LAYER2.md), which only the internal repository has.  The
 stream_outside_tests job runs that directory's layer-2 tests (dev/stream/tests/outside_tests.tsv, which its
 test_outside_tests_listed.py holds to that) in every merge queue group, and a change under tools/budgetwit/ starts the
-fast stream jobs on a pull request (BudgetwitStreamTools), and this job runs its released-unit tests,
+stream tools' jobs, slow and fast, on a pull request (BudgetwitStreamTools), and this job runs its released-unit tests,
 test_released.py: BudgetwitReleased runs them where that file is, and skips, saying so, where it is not.  They read
-released.RELEASED_UNITS at released.RELEASED_PIN, the census commit, and not at the change: pr.yml's tests job reads
-the pin from released.py and checks them out there into a path of its own, which BudgetwitReleasedUnits holds to those
-two, and stream_outside_tests has no such checkout.
+released.RELEASED_UNITS at released.RELEASED_PIN, the census commit, and not at the change: in the leg of pr.yml's tests
+job that runs them (parallel.py --holds says which), the job reads the pin from released.py and checks them out there
+into a path of its own, which BudgetwitReleasedUnits holds to those two, and stream_outside_tests has no such checkout.
 
 Each module runs under outcome_record.py, which records each test's id, outcome and seconds, or "not run"; a class
 prints that output where the module passes, as its failure message holds it where the module fails.
 """
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -111,8 +112,12 @@ class BudgetwitModules(unittest.TestCase):
 @unittest.skipUnless(os.path.isfile(RELEASED), "this tree has no dev/stream/budgetwit-layer2/released.py, which only "
                      "the internal repository has: no test here reads a released unit")
 class BudgetwitReleasedUnits(unittest.TestCase):
-    #: The condition of the two steps: only where released.py is.
+    #: The condition of the step holds, which asks parallel.py whether this leg runs BudgetwitReleased (CLASS): only
+    #: where released.py is.
     IF = "hashFiles('head/dev/stream/budgetwit-layer2/released.py') != ''"
+    #: The condition of the two steps after it, which read the pin and check the released units out: only in that leg.
+    HELD = "steps.holds.outputs.released == 'true'"
+    CLASS = "oft.tests.test_budgetwit_tools." + BudgetwitReleased.__qualname__
 
     @classmethod
     def setUpClass(cls):
@@ -135,12 +140,17 @@ class BudgetwitReleasedUnits(unittest.TestCase):
         [step] = [step for step in self.steps if step.get("id") == "released_pin"]
         return step
 
+    def holds_step(self):
+        [step] = [step for step in self.steps if step.get("id") == "holds"]
+        return step
+
     def test_the_tests_job_checks_the_released_units_out_at_the_pin_before_the_tests_run(self):
-        """pr.yml's tests job reads RELEASED_PIN from released.py (the step released_pin), then has one checkout into
-        the path that the tools' tests read as BUDGETWIT_RELEASED_ROOT: at that pin, sparse to RELEASED_UNITS, with no
-        credential left behind, before the tools' tests run, and both only where released.py is.  The read step gives
-        the steps after it BUDGETWIT_RELEASED_ROOT through GITHUB_ENV, so that no step's env: names it, and needs no
-        env: of its own.  pr.yml names no commit: the pin is a commit of this repository's own, and pr.yml ships."""
+        """pr.yml's tests job asks in each leg whether the leg runs BudgetwitReleased (the step holds), then, in that
+        leg alone, reads RELEASED_PIN from released.py (the step released_pin) and has one checkout into the path that
+        the tools' tests read as BUDGETWIT_RELEASED_ROOT: at that pin, sparse to RELEASED_UNITS, with no credential
+        left behind, before the tools' tests run, and all three only where released.py is.  The read step gives the
+        steps after it BUDGETWIT_RELEASED_ROOT through GITHUB_ENV, so that no step's env: names it, and needs no env: of
+        its own.  pr.yml names no commit: the pin is a commit of this repository's own, and pr.yml ships."""
         runs = [i for i, step in enumerate(self.steps)
                 if step.get("run", "").startswith("python -m oft.tests.parallel ")]
         self.assertEqual(len(runs), 1, "one step runs the tools' tests")
@@ -148,10 +158,12 @@ class BudgetwitReleasedUnits(unittest.TestCase):
         released = [i for i, step in enumerate(self.steps) if (step.get("with") or {}).get("path") == "released"]
         self.assertEqual(len(released), 1, "one checkout into released")
         step = self.steps[released[0]]
+        holds = self.steps.index(self.holds_step())
         read = self.steps.index(self.read_step())
+        self.assertLess(holds, read)
         self.assertLess(read, released[0])
         self.assertLess(released[0], runs[0])
-        self.assertEqual((self.steps[read]["if"], step["if"]), (self.IF, self.IF))
+        self.assertEqual((self.steps[holds]["if"], self.steps[read]["if"], step["if"]), (self.IF, self.HELD, self.HELD))
         self.assertNotIn("env", self.steps[read])
         self.assertTrue(step["uses"].startswith("actions/checkout@"), step["uses"])
         self.assertEqual({key: value for key, value in step["with"].items() if key != "sparse-checkout"},
@@ -159,6 +171,42 @@ class BudgetwitReleasedUnits(unittest.TestCase):
                           "persist-credentials": False, "filter": "blob:none", "sparse-checkout-cone-mode": False})
         self.assertEqual(step["with"]["sparse-checkout"].split(), ["/projects/%s/" % unit for unit in self.released])
         self.assertNotIn(self.pin[:7], self.text)
+
+    @staticmethod
+    def run_with_python(run, said="true", status=0):
+        """(the exit status, what it wrote to GITHUB_OUTPUT, the arguments python was given) of a step's `run`, run by
+        bash as the job runs it (bash --noprofile --norc -eo pipefail) with LEG 1 of LEGS 3 and a stand-in python that
+        prints `said` and exits with `status`."""
+        with tempfile.TemporaryDirectory() as d:
+            bin_dir, args, out = os.path.join(d, "bin"), os.path.join(d, "args"), os.path.join(d, "output")
+            os.mkdir(bin_dir)
+            with open(os.path.join(bin_dir, "python"), "w") as f:
+                f.write('#!/bin/sh\necho "$*" > %s\necho %s\nexit %d\n' % (shlex.quote(args), said, status))
+            os.chmod(os.path.join(bin_dir, "python"), 0o755)
+            open(out, "w").close()
+            done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run], cwd=d,
+                                  env=dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], LEG="1",
+                                           LEGS="3", GITHUB_OUTPUT=out), capture_output=True, text=True)
+            with open(out, encoding="utf-8") as f, open(args, encoding="utf-8") as g:
+                return done.returncode, f.read(), g.read()
+
+    def test_the_holds_step_asks_parallel_py_whether_the_leg_of_the_pool_runs_the_released_unit_tests(self):
+        """The step holds runs, from the pool step's working directory and with its LEG and LEGS, the pool step's own
+        command with `--holds <BudgetwitReleased>` after it, and writes the answer, `released=true` or
+        `released=false`, to GITHUB_OUTPUT for the two steps after it; a failed ask fails the step, and so the leg, and
+        writes nothing."""
+        holds = self.holds_step()
+        pool = next(step for step in self.steps if step.get("run", "").startswith("python -m oft.tests.parallel "))
+        self.assertEqual((holds["working-directory"], holds["env"]["LEG"], holds["env"]["LEGS"]),
+                         (pool["working-directory"], pool["env"]["LEG"], pool["env"]["LEGS"]))
+        _, _, asked = self.run_with_python(pool["run"])
+        for said in ("true", "false"):
+            with self.subTest(said=said):
+                self.assertEqual(self.run_with_python(holds["run"], said),
+                                 (0, "released=%s\n" % said, asked.rstrip("\n") + " --holds %s\n" % self.CLASS))
+        status, output, _ = self.run_with_python(holds["run"], "true", status=1)
+        self.assertNotEqual(status, 0)
+        self.assertEqual(output, "")
 
     def run_read_step(self, text):
         """(the exit status, stderr, what it wrote to GITHUB_OUTPUT, what it wrote to GITHUB_ENV, the workspace) of the
@@ -233,18 +281,18 @@ class BudgetwitReleasedUnits(unittest.TestCase):
     def test_a_change_to_released_py_or_to_test_released_py_alone_runs_the_tests_job(self):
         """pr.yml's reach step, run as test_fetch_check.ReachStep runs it, runs this job for a change to released.py
         alone, whose pin its checkout reads, and for one to test_released.py alone, which only this job runs
-        (BudgetwitReleased), in a merge queue group, as it runs every slow job there whatever the change (layer2.py,
-        whose tests the stream_outside_tests job runs, among them); on a pull request of this repository it starts the
-        job for none of the three (the reach step's fast filter, Dispatch issue OSSV-737)."""
+        (BudgetwitReleased), on a pull request of this repository and in a merge queue group: no path rule decides the
+        tools' tests, which start in every run but a draft's (Dispatch issue OSSV-1029).  So does a change to
+        layer2.py, whose tests the stream_outside_tests job runs."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         reach = test_fetch_check.ReachStep().pr_reach_step
         for name in ("released.py", "test_released.py", "layer2.py"):
-            for event, tests in (("merge_group", "true"), ("pull_request", "false")):
+            for event in ("merge_group", "pull_request"):
                 with self.subTest(name, event=event):
                     rc, output, got = reach(release, release, ["dev/stream/budgetwit-layer2/" + name], event=event)
                     self.assertEqual(rc, 0, output)
-                    self.assertEqual(got.get("tests"), tests, output)
+                    self.assertEqual(got.get("tests"), "true", output)
 
 
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
@@ -255,8 +303,8 @@ class BudgetwitStreamTools(unittest.TestCase):
         the stream tools' jobs run layer 2's tests (dev/stream/tests/outside_tests.tsv).  The list of changed rows it
         hands that job then holds none, as for a change to a file of tools/publish/ that the stream tools' tests read.
         Such a push starts every slow job (the reach step's fast filter); on a pull request of this repository the
-        change starts the fast stream jobs alone, by stream_tools' rule at main
-        (test_workflow_verdicts.FastFilterRouteTest)."""
+        change starts the stream tools' jobs, slow and fast, by stream_tools' rule (Dispatch issue OSSV-1029, R3;
+        test_workflow_verdicts.FastFilterRouteTest)."""
         plan = test_keys.Plan()
         _, _, got, output = plan.cluster_answer("push", {"tools/budgetwit/groups.py": "# changed\n"})
         self.assertEqual(got, "true", output)

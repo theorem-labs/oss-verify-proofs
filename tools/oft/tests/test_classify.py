@@ -14,6 +14,8 @@ import unittest
 from oft import __main__ as cli
 from oft import classify, keys, symbols
 from oft.tests.helpers import HERE
+# the toy whole program's fact, revision 4: each function with its object file (fixtures/program/README.md)
+from oft.tests.test_symbols import TOY_FACT
 
 LIBREAC = os.path.join(HERE, "fixtures", "libreac")
 # libreac's fuzz_pcap plain build of 1.8.0 and of 1.9.0, cut to six functions (fixtures/libreac/README.md)
@@ -186,6 +188,37 @@ class Classify(unittest.TestCase):
         self.assertEqual([s._replace(targets="-") for s in before], [s._replace(targets="-") for s in after])
         self.assertEqual(set(classes(classify.classify(before, after)).values()), {"changed"})
         self.assertEqual(set(classes(classify.classify(after, before)).values()), {"changed"})
+
+    def test_a_revision_4_fact_is_classified_like_a_revision_2_one(self):
+        """A whole program's fact names each function's object file (revision 4): classify reads it and gives each
+        function the class it gives the same rows with no object, here the toy's against a head in which every function
+        moved by 0x100 and b.o's local dup has other bytes (so the dup of a.o is moved, and b.o's, which no base
+        function of the name matches, removed and added); `oft classify --json` gives each row's object."""
+        _sha, base = symbols.load(TOY_FACT)
+        head = [r._replace(address=r.address + 0x100) for r in base]
+        head = [r._replace(exact="1e" * 32, masked="2d" * 32) if (r.name, r.object) == ("dup", "b.o") else r
+                for r in head]
+
+        def seen(rows):
+            return [(r.cls, r.names, r.base and r.base.address, r.head and r.head.address) for r in rows]
+        got = classify.classify(base, head)
+        self.assertEqual(seen(got), seen(classify.classify(*([r._replace(object=None) for r in rows]
+                                                             for rows in (base, head)))))
+        self.assertEqual(seen(got), [("moved", ("dup",), 0x11174, 0x11274), ("moved", ("shared",), 0x11194, 0x11294),
+                                     ("moved", ("b_entry",), 0x111a4, 0x112a4), ("removed", ("dup",), 0x111c4, None),
+                                     ("moved", ("shared",), 0x111e4, 0x112e4), ("moved", ("c_entry",), 0x11200, 0x11300),
+                                     ("moved", ("shared",), 0x11254, 0x11354), ("added", ("dup",), None, 0x112c4)])
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "head.tsv")
+            symbols.write(path, sorted(head, key=lambda r: (r.address, r.name)), "0" * 64)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.main(["classify", TOY_FACT, path, "--json"]), 0)
+        rows = json.loads(out.getvalue())["rows"]
+        self.assertEqual([(r["names"], r["base"]["object"], r["head"]["object"]) for r in rows
+                          if r["class"] == "moved" and r["names"] == ["shared"]],
+                         [(["shared"], "a.o", "a.o"), (["shared"], "b.o", "b.o"),
+                          (["shared"], "libtoy.a(c.o)", "libtoy.a(c.o)")])
 
 
 def jal(disp):

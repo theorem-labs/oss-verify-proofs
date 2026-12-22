@@ -55,7 +55,8 @@ projects/<p>/<h>/findings/ and projects/<p>/unpatched.yaml (an undisclosed bug's
 reproducer and patch never ship),
 and what only this repository has (INTERNAL, the entries of lint.LINT_ONLY_INTERNAL,
 paths.py's list and SKILLS written out, whose comment says why each is there; a directory is
-removed whole, and never read for what is held back); it rewrites
+removed whole, and never read for what is held back; and each file that a pattern of INTERNAL_PATTERNS, a
+placeholder entry of lint.LINT_ONLY_INTERNAL, matches: each project's build file projects/<p>/BUCK); it rewrites
 tools/oft/lint-exceptions.yaml without each entry whose path, in either layout's form, is at or
 under a path the cut removes (an entry left for it would be unused, and a lint finding in the
 release), and without every licence-pending entry, so a release carries none (the lines above its
@@ -72,10 +73,13 @@ holds.  It names what it holds back (each project a finding holds back whole, ea
 open finding holds back, each fuzz target of private_harnesses, and each refuting proof of a
 fuzz target that ships), and each fuzz target
 whose lib/ it keeps while removing some of its statement directories (that lib/ may hold
-their proofs).  It writes AGENTS.md and .github/workflows/pr.yml without each marked block (from
-a line that holds BEGIN-INTERNAL through the next line that holds END-INTERNAL).  Everything else (the facts,
-CHANGELOG.md among them, counterexamples) is left
-as it is, so the release's CHANGELOG section must describe only what the release carries.
+their proofs).  It writes AGENTS.md, .github/workflows/pr.yml and each build file of MARKED_BUILD_FILES that it keeps
+(each BUCK, PACKAGE, BUCK_TREE and .bzl file outside a project's folder projects/<p>/, where a fuzz target's sources
+can hold build files of their own; a project's own projects/<p>/BUCK it removes) without each marked block (from a line
+that holds BEGIN-INTERNAL through the next line that holds END-INTERNAL), buck2/memory_classes.bzl, whose entries are in
+one block, among them.
+Everything else (the facts, CHANGELOG.md among them, counterexamples) is left as it is, so the release's CHANGELOG
+section must describe only what the release carries.
 
 A project.yaml or a harness.yaml that names its own model (its semantics and images blocks,
 OSSV-775) keeps them in the release, so the release states each unit's own model (OSSV-798):
@@ -102,14 +106,25 @@ directory holds a file other than Proof.v, proof.yaml, its generated dune and th
 record beside them, <statement>.witness.json; git tracks a
 file at an ignored path; tools/publish/private-harnesses.txt is missing or does not give the
 fuzz targets that the private_harnesses fields hold (a tree with tools/publish/ only); a line
-edit for a held fuzz target or a withheld flag cannot keep a file as the cut's facts have it; AGENTS.md or pr.yml holds
-a marker line with no partner (a start inside a block, an end outside one, a start never ended, or both texts on one
-line), or holds a marked block and is not UTF-8 text; pr.yml holds a marked block and a marker line that is no comment
-line (spaces, then #), or, without its marked blocks, does not load as YAML or has no step `id: plan` with a `run`
-script in its plan job, the step the release gate reads; a file under .github/ other than pr.yml holds a marker line,
-whose block the cut would not take out (a comment line whose comment begins with BEGIN-INTERNAL or END-INTERNAL, text
-after the word included; a later mention of the word is none: github_marker_lines); the facts as the release will have
-them have an error; .gitignore holds the marker line of the block of the shared
+edit for a held fuzz target or a withheld flag cannot keep a file as the cut's facts have it; AGENTS.md, pr.yml or a
+build file of MARKED_BUILD_FILES that the release keeps holds a marker line with no partner (a start inside a block, an
+end outside one, a start never ended, or both texts on one line), or holds a marked block and is not UTF-8 text; pr.yml
+or such a build file holds a marked block and a marker line that is no comment line (spaces, then #); pr.yml, without
+its marked blocks, does not load as YAML or has no step `id: plan` with a `run` script in its plan job, the step the
+release gate reads; such a build file, without its marked blocks, trips the parse guard (_starlark_lost: it does not
+parse, it holds two string literals side by side, or it uses a name that only a load in a removed block binds; other
+text Buck2 cannot load is left to the public build); a build file or a .buckconfig the release keeps holds a string,
+or a word of a string or a comment (of a .buckconfig, a word of any line), that names a path that the cut removes for
+what only this repository has (INTERNAL, INTERNAL_PATTERNS), read as a path from the file's folder or from the root,
+or as a Buck2 label with its package's BUCK, or a path under a folder of the facts (FACT_FOLDERS: projects/, findings/,
+proofs/, counterexamples/, patches/, notes/) by a part below it that is a name, not `...` and no glob, read as Buck2
+reads it, which turns on no hold (build_file_names); a file under .github/ other than pr.yml, or
+a file of the build that holds no marked block (a .buckconfig, a .buckroot, any other file under buck2/ or
+workflow_steps/), holds a marker line, whose block the cut would not take out (a comment line whose comment begins
+with BEGIN-INTERNAL or END-INTERNAL, text after the word included, and in a file of the build `<!--` and such a word,
+AGENTS.md's form, and in a .buckconfig a `;` comment too; a later mention of the word is none: github_marker_lines,
+build_marker_lines); the facts as the release will have them
+have an error; .gitignore holds the marker line of the block of the shared
 generated files but not that block (a second marker line, fewer lines under it than paths.SHARED
 has, or a line under it that is not the next of them), or holds the marker and is not UTF-8; a
 file the release keeps or writes, the rewritten lint-exceptions.yaml and .gitignore included,
@@ -129,15 +144,19 @@ before it reads the checkout, and a name of a fuzz target that the checkout's fa
 (no projects/<p>/<h>/harness.yaml) once it has loaded them.  Every check runs before the first
 change.  It rewrites the checkout in place: run it in a scratch checkout.
 """
+import ast
 import collections
 import copy
+import fnmatch
 import glob
 import io
 import os
+import posixpath
 import re
 import shutil
 import subprocess
 import sys
+import tokenize
 
 import yaml
 
@@ -253,6 +272,12 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # .github/actions/check-route/action.yml and before .github/workflows/branch-references.yml.
 # .github/workflows/branch-references.yml, of lint.LINT_ONLY_INTERNAL, scans every branch and cross-repository pull
 # request head for OSSV branch cleanup: no release carries it.
+# The internal files of the Buck2 build of Dispatch issue OSSV-1393, of lint.LINT_ONLY_INTERNAL: Buck2's local
+# configuration (.buckconfig with the suffix .local, written in two parts, as the rule private-data reads the whole name
+# as a private host name), which names the build service's instance, its header and its pools, buck2/internal/, the CI
+# workflow's commands, its reports and its token's route (one folder whose name no released test joins through:
+# ReleasedTests), and the two workflows .github/workflows/ci.yml and .github/workflows/ci-reentry.yml: no release
+# carries them.  They come after branch-references.yml and before .legion/.
 # .legion/, the last entry of lint.LINT_ONLY_INTERNAL, holds Legion's role files for this repository's work: no release
 # carries them, so the cut removes the directory whole, and it comes before approvals.yaml, the first entry of the
 # INTERNAL of paths.py.
@@ -294,6 +319,10 @@ INTERNAL = (
     ".github/actions/check-route/action.yml",
     ".github/workflows/job-route-admission.yml",
     ".github/workflows/branch-references.yml",
+    ".buckconfig" ".local",
+    "buck2/internal/",
+    ".github/workflows/ci.yml",
+    ".github/workflows/ci-reentry.yml",
     ".legion/",
     "approvals.yaml",
     ".github/CODEOWNERS",
@@ -333,6 +362,25 @@ INTERNAL = (
 # the directories of INTERNAL that paths.py does not name (lint.LINT_ONLY_HAND admits their files): the release gate
 # reads only INTERNAL above, so these are written there too
 SKILLS = (".claude/skills/porting-released-proofs/", ".claude/skills/clean-room-restatement/")
+
+# What only this repository has that a path pattern names, where INTERNAL names literal paths: each entry of
+# lint.LINT_ONLY_INTERNAL with a placeholder ({project}), written here with `*`, which matches one part of a path (no
+# /).  The cut removes each file of the tree that one matches (plan, files).  A project's build file,
+# projects/<p>/BUCK, is the generator's output over this repository's facts, held units included, so the release
+# carries none.  tools/publish/verify and dev/stream/bin/ossv-gate's R17 read this tuple from this file's syntax tree,
+# as they read INTERNAL, so it stays a literal tuple of strings; an older release_tree.py has none, which they read as
+# empty.
+INTERNAL_PATTERNS = ("projects/*/BUCK",)
+
+
+def _patterns(patterns):
+    """The source of one regular expression of paths for patterns of the form of INTERNAL_PATTERNS: `*` one part of a
+    path, every other character itself."""
+    return "|".join("(?:%s)" % "[^/]*".join(map(re.escape, p.split("*"))) for p in patterns)
+
+
+# INTERNAL_PATTERNS as one pattern of a path
+_INTERNAL_PATTERN = re.compile(_patterns(INTERNAL_PATTERNS))
 
 # The process records under a fuzz target's build-record folder provenance/ (layout.provenance_dir(p, h, lay), in either
 # layout), which the cut removes from every proofs folder that it keeps whole or in part (_plan, _provenance_records):
@@ -858,17 +906,145 @@ AGENTS = "AGENTS.md"
 # checks, Dispatch issue OSSV-1011, and the gateway model's job gateway_model with each line that names it, Dispatch
 # issue OSSV-1046)
 PR_YML = ".github/workflows/pr.yml"
+# The build files of the Buck2 build, by the name of the file, in any folder but those of OUTSIDE_THE_BUILD, by
+# fnmatch: BUCK, PACKAGE and BUCK_TREE, its build files, and each .bzl file, its Starlark modules.  The cut takes the
+# marked blocks out of each: what a release may leave out (an internal test file of
+# tools/oft/tests/, an internal target of the root's BUCK) is written inside marked blocks, so that the copy a release
+# keeps names none of it.  They are Starlark, whose comments start with #, so each marker line in them is a comment
+# line, as in pr.yml, and the strip passes the parse guard (_starlark_lost).  A build file the release keeps names no
+# path the cut removes for what only this repository has and none under the facts' folders (build_file_names), in
+# every run, lint's among them.  A literal tuple of strings, since tools/publish/verify reads it from this file's syntax
+# tree, as it reads INTERNAL.
+MARKED_BUILD_FILES = ("BUCK", "PACKAGE", "BUCK_TREE", "*.bzl")
+# The folders whose files are no file of the build, in the form of INTERNAL_PATTERNS: a project's folder, projects/<p>/,
+# since a fuzz target's upstream sources under source/ can hold build files of their own, and the project's build
+# file, projects/<p>/BUCK, is internal (INTERNAL_PATTERNS).  A literal tuple of strings, since tools/publish/verify
+# reads it from this file's syntax tree, as it reads MARKED_BUILD_FILES.
+OUTSIDE_THE_BUILD = ("projects/*",)
+# OUTSIDE_THE_BUILD as one pattern of the start of a path, through the / after the folder
+_OUTSIDE_THE_BUILD = re.compile("(?:%s)/" % _patterns(OUTSIDE_THE_BUILD))
+# Buck2's configuration, by name in any folder but a project's: no Starlark and no marked block, but its values name
+# labels and paths, which the guard of what a file names reads (build_file_names, build_file_guards)
+CONFIG = ".buckconfig"
+# The other files of the build, which hold no marked block, so that a marker line in one that the release keeps stops
+# the cut (build_marker_lines), as one in a file under .github/ other than pr.yml does: Buck2's configuration and its
+# marker of the project's root, by name in any folder but a project's, and every file under the build's own folders
+# but a build file (the wrapper, the generator, a step module of a shipped workflow)
+MARKER_FREE_NAMES = (CONFIG, ".buckroot")
+MARKER_FREE_FOLDERS = ("buck2/", "workflow_steps/")
+# MARKED_BUILD_FILES as one pattern of a file's name, as fnmatch.fnmatchcase reads each, for the listing of the tree
+_MARKED_NAME = re.compile("|".join("(?:%s)" % fnmatch.translate(p) for p in MARKED_BUILD_FILES))
+
+
+def is_build_file(rel):
+    """Whether rel, a path relative to the tree's root with / between its parts, is a build file of
+    MARKED_BUILD_FILES, by its name, outside the folders of OUTSIDE_THE_BUILD, whose marked blocks the cut takes out,
+    and which the guard of what a build file names reads (build_file_names)."""
+    return _MARKED_NAME.match(rel.rsplit("/", 1)[-1]) is not None and not _OUTSIDE_THE_BUILD.match(rel)
+
+
+def _marker_free(rel):
+    """Whether rel is a file of the build that holds no marked block (MARKER_FREE_NAMES, MARKER_FREE_FOLDERS), outside
+    the folders of OUTSIDE_THE_BUILD."""
+    return not is_build_file(rel) and not _OUTSIDE_THE_BUILD.match(rel) and (
+        rel.rsplit("/", 1)[-1] in MARKER_FREE_NAMES or rel.startswith(MARKER_FREE_FOLDERS))
+
+
+def _is_config(rel):
+    """Whether rel is Buck2's configuration (CONFIG), by its name."""
+    return rel.rsplit("/", 1)[-1] == CONFIG
+
+
+def _gone_test(gone):
+    """A test of whether a path, with / between its parts, is at or under a path of gone (paths with / or os.sep, a
+    folder with or without its trailing /), that costs one set lookup a part of the path; _under tests one path so."""
+    tops = {t.replace(os.sep, "/").rstrip("/") for t in gone}
+
+    def under(rel):
+        parts = rel.split("/")
+        return any("/".join(parts[:i]) in tops for i in range(1, len(parts) + 1))
+    return under
+
+
+# The folders that hold no file of the build that the walk of _listed must find: a fuzz target's folder, in a project's
+# folder, where only the project's build file counts (OUTSIDE_THE_BUILD, INTERNAL_PATTERNS), and which together hold
+# nearly every file of the tree, and jj's own store, which no commit holds
+_NO_BUILD_FILES = re.compile(r"(?:%s)/[^/]+|\.jj" % _patterns(OUTSIDE_THE_BUILD))
+# What each path that _listed can name (_of_the_build, INTERNAL_PATTERNS) ends with: what follows the last * of each
+# name of MARKED_BUILD_FILES and MARKER_FREE_NAMES and of each pattern of INTERNAL_PATTERNS (a file under
+# MARKER_FREE_FOLDERS may end with anything), a test that costs one call a path where the index holds 453,000 on main;
+# None where such a tail holds a glob of its own, which the test would not read
+_LISTED_ENDS = tuple(p.rsplit("*", 1)[-1] for p in MARKED_BUILD_FILES + MARKER_FREE_NAMES + INTERNAL_PATTERNS)
+_LISTED_ENDS = None if any(c in e for e in _LISTED_ENDS for c in "?[") else _LISTED_ENDS
+
+
+def _listed(tree, under):
+    """The files of the tree that build_files and _internal_pattern_files can name (_of_the_build, or a pattern of
+    INTERNAL_PATTERNS), where its caller gives the plan no list, as the name scan step and `oft release-tree` do: in a
+    git checkout each such path of git's index (git ls-files), no untracked file among them, which no commit of the
+    tree holds; elsewhere each such file of a walk that enters no directory at or under a path of under (a _gone_test),
+    so that it lists nothing of INTERNAL, no directory of _NO_BUILD_FILES, no symbolic link to a directory, which it
+    lists as a file, as lint.walk does, and none at a path that paths.ignored names.  A pathspec that has git choose the
+    paths takes 0.8 s in a pod, where its whole list and _LISTED_ENDS take 0.35 s.  lint.IndexUnreadable when git will
+    not read the checkout's index."""
+    def named(rel):
+        return ((_LISTED_ENDS is None or rel.endswith(_LISTED_ENDS) or rel.startswith(MARKER_FREE_FOLDERS))
+                and (_of_the_build(rel) or _INTERNAL_PATTERN.fullmatch(rel) is not None))
+
+    if os.path.exists(os.path.join(tree.root, ".git")):
+        try:
+            r = subprocess.run(["git", "-C", tree.root, "ls-files", "-z", "--cached"], capture_output=True)
+        except OSError as e:
+            raise lint.IndexUnreadable(str(e)) from None
+        if r.returncode != 0:
+            raise lint.IndexUnreadable("git could not read the index of %s" % tree.root)
+        return sorted(p for p in r.stdout.decode().split("\0") if p and named(p))
+    walked = []
+    for d, dirs, files in os.walk(tree.root):
+        rel_d = os.path.relpath(d, tree.root).replace(os.sep, "/")
+        prefix = "" if rel_d == "." else rel_d + "/"
+        linked = [x for x in dirs if os.path.islink(os.path.join(d, x))]
+        dirs[:] = [x for x in dirs if x not in linked and not under(prefix + x) and not paths.ignored(prefix + x)
+                   and not _NO_BUILD_FILES.fullmatch(prefix + x)]
+        walked += [rel for rel in (prefix + f for f in files + linked) if named(rel) and not paths.ignored(rel)]
+    return walked
+
+
+def _of_the_build(rel):
+    """Whether rel is named as a file of the build: a build file (is_build_file) or one that holds no marked block
+    (_marker_free)."""
+    return is_build_file(rel) or _marker_free(rel)
+
+
+def build_files(tree, gone, listed):
+    """The files of the Buck2 build that the release keeps, sorted: each file of listed that _of_the_build names.
+    listed is the tree's files as lint.walk lists them (in a git checkout the tracked files and the untracked ones
+    .gitignore does not exclude, elsewhere every file, none at a path that paths.ignored names), or those of them that
+    _listed gives, so an uncommitted build file is cut too.  None at or under a path of gone, the paths the cut removes
+    (INTERNAL, a held project's folder, a proofs folder that goes whole, a finding), and no symbolic link: the release
+    carries none of it."""
+    under = _gone_test(gone)
+    found = [rel for rel in (r.replace(os.sep, "/") for r in listed) if _of_the_build(rel) and not under(rel)]
+    return sorted(rel for rel in found if not os.path.islink(tree.path(rel)) and os.path.isfile(tree.path(rel)))
+
+
+def _internal_pattern_files(tree, gone, listed):
+    """The files of listed (as build_files reads it) that a pattern of INTERNAL_PATTERNS matches, which the cut
+    removes, sorted: none at or under a path of gone, which goes with its folder (a held project's build file)."""
+    under = _gone_test(gone)
+    return sorted(rel for rel in (r.replace(os.sep, "/") for r in listed)
+                  if _INTERNAL_PATTERN.fullmatch(rel) and not under(rel) and os.path.lexists(tree.path(rel)))
 
 
 def strip_internal_blocks(text):
-    """text without each marked block of AGENTS.md or of .github/workflows/pr.yml (cut_marked_blocks).  A block is text
+    """text without each marked block of a file the cut takes them out of (cut_marked_blocks).  A block is text
     for this repository only; it runs from a line that holds BEGIN-INTERNAL (a start) through the next line that holds
     END-INTERNAL (an end), in those capitals, anywhere in the line.  The text is split at every line break that
     str.splitlines knows, and each removed line goes with its own line ending, so an end line that is the last line with
     no line ending goes too, and a text that is one block only gives "".  Every other line stays as it is.  A marker
     line with no partner is a ValueError: a line that holds both texts, a start inside a block, an end outside one, or a
     start never ended.  The reading is line for line that of agents_md_cut_ok in tools/publish/verify and must stay so,
-    for a tree the cut accepts must make an AGENTS.md and a pr.yml that the publication gate accepts; AgentsMdCut in
+    for a tree the cut accepts must make files that the publication gate accepts; AgentsMdCut in
     tools/publish/tests/test_verify.py runs both on the same texts to hold the two equal.  dev/gateway-model/ci/route.sh
     holds one more copy of the reading (its Python's `released`, since that script imports nothing of tools/oft), which
     must read the blocks the same way."""
@@ -915,19 +1091,136 @@ def _plan_step_lost(text):
     return None
 
 
+# tokenize's tokens of an f-string, from Python 3.12; before it, tokenize gives an f-string as one STRING
+_FSTRING_START = getattr(tokenize, "FSTRING_START", None)
+_FSTRING_END = getattr(tokenize, "FSTRING_END", None)
+
+
+def _adjacent_strings(text):
+    """Whether text, which parses, holds two string literals side by side (nothing but line breaks and comments
+    between them), which Python joins into one and Starlark refuses.  An f-string is one string literal: from Python
+    3.12, tokenize gives it as the tokens from an FSTRING_START to its FSTRING_END, and f-strings nest."""
+    prev, depth = None, 0
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        kind = tok.type
+        if kind == _FSTRING_START:
+            depth += 1
+        elif kind == _FSTRING_END:
+            depth -= 1
+            kind = tokenize.STRING
+        if depth or kind in (tokenize.NL, tokenize.COMMENT):
+            continue
+        if kind == tokenize.STRING and prev == tokenize.STRING:
+            return True
+        prev = kind
+    return False
+
+
+def _loaded(module):
+    """The names that the load statements of module bind (a positional name after the file, or the name of a
+    keyword)."""
+    names = set()
+    for node in module.body:
+        call = node.value if isinstance(node, ast.Expr) else None
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "load":
+            names |= {a.value for a in call.args[1:] if isinstance(a, ast.Constant) and isinstance(a.value, str)}
+            names |= {k.arg for k in call.keywords if k.arg}
+    return names
+
+
+# the nodes that open a scope of their own, whose names bind in it and not in the scope around them
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp,
+           ast.GeneratorExp)
+
+
+def _bound(body):
+    """The names that body, the statements of one scope, binds in that scope: each name it assigns, a target of a for
+    or a with among them, and the name of each def, but none inside a def, a lambda or a comprehension (_SCOPES)."""
+    names, todo = set(), list(body)
+    while todo:
+        node = todo.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif not isinstance(node, _SCOPES):
+            todo += ast.iter_child_nodes(node)
+    return names
+
+
+def _unbound_uses(module, names):
+    """Each of names that module uses where no scope binds it: at its top level, or in a def, a lambda or a
+    comprehension (_SCOPES) whose own scope and each scope around it bind none of that name.  Every part of a def but
+    its body (its defaults, the annotation of each parameter and of its return, its decorators) and a comprehension's
+    first iterable are read in the scope around them, as Python reads them; each other part, in its own scope.  The
+    walk keeps its own list of nodes, so that a long chain of operators costs no Python stack."""
+    found, todo = set(), [(module, ())]
+    while todo:
+        node, scopes = todo.pop()
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, ast.Load) and node.id in names and not any(node.id in s for s in scopes):
+                found.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            a = node.args
+            params = {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]}
+            body = node.body if isinstance(node.body, list) else [node.body]
+            inner = scopes + (frozenset(params | _bound(body)),)
+            ids = {id(n) for n in body}
+            todo += [(n, inner if id(n) in ids else scopes) for n in ast.iter_child_nodes(node)]
+        elif isinstance(node, _SCOPES):
+            gens = node.generators
+            inner = scopes + (frozenset(n.id for g in gens for n in ast.walk(g.target) if isinstance(n, ast.Name)),)
+            first = gens[0].iter
+            todo += [(first, scopes)] + [(n, inner) for g in gens for n in ast.iter_child_nodes(g) if n is not first]
+            todo += [(n, inner) for n in ast.iter_child_nodes(node) if not isinstance(n, ast.comprehension)]
+        else:
+            todo += [(n, scopes) for n in ast.iter_child_nodes(node)]
+    return found
+
+
+def _starlark_lost(text, cut):
+    """Why cut, the strip of text, a build file of MARKED_BUILD_FILES, is refused, or None: the parse guard, which is
+    three refusals of what a strip can break where text was whole.  The strip does not parse (ast.parse: Starlark's
+    syntax is a part of Python's); it holds two string literals side by side where text holds none (_adjacent_strings:
+    Python joins them, Starlark refuses them); or it uses, where no scope of it binds the name, a name that a load of
+    text binds and no load of the strip does, so that the strip removed the load or the part of it that binds the name
+    (_unbound_uses: a binding of the top level, a kept load among them, binds the name everywhere, and one inside a
+    def, a lambda or a comprehension only there).  Any other text that Buck2 cannot load is left to the public build,
+    which loads each build file.  A text that does not parse is not refused here, since its strip is no worse."""
+    try:
+        source = ast.parse(text)
+    except Exception:   # SyntaxError, ValueError for a NUL byte, RecursionError for a very deep text
+        return None
+    try:
+        module = ast.parse(cut)
+    except Exception:
+        return "without its marked blocks it does not parse, as it does with them, so Buck2 cannot read it"
+    if _adjacent_strings(cut) and not _adjacent_strings(text):
+        return ("without its marked blocks it holds two string literals side by side, which Starlark refuses (Python "
+                "joins them)")
+    lost = _loaded(source) - _loaded(module) - _bound(module.body)
+    lost = sorted(_unbound_uses(module, lost)) if lost else []
+    if lost:
+        return ("without its marked blocks it uses %s, which only a load in a marked block binds, so Buck2 cannot "
+                "resolve it" % ", ".join(lost))
+    return None
+
+
 def cut_marked_blocks(tree, rel):
-    """The file rel of tree, AGENTS or PR_YML, as the release has it (strip_internal_blocks), or None when there is
-    nothing to write: no regular file there, or a file with no marked block, whatever its bytes.  A link there is not
-    read (checkout_links has refused it already).  The file is read as bytes and decoded as UTF-8 with surrogateescape,
-    as agents_md_cut_ok reads it, so a line break other than LF stays as it is.  A ValueError, whose text the caller
-    prefixes with rel, when strip_internal_blocks refuses the text, whether or not the file holds a whole block; and,
-    when it holds one, for PR_YML a line that holds BEGIN-INTERNAL or END-INTERNAL and is no comment line (spaces, then
-    `#`; a tab is no space here, and text after the word is allowed, so a marker line may say why), for either file a
-    text that is not UTF-8, which the cut cannot write (the N of its `byte N` is the offset, counted from 0, of the
-    first byte that is not UTF-8), and for PR_YML a strip from which the release gate cannot read the plan step
-    (_plan_step_lost).  Those three run after the return of None: once strip_internal_blocks accepts a text, each of its
-    marker lines is in a block, so a marker line that is no comment line is a block's, and a file with no marker line
-    meets none of them (its YAML is not read)."""
+    """The file rel of tree, AGENTS, PR_YML or a build file of is_build_file, as the release has it
+    (strip_internal_blocks), or None when there is nothing to write: no regular file there, or a file with no marked
+    block, whatever its bytes.  A link there is not read (checkout_links has refused it already).  The file is read as
+    bytes and decoded as UTF-8 with surrogateescape, as agents_md_cut_ok reads it, so a line break other than LF stays
+    as it is.  A ValueError, whose text the caller prefixes with rel, when strip_internal_blocks refuses the text,
+    whether or not the file holds a whole block; and, when it holds one, for PR_YML and a build file a line that holds
+    BEGIN-INTERNAL or END-INTERNAL and is no comment line (spaces, then `#`; a tab is no space here, and text after the
+    word is allowed, so a marker line may say why), for every file a text that is not UTF-8, which the cut cannot write
+    (the N of its `byte N` is the offset, counted from 0, of the first byte that is not UTF-8), for PR_YML a strip from
+    which the release gate cannot read the plan step (_plan_step_lost), and for a build file a strip that trips the
+    parse guard (_starlark_lost).  Those four run after the return of None: once strip_internal_blocks accepts a text,
+    each of its marker lines is in a block, so a marker line that is no comment line is a block's, and a file with no
+    marker line meets none of them (its YAML or Starlark is not read).  Each of these is about the text alone, so it
+    stops lint's plan too; what a build file names is judged apart from them (build_file_names)."""
     p = tree.path(rel)
     if not os.path.isfile(p) or os.path.islink(p):
         return None
@@ -937,18 +1230,21 @@ def cut_marked_blocks(tree, rel):
     cut = strip_internal_blocks(text)
     if cut == text:
         return None
-    if rel == PR_YML:
+    # the files whose marker lines must be comment lines and whose strip a guard of its own reads
+    pr_yml, build = rel == PR_YML, is_build_file(rel)
+    if pr_yml or build:
         for n, line in enumerate(text.splitlines(True), 1):
             word = next((w for w in ("BEGIN-INTERNAL", "END-INTERNAL") if w in line), None)
             if word is not None and not line.lstrip(" ").startswith("#"):
                 raise ValueError("line %d holds %s and is not a comment line (spaces, then #), as each marker line "
-                                 "of pr.yml must be" % (n, word))
+                                 "of %s must be" % (n, word, "pr.yml" if pr_yml else "a build file"))
     try:
         data.decode("utf-8")
     except UnicodeDecodeError as e:
         raise ValueError("it holds a marked block and is not UTF-8 text (byte %d), so the cut cannot write it"
                          % e.start) from None
-    if rel == PR_YML and (lost := _plan_step_lost(cut)) is not None:
+    lost = _plan_step_lost(cut) if pr_yml else _starlark_lost(text, cut) if build else None
+    if lost is not None:
         raise ValueError(lost)
     return cut
 
@@ -960,20 +1256,19 @@ MARKER_WORDS = ("BEGIN-INTERNAL", "END-INTERNAL")
 
 def github_marker_lines(tree):
     """Each marker line of a file under GITHUB other than PR_YML, as the cut's stop names it ("<file>: line N ..."),
-    by path and then by line: [] when there is none.  The cut takes the marked blocks out of AGENTS.md and pr.yml alone
-    (cut_marked_blocks), so a block that moves out of pr.yml, into a called workflow or a local action, would ship
-    whole; R4 of Dispatch issue OSSV-1011 has the cut refuse such a tree instead.  A marker line is one that, with its
-    line ending and the spaces and tabs before it taken off, begins with #, and whose text after its leading #, spaces
-    and tabs begins with BEGIN-INTERNAL or END-INTERNAL, in those capitals: `# BEGIN-INTERNAL` and `  #END-INTERNAL`
-    count, and so does `# BEGIN-INTERNAL: why`, since a start line of pr.yml may say why after its word.  A line where
-    the word comes later does not count, so prose about the marker lines (`# the lines # BEGIN-INTERNAL and ...`) may
-    stand in any file; nor does the word after code on its line, or in other capitals.  So each line counted is one
-    that strip_internal_blocks reads as a marker and that is a comment and nothing else.  Every regular file is read,
-    whether the release keeps it or removes it (INTERNAL): the rule is where the file is.  A file is read as bytes,
-    decoded as UTF-8 with surrogateescape, as cut_marked_blocks reads, and split at every line break that
-    str.splitlines knows.  A symbolic link is not read: a link to a file is skipped, and os.walk descends into no link
-    to a directory.  That holds inside every directory under .github/ that the cut removes whole, where
-    checkout_links refuses no link."""
+    by path and then by line: [] when there is none.  The cut takes the marked blocks out of AGENTS.md, pr.yml and the
+    build files of MARKED_BUILD_FILES alone (cut_marked_blocks), so a block that moves out of pr.yml, into a called
+    workflow or a local action, would ship whole; R4 of Dispatch issue OSSV-1011 has the cut refuse such a tree
+    instead.  A marker line is one that, with its line ending and the spaces and tabs before it taken off, begins with
+    #, and whose text after its leading #, spaces and tabs begins with BEGIN-INTERNAL or END-INTERNAL, in those
+    capitals: `# BEGIN-INTERNAL` and `  #END-INTERNAL` count, and so does `# BEGIN-INTERNAL: why`, since a start line of
+    pr.yml may say why after its word.  A line where the word comes later does not count, so prose about the marker
+    lines (`# the lines # BEGIN-INTERNAL and ...`) may stand in any file; nor does the word after code on its line, or
+    in other capitals.  So each line counted is one that strip_internal_blocks reads as a marker and that is a comment
+    and nothing else (_marker_lines).  Every regular file is read, whether the release keeps it or removes it
+    (INTERNAL): the rule is where the file is.  A symbolic link is not read: a link to a file is skipped, and os.walk
+    descends into no link to a directory.  That holds inside every directory under .github/ that the cut removes
+    whole, where checkout_links refuses no link."""
     top = tree.path(GITHUB)
     if not os.path.isdir(top) or os.path.islink(top):
         return []
@@ -985,16 +1280,305 @@ def github_marker_lines(tree):
             rel = os.path.relpath(p, tree.root).replace(os.sep, "/")
             if rel == PR_YML or os.path.islink(p) or not os.path.isfile(p):
                 continue
-            with open(p, "rb") as f:
-                text = f.read().decode("utf-8", "surrogateescape")
-            for n, line in enumerate(text.splitlines(), 1):
-                comment = line.lstrip(" \t")
-                rest = comment.lstrip("# \t") if comment.startswith("#") else ""
-                word = next((w for w in MARKER_WORDS if rest.startswith(w)), None)
-                if word is not None:
-                    found.append("%s: line %d is a marker line (%s), which only pr.yml may hold under %s/, as the cut "
-                                 "takes no marked block out of this file" % (rel, n, word, GITHUB))
+            found += ["%s: line %d is a marker line (%s), which only pr.yml may hold under %s/, as the cut takes no "
+                      "marked block out of this file" % (rel, n, word, GITHUB) for n, word in _marker_lines(p)]
     return found
+
+
+def _marker_lines(p, html=False, semicolon=False):
+    """[(line number, word)] of each marker line of the file at p, as github_marker_lines and build_marker_lines read
+    one: a comment line whose comment begins with a word of MARKER_WORDS; where html, a line that begins with `<!--`
+    and then, after spaces and tabs, such a word (AGENTS.md's form of a marker line); and where semicolon, a comment
+    line of `;` (Buck2's configuration takes both `#` and `;`).  The file is read as bytes, decoded as UTF-8 with
+    surrogateescape, as cut_marked_blocks reads, and split at every line break that str.splitlines knows."""
+    with open(p, "rb") as f:
+        text = f.read().decode("utf-8", "surrogateescape")
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        comment = line.lstrip(" \t")
+        if comment.startswith("#") or semicolon and comment.startswith(";"):
+            rest = comment.lstrip("#; \t" if semicolon else "# \t")
+        else:
+            rest = comment[4:].lstrip(" \t") if html and comment.startswith("<!--") else ""
+        word = next((w for w in MARKER_WORDS if rest.startswith(w)), None)
+        if word is not None:
+            found.append((n, word))
+    return found
+
+
+def build_marker_lines(tree, builds):
+    """[(path, what)] of each marker line (_marker_lines, AGENTS.md's form too, and a `;` comment in a .buckconfig) of
+    a file of builds (build_files) that holds no marked block (_marker_free), what in the cut's words, by path and then
+    by line: [] when there is none.  The cut takes no marked block out of such a file, so a block there would ship
+    whole."""
+    return [(rel, "line %d is a marker line (%s), which a file of the build other than %s may not hold, as the cut "
+                  "takes no marked block out of it" % (n, word, ", ".join(MARKED_BUILD_FILES)))
+            for rel in builds if _marker_free(rel)
+            for n, word in _marker_lines(tree.path(rel), html=True, semicolon=_is_config(rel))]
+
+
+# a quoted run of one line with no backslash and no quote of its own kind in it: a string of a Starlark text that
+# ast.parse refuses (_strings)
+_QUOTED = re.compile(r"([\"'])((?:(?!\1)[^\\\n])*)\1")
+# a Buck2 label: whatever stands before its //, no `/` or place where words split (a cell's name, a load's `@`, a
+# mapping's `target:`), which the guard does not read, the folder after it, read from the root, and an optional :<name>
+# of a target or a file
+_LABEL = re.compile(r"[^\s(),/]*//([^:\s]*)(?::(\S+))?")
+# where a string or a comment splits into words: white space, and the parentheses and commas of a command
+# (`$(exe //x:y)`) or a query (`deps(//x:y)`, `kind(rule, //x/...)`)
+_WORD_SPLIT = re.compile(r"[\s(),]+")
+# what may wrap a word, such as the brackets of a list or the backticks of a code span, and is no part of a path; and
+# what may end it, the `.` of a sentence and the `:` before a list (a word's first `.` may begin a path: .buckconfig)
+_WORD_WRAP = "()[]{}\"',;`"
+_WORD_END = ".:"
+# a command line's option before a path: `--config=//x:y`, `name=//x:y`, Buck2's `-c section.key=x/y`, and the
+# `section.key=` of a .buckconfig line written with no blank
+_OPTION = re.compile(r"^-*[A-Za-z_][\w.-]*=")
+# the marks of a line's form that come off the front of each of its words too, as Buck2 reads past them: a Starlark
+# comment's `#`, and in .buckconfig a comment's `#` and the `=` before a value, since Buck2 splits each line at its
+# first `=` and trims both sides (a comment's `;` is in _WORD_WRAP).  A string's words keep a leading `#`
+_COMMENT_MARKS = "#"
+_CONFIG_MARKS = "#="
+
+
+def _joined_runs(module):
+    """The strings that the `+` chains of module join: each `+` whose operands are string literals or such `+` alone,
+    as one string, and each run of two or more string literals next to each other in a chain, joined as one string.
+    An f-string of string literals alone (f"buck2/") is a string literal here.  `+` groups from the left, so the run of
+    `x + "a" + "b"` is no `+` of its own in the syntax tree, while the first two literals of `"a" + "b" + "c"` are one.
+    A `+` of literals that is the left operand of another starts at the same operand, and only the widest `+` of
+    literals that starts at an operand is read, since reading each would read a chain of n literals n times, each as
+    long as the chain.  A `+` of literals as a right operand stands in brackets, which Python's parser nests at most
+    200 deep.  Each chain is read whole, from its first `+`, with a list of its own and not by recursion, so that a long
+    chain costs no Python stack.  Each string of a chain is given once."""
+    def add(n):
+        return isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add)
+
+    def literal(n):
+        if isinstance(n, ast.JoinedStr) and all(isinstance(v, ast.Constant) for v in n.values):
+            return "".join(v.value for v in n.values)
+        return n.value if isinstance(n, ast.Constant) and isinstance(n.value, str) else None
+
+    inner = {id(c) for n in ast.walk(module) if add(n) for c in (n.left, n.right) if add(c)}
+    found = []
+    for chain in ast.walk(module):
+        if not add(chain) or id(chain) in inner:
+            continue
+        # the value of each operand in its order (None for one that is no string literal), the range of operands of
+        # each node that literals alone make, each `+` after its operands, and the end of the widest `+` of literals
+        # alone that starts at each operand, moved last as it widens, so that the strings follow the order of their `+`
+        values, span, ends, todo = [], {}, {}, [(chain, False)]
+        while todo:
+            n, read = todo.pop()
+            if not add(n):
+                values.append(literal(n))
+                span[id(n)] = (len(values) - 1, len(values)) if values[-1] is not None else None
+            elif not read:
+                todo += [(n, True), (n.right, False), (n.left, False)]
+            elif span[id(n.left)] and span[id(n.right)]:
+                span[id(n)] = (span[id(n.left)][0], span[id(n.right)][1])
+                ends.pop(span[id(n)][0], None)
+                ends[span[id(n)][0]] = span[id(n)][1]
+            else:
+                span[id(n)] = None
+        strings, run = ["".join(values[start:end]) for start, end in ends.items()], []
+        for v in values + [None]:
+            if v is not None:
+                run.append(v)
+                continue
+            if len(run) > 1:
+                strings.append("".join(run))
+            run = []
+        found += dict.fromkeys(strings)
+    return found
+
+
+def _strings(text):
+    """(strings, comments) of text, Starlark.  strings: each str constant of its syntax tree (ast.parse), and each `+`
+    of them and each run of them in a `+` chain as one string (_joined_runs), since `".buckconfig" + ".local"` names
+    the file whole; comments: the text of each comment (tokenize).  Where text does not parse, each quoted run of
+    _QUOTED, each run of them joined by `+`, and the text after the first # of each line."""
+    try:
+        module = ast.parse(text)
+        comments = [t.string for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                    if t.type == tokenize.COMMENT]
+    except Exception:   # SyntaxError, ValueError for a NUL byte, RecursionError, tokenize.TokenError
+        runs, found = [], []
+        for m in _QUOTED.finditer(text):
+            if runs and re.fullmatch(r"\s*\+\s*", text[runs[-1][-1].end():m.start()]):
+                runs[-1].append(m)
+            else:
+                runs.append([m])
+            found.append(m.group(2))
+        found += ["".join(m.group(2) for m in run) for run in runs if len(run) > 1]
+        return found, [line.split("#", 1)[1] for line in text.splitlines() if "#" in line]
+    constants = [n.value for n in ast.walk(module) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+    return constants + _joined_runs(module), comments
+
+
+def _words(s, every=False, marks=""):
+    """Each word of s, a string or a comment, split at white space and at `(`, `)` and `,` (_WORD_SPLIT), without what
+    wraps it (_WORD_WRAP) and each leading character of marks (_COMMENT_MARKS, _CONFIG_MARKS), an option before it
+    (_OPTION), and after it a `.` or `:` (_WORD_END) before and after what wraps it, but the `...` that ends a target
+    pattern, that holds / or begins with `:`: a label or a path inside a command, a query or a sentence; with every,
+    each word that is left, as a line of .buckconfig is read.  So each word's leading `#`s come off in a comment, and
+    its leading `#`s and `=` in a line of .buckconfig, so that the path of `#buck2/x`, of `y = 1 #.legion` and of
+    `x =.legion` is read; a string's words keep a leading `#`, which is text there, as in `#fff`.  The end is taken off
+    in those three steps, not as long as it lasts, so that the label `//projects/{}:{}` of a format string keeps its
+    placeholder `{}`."""
+    out, lead = [], _WORD_WRAP + marks
+    for w in _WORD_SPLIT.split(s):
+        w = _OPTION.sub("", w.lstrip(lead), count=1).lstrip(lead)
+        head = w.rstrip(_WORD_END).rstrip(_WORD_WRAP).rstrip(_WORD_END)
+        if head.endswith("/") and w[len(head):].startswith("..."):
+            head += "..."
+        if head and (every or "/" in head or head.startswith(":")):
+            out.append(head)
+    return out
+
+
+def _readings(folder, s, plain):
+    """The paths, from the tree's root, that s, a string or a word of a build file in folder, may name: a label
+    `<what stands before>//<folder>[:<name>]` its folder, <folder>/<name> (the name of the label `//<folder>` is its
+    folder's last part) and its package's build file <folder>/BUCK, read from the root whatever stands before its //,
+    a target pattern's `...` kept as a part; `:<name>` <name> in folder; any other string, and a label with text
+    before its //, which may be a path's own (`buck2//internal/x`), but an absolute path, itself read from each folder
+    of plain ("" the root).  Each is joined and then normalised, `.` and `..` resolved; none that is the root or leads
+    out of the tree."""
+    label = _LABEL.fullmatch(s)
+    if label:
+        target = label.group(1).strip("/")
+        name = label.group(2) or posixpath.basename(target)
+        found = [target, posixpath.join(target, name) if name else "", posixpath.join(target, "BUCK")]
+    elif s.startswith(":"):
+        found = [posixpath.join(folder, s[1:])]
+    else:
+        found = []
+    if not s.startswith(("/", ":")) and "\n" not in s:
+        found += [posixpath.join(base, s) for base in plain]
+    return [p for p in dict.fromkeys(posixpath.normpath(p) for p in found if p)
+            if p not in (".", "..") and not p.startswith("../")]
+
+
+# The folders of the facts: of the projects and their units, the findings, the proofs, counterexamples and patches of
+# the old layout, and the notes.  A kept build file or .buckconfig outside a project's folder names no path under one
+# whose first part below the folder is a name, outside a marked block (build_file_names): every file that the facts
+# make the cut remove lies under one of them, so the guard turns on no hold, which a change of a project.yaml alone
+# moves, and no build file that the release keeps lists projects or units by name, but by `//projects/...`, a query
+# over it, a glob or a placeholder such as `{}` or `<project>`
+FACT_FOLDERS = ("projects", "findings", "proofs", "counterexamples", "patches", "notes")
+# what of a part of a path is a name: its letters, digits, `.`, `_`, `-` and `+` up to the first other character (`P`
+# of `P:k`, `zlib` of `zlib's`), as a project's, a fuzz target's or a file's name is written; none where that is empty
+# (a glob, a placeholder such as `<project>`, `{}` or `%s`) or a target pattern's `...`
+_NAME = re.compile(r"[A-Za-z0-9._+-]*")
+# a part of a path that holds a glob's character
+_GLOB = re.compile(r"[*?\[]")
+
+
+def _under_facts(p):
+    """Whether p, a path from the root, lies under a folder of FACT_FOLDERS by a part below it that is a name."""
+    parts = p.split("/", 2)
+    return len(parts) > 1 and parts[0] in FACT_FOLDERS and _NAME.match(parts[1]).group() not in ("", "...")
+
+
+def _probe(s):
+    """The part of s, a plain string, that a reading from a folder must find there: s, or for a glob the parts before
+    its first part that holds a glob's character."""
+    parts = s.split("/")
+    first = next((n for n, part in enumerate(parts) if _GLOB.search(part)), None)
+    return s if first is None else "/".join(parts[:first])
+
+
+def build_file_names(rel, text, internal, exists):
+    """[(what, why)] of what text, the build file or .buckconfig rel as the release has it, names that it may not
+    name: each string, and each word (_words) of a string or of a comment, with a reading (_readings), a plain string
+    from rel's folder and from the root, at or under a path of internal, the paths of what only this repository has
+    (INTERNAL by name, and in the cut the files of the tree that INTERNAL_PATTERNS match); or else with a reading under
+    a folder of FACT_FOLDERS by a name (_under_facts), read as Buck2 reads it: a label from the root, and a plain string
+    in a .bzl file from the root, since a macro's strings name paths of the BUCK that calls it, and in another file
+    from its folder where that names a file or a folder (exists, a test of a path from the root; for a glob, the parts
+    before its first glob: _probe), else from the root too.  Each gives its first such reading.  A .buckconfig
+    (CONFIG) is no Starlark: its values stand unquoted, so each word of each of its lines is read, a word that holds no
+    / among them (_words with every).  The text is read as it is written: a string that the build makes as it runs (a
+    format, a join, a call), and the configuration and the cells that Buck2 evaluates, are outside what this reads.
+    tools/publish/verify runs it on K's copy of each such file, in a process of its own, as it runs the cut's other
+    texts."""
+    folder, found, under = posixpath.dirname(rel), [], _gone_test(internal)
+    if _is_config(rel):
+        read = [("the word %r" % w, w) for line in text.splitlines()
+                for w in _words(line, every=True, marks=_CONFIG_MARKS)]
+    else:
+        strings, comments = _strings(text)
+        read = [("the string %r" % s, s) for s in strings]
+        read += [("the word %r of a string" % w, w) for s in strings for w in _words(s) if w != s]
+        read += [("the word %r of a comment" % w, w) for c in comments for w in _words(c, marks=_COMMENT_MARKS)]
+    for what, s in read:
+        gone = next((p for p in _readings(folder, s, (folder, "")) if under(p)), None)
+        if rel.endswith(".bzl"):
+            plain = ("",)
+        else:
+            plain = (folder,) if exists(posixpath.normpath(posixpath.join(folder, _probe(s)))) else (folder, "")
+        held = next((p for p in _readings(folder, s, plain) if _under_facts(p)), None)
+        if gone is not None:
+            found.append((what, "names %s, read as a path, which the cut removes" % gone))
+        elif held is not None:
+            found.append((what, "names %s, under %s/, which a kept build file names only inside a marked block"
+                          % (held, held.split("/", 1)[0])))
+    return found
+
+
+def build_file_guards(tree, builds, internal):
+    """The guards of the text over builds, the files of the Buck2 build that the release keeps (build_files), with
+    internal (build_file_names): (writes, stops).  writes is {path: text} of each build file (is_build_file) that the
+    cut writes without its marked blocks (cut_marked_blocks).  stops is [(pairs, summary)] of each guard that stops,
+    each pair (path, what) in the cut's words, which a stop of the plan writes as the line `<path>: <what>`, in this
+    order: each build file whose marked blocks the cut cannot take out, what a build file or .buckconfig names
+    (build_file_names, read in the text the release has, but not in a file of the first stop, whose text the release
+    cannot have), and each marker line of a file that holds no marked block (build_marker_lines).  They turn on the
+    text and the internal class alone, never on the hold: plan stops on the first, and lint's rule build-files reports
+    each pair of each (lint.check_build_files)."""
+    writes, stops, failed = {}, [], set()
+    for rel in builds:
+        if not is_build_file(rel):
+            continue
+        try:
+            text = cut_marked_blocks(tree, rel)
+        except ValueError as e:
+            failed.add(rel)
+            stops.append(([(rel, str(e))],
+                          "oft release-tree: the cut cannot take the marked blocks out of %s; nothing changed" % rel))
+            continue
+        if text is not None:
+            writes[rel] = text
+    named = []
+    for rel in builds:
+        if rel in failed or not (is_build_file(rel) or _is_config(rel)):
+            continue
+        text = writes.get(rel)
+        if text is None:
+            with open(tree.path(rel), "rb") as f:
+                text = f.read().decode("utf-8", "surrogateescape")
+        named += [(rel, "%s %s" % (what, why)) for what, why in build_file_names(
+            rel, text, internal, lambda p: os.path.lexists(tree.path(p)))]
+    if named:
+        stops.append((named, "oft release-tree: %d name(s) in the build files that the release keeps of a path that "
+                             "the cut removes or under the facts' folders; nothing changed" % len(named)))
+    markers = build_marker_lines(tree, builds)
+    if markers:
+        stops.append((markers, "oft release-tree: %d marker line(s) in a file of the build other than %s, whose "
+                               "marked blocks the cut does not take out; nothing changed"
+                               % (len(markers), ", ".join(MARKED_BUILD_FILES))))
+    return writes, stops
+
+
+def kept_build_file_stops(tree, listed):
+    """[(path, what)] of the stops of the guards of the text (build_file_guards) over the files of the Buck2 build of
+    tree that the release keeps whatever the hold: each of listed (as build_files reads it) but those at or under a
+    path of INTERNAL and the files of INTERNAL_PATTERNS, with those paths as what only this repository has.  lint's
+    rule build-files reads it in a run with no change list, with the head's tools."""
+    internal = list(INTERNAL) + _internal_pattern_files(tree, INTERNAL, listed)
+    return [pair for pairs, _ in build_file_guards(tree, build_files(tree, internal, listed), internal)[1]
+            for pair in pairs]
 
 
 # The block of the shared generated files in .gitignore: the marker line GITIGNORE_MARKER, then SHARED_IGNORES, one
@@ -1055,8 +1639,7 @@ def cut_gitignore(tree):
 
 
 def _under(rel, tops):
-    rel = rel.replace(os.sep, "/")
-    return any(rel == t or rel.startswith(t + "/") for t in (t.replace(os.sep, "/").rstrip("/") for t in tops))
+    return _gone_test(tops)(rel.replace(os.sep, "/"))
 
 
 def check_generated(root, folders, out):
@@ -1655,11 +2238,12 @@ class Plan(collections.namedtuple("Plan", "kept removed partial refuting dropped
                                   defaults=(None,) * 12)):
     """What the cut does to a checkout (plan).  kept, removed and partial as _plan gives them, and refuting, each proof
     that its refutation alone leaves out; dropped, what the release leaves out of each project; files, the entries of
-    INTERNAL the checkout has; findings, every finding's place (_findings); writes, {path: text} of each file the cut
-    writes; exceptions, cut_lint_exceptions's answer; public, the facts as the release has them; public_folders, the
-    folder projects/<p>/<h> of each fuzz target <p>/<h> of --kept-public (plan's kept_public), which holds public
-    main's bytes.  stop is None, or where the cut stops before its search, as (the lines run prints after `error: `,
-    the line it prints last): then the plan stopped there too, and holds nothing else."""
+    INTERNAL the checkout has and each file a pattern of INTERNAL_PATTERNS matches; findings, every finding's place
+    (_findings); writes, {path: text} of each file the cut writes; exceptions, cut_lint_exceptions's answer; public, the
+    facts as the release has them; public_folders, the folder projects/<p>/<h> of each fuzz target <p>/<h> of
+    --kept-public (plan's kept_public), which holds public main's bytes.  stop is None, or where the cut stops before
+    its search, as (the lines run prints after `error: `, the line it prints last): then the plan stopped there too,
+    and holds nothing else."""
 
     @property
     def skip(self):
@@ -1669,22 +2253,25 @@ class Plan(collections.namedtuple("Plan", "kept removed partial refuting dropped
         return self.removed + self.dropped + self.files + list(self.writes) + self.findings + self.public_folders
 
 
-def plan(tree, held, whole=True, kept_public=(), needles=None):
+def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
     """The Plan of the cut of tree, whose facts are loaded and checked with no error, for held (facts.hold of tree).
     Once the paths of the checkout are plain (stray, tracked_ignored), it loads the facts a second time, as public, and
     turns them into the facts the release has (facts.cut and release.yaml's counts), and checks them, as the cut does.
     It changes no file and says nothing, and it stops where the cut stops, before any later step: run says why
     (Plan.stop), and else cuts by the plan.  lint's rule `held` reads each file a change touches as the search reads
     it, by the plan too (lint.check_held), so the two read the same files, with the same texts.  Unless whole, it
-    skips two checks that decide neither which files the release keeps nor what it reads in them: the files git
-    tracks at an ignored path (tracked_ignored, which asks git) and the rules over the release's facts (rules.check of
-    public); lint's rule passes whole=False.  It refuses no model that a published project.yaml or harness.yaml
-    names: each published unit names its own (OSSV-798).  kept_public: the fuzz targets <project>/<harness> of
-    --kept-public, which run has checked: _plan leaves the folder of each whole, and the search reads nothing there
-    (Plan.public_folders); lint's rule passes none.  needles: the cut's disclosure needles (disclosure.needles of tree
-    and held), which removed_by_cut reads.  With None, as .github/scripts/pr/lint-binscan.sh calls it, the plan makes
-    them itself when a fuzz target loses its whole proofs folder.  Where a holding finding's evidence cannot be read
-    within its cap, the plan then stops, in the words of run."""
+    skips two checks that decide neither which files the release keeps nor what it reads in them: the files git tracks
+    at an ignored path (tracked_ignored, which asks git) and the rules over the release's facts (rules.check of
+    public); lint's rule passes whole=False.  It refuses no model that a published project.yaml or harness.yaml names:
+    each published unit names its own (OSSV-798).  kept_public: the fuzz targets <project>/<harness> of --kept-public,
+    which run has checked: _plan leaves the folder of each whole, and the search reads nothing there
+    (Plan.public_folders); lint's rule passes none.  needles: the cut's disclosure needles
+    (disclosure.needles of tree and held), which removed_by_cut reads.  With None, as
+    .github/scripts/pr/lint-binscan.sh calls it, the plan makes them itself when a fuzz target loses its whole proofs
+    folder.  Where a holding finding's evidence cannot be read within its cap, the plan then stops, in the words of
+    run.  listed: the tree's files as lint.walk lists them, which lint has listed already; with None, the plan lists
+    them (_listed).  Plan.files holds each file a pattern of INTERNAL_PATTERNS names, which the cut removes with the
+    entries of INTERNAL."""
     held_ids, held_units = held.ids, held.entries
     # a proof ships when nothing holds it back (its fuzz target is not one of private_harnesses, its project is not held
     # whole, its statement is not held back) and it does not refute: a release carries no Refutation.v
@@ -1755,6 +2342,17 @@ def plan(tree, held, whole=True, kept_public=(), needles=None):
                            for rel in linked], PATHS_STOP % len(linked)))
     files = [f for f in INTERNAL if os.path.lexists(tree.path(f.rstrip("/")))]
     findings = _findings(tree)
+    # the tree's files as lint lists them, once, for the files a pattern of INTERNAL_PATTERNS names, which the cut
+    # removes too, and for the files of the Buck2 build (build_files)
+    gone = removed + dropped + list(INTERNAL) + findings
+    try:
+        listing = _listed(tree, _gone_test(gone)) if listed is None else listed
+    except lint.IndexUnreadable as e:
+        return Plan(stop=(["git could not list this checkout's files (%s)" % (str(e) or "no message")],
+                          "oft release-tree: the files of the checkout cannot be listed; nothing changed"))
+    patterned = _internal_pattern_files(tree, gone, listing)
+    files += patterned
+    gone += patterned
     release_yaml = _public_release(tree, public)
     if release_yaml is not None:
         public.release = release_yaml
@@ -1836,9 +2434,9 @@ def plan(tree, held, whole=True, kept_public=(), needles=None):
         writes[CLUSTER_TIMES] = cluster[0]
     if handler_rows is not None:
         writes[HANDLERS] = handler_rows[0]
-    # AGENTS.md and pr.yml ship without their marked blocks, which are for this repository only, so the search reads the
-    # text the release has; when both files fail, the stop names AGENTS.md
-    for rel in (AGENTS, PR_YML):
+    # AGENTS.md and pr.yml ship without their marked blocks, which are for this repository only, so the search reads
+    # the text the release has; when two files fail, the stop names the first
+    for rel in [AGENTS, PR_YML]:
         try:
             text = cut_marked_blocks(tree, rel)
         except ValueError as e:
@@ -1847,6 +2445,13 @@ def plan(tree, held, whole=True, kept_public=(), needles=None):
                               "changed" % rel))
         if text is not None:
             writes[rel] = text
+    # and each file of the Buck2 build that the release keeps, as the guards of its text cut it, which turn on no hold
+    # and so stop every plan, lint's among them (build_file_guards)
+    built, stops = build_file_guards(tree, build_files(tree, gone, listing), list(INTERNAL) + patterned)
+    if stops:
+        pairs, summary = stops[0]
+        return Plan(stop=(["%s: %s" % pair for pair in pairs], summary))
+    writes.update(built)
     # a marker line in another file under .github/ is a block the cut would ship whole (github_marker_lines)
     markers = github_marker_lines(tree)
     if markers:

@@ -4,17 +4,19 @@
 # their CPUs, never what is checked.
 #   The rows come from two kinds of measurement. Most rows are the release gate's: their minutes and peak are the
 # longest and the largest of the unit's whole-job runs on the release gate, one n2-highmem-32, 32 vCPU, per unit. The
-# later rows are of units with proofs that had no row, and each comes from passing whole-unit runs on the build
-# cluster, as templates/cluster-times.tsv says a run passes. Their `peak_gib` is the largest kernel peak of those runs
-# (the cgroup's own memory.peak, not a peak sampled under gVisor), rounded up to 0.1 GiB. Their `minutes` is the
-# seconds of one of those runs whose check used the job's full width (a CPU peak of 23 or more), divided by 60 and
-# rounded up. The change that added the later rows names each run. The build cluster's job sizing reads the minutes
-# of every row as a 32-vCPU figure (minutes * 60 * 32/n).
+# other rows come from passing whole-unit runs on the build cluster, as templates/cluster-times.tsv says a run passes.
+# A row added for a unit with proofs and no row is such a row. Such a row also replaces a row when a passing run with
+# the job's full width (a CPU peak of 23 or more), whatever the kind of its memory peak, takes longer than the
+# deadline that the row gives the unit's check on the build cluster, min(720, 3 * minutes + 30) minutes. The change
+# that writes such a row names the runs it reads. Its `peak_gib` is the largest kernel peak of those runs (the
+# cgroup's own memory.peak; a peak sampled under gVisor does not count), rounded up to 0.1 GiB. Its `minutes` is the
+# seconds of the longest of those runs that has a kernel peak and the job's full width, divided by 60 and rounded up.
+# The build cluster's job sizing reads the minutes of every row as a 32-vCPU figure (minutes * 60 * 32/n).
 #   `cpus` is the CPUs a check job may give dune on a 16-core 64 GB runner. It is a planning limit, not the width of
 # a measured run. Its largest value, 16, is every CPU the runner has: it sets no limit, so a larger runner is not
 # held to 16. A release gate row has fewer only where a check at 16 ran out of memory or swapped on that runner;
-# `oft check` prints a `peak memory` line per unit on the runner that ran it, from which this is judged. Each later
-# row has 16, so its unit gets every CPU, as a unit with no row does.
+# `oft check` prints a `peak memory` line per unit on the runner that ran it, from which this is judged. Each row from
+# the build cluster has 16, so its unit gets every CPU, as a unit with no row does.
 unit	minutes	peak_gib	cpus
 boost-beast/http_request	42	28.9	16
 boost-json/fuzz_parse	26	29.6	16
@@ -22,7 +24,7 @@ bzip2/bzip2_compress_target	33	36.0	16
 cgif/cgif_file_fuzzer	85	46.4	16
 cgif/cgif_rgb_fuzzer	216	83.9	16
 cjson/cjson_read_fuzzer	21	30.9	16
-coturn/FuzzStunClient	18	27.9	16
+coturn/FuzzStunClient	123	21.9	16
 double-conversion/string_to_double_fuzzer	13	27.6	16
 fast_float/from_chars	22	28.2	16
 glaze/binary_reflection	16	27.9	16
@@ -35,19 +37,19 @@ jsoncons/fuzz_msgpack_encoder	16	40.0	16
 jsoncons/fuzz_ubjson_encoder	74	37.9	16
 jsoncons/fuzz_ubjson_parser_max	43	29.6	16
 leptonica/bilateral_fuzzer	55	31.6	16
-leptonica/colorfill_fuzzer	38	78.6	16
+leptonica/colorfill_fuzzer	196	79.7	16
 leptonica/edge_fuzzer	104	72.4	16
-leptonica/fhmtgen_fuzzer	61	83.4	16
-leptonica/graymorph_fuzzer	83	111.9	16
-leptonica/grayquant_fuzzer	86	80.7	16
-leptonica/jpegiostub_fuzzer	34	65.4	16
-leptonica/kernel_fuzzer	39	74.6	16
+leptonica/fhmtgen_fuzzer	329	84.3	16
+leptonica/graymorph_fuzzer	304	114.9	16
+leptonica/grayquant_fuzzer	284	78.9	16
+leptonica/jpegiostub_fuzzer	204	71.5	16
+leptonica/kernel_fuzzer	177	72.9	16
 leptonica/paintcmap_fuzzer	53	101.5	8
-leptonica/pix1_fuzzer	42	64.2	16
+leptonica/pix1_fuzzer	166	66.1	16
 leptonica/pix_orient_fuzzer	78	30.9	16
 libdiginet/fuzz_codec	83	55.5	16
 libdiginet/fuzz_transport	122	58.0	16
-libpcap/fuzz_pcap	33	28.7	16
+libpcap/fuzz_pcap	155	34.1	16
 libreac/fuzz_boxreg	91	52.1	16
 libreac/fuzz_ctrl	135	82.2	16
 libreac/fuzz_disco	102	84.2	16
@@ -68,28 +70,28 @@ pupnp/FuzzHttp	37	40.0	16
 reac-repacer/fuzz_wire	75	39.8	16
 simdjson/fuzz_atpointer	52	28.6	16
 simdjson/fuzz_dump	34	32.0	16
-simdjson/fuzz_dump_raw_tape	41	31.7	16
+simdjson/fuzz_dump_raw_tape	159	30.8	16
 simdjson/fuzz_element	42	30.7	16
-simdjson/fuzz_implementations	46	29.9	16
+simdjson/fuzz_implementations	222	28.5	16
 simdjson/fuzz_minifyimpl	74	30.1	16
 simdjson/fuzz_ondemand	44	29.6	16
-simdjson/fuzz_parser	39	31.8	16
+simdjson/fuzz_parser	186	27.5	16
 simdjson/fuzz_print_json	45	30.5	16
 simdjson/fuzz_utf8	21	30.0	16
-skcms/iccprofile_info	12	30.5	16
+skcms/iccprofile_info	104	30.1	16
 speex/speex_decode_fuzzer_float	70	35.9	16
 spirv-tools/spvtools_binary_parser_fuzzer	34	30.8	16
 tinyobjloader/fuzz_tobj_c	57	31.4	16
 varnish/esi_parse_fuzzer	65	32.2	16
 yajl-ruby/json_fuzzer	33	28.1	16
 zlib/api-driver	141	72.0	16
-zlib/checksum_fuzzer	12	14.1	16
+zlib/checksum_fuzzer	56	51.8	16
 zlib/compress_fuzzer	99	50.7	16
 zlib/compress_roundtrip_full_fuzzer	250	118.4	16
 zlib/gzio_fuzzer	151	60.3	16
 zlib/sysfail_fuzzer	163	340.7	16
 zlib/zlib_uncompress_fuzzer	92	51.3	16
 zstd/fse_read_ncount	21	27.6	16
-zstd/huf_decompress	34	24.5	16
+zstd/huf_decompress	158	57.2	16
 zstd/simple_decompress	77	47.8	16
 zstd/zstd_frame_info	24	33.7	16

@@ -1467,7 +1467,7 @@ class ReferenceRules(unittest.TestCase):
         with self.subTest("a sample of this repository's proof files"):
             if self.sample is None:
                 self.skipTest(self.no_sample)
-            targets, private = lint.anthropic_targets(REPO), lint.private_projects(facts.load(REPO))
+            targets, private = lint.anthropic_targets(REPO), lint.private_projects(helpers.load_whole())
             third_party = lint.load_third_party(REPO)[0]
             files = [(rel, text) for rel, text in self.sample if lint.proof_rocq(rel)]
             named = sorted(third_party)
@@ -1624,7 +1624,7 @@ def plant_rules(t):
     t.write(test_lint.READ_FROM_REL, test_lint.READ_FROM_HEAD
             + "(* Read from: cgif_file_fuzzer.asan (zlib/checksum_fuzzer asan) sha256 %s; unstripped twin sha256 %s *)"
             % (pin, test_lint.READ_FROM_TWIN) + "\nDefinition TFIB_MAIN : Z := 1.\n")
-    # contract-literals: an address in a contract file of a fuzz target with a symbol fact
+    # contract-literals: an address in a contract file of a unit with a symbol fact
     test_lint.put_contract_fact(t)
     t.write(test_lint.CONTRACT, test_lint.CONTRACT_HEAD + "Definition PCAP_SOURCE_NEXT : Z := 0x132a0.\n")
     assert t.generate() == 0, t.last_output
@@ -1801,7 +1801,7 @@ class ModelImportRule(unittest.TestCase):
         if not os.path.exists(os.path.join(REPO, ".git")):
             self.skipTest("%s is no git checkout: no `git ls-files` to list" % REPO)
         files = [rel for rel in helpers.git(REPO, "ls-files", "-z").split(NUL) if rel]
-        loaded = facts.load(REPO)
+        loaded = helpers.load_whole()
         judged = []
 
         def sample(fn, items, jobs, chunksize=16):

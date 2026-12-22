@@ -80,7 +80,13 @@ same name, then path order.  No source is best when none holds MIN_F (8) of the 
 file that has no such hash has no best source.  A file is scored only against the sources that hold a hash of it
 that is not base (an index of those hashes, to the licensed files that hold them).  A file whose named origin the
 run licenses while the file is undecided, or whose named origin is a file of another fuzz target with Anthropic's
-copyright line, takes it with no score, unless its history row decides it (Named origins, below).
+copyright line, takes it with no score, unless its history row decides it (Named origins, below).  A run of a unit of
+POOL_FLOOR (200) .v files or more measures each of them (the number of its lines of code that the decision reads, and
+its hashes) before it decides any file, in a pool of processes: one for each CPU nproc counts (cpus), or half as
+many, at least one, in each of the two runs of --check, which run at once (Unit.measure_all, processes); a smaller
+unit, or a run given one process (one CPU, or two or three under --check), measures each file when the run first reads
+it.  The counts and the hashes are the same either way, from the same functions, kept in the run's memory for that run
+alone, so the rows are the same; a worker that fails fails the run as the run fails on its own (measures).
 
 Rule: a file was made from its best source when held_distinctive >= HELD_F (47: `made from (block)`, a block of
 Anthropic's code is a copy whatever the file's size), or share >= SHARE (0.5) with held_distinctive >= MIN_F (`made
@@ -596,14 +602,15 @@ unit's HISTORY file (the record's own; history.tsv is history.py's output, whose
 proofs/), or else no --history, and compares the record's rows that regenerable() names (each row a run on today's tree
 gives again, and each row of fewer than 7 columns), in the record's order, with the rows the runs give, in their order,
 and reads each stamped row of a file of the unit that carries no licence lines (Refreshing the record).  Without --top
-it checks the checkout the unit file is in.  It takes no --apply, --record or --record-first-added.  Before the runs it
-reads each of its inputs whole, with the reader a run reads it with, and loads oft lint's lexer as a run loads it
-(read_inputs): an input that is missing or cannot be read, or a lexer that does not load (an error or an exit while it
-loads, or no callable tokens), is refused with exit 4, naming the file, and so is a proofs folder none of whose .v files
-carries Anthropic's copyright line (the checkout does not hold the unit's proofs, or every file lost that line).  The
-refusal names the input as what to fix, where a run left to fail on it would stop on an uncaught exception (a lexer that
-exits while it loads aside), which --check reports as a defect of this generator (5).  A run reads its own inputs first
-in the same way, and refuses in the same way.
+it checks the checkout the unit file is in.  It takes no --apply, --record or --record-first-added.  Its two runs run
+at once, each with MADE_FROM_CHECK_RUN=1 in its environment, so that each measures in half the CPUs (generate,
+processes).  Before the runs it reads each of its inputs whole, with the reader a run reads it with, and loads oft
+lint's lexer as a run loads it (read_inputs): an input that is missing or cannot be read, or a lexer that does not load
+(an error or an exit while it loads, or no callable tokens), is refused with exit 4, naming the file, and so is a proofs
+folder none of whose .v files carries Anthropic's copyright line (the checkout does not hold the unit's proofs, or every
+file lost that line).  The refusal names the input as what to fix, where a run left to fail on it would stop on an
+uncaught exception (a lexer that exits while it loads aside), which --check reports as a defect of this generator (5).
+A run reads its own inputs first in the same way, and refuses in the same way.
 
 Exit codes.  0: a run wrote OUT (and with --apply the files), or --check found the record matches, or --unit-file found
 the file is data only.  1: a run refused (the refusals above, a failed git log); or --check found that the record names
@@ -656,6 +663,7 @@ import difflib
 import hashlib
 import importlib.machinery
 import importlib.util
+import multiprocessing
 import os
 import re
 import stat
@@ -1227,6 +1235,122 @@ def fingerprints(toks):
     return out
 
 
+def measured(text, stems):
+    """(lines of code, masked) of a file's text: every line with code after its licence lines (code_lines,
+    licence_lines), as it is and with the masks of the unit's module names stems (masked).  Unit.code_all keeps them for
+    each file it reads, and measure reads them too, so a file is measured alike in a run and in a worker."""
+    raw = code_lines(licence_lines(text)[1])
+    return raw, [masked(line, stems) for line in raw]
+
+
+def decision_code(raw, lines):
+    """The masked lines of code that the decision reads, of a file's lines of code raw and their masked lines lines
+    (measured): without From/Require/Import/Export lines."""
+    return [x for r, x in zip(raw, lines) if not r.strip().startswith(IMPORTS)]
+
+
+def measure(text, stems):
+    """(the number of the masked lines of code that the decision reads, the hash of each of their fingerprints in
+    position order) of a file's text, with the unit's module names stems: of decision_code of measured, its length and
+    the hashes of its tokens (fingerprints, tokens), what Unit.lines_of_code and Unit._hash_sequence keep for each file.
+    A worker of measures computes them from these two values alone, with the functions that Unit.code_all, Unit.code
+    and Unit.prints call, so neither depends on the process that computes it."""
+    code = decision_code(*measured(text, stems))
+    return len(code), tuple(h for _, h in fingerprints(tokens(code)))
+
+
+# A unit of fewer .v files than this is measured in the run's own process, each file when the run first reads it:
+# starting processes costs more than they save on a unit that small (Unit.measure_all)
+POOL_FLOOR = 200
+# The variable of a run's environment that says the run is one of the two that --check starts at once (generate), which
+# share the CPUs: set to 1, it halves the processes the run measures in (processes)
+CHECK_RUN = "MADE_FROM_CHECK_RUN"
+
+
+def cpus():
+    """The CPUs a run's pool may take: what `nproc` answers, at most the CPUs this process may run on.  A runner of the
+    self-hosted pool gives its pod a CPU quota on a node of many more CPUs: there the affinity set and os.cpu_count()
+    count the node's, and the runner image's nproc answers the quota (Dispatch issue OSSV-1029); elsewhere nproc answers
+    the affinity set.  Where no nproc runs, or it answers no count, the CPUs this process may run on, or the machine's
+    count where the system cannot say."""
+    here = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    try:
+        said = subprocess.run(["nproc"], capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return here
+    count = re.fullmatch(rb"([1-9][0-9]*)\n?", said.stdout) if said.returncode == 0 else None
+    return min(int(count.group(1)), here) if count else here
+
+
+def processes():
+    """The processes a run measures the unit's files in (Unit.measure_all): one for each CPU nproc counts (cpus), or
+    half as many, at least one, in a run whose environment sets CHECK_RUN to 1, as --check sets it for each of the two
+    runs it starts at once (generate).  So on a runner of 4 CPUs a run alone measures in 4 processes, and each run of
+    a --check in 2."""
+    n = cpus()
+    return max(1, n // 2) if os.environ.get(CHECK_RUN) == "1" else n
+
+
+def _measure_share(texts, stems, conn):
+    """A worker of measures: send on conn (True, [measure(text, stems) for each of texts]), or, when that raises an
+    Exception, (False, (whether it is a Fault, the Fault's message or else the traceback)), and end."""
+    try:
+        answer = True, [measure(t, stems) for t in texts]
+    except Exception as e:   # the run fails on it as it fails on an exception of its own (measures)
+        answer = False, (isinstance(e, Fault), str(e) if isinstance(e, Fault) else traceback.format_exc().rstrip("\n"))
+    conn.send(answer)
+    conn.close()
+
+
+def measures(texts, stems, workers):
+    """[measure(text, stems) for each of texts], in their order, computed in `workers` processes forked from this one:
+    worker i measures texts i, i + workers, i + 2 * workers and so on, which it holds from this process at the fork (no
+    text is sent to it), and sends back their counts and hashes alone.  The run fails as it fails when it measures a
+    file itself: a worker's Fault is raised here as a Fault with its message (exit DEFECT, the message alone: main); any
+    other exception of a worker as a RuntimeError whose text ends with the worker's traceback (exit DEFECT, the last
+    line of the traceback main prints the exception's own); a worker killed by a signal (the memory guard's SIGKILL,
+    say) kills the other workers and then this process with that signal (a run killed by a signal: --check exits 2);
+    and a worker that ends with no answer otherwise is a RuntimeError.  So no run decides on the measures of some of
+    the files alone."""
+    ctx = multiprocessing.get_context("fork")
+    # what this process has written and not yet flushed would be written again by each worker as it ends
+    sys.stdout.flush()
+    sys.stderr.flush()
+    out, started, answered = [None] * len(texts), [], False
+    try:
+        for i in range(workers):
+            reader, writer = ctx.Pipe(duplex=False)
+            p = ctx.Process(target=_measure_share, args=(texts[i::workers], stems, writer))
+            p.start()
+            writer.close()   # the worker holds the pipe's one writing end, so its end is the end of the pipe
+            started.append((p, reader))
+        for i, (p, reader) in enumerate(started):
+            try:
+                ok, said = reader.recv()
+            except EOFError:
+                p.join()
+                if p.exitcode < 0:
+                    for q, _reader in started:
+                        q.kill()
+                    os.kill(os.getpid(), -p.exitcode)
+                raise RuntimeError("worker %d of %d, measuring the unit's files, ended with exit code %d and no answer"
+                                   % (i + 1, workers, p.exitcode))
+            if not ok:
+                fault, text = said
+                if fault:
+                    raise Fault(text)
+                raise RuntimeError("worker %d of %d, measuring the unit's files, raised:\n%s" % (i + 1, workers, text))
+            out[i::workers] = said
+        answered = True
+    finally:
+        for p, reader in started:
+            if not answered:
+                p.kill()
+            p.join()
+            reader.close()
+    return out
+
+
 def _trim(a, b):
     n, m, lo = len(a), len(b), 0
     while lo < n and lo < m and a[lo] == b[lo]:
@@ -1630,6 +1754,7 @@ class Unit:
         # each cache keyed by slot(p): a file of the unit and one of another fuzz target spelled alike are two entries
         self._all, self._code, self._hashes, self._nonbase, self._sequence = {}, {}, {}, {}, {}
         self._hash_sequences = {}   # the hashes of each file's fingerprints, in position order (_hash_sequence)
+        self._lines = {}   # the number of each file's masked lines of code that the decision reads (lines_of_code)
         self._base = None   # the base, counted at its first reading (base)
         # the copies in other units (copies), read once: an index from the code key of a file of the unit that a run can
         # decide (code_key) to the copies with that key, each with its unit, its path there and its source's code key
@@ -1662,17 +1787,26 @@ class Unit:
         unit or of another fuzz target (text)."""
         k = self.slot(p)
         if k not in self._all:
-            raw = code_lines(licence_lines(self.text(p))[1])
-            self._all[k] = (raw, [masked(l, self.stems) for l in raw])
+            self._all[k] = measured(self.text(p), self.stems)
         return self._all[k]
 
     def code(self, p):
-        """The masked lines of code that the decision reads: without From/Require/Import/Export lines."""
+        """The masked lines of code that the decision reads (decision_code): without From/Require/Import/Export
+        lines."""
         k = self.slot(p)
         if k not in self._code:
-            raw, m = self.code_all(p)
-            self._code[k] = [x for r, x in zip(raw, m) if not r.strip().startswith(IMPORTS)]
+            self._code[k] = decision_code(*self.code_all(p))
         return self._code[k]
+
+    def lines_of_code(self, p):
+        """The number of p's masked lines of code that the decision reads (code), its row's lines_of_code: all a run
+        reads of them for a file it does not describe (licensed_in_order's rule and against).  Kept for each file, as
+        _hash_sequence is; for a file of a unit of POOL_FLOOR files or more, the count that measure_all puts in before
+        the run decides any file, so that the run does not mask the file's lines again in its own process."""
+        k = self.slot(p)
+        if k not in self._lines:
+            self._lines[k] = len(self.code(p))
+        return self._lines[k]
 
     def prints(self, p):
         """p's fingerprints, [(position, hash)] in position order: those of the tokens of the masked lines of code that
@@ -1686,11 +1820,31 @@ class Unit:
         hashes, which is all the run reads of the fingerprints.  Keeping them is right because a file's lines of code
         do not change once the run measures it, as the caches of code_all and code assume too: self.files is
         rewritten only in the tag pass (to_decide), which changes a licence line and no line of code, and a file the
-        run licenses is written as a text of its own (licensed_in_order's written), never back into self.files."""
+        run licenses is written as a text of its own (licensed_in_order's written), never back into self.files.  For a
+        unit of POOL_FLOOR files or more, measure_all puts in the hashes of each of its files before the run decides
+        any, computed in a pool from the same functions (measure)."""
         k = self.slot(p)
         if k not in self._hash_sequences:
             self._hash_sequences[k] = tuple(h for _, h in self.prints(p))
         return self._hash_sequences[k]
+
+    def measure_all(self, workers):
+        """Measure every file of the unit (self.files) in `workers` processes (measures), and keep each one's number of
+        lines of code and hashes where lines_of_code and _hash_sequence read them, when there are two or more, the unit
+        has POOL_FLOOR files or more and this system can fork a process; else do nothing, and each file is measured
+        when the run first reads it.  The files of other fuzz targets (self.far), a few, are measured as they are read.
+        decide calls it once, when the run decides a file (and so reads the hashes of every file: base), after the tag
+        pass (to_decide), which changes no line of code anyway, and before licensed_in_order: the counts and the hashes
+        are those the run would compute itself, and the run reads them in the same order, so its rows are the same with
+        a pool as without one.  A file the run describes (made from a source, or the source: describe) has its masked
+        lines computed again in this process, which a count does not give.  They are kept in this process's memory
+        alone, for this run alone."""
+        if workers < 2 or len(self.files) < POOL_FLOOR or "fork" not in multiprocessing.get_all_start_methods():
+            return
+        paths = sorted(self.files)
+        for p, (n, hs) in zip(paths, measures([self.files[p] for p in paths], self.stems, workers)):
+            k = self.slot(p)
+            self._lines[k], self._hash_sequences[k] = n, hs
 
     def hashes(self, p):
         """The hashes p holds: those of its fingerprints, a frozenset."""
@@ -1951,10 +2105,14 @@ def generate(layout, top, history, out, copy_sources=None):
     what runs: it holds the unit's data.  The run is isolated (-I): Python would put the unit file's directory first
     on sys.path, and a module there with the name of one this file imports would run in place of it and could write
     any rows (the made-from job of .github/workflows/pr.yml runs --check itself as `python3 -I`, for the same
-    reason).  -I also leaves out every PYTHON* variable, PYTHONHASHSEED among them, and the user's site-packages."""
+    reason).  -I also leaves out every PYTHON* variable, PYTHONHASHSEED among them, and the user's site-packages.
+    Its environment is this process's with CHECK_RUN (MADE_FROM_CHECK_RUN) set to 1: check starts its two runs at
+    once, so each measures the unit's files in half the CPUs nproc counts (cpus), at least one (processes), and
+    not in all of them, as a run alone does.  The variable changes no row."""
     return subprocess.Popen([sys.executable, "-I", layout.unit_file, "--top", top, out]
                             + (["--history", history] if history else [])
                             + (["--copy-sources", copy_sources] if copy_sources else []),
+                            env=dict(os.environ, **{CHECK_RUN: "1"}),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
@@ -2729,7 +2887,7 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut, removed=N
                 return ruled[p]
             decision = ("borderline: written here" if q and (share >= BORDER or distinctive >= HELD_F // 2)
                         else "written here")
-        ruled[p] = (held, distinctive, len(u.code(p)), share, q, decision)
+        ruled[p] = (held, distinctive, u.lines_of_code(p), share, q, decision)
         return ruled[p]
 
     def against(p, q, decision):
@@ -2738,7 +2896,7 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut, removed=N
         fuzz target among them, measured as a file of the unit is: Unit.far), or the source of a run."""
         mine, theirs = u.nonbase(p), u.hashes(q)
         distinctive = sum(1 for h in mine if h in theirs)
-        return (len(u.hashes(p) & theirs), distinctive, len(u.code(p)), distinctive / len(mine) if mine else 0.0, q,
+        return (len(u.hashes(p) & theirs), distinctive, u.lines_of_code(p), distinctive / len(mine) if mine else 0.0, q,
                 decision)
 
     def by_history(p):
@@ -3034,6 +3192,11 @@ def decide(layout, args):
     history = history_of(args.history) if args.history else {}
     bare = left_bare(args.top, u.files, layout)   # the files this unit declares carry no licence lines on purpose
     born = first_added(args.top, layout)
+    # every file's hashes now, in a pool for a large unit, and the decision then reads them as it would compute them:
+    # a run that decides a file reads the hashes of every file (Unit.base), and one that decides none reads only those
+    # of Anthropic's files (licensed_in_order), as it reads them
+    if heads:
+        u.measure_all(processes())
     result, taken, written, reasons, sentences, (by_origin, by_history, by_rule, by_copy, steps) = licensed_in_order(
         u, heads, layout, bare, history, born, SHORTCUT, removed, refusals)
     print("licensed in this run, one file at a time: %d by named origin, %d by history, %d by the rule, %d by a copy "

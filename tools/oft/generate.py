@@ -13,7 +13,7 @@ import posixpath
 import re
 import sys
 
-from . import claims, facts, layout, names, paths, render, rules, schema, shapes, unitmodel
+from . import claims, dependencies, facts, layout, names, paths, render, rules, schema, shapes, unitmodel
 from .facts import PHRASEBOOK as PB
 
 REPO_URL = "https://github.com/theorem-labs/oss-verify-proofs"
@@ -25,7 +25,7 @@ LIVE_WORDS = {True: "confirmed in the binary", "code": "confirmed in the binary"
 # analyses/harness-checks/checks.tsv's column text_in_binary, by live: indexed, so a value with no word here raises
 TEXT_IN_BINARY = {True: "yes", "code": "code", False: "compiled out", "unknown": "not found"}
 KIND_ORDER = {"halts": 0, "agreement": 1, "bound": 2, "decidability": 3, "classifier-total": 4, "classifier-sound": 5,
-              "classifier-maybe": 6, "classifier-bound": 7}
+              "classifier-maybe": 6, "classifier-bound": 7, shapes.UNTIL_STOPPED: 8}
 PAIR_ORDER = ["asan", "ubsan", "asan-ubsan"]   # ASan first: the headline pair, as in docs/statements.md
 UPSTREAM_WORDS = {"reported": "reported upstream",
                   "fixed-upstream": "fixed upstream", "not-a-defect": "not a defect"}
@@ -137,7 +137,7 @@ def _library(h):
 def _order(h):
     def build_rank(s):
         b = s.data["builds"][-1]
-        return schema.BUILDS.index(b) if s.kind == "halts" else PAIR_ORDER.index(b)
+        return schema.BUILDS.index(b) if s.kind in ("halts", shapes.UNTIL_STOPPED) else PAIR_ORDER.index(b)
     # a twin after every statement of its kind and reading that is not one (names.TWIN_SUFFIX)
     return sorted((s for s in h.statements.values()),
                   key=lambda s: (KIND_ORDER[s.kind], READING_ORDER.get(s.data.get("reading"), 1), "twin" in s.data,
@@ -220,7 +220,7 @@ def _project_subject(proj):
 
 
 def _binding_letters(h, st):
-    return [chr(ord("a") + i) for i, c in enumerate(h.data["checks"]) if shapes.binds(c, st.data, h.data)]
+    return [chr(ord("a") + i) for i, c in enumerate(h.data.get("checks") or []) if shapes.binds(c, st.data, h.data)]
 
 
 def _scope_notes(T, h, lib_name):
@@ -250,18 +250,27 @@ def statements_v(h):
     T = "Statements.v.tmpl"
     lib, lib_name = _library(h)
     builds = [b for b, _ in h.builds()]
-    header = _t(T, "header",
-                subject=_t(T, "subject_" + _origin(h), count=claims.COUNT_WORDS[len(builds)],
-                           s="" if len(builds) == 1 else "s",
-                           harness=h.name, project=h.project.name, library=lib),
-                build_table="\n".join(_t(T, _lang(h, "build_" + b)) for b in builds),
-                driver=(_t(T, "driver_api", library_name=lib_name, source=_source_words(h), namespace=h.tree.namespace)
-                        if _api_driver(h)
-                        else _t(T, _lang(h, "driver_harness"), entry=h.data["entry"], namespace=h.tree.namespace)
-                        + (_t(T, "driver_" + h.project.data["language"],
-                              **({"go": h.project.data["build"]["go"]} if h.project.data["language"] == "go" else {}))
-                           if h.project.data["language"] in DRIVER_NOTES else "")),
-                checks=_checks_paragraph(h))
+    build_table = "\n".join(_t(T, _lang(h, "build_" + b)) for b in builds)
+    if h.whole_program():
+        # a whole program runs on its own: no driver reads its input, and it has no checks (facts.WHOLE_PROGRAM_FIELDS)
+        header = _t(T, "header_program", subject=_t(T, "subject_program", build=builds[0], harness=h.name,
+                                                    library=lib),
+                    build_table=build_table, namespace=h.tree.namespace)
+    else:
+        header = _t(T, "header",
+                    subject=_t(T, "subject_" + _origin(h), count=claims.COUNT_WORDS[len(builds)],
+                               s="" if len(builds) == 1 else "s",
+                               harness=h.name, project=h.project.name, library=lib),
+                    build_table=build_table,
+                    driver=(_t(T, "driver_api", library_name=lib_name, source=_source_words(h),
+                               namespace=h.tree.namespace)
+                            if _api_driver(h)
+                            else _t(T, _lang(h, "driver_harness"), entry=h.data["entry"], namespace=h.tree.namespace)
+                            + (_t(T, "driver_" + h.project.data["language"],
+                                  **({"go": h.project.data["build"]["go"]} if h.project.data["language"] == "go"
+                                     else {}))
+                               if h.project.data["language"] in DRIVER_NOTES else "")),
+                    checks=_checks_paragraph(h))
     firsts = {}
     rendered = [s for s in _order(h) if s.rendered()]
     notes = "".join("\n\n" + n for n in _scope_notes(T, h, lib_name))
@@ -279,7 +288,7 @@ def statements_v(h):
         return text
     example = rendered[0].name if rendered else "<statement>"
     bounds = [s for s in rendered if s.takes_bound()]
-    proving = _t(T, "proving", project=h.project.name, harness=h.name, example=example,
+    proving = _t(T, "proving", whose=_t(T, "whose_program" if h.whole_program() else "whose"), example=example,
                  bound_example=_t(T, "bound_example", name=bounds[0].name) if bounds else "")
     return claims.statements_v(h.tree.namespace, h.project.name, h.name, h.data, h.project.data,
                                [s.name for s in _order(h)], header, doc,
@@ -339,6 +348,8 @@ NO_CHECK_CLAIMS = (
     ("bound", "Its bound statements say only how often its builds may disagree."),
     ("decidability", "Its decidability statements say only that some program decides where its builds agree."),
     ("classifier", "Its classifier statements say only how the classifier programs of its pairs answer."),
+    (shapes.UNTIL_STOPPED, "Its until-stopped statements say only that the code never reaches an error and that its "
+                           "events meet a property of the model, and allow a run that never ends."),
 )
 # the halts sentences instead, per language, when a live halts statement of the harness allows status 79, which a
 # failed assertion of its language exits with (_allows_failure_exit).  No Go statement allows it (rules._go_harness), so
@@ -423,6 +434,15 @@ def _statement_doc(h, st, first, rendered, lib_name):
     d = st.data
     san = d["builds"][-1]
     words = names.BUILD_WORDS[san]
+    if st.kind == shapes.UNTIL_STOPPED:
+        # whole, never "As [first]": what a statement assumes and states beside its property is its own
+        assumes, also = d.get("assumes", []), d.get("also", [])
+        assumed = (_t(T, "assumed_until-stopped", parts=render.join_words("[TrustBase.%s]" % a for a in assumes))
+                   if assumes else _t(T, "assumed_none_until-stopped"))
+        conjuncts = (_t(T, "also_until-stopped", count=claims.COUNT_WORDS.get(len(also), str(len(also))).lower(),
+                        s="" if len(also) == 1 else "s", conjuncts=render.join_words("[Shape.%s]" % n for n in also))
+                     if also else "")
+        return _t(T, "doc_until-stopped", build=words, property=d["property"], assumed=assumed, also=conjuncts)
     if st.kind == "halts":
         letters = _binding_letters(h, st)
         binds = ""
@@ -458,8 +478,10 @@ def _statement_doc(h, st, first, rendered, lib_name):
             return "As [%s], for the %s build.%s%s%s" % (first, words, stronger, binds, note)
         has_asan = any(s.kind == "halts" and s.data["reading"] == "may-fail" and "asan" in s.data["builds"][0]
                        for s in rendered)
+        # a whole program has one build, plain, so no ASan build of which to say why it has no such statement
         return _t(T, "doc_halts_may_fail", build=words, exits=_exits_words(d), rejected=rejected, stronger=stronger,
-                  binds=binds, note=note, no_asan="" if has_asan else _t(T, "no_asan", who=_who(h)))
+                  binds=binds, note=note,
+                  no_asan="" if has_asan or h.whole_program() else _t(T, "no_asan", who=_who(h)))
     if st.kind == "agreement":
         budget, san_budget, own = shapes.budget_words(d, h.project.data)
         variant = ""
@@ -528,71 +550,111 @@ def characterise_v(h):
 
 # --------------------------------------------- Images.v, Symbols.v, dune files
 
-def _symbols_namespace(T, rows, idents, what):
-    """The values of one namespace of a Symbols.v module (template blocks module and sections): the comment on the
-    names its rows share, which it leaves out, and the definitions of the addresses and of the sizes of the others."""
-    shared = ["[%s]" % n for n in dict.fromkeys(s.name for s in rows) if n not in idents]
-    left_out = ""
+def _symbols_namespace(T, rows, what):
+    """The values of one namespace of a Symbols.v module (template blocks module and sections), of its rows, each with
+    its identifier (names.symbol_idents, None for a row it gives none): the comment on the rows with none, which it
+    leaves out, and the definitions of the addresses and of the sizes of the others.  The comment names each name no
+    row of which has an identifier, and then, in a whole program, each name whose data objects have none while its
+    functions have theirs, with the identifiers of those functions."""
+    named = [(s, ident) for s, ident in rows if ident is not None]
+    given = collections.defaultdict(list)   # name: the identifiers of its rows that have one
+    for s, ident in named:
+        given[s.name].append("[%s]" % ident)
+    bare = collections.Counter(s.name for s, ident in rows if ident is None)   # name: how many of its rows have none
+    shared = ["[%s]" % n for n in bare if n not in given]
+    text = []
     if shared:
-        block = "left_out_one" if len(shared) == 1 else "left_out_many"
-        left_out = _t(T, "left_out", text=claims.comment(_t(T, block, what=what, names=render.join_words(shared))))
-        left_out += "\n"
-    named = [s for s in rows if s.name in idents]
+        text.append(_t(T, "left_out_one" if len(shared) == 1 else "left_out_many", what=what,
+                       names=render.join_words(shared)))
+    for n, count in bare.items():
+        if n in given:
+            functions = _t(T, "object_function_one" if len(given[n]) == 1 else "object_function_many",
+                           idents=render.join_words(given[n]))
+            text.append(_t(T, "object_left_out_one" if count == 1 else "object_left_out_many", name="[%s]" % n,
+                           functions=functions))
+    left_out = _t(T, "left_out", text=claims.comment("  ".join(text))) + "\n" if text else ""
     return dict(left_out=left_out,
-                addresses="\n".join(_t(T, "address", ident=idents[s.name], address="0x%x" % s.address) for s in named),
-                sizes="\n".join(_t(T, "size", ident=idents[s.name], size=s.size) for s in named))
+                addresses="\n".join(_t(T, "address", ident=ident, address="0x%x" % s.address) for s, ident in named),
+                sizes="\n".join(_t(T, "size", ident=ident, size=s.size) for s, ident in named))
 
 
 def symbols_v(h):
     """Symbols.v: a module for each build with a symbol fact (names.BUILD_MODULE) that defines the address of each
-    function and data object of the fact under its name, and its size under the same name in the module's Size, and
-    in its module Sec the same of each allocated section (names.symbol_idents), and says which names it leaves out;
-    None for a harness with no symbol fact."""
+    function and data object of the fact under its identifier, and its size under the same identifier in the module's
+    Size, and in its module Sec the same of each allocated section (names.symbol_idents: a name, and in a whole
+    program a function of a name others share by its name and object file), and says which names it leaves out; None
+    for a harness with no symbol fact."""
     by_build = h.symbols()
     if not by_build:
         return None
     T = "Symbols.v.tmpl"
     modules = []
     for b, (_sha256, rows) in by_build.items():
-        idents, section_idents = names.symbol_idents(rows)
-        symbols_, sections = [s for s in rows if s.kind != "section"], [s for s in rows if s.kind == "section"]
-        sec = (_t(T, "sections", **_symbols_namespace(T, sections, section_idents, "sections")) + "\n"
-               if sections else "")
+        named = list(zip(rows, names.symbol_idents(rows)))
+        symbols_, sections = [p for p in named if p[0].kind != "section"], [p for p in named if p[0].kind == "section"]
+        sec = (_t(T, "sections", **_symbols_namespace(T, sections, "sections")) + "\n" if sections else "")
         modules.append(_t(T, "module", module=names.BUILD_MODULE[b], sections=sec,
-                          **_symbols_namespace(T, symbols_, idents, "functions or objects")))
+                          **_symbols_namespace(T, symbols_, "functions or objects")))
+    of = "_program" if h.whole_program() else ""
     return _t(T, "file", project=h.project.name, harness=h.name, count=claims.COUNT_WORDS[len(by_build)].lower(),
-              s="s" if len(by_build) > 1 else "", header=claims.comment(_t(T, "header"), False),
+              s="s" if len(by_build) > 1 else "",
+              header=claims.comment(_t(T, "header", what=_t(T, "what" + of), shared=_t(T, "shared" + of)), False),
               modules="\n\n".join(modules)) + "\n"
 
 
-def theory_deps(namespace, proof=False):
+def theory_deps(namespace, proof=False, deps=()):
     """The theories a harness's dune file depends on, and a proof's, which may also use Ltac2: Rocq installs Ltac2 as
-    its own theory, and dune finds a theory only when it is listed."""
-    deps = "Stdlib stdpp ReadFile Flocq LinuxProcessSemantics " + names.rocq_core(namespace)
-    return deps + " Ltac2" if proof else deps
+    its own theory, and dune finds a theory only when it is listed.  With them, the theory of each dependency of deps
+    (dependencies.REGISTRY): the model a harness's statement folder needs (harness_dune), or each dependency a unit's
+    dependency file names (dependencies.of_lib)."""
+    out = "Stdlib stdpp ReadFile Flocq LinuxProcessSemantics " + names.rocq_core(namespace) + "".join(
+        " " + dependencies.REGISTRY[d]["theory"] for d in deps)
+    return out + " Ltac2" if proof else out
 
 
 def harness_dune(h):
+    """The dune file of h's statement theory: with the theory of the model (dependencies.MODEL) when h has a shape file
+    or an until-stopped statement (shapes.UNTIL_STOPPED), which only a whole program whose dependency file names the
+    model holds (lint's paths rule, rules._until_stopped).  Read from the statement folder and harness.yaml alone,
+    never from that dependency file, a file of the proofs folder: a pull request that adds, removes or edits it, whose
+    check takes the statements from its base (.github/scripts/pr/check-statements.sh), changes no file of the
+    statement folder."""
     tree = h.project.tree
+    model = h.shape_files() or any(st.kind == shapes.UNTIL_STOPPED for st in h.statements.values())
     return _t("harness-dune.tmpl", "file", rocq=h.data["rocq"],
-              package=names.opam_package(tree.opam_stem, h.project.name), theories=theory_deps(tree.namespace)) + "\n"
+              package=names.opam_package(tree.opam_stem, h.project.name),
+              theories=theory_deps(tree.namespace, deps=(dependencies.MODEL,) if model else ())) + "\n"
 
 
-def proof_dune(tree, sid):
+def proof_dune(tree, sid, deps=None):
+    """The dune file of the proof folder of statement sid, with the theory of each dependency the unit's proof library
+    names: deps (dependencies.of_lib of the library) when the caller has read them, else read here."""
     p, hn, s = sid.split("/")
     ns = tree.namespace
-    lib = (" " + names.rocq_proof(ns, p, hn, "lib")) if "%s/%s" % (p, hn) in tree.proof_libs else ""
+    unit = "%s/%s" % (p, hn)
+    lib = (" " + names.rocq_proof(ns, p, hn, "lib")) if unit in tree.proof_libs else ""
+    if deps is None:
+        deps = dependencies.of_lib(tree.root, tree.proof_libs[unit]) if unit in tree.proof_libs else ()
     return _t("proof-dune.tmpl", "file", rocq=names.rocq_proof(ns, p, hn, s),
               package=names.opam_package(tree.opam_stem, p) + "-proofs",
-              theories=theory_deps(ns, proof=True) + " " + names.rocq_harness(ns, p, hn) + lib) + "\n"
+              theories=theory_deps(ns, proof=True, deps=deps) + " " + names.rocq_harness(ns, p, hn) + lib) + "\n"
 
 
-def proof_lib_dune(namespace, opam_stem, p, hn):
-    """The dune file of fuzz target p/hn's proof library, under the release's names (Tree.namespace, Tree.opam_stem):
-    check.py and check-units.sh render it too, from a tree they do not load whole."""
+def proof_lib_dune(namespace, opam_stem, p, hn, deps=()):
+    """The dune file of unit p/hn's proof library, under the release's names (Tree.namespace, Tree.opam_stem),
+    with the theory of each dependency its dependency file names (deps: dependencies.of_lib): check.py and
+    check-units.sh render it too, from a tree they do not load whole."""
     return _t("proof-dune.tmpl", "lib", rocq=names.rocq_proof(namespace, p, hn, "lib"),
               package=names.opam_package(opam_stem, p) + "-proofs",
-              theories=theory_deps(namespace, proof=True) + " " + names.rocq_harness(namespace, p, hn)) + "\n"
+              theories=theory_deps(namespace, proof=True, deps=deps) + " " + names.rocq_harness(namespace, p, hn)) \
+        + "\n"
+
+
+def dependency_dune(dep, opam_stem):
+    """The dune file of the dependency dep's folder (dependencies.dune_path), under the release's opam stem: the
+    stanza oft check writes, untracked, before it builds a unit that names dep (check.render_dependencies), as do
+    check-units.sh and the build cluster's unit driver before they make the unit's view."""
+    return _t("proof-dune.tmpl", "model", **dependencies.stanza(dep, opam_stem)) + "\n"
 
 
 def barrier_dune():
@@ -673,6 +735,13 @@ def _statement_line(h, st):
                   own=_t(T, "own_budgets", plain=budget, san=san_budget) if own else "")
     if st.kind in shapes.CLASSIFIER_KINDS:
         return _t(T, "line_" + _classifier_variant(st), san=san, role=d["classifier"].upper())
+    if st.kind == shapes.UNTIL_STOPPED:
+        assumes, also = d.get("assumes", []), d.get("also", [])
+        return _t(T, "line_until-stopped", build=san, property=d["property"],
+                  assumed=_t(T, "assumed_until-stopped", parts=render.join_words("`TrustBase.%s`" % a for a in assumes))
+                  if assumes else "",
+                  also=_t(T, "also_until-stopped", conjuncts=render.join_words("`Shape.%s`" % n for n in also))
+                  if also else "")
     return _t(T, "line_" + st.kind, san=san)
 
 
@@ -737,9 +806,13 @@ def _deviation_items(T, h, lib_name):
     items.append(_t(T, "deviation_sanitizer", items="\n".join(
         _t(T, "deviation_sanitizer_item", build=b, words=SANITIZER_WORDS[dev["sanitizer"][b]])
         for b in h.data["builds"])))
-    items.append(_t(T, "deviation_origin", value=h.data["origin"], definition=_t(T, "origin_" + _origin(h))))
-    items.append(_t(T, "deviation_harness_origin", value=dev["harness_origin"],
-                    definition=_t(T, "harness_origin_" + dev["harness_origin"])))
+    if h.whole_program():
+        # a whole program has no harness source, so no harness_origin (facts.WHOLE_PROGRAM_FIELDS)
+        items.append(_t(T, "deviation_origin_program", value=h.data["origin"], definition=_t(T, "origin_program")))
+    else:
+        items.append(_t(T, "deviation_origin", value=h.data["origin"], definition=_t(T, "origin_" + _origin(h))))
+        items.append(_t(T, "deviation_harness_origin", value=dev["harness_origin"],
+                        definition=_t(T, "harness_origin_" + dev["harness_origin"])))
     items.append(_t(T, "deviation_architecture_" + dev["architecture"]))
     return "\n".join(items)
 
@@ -781,61 +854,14 @@ def _instances(T, h):
 def harness_readme(tree, h):
     T = "harness-README.md.tmpl"
     lib, lib_name = _library(h)
-    src = h.data["source"]
-    if src.get("pending"):
-        source_link = _t(T, "source_pending")
+    whole = h.whole_program()
+    if whole:
+        # a whole program has no source, modification, check or reject (facts.WHOLE_PROGRAM_FIELDS)
+        intro, mods, checks = _t(T, "intro_program", harness=h.name, library=lib), "", []
     else:
-        source_link = _t(T, "source_link", file=src["files"][0],
-                         modified="modified; see below" if src["modified"] else "unmodified")
-    intro = _t(T, "intro_" + _origin(h), harness=h.name, project=h.project.name, library=lib,
-               library_name=lib_name, source_link=source_link)
-    mods = ""
-    if h.data["modifications"]:
-        # a target OSS-Fuzz does not run differs from a libFuzzer build of it, not from what OSS-Fuzz runs
-        block = ("modifications_libfuzzer" if _origin(h) in ("oss-verify", "upstream_no_oss_fuzz")
-                 else "modifications")
-        mods = "\n" + _t(T, block, items="\n".join("- " + m for m in h.data["modifications"])) + "\n"
-
-    def link(where):
-        f, _, rng = where.rpartition(":")
-        a, _, b = rng.partition("-")
-        anchor = "L%s-L%s" % (a, b) if b else "L%s" % a
-        return f, anchor
-    checks = []
-    for c in h.data["checks"]:
-        f, anchor = link(c["where"])
-        checks.append(_t(T, "check_row", what=c["what"].rstrip("."), lines=_check_place(c),
-                         file=f, anchor=anchor, stops=_stop(c), live=LIVE_WORDS[c["live"]]))
-    if checks:
-        halts = [s for s in h.statements.values() if s.kind == "halts"]
-        bound = [c for i, c in enumerate(h.data["checks"])
-                 if any(chr(ord("a") + i) in _binding_letters(h, s) for s in halts)]
-        every = len(bound) == len(h.data["checks"]) and all(
-            len(_binding_letters(h, s)) == len(h.data["checks"]) for s in halts)
-        others = len(h.data["checks"]) - len(bound)
-        if every:
-            checks.append("\n" + _t(T, "checks_bind", that="them" if len(h.data["checks"]) > 1 else "it"))
-        elif bound:
-            places = render.join_words(_check_place(c) for c in bound)
-            subject = ("any of the checks at %s" % places) if len(bound) > 1 else ("the check at %s" % places)
-            text = _t(T, "checks_bind_some", subject=subject, that="them" if len(bound) > 1 else "it")
-            if others:   # every check can be bound by some halts statement and still not by every one
-                text += " " + _t(T, "checks_bind_others", others="checks" if others > 1 else "check")
-            checks.append("\n" + text)
-    else:
-        checks.append(_t(T, "checks_none", who=_who(h), claim=_no_check_claim(h)))
-    if h.data.get("rejects"):
-        reject_rows = []
-        for r in h.data["rejects"]:
-            f, anchor = link(r["where"])
-            reject_rows.append(_t(T, "reject_row", what=r["what"].rstrip("."), lines=_check_place(r), file=f,
-                                  anchor=anchor))
-        checks.append("\n" + _t(T, "rejects", who=_who(h), status=shapes.REJECTED, rows="\n".join(reject_rows)))
-        returning = [c["where"][len("source/"):] for c in h.data["checks"] if c["stops_with"] == "return-only"]
-        if returning:
-            checks.append("\n" + _t(T, "rejects_return_only", status=shapes.REJECTED,
-                                    lines=render.join_words(returning, "and")))
-    files = ["[Statements.v](Statements.v)"] if h.builds() else []
+        intro, mods, checks = _fuzz_target_parts(T, h, lib, lib_name)
+    # no Statements.v for a whole program with no statement (render_all)
+    files = ["[Statements.v](Statements.v)"] if h.builds() and h.has_statements_v() else []
     if characterise_v(h) is not None and h.builds():
         files.append("[Characterise.v](Characterise.v)")
     if "distribution" in h.data:
@@ -890,15 +916,82 @@ def harness_readme(tree, h):
             urows.append(_t(T, "uninstrumented_row", build=b, items=", ".join(items)))
     if urows:
         uninstrumented = "\n" + _t(T, "uninstrumented", rows="\n".join(urows)) + "\n"
-    elif h.builds() and h.project.data["language"] != "go":    # Go builds link no toolchain runtime and no sanitizer
+    elif h.builds() and not whole and h.project.data["language"] != "go":
+        # Go builds link no toolchain runtime and no sanitizer; a whole program has no sanitizer build
         uninstrumented = "\n" + _t(T, "uninstrumented_none") + "\n"
     else:
         uninstrumented = ""
-    return _t(T, "file", project=h.project.name, harness=h.name, intro=intro, summary=h.data["summary"],
-              modifications=mods, build_section=_build_section(T, h, lib_name), who=_who(h),
-              checks="\n".join(checks), files=", ".join(files) if files else "withheld", model_gap=gap,
-              statement_rows="\n".join(rows), instances=_instances(T, h), build_rows="\n".join(brows),
-              uninstrumented=uninstrumented, check_it=check_it) + "\n"
+    values = dict(project=h.project.name, harness=h.name, intro=intro, summary=h.data["summary"],
+                  build_section=_build_section(T, h, lib_name), model_gap=gap, build_rows="\n".join(brows),
+                  uninstrumented=uninstrumented, check_it=check_it)
+    if whole:
+        statements = (_t(T, "statements_program", rows="\n".join(rows)) if rows
+                      else _t(T, "statements_none_program"))
+        return _t(T, "file_program", files=", ".join(files) if files else "none", statements=statements,
+                  **values) + "\n"
+    return _t(T, "file", modifications=mods, who=_who(h), checks="\n".join(checks),
+              files=", ".join(files) if files else "withheld", statement_rows="\n".join(rows),
+              instances=_instances(T, h), **values) + "\n"
+
+
+def _fuzz_target_parts(T, h, lib, lib_name):
+    """(intro, modifications, checks) of a fuzz target's README: its source, how its program differs, and its checks
+    and rejects, each a line of checks."""
+    src = h.data["source"]
+    if src.get("pending"):
+        source_link = _t(T, "source_pending")
+    else:
+        source_link = _t(T, "source_link", file=src["files"][0],
+                         modified="modified; see below" if src["modified"] else "unmodified")
+    intro = _t(T, "intro_" + _origin(h), harness=h.name, project=h.project.name, library=lib,
+               library_name=lib_name, source_link=source_link)
+    mods = ""
+    if h.data["modifications"]:
+        # a target OSS-Fuzz does not run differs from a libFuzzer build of it, not from what OSS-Fuzz runs
+        block = ("modifications_libfuzzer" if _origin(h) in ("oss-verify", "upstream_no_oss_fuzz")
+                 else "modifications")
+        mods = "\n" + _t(T, block, items="\n".join("- " + m for m in h.data["modifications"])) + "\n"
+
+    def link(where):
+        f, _, rng = where.rpartition(":")
+        a, _, b = rng.partition("-")
+        anchor = "L%s-L%s" % (a, b) if b else "L%s" % a
+        return f, anchor
+    checks = []
+    for c in h.data["checks"]:
+        f, anchor = link(c["where"])
+        checks.append(_t(T, "check_row", what=c["what"].rstrip("."), lines=_check_place(c),
+                         file=f, anchor=anchor, stops=_stop(c), live=LIVE_WORDS[c["live"]]))
+    if checks:
+        halts = [s for s in h.statements.values() if s.kind == "halts"]
+        bound = [c for i, c in enumerate(h.data["checks"])
+                 if any(chr(ord("a") + i) in _binding_letters(h, s) for s in halts)]
+        every = len(bound) == len(h.data["checks"]) and all(
+            len(_binding_letters(h, s)) == len(h.data["checks"]) for s in halts)
+        others = len(h.data["checks"]) - len(bound)
+        if every:
+            checks.append("\n" + _t(T, "checks_bind", that="them" if len(h.data["checks"]) > 1 else "it"))
+        elif bound:
+            places = render.join_words(_check_place(c) for c in bound)
+            subject = ("any of the checks at %s" % places) if len(bound) > 1 else ("the check at %s" % places)
+            text = _t(T, "checks_bind_some", subject=subject, that="them" if len(bound) > 1 else "it")
+            if others:   # every check can be bound by some halts statement and still not by every one
+                text += " " + _t(T, "checks_bind_others", others="checks" if others > 1 else "check")
+            checks.append("\n" + text)
+    else:
+        checks.append(_t(T, "checks_none", who=_who(h), claim=_no_check_claim(h)))
+    if h.data.get("rejects"):
+        reject_rows = []
+        for r in h.data["rejects"]:
+            f, anchor = link(r["where"])
+            reject_rows.append(_t(T, "reject_row", what=r["what"].rstrip("."), lines=_check_place(r), file=f,
+                                  anchor=anchor))
+        checks.append("\n" + _t(T, "rejects", who=_who(h), status=shapes.REJECTED, rows="\n".join(reject_rows)))
+        returning = [c["where"][len("source/"):] for c in h.data["checks"] if c["stops_with"] == "return-only"]
+        if returning:
+            checks.append("\n" + _t(T, "rejects_return_only", status=shapes.REJECTED,
+                                    lines=render.join_words(returning, "and")))
+    return intro, mods, checks
 
 
 def _counts(statements):
@@ -933,6 +1026,17 @@ def _lead(tree, proj):
         links = _t(T, "links_no_oss_fuzz", project=proj.name)
     desc = d.get("description", "")
     return _t(T, "lead", description=(desc.rstrip(".") + ". ") if desc else "", links=links)
+
+
+def _lead_program(proj):
+    """The lead of the page of a project whose every included harness is a whole program: its description and its
+    homepage, and no OSS-Fuzz line, since a whole program has no fuzz driver and OSS-Fuzz runs none of it."""
+    T = "project-README.md.tmpl"
+    d = proj.data
+    desc = (d.get("description") or "").rstrip(".")
+    links = (_t(T, "links_homepage_program", homepage=d["homepage"], homepage_label=facts.repo_label(d["homepage"]))
+             if d.get("homepage") else "")
+    return _t(T, "lead", description=(desc + ".") if desc else "", links=(" " + links) if desc and links else links)
 
 
 PLACEHOLDER_DIGEST = "0" * 64
@@ -992,8 +1096,15 @@ def project_readme(tree, proj):
         return _t(T, "file_short", project=proj.name, lead=_lead(tree, proj),
                   status_words=PB["projects"][status]["words"], sentence=facts.project_sentence(proj)) + "\n"
     hs = [proj.harnesses[e["name"]] for e in proj.entries() if e["status"] == "included" and e["name"] in proj.harnesses]
+    # whole programs (facts.Harness.whole_program) have no fuzz driver: the page of a project of them alone takes the
+    # blocks of its own (of: _program), and one that mixes them with fuzz targets says of each kind what is true of it
+    programs = [h for h in hs if h.whole_program()]
+    fuzz = [h for h in hs if not h.whole_program()]
+    only_programs = bool(programs) and not fuzz
+    of = "_program" if only_programs else ""
+    program_words = render.join_words("`%s`" % h.name for h in programs)
     oss_fuzz_targets = proj.targets()
-    oss_verify_targets = proj.targets(("oss-verify",))
+    oss_verify_targets = [e for e in proj.targets(("oss-verify",)) if e["name"] not in {h.name for h in programs}]
     included = [e for e in oss_fuzz_targets if e["status"] == "included"]
     oss_verify_included = [e for e in oss_verify_targets if e["status"] == "included"]
     stmts = [s for h in hs for s in h.statements.values()]
@@ -1016,8 +1127,8 @@ def project_readme(tree, proj):
                      ("model_gap", "blocked by the model"), ("withheld", "withheld")):
             if hc[k]:
                 parts.append("%d %s" % (hc[k], w))
-        glance.append(_t(T, "glance_row", name=h.name, summary=render.md_cell(h.data["summary"]),
-                         checks=_check_summary(h.data["checks"]), counts=", ".join(parts)))
+        glance.append(_t(T, "glance_row" + of, name=h.name, summary=render.md_cell(h.data["summary"]),
+                         checks=_check_summary(h.data.get("checks") or []), counts=", ".join(parts)))
     not_inc = [e for e in proj.entries() if e["status"] == "not-included"]
     not_included = ""
     if not_inc:
@@ -1025,6 +1136,7 @@ def project_readme(tree, proj):
             _t(T, "not_included_item", name=e["name"], reason=facts.harness_reason(proj, e)) for e in not_inc)) + "\n"
     fams = []
     for reading, block in (("budget", "family_halts"), ("may-fail", "family_halts_may_fail")):
+        block += of
         family = [s for s in stmts if s.kind == "halts" and s.data["reading"] == reading and s.status != "withdrawn"]
         if not family:
             continue
@@ -1042,13 +1154,13 @@ def project_readme(tree, proj):
         fams.append(_t(T, block, names=render.join_words(family_names, "and"),
                        input_scope=" covered by that statement and" if split else "",
                        exits=_exit_sets_words(family, split), without=without, any_note=any_note))
-    for k in ("agreement", "bound", "decidability") + shapes.CLASSIFIER_KINDS:
+    for k in ("agreement", "bound", "decidability") + shapes.CLASSIFIER_KINDS + (shapes.UNTIL_STOPPED,):
         if any(s.kind == k for s in stmts):
             fams.append(_t(T, "family_" + k + ("_rust" if k == "agreement" and d["language"] == "rust" else "")))
     binding = ""
     bitems = []
     for h in hs:
-        whats = [c_["what"] for i, c_ in enumerate(h.data["checks"])
+        whats = [c_["what"] for i, c_ in enumerate(h.data.get("checks") or [])
                  if any(shapes.binds(c_, s.data, h.data) for s in h.statements.values())]
         if whats:
             bitems.append(_t(T, "binding_item", name=h.name,
@@ -1104,10 +1216,11 @@ def project_readme(tree, proj):
                              recipe_release=recipe["release"], recipe_url=rel(recipe["release"])))
         else:
             pitems.append(_t(T, "patch_unlisted_none", n=n, more=more))
-    mods = [h.name for h in hs if h.data["source"]["modified"]]
+    # the harness files of the fuzz targets: a whole program has none
+    mods = [h.name for h in fuzz if (h.data.get("source") or {}).get("modified")]
     harness_mods = ("the harness files are modified in %s (see each harness page)%s"
                     % (render.join_words("`%s`" % m for m in mods),
-                       "; the others are unmodified" if len(mods) < len(hs) else "")) if mods else "unmodified"
+                       "; the others are unmodified" if len(mods) < len(fuzz) else "")) if mods else "unmodified"
     proofs = [(sid, pd) for sid, pd in sorted(tree.proofs.items()) if sid.split("/")[0] == proj.name]
     if proofs:
         ptxt = _t(T, "proofs_table", rows="\n".join(
@@ -1129,9 +1242,12 @@ def project_readme(tree, proj):
                   recipe_file=recipe["file"] if recipe else "(none)")
 
     oss_fuzz_runs_all = "oss_fuzz" in d and not oss_verify_targets
+    testcase = "an OSS-Fuzz testcase" if oss_fuzz_runs_all else "a testcase"
+    run = (_t(T, "run_programs") if only_programs else
+           _t(T, "run_fuzz_targets", who="A fuzz target's binary" if programs else "Each binary", testcase=testcase,
+              programs=_t(T, "run_programs_too", programs=program_words) if programs else ""))
     get = (_t(T, "get_binaries", project=proj.name, bin_file=a["bin"]["file"], bin_release=a["bin"]["release"],
-              bin_url=rel(a["bin"]["release"]),
-              testcase="an OSS-Fuzz testcase" if oss_fuzz_runs_all else "a testcase")
+              bin_url=rel(a["bin"]["release"]), whose="its" if programs else "the harness's", run=run)
            if "bin" in a else _t(T, "get_none"))
     licences = sorted({h.data["licence"] for h in hs})
     lib_licences = sorted({h.data["library"]["licence"] for h in hs} | {lib["licence"]})
@@ -1150,8 +1266,27 @@ def project_readme(tree, proj):
                                    project=proj.name))
     if oss_verify_targets:
         sentences.append(_coverage(T, "coverage_oss_verify", oss_verify_targets, oss_verify_included))
+    if programs:
+        sentences.append(_t(T, "coverage_program", n_programs=len(programs), s="" if len(programs) == 1 else "s"))
     coverage = " ".join(sentences)
-    return _t(T, "file_available", project=proj.name, lead=_lead(tree, proj), coverage=coverage,
+    # each block takes only its own toolchain's version, so a missing one fails here rather than render "None"
+    compiled = (_t(T, "compiled_go", go=d["build"]["go"]) if d["language"] == "go"
+                else _t(T, COMPILED.get(d["language"], "compiled"), clang=d["build"]["clang"]))
+    # how each kind's binaries are built: the fuzz targets' line (Everywhere, on a page of no whole program), then the
+    # whole programs'
+    everywhere = [] if only_programs else [_t(T, "everywhere", who="Fuzz targets" if programs else "Everywhere",
+                                              compiled=compiled)]
+    if programs:
+        everywhere.append(_t(T, "everywhere_programs", programs=program_words,
+                             toolchain=(_t(T, "toolchain_go", go=d["build"]["go"]) if d["language"] == "go"
+                                        else _t(T, "toolchain_clang", clang=d["build"]["clang"]))))
+    # the port's source sentence's words on the drivers' source (none on a page of whole programs alone), and the block
+    # that says the binaries' licences are not recorded (a Go project's own, on a page with a fuzz target)
+    driver = "" if only_programs else _t(T, "driver_source", binaries=("the fuzz targets' binaries" if programs
+                                                                       else "these binaries"))
+    unknown_licences = "binary_licences_unknown" + ("_go" if d["language"] == "go" and not only_programs else "")
+    return _t(T, "file_available", project=proj.name,
+              lead=_lead_program(proj) if only_programs else _lead(tree, proj), coverage=coverage,
               sources=(("project.yaml, */harness.yaml, proofs/, counterexamples/ and notes/%s.md" % proj.name
                         if proj.notes else "project.yaml, */harness.yaml, proofs/ and counterexamples/")
                        if tree.layout == layout.OLD else
@@ -1172,7 +1307,8 @@ def project_readme(tree, proj):
               patches_note=_t(T, "patches_note", n_patches=render.plural(max(len(patches), lib.get("patch_count", 0)),
                                                                           "patch", "patches"))
               if patches or lib.get("patch_count") else "",
-              glance_rows="\n".join(glance), not_included=not_included, families="\n".join(fams), binding=binding,
+              not_included=not_included, families="\n".join(fams), binding=binding,
+              glance=_t(T, "glance_table" + of, rows="\n".join(glance)),
               issues=issues_txt, get_binaries=get,
               library_repo=lib["repository"],
               library_label=facts.repo_label(lib["repository"]),
@@ -1181,10 +1317,8 @@ def project_readme(tree, proj):
               library_version_paren=(" (%s)" % lib["version"]) if lib.get("version") else "",
               build_system=PB["build_systems"][d["build"]["system"]],
               patch_items=(":\n" + "\n".join(pitems)) if pitems else "",
-              harness_mods=harness_mods,
-              # each block takes only its own toolchain's version, so a missing one fails here rather than render "None"
-              compiled=(_t(T, "compiled_go", go=d["build"]["go"]) if d["language"] == "go"
-                        else _t(T, COMPILED.get(d["language"], "compiled"), clang=d["build"]["clang"])),
+              harness_item="" if only_programs else _t(T, "harness_item", harness_mods=harness_mods) + "\n",
+              everywhere="\n".join(everywhere),
               # a Go project's binaries run the port's patched Go runtime: the page says what the patches change
               runtime_item=(_t(T, "runtime_go", go=d["build"]["go"]) + "\n") if d["language"] == "go" else "",
               builder_sentence=(_t(T, "builder_unpublished") if builder.endswith(PLACEHOLDER_DIGEST)
@@ -1206,8 +1340,8 @@ def project_readme(tree, proj):
                                            library_licence=render.join_words("`%s`" % x for x in known_lib)
                                            + (" (for some of its harnesses' builds; the others are not recorded yet)"
                                               if "NOASSERTION" in lib_licences else ""))),
-              binary_licence_sentence=(_t(T, "binary_licences_unknown" + ("_go" if d["language"] == "go" else ""),
-                                          library_name=lib["name"])
+              binary_licence_sentence=(_t(T, unknown_licences, library_name=lib["name"],
+                                          harness="" if only_programs else ", the harness")
                                        if not licences or "NOASSERTION" in licences else
                                        _t(T, "binary_licences_known",
                                           binary_licences=render.join_words("`%s`" % x for x in licences))),
@@ -1215,7 +1349,8 @@ def project_readme(tree, proj):
                                   src_url=rel(src["release"]), manifest_file=a["src_manifest"]["file"],
                                   port_file=a["port"]["file"], port_release=a["port"]["release"],
                                   port_url=rel(a["port"]["release"]), port_path=port["path"],
-                                  port_commit=port["commit"]) if src and port else
+                                  port_commit=port["commit"], driver=driver)
+                               if src and port else
                                _t(T, "source_with_bundle", src_file=src["file"], src_release=src["release"],
                                   src_url=rel(src["release"]),
                                   manifest_file=(a.get("src_manifest") or {}).get("file", "(none)"),
@@ -1510,7 +1645,7 @@ def _example(stmts):
         if s.id == EXAMPLE and s.status == "open" and s.rendered() and s.harness.builds():
             return s
     halts = [s for s in stmts if s.kind == "halts" and s.data["reading"] == "budget" and s.rendered()
-             and s.harness.builds() and s.harness.data["source"]["files"]]
+             and s.harness.builds() and (s.harness.data.get("source") or {}).get("files")]
     size = lambda s: (dict(s.harness.builds()).get(s.data["builds"][0], {}).get("bytes", 0), s.id)
     for pick in ([s for s in halts if s.status == "open" and _binding_letters(s.harness, s)],
                  [s for s in halts if s.status == "open"], [s for s in stmts if s.rendered()]):
@@ -1559,7 +1694,7 @@ def index_files(tree):
             held = rec.get("withheld")
             brow.append([h.project.name, h.name, b, rec["file"], "withheld" if held else "published", held or "-",
                          "-" if held else rec["bytes"], "-" if held else rec["sha256"], h.data["licence"]])
-        for i, ch in enumerate(h.data["checks"]):
+        for i, ch in enumerate(h.data.get("checks") or []):
             bound = [s.name for s in h.statements.values() if shapes.binds(ch, s.data, h.data)]
             crow.append([h.project.name, h.name, ch["kind"], ch["strength"], ch["stops_with"],
                          TEXT_IN_BINARY[ch["live"]], "halts" if bound else "-",
@@ -1716,18 +1851,29 @@ def render_all(tree):
             out[os.path.join(h.dir, "Symbols.v")] = sy
         out[os.path.join(h.dir, "images", "dune")] = claims.images_dune(h.tree.namespace, h.project.name, h.name,
                                                                         h.data)
-        out[os.path.join(h.dir, "Statements.v")] = statements_v(h)
+        # a whole program may hold no statement, and then has no Statements.v (keys.wanted still checks its images)
+        if h.has_statements_v():
+            out[os.path.join(h.dir, "Statements.v")] = statements_v(h)
         if any(shapes.scripted(s.data) for s in h.statements.values() if s.rendered()):
             out[os.path.join(h.dir, shapes.SCRIPTED_SHAPES + ".v")] = claims.scripted_shapes_v(
                 h.tree.namespace, h.project.name, h.name)
         ch = characterise_v(h)
         if ch is not None:
             out[os.path.join(h.dir, "Characterise.v")] = ch
+    # each library's dependencies (dependencies.of_lib), read once, when its first proof folder or the library asks
+    deps = {}
+
+    def deps_of(unit):
+        if unit not in deps:
+            deps[unit] = dependencies.of_lib(tree.root, tree.proof_libs[unit])
+        return deps[unit]
+
     for sid, pd in tree.proofs.items():
-        out[os.path.join(pd.path, "dune")] = proof_dune(tree, sid)
+        unit = sid.rsplit("/", 1)[0]
+        out[os.path.join(pd.path, "dune")] = proof_dune(tree, sid, deps_of(unit) if unit in tree.proof_libs else ())
     for unit, lib in tree.proof_libs.items():
         p, _, hn = unit.partition("/")
-        out[os.path.join(lib, "dune")] = proof_lib_dune(tree.namespace, tree.opam_stem, p, hn)
+        out[os.path.join(lib, "dune")] = proof_lib_dune(tree.namespace, tree.opam_stem, p, hn, deps_of(unit))
     # each per-project proofs and counterexamples folder that holds anything is shut out of the statement theory
     for unit, lay in tree.unit_layouts.items():
         p, _, hn = unit.partition("/")
@@ -1780,6 +1926,19 @@ def run(root, check=False, out=sys.stdout, shared=None):
     missing = layout.unwritten_libraries(root, sorted("%s/%s" % (h.project.name, h.name) for h in tree.harnesses()))
     if missing:
         print(layout.unwritten_libraries_message("oft generate", missing, root), file=out)
+        return 1
+    # the theories of a unit's dune files name each dependency its dependency file names: a file that does not read
+    # is named here, before any file is rendered (lint's rule dependencies says the same)
+    unread = []
+    for lib in sorted(tree.proof_libs.values()):
+        try:
+            dependencies.of_lib(root, lib)
+        except dependencies.DependencyError as e:
+            unread.append(str(e))
+    if unread:
+        for e in unread:
+            print("error: " + e, file=out)
+        print("oft generate: %d dependency file(s) do not read; nothing rendered" % len(unread), file=out)
         return 1
     in_scope = (lambda rel: True) if shared is None else (lambda rel: paths.is_shared(rel) is shared)
     rendered = {rel: text for rel, text in render_all(tree).items() if in_scope(rel)}

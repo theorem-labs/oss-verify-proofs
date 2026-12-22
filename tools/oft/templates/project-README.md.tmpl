@@ -20,9 +20,7 @@ $lead
 Built from $library_name $library_version($pin_short)$patches_note.
 
 ## At a glance
-| harness | what it does | checks beyond "does not crash" | statements |
-|---|---|---|---|
-$glance_rows
+$glance
 $not_included
 ## What the statements say, for $project
 $families
@@ -35,8 +33,7 @@ $get_binaries
 
 ## How these binaries were built
 - Library: [$library_label]($library_repo) $pin_long$library_version_paren, built with $build_system$patch_items
-- Harnesses: $harness_mods
-- Everywhere: static riscv64 compiled for RV64G, $compiled, and a small driver that reads the input file ([docs/running.md](../../docs/running.md)). The sanitizer flags and options are in [docs/building.md](../../docs/building.md). Each harness page lists what else its builds change, and which of its checks were confirmed in the binaries.
+$harness_item$everywhere
 $runtime_item- $builder_sentence
 
 ## Proofs
@@ -44,6 +41,27 @@ $proofs
 $notes
 ## Licence
 $library_licence_sentence $binary_licence_sentence $source_sentence$copyleft_sentence
+
+@@ glance_table
+| harness | what it does | checks beyond "does not crash" | statements |
+|---|---|---|---|
+$rows
+@@ glance_table_program
+| program | what it does | statements |
+|---|---|---|
+$rows
+@@ glance_row_program
+| [$name]($name/) | $summary | $counts |
+@@ harness_item
+- Harnesses: $harness_mods
+@@ everywhere
+- $who: static riscv64 compiled for RV64G, $compiled, and a small driver that reads the input file ([docs/running.md](../../docs/running.md)). The sanitizer flags and options are in [docs/building.md](../../docs/building.md). Each harness page lists what else its builds change, and which of its checks were confirmed in the binaries.
+@@ everywhere_programs
+- Whole programs ($programs): static riscv64, compiled for RV64G with $toolchain, each with one build, plain, that runs on its own; each program's page gives its build.
+@@ toolchain_clang
+clang $clang
+@@ toolchain_go
+the Go $go toolchain
 
 @@ compiled
 musl, clang $clang with `-Os -g`
@@ -60,12 +78,20 @@ the Go $go compiler and linker for all of the code (the fuzz targets, the librar
     ./oft fetch $project
     ./oft verify-sha $project
 
-By hand: download `$bin_file` from release [$bin_release]($bin_url), unpack it into `projects/$project/bin/`, and check each file against its SHA-256 in the harness's `harness.yaml`. Each binary is run as `<file> <input-file>` under qemu-user 10; $testcase needs the six-byte header `00 00 00 00 00 00` in front ([docs/running.md](../../docs/running.md)).
+By hand: download `$bin_file` from release [$bin_release]($bin_url), unpack it into `projects/$project/bin/`, and check each file against its SHA-256 in $whose `harness.yaml`. $run
+@@ run_fuzz_targets
+$who is run as `<file> <input-file>` under qemu-user 10; $testcase needs the six-byte header `00 00 00 00 00 00` in front ([docs/running.md](../../docs/running.md)).$programs
+@@ run_programs_too
+ A whole program ($programs) runs on its own: it is run as `<file>`, with any arguments.
 @@ get_none
 No binaries are attached to this release for this project (see above).
+@@ run_programs
+Each binary is a whole program, which runs on its own: it is run as `<file>`, with any arguments, under qemu-user 10.
 
 @@ lead
 $description$links
+@@ links_homepage_program
+[$homepage_label]($homepage)
 @@ links_homepage
 [$homepage_label]($homepage) · OSS-Fuzz: [projects/$project]($oss_fuzz_url)
 @@ links_oss_fuzz
@@ -81,6 +107,8 @@ $n_included of OSS-Fuzz's $n_targets $have statements.
 Of $project's own fuzz targets, which OSS-Fuzz does not run, statements cover $n_included of $n_targets.
 @@ coverage_oss_verify
 Of the fuzz targets OSS Verify builds and OSS-Fuzz does not run, statements cover $n_included of $n_targets.
+@@ coverage_program
+OSS Verify builds $n_programs whole program$s of this project.
 @@ counts
 $n_statements statements: $n_proved proved, $n_false known false, $n_suspected suspected false, $n_model_gap blocked by the model$withheld_part, $n_open open.
 @@ binaries_some
@@ -111,7 +139,7 @@ The exact licence of $library_name is not recorded here yet; it is a GPL- or LGP
 @@ binary_licences_known
 Each binary is a combined work under the SPDX expression in its `harness.yaml` ($binary_licences).
 @@ binary_licences_unknown
-Each binary is a combined work of $library_name, the harness, the C library, the compiler's runtime and every library it links; the SPDX expression of each is not recorded here yet.
+Each binary is a combined work of $library_name$harness, the C library, the compiler's runtime and every library it links; the SPDX expression of each is not recorded here yet.
 @@ binary_licences_unknown_go
 Each binary is a combined work of $library_name, the Go modules it uses, the harness, Go's standard library and runtime with the port's patches, and the port's Go driver; the SPDX expression of each is not recorded here yet.
 @@ patches_note
@@ -139,6 +167,10 @@ without crashing, hanging or tripping its sanitizer
  In a call of the harness, an uncaught Python exception other than MemoryError (status 2) and SystemExit (status 77), a failed check included, exits with status 79, which a statement $allowed allows: such a statement says nothing about one.
 @@ family_halts_may_fail
 - **`<build>_halts_may_fail`**: with no memory premise, and even if any request is refused at any point, every execution exits, with $exits. Stated for the plain and UBSan builds only.
+@@ family_halts_program
+- **`plain_halts`**: on every input on which the program is never refused memory for exceeding 16 GiB (a premise: an input that needs more is not covered), and when the environment refuses nothing it is not forced to, every execution of its plain build exits with $exits, without crashing or hanging.
+@@ family_halts_may_fail_program
+- **`plain_halts_may_fail`**: with no memory premise, and even if any request is refused at any point, every execution of its plain build exits, with $exits.
 @@ family_agreement
 - **`<build>_agrees`**: on every input on which the plain build is never refused memory for exceeding its budget (a premise), neither build reaches an error, and the two have the same set of observable behaviours: every sequence of writes and exit status one can show, the other can too. A sanitizer report aborts, so this rules out every error the sanitizer build's configuration detects. It does not rule out a run that never ends; only a halts statement does.
 @@ family_agreement_rust
@@ -155,6 +187,8 @@ without crashing, hanging or tripping its sanitizer
 - **`<build>_maybe_good`, `<build>_maybe_diff` b**: for inputs drawn from the harness's `Distribution.v`, that classifier gives no firm answer with probability at most *b* (with no `Distribution.v`: on no valid input).
 @@ family_classifier-bound
 - **`<build>_bound_good`, `<build>_bound_diff` b**: for inputs drawn from the harness's `Distribution.v`, that classifier does not answer yes with probability at most *b*.
+@@ family_until-stopped
+- **`plain_until_stopped_<p>`**: for a program that runs until it is stopped, on every input that the unit's event reading and its assumptions admit, whatever the environment refuses, no execution of its plain build reaches an error, and the events of each first part of each execution, read as the events of the model the unit names, meet the model's property `P_<p>`. It may assume named parts of the trust base and state more conjuncts, each a definition of the unit's `shape/` files. It does not say that a run ends.
 
 @@ binding
 The harnesses with a check whose failure ends the process with a status that a halts statement excludes, so that a proof of that statement implies the check on every input it covers:
@@ -200,7 +234,9 @@ Corresponding source, in release [$src_release]($src_url): `$src_file`, the upst
 @@ recipe_apart
 the build recipe these binaries were built with (the build scripts, pins and patches), `$recipe_file` in release [$recipe_release]($recipe_url)
 @@ source_with_port
-Corresponding source, in release [$src_release]($src_url): `$src_file`, the upstream source trees exactly as upstream publishes them; `$manifest_file`, which says where the build lays each one down; and [`$port_file`]($port_url), the port archive at `$port_commit` holding the port's checker, its `infra/` and its `$port_path/` files (in the older `tools/` layout, the checker is `tools/check` with the files that it imports): the build scripts, and the source of the driver linked into these binaries.
+Corresponding source, in release [$src_release]($src_url): `$src_file`, the upstream source trees exactly as upstream publishes them; `$manifest_file`, which says where the build lays each one down; and [`$port_file`]($port_url), the port archive at `$port_commit` holding the port's checker, its `infra/` and its `$port_path/` files (in the older `tools/` layout, the checker is `tools/check` with the files that it imports): the build scripts$driver.
+@@ driver_source
+, and the source of the driver linked into $binaries
 @@ copyleft_sources
 $who under a GPL-family licence, so their corresponding source also takes `$toolchain_file`, the source of the toolchain they were built with$sysroot, in release [$sources_release]($sources_url).
 @@ copyleft_who_all

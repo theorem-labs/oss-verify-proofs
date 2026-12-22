@@ -240,7 +240,8 @@ def failed(out):
 class Probe(unittest.TestCase):
     def run_suites(self, root, suites, jobs=2, progress=None, **leg):
         """parallel.run over suites, with root as the repository it names files from, and leg's keywords (leg,
-        weights): (its exit, its output).  The line it writes as each class ends goes to progress, when it is given."""
+        weights, cap): (its exit, its output).  The line it writes as each class ends goes to progress, when it is
+        given."""
         out = io.StringIO()
         with mock.patch.object(parallel, "REPO", root):
             status = parallel.run(jobs=jobs, out=out, progress=io.StringIO() if progress is None else progress,
@@ -295,6 +296,15 @@ class Runner(Probe):
             with self.subTest(jobs=jobs):
                 self.assertUsageError(["--jobs=" + jobs], "argument --jobs: at least one process")
 
+    def test_a_cap_that_is_no_number_of_seconds_over_0_on_the_command_line_is_a_usage_error(self):
+        """--cap is the seconds over which a run with weights runs a class in parts and to which it fills a group: 0, a
+        negative number, text that is no number, and a number that is not finite are refused before any run starts,
+        exit 2, as --jobs refuses fewer than one process (parallel._cap)."""
+        for cap in ("0", "-1", "x", "", "nan", "inf"):
+            with self.subTest(cap=cap):
+                self.assertUsageError(["--cap=" + cap], "argument --cap: not a number of seconds over 0")
+        self.assertEqual((parallel._cap("60"), parallel._cap("0.5")), (60.0, 0.5))
+
     def test_a_folder_that_the_runner_does_not_take_on_the_command_line_is_a_usage_error(self):
         """A FOLDER is one of parallel.SUITES' names; any other (a folder with no suite, or a suite's path in the tree
         in place of its name) is refused before any run starts, exit 2, whatever else the command line names
@@ -305,11 +315,14 @@ class Runner(Probe):
                 self.assertUsageError(folders, refusal)
 
     def test_a_leg_that_is_not_k_of_n_legs_on_the_command_line_is_a_usage_error(self):
-        """--leg is K/N with K from 0 to N - 1; any other text (a K as large as N, no legs, no slash, a K or an N that
-        is no integer, a K below 0) is refused before any run starts, exit 2 (parallel._leg)."""
-        for leg in ("3/2", "2/2", "0/0", "-1/2", "1", "x", "0/x", "/2"):
+        """--leg is K/N with K from 0 to N - 1, or `hosted`; any other text (a K as large as N, no legs, no slash, a K
+        or an N that is no integer, a K below 0, `hosted` in another case or with more) is refused before any run
+        starts, exit 2 (parallel._leg)."""
+        for leg in ("3/2", "2/2", "0/0", "-1/2", "1", "x", "0/x", "/2", "Hosted", "hosted/2", " hosted"):
             with self.subTest(leg=leg):
-                self.assertUsageError(["--leg=" + leg], "argument --leg: not K/N, a leg K from 0 to N - 1 of N legs")
+                self.assertUsageError(["--leg=" + leg], "argument --leg: not K/N, a leg K from 0 to N - 1 of N legs, "
+                                                        "nor hosted")
+        self.assertEqual(parallel._leg("hosted"), parallel.HOSTED)
 
     def test_the_classes_with_the_most_tests_start_first_and_print_in_name_order(self):
         def starts(name, tests):
@@ -612,12 +625,12 @@ class DealtOnce:
         self.assertEqual(len(set(found)), len(found), "discovery found a test twice")
         self.assertEqual(sorted(t for leg in legs for t in leg), sorted(found))
 
-    def assertGroups(self, units, pool, weights):
-        """pool, units (split) as parallel.grouped gives them by weights (Weights), holds a group.  Each group holds
-        two classes or more of one module of one folder, none a module unittest could not import, a part or a class
-        whose row says `whole`, and weighs parallel.CAP or less.  The classes of a module that can be in a group, in
-        the order of their names, run in its groups and alone, one run after the other, and a run ends only where the
-        next class would take it over parallel.CAP."""
+    def assertGroups(self, units, pool, weights, cap=parallel.CAP):
+        """pool, units (split) as parallel.grouped gives them by weights (Weights) at cap (seconds), holds a group.
+        Each group holds two classes or more of one module of one folder, none a module unittest could not import, a
+        part or a class whose row says `whole`, and weighs cap or less.  The classes of a module that can be in a group,
+        in the order of their names, run in its groups and alone, one run after the other, and a run ends only where the
+        next class would take it over cap."""
         weight = {(u.suite, u.name): w for u, w in zip(units, parallel.weighed(units, weights.seconds)) if not u.part}
         free = {}   # (folder, module): the names of its classes that can be in a group, sorted
         for u in sorted(units, key=lambda u: (u.suite, u.name)):
@@ -629,7 +642,7 @@ class DealtOnce:
             if u.classes:
                 self.assertGreater(len(u.classes), 1, u)
                 self.assertLessEqual(set(u.classes), set(free.get(module, ())), u)
-                self.assertLessEqual(sum(weight[u.suite, c] for c in u.classes), parallel.CAP, u)
+                self.assertLessEqual(sum(weight[u.suite, c] for c in u.classes), cap, u)
             if u.classes or u.name in free.get(module, ()):
                 runs.setdefault(module, []).append(u.classes or (u.name,))
         self.assertTrue(any(u.classes for u in pool))
@@ -637,13 +650,14 @@ class DealtOnce:
             cut = sorted(runs.get((suite, module), []))
             self.assertEqual([c for run in cut for c in run], names, module)
             for run, after in zip(cut, cut[1:]):
-                self.assertGreater(sum(weight[suite, c] for c in run) + weight[suite, after[0]], parallel.CAP,
+                self.assertGreater(sum(weight[suite, c] for c in run) + weight[suite, after[0]], cap,
                                    (module, run, after[0]))
 
 
 class Legs(DealtOnce, Probe):
     """--leg K/N: each leg deals the classes it discovers to the N legs by weight, the same deal in every leg, and
-    runs its own share, so that the legs together run each class exactly once."""
+    runs its own share, so that the legs together run each class exactly once; but the classes whose rows say hosted,
+    which --leg hosted alone runs (HostedLeg runs both)."""
 
     # A, then B, C and E (no row: the median of the rows, 3) by name, then D: A to leg 0 (a tie), B and C to leg 1,
     # E to leg 0, D to leg 1.  Were E to weigh 1, as with no weights, or a tie to go to the higher leg, the legs would
@@ -696,7 +710,7 @@ class Legs(DealtOnce, Probe):
             if weights is not None:
                 path = os.path.join(root, "weights.tsv")
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write("# a comment\n\n" + "".join("%s.%s\t%s\n" % (PACKAGE, c, s) for c, s in weights.items()))
+                    f.write("# a comment\n\n" + "".join("%s.%s\t-\t%s\n" % (PACKAGE, c, s) for c, s in weights.items()))
             for k in range(n):
                 status, out = self.run_suites(root, [suite], leg=(k, n), weights=path)
                 ran = re.findall(r"^%s\.(\S+) \(\d+ test\(s\), " % PACKAGE, out, re.M)
@@ -726,35 +740,204 @@ class Legs(DealtOnce, Probe):
         self.assertTrue(out.endswith("leg 1 of 2 holds no test class\n"), out)
         self.assertNotIn("ran ", out)
 
-    def test_a_weights_file_is_rows_of_a_class_and_its_seconds_or_no_weights_at_all(self):
-        """Comment and blank lines are skipped; a line that is not `<class><TAB><seconds>` (seconds a finite number,
-        0 or more), with no third field but `whole` (an empty one too) and no fourth, or that names a class twice is an
-        error, naming its line; a missing file is no weights."""
+    def test_a_weights_file_is_rows_of_a_class_and_its_seconds_alone_and_pooled_or_no_weights_at_all(self):
+        """Comment and blank lines are skipped; a line that is not `<class><TAB><seconds alone><TAB><seconds pooled>`
+        (the seconds alone `-` or a finite number 0 or more, the seconds pooled such a number), with no fourth field but
+        `whole` or `hosted` (an empty one too) and no fifth, or that names a class twice is an error, naming its file
+        and its line; a missing file is no weights."""
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "weights.tsv")
             self.assertIsNone(parallel.read_weights(path))
             with open(path, "w", encoding="utf-8") as f:
-                f.write("# class\tseconds\n\n  \ntest_a.A\t5\ntest_b.B\t0.5\n")
+                f.write("# class\tseconds alone\tseconds pooled\n\n  \ntest_a.A\t2\t5\ntest_b.B\t-\t0.5\n")
             self.assertEqual(parallel.read_weights(path),
-                             parallel.Weights({"test_a.A": 5.0, "test_b.B": 0.5}, frozenset()))
-            for bad in ("test_c.C\tfast", "test_c.C\t-1", "test_c.C\tnan", "test_c.C\tinf", "test_c.C\t1\t6",
-                        "test_c.C", "\t1", "test_a.A\t1", "test_c.C\t1\tWhole", "test_c.C\t1\tparts", "test_c.C\t1\t",
-                        "test_c.C\t1\twhole\t6", "test_c.C\t1\twhole\twhole", "test_c.C\twhole"):
+                             parallel.Weights({"test_a.A": 5.0, "test_b.B": 0.5}, frozenset(),
+                                              {"test_a.A": 2.0, "test_b.B": None}))
+            for bad in ("test_c.C\t-\tfast", "test_c.C\t-\t-1", "test_c.C\t-\tnan", "test_c.C\t-\tinf",
+                        "test_c.C\t-\t-", "test_c.C\tfast\t1", "test_c.C\t-1\t1", "test_c.C\tnan\t1", "test_c.C\t\t1",
+                        "test_c.C\t1\t6\t7", "test_c.C", "test_c.C\t-", "\t-\t1", "test_a.A\t-\t1",
+                        "test_c.C\t-\t1\tWhole", "test_c.C\t-\t1\tparts", "test_c.C\t-\t1\t",
+                        "test_c.C\t-\t1\twhole\t6", "test_c.C\t-\t1\twhole\twhole", "test_c.C\t-\twhole",
+                        "test_c.C\twhole\t1", "test_c.C\t-\t1\tHosted", "test_c.C\t-\t1\thosted\twhole",
+                        "test_c.C\t-\t1\twhole\thosted", "test_c.C\t-\thosted", "test_c.C\thosted\t1"):
                 with self.subTest(row=bad):
                     with open(path, "w", encoding="utf-8") as f:
-                        f.write("# a comment\ntest_a.A\t5\n%s\n" % bad)
-                    with self.assertRaisesRegex(ValueError, ", line 3: %s is no " % re.escape(repr(bad))):
+                        f.write("# a comment\ntest_a.A\t-\t5\n%s\n" % bad)
+                    with self.assertRaisesRegex(ValueError, "^%s, line 3: %s is no %s row "
+                                                % (re.escape(path), re.escape(repr(bad)), re.escape(parallel.ROW))):
                         parallel.read_weights(path)
 
-    def test_a_row_s_third_field_whole_keeps_its_class_whole(self):
-        """`<class><TAB><seconds><TAB>whole` is a row whose class is never split (any other third field is no row:
-        the test above)."""
+    def test_a_row_of_one_column_of_seconds_is_refused_naming_its_file_and_its_line(self):
+        """The form before the seconds alone, `<class><TAB><seconds>` with or without `whole` or `hosted` after it, is
+        refused, naming the file and the line, and a leg by a file that holds such a row runs no test and fails, naming
+        them."""
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "weights.tsv")
+            for old in ("test_c.C\t5", "test_c.C\t0.5\twhole", "test_c.C\t0.5\thosted"):
+                with self.subTest(row=old):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write("# a comment\ntest_a.A\t-\t5\n%s\n" % old)
+                    with self.assertRaisesRegex(ValueError, "^%s, line 3: %s has one column of seconds: a row is %s,"
+                                                % (re.escape(path), re.escape(repr(old)), re.escape(parallel.ROW))):
+                        parallel.read_weights(path)
+            status, out = self.run_suites(root, [lay_out(root, PACKAGE, {"test_a.py": PASSING})], leg=(0, 1),
+                                          weights=path)
+        self.assertEqual(status, 1, out)
+        self.assertTrue(out.startswith("no weights to deal the classes to the legs by: %s, line 3: " % path), out)
+        self.assertNotIn("\nran ", out)
+
+    def test_a_row_whose_seconds_alone_are_not_measured_is_dealt_by_its_seconds_pooled(self):
+        """A leg deals by the seconds pooled alone, whatever the seconds alone say or whether they are measured: A (`-`,
+        10 s pooled) to leg 0, then C (100 s alone, 5 s pooled) and B (1 s alone, 4 s pooled) to leg 1, where the
+        seconds alone would deal C first, to leg 0."""
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "weights.tsv")
             with open(path, "w", encoding="utf-8") as f:
-                f.write("test_a.A\t500\twhole\ntest_b.B\t400\n")
+                f.write("test_a.A\t-\t10\ntest_b.B\t1\t4\ntest_c.C\t100\t5\n")
+            units = [unit(name) for name in ("test_a.A", "test_b.B", "test_c.C")]
+            for k, names, weight in ((0, ["test_a.A"], [10.0]), (1, ["test_b.B", "test_c.C"], [4.0, 5.0])):
+                with self.subTest(leg=k):
+                    out = io.StringIO()
+                    share, got = parallel._share(units, (k, 2), path, out)
+                    self.assertEqual(([u.name for u in share], got), (names, weight))
+                    self.assertTrue(out.getvalue().startswith("leg %d of 2 (from 0): %d of 3 class(es), weighing %.1f "
+                                                              "of their 19.0 s, by " % (k, len(names), sum(weight))),
+                                    out.getvalue())
+
+    def test_a_row_s_fourth_field_whole_keeps_its_class_whole_and_hosted_leaves_it_to_the_hosted_leg(self):
+        """`<class><TAB><seconds alone><TAB><seconds pooled><TAB>whole` is a row whose class is never split, and the
+        same row with `hosted` in place of `whole` one whose class the hosted leg alone runs (any other fourth field is
+        no row: the test above)."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "weights.tsv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("test_a.A\t-\t500\twhole\ntest_b.B\t-\t400\ntest_c.C\t3\t2\thosted\n")
             self.assertEqual(parallel.read_weights(path),
-                             parallel.Weights({"test_a.A": 500.0, "test_b.B": 400.0}, frozenset({"test_a.A"})))
+                             parallel.Weights({"test_a.A": 500.0, "test_b.B": 400.0, "test_c.C": 2.0},
+                                              frozenset({"test_a.A"}), {"test_a.A": None, "test_b.B": None,
+                                                                        "test_c.C": 3.0}, frozenset({"test_c.C"})))
+
+    # the classes of HostedLeg's planted package and their rows: H and H2 say hosted, H3 of their module does not
+    HOSTED_ROWS = {"test_a.A": "50", "test_a.A2": "40", "test_b.B": "30", "test_h.H": "60\thosted",
+                   "test_h.H2": "20\thosted", "test_h.H3": "10"}
+
+    def test_the_hosted_leg_holds_the_hosted_rows_classes_and_no_leg_k_n_holds_one(self):
+        """By a file whose rows of H and H2 say hosted (HOSTED_ROWS): the hosted leg's share is H and H2 alone, one
+        group of their module (80 s), split and grouped as any leg's; over N legs K/N, N from 1 to 3, each leg's share
+        is the share it has by the same file without those two rows over the classes but H and H2, H3 of their module
+        among them, and its second line names H and H2 as left to the hosted leg; and the legs K/N and the hosted leg
+        together hold each class once."""
+        units = [unit(name) for name in self.HOSTED_ROWS]
+        others = [u for u in units if u.name not in ("test_h.H", "test_h.H2")]
+        with tempfile.TemporaryDirectory() as d:
+            path, plain = os.path.join(d, "weights.tsv"), os.path.join(d, "plain.tsv")
+            for p, rows in ((path, self.HOSTED_ROWS),
+                            (plain, {c: r for c, r in self.HOSTED_ROWS.items() if not r.endswith("hosted")})):
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write("".join("%s\t-\t%s\n" % (c, r) for c, r in rows.items()))
+            out = io.StringIO()
+            hosted, weight = parallel._share(units, parallel.HOSTED, path, out)
+            self.assertEqual(([(u.name, u.classes) for u in hosted], weight),
+                             ([("test_h", ("test_h.H", "test_h.H2"))], [80.0]))
+            self.assertTrue(out.getvalue().startswith("leg hosted: 1 class(es) and group(s) of classes, the classes of "
+                                                      "the hosted rows, weighing 80.0 s, by "), out.getvalue())
+            for n in (1, 2, 3):
+                with self.subTest(legs=n):
+                    legs = []
+                    for k in range(n):
+                        out = io.StringIO()
+                        share, _ = parallel._share(units, (k, n), path, out)
+                        self.assertEqual(share, parallel._share(others, (k, n), plain, io.StringIO())[0])
+                        self.assertEqual(out.getvalue().splitlines()[1], "left to the hosted leg (--leg hosted), as "
+                                                                         "their rows say hosted: test_h.H, test_h.H2")
+                        legs.append(share)
+                    self.assertRanOnce([u.name for u in units],
+                                       [[c for u in leg for c in (u.classes or (u.name,))] for leg in legs + [hosted]])
+
+    def test_a_hosted_row_of_a_class_discovery_does_not_find_fails_every_leg_and_a_failed_module_stands_for_it(self):
+        """A hosted row whose class no unit is, nor a module that could not be imported: every leg, K/N and hosted,
+        holds nothing, after a line that names the file and the class (parallel.of_leg's ValueError), as --holds fails
+        for a class discovery does not find.  Where the class's module could not be imported, that module's unit, which
+        stands for its classes, is the hosted leg's and no leg K/N's."""
+        units = [unit("test_a.A"), parallel.Unit(0, "test_h", 1, "/r/test_h.py", ("test_h",))]
+        self.assertEqual(parallel.of_leg(units, parallel.HOSTED, {"test_h.H"}), units[1:])
+        self.assertEqual(parallel.of_leg(units, (0, 1), {"test_h.H"}), units[:1])
+        self.assertEqual(parallel.of_leg(units, (0, 1), set()), units)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "weights.tsv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("test_a.A\t-\t1\ntest_g.Gone\t-\t1\thosted\ntest_h.H\t-\t1\thosted\n")
+            for leg in ((0, 2), (1, 2), parallel.HOSTED):
+                with self.subTest(leg=leg), mock.patch.object(parallel, "REPO", d):
+                    out = io.StringIO()
+                    self.assertEqual(parallel._share(units, leg, path, out), (None, None))
+                    self.assertEqual(out.getvalue(), "weights.tsv: no leg runs test_g.Gone: discovery found no such "
+                                                     "class, and a hosted row names it\n")
+
+    def test_holds_is_true_in_the_one_leg_that_runs_a_class_and_runs_no_test(self):
+        """--holds CLASS... with --leg K/N deals as leg K does, runs no test and is true in the one leg that runs the
+        class, alone or in a group (Heavy, 10 s, to leg 0; test_g's group of A and B, 2 s, to leg 1), false in the
+        other; with several classes, true in each leg that runs one of them; a class that discovery does not find is
+        None, after a line that says so, also beside a class that it finds.  The command line prints true or false,
+        or exits 1 for None, and --holds without --leg is a usage error."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, {"test_g.py": recording_classes([("A", 1), ("B", 1)]),
+                                            "test_h.py": recording("Heavy", 1)})
+            path = os.path.join(root, "weights.tsv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("".join("%s.%s\t-\t%d\n" % (PACKAGE, c, s)
+                                for c, s in (("test_g.A", 1), ("test_g.B", 1), ("test_h.Heavy", 10))))
+            folder = os.path.join(root, "records")
+            os.mkdir(folder)
+            with mock.patch.dict(os.environ, PARALLEL_PROBE_LOG=folder), mock.patch.object(parallel, "REPO", root):
+                got = {(names, k): parallel.holds(["%s.%s" % (PACKAGE, n) for n in names], (k, 2), [suite], path,
+                                                  out=io.StringIO())
+                       for names in (("test_h.Heavy",), ("test_g.A",), ("test_g.B",), ("test_g.B", "test_g.A"),
+                                     ("test_h.Heavy", "test_g.A"))
+                       for k in (0, 1)}
+                out = io.StringIO()
+                gone = parallel.holds([PACKAGE + ".test_g.A", PACKAGE + ".test_g.Gone"], (0, 2), [suite], path, out=out)
+            self.assertEqual(records(folder), [])
+        self.assertEqual(got, {(("test_h.Heavy",), 0): True, (("test_h.Heavy",), 1): False,
+                               (("test_g.A",), 0): False, (("test_g.A",), 1): True,
+                               (("test_g.B",), 0): False, (("test_g.B",), 1): True,
+                               (("test_g.B", "test_g.A"), 0): False, (("test_g.B", "test_g.A"), 1): True,
+                               (("test_h.Heavy", "test_g.A"), 0): True, (("test_h.Heavy", "test_g.A"), 1): True})
+        self.assertIsNone(gone)
+        self.assertEqual(out.getvalue(), "no leg runs %s.test_g.Gone: discovery found no such class\n" % PACKAGE)
+        for held, status, said in ((True, 0, "true\n"), (False, 0, "false\n"), (None, 1, "")):
+            with self.subTest(held=held), mock.patch.object(parallel, "holds", return_value=held) as asked:
+                stdout = io.StringIO()
+                with contextlib.redirect_stdout(stdout):
+                    self.assertEqual(parallel.main(["--leg", "1/3", "--holds", "a.B", "c.D", "--weights", "w.tsv"]),
+                                     status)
+                self.assertEqual(stdout.getvalue(), said)
+                asked.assert_called_once_with(["a.B", "c.D"], (1, 3), [parallel.SUITES["oft/tests"]], "w.tsv",
+                                              cap=parallel.CAP)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as usage:
+            parallel.main(["--holds", "a.B"])
+        self.assertEqual(usage.exception.code, 2)
+
+    def test_holds_prints_the_import_error_of_a_class_s_module(self):
+        """--holds CLASS where CLASS's module did not import: None, after a line that names the module and its file,
+        from the repository root, and then unittest's error of that import, its traceback with it; a class that a
+        module which imported does not hold is still None after the line that discovery found no such class."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, {"test_broken.py": "import no_such_module_ossv1029\n" + module_of("A"),
+                                            "test_good.py": module_of("G")})
+            broken, gone = io.StringIO(), io.StringIO()
+            with mock.patch.object(parallel, "REPO", root):
+                held = parallel.holds([PACKAGE + ".test_broken.A"], (0, 2), [suite], None, out=broken)
+                missing = parallel.holds([PACKAGE + ".test_good.Gone"], (0, 2), [suite], None, out=gone)
+        self.assertIsNone(held)
+        said = broken.getvalue()
+        self.assertTrue(said.startswith("no leg runs %s.test_broken.A: its module %s.test_broken (%s/test_broken.py) "
+                                        "did not import:\n" % (PACKAGE, PACKAGE, PACKAGE)), said)
+        self.assertIn("Traceback (most recent call last)", said)
+        self.assertIn("No module named 'no_such_module_ossv1029'", said)
+        self.assertNotIn("discovery found no such class", said)
+        self.assertIsNone(missing)
+        self.assertEqual(gone.getvalue(), "no leg runs %s.test_good.Gone: discovery found no such class\n" % PACKAGE)
 
 
 # the head of a planted module whose tests record where they ran: record(what) appends `<process> <what>` to the file
@@ -850,11 +1033,12 @@ def headers(out):
 class Planted(DealtOnce, Probe):
     """run_planted, for a TestCase of the runs of a planted package."""
 
-    def run_planted(self, modules, rows, legs, jobs=2):
-        """parallel.run of each of `legs` legs (None: one whole pool) over a planted package of modules ({file name:
-        source}), as pr.yml's jobs run it, with a weights file of rows ({class, under the package: the rest of its
-        row}; None: no --weights): [(its exit, its output, what its tests recorded there, as records() reads it)].
-        records() removes the log it reads, so each run's records are its own."""
+    def run_planted(self, modules, rows, legs, jobs=2, cap=parallel.CAP):
+        """parallel.run of each of `legs` legs (None: one whole pool; a list: each leg of it, (K, N) or parallel.HOSTED)
+        over a planted package of modules ({file name: source}), as pr.yml's jobs run it, with a weights file of rows
+        ({class, under the package: the rest of its row}; None: no --weights) and the cap cap (--cap's seconds): [(its
+        exit, its output, what its tests recorded there, as records() reads it)].  records() removes the log it reads,
+        so each run's records are its own."""
         got = []
         with tempfile.TemporaryDirectory() as root:
             suite = lay_out(root, PACKAGE, modules)
@@ -862,12 +1046,13 @@ class Planted(DealtOnce, Probe):
             if rows is not None:
                 path = os.path.join(root, "weights.tsv")
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write("".join("%s.%s\t%s\n" % (PACKAGE, c, rest) for c, rest in rows.items()))
+                    f.write("".join("%s.%s\t-\t%s\n" % (PACKAGE, c, rest) for c, rest in rows.items()))
             folder = os.path.join(root, "records")
             os.mkdir(folder)
+            runs = [None] if legs is None else legs if isinstance(legs, list) else [(k, legs) for k in range(legs)]
             with mock.patch.dict(os.environ, PARALLEL_PROBE_LOG=folder):
-                for leg in [None] if legs is None else [(k, legs) for k in range(legs)]:
-                    status, out = self.run_suites(root, [suite], jobs=jobs, leg=leg, weights=path)
+                for leg in runs:
+                    status, out = self.run_suites(root, [suite], jobs=jobs, leg=leg, weights=path, cap=cap)
                     got.append((status, out, records(folder)))
         return got
 
@@ -881,7 +1066,7 @@ class Parts(Planted):
     BIG = PACKAGE + ".test_big.Big"
 
     def test_a_class_over_the_cap_runs_in_parts_over_the_legs_and_each_test_once(self):
-        """Big, 7 tests that weigh 3.5 times the cap: 4 parts of 262.5 s, 2 on each of 2 legs (parts 1 and 3 and the
+        """Big, 7 tests that weigh 3.5 times the cap: 4 parts of 105 s, 2 on each of 2 legs (parts 1 and 3 and the
         heavier of two light classes on leg 0).  Each leg passes; its line after the first names Big and its parts; it
         prints each part under a header of its own; each part's tests ran in a process of their own and no other test
         there; its closing line counts Big once; and over the two legs each test discovery found ran once.  The check
@@ -899,8 +1084,8 @@ class Parts(Planted):
                 lines = out.splitlines()
                 self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): 3 of 6 class(es) and part(s) of a class, "
                                                     "weighing " % k), out)
-                self.assertEqual(lines[1], "in parts, each a process of its own, as each weighs more than 300 s: "
-                                           "%s (1050.0 s) in 4 parts" % self.BIG)
+                self.assertEqual(lines[1], "in parts, each a process of its own, as each weighs more than 120 s: "
+                                           "%s (420.0 s) in 4 parts" % self.BIG)
                 self.assertEqual(headers(out), [light[0].split(".", 1)[1].rsplit(".", 1)[0]]
                                  + ["test_big.Big (part %d of 4)" % i for i, _ in parts])
                 tests = len(light) + sum(len(t) for _, t in parts)
@@ -938,7 +1123,7 @@ class Parts(Planted):
                 self.assertEqual(status, 0, out)
                 lines = out.splitlines()
                 self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): 1 of 2 class(es), weighing " % k), out)
-                self.assertEqual(lines[1], "kept whole, though each weighs more than 300 s: %s (1050.0 s: its row "
+                self.assertEqual(lines[1], "kept whole, though each weighs more than 120 s: %s (420.0 s: its row "
                                            "says whole)" % self.BIG)
                 self.assertEqual(headers(out), units)
                 self.assertEqual(len(by_process(log)), 1, log)
@@ -955,8 +1140,8 @@ class Parts(Planted):
                                                {"test_big.Big": 3.5 * parallel.CAP, "test_a.A": 100, "test_b.B": 50},
                                                None)
         self.assertEqual(status, 0, out)
-        self.assertEqual(out.splitlines()[0], "in parts, each a process of its own, as each weighs more than 300 s: "
-                                              "%s (1050.0 s) in 4 parts" % self.BIG)
+        self.assertEqual(out.splitlines()[0], "in parts, each a process of its own, as each weighs more than 120 s: "
+                                              "%s (420.0 s) in 4 parts" % self.BIG)
         self.assertFalse([line for line in out.splitlines() if line.startswith("leg ")], out)
         self.assertEqual(headers(out),
                          ["test_a.A", "test_b.B"] + ["test_big.Big (part %d of 4)" % i for i in range(1, 5)])
@@ -980,7 +1165,7 @@ class Parts(Planted):
                                                       "with the most tests first")
                 self.assertEqual(headers(out), ["test_a.Passes", "test_big.Big"])
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write("%s\t%s\tparts\n" % (self.BIG, 3.5 * parallel.CAP))
+                    f.write("%s\t-\t%s\tparts\n" % (self.BIG, 3.5 * parallel.CAP))
                 status, out = self.run_suites(root, [suite], weights=path)
         self.assertEqual(status, 1, out)
         self.assertTrue(out.startswith("no weights to run the classes by: %s, line 1: " % path), out)
@@ -1008,16 +1193,16 @@ class Parts(Planted):
         with mock.patch.object(parallel, "run", return_value=0) as run:
             self.assertEqual(parallel.main(["--weights", "oft/tests/class-times.tsv"]), 0)
         run.assert_called_once_with(None, suites=[parallel.SUITES["oft/tests"]], leg=None,
-                                    weights="oft/tests/class-times.tsv")
+                                    weights="oft/tests/class-times.tsv", cap=parallel.CAP)
 
     def test_a_split_class_s_parts_go_to_different_legs_where_they_can(self):
-        """3 parts of 300 s, of 6 tests round the parts, and three lighter classes: over 2 legs, parts on both; over
+        """3 parts of 120 s, of 6 tests round the parts, and three lighter classes: over 2 legs, parts on both; over
         3, one part on each; every unit on exactly one leg."""
         big = parallel.Unit(0, "test_big.Big", 6, None, tuple("test_%d" % i for i in range(6)))
         light = [unit(name) for name in ("test_a.A", "test_b.B", "test_c.C")]
-        weights = {"test_big.Big": 3 * parallel.CAP, "test_a.A": 200.0, "test_b.B": 100.0, "test_c.C": 50.0}
+        weights = {"test_big.Big": 3 * parallel.CAP, "test_a.A": 80.0, "test_b.B": 40.0, "test_c.C": 20.0}
         units, parted, kept = parallel.split([big] + light, weights)
-        self.assertEqual((parted, kept), ([("test_big.Big", 900.0, 3)], []))
+        self.assertEqual((parted, kept), ([("test_big.Big", 360.0, 3)], []))
         parts = units[:3]
         self.assertEqual([(u.name, u.tests, u.names, u.part) for u in parts],
                          [("test_big.Big", 2, ("test_%d" % i, "test_%d" % (i + 3)), (i, 3)) for i in range(3)])
@@ -1027,7 +1212,7 @@ class Parts(Planted):
                 legs, loads = parallel.deal(units, n, weights)
                 self.assertDealtOnce(legs, units)
                 self.assertEqual([sum(u in parts for u in leg) for leg in legs], [2, 1] if n == 2 else [1, 1, 1])
-                self.assertEqual(sum(loads), 1250.0)
+                self.assertEqual(sum(loads), 500.0)
 
 
 def with_tests(name, tests=1, suite=0, **fields):
@@ -1112,7 +1297,7 @@ class Groups(Planted):
         no other unit changes; the group passes assertGroups, which fails for a pool grouped as if Mid's row said
         `whole` (Mid alone, as the groups of only the classes under 10 s left it) or as if Whole's did not (Whole in
         the group); and with no weights there is no group."""
-        rows = parallel.Weights(self.WEIGHTS, frozenset({"p.test_a.Whole"}))
+        rows = parallel.Weights(self.WEIGHTS, frozenset({"p.test_a.Whole"}), {})
         units, groups = parallel.grouped(self.UNITS, rows.seconds, rows.whole)
         group = parallel.Unit(0, "p.test_a", 5, None, ("A.test_0", "A.test_1", "B.test_0", "C.test_0", "Mid.test_0"),
                               classes=("p.test_a.A", "p.test_a.B", "p.test_a.C", "p.test_a.Mid"))
@@ -1129,12 +1314,12 @@ class Groups(Planted):
                 self.assertEqual(parallel.grouped(self.UNITS, weights), (self.UNITS, []))
 
     def test_a_module_s_classes_over_the_cap_together_form_groups_of_the_cap_or_less_in_name_order(self):
-        """Classes of 100 s: of 8, the first 3 by name (300 s, the cap itself) form a group, the next 3 another and the
+        """Classes of 40 s: of 8, the first 3 by name (120 s, the cap itself) form a group, the next 3 another and the
         last 2 a third; of 7, the last is left alone, as no group."""
         for n, sizes in ((8, [3, 3, 2]), (7, [3, 3])):
             with self.subTest(classes=n):
                 units = [with_tests("p.test_many.K%02d" % i) for i in range(n)]
-                weights = {u.name: 100.0 for u in units}
+                weights = {u.name: 40.0 for u in units}
                 pool, groups = parallel.grouped(units, weights)
                 self.assertEqual([(module, k) for module, k, _ in groups], [("p.test_many", k) for k in sizes])
                 ends = [sum(sizes[:k]) for k in range(len(sizes) + 1)]
@@ -1142,7 +1327,7 @@ class Groups(Planted):
                                  [tuple(u.name for u in units[a:b]) for a, b in zip(ends, ends[1:])])
                 self.assertEqual(pool[len(sizes):], units[ends[-1]:])
                 self.assertLessEqual(max(parallel.weighed(pool, weights)), parallel.CAP)
-                self.assertGroups(units, pool, parallel.Weights(weights, frozenset()))
+                self.assertGroups(units, pool, parallel.Weights(weights, frozenset(), {}))
 
     def test_a_group_runs_its_module_s_fixtures_once_and_each_of_its_tests_once(self):
         """Over 2 legs (Heavy on leg 0; Alone and the group of test_group's A, B and C, whose C weighs 50 s, on leg 1)
@@ -1157,7 +1342,7 @@ class Groups(Planted):
                  + [what for c in "ABC" for what in ["setUpClass"] + [t for t in members if ".%s." % c in t]
                     + ["tearDownClass"]]
                  + ["tearDownModule"])
-        said = ("in groups of 300 s or less, each a process of its own, of the classes of one module: "
+        said = ("in groups of 120 s or less, each a process of its own, of the classes of one module: "
                 "%s.test_group (3 classes, 53.0 s)" % PACKAGE)
         for legs, want in ((2, [(["test_heavy.Heavy"], [heavy], 2, 1),
                                 (["test_alone.Alone", self.GROUP], [alone, group], 5, 4)]),
@@ -1205,8 +1390,8 @@ class Groups(Planted):
                             {"test_a.py": GROUP_FAILS, "test_b.py": GROUP_LEAVES, "test_c.py": GROUP_SET_UP_FAILS})
             path = os.path.join(root, "weights.tsv")
             with open(path, "w", encoding="utf-8") as f:
-                f.write("".join("%s\t1\n" % c for c in ("test_a.Fails", "test_a.Passes", "test_b.Leaves",
-                                                         "test_b.Passes", "test_c.Broken", "test_c.Fine")))
+                f.write("".join("%s\t-\t1\n" % c for c in ("test_a.Fails", "test_a.Passes", "test_b.Leaves",
+                                                            "test_b.Passes", "test_c.Broken", "test_c.Fine")))
             with mock.patch.object(parallel, "ENROLL_TESTS", suite.start):
                 status, out = self.run_suites(root, [suite], weights=path)
         self.assertEqual(status, 1, out)
@@ -1238,24 +1423,189 @@ class Groups(Planted):
         self.assertIn(" (5 skipped)\nOK\n", out)
 
 
+class HostedLeg(Planted):
+    """A row that says `hosted` (parallel.of_leg): `--leg hosted` runs the classes of the hosted rows, split, grouped
+    and started as any leg's, and no other class, and each --leg K/N runs every other class and none of those, so that
+    the legs K/N and the hosted leg together run each test once; a hosted leg that holds no class fails, as any leg
+    does, and a hosted row of a class discovery does not find fails every leg before it runs a test.  The planted
+    package's classes and rows are Legs.HOSTED_ROWS'."""
+
+    MODULES = {"test_a.py": recording_classes([("A", 1), ("A2", 2)]), "test_b.py": recording("B", 1),
+               "test_h.py": recording_classes([("H", 2), ("H2", 1), ("H3", 1)])}
+    LEGS = [(0, 2), (1, 2), parallel.HOSTED]
+
+    def test_the_hosted_leg_runs_the_hosted_rows_classes_alone_and_the_legs_k_n_every_other_class_once(self):
+        """Legs 0/2 and 1/2 and the hosted leg, each a run of its own, pass.  Leg 0/2 runs test_a's group of A and A2
+        (90 s), leg 1/2 B and H3 (40 s), each naming H and H2 on its second line as left to the hosted leg, and the
+        hosted leg runs test_h's group of H and H2 (80 s) alone, H3 of the same module being no hosted class: over the
+        three runs each test discovery found ran once.  The command line passes --leg hosted to the run as HOSTED."""
+        got = self.run_planted(self.MODULES, Legs.HOSTED_ROWS, self.LEGS)
+        firsts = ["leg 0 of 2 (from 0): 1 of 3 class(es) and group(s) of classes, weighing 90.0 of their 130.0 s, by "
+                  "weights.tsv",
+                  "leg 1 of 2 (from 0): 2 of 3 class(es) and group(s) of classes, weighing 40.0 of their 130.0 s, by "
+                  "weights.tsv",
+                  "leg hosted: 1 class(es) and group(s) of classes, the classes of the hosted rows, weighing 80.0 s, "
+                  "by weights.tsv"]
+        left = "left to the hosted leg (--leg hosted), as their rows say hosted: {0}.test_h.H, {0}.test_h.H2".format(
+            PACKAGE)
+        units = [["test_a (a group of 2 classes: A, A2)"], ["test_b.B", "test_h.H3"],
+                 ["test_h (a group of 2 classes: H, H2)"]]
+        for leg, (status, out, _), first, want in zip(self.LEGS, got, firsts, units):
+            with self.subTest(leg=leg):
+                self.assertEqual(status, 0, out)
+                lines = out.splitlines()
+                self.assertEqual(lines[0], first)
+                self.assertEqual(left in lines, leg != parallel.HOSTED, out)
+                self.assertEqual(headers(out), want)
+        tests = {"test_a.A": 1, "test_a.A2": 2, "test_b.B": 1, "test_h.H": 2, "test_h.H2": 1, "test_h.H3": 1}
+        self.assertRanOnce(["%s.%s.test_%d" % (PACKAGE, c, i) for c, n in tests.items() for i in range(n)],
+                           [ran(log) for _, _, log in got])
+        self.assertEqual(sorted(ran(got[2][2])), ["%s.test_h.H.test_0" % PACKAGE, "%s.test_h.H.test_1" % PACKAGE,
+                                                  "%s.test_h.H2.test_0" % PACKAGE])
+        with mock.patch.object(parallel, "run", return_value=0) as run:
+            self.assertEqual(parallel.main(["--leg", "hosted", "--weights", "w.tsv"]), 0)
+        run.assert_called_once_with(None, suites=[parallel.SUITES["oft/tests"]], leg=parallel.HOSTED, weights="w.tsv",
+                                    cap=parallel.CAP)
+
+    def test_a_hosted_leg_that_holds_no_class_fails_and_runs_nothing(self):
+        """By a file with no hosted row, and with no --weights at all, the hosted leg holds no class: it runs nothing
+        and fails, as a leg K/N that holds none does."""
+        rows = {c: r.split("\t")[0] for c, r in Legs.HOSTED_ROWS.items()}
+        for weights in (rows, None):
+            with self.subTest(weights=weights is not None):
+                (status, out, log), = self.run_planted(self.MODULES, weights, [parallel.HOSTED])
+                self.assertEqual(status, 1, out)
+                self.assertTrue(out.endswith("\nleg hosted holds no test class\n"), out)
+                self.assertEqual(ran(log), [])
+
+    def test_a_hosted_row_of_a_class_discovery_does_not_find_fails_every_leg_before_it_runs_a_test(self):
+        """A hosted row of test_g.Gone, a class the package does not have, beside HOSTED_ROWS: each of the three legs
+        runs no test and fails, naming the file and the class."""
+        got = self.run_planted(self.MODULES, dict(Legs.HOSTED_ROWS, **{"test_g.Gone": "1\thosted"}), self.LEGS)
+        for leg, (status, out, log) in zip(self.LEGS, got):
+            with self.subTest(leg=leg):
+                self.assertEqual((status, out), (1, "weights.tsv: no leg runs %s.test_g.Gone: discovery found no such "
+                                                    "class, and a hosted row names it\n" % PACKAGE))
+                self.assertEqual(log, [])
+
+    def test_a_module_that_cannot_be_imported_stands_for_its_hosted_classes_in_the_hosted_leg(self):
+        """test_h could not be imported: the hosted leg runs it, where its hosted rows' classes would run, and fails
+        naming its file, as a whole pool does; the leg K/N, which runs the other classes, passes."""
+        modules = dict(self.MODULES, **{"test_h.py": "import no_such_module_anywhere\n"})
+        (status, out, _), (hosted, said, _) = self.run_planted(modules, Legs.HOSTED_ROWS, [(0, 1), parallel.HOSTED])
+        self.assertEqual(status, 0, out)
+        self.assertEqual(headers(out), ["test_a (a group of 2 classes: A, A2)", "test_b.B"])
+        self.assertEqual(hosted, 1, said)
+        self.assertEqual(failed(said), ["    %s.test_h (%s/test_h.py)" % (PACKAGE, PACKAGE)])
+
+    def test_holds_answers_for_the_hosted_leg_as_for_a_leg_k_n(self):
+        """--holds with --leg hosted is true for a class of a hosted row, and false for any other class, which a leg
+        K/N holds; no leg K/N holds a class of a hosted row."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, self.MODULES)
+            path = os.path.join(root, "weights.tsv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("".join("%s.%s\t-\t%s\n" % (PACKAGE, c, r) for c, r in Legs.HOSTED_ROWS.items()))
+            with mock.patch.object(parallel, "REPO", root):
+                got = {(c, leg): parallel.holds(["%s.%s" % (PACKAGE, c)], leg, [suite], path, out=io.StringIO())
+                       for c in ("test_h.H", "test_h.H3") for leg in self.LEGS}
+        self.assertEqual(got, {("test_h.H", (0, 2)): False, ("test_h.H", (1, 2)): False,
+                               ("test_h.H", parallel.HOSTED): True, ("test_h.H3", (0, 2)): False,
+                               ("test_h.H3", (1, 2)): True, ("test_h.H3", parallel.HOSTED): False})
+
+
+class Cap(Planted):
+    """--cap S: a leg K/N, and a whole pool, run each class that weighs more than S seconds in parts and the classes of
+    a module in groups of S or less, in place of parallel.CAP; the hosted leg deals at parallel.HOSTED_CAP, 231.1 s,
+    whatever --cap says (parallel.leg_cap; parallel.py's docstring says why)."""
+
+    # test_big's Big, 4 tests of 90 s, over 60 s and under 120 s; test_g's A, B and C, of 30, 25 and 20 s, 75 s
+    # together, over 60 s and under 120 s
+    MODULES = {"test_big.py": recording("Big", 4), "test_g.py": recording_classes([("A", 1), ("B", 1), ("C", 1)])}
+    ROWS = {"test_big.Big": 90, "test_g.A": 30, "test_g.B": 25, "test_g.C": 20}
+    GROUPS = ("in groups of %s s or less, each a process of its own, of the classes of one module: %s.%s (%d classes, "
+              "%s)")
+
+    def test_a_leg_k_n_at_cap_60_runs_a_class_over_60_s_in_parts_and_groups_at_60_s(self):
+        """At --cap 60 a leg 0/1, and a whole pool, run Big in 2 parts of 45 s, and test_g's A and B in a group of 55 s
+        and C alone, as C would take that group over 60 s; the lines after the leg's first say so, each naming 60 s.  At
+        the default cap the same leg runs Big whole and A, B and C in one group of 75 s.  Each run passes and runs each
+        test once.  The command line passes --cap's seconds to the run."""
+        big = ["%s.test_big.Big.test_%d" % (PACKAGE, i) for i in range(4)]
+        a, b, c = (["%s.test_g.%s.test_0" % (PACKAGE, name)] for name in "ABC")
+        at_60 = ["in parts, each a process of its own, as each weighs more than 60 s: %s.test_big.Big (90.0 s) in 2 "
+                 "parts" % PACKAGE, self.GROUPS % ("60", PACKAGE, "test_g", 2, "55.0 s")]
+        units_60 = ["test_big.Big (part 1 of 2)", "test_big.Big (part 2 of 2)", "test_g (a group of 2 classes: A, B)",
+                    "test_g.C"]
+        for legs, cap, said, units, processes in (
+                ([(0, 1)], 60.0, ["leg 0 of 1 (from 0): 4 of 4 class(es), part(s) of a class and group(s) of classes, "
+                                  "weighing 165.0 of their 165.0 s, by weights.tsv"] + at_60,
+                 units_60, [big[0::2], big[1::2], a + b, c]),
+                (None, 60.0, at_60, units_60, [big[0::2], big[1::2], a + b, c]),
+                ([(0, 1)], parallel.CAP, ["leg 0 of 1 (from 0): 2 of 2 class(es) and group(s) of classes, weighing "
+                                          "165.0 of their 165.0 s, by weights.tsv",
+                                          self.GROUPS % ("120", PACKAGE, "test_g", 3, "75.0 s")],
+                 ["test_big.Big", "test_g (a group of 3 classes: A, B, C)"], [big, a + b + c])):
+            with self.subTest(legs=legs, cap=cap):
+                (status, out, log), = self.run_planted(self.MODULES, self.ROWS, legs, cap=cap)
+                self.assertEqual(status, 0, out)
+                self.assertEqual(out.splitlines()[:len(said)], said)
+                self.assertEqual(headers(out), units)
+                self.assertEqual(sorted(by_process(log).values()), sorted(processes))
+                self.assertRanOnce(big + a + b + c, [ran(log)])
+        with mock.patch.object(parallel, "run", return_value=0) as run:
+            self.assertEqual(parallel.main(["--leg", "0/4", "--weights", "w.tsv", "--cap", "60"]), 0)
+        run.assert_called_once_with(None, suites=[parallel.SUITES["oft/tests"]], leg=(0, 4), weights="w.tsv", cap=60.0)
+
+    def test_the_hosted_leg_deals_at_hosted_cap_whatever_the_cap(self):
+        """Under --cap 60, by rows whose test_h's H (2 tests, 90 s) and H2 (20 s) say hosted, beside test_a's A (2
+        tests, 90 s): the leg 0/1 runs A in 2 parts of 45 s, and the hosted leg runs H whole, though it weighs more than
+        60 s, in one group with H2 of 110 s, its line after the first naming parallel.HOSTED_CAP, as the hosted leg's
+        container classes need (parallel.py's docstring says why).  Both pass, and between them run each test once."""
+        modules = {"test_a.py": recording("A", 2), "test_h.py": recording_classes([("H", 2), ("H2", 1)])}
+        rows = {"test_a.A": "90", "test_h.H": "90\thosted", "test_h.H2": "20\thosted"}
+        (status, out, log), (hosted, said, hosted_log) = self.run_planted(modules, rows, [(0, 1), parallel.HOSTED],
+                                                                          cap=60.0)
+        a = ["%s.test_a.A.test_%d" % (PACKAGE, i) for i in range(2)]
+        h = ["%s.test_h.H.test_0" % PACKAGE, "%s.test_h.H.test_1" % PACKAGE, "%s.test_h.H2.test_0" % PACKAGE]
+        self.assertEqual(status, 0, out)
+        self.assertEqual(out.splitlines()[:3], [
+            "leg 0 of 1 (from 0): 2 of 2 class(es) and part(s) of a class, weighing 90.0 of their 90.0 s, by "
+            "weights.tsv",
+            "left to the hosted leg (--leg hosted), as their rows say hosted: {0}.test_h.H, {0}.test_h.H2".format(
+                PACKAGE),
+            "in parts, each a process of its own, as each weighs more than 60 s: %s.test_a.A (90.0 s) in 2 parts"
+            % PACKAGE])
+        self.assertEqual(headers(out), ["test_a.A (part 1 of 2)", "test_a.A (part 2 of 2)"])
+        self.assertEqual(hosted, 0, said)
+        self.assertEqual(said.splitlines()[:2], [
+            "leg hosted: 1 class(es) and group(s) of classes, the classes of the hosted rows, weighing 110.0 s, by "
+            "weights.tsv", self.GROUPS % ("%g" % parallel.HOSTED_CAP, PACKAGE, "test_h", 2, "110.0 s")])
+        self.assertNotIn("in parts, each a process of its own", said)
+        self.assertEqual(headers(said), ["test_h (a group of 2 classes: H, H2)"])
+        self.assertEqual(list(by_process(hosted_log).values()), [h])
+        self.assertRanOnce(a + h, [ran(log), ran(hosted_log)])
+        self.assertEqual((parallel.leg_cap(parallel.HOSTED, 60.0), parallel.leg_cap((0, 4), 60.0)),
+                         (parallel.HOSTED_CAP, 60.0))
+
+
 def ids_of(units):
     """(the index of its folder, its id) of each test of units, Units as parallel.discovered, parallel.split or
     parallel.grouped give them."""
     return [(u.suite, "%s.%s" % (u.name, t)) for u in units for t in u.names]
 
 
-# the weights pr.yml's enroll_publish_tests job deals its four legs by (that job's pool step passes it)
+# the weights pr.yml's enroll_publish_tests job deals its legs by (that job's pool step passes it)
 WEIGHTS = os.path.join(parallel.PUBLISH_TESTS, "class-times.tsv")
-# the weights pr.yml's tests job runs its pool by (that job's pool step passes it)
+# the weights pr.yml's tests job deals its legs by (that job's pool step passes it)
 TOOLS_WEIGHTS = os.path.join(parallel.HERE, "class-times.tsv")
 
 
 class TreePool(DealtOnce):
     """For a TestCase of one of pr.yml's pools over this tree, with no test run: setUpClass, once for all the tests of
-    the class, discovers the classes of SUITES, reads the weights file WEIGHTS_FILE, and splits, then groups, the
-    classes by it, as each run of that pool or of one of its legs does before it deals them (parallel._pool,
-    parallel._share).  It keeps units (as discovered), weights (Weights), parted and kept (as split gives them), split
-    (the units split) and pool (those units grouped)."""
+    the class, discovers the classes of SUITES and reads the weights file WEIGHTS_FILE.  It keeps units (as discovered)
+    and weights (Weights); job_legs() gives each leg of JOB, the job that runs it, as that leg's run deals the units, at
+    the cap JOB's pool step passes (step_cap(), of JOB as pr_job() loads it)."""
 
     @classmethod
     def setUpClass(cls):
@@ -1266,8 +1616,50 @@ class TreePool(DealtOnce):
         cls.weights = parallel.read_weights(cls.WEIGHTS_FILE)
         if cls.weights is None:
             raise AssertionError("no weights file %s" % cls.WEIGHTS_FILE)
-        cls.split, cls.parted, cls.kept = parallel.split(cls.units, cls.weights.seconds, cls.weights.whole)
-        cls.pool, _ = parallel.grouped(cls.split, cls.weights.seconds, cls.weights.whole)
+
+    def pr_job(self):
+        """pr.yml's job JOB, loaded; the test skips where there is no pr.yml."""
+        if not os.path.exists(PR_YML):
+            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
+        return yamlio.load_file(PR_YML)["jobs"][self.JOB]
+
+    def step_cap(self, job):
+        """The cap of the legs K/N of job, JOB as pr_job() loads it: the seconds --cap names in its pool step, whose
+        run: has a line that starts with `python -m oft.tests.parallel` (parallel.named_cap), as parallel.py's
+        command line reads them (parallel._cap), else parallel.CAP."""
+        [run] = [s["run"] for s in job["steps"] if re.search(r"(?m)^python -m oft\.tests\.parallel ", s.get("run", ""))]
+        named = parallel.named_cap(run)
+        return parallel._cap(named) if named else parallel.CAP
+
+    def job_legs(self):
+        """Each leg of pr.yml's job JOB, by the `leg` list of its matrix, as that leg's run deals the units by
+        WEIGHTS_FILE at the cap of JOB's pool step (parallel._share, its lines to no output; step_cap): a value K/N is
+        leg K/N, N the number of the list's values but `hosted`; an integer K, which the job passes as K/N with N the
+        list's length, too; and `hosted` the hosted leg.  [(the matrix's value, the leg's units, or None where it holds
+        none, their weight)]."""
+        job = self.pr_job()
+        legs = job["strategy"]["matrix"]["leg"]
+        n = sum(leg != parallel.HOSTED for leg in legs)
+        got, cap = [], self.step_cap(job)
+        for leg in legs:
+            key = parallel._leg(leg if isinstance(leg, str) else "%d/%d" % (leg, n))
+            if key != parallel.HOSTED:
+                self.assertEqual(key[1], n, legs)
+            share, weight = parallel._share(self.units, key, self.WEIGHTS_FILE, io.StringIO(), cap)
+            got.append((leg, share, sum(weight or ())))
+        return got
+
+    def assertEveryTestOnOneLeg(self):
+        """Each leg of the job (job_legs) holds a unit, which a leg that holds none would fail (parallel.py says why);
+        every test the pool discovers is on exactly one leg, once; and the classes of the hosted rows are on the leg
+        `hosted` and on no other.  Returns job_legs()."""
+        legs = self.job_legs()
+        self.assertEqual([leg for leg, share, _ in legs if not share], [])
+        self.assertRanOnce(ids_of(self.units), [ids_of(share) for _, share, _ in legs])
+        hosted = [c for leg, share, _ in legs if leg == parallel.HOSTED
+                  for u in share for c in (u.classes or (u.name,))]
+        self.assertEqual(sorted(set(hosted)), sorted(self.weights.hosted))
+        return legs
 
 
 @unittest.skipUnless(os.path.isfile(WEIGHTS), "no tools/publish/tests/class-times.tsv: the internal repository alone "
@@ -1278,26 +1670,69 @@ class EnrollPublishLegs(TreePool, unittest.TestCase):
 
     SUITES = [s for s in (parallel.SUITES["enroll/tests"], parallel.SUITES["publish/tests"]) if os.path.isdir(s.start)]
     WEIGHTS_FILE = WEIGHTS
+    JOB = "enroll_publish_tests"
+    # the classes whose rows say hosted: their tests start real containers with sudo docker, which a pod of the
+    # self-hosted pool, where the legs K/N run, cannot (Dispatch issue OSSV-1029, R7), or hard-link the checkout into
+    # their temporary folder, which a pool pod keeps on another filesystem
+    HOSTED = ("test_gate_job_publicci_mounts.ChainsInRealContainers",
+              "test_gate_job_publicci_mounts.PoolKeepsOutcomes",
+              "test_gate_job_publicci_mounts.SharedMountsReadOnly",
+              "test_job_setup_staging.Staging")
 
-    def test_each_module_s_classes_run_in_groups_and_every_test_on_one_leg_once(self):
-        """Keep every case when a large class needs parts: every scheduled unit fits CAP, every discovered test runs
-        on exactly one of the four legs once, and grouping and the 30% leg-balance bound still hold."""
-        self.assertEqual(self.kept, [])
-        self.assertLessEqual(max(parallel.weighed(self.pool, self.weights.seconds)), parallel.CAP)
-        self.assertGroups(self.split, self.pool, self.weights)
-        legs, loads = parallel.deal(self.pool, 4, self.weights.seconds)
-        self.assertDealtOnce(legs, self.pool)
-        self.assertRanOnce(ids_of(self.units), [ids_of(leg) for leg in legs])
-        self.assertLessEqual(max(loads), 0.3 * sum(loads), loads)
+    def test_every_test_runs_on_one_leg_once_and_the_legs_k_n_evenly(self):
+        """Dealt to the job's legs as each leg deals them by the file's rows: every test the job's pool discovers on
+        exactly one leg, once, the classes of the hosted rows, HOSTED, on the hosted leg alone
+        (assertEveryTestOnOneLeg); and no leg K/N over 1.2 times an even share of their weight (60% of it for two
+        legs)."""
+        self.assertEqual(sorted(self.weights.hosted), sorted(self.HOSTED))
+        loads = [weight for leg, _, weight in self.assertEveryTestOnOneLeg() if leg != parallel.HOSTED]
+        self.assertLessEqual(max(loads), 1.2 * sum(loads) / len(loads), loads)
+
+    def test_each_leg_k_n_runs_its_classes_over_its_cap_in_parts_and_the_hosted_leg_none(self):
+        """The job's pool step passes --cap 60 (step_cap), and the hosted leg's cap is parallel.HOSTED_CAP, 231.1 s,
+        whatever --cap says (parallel.leg_cap).  By the file's rows each leg K/N runs every class over its cap in parts
+        and keeps whole only a class of one test, which no part can share out, so that each of its other units weighs
+        its cap or less (test_ci_budget's OWN_BOUNDS bounds such a class alone), and runs the classes of each module in
+        groups of 60 s or less (assertGroups at that cap).  The hosted leg runs no class in parts, and
+        ChainsInRealContainers as one unit, as the hosted leg needs (parallel.py's docstring says why)."""
+        cap = self.step_cap(self.pr_job())
+        self.assertEqual(cap, 60.0)
+        seconds, whole = self.weights.seconds, self.weights.whole
+        chains = self.HOSTED[0]
+        for leg, want in (((0, 1), cap), (parallel.HOSTED, parallel.HOSTED_CAP)):
+            with self.subTest(leg=leg):
+                self.assertEqual(parallel.leg_cap(leg, cap), want)
+                split, parted, kept = parallel.split(parallel.of_leg(self.units, leg, self.weights.hosted), seconds,
+                                                     whole, want)
+                pool, _ = parallel.grouped(split, seconds, whole, want)
+                self.assertEqual([k for k in kept if k[2] != "1 test(s)"], [])
+                alone = {name for name, _, _ in kept}
+                self.assertLessEqual(max(w for u, w in zip(pool, parallel.weighed(pool, seconds))
+                                         if u.name not in alone), want)
+                if leg == parallel.HOSTED:
+                    self.assertEqual(parted, [], parted)
+                    self.assertEqual([u.part for u in pool if chains in (u.classes or (u.name,))], [None], pool)
+                else:
+                    self.assertGroups(split, pool, self.weights, want)
 
 
 class ToolsTestsPool(TreePool, unittest.TestCase):
-    """pr.yml's tests job's pool over this tree's tools/oft/tests and tools/oft/tests/class-times.tsv, split and grouped
-    as that pool splits and groups it, and no test run."""
+    """pr.yml's tests job's pool over this tree's tools/oft/tests and tools/oft/tests/class-times.tsv, split, grouped
+    and dealt as each of that job's legs splits, groups and deals it, and no test run.  setUpClass, after TreePool's,
+    splits, then groups, the classes by the weights at parallel.CAP, as a run with no --cap does before it deals them
+    (parallel._pool), and keeps parted and kept (as split gives them), split (the units split) and pool (those units
+    grouped)."""
 
     SUITES = [parallel.SUITES["oft/tests"]]
     WEIGHTS_FILE = TOOLS_WEIGHTS
+    JOB = "tests"
     PR_STEPS = "oft.tests.test_workflow_verdicts.PrStepsTest"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.split, cls.parted, cls.kept = parallel.split(cls.units, cls.weights.seconds, cls.weights.whole)
+        cls.pool, _ = parallel.grouped(cls.split, cls.weights.seconds, cls.weights.whole)
 
     def test_no_class_runs_in_parts(self):
         """The weights file is in the tree (setUpClass), and since #4256 moved the rehearsals out of PrStepsTest no row
@@ -1313,6 +1748,12 @@ class ToolsTestsPool(TreePool, unittest.TestCase):
         self.assertGroups(self.split, self.pool, self.weights)
         self.assertLessEqual(max(parallel.weighed(self.pool, self.weights.seconds)), parallel.CAP)
         self.assertRanOnce(ids_of(self.units), [ids_of(self.pool)])
+
+    def test_every_test_is_on_one_of_the_job_s_legs_once_and_each_leg_holds_a_unit(self):
+        """Dealt to the job's legs as each leg deals them, every test the pool discovers is on exactly one leg, once,
+        and no leg is empty, which would fail that leg (assertEveryTestOnOneLeg); the job has no hosted leg, so a row
+        of the file that said hosted would leave its class on no leg and fail here."""
+        self.assertEveryTestOnOneLeg()
 
 
 class Start(unittest.TestCase):
@@ -1524,20 +1965,20 @@ class OutcomeRecordOptions(unittest.TestCase):
 class PublishingStep(unittest.TestCase):
     """pr.yml's step for the publishing tools' tests, which run in the enroll_publish_tests job's legs with the
     enrolment tools' tests (Dispatch issue OSSV-737), run by bash as that job runs a step, leg by leg, from a head/ of
-    its own whose tools/publish/tests holds probes and whose tools/oft is this one."""
+    its own whose tools/publish/tests holds probes and a weights file and whose tools/oft is this one."""
     NAME = "the enrolment and the publishing tools' tests, at this change, in one pool of processes"
 
     def run_in_head(self, run, legs):
-        """`run`, run as the step's `run:` from that head/ once for each of `legs` (its LEG), `python` being this
-        interpreter and PYTHONPATH head/tools, as the step's env has it: [its completed process, a leg each]."""
+        """`run`, run as the step's `run:` from that head/ once for each of `legs` (its LEG, as the matrix names the
+        leg), `python` being this interpreter and PYTHONPATH head/tools, as the step's env has it: [its completed
+        process, a leg each].  The weights file, at the path the step names, has one row, Skips', which says hosted."""
         with tempfile.TemporaryDirectory() as d:
             head = os.path.join(d, "head")
             tests = os.path.join(head, "tools", "publish", "tests")
             os.makedirs(tests)
             os.symlink(os.path.dirname(parallel.HERE), os.path.join(head, "tools", "oft"))
             for name, source in (("test_probe.py", SKIPS), ("test_passes.py", PASSING),
-                                 ("test_also.py", PASSING.replace("class Passes(", "class AlsoPasses(")),
-                                 ("test_more.py", PASSING.replace("class Passes(", "class MorePasses("))):
+                                 ("class-times.tsv", "test_probe.Skips\t-\t1\thosted\n")):
                 with open(os.path.join(tests, name), "w", encoding="utf-8") as f:
                     f.write(source)
             # `python` is setup-python's on the runner; here the interpreter running these tests
@@ -1548,27 +1989,29 @@ class PublishingStep(unittest.TestCase):
             env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"],
                        PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=os.path.join(head, "tools"))
             return [subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run], cwd=head,
-                                   env=dict(env, LEG=str(leg)), capture_output=True, text=True) for leg in legs]
+                                   env=dict(env, LEG=str(leg)), capture_output=True, text=True)
+                    for leg in legs]
 
     def test_each_leg_records_a_skipped_case_as_not_run_and_each_other_case_with_its_seconds(self):
-        """The step's command, in each of the job's four legs, over a module with a case a skip decorator skips and
-        one it runs, and three other modules of one class each: the legs deal the four classes one each, and parallel.py
-        runs each class with outcome_record.Runner, so the skipped case is listed with its outcome and "not run", and
-        each other case with its seconds, which unittest alone does not give, whichever leg runs it."""
+        """The step's command, in the matrix's first leg K/N and in its hosted leg, over a module with a case a skip
+        decorator skips and one it runs, whose class's row says hosted, and a module of another class: the hosted leg
+        runs the first class and the leg K/N the other, and parallel.py runs each class with outcome_record.Runner, so
+        the skipped case is listed with its outcome and "not run", and each other case with its seconds, which
+        unittest alone does not give, whichever leg runs it."""
         job = helpers.with_scripts(yamlio.load_file(PR_YML))["jobs"]["enroll_publish_tests"]
         [step] = [s for s in job["steps"] if s.get("name") == self.NAME]
         self.assertEqual(step["working-directory"], "head")
-        self.assertEqual(job["strategy"]["matrix"]["leg"], [0, 1, 2, 3], "pr.yml's enroll_publish_tests job: its legs")
-        legs = self.run_in_head(step["run"], job["strategy"]["matrix"]["leg"])
-        for leg in legs:
+        matrix = job["strategy"]["matrix"]["leg"]
+        self.assertIn(parallel.HOSTED, matrix)
+        dealt, hosted = self.run_in_head(step["run"], (matrix[0], parallel.HOSTED))
+        for leg in (dealt, hosted):
             self.assertEqual(leg.returncode, 0, leg.stdout + leg.stderr)
-        out = "".join(leg.stdout for leg in legs)
-        assert_recorded(self, out, "test_probe.Skips.test_skipped", "skipped 'not here'", "not run")
-        assert_recorded(self, out, "test_probe.Skips.test_run")
+        assert_recorded(self, hosted.stdout, "test_probe.Skips.test_skipped", "skipped 'not here'", "not run")
+        assert_recorded(self, hosted.stdout, "test_probe.Skips.test_run")
         for name in ("test_one", "test_two"):
-            assert_recorded(self, out, "test_passes.Passes." + name)
-            assert_recorded(self, out, "test_also.AlsoPasses." + name)
-            assert_recorded(self, out, "test_more.MorePasses." + name)
+            assert_recorded(self, dealt.stdout, "test_passes.Passes." + name)
+        self.assertNotIn("test_passes.Passes.test_", hosted.stdout)
+        self.assertNotIn("test_probe.Skips.test_", dealt.stdout)
 
 
 if __name__ == "__main__":

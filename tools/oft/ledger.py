@@ -97,6 +97,7 @@ without blobs, git fetches those on demand.
 import os
 import re
 import subprocess
+import sys
 
 from . import facts, layout, names, rules, schema, yamlio
 from .lint import Finding
@@ -138,6 +139,31 @@ class _Git:
         if r.returncode != 0:
             raise LedgerError("git %s failed: %s" % (args[0], r.stderr.decode(errors="replace").strip()))
         return r.stdout
+
+    def prefetch(self, oids):
+        """Fetch, in one request from origin, the blobs of oids that this repository lacks.  A clone fetched without
+        blobs (pr.yml's lint_records) would otherwise fetch each on demand as it is read, a connection a blob.  The
+        missing ones are found by one cat-file --batch-check with git's own fetch of a missing object off (a git that
+        stops at the first missing object there counts them all missing); a fetch that fails is a LedgerError, so no
+        read falls back to a fetch a blob."""
+        oids = sorted(set(oids))
+        if not oids:
+            return
+        listed = "".join(o + "\n" for o in oids).encode()
+        r = subprocess.run(["git", "-C", self.root, "cat-file", "--batch-check"], input=listed, capture_output=True,
+                           env=dict(self.env, GIT_NO_LAZY_FETCH="1"))
+        missing = ([line.split()[0] for line in r.stdout.decode().splitlines() if line.endswith(" missing")]
+                   if r.returncode == 0 else oids)
+        if missing:
+            r = subprocess.run(["git", "-C", self.root, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags",
+                                "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin",
+                                "origin"], input="".join(o + "\n" for o in missing).encode(), capture_output=True,
+                               env=self.env)
+            if r.returncode != 0:
+                raise LedgerError("the fetch of %d blob(s) of the findings from origin failed: %s"
+                                  % (len(missing), r.stderr.decode(errors="replace").strip()))
+            # a log's only sign that the blobs came in one request, not one a blob; no program reads it
+            print("ledger: %d blob(s) of the findings fetched from origin in 1 request" % len(missing), file=sys.stderr)
 
     def commit(self, rev):
         try:
@@ -355,6 +381,8 @@ def run(root, base, tip="HEAD"):
             queued.add(trees[c])
             pairs.append((trees[c], trees[parents[c][0]] if parents[c] else None))
     _findings_files(git, pairs, known)
+    # every version of every findings file the walk below can read, in one fetch where the clone lacks them
+    git.prefetch(oid for _, files in known.values() for mode, oid in files.values() if mode in REGULAR)
     memo, versions = {}, {}
     reach = {}        # record -> {a commit at or after one of its anchors: the builds those anchors ran}
     anchors = {}      # record -> [(commit, _Evidence)], parents first

@@ -1,0 +1,27 @@
+schema: oss-fuzz-theorems/project/1
+project: toy
+description: The toy whole program that the tests of a whole-program unit read (tools/oft/tests/fixtures/program).
+language: c
+status: available
+release: private
+library:
+  name: toy
+  repository: https://github.com/theorem-labs/oss-verify-proofs
+  commit: 9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c
+  licence: LicenseRef-Proprietary
+harnesses:
+- {name: prog, status: included, origin: oss-verify}
+build:
+  system: custom
+  clang: 18.1.6
+  builder: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:3333333333333333333333333333333333333333333333333333333333333333
+  oss_verify: {repository: theorem-labs/oss-verify, commit: 7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d, path: projects/toy}
+assets:
+  bin:
+    release: v2026.11.0
+    file: toy-bin.tar.zst
+    bytes: 4096
+    sha256: 7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e
+  src: {release: v2026.11.0, file: toy-src.tar.zst, bytes: 4096, sha256: 7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f}
+  src_manifest: {release: v2026.11.0, file: toy-src.MANIFEST.tsv, bytes: 256, sha256: 8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a}
+  port: {release: v2026.11.0, file: toy-port.tar.zst, bytes: 4096, sha256: 8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b}

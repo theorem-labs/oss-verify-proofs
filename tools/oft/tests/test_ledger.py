@@ -265,7 +265,8 @@ class Deletion(unittest.TestCase):
             self.assertEqual(r.ledger(tip=gone), deleted(KEY, r.base))
 
     def test_pr_yml_ledger_step_reads_the_whole_history_of_a_push_with_no_base(self):
-        """pr.yml's ledger step, as the lint job runs it in a clone one commit deep (the text of the script it calls,
+        """pr.yml's ledger step, as the lint_records job runs it in a clone one commit deep (the text of the script it
+        calls,
         helpers.with_scripts): for a push with no base to compare with (routed false: before all zeros, or a base that
         cannot be fetched) its base is the pushed commit itself, so BASE..TIP would hold nothing; the step judges the
         tip's whole history instead, and a record that history deleted is a finding, while a clean history passes.  A
@@ -273,7 +274,7 @@ class Deletion(unittest.TestCase):
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
             self.skipTest("no .github/workflows/pr.yml beside tools/oft")
-        step = next(s for s in with_scripts(yamlio.load_file(path))["jobs"]["lint"]["steps"]
+        step = next(s for s in with_scripts(yamlio.load_file(path))["jobs"]["lint_records"]["steps"]
                     if s.get("name") == "the findings ledger over the change's history, by the base's rules")
         never_deleted = "a finding is never deleted"
         for deletes, routed, rc in ((True, "false", 1), (True, "true", 0), (False, "false", 0)):
@@ -1283,6 +1284,70 @@ class Errors(unittest.TestCase):
             self.assertEqual(oft(r, "--base", "base", "--tip", "base").returncode, 0)
             err = oft(r, "--base", "nosuch")
             self.assertEqual((err.returncode, err.stdout), (1, "FAIL not a commit: nosuch\n"))
+
+
+class Fetches(unittest.TestCase):
+    """A clone fetched without blobs, as pr.yml's lint_records holds the history: the ledger fetches the findings
+    files the walk lists in one request from origin, not one a blob as git's fetch on demand would (OSSV-1380's rule of
+    one request, not one a object); a fetch that fails is an error, and no read fetches a blob after it."""
+
+    def clone(self, r):
+        """A blobless clone of r over file:// (uploadpack.allowFilter, as GitHub serves this repository), each of whose
+        requests to origin goes through a wrapper of git upload-pack that adds a line to the count file: (the clone,
+        the count file), the clone's own request not counted."""
+        r.git("config", "uploadpack.allowFilter", "true")
+        count, wrapper = os.path.join(r._tmp.name, "requests"), os.path.join(r._tmp.name, "upload-pack")
+        with open(wrapper, "w") as f:
+            f.write('#!/bin/sh\necho request >> "%s"\nexec git upload-pack "$@"\n' % count)
+        os.chmod(wrapper, 0o755)
+        clone = os.path.join(r._tmp.name, "clone")
+        subprocess.run(GIT + ["clone", "-q", "--filter=blob:none", "--no-checkout", "--upload-pack", wrapper,
+                              "file://" + r.root, clone], env=GIT_ENV, check=True)
+        subprocess.run(GIT + ["-C", clone, "config", "remote.origin.uploadpack", wrapper], env=GIT_ENV, check=True)
+        os.remove(count)
+        return clone, count
+
+    @staticmethod
+    def requests(count):
+        if not os.path.exists(count):
+            return 0
+        with open(count) as f:
+            return len(f.read().splitlines())
+
+    def history(self, r):
+        """Two more versions of the record's finding.yaml after base, so the walk reads blobs of three commits."""
+        r.edit(YAML, lambda y: y.update(summary="a second summary"))
+        r.commit("a second summary")
+        r.edit(YAML, lambda y: y.update(summary="a third summary"))
+        r.commit("a third summary")
+
+    def test_the_findings_files_come_in_one_request(self):
+        """The clone answers as the full repository does, after one request.  With the prefetch a no-op (the control),
+        git fetches each blob as the walk reads it, a request each: more than one."""
+        with repo() as r:
+            self.history(r)
+            want = r.ledger()
+            clone, count = self.clone(r)
+            self.assertEqual([str(f) for f in ledger.run(clone, "base")], want)
+            self.assertEqual(self.requests(count), 1)
+        with repo() as r:
+            self.history(r)
+            clone, count = self.clone(r)
+            with mock.patch.object(ledger._Git, "prefetch", lambda self, oids: None):
+                ledger.run(clone, "base")
+            self.assertGreater(self.requests(count), 1)
+
+    def test_a_fetch_that_fails_is_an_error_and_no_blob_is_fetched_after_it(self):
+        """The one request is made, and fails; a read that fell back to git's fetch on demand would make more."""
+        with repo() as r:
+            self.history(r)
+            clone, count = self.clone(r)
+            subprocess.run(GIT + ["-C", clone, "config", "remote.origin.url", "file://" + r.root + "-gone"],
+                           env=GIT_ENV, check=True)
+            with self.assertRaisesRegex(ledger.LedgerError, r"the fetch of \d+ blob\(s\) of the findings from origin "
+                                                            r"failed"):
+                ledger.run(clone, "base")
+            self.assertEqual(self.requests(count), 1)
 
 
 if __name__ == "__main__":
