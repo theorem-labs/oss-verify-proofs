@@ -58,8 +58,6 @@ file whose bytes in the release your change adds or changes, and leaves out the 
 holds whole (`release: private` in its `project.yaml`, or a finding; a `left out:` line names each such project). A
 change that takes `release: private` off a project makes its files public, and the scan reads them. The public
 repository has no `dev/stream/` folder and no such scan.
-If `origin/main` changed a project's `release:` line after your branch point, run `git fetch origin main` and
-`git merge origin/main` first, so that the command reads what CI reads.
 Run this from the top of your checkout, after your commits, with a `python3` that has PyYAML (as `./oft` needs).
 `GITHUB_EVENT_NAME=merge_group` makes the step scan as the step of a merge queue group scans. The step's 180 s
 cap is the CI step's own; `BINSCAN_SECONDS=3600` gives your run a longer one, since choosing the files can take longer
