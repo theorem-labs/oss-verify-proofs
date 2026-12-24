@@ -8,8 +8,9 @@ import sys
 import unittest
 
 from oft import prove, symbols
-from oft.tests.helpers import HAVE_THEOREM, NO_THEOREM, THEOREM, tree
-from oft.tests.test_contracts import CONTRACT_LIB, CRC, ENTRY, FACT, LIB, STATE, TABLE, contract_repo, put_row
+from oft.tests.helpers import HAVE_THEOREM, NO_THEOREM, PROGRAM_UNIT, THEOREM, tree
+from oft.tests.test_contracts import (CONTRACT_LIB, CRC, ENTRY, FACT, LIB, STATE, TABLE, TOY_B, TOY_C, contract_repo,
+                                      put_row, put_toy_row, toy_contract_repo)
 from oft.tests.test_keys import TOOLS, UNIT, commit
 
 LLVM = "plain:LLVMFuzzerTestOneInput"
@@ -55,6 +56,21 @@ class Prove(unittest.TestCase):
 
     def report(self, t, base, head):
         return prove.report(t.root, UNIT, base, head)
+
+    def test_a_revision_4_fact_is_read(self):
+        """oft prove of a whole program, whose fact names each function's object file (revision 4): every function is
+        classified, and with other bytes for b.o's shared, which no base function of the name matches (removed, and
+        added at the head), the contract that names it by its object identifier needs work and names it with its
+        object; the contract that names the archive member's shared is unchanged."""
+        with tree() as t:
+            base = toy_contract_repo(t)
+            put_toy_row(t, "shared", "b.o", exact="3c" * 32, masked="4b" * 32)
+            r = prove.report(t.root, PROGRAM_UNIT, base, commit(t))
+        self.assertEqual(r.counts, {"identical": 6, "moved": 0, "changed": 0, "added": 1, "removed": 1})
+        self.assertEqual(states(r), {TOY_B: "needs work", TOY_C: "unchanged"})
+        self.assertEqual(contract(r, TOY_B)["why"], "plain:shared@b.o added")
+        self.assertEqual(contract(r, TOY_B)["functions"], [fn("dup@a.o", "identical"), fn("shared@b.o", "added")])
+        self.assertEqual(contract(r, TOY_C)["functions"], [fn("shared@libtoy.a(c.o)", "identical")])
 
     def test_a_changed_function_marks_its_contract_needs_work(self):
         """A function a contract names whose instructions are other (changed), new (added) or gone (removed): the

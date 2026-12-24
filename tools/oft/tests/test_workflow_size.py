@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from oft import yamlio
+from oft.tests import test_git_guard_workflows as git_guard
 from oft.tests.helpers import REPO
 
 PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
@@ -193,16 +194,18 @@ class OwnWorkflowGuard(Boundary, unittest.TestCase):
         self.assertNotIn("if", self.job)
 
     def test_it_checks_out_only_the_candidate_tree_s_workflows_and_nothing_else_runs(self):
-        """The commit GitHub checks out for the event (no ref), only .github/workflows/, with no credentials left in
-        it; and the one other step is the guard."""
-        self.assertEqual(len(self.steps), 2)
-        checkout = self.steps[0]
+        """The stall guard first (test_git_guard_workflows holds its one form), then the commit GitHub checks out for
+        the event (no ref), only .github/workflows/, with no credentials left in it; and the one other step is the
+        guard on the size."""
+        self.assertEqual(len(self.steps), 3)
+        self.assertEqual(self.steps[0], git_guard.START)
+        checkout = self.steps[1]
         self.assertEqual(checkout["uses"].split("@")[0], CHECKOUT)
         self.assertEqual(checkout["uses"].split("@")[1].split()[0], self.pinned_checkout())
         self.assertEqual(checkout["with"], {"path": "head", "persist-credentials": False, "filter": "blob:none",
                                             "sparse-checkout-cone-mode": False,
                                             "sparse-checkout": "/.github/workflows/\n"})
-        self.assertEqual(self.index, 1)
+        self.assertEqual(self.index, 2)
 
     def pinned_checkout(self):
         """The commit pr.yml pins actions/checkout to."""

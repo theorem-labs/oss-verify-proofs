@@ -313,7 +313,7 @@ class DraftIdsTest(unittest.TestCase):
         os.mkdir(temp)
         output = os.path.join(temp, "github-output")
         open(output, "w").close()
-        env = expand(self, self.step.get("env"), {"github.token": TOKEN, "needs.plan.outputs.draft_legs": legs,
+        env = expand(self, self.step.get("env"), {"github.token": TOKEN, "needs.keys.outputs.draft_legs": legs,
                                                   "needs.fetch-drafts.result": fetch})
         env.update(more_env or {})
         full = child_environment(NO_HOME, PATH=self.bin + os.pathsep + os.environ["PATH"], FAKE=self.fake,
@@ -368,7 +368,7 @@ class DraftIdsTest(unittest.TestCase):
     def test_the_job_reads_fetch_drafts_result_alone_with_actions_read_and_no_checkout(self):
         """It runs whenever a leg ran, whatever the condition of fetch-drafts, holds actions: read alone (the jobs,
         a log, the artifacts) and runs no code of the change: one step, no `uses:`."""
-        self.assertEqual(self.job.get("needs"), ["plan", "fetch-drafts"])
+        self.assertEqual(self.job.get("needs"), ["plan", "keys", "fetch-drafts"])
         self.assertEqual(" ".join(str(self.job.get("if")).split()),
                          "${{ !cancelled() && needs.fetch-drafts.result != 'skipped' }}")
         self.assertEqual(self.job.get("permissions"), {"actions": "read"})

@@ -18,9 +18,13 @@ defs:
       rocq: {type: str, pattern: '^[A-Z][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$'}
       origin: {type: enum, values: [oss-fuzz, upstream, this-repository, oss-verify]}
       summary: {type: text, max: 600}
-      entry: {type: str, pattern: '^[A-Za-z_][A-Za-z0-9_]*$'}
+      # entry, source, modifications, checks and statements: a fuzz target's, which facts.WHOLE_PROGRAM_FIELDS
+      # requires of a fuzz target and refuses (statements: takes as optional) on a whole program, since a schema has
+      # no field that goes with another
+      entry: {type: str, pattern: '^[A-Za-z_][A-Za-z0-9_]*$', optional: true}
       source:
         type: object
+        optional: true
         fields:
           files: {type: list, items: {type: str, pattern: '^source/[A-Za-z0-9._+/-]+$'}}
           from: {type: ref, name: origin_ref, optional: true}   # absent when not recorded
@@ -28,13 +32,13 @@ defs:
           licence: {type: spdx}
           pending: {type: bool, optional: true}                 # not in this release yet: files is empty
       library: {type: ref, name: library}
-      modifications: {type: list, items: {type: text, max: 400}}
+      modifications: {type: list, items: {type: text, max: 400}, optional: true}
       builds:
         type: map
         keys: build-name
         values: {type: ref, name: build}
       licence: {type: spdx}
-      checks: {type: list, items: {type: ref, name: check}}
+      checks: {type: list, items: {type: ref, name: check}, optional: true}
       # where the fuzz target turns an input away by returning a value other than 0 or -1
       # (the driver's status 78). An explicit list of halts exit statuses includes 78
       # exactly when the harness lists rejects. Both exits: any and exits: count allow 78
@@ -72,6 +76,10 @@ defs:
         type: map
         keys: statement-name
         values: {type: ref, name: statement}
+        optional: true
+      # a whole program (OSSV-980): a unit with no fuzz driver and one build, plain, which may hold no statement;
+      # absent is a fuzz target.  facts.WHOLE_PROGRAM_FIELDS says what each field of this file is to either
+      whole_program: {type: const, value: true, optional: true}
       # The harness's own model (OSSV-775): its unit is checked at this semantics and in this checker in place of its
       # project's (the project.yaml's own, else release.yaml's semantics and images.checker; tools/oft/unitmodel.py is
       # the reader of the two that resolves a unit's model, and tools/oft/ci/model-projects.py, which lists the files
@@ -211,7 +219,7 @@ defs:
         type: map
         keys: build-name
         values: {type: enum, values: [none, address, undefined, address+undefined]}
-      harness_origin: {type: enum, values: [upstream, patched, vendored, extended]}
+      harness_origin: {type: enum, values: [upstream, patched, vendored, extended], optional: true}   # a fuzz target's
       architecture: {type: enum, values: [riscv64]}
 
   excluded_scenario:
@@ -227,12 +235,14 @@ defs:
       # a file of the library's tree at library.commit, from its top: no '.' or '..' segment, no leading '/'
       source: {type: str, pattern: '^[A-Za-z0-9_+-][A-Za-z0-9._+-]*(/[A-Za-z0-9_+-][A-Za-z0-9._+-]*)*$'}
 
-  # static riscv64 (RV64G) Linux ELF, musl (a Go fuzz target: no C library); run as <file> <input-file>.
+  # static riscv64 (RV64G) Linux ELF, musl (a Go fuzz target: no C library); a fuzz target's runs as <file>
+  # <input-file>, and its file is <harness>.<build> (facts.build_file_problems); a whole program's file is the
+  # program's own name, of one segment that is neither `.` nor `..` (projects/<project>/bin/<harness>/<file>).
   # A published build has bytes, sha256 and segments; a withheld one has none of them.
   build:
     type: object
     fields:
-      file: {type: str, pattern: '^[A-Za-z0-9._+-]+\.(plain|ubsan|asan|asan-ubsan)$'}
+      file: {type: str, pattern: '^[A-Za-z0-9_+-][A-Za-z0-9._+-]*$'}
       bytes: {type: int, min: 1, optional: true}
       sha256: {type: sha256, optional: true}
       # how the memory image of each loadable segment is split into files when
@@ -355,7 +365,7 @@ defs:
     type: object
     fields:
       kind: {type: enum, values: [halts, agreement, bound, decidability, classifier-total, classifier-sound,
-                                  classifier-maybe, classifier-bound]}
+                                  classifier-maybe, classifier-bound, until-stopped]}
       # classifier statements only: which classifier of the pair (classifiers.<build>) the statement names
       classifier: {type: enum, values: [a, b], optional: true}
       # classifier-sound only, required there: which images stand for the originals, the builds without the patches
@@ -388,6 +398,13 @@ defs:
       # halts only: whether a check of the harness that ends the process on
       # failure is excluded by this statement; recomputed and compared
       binds_checks: {type: bool, optional: true}
+      # until-stopped only (the statement of a program that runs until it is stopped, about the model the unit's proof
+      # library names in dependencies.yaml): the model's property its events meet, <theory>.<module>.<definition>; the
+      # parts of the trust base it assumes, each a Definition of the unit's shape/TrustBase.v; its other conjuncts, each
+      # a Definition of the unit's shape/Shape.v, in order (tools/oft/shapes.py)
+      property: {type: str, pattern: '^[A-Z][A-Za-z0-9_]*(\.[A-Z][A-Za-z0-9_]*)*\.[A-Za-z_][A-Za-z0-9_'']*$', optional: true}
+      assumes: {type: list, items: {type: str, pattern: '^[a-z][a-z0-9_]*$'}, optional: true}
+      also: {type: list, items: {type: str, pattern: '^[a-z][a-z0-9_]*$'}, optional: true}
       status: {type: enum, values: [open, suspected-false, witnessed-false, model-gap, withheld, withdrawn]}
       basis: {type: const, value: reading, optional: true}              # suspected-false only
       reason: {type: text, max: 600, optional: true}                    # suspected-false and withdrawn

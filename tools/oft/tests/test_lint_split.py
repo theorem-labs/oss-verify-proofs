@@ -285,9 +285,46 @@ def held_tree(t):
     return dict(changed=[HELD_WORKFLOW], pr_kind="maintainer", today=TODAY)
 
 
+def build_files_tree(t):
+    """A root BUCK that the release keeps and that names an internal path outside a marked block, in a tree that has
+    tools/publish/, as the internal tree has, linted with no change list (lint.check_build_files)."""
+    os.makedirs(t.path(lint.PUBLISH_DIR))
+    t.write("BUCK", 'alias(\n    name = "tool",\n    actual = "//buck2/internal/ci:tool",\n)\n')
+    return dict(today=TODAY)
+
+
+def whole_program_tree(t):
+    """The toy whole program (helpers.program_tree, OSSV-980) in a project that is not `release: private`
+    (check_whole_program_private)."""
+    helpers.program_tree(t)
+    edit(t, helpers.PROGRAM_PROJECT, lambda y: y.pop("release"))
+    return dict(today=TODAY)
+
+
+def whole_program_library_tree(t):
+    """The toy whole program with its proof library (helpers.program_tree's lemmas) and its list of top lemmas taken
+    away (check_top_lemmas)."""
+    helpers.program_tree(t, "lemmas")
+    os.remove(t.path(helpers.program_lib(t), "top-lemmas.txt"))
+    return dict(today=TODAY)
+
+
+def whole_program_dependencies_tree(t):
+    """The toy whole program with the model as a dependency (helpers.program_tree's shapes), its dependency file
+    naming a path outside the registry (check_dependencies) and a module of the model's folder that extracts
+    (check_dependency_modules)."""
+    helpers.program_tree(t, "shapes")
+    t.write(helpers.program_lib(t) + "/dependencies.yaml",
+            "schema: oss-fuzz-theorems/dependencies/1\ndependencies: [dev/stream]\n")
+    t.write(helpers.PROGRAM_MODEL + "/Out.v", 'Extraction "out.ml" nat.\n')
+    return dict(today=TODAY)
+
+
 # the trees of INVENTORY: each a function that plants a fresh fixture tree and gives the flags it is linted with
 TREES = {"main": main_tree, "changed": changed_tree, "sparse": sparse_tree, "old-layout": old_layout_tree,
-         "canary": canary_tree, "late": late_tree, "held": held_tree, "fork-build": fork_build_tree}
+         "canary": canary_tree, "late": late_tree, "held": held_tree, "build-files": build_files_tree,
+         "program": whole_program_tree, "program-library": whole_program_library_tree,
+         "program-dependencies": whole_program_dependencies_tree, "fork-build": fork_build_tree}
 
 Row = collections.namedtuple("Row", "step mode tree rule where phrase side")
 
@@ -320,6 +357,12 @@ INVENTORY = [
         "macro defined once as do { if (!(c)) __builtin_trap(); } while (0)"),
     row("check_deviation", "json", "schema", JSON_HARNESS, "deviation: the build record cannot be read"),
     row("check_instances", "json", "schema", JSON_HARNESS, "statements.plain_halts.instance.file: "),
+    row("check_whole_program_private", "toy", "whole-program-private", helpers.PROGRAM_HARNESS,
+        "does not say `release: private`", tree="program"),
+    row("check_top_lemmas", "toy", "top-lemmas", "proofs/toy/prog/lib",
+        "lists its top lemmas, which `oft check --parts lemmas` compiles and audits", tree="program-library"),
+    row("check_dependencies", "toy", "dependencies", "proofs/toy/prog/lib/dependencies.yaml",
+        "names 'dev/stream', which is no dependency a proof may read", tree="program-dependencies"),
     row("check_disclosure", "json", "withheld", JSON_HARNESS, "builds.asan is withheld but shows"),
     row("check_enrolled", "zlib", "schema", "projects/zlib/project.yaml",
         "names no primary_contact, so remove `enrolled`"),
@@ -327,6 +370,8 @@ INVENTORY = [
         "semantics.name is 'rocq-linux-process-semantics-core' and release.yaml's is 'linux-process-semantics'"),
     row("check_private_harnesses", CROSS, "schema", "projects/json/project.yaml",
         "private_harnesses names 'checksum_fuzzer', which is also a harness of zlib"),
+    row("check_dependency_modules", CROSS, "dependencies", helpers.PROGRAM_MODEL + "/Out.v",
+        "'Extraction' is not allowed in a module of the dependency dev/gateway-model", tree="program-dependencies"),
     row("check_port_none", CROSS, "schema", "projects/json/project.yaml", "build.oss_verify.repository is none"),
     row("check_free_text", "imagemagick", "free-text", "projects/imagemagick", "reason_args.text is not used"),
     row("check_fork_build", CROSS, "release", "release.yaml", "and rocq.version is 9.2.0: one is a copy of the other",
@@ -350,6 +395,8 @@ INVENTORY = [
     row("changed_unread", CROSS, "paths", ZLIB_LIB + "Clean.v", "this sparse checkout leaves it out", tree="sparse"),
     row("check_held", CROSS, "held", HELD_WORKFLOW, "names json/fuzzer-parse_bjdata, a fuzz target of held project "
         "json", tree="held"),
+    row("check_build_files", CROSS, "build-files", "BUCK", "names buck2/internal/ci, read as a path, which the cut "
+        "removes", tree="build-files"),
     row("check_model_import", CROSS, "model-import", JSON_LIB + "Witness.v", "requires theories/Premises.v"),
     row("check_sources", CROSS, "sources", AD_RECORD, "json/fuzzer-parse_bjdata"),
     row("check_provenance_paths", CROSS, "provenance-path", JSON_LIB + "Copied.v", "NoSuch.v"),

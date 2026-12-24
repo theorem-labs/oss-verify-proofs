@@ -1,13 +1,16 @@
 # actionlint's configuration: the labels of runners it cannot know.
 # Both are GitHub-hosted larger runners that an org admin created: ubuntu-24.04-16core (16 cores, 64 GB) runs the
 # proof checks on a hosted runner (in the internal repository pr.yml's proof checks run their counterexamples and
-# findings alone on it: there each build part is checked as a Job of the build cluster), pr.yml's lint job for every
-# other change, and its whole_tree_lint and made_from jobs, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk)
-# runs pr.yml's controls job, its lint job when lint reads only the changed files, and its tests, enroll_publish_tests,
-# lps_pin, search_rows_rocq, stream_tools and cluster_tests jobs.
+# findings alone on it: there each build part is checked as a Job of the build cluster), pr.yml's whole_tree_lint job,
+# its lint job for every other change, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk) runs
+# pr.yml's single controls job, its lps_pin and search_rows_rocq jobs and its lint job when lint reads only the
+# changed files. pr.yml's runner_4cpu and runner_16cpu outputs select matching pool sets internally and these hosted
+# labels in the public repository. stream_tools' pgvector leg and enrollment's capability leg stay hosted-4core;
+# stream_outside_tests' Docker leg stays on ubuntu-24.04.
 # linux-2cpu-ephemeral is the company's self-hosted runner pool in the build cluster (agent-infra, cluster-grants; each
-# runner 2 CPU and 8 GiB, used once), whose egress alone reaches the cluster's API server.  The jobs that call the CI
-# route action run on it: verdicts.yml's and rocq-dev.yml's legs, and pr.yml's internal route legs.
+# runner 2 CPU and 8 GiB, used once), whose egress alone reaches the cluster's API server. It runs verdicts.yml's and
+# rocq-dev.yml's CI route legs, pr.yml's internal route legs, keys, lint_records and ordinary stream_outside_tests legs.
+# pr.yml selects those ordinary jobs through runner_2cpu, empty in the public repository for its ubuntu-24.04 fallback.
 self-hosted-runner:
   labels:
     - ubuntu-24.04-16core

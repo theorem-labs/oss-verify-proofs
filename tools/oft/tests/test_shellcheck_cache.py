@@ -1,5 +1,5 @@
-"""The shellcheck steps of the stream_tools job of .github/workflows/pr.yml: the one place that fetches shellcheck,
-which serves the pinned tarball out of the Actions cache.
+"""The shellcheck steps of the stream_tools job of .github/workflows/pr.yml, which the stream_check job copies: the one
+fetch of shellcheck, which serves the pinned tarball out of the Actions cache.
 
 Two kinds of test.  The structural ones read the workflows: that no workflow downloads shellcheck anywhere else,
 that stream_tools' restore and cache_in_main's save name one key and one path, and that no code of the change runs
@@ -18,8 +18,8 @@ those steps: one restore of one path under one key in each job, a download on a 
 save, a key that names what is installed, and an install that reads the restored directory alone, so that a wheel
 whose bytes are not the pinned ones fails it.  WheelsJob holds pr.yml's cache_in_main job, which saves those entries
 and the shellcheck tarball's in main's scope, where a merge queue group reads them: the keys, the paths and the
-downloads of the jobs that restore them, each set of wheels a second time under the same key at a path that names no
-work folder, a save on a push's miss of its own lookup alone, and a start on each push to main after lint passed or
+downloads of the jobs that restore them, one entry for each set at a path that names no work folder,
+a save on a push's miss of its own lookup alone, and a start on each push to main after lint passed or
 the plan was skipped, and on nothing else: no pull request and no merge queue group.
 No test here reaches PyPI: the wheels are built here, and pip reads no index."""
 import hashlib
@@ -39,9 +39,14 @@ from oft.tests import helpers
 from oft.tests.helpers import NO_HOME, PIP_WHEELS, REPO, WORKFLOWS, child_environment, gh_truthy, gh_value
 from oft.tests.test_check_job_isolation import QUEUE_REF, ROUTE_HERE, ROUTE_JOB, ROUTE_RESTARTS
 from oft.tests.test_facts_review_gate import evaluate
+from oft.tests.test_git_guard_workflows import START
 
 PR = os.path.join(WORKFLOWS, "pr.yml")
 JOB = "stream_tools"
+# the job that runs the stream tools' checker, whose shell check runs shellcheck: it keeps a copy of JOB's steps up to
+# and with the one that puts shellcheck on PATH, the shellcheck steps in its leg check alone
+# (Structure.test_only_this_job_downloads_shellcheck says why a copy)
+CHECK_JOB = "stream_check"
 # A file of the base's checkout, the trusted copy, by its literal path from the workspace, in a pair of double quotes or
 # none: the workspace as $GITHUB_WORKSPACE or ${GITHUB_WORKSPACE}, then base/ and only the characters of a literal
 # path, with no .. among them, so that no quote, backslash, brace, expansion or glob lets the run point it elsewhere.
@@ -106,27 +111,29 @@ for a in "$@"; do [ "$prev" = --output ] && out=$a; prev=$a; done
 cp -- "$CURL_SERVES" "$out"
 '''
 
-# The wheels of the jobs' pip installs: their cache entry's path is helpers.PIP_WHEELS, the same string in every job,
-# and WHEELS_DIR is that directory as the steps' bash names it.  lps_pin's install is not cached: that job is held to
+# The wheels of the jobs' pip installs: their cache entry's path is helpers.PIP_WHEELS, the same string in every job.
+# WHEELS_DIR is that folder as the tools jobs' bash names it, and TEMP_WHEELS_DIR the link to it that the stream jobs'
+# downloads and the base's install scripts read.  lps_pin's install is not cached: that job is held to
 # one text with release-check.yml's copy of it (test_workflow_verdicts.py, LpsPinTest), which installs from PyPI.  Nor
 # is release_window's: it runs only while the release window's tag exists, as every step after that job's window step
 # does (test_workflow_verdicts.py, ReleaseWindowTest, holds that step's text).  Nor is check's: that job runs the
 # change's code, and its one Actions cache step is the restore of main's object store before its checkout
-# (test_check_job_isolation.py, Dispatch issue OSSV-909).  Nor are outside_inputs' two: the base's requirements for
-# ledger-pins, then the change's for its tests, two files, where one entry holds one file's wheels, and its tests run
-# at the change's pins (test_workflow_verdicts.py, OutsideInputsJobTest, holds both steps' text).  Nor is
+# (test_check_job_isolation.py, Dispatch issue OSSV-909).  Nor is outside_inputs': it installs the base's requirements
+# for ledger-pins from PyPI by hash, a few seconds in each run of it (test_workflow_verdicts.py, OutsideInputsJobTest,
+# holds the step's text).  Nor is
 # unread_tables': its install step runs the base's .github/scripts/pr/unread-tables-install.sh, as each step of pr.yml
 # runs the base's script, so a cache of it takes effect only once the base holds a script that installs out of one
-# (docs/checking.md, "unread_tables: the step install").  Nor are the installs of the three archive jobs of OSSV-717
-# (#3270), archive_head, archive_check and archive_check_base, and of archive_facts (Dispatch issue OSSV-1029, P3):
-# each installs tools/oft/requirements.txt from PyPI by hash, and each sets cache-mode none, so it reads and writes no
-# cache.  Nor is gateway_scripts': it installs PyYAML, capstone and pyelftools from PyPI by hash, and it reads and
-# writes no cache (its cache-mode is none), because it runs the change's code (CI rule 9); the cut takes that job out
-# of the public copy's pr.yml and required's needs, so it is listed only where tools/publish/withheld.yaml, which the
-# cut removes with tools/publish/, marks the internal tree.  Nor is check_route's:
-# main's route job (#4146, Dispatch issue OSSV-1011), kept as main has it, installs the base's
-# tools/oft/requirements.txt from PyPI by hash (the base's check-dependencies.sh, as check runs it), and it reads and
-# writes no cache (its cache-mode is none).
+# (docs/checking.md, "unread_tables: the step install").  Nor are the installs of the archive jobs of OSSV-717
+# (#3270), archive_head and archive_check (each of whose verdicts, the base's tools' and the judging tools', installs
+# its own pins: Dispatch issue OSSV-1029, W9), and of archive_facts (Dispatch issue OSSV-1029, P3): each installs
+# tools/oft/requirements.txt from PyPI by hash, and each sets cache-mode none, so it reads and writes no cache;
+# lint_records (Dispatch issue OSSV-1029, W5) installs so too, and saves no cache entry of its own (CI rule 9).  Nor
+# is gateway_scripts': it installs PyYAML, capstone and pyelftools from PyPI by hash, and it reads and writes no cache
+# (its cache-mode is none), because it runs the change's code (CI rule 9); the cut takes that job out of the public
+# copy's pr.yml and required's needs, so it is listed only where tools/publish/withheld.yaml, which the cut removes
+# with tools/publish/, marks the internal tree.  Nor is check_route's: main's route job (#4146, Dispatch issue
+# OSSV-1011), kept as main has it, installs the base's tools/oft/requirements.txt from PyPI by hash (the base's
+# check-dependencies.sh, as check runs it), and it reads and writes no cache (its cache-mode is none).
 # Nor is check_route_restarts': main's job that reads the route jobs' restarts (#4146), kept as main has it, installs
 # base/tools/oft/requirements.txt from PyPI by hash, in a step with a 1-minute limit, in a job held under ubuntu-slim's
 # 15 minutes with continue-on-error, which is no leg and whose failure required passes, though not its cancellation.
@@ -138,20 +145,24 @@ cp -- "$CURL_SERVES" "$out"
 # copies.  release_window is listed for as long as pr.yml has that job (OSSV-276's spec, R47, removes it: Dispatch issue
 # OSSV-832), and PipWheels.test_each_job_left_uncached_is_a_job_required_reads fails once a job listed here is gone from
 # pr.yml or from required's needs, so that no exception outlives its job.
-WHEELS_DIR = '"$RUNNER_TEMP/pip-wheels"'
-UNCACHED = {"archive_check", "archive_check_base", "archive_facts", "archive_head", "check", "lps_pin",
-            "outside_inputs", "private_ids", "release_window", "unread_tables"}
+WHEELS_DIR = "~/.cache/pip-wheels"
+TEMP_WHEELS_DIR = '"$RUNNER_TEMP/pip-wheels"'
+UNCACHED = {"archive_check", "archive_facts", "archive_head", "check", "lint_records", "lps_pin", "outside_inputs",
+            "private_ids", "release_window", "unread_tables"}
 if ROUTE_HERE:
     UNCACHED |= {ROUTE_JOB, ROUTE_RESTARTS}
 if os.path.isfile(os.path.join(REPO, "tools", "publish", "withheld.yaml")):
     UNCACHED.add("gateway_scripts")
 UV_KEY_STEP = "uv's pin, and the key of the wheels of uv and of the `ci` group"
+# Each job's first step: it starts the stall guard of the run's commit, which reads no file of the checkout and installs
+# nothing (tools/oft/README.md, "The stall guard", says why the run's own copy runs)
+GUARD_STEP = START["name"]
 # how each stream key step writes the workflow's one-line UV_REQUIREMENT into the requirements file pip reads: the
 # requirement, a backslash, and the hash on a line of its own (PipWheelsRehearsal holds the bytes)
 UV_WRITE = ("printf '%s \\\\\\n    %s\\n' \"${UV_REQUIREMENT% *}\" \"${UV_REQUIREMENT#* }\" "
             "> \"$RUNNER_TEMP/uv-requirement.txt\"")
 # The jobs that install the stream's `ci` group from the one entry of its wheels
-STREAM_JOBS = {"cluster_tests", "stream_alone_tests", "stream_outside_tests", "stream_tools", "stream_whole_tree_tests"}
+STREAM_JOBS = {"cluster_tests", "stream_check", "stream_outside_tests", "stream_tools", "stream_whole_tree_tests"}
 
 
 def steps(job=JOB):
@@ -284,10 +295,19 @@ class Structure(unittest.TestCase):
     """What the workflows say, read as YAML."""
 
     def test_only_this_job_downloads_shellcheck(self):
-        """One copy of the fetch, and it is this job's, but for the cache_in_main job's copy of the step, which keeps
-        the entry in main's scope and runs no shellcheck (WheelsJob holds it to this job's text).  Another job that grew
-        its own would be caught here; the day a second one needs shellcheck, the three steps become a composite action
-        rather than a copy."""
+        """One fetch, this job's, and two copies of it and of nothing else.  stream_check's: its checker's shell check
+        runs shellcheck, and this job's legs run the cases of dev/stream/tests/test_repo_checks.py that run that check
+        and skip where no shellcheck is on PATH, so both jobs need it; its steps up to and with the one that puts
+        shellcheck on PATH are this job's but for base/'s sparse set, which takes its checker (test_workflow_verdicts
+        holds both), and for the `if:` of its leg check on the three shellcheck steps, which its leg collection, the
+        collection, counts and entry points that run no shellcheck, skips (tools/oft/README.md, "stream_check"), so
+        they too run before any code of the change (test_no_code_of_the_change_runs_before_the_install).
+        The cache_in_main job's copy of the step, which keeps the entry in main's scope and runs no shellcheck
+        (WheelsJob holds it to this job's text).  The steps are copied, not made a composite action: a path under
+        .github/actions/ fails the lint of the pull request that adds it, which the base's rules judge, and a run takes
+        each action from the base's checkout (./base/.github/actions/), so the pull request that adds one runs without
+        it (tools/oft/README.md, "The shellcheck tarball in the Actions cache").  Another job that grew its own would be
+        caught here."""
         for name in sorted(os.listdir(WORKFLOWS)):
             with open(os.path.join(WORKFLOWS, name)) as f:
                 text = f.read()
@@ -295,10 +315,19 @@ class Structure(unittest.TestCase):
                 if name != "pr.yml":
                     self.assertNotIn("koalaman", text, "this workflow downloads shellcheck itself")
         self.assertEqual(1, sum("koalaman" in str(s.get("run", "")) for s in steps()))
+        on_path = steps().index(step("shellcheck")) + 1
+
+        def but_base(job_steps):
+            return [s for s in job_steps[:on_path] if (s.get("with") or {}).get("path") != "base"]
+        shellcheck = {"shellcheck_key", "shellcheck_restore", "shellcheck"}
+        self.assertEqual([s.get("if") for s in steps(CHECK_JOB) if s.get("id") in shellcheck],
+                         ["${{ matrix.leg == 'check' }}"] * len(shellcheck))
+        self.assertEqual([{k: v for k, v in s.items() if k != "if" or s.get("id") not in shellcheck}
+                          for s in but_base(steps(CHECK_JOB))], but_base(steps()))
         self.assertEqual([s["run"] for s in steps(CACHE_JOB) if "koalaman" in str(s.get("run", ""))],
                          [step("shellcheck")["run"]])
         for job, body in helpers.with_scripts(yamlio.load_file(PR))["jobs"].items():
-            if job not in (JOB, CACHE_JOB):
+            if job not in (JOB, CHECK_JOB, CACHE_JOB):
                 with self.subTest(job=job):
                     self.assertNotIn("koalaman", str(body.get("steps", "")))
 
@@ -320,7 +349,8 @@ class Structure(unittest.TestCase):
         self.assertNotIn("fail-on-cache-miss", with_)
 
     def test_no_code_of_the_change_runs_before_the_install(self):
-        """The steps up to the job's install are the checkout, the step that stops the job when the plan named no
+        """The steps up to the job's install are the stall guard's start (GUARD_STEP says why it runs nothing of the
+        change that its workflow does not), the checkout, the step that stops the job when the plan named no
         base commit, the base's scripts of the job's steps (test_pr_scripts), the deepen of the checkout's history,
         setup-python, the three shellcheck steps and the three steps that bring the install's wheels (PipWheels holds
         them), and nothing of the change runs among them: up to the wheels' steps no `run` starts a file of the
@@ -336,19 +366,19 @@ class Structure(unittest.TestCase):
         install = next(i for i, s in enumerate(all_steps)
                        if s.get("name") == "ruff, pytest and uv, which the check and the tests need, pinned and hashed")
         before = [s.get("name") or s["uses"].split("@")[0] for s in all_steps[:install]]
-        self.assertEqual(before, ["actions/checkout", "the plan named a base commit to check out into base/",
+        self.assertEqual(before, [GUARD_STEP, "actions/checkout", "the plan named a base commit to check out into base/",
                                   "actions/checkout", "this commit's whole history, and no other branch's",
                                   "actions/setup-python", "the key of the pinned shellcheck tarball",
                                   "the pinned shellcheck tarball, where a run before this one kept it",
                                   "shellcheck on PATH, hashed whichever way it came", UV_KEY_STEP,
                                   "the wheels of uv and of the `ci` group, where a run before this one kept them",
                                   "the wheels of uv and of the `ci` group, from PyPI, where no run kept them"])
-        self.assertEqual(all_steps[2]["with"]["path"], "base")
+        self.assertEqual(all_steps[3]["with"]["path"], "base")
         wheels = before.index(UV_KEY_STEP)
         # the env: a step runs in is the workflow's, then the job's, then its own
         workflow = yamlio.load_file(PR)
         outer = {**(workflow.get("env") or {}), **(workflow["jobs"][JOB].get("env") or {})}
-        for s in all_steps[:wheels]:
+        for s in all_steps[1:wheels]:
             run = "\n".join(uncommented(s.get("run", "")))
             self.assertNotRegex(run, r"\./dev/stream|head/dev/stream|\buv |\bpip ", s.get("name"))
             self.assertEqual(foreign_python(run, {**outer, **(s.get("env") or {})}), [], s.get("name"))
@@ -607,8 +637,8 @@ class PipWheels(unittest.TestCase):
     def test_every_job_required_reads_that_installs_is_here(self):
         """So that a job whose install is left out is a decision someone wrote down (UNCACHED), not a gap."""
         self.assertEqual(sorted(installing()),
-                         ["cluster_tests", "controls", "corpus_rows", "enroll_publish_tests", "lint",
-                          "plan", "public_rows", "rekey", "stream_alone_tests",
+                         ["cluster_tests", "controls", "corpus_rows", "enroll_publish_tests", "keys", "lint",
+                          "plan", "public_rows", "rekey", "stream_check",
                           "stream_outside_tests", "stream_tools", "stream_whole_tree_tests", "tests",
                           "whole_tree_lint"])
 
@@ -630,7 +660,8 @@ class PipWheels(unittest.TestCase):
                 for s in job_steps:
                     for command in commands(script(s), "install"):
                         with self.subTest(command=command):
-                            self.assertIn("--no-index --find-links %s --require-hashes" % WHEELS_DIR, command)
+                            directory = TEMP_WHEELS_DIR if name in STREAM_JOBS else WHEELS_DIR
+                            self.assertIn("--no-index --find-links %s --require-hashes" % directory, command)
 
     def test_each_job_restores_one_path_under_one_key_and_saves_nothing(self):
         """No restore-keys and no fail-on-cache-miss (the shellcheck restore's reasons), and the download on a miss
@@ -656,7 +687,8 @@ class PipWheels(unittest.TestCase):
                 downloads = commands(job_steps[d]["run"], "download")
                 self.assertTrue(downloads)
                 for command in downloads:
-                    self.assertIn("pip download --require-hashes --only-binary=:all: -d %s -r " % WHEELS_DIR, command)
+                    directory = TEMP_WHEELS_DIR if name in STREAM_JOBS else WHEELS_DIR
+                    self.assertIn("pip download --require-hashes --only-binary=:all: -d %s -r " % directory, command)
                 # last, since script() skips a stream job's install where the tree has no dev/stream/
                 self.assertEqual(self.first_install(job_steps, d), r + 2)
 
@@ -664,9 +696,10 @@ class PipWheels(unittest.TestCase):
         """A key is the hash of the requirements whose wheels its entry holds, so a pin raised asks for an entry that
         does not exist yet: the requirements file each download and install of the job reads, or, for the stream jobs,
         uv's pin, which their key step writes, and the lock and pyproject.toml of the project whose `ci` group they
-        export.  The five stream jobs (STREAM_JOBS: stream_tools, stream_outside_tests, stream_alone_tests,
-        stream_whole_tree_tests and cluster_tests) write one pin, the workflow's one UV_REQUIREMENT value, so they share
-        one entry: pr.yml writes `uv==` once, and each key step writes that value and no pin of its own."""
+        export. The jobs of STREAM_JOBS (stream_check, stream_tools, stream_outside_tests,
+        stream_whole_tree_tests and cluster_tests) write one pin, the workflow's one
+        UV_REQUIREMENT value, so they share one entry: pr.yml writes `uv==` once, and each key step writes that value
+        and no pin of its own."""
         workflow = yamlio.load_file(PR)
         self.assertRegex(workflow["env"]["UV_REQUIREMENT"], r"^uv==\d+\.\d+\.\d+ --hash=sha256:[0-9a-f]{64}$")
         with open(PR, encoding="utf-8") as f:
@@ -698,82 +731,110 @@ class PipWheels(unittest.TestCase):
 
 
 class PipWheelsRehearsal(unittest.TestCase):
-    """The steps' bash, run here: the stream jobs' key step, and the tests job's install out of a directory of wheels
-    built here, with pip reading no index, over a wheel whose bytes are pinned, one whose bytes are not, and none."""
+    """The steps' bash, run here: each stream key step with its TEMP link, and the tools installs out of
+    ~/.cache/pip-wheels with no link, with pip reading no index, over a wheel whose bytes are pinned, one whose bytes
+    are not, and none."""
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory(prefix="oft-pip-wheels-")
         self.addCleanup(self._tmp.cleanup)
         self.dir = self._tmp.name
+        self.home = os.path.join(self.dir, "home")
         self.temp = os.path.join(self.dir, "runner-temp")
-        self.wheels = os.path.join(self.temp, "pip-wheels")
-        os.makedirs(self.wheels)
+        self.wheels = os.path.join(self.home, ".cache", "pip-wheels")
+        os.makedirs(self.temp)
 
     def run_bash(self, run, **env):
         out = os.path.join(self.dir, "output")
         open(out, "w").close()
         done = subprocess.run(["bash", "-eo", "pipefail", "-c", run], capture_output=True, text=True, cwd=self.dir,
-                              env=child_environment(NO_HOME, RUNNER_TEMP=self.temp, GITHUB_OUTPUT=out, **env))
+                              env=child_environment(self.home, RUNNER_TEMP=self.temp, GITHUB_OUTPUT=out, **env))
         with open(out) as f:
             return done, dict(line.split("=", 1) for line in f.read().splitlines() if "=" in line)
 
-    def test_the_stream_key_is_uv_s_pin_and_the_lock_and_needs_both(self):
-        """The key step writes the workflow's UV_REQUIREMENT with one newline after it, the hash on a line of its own
-        after a backslash.  Every writer of that file writes these bytes, since each cache key holds the hash of that
-        file; and the write splits the value at its first and last space, so the value must stay two words, the pin and
-        one --hash, as the pattern below holds."""
-        run = named(UV_KEY_STEP, steps())["run"]
+    def test_each_stream_key_needs_the_pin_and_the_lock_and_links_the_base_scripts_folder(self):
+        """Every stream key writes the same key from uv's pin and the lock, and refuses an empty lock.  Each reader's
+        step makes ~/.cache/pip-wheels before it links $RUNNER_TEMP/pip-wheels there, so a miss leaves no dangling
+        link.  An occupied link name fails the step and keeps what was there.  The writer makes no TEMP link."""
         uv = yamlio.load_file(PR)["env"]["UV_REQUIREMENT"]
         lock = "0123456789abcdef" * 4
-        done, outputs = self.run_bash(run, LOCK=lock, UV_REQUIREMENT=uv)
-        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
-        with open(os.path.join(self.temp, "uv-requirement.txt")) as f:
-            pin = f.read()
-        self.assertRegex(pin, r"^uv==\d+\.\d+\.\d+ \\\n    --hash=sha256:[0-9a-f]{64}\n$")
-        self.assertEqual(outputs["key"],
-                         "pip-wheels-v1-py3.12-uv-%s-%s" % (hashlib.sha256(pin.encode()).hexdigest(), lock))
-        # hashFiles gives '' where neither file is: a key with no lock in it is refused
-        done, outputs = self.run_bash(run, LOCK="", UV_REQUIREMENT=uv)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("::error::", done.stdout)
-        self.assertNotIn("key", outputs)
+        for job in sorted(STREAM_JOBS | {CACHE_JOB}):
+            with self.subTest(job=job):
+                self.home = os.path.join(self.dir, job + "-home")
+                self.temp = os.path.join(self.dir, job + "-temp")
+                self.wheels = os.path.join(self.home, ".cache", "pip-wheels")
+                os.makedirs(self.temp)
+                run = named(UV_KEY_STEP, steps(job))["run"]
+                done, outputs = self.run_bash(run, LOCK=lock, UV_REQUIREMENT=uv)
+                self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+                with open(os.path.join(self.temp, "uv-requirement.txt")) as f:
+                    pin = f.read()
+                self.assertRegex(pin, r"^uv==\d+\.\d+\.\d+ \\\n    --hash=sha256:[0-9a-f]{64}\n$")
+                self.assertEqual(outputs["key"],
+                                 "pip-wheels-v1-py3.12-uv-%s-%s" % (hashlib.sha256(pin.encode()).hexdigest(), lock))
+                done, outputs = self.run_bash(run, LOCK="", UV_REQUIREMENT=uv)
+                self.assertEqual(1, done.returncode)
+                self.assertIn("::error::", done.stdout)
+                self.assertNotIn("key", outputs)
+                link = os.path.join(self.temp, "pip-wheels")
+                if job == CACHE_JOB:
+                    self.assertFalse(os.path.lexists(link))
+                    continue
+                self.assertTrue(os.path.islink(link))
+                self.assertTrue(os.path.isdir(link), "a miss must not leave a dangling link")
+                self.assertEqual(os.path.realpath(link), os.path.realpath(self.wheels))
+                os.unlink(link)
+                os.mkdir(link)
+                marker = os.path.join(link, "unowned")
+                with open(marker, "w") as f:
+                    f.write("do not replace")
+                done, _ = self.run_bash(run, LOCK=lock, UV_REQUIREMENT=uv)
+                self.assertNotEqual(0, done.returncode)
+                with open(marker) as f:
+                    self.assertEqual(f.read(), "do not replace")
 
-    def test_the_install_takes_the_pinned_wheel_and_refuses_any_other(self):
-        """The tests job's install step, into a directory of its own: the pinned wheel installs; another wheel's bytes
-        under its name fail the install, pip naming the hash, rather than anything being fetched; and no wheel at
-        all fails it too, since pip reads no index."""
+    def test_the_tools_installs_take_the_pinned_wheel_without_a_temp_link_and_refuse_any_other(self):
+        """The plan job's install from base/ and the tests job's from head/ read ~/.cache/pip-wheels directly: the
+        pinned wheel installs with no $RUNNER_TEMP/pip-wheels; other bytes under its name, or no wheel, fail."""
         if not pip_runs():
             self.skipTest("no pip beside this interpreter")
-        install = named("the tools' dependencies (PyYAML, idna), hash-pinned, at this change", steps("tests"))
         bin_dir = os.path.join(self.dir, "bin")
         os.makedirs(bin_dir)
         with open(os.path.join(bin_dir, "python"), "w") as f:
             f.write('#!/bin/sh\nexec "%s" "$@"\n' % sys.executable)
         os.chmod(os.path.join(bin_dir, "python"), 0o755)
         pinned = wheel(os.path.join(self.dir, "honest-1.0-py3-none-any.whl"), "honest")
-        requirements = os.path.join(self.dir, "head", "tools", "oft", "requirements.txt")
-        os.makedirs(os.path.dirname(requirements))
-        with open(requirements, "w") as f:
-            f.write("honest==1.0 --hash=sha256:%s\n" % sha256(pinned))
+        os.makedirs(self.wheels)
+        for side in ("head", "base"):
+            requirements = os.path.join(self.dir, side, "tools", "oft", "requirements.txt")
+            os.makedirs(os.path.dirname(requirements))
+            with open(requirements, "w") as f:
+                f.write("honest==1.0 --hash=sha256:%s\n" % sha256(pinned))
         placed = os.path.join(self.wheels, os.path.basename(pinned))
-        for case, source, code, said in (("the pinned wheel", pinned, 0, ""),
-                                         ("other bytes under its name", "other", 1, "DO NOT MATCH THE HASHES"),
-                                         ("no wheel", None, 1, "No matching distribution found for honest==1.0")):
-            with self.subTest(case=case):
-                site = os.path.join(self.dir, "site-" + str(code) + case.replace(" ", "-"))
-                if source == "other":
-                    wheel(placed, "honest", body="VALUE = 2\n")
-                elif source:
-                    shutil.copy(source, placed)
-                elif os.path.exists(placed):
-                    os.remove(placed)
-                done, _ = self.run_bash(install["run"], PATH=bin_dir + os.pathsep + os.environ["PATH"],
-                                        PIP_TARGET=site, PIP_CONFIG_FILE=os.devnull, PIP_NO_CACHE_DIR="1")
-                self.assertEqual(code, min(done.returncode, 1), done.stdout + done.stderr)
-                self.assertIn(said, done.stdout + done.stderr)
-                installed = sorted(n for n in os.listdir(site) if not n.endswith(".dist-info") and n != "__pycache__") \
-                    if os.path.isdir(site) else []
-                self.assertEqual(installed, ["honest.py"] if code == 0 else [], done.stdout + done.stderr)
+        for job in ("plan", "tests"):
+            job_steps = steps(job)
+            download = job_steps.index(named(TOOLS_DOWNLOAD, job_steps))
+            install = job_steps[PipWheels.first_install(job_steps, download)]
+            for case, source, code, said in (("the pinned wheel", pinned, 0, ""),
+                                             ("other bytes under its name", "other", 1, "DO NOT MATCH THE HASHES"),
+                                             ("no wheel", None, 1, "No matching distribution found for honest==1.0")):
+                with self.subTest(job=job, case=case):
+                    site = os.path.join(self.dir, "site-%s-%d%s" % (job, code, case.replace(" ", "-")))
+                    if source == "other":
+                        wheel(placed, "honest", body="VALUE = 2\n")
+                    elif source:
+                        shutil.copy(source, placed)
+                    elif os.path.exists(placed):
+                        os.remove(placed)
+                    done, _ = self.run_bash(install["run"], PATH=bin_dir + os.pathsep + os.environ["PATH"],
+                                            PIP_TARGET=site, PIP_CONFIG_FILE=os.devnull, PIP_NO_CACHE_DIR="1")
+                    self.assertEqual(code, min(done.returncode, 1), done.stdout + done.stderr)
+                    self.assertIn(said, done.stdout + done.stderr)
+                    installed = sorted(n for n in os.listdir(site)
+                                       if not n.endswith(".dist-info") and n != "__pycache__") \
+                        if os.path.isdir(site) else []
+                    self.assertEqual(installed, ["honest.py"] if code == 0 else [], done.stdout + done.stderr)
+                    self.assertFalse(os.path.lexists(os.path.join(self.temp, "pip-wheels")))
 
 
 # pr.yml's job that saves the entries above and the shellcheck tarball's in main's scope (tools/oft/README.md,
@@ -782,9 +843,6 @@ class PipWheelsRehearsal(unittest.TestCase):
 CACHE_JOB = "cache_in_main"
 TOOLS_DOWNLOAD = "the wheels tools/oft/requirements.txt pins, from PyPI, where no run kept them"
 STREAM_DOWNLOAD = "the wheels of uv and of the `ci` group, from PyPI, where no run kept them"
-# The second path at which cache_in_main keeps each set of wheels, under the same key: one that names no work folder
-# (tools/oft/README.md, "cache_in_main", THE SECOND PATH, says why).
-HOME_WHEELS = "~/.cache/pip-wheels"
 
 
 def plain(text):
@@ -805,22 +863,23 @@ def step_runs(step, steps, files=True):
 
 
 def writer_download(run):
-    """A reader's download RUN, once for each path whose own lookup missed, in the writer's one download step."""
+    """A reader's download RUN as cache_in_main's download step runs it: WHEELS_DIR emptied first, so that the entry
+    it saves holds this set's wheels alone, and the wheels written to WHEELS_DIR where a stream job writes them
+    through its link to it, TEMP_WHEELS_DIR, which cache_in_main does not make."""
     prelude = "set -euo pipefail\n" if run.startswith("set -euo pipefail\n") else ""
     body = run[len(prelude):]
-    return (prelude + 'if [ "$TEMP_HIT" != true ]; then\n' + textwrap.indent(body, "  ") + "fi\n"
-            + 'if [ "$HOME_HIT" != true ]; then\n  rm -rf ' + HOME_WHEELS + "\n"
-            + textwrap.indent(body.replace(WHEELS_DIR, HOME_WHEELS), "  ") + "fi\n")
+    return prelude + "rm -rf " + WHEELS_DIR + "\n" + body.replace(TEMP_WHEELS_DIR, WHEELS_DIR)
 
 
 class WheelsJob(unittest.TestCase):
     """pr.yml's cache_in_main job saves in main's scope, where a merge queue group reads them, each entry the jobs above
     restore and stream_tools' shellcheck tarball, on each push to main after lint passed or the plan was skipped
     (tools/oft/README.md, "cache_in_main", says why): under the keys and the paths of those jobs' restores, with their
-    downloads, on a miss alone, and as no verdict.  It keeps each set of wheels a second time, under the same key at
-    HOME_WHEELS, on a miss of its own lookup alone.  It sets cache-mode write, and the workflow's top sets read.  It
-    starts on no pull request and in no merge queue group, whatever the plan answers: in a group cluster_tests runs the
-    case, and required judges it.  This class holds that rule, with the rest of when the job starts."""
+    downloads, on a miss alone, and as no verdict.  Each wheel set has one entry at ~/.cache/pip-wheels, saved on a
+    miss of its own restore, whatever the other set's restore found.  It sets cache-mode write, and the workflow's top
+    sets read.  It starts on no pull request and
+    in no merge queue group, whatever the plan answers: in a group cluster_tests runs the case, and required
+    judges it.  This class holds that rule, with the rest of when the job starts."""
 
     def setUp(self):
         self.jobs = helpers.with_scripts(yamlio.load_file(PR))["jobs"]
@@ -832,10 +891,6 @@ class WheelsJob(unittest.TestCase):
 
     def cache(self, kind, job_steps=None):
         return [s for _i, s in wheel_caches(self.steps if job_steps is None else job_steps, kind)]
-
-    def home(self, kind):
-        """The job's restores or saves (kind) of the wheels at HOME_WHEELS."""
-        return [s for _i, s in wheel_caches(self.steps, kind, HOME_WHEELS)]
 
     def runs(self, event, ref="refs/heads/main", commits=(), plan="success", lint="success", answers=None,
              cancelled=False):
@@ -849,29 +904,25 @@ class WheelsJob(unittest.TestCase):
                         {"event_name": event, "ref": ref, "event": {"commits": listed}})
 
     def test_it_asks_for_the_keys_and_the_path_the_jobs_that_restore_ask_for(self):
-        """The key each job required reads asks for, at the pushed commit, and the same path: actions/cache versions an
-        entry by its path as well as its key, so another path would save an entry no job restores.  The stream key is
-        the stream jobs' key step, by the same text but its comment.  Each set's second entry, at HOME_WHEELS, asks for
-        that set's key."""
+        """Each set's restore and save use the readers' path and key, so the entry it saves is the one they restore.
+        The stream key is the seven stream jobs' key, each made from the same files under its own checkout
+        (PipWheelsRehearsal runs every key step and compares the keys)."""
         mine = self.cache("restore")
+        self.assertEqual(len(mine), 2)
         self.assertEqual([s["with"]["path"] for s in mine + self.cache("save")], [PIP_WHEELS] * 4)
-        home = self.home("restore")
-        self.assertEqual([s["with"]["path"] for s in home + self.home("save")], [HOME_WHEELS] * 4)
-        self.assertEqual([s["with"]["key"] for s in home], [s["with"]["key"] for s in mine])
         installed = installing(self.jobs)
         theirs = {plain(self.cache("restore", job_steps)[0]["with"]["key"]) for job_steps in installed.values()}
         self.assertEqual(len(theirs), 2, theirs)
-        self.assertEqual(sorted(plain(s["with"]["key"]) for s in mine), sorted(theirs))
-        key_step = self.named(UV_KEY_STEP)
-        stream = {name: self.named(UV_KEY_STEP, job_steps) for name, job_steps in installed.items()
-                  if any(s.get("name") == UV_KEY_STEP for s in job_steps)}
-        self.assertEqual(set(stream), STREAM_JOBS)
-
-        def compared(s):
-            return s["id"], uncommented(s["run"]), plain(s["env"]["LOCK"])
-        for name, theirs_step in stream.items():
+        self.assertEqual({plain(s["with"]["key"]) for s in mine}, theirs)
+        stream_key = plain(mine[1]["with"]["key"])
+        stream = {name for name, job_steps in installed.items()
+                  if plain(self.cache("restore", job_steps)[0]["with"]["key"]) == stream_key}
+        self.assertEqual(stream, STREAM_JOBS)
+        self.assertIn("plan", set(installed) - stream)
+        for name in sorted(stream):
             with self.subTest(job=name):
-                self.assertEqual(compared(key_step), compared(theirs_step))
+                self.assertEqual(plain(named(UV_KEY_STEP, installed[name])["env"]["LOCK"]),
+                                 plain(self.named(UV_KEY_STEP)["env"]["LOCK"]))
 
     def test_it_keeps_the_shellcheck_tarball_under_stream_tools_key_and_path_with_that_job_s_download(self):
         """stream_tools' key step but its comments; a lookup-only restore under that job's key and path; that job's
@@ -891,13 +942,10 @@ class WheelsJob(unittest.TestCase):
         self.assertEqual([self.steps.index(s) for s in (key, restore, download, save)],
                          list(range(self.steps.index(key), self.steps.index(key) + 4)))
 
-    def test_on_a_miss_it_downloads_as_those_jobs_do_and_keeps_each_entry_to_its_own_wheels(self):
-        """Each download is the text the jobs that restore that entry run on a miss, in a block for each path
-        (writer_download), and each of those jobs is compared: the stream's download with stream_tools',
-        stream_outside_tests', stream_alone_tests', stream_whole_tree_tests' and cluster_tests', and the tools' with
-        every other job that installs, plan's among them.  Each path's lookup comes before the download and its save
-        after it.  The tools' saves come before the stream's key, and the old directory is emptied only on an old
-        miss before the stream's download, so that each entry holds what such a job's download leaves."""
+    def test_on_a_miss_it_downloads_as_those_jobs_do(self):
+        """Each download is the text the jobs that restore that entry run on a miss, as this job runs it
+        (writer_download), and each of those jobs is compared: the stream's download with that of each job of
+        STREAM_JOBS, and the tools' with every other job that installs, plan's among them."""
         installed = installing(self.jobs)
         tools_key, stream_key = (plain(s["with"]["key"]) for s in self.cache("restore"))
         restoring = {key: {name for name, job_steps in installed.items()
@@ -911,178 +959,187 @@ class WheelsJob(unittest.TestCase):
                     with self.subTest(job=name, step=download):
                         self.assertEqual(plain(self.named(download)["run"]),
                                          plain(writer_download(self.named(download, job_steps)["run"])))
-        self.assertEqual(compared[STREAM_DOWNLOAD], STREAM_JOBS)
         self.assertEqual(compared, {TOOLS_DOWNLOAD: restoring[tools_key], STREAM_DOWNLOAD: restoring[stream_key]})
-        self.assertIn("plan", compared[TOOLS_DOWNLOAD])
-        self.assertEqual(restoring[tools_key] | restoring[stream_key], set(installed))
-        restores, saves = self.cache("restore"), self.cache("save")
-        lookups, kept = self.home("restore"), self.home("save")
-        at = self.steps.index(restores[0])
-        empty = self.named("an empty directory for the wheels of uv and of the `ci` group, as each job that downloads "
-                           "them starts with")
-        self.assertEqual(self.steps[at:at + 12],
-                         [restores[0], lookups[0], self.named(TOOLS_DOWNLOAD), saves[0], kept[0],
-                          self.named(UV_KEY_STEP), restores[1], lookups[1], empty,
-                          self.named(STREAM_DOWNLOAD), saves[1], kept[1]])
-        self.assertEqual(empty["run"].strip(), "rm -rf %s" % WHEELS_DIR)
+
+    def check_writer_hits(self, job_steps):
+        """Run the wheel steps with each set independently hit or missed, and inspect each saved entry."""
+        restores = self.cache("restore")
+        first = self.steps.index(restores[0])
+        install = self.named("pytest, pinned and hashed, as the stream_tools job installs it")
+        last = self.steps.index(install)
+        for tools_hit, stream_hit in itertools.product(("true", "", "false"), repeat=2):
+            with tempfile.TemporaryDirectory(prefix="oft-writer-wheels-") as root:
+                home, temp, bin_dir = (os.path.join(root, n) for n in ("home", "temp", "bin"))
+                canonical = os.path.join(home, ".cache", "pip-wheels")
+                for path in (canonical, temp, bin_dir):
+                    os.makedirs(path)
+                open(os.path.join(canonical, "stale.whl"), "w").close()
+                fixtures = {}
+                for name in ("honest", "uv", "pytest"):
+                    path = wheel(os.path.join(root, name + "-1.0-py3-none-any.whl"), name)
+                    fixtures[name] = (path, sha256(path))
+                requirements = os.path.join(root, "head", "tools", "oft", "requirements.txt")
+                os.makedirs(os.path.dirname(requirements))
+                with open(requirements, "w") as f:
+                    f.write("honest==1.0 --hash=sha256:%s\n" % fixtures["honest"][1])
+                export = os.path.join(root, "export")
+                with open(export, "w") as f:
+                    f.write("pytest==1.0 --hash=sha256:%s\n" % fixtures["pytest"][1])
+                calls = os.path.join(root, "calls")
+                with open(os.path.join(bin_dir, "python"), "w") as f:
+                    f.write("#!%s\n" % sys.executable + textwrap.dedent('''\
+                        import glob, hashlib, os, re, shutil, sys
+                        args = sys.argv[1:]
+                        if args == ["-m", "pytest", "--version"]:
+                            print("pytest 1.0")
+                            raise SystemExit(0)
+                        assert args[:2] == ["-m", "pip"], args
+                        assert "--require-hashes" in args and "--only-binary=:all:" in args, args
+                        req = args[args.index("-r") + 1]
+                        if args[2] == "download":
+                            dest = args[args.index("-d") + 1]
+                            os.makedirs(dest, exist_ok=True)
+                        else:
+                            assert args[2] == "install" and "--no-index" in args, args
+                            dest = args[args.index("--find-links") + 1]
+                            assert dest == os.path.join(os.environ["HOME"], ".cache", "pip-wheels"), dest
+                        with open(req) as inp:
+                            text = inp.read().replace("\\\\\\n", " ")
+                        pins = re.findall(r"(\\w+)==1\\.0\\s+--hash=sha256:([0-9a-f]{64})", text)
+                        assert pins, text
+                        for name, digest in pins:
+                            source = glob.glob(os.path.join(os.environ["FIXTURES"], name + "-*.whl"))[0]
+                            assert hashlib.sha256(open(source, "rb").read()).hexdigest() == digest
+                            if args[2] == "download":
+                                shutil.copy(source, dest)
+                                with open(os.environ["CALLS"], "a") as out:
+                                    out.write(name + "\\n")
+                            else:
+                                placed = os.path.join(dest, os.path.basename(source))
+                                assert hashlib.sha256(open(placed, "rb").read()).hexdigest() == digest
+                        '''))
+                with open(os.path.join(bin_dir, "uv"), "w") as f:
+                    f.write('#!/bin/bash\n[ "$1" = export ] && [[ " $* " = *" --locked "* ]] || exit 2\n'
+                            'while [ "$1" != --output-file ]; do shift; done\ncp "$EXPORT" "$2"\n')
+                for program in ("python", "uv"):
+                    os.chmod(os.path.join(bin_dir, program), 0o755)
+                output = os.path.join(temp, "output")
+                env = child_environment(home, RUNNER_TEMP=temp, GITHUB_OUTPUT=output, FIXTURES=root, EXPORT=export,
+                                        CALLS=calls, PATH=bin_dir + os.pathsep + os.environ["PATH"],
+                                        UV_REQUIREMENT="uv==1.0 --hash=sha256:" + fixtures["uv"][1])
+                lock = "ab" * 32
+                scope = {"steps": {}, "runner": {"temp": temp}}
+                functions = {"hashFiles": lambda *paths: lock}
+                saved = {}
+                for s in job_steps[first:last + 1]:
+                    if "shellcheck" in s.get("id", "") or "shellcheck" in s.get("name", ""):
+                        continue
+                    if not step_runs(s, scope["steps"]):
+                        continue
+                    uses = s.get("uses", "")
+                    if uses.startswith("actions/cache/"):
+                        given = s["with"]
+                        path = gh_value(given["path"], scope, functions)
+                        path = os.path.join(home, path[2:]) if path.startswith("~/") else path
+                        self.assertEqual(path, canonical)
+                        key = gh_value(given["key"], scope, functions)
+                        if "/restore@" in uses:
+                            stream = key.startswith("pip-wheels-v1-py3.12-uv-")
+                            hit = stream_hit if stream else tools_hit
+                            scope["steps"][s["id"]] = {"outputs": {"cache-hit": hit, "cache-primary-key": key}}
+                            if hit == "true" and not given.get("lookup-only"):
+                                os.makedirs(path, exist_ok=True)
+                                for name in ("uv", "pytest") if stream else ("honest",):
+                                    shutil.copy(fixtures[name][0], path)
+                        else:
+                            saved[key] = sorted(os.listdir(path))
+                    elif "run" in s:
+                        open(output, "w").close()
+                        own = {k: gh_value(v, scope, functions) for k, v in s.get("env", {}).items()}
+                        done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", s["run"]],
+                                              cwd=root, env=dict(env, **own), capture_output=True, text=True, timeout=10)
+                        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                        if s.get("id"):
+                            with open(output) as f:
+                                scope["steps"][s["id"]] = {"outputs": dict(line.rstrip().split("=", 1)
+                                                                         for line in f if "=" in line)}
+                tools_key, stream_key = [scope["steps"][s["id"]]["outputs"]["cache-primary-key"] for s in restores]
+                self.assertNotEqual(tools_key, stream_key)
+                expected, downloaded = {}, []
+                for key, hit, names in ((tools_key, tools_hit, ("honest",)),
+                                        (stream_key, stream_hit, ("uv", "pytest"))):
+                    if hit != "true":
+                        expected[key] = sorted(os.path.basename(fixtures[name][0]) for name in names)
+                        downloaded.extend(names)
+                self.assertEqual(saved, expected, (tools_hit, stream_hit))
+                with open(calls) if os.path.isfile(calls) else open(os.devnull) as f:
+                    self.assertEqual(f.read().splitlines(), downloaded, (tools_hit, stream_hit))
+                self.assertFalse(os.path.lexists(os.path.join(temp, "pip-wheels")))
+
+    def test_the_downloads_and_saves_obey_each_sets_own_miss_and_isolate_the_wheels(self):
+        """Over each set's hit and miss: a set downloads and saves on its own miss alone, each saved entry holds its
+        own wheels and no stale file or other set's wheel, and the case's pytest installs out of ~/.cache/pip-wheels.
+        Controls fail the rehearsal: a download that reads the other set's restore, a download that does not empty the
+        folder first, and a case install that reads the TEMP folder, which cache_in_main no longer makes."""
+        self.check_writer_hits(self.steps)
+        for name, own, other in ((TOOLS_DOWNLOAD, "tools_wheels", "stream_wheels"),
+                                  (STREAM_DOWNLOAD, "stream_wheels", "tools_wheels")):
+            target = self.named(name)
+            mutations = (dict(target, **{"if": target["if"].replace(own, other)}),
+                         dict(target, run=target["run"].replace("rm -rf " + PIP_WHEELS, ":")))
+            for mutation in mutations:
+                with self.subTest(step=name, mutation=mutation):
+                    changed = [mutation if s is target else s for s in self.steps]
+                    with self.assertRaises(AssertionError):
+                        self.check_writer_hits(changed)
+        target = self.named("pytest, pinned and hashed, as the stream_tools job installs it")
+        mutation = dict(target, run=target["run"].replace(PIP_WHEELS, TEMP_WHEELS_DIR))
+        with self.assertRaises(AssertionError):
+            self.check_writer_hits([mutation if s is target else s for s in self.steps])
 
     def test_it_saves_an_entry_only_where_main_s_scope_has_none(self):
-        """Each save runs on its own lookup's miss alone.  The tools' restores, the stream's home restore and the
-        tarball's restore only ask; the stream's old restore takes the wheels for the case's pytest.  A download step
-        runs where either path's lookup missed, and its script reads both answers (the rehearsal below).  The stream's
-        old emptying step runs on the old miss alone, as before the second path.  A miss is '' or 'false', never
-        'true'.  No step's if: reads the event: the job's if: holds it to a push to main."""
+        """Each save and download uses its own miss, never the other set's result; a miss is '' or 'false'.  The
+        steps from the tools' lookup to the tarball's save run in this order.  No step's if: reads the event: the
+        job's if: holds it to a push to main."""
         self.assertEqual([s.get("name") for s in self.steps if "github." in str(s.get("if", ""))], [])
         restores, saves = self.cache("restore"), self.cache("save")
-        lookups, kept = self.home("restore"), self.home("save")
-        key, lookup, download = (step(i, CACHE_JOB) for i in ("shellcheck_key", "shellcheck_restore", "shellcheck"))
-        tarball_save = cache_step("save", CACHE_JOB)
-        empty = self.named("an empty directory for the wheels of uv and of the `ci` group, as each job that downloads "
-                           "them starts with")
+        lookup = step("shellcheck_restore", CACHE_JOB)
         self.assertEqual([s["with"].get("lookup-only") for s in restores + [lookup]], [True, None, True])
         self.assertEqual([s["with"]["key"] for s in saves],
                          ["${{ steps.%s.outputs.cache-primary-key }}" % s["id"] for s in restores])
+        tarball_save = cache_step("save", CACHE_JOB)
         at, end = self.steps.index(restores[0]), self.steps.index(tarball_save)
+        self.assertEqual([restores[0], self.named(TOOLS_DOWNLOAD), saves[0], self.named(UV_KEY_STEP), restores[1],
+                          self.named(STREAM_DOWNLOAD), saves[1], step("shellcheck_key", CACHE_JOB), lookup,
+                          step("shellcheck", CACHE_JOB), tarball_save], self.steps[at:end + 1])
         for tools_hit, stream_hit, tarball_hit in itertools.product(("true", "", "false"), repeat=3):
-            for tools_home, stream_home in itertools.product(("true", "", "false"), repeat=2):
-                outputs = {"pip_wheels_key": {"outputs": {"key": "k"}},
-                           "shellcheck_key": {"outputs": {"key": "s"}},
-                           restores[0]["id"]: {"outputs": {"cache-hit": tools_hit}},
-                           lookups[0]["id"]: {"outputs": {"cache-hit": tools_home}},
-                           restores[1]["id"]: {"outputs": {"cache-hit": stream_hit}},
-                           lookups[1]["id"]: {"outputs": {"cache-hit": stream_home}},
-                           lookup["id"]: {"outputs": {"cache-hit": tarball_hit}}}
-                want = [(restores[0], True), (lookups[0], True),
-                        (self.named(TOOLS_DOWNLOAD), tools_hit != "true" or tools_home != "true"),
-                        (saves[0], tools_hit != "true"), (kept[0], tools_home != "true"),
-                        (self.named(UV_KEY_STEP), True), (restores[1], True), (lookups[1], True),
-                        (empty, stream_hit != "true"),
-                        (self.named(STREAM_DOWNLOAD), stream_hit != "true" or stream_home != "true"),
-                        (saves[1], stream_hit != "true"), (kept[1], stream_home != "true"),
-                        (key, True), (lookup, True),
-                        (download, tarball_hit != "true"), (tarball_save, tarball_hit != "true")]
-                self.assertEqual([s for s, _ in want], self.steps[at:end + 1])
-                for s, runs in want:
-                    with self.subTest(step=s.get("name"), tools_hit=tools_hit, tools_home=tools_home,
-                                      stream_hit=stream_hit, stream_home=stream_home, tarball_hit=tarball_hit):
-                        self.assertIs(step_runs(s, outputs), runs)
-
-    def test_it_keeps_each_set_a_second_time_at_a_path_that_names_no_work_folder(self):
-        """Each set adds a lookup-only restore at HOME_WHEELS, just after its old restore, and a save there just after
-        its old save.  They use the same key and action pin as the old path.  Both hit values reach the existing
-        download step through env, not script interpolation.  Its two blocks are the reader's download text, each
-        under its own miss guard (the test above compares every reader), with the home folder emptied first.  No
-        inline run step is added: rule 16 of OSSV-276's CI rules.  The job sets cache-mode write (the test below), so
-        a restore of HOME_WHEELS has a writer (test_cache_mode.py, T9)."""
-        restores, saves = self.cache("restore"), self.cache("save")
-        lookups, kept = self.home("restore"), self.home("save")
-        self.assertEqual([len(found) for found in (restores, saves, lookups, kept)], [2] * 4)
-        for restore, save, lookup, keep, name in zip(restores, saves, lookups, kept,
-                                                    (TOOLS_DOWNLOAD, STREAM_DOWNLOAD)):
-            with self.subTest(entry=lookup["id"]):
-                self.assertEqual(self.steps[self.steps.index(restore) + 1], lookup)
-                self.assertEqual(self.steps[self.steps.index(save) + 1], keep)
-                self.assertEqual((lookup["uses"], lookup.get("if")), (restore["uses"], restore.get("if")))
-                self.assertEqual(lookup["with"],
-                                 {"path": HOME_WHEELS, "key": restore["with"]["key"], "lookup-only": True})
-                self.assertEqual(keep["uses"], save["uses"])
-                self.assertEqual(keep["with"], {"path": HOME_WHEELS,
-                                                "key": "${{ steps.%s.outputs.cache-primary-key }}" % lookup["id"]})
-                self.assertEqual(self.named(name)["env"],
-                                 {"TEMP_HIT": "${{ steps.%s.outputs.cache-hit }}" % restore["id"],
-                                  "HOME_HIT": "${{ steps.%s.outputs.cache-hit }}" % lookup["id"]})
-        self.assertEqual([s["name"] for s in self.steps if "run" in s],
-                         [TOOLS_DOWNLOAD, UV_KEY_STEP,
-                          "an empty directory for the wheels of uv and of the `ci` group, as each job that downloads "
-                          "them starts with", STREAM_DOWNLOAD,
-                          "the key of the pinned shellcheck tarball",
-                          "the pinned shellcheck tarball, from github.com, where no run kept it",
-                          "pytest, pinned and hashed, as the stream_tools job installs it",
-                          "the wheels tools/oft/requirements.txt pins install for every image's Python, from PyPI"])
-
-    def check_download_misses(self, run, reference):
-        """Run the writer's RUN over both hits and misses.  REFERENCE is a reader's download of this set."""
-        for temp_hit, home_hit in itertools.product(("true", "", "false"), repeat=2):
-            with tempfile.TemporaryDirectory(prefix="oft-writer-wheels-") as root:
-                home, temp, bin_dir = (os.path.join(root, n) for n in ("home", "temp", "bin"))
-                paths = (os.path.join(temp, "pip-wheels"), os.path.join(home, ".cache", "pip-wheels"))
-                for path in (*paths, bin_dir):
-                    os.makedirs(path)
-                for path in paths:
-                    open(os.path.join(path, "before"), "w").close()
-                log = os.path.join(root, "calls")
-                # Stand-ins record every argument, and create a wheel only where pip download was asked to put it.
-                for program in ("python", "uv"):
-                    path = os.path.join(bin_dir, program)
-                    with open(path, "w") as f:
-                        f.write('#!/bin/bash\nprintf "%s\\n" "${0##*/} $*" >> "$CALLS"\n'
-                                'while [ "$#" -gt 0 ]; do\n'
-                                '  if [ "$1" = -d ]; then mkdir -p "$2"; touch "$2/downloaded"; fi\n'
-                                '  shift\n'
-                                'done\n')
-                    os.chmod(path, 0o755)
-                env = child_environment(home, RUNNER_TEMP=temp, TEMP_HIT=temp_hit, HOME_HIT=home_hit, CALLS=log,
-                                        PATH=bin_dir + os.pathsep + os.environ["PATH"])
-
-                def calls(script):
-                    open(log, "w").close()
-                    done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
-                                          cwd=root, env=env, capture_output=True, text=True, timeout=10)
-                    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-                    with open(log) as f:
-                        return f.read().splitlines()
-
-                actual = calls(run)
-                want = []
-                if temp_hit != "true":
-                    want += calls(reference)
-                if home_hit != "true":
-                    want += calls(reference.replace(WHEELS_DIR, HOME_WHEELS))
-                self.assertEqual([plain(line) for line in actual], [plain(line) for line in want], (temp_hit, home_hit))
-                self.assertTrue(os.path.isfile(os.path.join(paths[0], "before")))
-                self.assertEqual(os.path.isfile(os.path.join(paths[1], "before")), home_hit == "true",
-                                 (temp_hit, home_hit))
-
-    def test_the_download_script_fills_each_folder_on_its_own_miss_alone(self):
-        """Drive both answers through the step's own bash.  No pip or uv is run: stand-ins record their arguments.
-        A control removes the old-miss guard, so a home miss alone also downloads into the old folder; the same
-        rehearsal must reject it.  Controls for the other guard and for the home emptying must fail too."""
-        installed = installing(self.jobs)
-        for name in (TOOLS_DOWNLOAD, STREAM_DOWNLOAD):
-            reference = next(self.named(name, s)["run"] for s in installed.values()
-                             if any(step.get("name") == name for step in s))
-            run = self.named(name)["run"]
-            with self.subTest(step=name):
-                self.check_download_misses(run, reference)
-                for line in ('if [ "$TEMP_HIT" != true ]; then', 'if [ "$HOME_HIT" != true ]; then'):
-                    self.assertEqual(run.count(line), 1)
-                    with self.assertRaises(AssertionError):
-                        self.check_download_misses(run.replace(line, "if true; then"), reference)
-                with self.assertRaises(AssertionError):
-                    self.check_download_misses(run.replace("rm -rf " + HOME_WHEELS, "true"), reference)
+            outputs = {"pip_wheels_key": {"outputs": {"key": "k"}},
+                       "shellcheck_key": {"outputs": {"key": "s"}},
+                       restores[0]["id"]: {"outputs": {"cache-hit": tools_hit}},
+                       restores[1]["id"]: {"outputs": {"cache-hit": stream_hit}},
+                       lookup["id"]: {"outputs": {"cache-hit": tarball_hit}}}
+            for s, runs in ((self.named(TOOLS_DOWNLOAD), tools_hit != "true"), (saves[0], tools_hit != "true"),
+                            (self.named(STREAM_DOWNLOAD), stream_hit != "true"), (saves[1], stream_hit != "true"),
+                            (step("shellcheck", CACHE_JOB), tarball_hit != "true"),
+                            (cache_step("save", CACHE_JOB), tarball_hit != "true")):
+                with self.subTest(step=s.get("name"), tools_hit=tools_hit, stream_hit=stream_hit,
+                                  tarball_hit=tarball_hit):
+                    self.assertIs(step_runs(s, outputs), runs)
 
     def test_a_tree_without_the_stream_s_lock_saves_no_stream_or_tarball_entry_and_runs_no_case(self):
-        """The public repository's tree has no dev/stream/: the key step, which fails where there is no lock, does not
-        run, and no step after it runs, whatever a hit would say: the stream entry's restore, emptying, download and
-        save, its two uses: steps at HOME_WHEELS, the tarball's four steps (the stream_tools job that reads that entry
-        runs where dev/stream/ is), and the case's two.  The tools' entry is saved as anywhere else, at both paths."""
+        """The public tree has no stream lock: only the tools entry is looked up, downloaded and saved."""
         key_step = self.named(UV_KEY_STEP)
         self.assertIs(step_runs(key_step, {}, files=False), False)
         self.assertIs(step_runs(key_step, {}), True)
-        after = self.steps[self.steps.index(key_step) + 1:]
-        self.assertEqual(len(after), 12)
-        for s in after:
+        for s in self.steps[self.steps.index(key_step) + 1:]:
             for hit in ("true", "", "false"):
                 with self.subTest(step=s.get("name"), hit=hit):
                     self.assertIs(step_runs(s, {"pip_wheels_key": {"outputs": {}}, "shellcheck_key": {"outputs": {}},
                                                 "stream_wheels": {"outputs": {"cache-hit": hit}},
-                                                "stream_wheels_home": {"outputs": {"cache-hit": hit}},
                                                 "shellcheck_restore": {"outputs": {"cache-hit": hit}}},
                                             files=False), False)
         for s in self.steps[:self.steps.index(key_step)]:
-            self.assertNotIn("pip_wheels_key", s.get("if", ""))
-            self.assertIs(step_runs(s, {"tools_wheels": {"outputs": {}}, "tools_wheels_home": {"outputs": {}}},
-                                    files=False), True)
+            self.assertIs(step_runs(s, {"tools_wheels": {"outputs": {}}}, files=False), True)
 
     def test_it_starts_on_each_push_to_main_after_lint_or_a_skipped_plan(self):
         """It saves on each push to main that reaches it, so that an entry GitHub evicted is saved again, and it runs
@@ -1120,12 +1177,33 @@ class WheelsJob(unittest.TestCase):
         sets cache-mode write, so that its saves are not refused under the workflow's read (test_cache_mode.py holds
         its `if:` to a push to main).  Its token reads the tree and nothing more (the cache saves with the runner's
         own token), and it runs on a runner a job that restores these entries runs on (tools/oft/README.md,
-        "cache_in_main", says how that runner's runner.temp was found to be the others')."""
+        "cache_in_main", Which runner)."""
         self.assertEqual(self.job["needs"], ["plan", "lint"])
         self.assertNotIn(CACHE_JOB, self.jobs["required"]["needs"])
         self.assertEqual(self.job["cache-mode"], "write")
         self.assertEqual(self.job["permissions"], {"contents": "read"})
         self.assertIn(self.job["runs-on"], {self.jobs[name]["runs-on"] for name in installing(self.jobs)})
+
+    def test_its_checkout_is_the_files_the_case_reads_and_they_import_the_case_s_module(self):
+        """The job's sparse checkout is helpers.IMAGE_WHEELS_READS, no more and no less, and a tree that holds those
+        files alone imports dev/stream/bin/test_ossv_n6.py, as pytest's collection of the case does first: a file the
+        module reads when it is imported and the checkout lacks fails the case at collection on every push to main
+        (the build cluster's job script, which RUNS reads, did so in push run 47468723323; Dispatch issue OSSV-1029,
+        R8).  A released tree cuts dev/stream/, so there the import is skipped."""
+        [checkout] = [s for s in self.steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+        self.assertEqual(set(checkout["with"]["sparse-checkout"].split()),
+                         {"/" + p for p in helpers.IMAGE_WHEELS_READS})
+        if not os.path.isdir(os.path.join(REPO, "dev", "stream")):
+            self.skipTest("no dev/stream/ in this tree: a released tree cuts dev/stream/")
+        with tempfile.TemporaryDirectory() as tree:
+            for rel in helpers.IMAGE_WHEELS_READS:
+                os.makedirs(os.path.dirname(os.path.join(tree, rel)), exist_ok=True)
+                shutil.copy2(os.path.join(REPO, rel), os.path.join(tree, rel))
+            module = os.path.join(tree, "dev", "stream", "bin", "test_ossv_n6.py")
+            p = subprocess.run([sys.executable, "-I", "-B", "-c", "import runpy, sys; runpy.run_path(sys.argv[1])",
+                                module], capture_output=True, text=True, cwd=os.path.dirname(module),
+                               env=child_environment(NO_HOME), timeout=120)
+            self.assertEqual(p.returncode, 0, p.stderr[-2000:])
 
 
 if __name__ == "__main__":

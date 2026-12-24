@@ -152,7 +152,9 @@ def private(p):
 
 # the lint checkout without the proof libraries (pr.yml's lint job), the patterns the base's tree is read under
 SPARSE = ("/*", "!/proofs/*/*/lib/*", "/proofs/*/*/lib/dune", "/proofs/*/*/lib/Instances/",
-          "!/projects/*/*/proofs/lib/*", "/projects/*/*/proofs/lib/dune", "/projects/*/*/proofs/lib/Instances/")
+          "/proofs/*/*/lib/top-lemmas.txt", "/proofs/*/*/lib/dependencies.yaml",
+          "!/projects/*/*/proofs/lib/*", "/projects/*/*/proofs/lib/dune", "/projects/*/*/proofs/lib/Instances/",
+          "/projects/*/*/proofs/lib/top-lemmas.txt", "/projects/*/*/proofs/lib/dependencies.yaml")
 
 
 FORMAT = git("rev-parse", "--show-object-format").strip().decode()
@@ -338,12 +340,12 @@ if lines:
         summary.write("### the name scan left out each project the release holds whole\n\n")
         summary.writelines(lines)
 # The texts of the cut this scan reads go into the scan's repository first, so that only a blob of a tree can be
-# missing.  The merge group's lint checks the whole tree out, so there none is.  A pull request's lint can check out
-# the tree without the proof libraries (pr.yml's lint job, lint_files_left_out), a `blob:none` clone.  There
-# lint-left-out.sh checks out each left-out file that differs from the base, and this step does not run after that
-# step fails.  So a missing blob here is that of a left-out file that this change does not touch.  This step reads
-# such a file only when the change makes the release carry it (a file of a project the change makes public, say).
-# This step fetches such a blob itself, as its verdict must not rest on which files lint-left-out.sh fetched.  The
+# missing.  pr.yml runs this step in its lint_records job (Dispatch issue OSSV-1029), whose head/ is a `blob:none`
+# clone without the proof libraries, in a pull request's run and in a merge queue group alike, after the job's left-out
+# step, lint's lint-left-out.sh, which checks out each file of them that differs from the base.  So a missing blob here
+# is that of a file of the proof libraries that does not differ from the base, one this change does not touch.  This
+# step reads such a file only when the change makes the release carry it (a file of a project the change makes public,
+# say).  This step fetches such a blob itself, as its verdict must not rest on which files another step fetched.  The
 # missing blobs are fetched from origin in one request, with no retry, as a retry's waits would spend the cap.  A blob
 # that is missing all the same is a file no scan would read, so it is UNKNOWN here rather than a file passed unread.
 store(list(dict.fromkeys(o for m, o in wanted.values() if o in texts)))

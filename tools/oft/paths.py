@@ -161,6 +161,10 @@ TABLE = [
     # a build's symbol fact, which `oft symbols` reads from its unstripped twin: symbols/<build>.tsv, for a build
     # harness.yaml publishes (lint, paths), of the binary it pins (lint, schema)
     ("facts", "projects/{project}/{harness}/symbols/*.tsv"),
+    # a whole program's shape files, the Rocq definitions of its until-stopped statements' shape (OSSV-976's kind doc,
+    # section 3(c)): a fact, since they fix what its statements mean, so only a release pull request changes one, and
+    # only a whole program whose proof library names the model holds them (lint, paths)
+    ("facts", "projects/{project}/{harness}/shape/*.v"),
     # a build's line fact, which `oft lines` writes from its unstripped twin and line table, in a release pull request:
     # lines/<build>.tsv, for a build without UBSan harness.yaml publishes (lint, paths), of the binary it pins (lint,
     # schema); the statements part of `oft check` reads it, in the tool check of live: code (binary_code)
@@ -180,7 +184,7 @@ TABLE = [
     ("gen", "projects/{project}/{harness}/README.md"),
     ("gen", "projects/{project}/{harness}/dune"),
     ("gen", "projects/{project}/{harness}/Images.v"),
-    # each build's functions by name, from its symbol fact, for a fuzz target with one (templates/Symbols.v.tmpl)
+    # each build's functions by name, from its symbol fact, for a unit with one (templates/Symbols.v.tmpl)
     ("gen", "projects/{project}/{harness}/Symbols.v"),
     ("gen", "projects/{project}/{harness}/Statements.v"),
     # a scripted driver's halts shapes split at the counting bit, for a fuzz target with one (shapes.SPLIT_SHAPES,
@@ -212,6 +216,12 @@ TABLE = [
     # a harness's proof library, shared by its proofs and compiled once (<namespace>.Proofs.<p>.<h>.lib)
     ("contrib", "proofs/{project}/{harness}/lib/**/*.v"),
     ("contrib", "projects/{project}/{harness}/proofs/lib/**/*.v"),
+    # a whole program's list of the top lemmas of its proof library, which oft check audits (lemmas.py), and the file
+    # that names the library's dependencies
+    ("contrib", "proofs/{project}/{harness}/lib/top-lemmas.txt"),
+    ("contrib", "projects/{project}/{harness}/proofs/lib/top-lemmas.txt"),
+    ("contrib", "proofs/{project}/{harness}/lib/dependencies.yaml"),
+    ("contrib", "projects/{project}/{harness}/proofs/lib/dependencies.yaml"),
     # the build record of the binaries a harness's proofs are about: what built them is recipe/ (the slice of the recipe
     # that built them) or port/ (the OSS Verify port's project directory and the manifest its tools/check wrote)
     ("contrib", "proofs/{project}/{harness}/provenance/PROVENANCE.yaml"),
@@ -284,7 +294,7 @@ IGNORED_PATTERNS = ("projects/*/bin/**", "projects/*/unpatched-bin/**", "finding
 _NOT_A_NAME = {"README.md", "project.yaml", "harness.yaml", "dune", "images", "source", "bin",
                "Images.v", "Symbols.v", "Statements.v", "ScriptedShapes.v", "Characterise.v", "Distribution.v", "lib",
                "provenance",
-               "patches", "unpatched-bin", "unpatched.yaml"}
+               "patches", "unpatched-bin", "unpatched.yaml", "shape"}
 
 
 def _segment(seg, seen):

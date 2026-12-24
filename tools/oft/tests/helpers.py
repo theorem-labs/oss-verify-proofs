@@ -5,6 +5,7 @@ cache path and the files of a case the tests of pr.yml read, and whether an OSS 
 program."""
 import ast
 import contextlib
+import copy
 import glob
 import hashlib
 import html
@@ -12,6 +13,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -21,13 +23,37 @@ import urllib.parse
 
 import yaml
 
-from oft import facts, generate, layout, lint, model, names, release_tree, rules, schema, unitmodel, yamlio
+from oft import facts, generate, layout, lint, model, names, release_tree, rules, schema, symbols, unitmodel, yamlio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(HERE, "fixtures", "tree")
 FINDINGS = os.path.join(HERE, "fixtures", "findings")
 RECORD = os.path.join(HERE, "fixtures", "record")
+# the toy whole program (OSSV-980) and the records of its unit, which program_tree lays into a tree as PROGRAM_UNIT
+PROGRAM = os.path.join(HERE, "fixtures", "program")
+PROGRAM_UNIT = "toy/prog"
+PROGRAM_DIR = "projects/" + PROGRAM_UNIT
+PROGRAM_HARNESS = PROGRAM_DIR + "/harness.yaml"
+PROGRAM_PROJECT = "projects/toy/project.yaml"
+# the toy's symbol fact of its plain build in a tree, where program_tree lays in the fixture's (PROGRAM's
+# symbols/plain.tsv)
+PROGRAM_FACT = PROGRAM_DIR + "/symbols/plain.tsv"
+# the variants of the unit: bare, with no statement and no proofs/lib/ (a whole program's first facts); lemmas, with
+# no statement and a proof library with its list of top lemmas; shapes, lemmas with the dependency file that names
+# the model gateway's formal model, the stand-in of the model at dev/gateway-model/theories/ and the unit's shape files
+# (shape/*.v), with no statement (OSSV-980, D11, D13: the state in which a unit's shape files land); full, shapes with
+# a halting statement and two until-stopped statements
+PROGRAM_VARIANTS = ("bare", "lemmas", "shapes", "full")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # tools/oft/tests -> the repository
+
+
+def load_whole(root=REPO, **kw):
+    """facts.load of a whole tree (this repository's by default), its pool sized as oft lint sizes one
+    (lint.pool_cpus): facts.load's own default, the affinity set, counts a node's CPUs in a pod of the self-hosted
+    pool, so each test process of a leg would start a pool as large as the node."""
+    return facts.load(root, jobs=lint.pool_cpus(), **kw)
+
+
 # ./theorem, the wrapper at the root of a checkout.  tools/oft alone, as the runner image carries it, has no such
 # file: a test that runs it says so and is skipped there, rather than ending in FileNotFoundError or in `./theorem:
 # exec: /opt/oss-fuzz-theorems/theorem: not found` (images.yml run 42574457306, 2026-11-09).
@@ -55,7 +81,7 @@ WHERE = (({"event_name": "pull_request", "repository": INTERNAL,
          ({"event_name": "push", "repository": INTERNAL, "event": {}}, "a push to main"))
 # The path of the Actions cache entry of the wheels of a pr.yml job's pip install, the same string in every job that
 # restores one (tools/oft/README.md, "The wheels in the Actions cache", says why)
-PIP_WHEELS = "${{ runner.temp }}/pip-wheels"
+PIP_WHEELS = "~/.cache/pip-wheels"
 # The folder each step of a pr.yml test job that runs Python names in PYTHONPYCACHEPREFIX (tools/oft/README.md,
 # "Python's bytecode")
 PYCACHE = "${{ runner.temp }}/pycache"
@@ -70,6 +96,17 @@ WHOLE_TREE_LINT_STEP = "the whole-tree lint (test_this_repository_is_clean), at 
 IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-cluster", "dev/stream/bin/test_ossv_n6.py",
                       "dev/stream/conftest.py", "dev/stream/pyproject.toml", "dev/stream/uv.lock",
                       "dev/stream/bin/ossv-job-cluster")
+# pr.yml's plan job's checkout of head/: the lines of tools/publish/pr_checkout.py's `patterns plan`, PLAN_READS and
+# then PLAN_LEFT_OUT, in their order (tools/oft/README.md, "plan: the runner and the checkout")
+PLAN_CHECKOUT = ("/release.yaml", "/approvals.yaml", "/notes/", "/theories/", "/.github/", "/tools/",
+                 "/dev/stream/data/corpus-checks.tsv", "/projects/*/project.yaml", "/projects/*/unpatched.yaml",
+                 "/projects/*/*/harness.yaml", "/projects/*/*/Distribution.v", "/projects/*/*/proofs/*/proof.yaml",
+                 "/projects/*/*/proofs/*/Proof.v", "/projects/*/*/proofs/*/Refutation.v",
+                 "/projects/*/*/proofs/provenance/PROVENANCE.yaml", "/projects/*/*/counterexamples/",
+                 "/projects/*/*/findings/", "/proofs/*/*/*/proof.yaml", "/proofs/*/*/*/Proof.v",
+                 "/proofs/*/*/*/Refutation.v", "/proofs/*/*/provenance/PROVENANCE.yaml", "/counterexamples/",
+                 "/findings/", "/**/dune", "/**/dune-file", "/**/dune-project", "/**/dune-workspace",
+                 "/**/.gitattributes", "!/proofs/*/*/lib/**", "!/projects/*/*/proofs/lib/**")
 # .github/CODEOWNERS is a path of release_tree.INTERNAL that a release's tree holds too: the release puts public
 # main's own file in its tree (`release keep-codeowners`), so the file is no sign of this repository's tree.
 KEPT_BY_A_RELEASE = (".github/CODEOWNERS",)
@@ -104,10 +141,11 @@ OUTSIDE_LINE = "SECRET_LINE_OUTSIDE"
 # reads the script through with_scripts, so it tests the text the step runs.
 SCRIPT_CALL = re.compile(
     r'exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)"')
-# pr.yml's lint step "generated files equal their rendering" calls lint-render.sh so instead (OSSV-612's R37): the
-# base's copy where it holds the pin of actions-lock.json, as each copy that compiles review.md does, and the head's
-# copy where it holds none, as main's copy before that compile.  A tree's own copy holds the pin, so the step runs it
-# as the base's copy of a change into that tree: with_scripts and inline_scripts give the step that script's text.
+# pr.yml's lint_records step "generated files equal their rendering" calls lint-render.sh so instead (OSSV-612's
+# R37): the base's copy where it holds the pin of actions-lock.json, as each copy that compiles review.md does, and
+# the head's copy where it holds none, as main's copy before that compile.  A tree's own copy holds the pin, so the
+# step runs it as the base's copy of a change into that tree: with_scripts and inline_scripts give the step that
+# script's text.
 RENDER_CALL = re.compile(
     r"""s=(\.github/scripts/pr/lint-render\.sh) c=head; grep -q '\^actions_sha256=' "base/\$s" && c=base; """
     r'''exec bash --noprofile --norc -eo pipefail "\$c/\$s"''')
@@ -141,8 +179,42 @@ def inline_scripts(text, root=REPO):
     return re.sub(r"(?m)^( *)run: (?:%s|%s)$" % (SCRIPT_CALL.pattern, RENDER_CALL.pattern), block, text)
 
 
-# The script of pr.yml's name scan step (the lint job's run of the base's ossv-binscan), whose two lists tests read as
-# Python literals: SPARSE, the patterns of the lint checkout without the proof libraries, and CUT_INPUTS, the paths
+def unread_reads(doc):
+    """The lines of pr.yml's plan job's base step, DOC the loaded workflow, from `# unread-tables reads` to `# end of
+    unread-tables reads`, after the step's `set -euo pipefail`: the reads of GitHub's trees API for the unread-tables
+    legs, which the step starts in the background and the reach step waits for (docs/checking.md, "unread_tables: the
+    reach step's legs").  A test that runs the reach step without the base step runs this before it, in a shell of its
+    own, with the reach step's workspace and environment, as GitHub runs the two steps."""
+    base = next(s for s in doc["jobs"]["plan"]["steps"] if s.get("id") == "base")
+    [block] = re.findall(r"\n *# unread-tables reads\n(.*?\n) *# end of unread-tables reads\n", base["run"], re.S)
+    return "set -euo pipefail\n" + block
+
+
+def sparse_set_words(run, command="sparse-checkout set"):
+    """The words after `set` of each line of the script RUN that holds COMMAND, a `git ... sparse-checkout set`, each
+    line's as a list: its options and its patterns.  A line that reads its patterns from a here-document (`--stdin
+    <<'WORD'`, as pr.yml's plan job writes its base worktree's set) gets the document's lines, up to WORD, in place of
+    the `<<WORD` word."""
+    out, lines = [], run.splitlines()
+    for i, line in enumerate(lines):
+        if command not in line:
+            continue
+        words = shlex.split(line)
+        words = words[words.index("set") + 1:]
+        for here in [w for w in words if re.fullmatch(r"<<-?\w+", w)]:
+            end = here.lstrip("<-")
+            body = []
+            for later in lines[i + 1:]:
+                if later.strip() == end:
+                    break
+                body.append(later.strip())
+            words = [w for w in words if w != here] + [b for b in body if b]
+        out.append(words)
+    return out
+
+
+# The script of pr.yml's name scan step (the lint_records job's run of the base's ossv-binscan), whose two lists tests
+# read as Python literals: SPARSE, the patterns of the lint checkout without the proof libraries, and CUT_INPUTS, the paths
 # under an entry of release_tree.INTERNAL that the step's plan of the cut reads
 NAME_SCAN_SCRIPT = os.path.join(REPO, ".github", "scripts", "pr", "lint-binscan.sh")
 # The one line of the step's 1-second path, for N paths (its %d), as a regular expression (Dispatch issue OSSV-998:
@@ -686,6 +758,118 @@ def errors(t, record=False):
     loaded = facts.load(t.root, record=record)
     rules.check(loaded)
     return loaded.errors
+
+
+def program_binary(name):
+    """The bytes of the toy's ELF file name (toy.stripped, toy.unstripped), from its hex text in PROGRAM
+    (fixtures/program/README.md)."""
+    with open(os.path.join(PROGRAM, name + ".hex.txt"), encoding="ascii") as f:
+        return bytes.fromhex(f.read().replace("\n", ""))
+
+
+def _program_records(t):
+    """The toy's project (project.yaml, NOTICE) and unit (harness.yaml, symbols/plain.tsv), as PROGRAM holds them."""
+    for src, rel in (("project.yaml", PROGRAM_PROJECT), ("NOTICE", "projects/toy/NOTICE"),
+                     ("harness.yaml", PROGRAM_HARNESS), ("symbols/plain.tsv", PROGRAM_FACT)):
+        os.makedirs(os.path.dirname(t.path(rel)), exist_ok=True)
+        shutil.copyfile(os.path.join(PROGRAM, src), t.path(rel))
+
+
+def _program_binaries(t):
+    """Each build's binary where `oft fetch` puts it, projects/toy/bin/prog/<its file> (claims.elf_path): the toy's
+    stripped file, whose sha256 the plain build pins."""
+    for rec in t.yaml(PROGRAM_HARNESS)["builds"].values():
+        t.write("projects/toy/bin/prog/" + rec["file"], program_binary("toy.stripped"), "wb")
+
+
+def program_lib(t):
+    """The toy's proof library in t, lib/ of its proofs folder in the layout t's tree is in (layout.of_tree)."""
+    return layout.proof_lib_dir("toy", "prog", layout.of_tree(t.root))
+
+
+def put_program_fact(t, change):
+    """Rewrite the toy's symbol fact in t (PROGRAM_FACT) with change ([Sym] -> [Sym]) made to its rows, sorted as the
+    fixture's are, by address and then name."""
+    pin, rows = symbols.load(t.path(PROGRAM_FACT))
+    symbols.write(t.path(PROGRAM_FACT), sorted(change(rows), key=lambda r: (r.address, r.name)), pin)
+
+
+# the toy's proof library as PROGRAM holds it: one lemma closed by Qed, and the list of top lemmas that names it
+PROGRAM_LIBRARY = ("Closed.v", "top-lemmas.txt")
+PROGRAM_LEMMA = "Closed.oss980_closed"
+
+
+def _program_library(t):
+    """The toy's proof library (PROGRAM_LIBRARY, from PROGRAM's proofs/lib/) at program_lib(t)."""
+    for name in PROGRAM_LIBRARY:
+        with open(os.path.join(PROGRAM, "proofs", "lib", name), encoding="utf-8") as f:
+            t.write(program_lib(t) + "/" + name, f.read())
+
+
+# the stand-in of the model gateway's formal model, as PROGRAM holds it under dev/gateway-model/theories/, which the
+# toy's dependency file (PROGRAM's proofs/lib/dependencies.yaml) names (tools/oft/dependencies.py)
+PROGRAM_MODEL = "dev/gateway-model/theories"
+PROGRAM_MODEL_FILES = ("Trace.v", "TraceProps.v", "Extract.v")
+# the toy's shape files, as PROGRAM holds them under shape/: the stand-ins of an until-stopped statement's shape
+PROGRAM_SHAPE = PROGRAM_DIR + "/shape"
+PROGRAM_SHAPE_FILES = ("Events.v", "Shape.v", "TrustBase.v")
+
+
+def program_model_files(t):
+    """The stand-in of the model at PROGRAM_MODEL (PROGRAM_MODEL_FILES), as PROGRAM holds it, and nothing that names
+    it."""
+    for name in PROGRAM_MODEL_FILES:
+        with open(os.path.join(PROGRAM, PROGRAM_MODEL, name), encoding="utf-8") as f:
+            t.write(PROGRAM_MODEL + "/" + name, f.read())
+
+
+def _program_model(t):
+    """The toy's dependency file in its proof library (program_lib(t)), the stand-in model it names at PROGRAM_MODEL
+    (program_model_files) and the toy's shape files at PROGRAM_SHAPE, as PROGRAM holds them."""
+    with open(os.path.join(PROGRAM, "proofs", "lib", "dependencies.yaml"), encoding="utf-8") as f:
+        t.write(program_lib(t) + "/dependencies.yaml", f.read())
+    program_model_files(t)
+    for name in PROGRAM_SHAPE_FILES:
+        with open(os.path.join(PROGRAM, "shape", name), encoding="utf-8") as f:
+            t.write(PROGRAM_SHAPE + "/" + name, f.read())
+
+
+# the halting statement of the variant full (names.statement_name gives its name)
+PROGRAM_HALTS = {"kind": "halts", "builds": ["plain"], "reading": "may-fail", "exits": "any", "status": "open"}
+# its two until-stopped statements, in its harness.yaml's order: one with no assumes and no also, and the one whose
+# Definition section 3(d) of OSSV-976's kind doc renders at version 7
+PROGRAM_UNTIL_STOPPED = {
+    "plain_until_stopped_toy": {"kind": "until-stopped", "builds": ["plain"], "reading": "may-fail",
+                                "property": "GatewayModel.TraceProps.P_toy", "status": "open"},
+    "plain_until_stopped_deadline": {"kind": "until-stopped", "builds": ["plain"], "reading": "may-fail",
+                                     "property": "GatewayModel.TraceProps.P_deadline",
+                                     "assumes": ["openssl_contract", "clock_advances"],
+                                     "also": ["no_crash", "own_objects", "within_budget", "closes_each_connection"],
+                                     "status": "open"},
+}
+
+
+def _program_statements(t):
+    edit(t, PROGRAM_HARNESS, lambda y: y.update(statements=copy.deepcopy(
+        dict({"plain_halts_may_fail": PROGRAM_HALTS}, **PROGRAM_UNTIL_STOPPED))))
+
+
+def program_tree(t, variant="bare"):
+    """Lay the toy whole-program unit into the tree t as PROGRAM_UNIT, in one of PROGRAM_VARIANTS: its records, its
+    binary, and for the variant the pieces it adds; then write release.yaml's counts and render, so that lint gives
+    the variant no finding."""
+    if variant not in PROGRAM_VARIANTS:
+        raise ValueError("%r is no variant of the toy: %s" % (variant, ", ".join(PROGRAM_VARIANTS)))
+    _program_records(t)
+    _program_binaries(t)
+    if variant in ("lemmas", "shapes", "full"):
+        _program_library(t)
+    if variant in ("shapes", "full"):
+        _program_model(t)
+    if variant == "full":
+        _program_statements(t)
+    recount(t)
+    assert t.generate() == 0, t.last_output
 
 
 def entry_patch(t, project, entry_id, name, text, summary="A stand-in patch for these tests.", upstream="not-a-defect",

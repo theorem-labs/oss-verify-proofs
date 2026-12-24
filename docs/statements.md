@@ -13,7 +13,9 @@ are proved equal, by `reflexivity`, to their LPS definitions. Classifier
 statements also use [theories/ClassifierShapes.v](../theories/ClassifierShapes.v).
 For a counting split, the target's `ScriptedShapes.v` adds an input premise
 to the budgeted halting shape. The other shapes are built from LPS definitions
-only. A statement file admits nothing and adds
+only. An `until-stopped` statement applies no shape of `theories/`: it applies a
+shape that its unit defines in its own shape files to a property of a model ("A
+whole program's statements", below). A statement file admits nothing and adds
 no axiom. Whether a statement is open, proved or false is recorded in the
 harness README, never in the `.v` file.
 
@@ -24,11 +26,12 @@ harnesses have only `plain` and one sanitizer build. In a Rust harness, `ubsan`
 means rustc's UB checks, whose failure exits with status 79 after naming its
 source location on standard error, with UndefinedBehaviorSanitizer only in the
 C code its crates build. In a Python harness, the sanitizers instrument the C
-code: CPython, which runs the Python code as bytecode, the port's interpreter
-host and the driver. There an uncaught Python exception other than a
+code: CPython, which runs the Python code as bytecode, and the port's
+interpreter host. There an uncaught Python exception other than a
 `SystemExit` or a `MemoryError`, a failed check of the harness included, exits
 with status 79 after naming its source line on standard error.
 [building.md](building.md) gives the flags of each build and the checks it makes.
+A whole program has one build, `plain` (below).
 
 Statements quantify over every valid process input (the arguments, the
 environment, the file system, standard input, the identities and the limits)
@@ -39,7 +42,8 @@ carries no configuration ([running.md](running.md)). The driver refuses some
 inputs and exits with status 2 without calling the fuzz target: a wrong
 argument count, a missing or unreadable file, a file shorter than its header,
 or a file of 64 MiB or more. Every halts statement allows status 2, so these
-inputs are covered too.
+inputs are covered too. A whole program has no driver and reads no input file
+of this form (below).
 
 ## Which statements a harness has
 
@@ -60,7 +64,8 @@ project.yaml, with origin `this-repository`; zlib's `api-driver` will be the
 first one enrolled. A DSL fuzz target's `target_run` returns the driver's own
 status codes, so its enrollment may give its halts statements `exits: any`
 (`halts_exits: any` in tools/enroll/JUDGEMENT.md); the enrollment refuses
-`halts_exits` on any other fuzz target.
+`halts_exits` on any other fuzz target. A whole program has none of these
+counts: it may hold no statement at all (below).
 
 ## Halting: `<build>_halts`, `<build>_halts_may_fail`
 
@@ -337,6 +342,83 @@ set {0, 2} and no `_halts_may_fail`, agreement, bound or decidability
 statement; `oft lint` refuses any other
 ([building.md](building.md#go-fuzz-targets)).
 
+## A whole program's statements
+
+A whole program is a unit with no fuzz driver: a program of its own, such as
+the model gateway's binary ([facts.md](facts.md#a-whole-program)). It is the
+other exception to the build and statement counts above. It has one build,
+`plain`. No driver reads an input file, so its statements have no fuzz bytes,
+no header and no status that a driver gives. They quantify over every valid
+process input and every valid launch of the program, as every statement does,
+and they are about the runs of the program itself
+([running.md](running.md#a-whole-program)).
+
+A whole program may hold no statement. It is a unit all the same:
+`oft generate` renders its `Images.v` and its `Symbols.v`, and no
+`Statements.v`, and `oft check` builds its images and its `Symbols.v`
+([checking.md](checking.md#a-whole-program)). `oft check` also checks the top
+lemmas that its `proofs/lib/top-lemmas.txt` lists, with no statement.
+
+It may hold the halting statements above for its one build, such as
+`plain_halts` and `plain_halts_may_fail`, with their shapes and premises. Each
+one is about the runs of the program: every execution of the plain build exits
+with a status of the statement's exit set.
+That set is `any`, or 0 and 2. It never holds 78, and `oft lint` refuses 78
+there: 78 is the driver's status for a call of the fuzz target that returns a
+value other than 0 or -1, and a whole program has no driver. A whole program
+records no checks, so its halts statements prove no check and take no
+`binds_checks`.
+
+### `<build>_until_stopped_<p>`
+
+A program such as a server runs until something stops it, so a halts
+statement, which says that every execution ends, does not hold of it. An
+`until-stopped` statement says what each run does while it runs, and it does
+not say that a run ends. Only a whole program whose proof library names the
+model gateway's formal model, `dev/gateway-model`, in
+`proofs/lib/dependencies.yaml` may hold one
+([facts.md](facts.md#an-until-stopped-statement) gives its fields). Its
+definition applies `Shape.until_stopped`, which the unit defines in its own
+`shape/Shape.v`:
+
+    Shape.until_stopped Budgets.Standard.lim_source <assumes> <property> Images.plain
+    /\ Shape.<name> Budgets.Standard.lim_source <assumes> Images.plain
+
+- `Budgets.Standard.lim_source` is the memory budget of the halts statements,
+  16 GiB.
+- `<assumes>` is the list of the parts of the trust base that the statement
+  assumes, in the order of its field `assumes`: `nil`, or
+  `(cons TrustBase.<part> ... nil)`. Each part is a `Definition` of the unit's
+  `shape/TrustBase.v`.
+- `<property>` is the property of the model that the events of the run meet,
+  such as `GatewayModel.TraceProps.P_deadline`.
+- The second line comes once for each name of its field `also`, in that order.
+  Each one is one more conjunct, a `Definition` of `shape/Shape.v`.
+
+The Rocq definitions of the shape files and of the model decide what the
+statement says. The docstring that `oft generate` writes says it in words. On
+every input that the unit's event reading admits and that the assumptions
+admit, and from every valid entry, whatever the environment refuses, no
+execution of the plain build reaches an error. When the assumptions on the
+trace hold of its events, the events of each first part of each execution,
+read as the model's events, meet the property. The docstring also says what is
+not claimed: that a run ends, or that it ever writes a byte.
+
+`Statements.v` requires the unit's shape modules, `Shape`, and `TrustBase` when
+a statement assumes a part of the trust base. It also requires each module of
+the model that a property names:
+
+    From <rocq>.shape Require Shape TrustBase.
+    From GatewayModel Require TraceProps.
+
+`<rocq>` is the theory of the harness (`rocq` in `harness.yaml`). The name of
+the statement is `plain_until_stopped_<p>`, where `<p>` is the last segment of
+its property, without a leading `P_`, in lower case:
+`GatewayModel.TraceProps.P_deadline` gives `plain_until_stopped_deadline`. Its
+fingerprint also hashes the code of the unit's shape files and of the model's
+theories, so an edit of either one moves it ("Names, identifiers and
+revisions", below).
+
 ## Names, identifiers and revisions
 
 A statement's identifier is `project/harness/statement`, for example
@@ -353,6 +435,9 @@ A classifier statement's fingerprint also hashes the SHA-256 of its classifier
 and of each original it names, and the code of `theories/ClassifierShapes.v`.
 A halting statement split at the counting bit also hashes the code of the
 target's `ScriptedShapes.v`, rendered with the fixed namespace `OssFuzzTheorems`.
+An `until-stopped` statement's fingerprint also hashes the code of each shape
+file of its unit (`shape/*.v`) and of each `.v` file of the model's theories
+(`dev/gateway-model/theories/`).
 The two theories are hashed with the release's Rocq namespace (`namespace` in
 release.yaml, `OssFuzzTheorems` while it names none) read as `OssFuzzTheorems`
 wherever it starts a dotted path, so renaming the namespace moves no

@@ -27,9 +27,10 @@ from oft import (approvals, deviation, disclosure, facts, generate, layout, lint
                  rules, schema, yamlio)
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, FIXTURE_RECIPE, HELD_PATCH,
                                OTHER_OWN_RECIPE, OWN, OWN_YAML, PUB, PUB_YAML, REPO, SIB, TEST_GIT_CONFIG, Tree,
-                               TreeCopy, add_findings, align_unpatched_pins, archive_pins, build_record, edit, git,
-                               git_repo, model_semantics, name_harness_model, name_project_model, own_recipe,
-                               port_built, pub_fixture, public_patch, recipe_built_zlib, recipe_file, recount, rules_of)
+                               TreeCopy, add_findings, align_unpatched_pins, archive_pins, build_record, edit, gh_value,
+                               git, git_repo, model_semantics, name_harness_model, name_project_model, own_recipe,
+                               port_built, program_tree, pub_fixture, public_patch, recipe_built_zlib, recipe_file,
+                               recount, rules_of)
 from oft.tests.test_check_job_isolation import CALL
 from oft.tests.test_deviation import COMMIT as DEVIATION_COMMIT, NO_TLS, SANITIZER, write_release
 from oft.tests.test_oss_verify import add_json_oss_verify_target, add_standin
@@ -70,13 +71,20 @@ NOT_INTERNAL = "no tools/publish/ beside tools/oft: a release's tree, whose cut 
 
 
 def cut_list():
-    """What release_tree.INTERNAL writes out: each entry of lint.LINT_ONLY_INTERNAL, a directory (a /** entry) with its
-    trailing / (as paths.py writes a /** row there) and any other entry, a file, as it is, then the INTERNAL of
+    """What release_tree.INTERNAL writes out: each literal entry of lint.LINT_ONLY_INTERNAL, a directory (a /** entry)
+    with its trailing / (as paths.py writes a /** row there) and any other entry, a file, as it is, then the INTERNAL of
     paths.py, then release_tree.SKILLS, in the order they are defined (SKILLS last, where the publishing scan's
-    reviewed exceptions read them).  Past a directory's /**, no entry holds a pattern: the cut removes literal paths."""
-    entries = tuple(p[:-len("**")] if p.endswith("/**") else p for p in lint.LINT_ONLY_INTERNAL)
-    assert not any(c in e for e in entries for c in "*?[{"), lint.LINT_ONLY_INTERNAL
+    reviewed exceptions read them).  Past a directory's /**, no literal entry holds a pattern: the cut removes literal
+    paths, and each entry with a placeholder by INTERNAL_PATTERNS (cut_patterns)."""
+    entries = tuple(p[:-len("**")] if p.endswith("/**") else p for p in lint.LINT_ONLY_INTERNAL if "{" not in p)
+    assert not any(c in e for e in entries for c in "*?["), lint.LINT_ONLY_INTERNAL
     return entries + vars(paths)["INTERNAL"] + release_tree.SKILLS
+
+
+def cut_patterns():
+    """What release_tree.INTERNAL_PATTERNS writes out: each entry of lint.LINT_ONLY_INTERNAL with a placeholder, each
+    placeholder `{name}` as `*`, one part of a path."""
+    return tuple(re.sub(r"\{[^}/]*\}", "*", p) for p in lint.LINT_ONLY_INTERNAL if "{" in p)
 
 
 def add_proof(t, sid):
@@ -687,6 +695,39 @@ class ReleaseTree(ReleaseTreeCase):
         self.assertEqual(sorted(os.listdir(self.t.path("projects", "json"))), ["README.md", "project.yaml"])
         self.assertEqual([str(f) for f in self.t.lint()], [])
 
+    def test_a_private_whole_program_unit_is_cut_whole(self):
+        """A whole program is a unit of a `release: private` project (lint's whole-program-private), and the cut takes
+        it out as it takes out each unit of such a project; the toy's, which OSS-Fuzz does not have, goes whole, in
+        each variant: its proof library with the list of top lemmas and the dependency file in lib/, its shape files in
+        shape/, and the stand-in of the model, which is internal (dev/gateway-model/).  The release's counts are the
+        tree's before the toy came, and no file of the release names the unit."""
+        lib = "proofs/toy/prog/lib"
+        for variant, brought in (("bare", ()), ("lemmas", (lib + "/top-lemmas.txt",)),
+                                 ("shapes", (lib + "/top-lemmas.txt", lib + "/dependencies.yaml",
+                                             "projects/toy/prog/shape/Shape.v", "dev/gateway-model/theories/Trace.v")),
+                                 ("full", (lib + "/top-lemmas.txt", lib + "/dependencies.yaml",
+                                           "projects/toy/prog/shape/Shape.v", "dev/gateway-model/theories/Trace.v",
+                                           "projects/toy/prog/Statements.v"))):
+            with self.subTest(variant=variant):
+                t = Tree()
+                self.addCleanup(t.close)
+                counts = t.yaml("release.yaml")["counts"]
+                program_tree(t, variant)
+                self.assertNotEqual(t.yaml("release.yaml")["counts"], counts)
+                self.assertEqual([rel for rel in brought if not os.path.isfile(t.path(rel))], [])
+                self.assertEqual([str(f) for f in t.lint()], [])
+                rc, out = release(t)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("removed projects/toy/\n", out)
+                for gone in ("projects/toy", "proofs/toy", "dev/gateway-model"):
+                    self.assertFalse(os.path.lexists(t.path(gone)), gone)
+                self.assertEqual(t.yaml("release.yaml")["counts"], counts)
+                for rel, data in snapshot(t).items():
+                    self.assertNotIn(b"toy/prog", data, rel)
+                    self.assertNotIn(b"projects/toy", data, rel)
+                self.assertEqual(t.generate(check=True), 0, t.last_output)
+                self.assertEqual([str(f) for f in t.lint()], [])
+
     def test_a_private_projects_build_record_goes_with_its_proofs(self):
         """The recipe a private project's build record cites is no fact of the release: its held page pins none."""
         record = "proofs/json/fuzzer-parse_bjdata/provenance/PROVENANCE.yaml"
@@ -950,9 +991,10 @@ class ReleaseTree2(ReleaseTreeCase):
 
     def test_ossv1011_a_marked_block_in_another_workflow_is_refused(self):
         """A marked block that moves out of pr.yml into a workflow that pr.yml calls would ship whole, since the cut
-        takes the marked blocks out of AGENTS.md and pr.yml alone: by R4 of OSSV-1011 the cut refuses the tree, names
-        the file and each of its marker lines, the start that says why after its word among them, and changes nothing,
-        while pr.yml beside it holds blocks of its own."""
+        takes the marked blocks out of AGENTS.md, pr.yml and the build files of MARKED_BUILD_FILES alone, and no
+        workflow is one: by R4 of OSSV-1011 the cut refuses the tree, names the file and each of its marker lines, the
+        start that says why after its word among them, and changes nothing, while pr.yml beside it holds blocks of its
+        own."""
         approve(self.t, APPROVED)
         self.t.write(PR_YML, pr_yml(*PR_YML_BLOCKS)[0])
         rel = ".github/workflows/route.yml"
@@ -1729,8 +1771,21 @@ class ReleaseTree4(ReleaseTreeCase):
     def test_every_internal_path_is_one_the_cut_removes(self):
         # the cut's list is the entries lint alone holds internal (lint.LINT_ONLY_INTERNAL, since a row of paths.TABLE
         # re-keys every unit), then paths.py's, then the skill directories paths.py does not name, written out
-        # (test_the_release_gate_reads_every_internal_path_from_release_tree_py)
+        # (the gate reads it: test_this_checkout_s_release_tree_py_is_read_whole of dev/stream/bin/ossv-gate's tests)
         self.assertEqual(vars(release_tree)["INTERNAL"], cut_list())
+        self.assertEqual(vars(release_tree)["INTERNAL_PATTERNS"], cut_patterns())
+        # each pattern holds literal parts and parts that are `*` alone, which matches one whole part (a placeholder
+        # {name}, as cut_patterns writes it); and no entry of lint.LINT_ONLY_INTERNAL with no placeholder is a pattern,
+        # since INTERNAL holds it
+        patterns = vars(release_tree)["INTERNAL_PATTERNS"]
+        for p in patterns:
+            for part in p.split("/"):
+                self.assertTrue(part == "*" or not any(c in part for c in "*?[{"), p)
+        self.assertEqual([e for e in lint.LINT_ONLY_INTERNAL if "{" not in e and e in patterns], [])
+        for rel, removed in (("projects/zlib/BUCK", True), ("projects/zlib/checksum_fuzzer/BUCK", False),
+                             ("projects/BUCK", False), ("BUCK", False), ("xprojects/zlib/BUCK", False)):
+            self.assertEqual(release_tree._INTERNAL_PATTERN.fullmatch(rel) is not None, removed, rel)
+            self.assertEqual(lint.is_internal(rel), removed, rel)
         self.assertEqual(release_tree.SKILLS, (".claude/skills/porting-released-proofs/",
                                                ".claude/skills/clean-room-restatement/"))
         # each skill directory is one lint alone admits files under (lint.LINT_ONLY_HAND), and paths.py classifies
@@ -1814,35 +1869,6 @@ class ReleaseTree4(ReleaseTreeCase):
                     "approvals.yaml.bak", "tools/oft/ci/regenerate-shared.sh.bak", "tools/oft/ci/check-units.sh"):
             self.assertFalse(paths.is_internal(rel), rel)
             self.assertNotIn("internal", [cls for cls, _, _ in paths.classify(rel)], rel)
-
-    def test_the_release_gate_reads_every_internal_path_from_release_tree_py(self):
-        """The release gate's R17 row (a published tree is a release-tree cut) reads release_tree.py's INTERNAL, and its
-        PROVENANCE_INTERNAL, the process records under a kept provenance/, from its syntax tree: each an assignment of a
-        literal tuple of strings, never an import, which it skips without a word. Its loop, replayed here on this file
-        for each name, reads every path the cut removes (cut_list) and every entry of PROVENANCE_INTERNAL, and finds
-        nothing it cannot read."""
-        with open(release_tree.__file__, encoding="utf-8") as f:
-            body = ast.parse(f.read()).body
-        for name, want in (("INTERNAL", set(cut_list())),
-                           ("PROVENANCE_INTERNAL", set(release_tree.PROVENANCE_INTERNAL))):
-            names, unread = set(), []
-            for node in body:
-                targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(
-                    node, (ast.AnnAssign, ast.AugAssign)) else []
-                if not any(isinstance(t, ast.Name) and t.id == name for t in targets):
-                    continue
-                try:
-                    value = ast.literal_eval(node.value) if not isinstance(node, ast.AugAssign) and node.value else None
-                except (ValueError, TypeError, SyntaxError, RecursionError, MemoryError):
-                    value = None
-                if isinstance(value, (tuple, list)) and all(isinstance(x, str) for x in value):
-                    names |= set(value)
-                else:
-                    unread.append(node.lineno)
-            self.assertEqual((names, unread), (want, []), name)
-            # and no import binds the name, which the gate would not read
-            self.assertEqual([n.lineno for n in body if isinstance(n, (ast.Import, ast.ImportFrom))
-                              and any((a.asname or a.name) == name for a in n.names)], [], name)
 
     def test_the_cut_inputs_are_a_literal_tuple_of_paths_under_internal_that_the_release_checks_read(self):
         """CUT_INPUTS, the paths under INTERNAL that the cut reads to write a file of K, is bound once in this file, by
@@ -2988,6 +3014,259 @@ class ReleaseTree7(ReleaseTreeCase):
         self.assertEqual(os.stat(checks_file).st_mode & 0o111, 0)
 
 
+# A build file and a Starlark module as the generator writes them (release_tree.MARKED_BUILD_FILES): the targets and
+# a table of what the release keeps, then those of a held fuzz target in a marked block
+BUCK_KEPT = 'rocq_unit(\n    name = "checksum_fuzzer",\n)\n'
+BUCK_BLOCK = '# BEGIN-INTERNAL: what a release holds back\nrocq_unit(\n    name = "held_target",\n)\n# END-INTERNAL\n'
+DEFS_KEPT = 'UNITS = {\n    "zlib/checksum_fuzzer": "small",\n'
+DEFS_BLOCK = '    # BEGIN-INTERNAL\n    "zlib/held_target": "large",\n    # END-INTERNAL\n'
+DEFS = "buck2/defs.bzl"
+MEMORY_CLASSES = "buck2/memory_classes.bzl"
+# The last line of the cut's stop on what kept build files and .buckconfig files name (release_tree.plan), for N names:
+# of a path that the cut removes for what only this repository has (INTERNAL, INTERNAL_PATTERNS), or of a path under the
+# facts' folders (release_tree.FACT_FOLDERS); it stops every plan, lint's among them
+NAME_GUARD_STOP = ("oft release-tree: %d name(s) in the build files that the release keeps of a path that the cut "
+                   "removes or under the facts' folders; nothing changed")
+# The strips of a build file that the parse guard refuses (release_tree._starlark_lost), in every plan, lint's among
+# them: {case: (the file's text, why)}.  A block that closes a list that starts before it (no parse), or whose removal
+# sets two string literals side by side, an f-string beside a string in either order among them; a load in a block
+# whose names the kept text uses at its top level, also where another scope binds the same name (a def's argument, a
+# def's own assignment, a comprehension's variable), inside a def that binds none of them, or in an annotation of a
+# def's parameter or return, which Starlark reads where it reads the def; in an annotation or a default of a parameter,
+# a def's return annotation or a comprehension's first iterable, which the scope around reads, also where a parameter
+# or the comprehension's variable has the name; and a keyword or a name of a load, the part that binds the name, inside
+# a block.
+_LOAD = '# BEGIN-INTERNAL\nload("//buck2/internal/ci:defs.bzl", "ci_rule", tool = "tool_rule")\n# END-INTERNAL\n'
+_LOST = "without its marked blocks it uses %s, which only a load in a marked block binds, so Buck2 cannot resolve it"
+_PART_LOAD = 'load(\n    "//buck2:defs.bzl",\n    "kept_rule",\n# BEGIN-INTERNAL\n    %s,\n# END-INTERNAL\n)\n'
+STRIP_STOPS = {
+    "the first half of a list": ('deps = [\n    ":kept",\n# BEGIN-INTERNAL\n    ":held_target",\n]\n# END-INTERNAL\n',
+                                 "without its marked blocks it does not parse, as it does with them, so Buck2 cannot "
+                                 "read it"),
+    "two string literals side by side": ('srcs = [\n    "a"\n# BEGIN-INTERNAL\n    ,\n# END-INTERNAL\n    "b",\n]\n',
+                                         "without its marked blocks it holds two string literals side by side, which "
+                                         "Starlark refuses (Python joins them)"),
+    "a string beside an f-string": ('srcs = [\n    "a.txt",\n    "b.txt"\n# BEGIN-INTERNAL\n    , "internal.txt",\n'
+                                    '# END-INTERNAL\n    f"{NAME}.txt",\n]\n', "without its marked blocks it holds two "
+                                    "string literals side by side, which Starlark refuses (Python joins them)"),
+    "an f-string beside a string": ('srcs = [\n    f"{NAME}.txt"\n# BEGIN-INTERNAL\n    ,\n# END-INTERNAL\n'
+                                    '    "b.txt",\n]\n', "without its marked blocks it holds two string literals side "
+                                    "by side, which Starlark refuses (Python joins them)"),
+    "a load whose names the rest calls": (_LOAD + 'ci_rule(name = "a")\ntool(name = "b")\n', _LOST % "ci_rule, tool"),
+    "a load's name that a def's argument binds": (
+        _LOAD + 'def bar(ci_rule):\n    return ci_rule\nci_rule(name = "a")\n', _LOST % "ci_rule"),
+    "a load's name that a def assigns": (
+        _LOAD + 'def bar():\n    tool = 1\n    return tool\ntool(name = "a")\n', _LOST % "tool"),
+    "a load's name that a comprehension binds": (
+        _LOAD + 'X = [ci_rule for ci_rule in []]\nci_rule(name = "a")\n', _LOST % "ci_rule"),
+    "a load's name in a def that binds none": (_LOAD + 'def bar():\n    return ci_rule(name = "a")\n',
+                                               _LOST % "ci_rule"),
+    "a load's name in a parameter's annotation": (
+        _LOAD + 'def check(ctx, info: ci_rule | None = None) -> list:\n    return []\n', _LOST % "ci_rule"),
+    "a load's name in a def's return annotation": (_LOAD + 'def f(x) -> tool:\n    return x\n', _LOST % "tool"),
+    "a load's name in a keyword-only parameter's annotation": (
+        _LOAD + 'def f(*, x: ci_rule = None):\n    return x\n', _LOST % "ci_rule"),
+    "a load's name in the annotations of *args and **kwargs": (
+        _LOAD + 'def f(*args: ci_rule, **kwargs: tool):\n    return args\n', _LOST % "ci_rule, tool"),
+    "a load's name in a nested def's annotation": (
+        _LOAD + 'def f():\n    def g(x: ci_rule, /):\n        return x\n    return g\n', _LOST % "ci_rule"),
+    "a load's name in the annotation of a parameter of that name": (
+        _LOAD + 'def f(tool: tool):\n    return tool\n', _LOST % "tool"),
+    "a load's name in the default of a parameter of that name": (
+        _LOAD + 'def f(tool = tool):\n    return tool\n', _LOST % "tool"),
+    "a load's name in the return annotation of a def with a parameter of that name": (
+        _LOAD + 'def f(tool) -> tool:\n    return tool\n', _LOST % "tool"),
+    "a load's name in a comprehension's first iterable, its variable of that name": (
+        _LOAD + 'X = [ci_rule for ci_rule in ci_rule]\n', _LOST % "ci_rule"),
+    "a load's name in a lambda's default of a parameter of that name": (
+        _LOAD + 'F = lambda tool = tool: tool\n', _LOST % "tool"),
+    "the keyword of a load inside a block": (
+        _PART_LOAD % 'tool = "tool_rule"' + 'kept_rule(name = "a")\ntool(name = "b")\n', _LOST % "tool"),
+    "a name of a load inside a block": (
+        _PART_LOAD % '"ci_rule"' + 'kept_rule(name = "a")\nci_rule(name = "b")\n', _LOST % "ci_rule")}
+# The strips that the parse guard takes: a name that the kept text binds again at its top level, by a load or an
+# assignment, wherever it is used, an annotation among them; a lost name that only a def that binds it uses, itself or
+# in the annotations of a def inside it; and a text that does not parse with its blocks either, whose strip is no worse
+STRIP_PASSES = {
+    "a name bound again": (_LOAD + 'load("//buck2:defs.bzl", "ci_rule")\ntool = rule\nci_rule(name = "a")\n'
+                           'tool(name = "b")\n'),
+    "a def that binds the name": (_LOAD + 'def bar(ci_rule):\n    return ci_rule\n\ndef baz():\n    tool = 1\n'
+                                  '    return tool\n'),
+    "an annotation of a name that a scope around binds": (_LOAD + 'tool = rule\n\ndef outer(ci_rule):\n'
+                                                          '    def inner(x: ci_rule) -> tool:\n        return x\n'
+                                                          '    return inner\n'),
+    "no parse with its blocks": 'deps = [\n    ":kept",\n# BEGIN-INTERNAL\n    ":held_target",\n# END-INTERNAL\n'}
+
+
+class ReleaseTreeBuildFiles(ReleaseTreeCase):
+    """The files of the Buck2 build that the cut writes or reads (release_tree.MARKED_BUILD_FILES): each BUCK, PACKAGE,
+    BUCK_TREE and .bzl file that the release keeps, buck2/memory_classes.bzl among them, without its marked blocks, as
+    AGENTS.md and pr.yml are; and the files of the build that hold no block."""
+
+    def test_each_build_file_ships_without_its_marked_blocks(self):
+        """The cut writes each BUCK, PACKAGE, BUCK_TREE and .bzl file without each marked block, wherever it is, every
+        other byte as it was, CRLF line ends among them, and says so; a build file with no marked block is left as it
+        is, and so is a file of another name that holds a block."""
+        approve(self.t, APPROVED)
+        crlf = (BUCK_KEPT + BUCK_BLOCK + BUCK_KEPT).replace("\n", "\r\n")
+        texts = {"BUCK": (crlf, (BUCK_KEPT + BUCK_KEPT).replace("\n", "\r\n")),
+                 DEFS: (DEFS_KEPT + DEFS_BLOCK + "}\n", DEFS_KEPT + "}\n"),
+                 "buck2/rules/BUCK": (BUCK_BLOCK + BUCK_KEPT, BUCK_KEPT),
+                 "tests/PACKAGE": (BUCK_KEPT + BUCK_BLOCK, BUCK_KEPT),
+                 "buck2/BUCK_TREE": (BUCK_BLOCK + BUCK_KEPT + BUCK_BLOCK, BUCK_KEPT),
+                 "tests/BUCK": (BUCK_KEPT, BUCK_KEPT),
+                 "tests/BUCK.v2": (BUCK_KEPT + BUCK_BLOCK, BUCK_KEPT + BUCK_BLOCK)}
+        for rel, (text, _) in texts.items():
+            self.t.write(rel, text.encode(), mode="wb")
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        for rel, (_, cut) in texts.items():
+            with open(self.t.path(rel), "rb") as f:
+                self.assertEqual(f.read(), cut.encode(), rel)
+        written = sorted(("BUCK", DEFS, "buck2/rules/BUCK", "tests/PACKAGE", "buck2/BUCK_TREE"))
+        self.assertEqual(sorted(line for line in out.splitlines()
+                                if line.startswith("wrote ") and line.split()[1] in texts),
+                         ["wrote %s as the release has it" % rel for rel in written])
+
+    def test_a_projects_build_file_is_internal(self):
+        """A project's build file (projects/<p>/BUCK, release_tree.INTERNAL_PATTERNS) is the generator's output over
+        this repository's facts, so the cut removes each that it finds, though it names nothing held back, in the plan
+        of lint as in the release's, and says so; the build file of a project held whole goes with the rest of its
+        folder.  A build file of a fuzz target's upstream sources is none of the build's: neither read nor cut, and the
+        release keeps it as it is."""
+        approve(self.t, APPROVED)
+        make_private(self.t, "json")
+        for rel in ("projects/zlib/BUCK", "projects/json/BUCK"):
+            self.t.write(rel, BUCK_KEPT)
+        upstream = ("projects/zlib/checksum_fuzzer/source/BUCK", "projects/zlib/checksum_fuzzer/source/defs.bzl")
+        for rel in upstream:
+            self.t.write(rel, BUCK_KEPT + BUCK_BLOCK + "# BEGIN-INTERNAL\n")
+        harness = "projects/zlib/checksum_fuzzer/harness.yaml"
+        data = self.t.yaml(harness)
+        data["source"]["files"] += [rel.split("checksum_fuzzer/", 1)[1] for rel in upstream]
+        self.t.put_yaml(harness, data)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertIn("projects/zlib/BUCK", cut.files)
+        self.assertNotIn("projects/json/BUCK", cut.files)
+        tree = facts.load(self.t.root)
+        self.assertIn("projects/zlib/BUCK", release_tree.plan(tree, facts.hold(tree), whole=False).files)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        summary = next(line for line in out.splitlines() if line.startswith("oft release-tree: kept "))
+        self.assertIn(" and projects/zlib/BUCK", summary)
+        for rel in ("projects/zlib/BUCK", "projects/json/BUCK"):
+            self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
+        for rel in upstream:
+            self.assertEqual(self.t.read(rel), BUCK_KEPT + BUCK_BLOCK + "# BEGIN-INTERNAL\n")
+
+    def test_a_build_file_whose_blocks_the_cut_cannot_take_out_is_refused(self):
+        """Each refusal names the build file and changes nothing: a marker line with no partner, a comment line that
+        mentions a marker word in prose among them, a block in a file that is not UTF-8, and a marker line that is no
+        comment line (spaces, then #), as in pr.yml, since the strip of a line of code would leave Starlark that does
+        not parse."""
+        approve(self.t, APPROVED)
+        comment = ("line %d holds %s and is not a comment line (spaces, then #), as each marker line of a build file "
+                   "must be")
+        rows = (("BUCK", BUCK_KEPT + BUCK_BLOCK.replace("# END-INTERNAL\n", ""),
+                 "line 4 starts a block that no line ends"),
+                (DEFS, DEFS_KEPT + "    # END-INTERNAL\n}\n",
+                 "line 3 ends a block that no line starts"),
+                ("BUCK", BUCK_KEPT + "# the cut takes out what follows BEGIN-INTERNAL\n",
+                 "line 4 starts a block that no line ends"),
+                ("BUCK", "# caf\xe9\n".encode("latin-1") + (BUCK_KEPT + BUCK_BLOCK).encode(),
+                 "it holds a marked block and is not UTF-8 text (byte 5), so the cut cannot write it"),
+                ("BUCK", BUCK_KEPT + BUCK_BLOCK.replace("# BEGIN-INTERNAL: what a release holds back\n",
+                                                        'x = "BEGIN-INTERNAL"\n'),
+                 comment % (4, "BEGIN-INTERNAL")),
+                (DEFS, DEFS_KEPT + DEFS_BLOCK.replace("    # END", "\t# END") + "}\n",
+                 comment % (5, "END-INTERNAL")))
+        for rel, text, why in rows:
+            with self.subTest(rel=rel, why=why):
+                self.t.write(rel, text if isinstance(text, bytes) else text.encode(), mode="wb")
+                self.assertRefused("error: %s: %s\noft release-tree: the cut cannot take the marked blocks out of %s; "
+                                   "nothing changed\n" % (rel, why, rel))
+                os.remove(self.t.path(rel))
+
+    def test_a_strip_buck2_cannot_read_is_refused(self):
+        """A build file of MARKED_BUILD_FILES whose strip Buck2 would not read as it reads the file is refused, as
+        Buck2 could not read the release's copy: each case of STRIP_STOPS.  Each case of STRIP_PASSES is no stop, and
+        a file that does not parse with its blocks either is cut as it is."""
+        approve(self.t, APPROVED)
+        rel = "BUCK"
+        for case, (text, why) in STRIP_STOPS.items():
+            with self.subTest(case):
+                self.t.write(rel, text)
+                self.assertRefused("error: %s: %s\noft release-tree: the cut cannot take the marked blocks out of %s; "
+                                   "nothing changed\n" % (rel, why, rel))
+        for case, text in STRIP_PASSES.items():
+            with self.subTest(case):
+                self.t.write(rel, text)
+                self.assertIsNone(cut_plan(self.t).stop)
+        self.t.write(rel, STRIP_PASSES["no parse with its blocks"])
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.t.read(rel), 'deps = [\n    ":kept",\n')
+
+    def test_the_build_files_of_a_git_checkout_with_no_list_are_its_tracked_ones(self):
+        """In a git checkout the plan with no list of the tree's files, as `oft release-tree` and the name scan make it,
+        finds the build files among the files of git's index: an untracked build file, which no commit of the tree
+        holds, is not read.  lint gives the plan its own list (lint.walk: the tracked files and the untracked ones that
+        git does not ignore), so the plan of its rule held reads an untracked one too, and not an ignored one."""
+        approve(self.t, APPROVED)
+        for rel in ("BUCK", DEFS):
+            self.t.write(rel, BUCK_KEPT + BUCK_BLOCK)
+        git_repo(self.t.root)
+        self.t.write("tests/BUCK", BUCK_KEPT + BUCK_BLOCK)
+        self.t.write("ignored/BUCK", BUCK_KEPT + "# BEGIN-INTERNAL\n")
+        with open(os.path.join(self.t.root, ".git", "info", "exclude"), "a") as f:
+            f.write("/ignored/\n")
+        rels = ("BUCK", DEFS, "tests/BUCK", "ignored/BUCK")
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual({rel: cut.writes.get(rel) for rel in rels},
+                         {"BUCK": BUCK_KEPT, DEFS: BUCK_KEPT, "tests/BUCK": None, "ignored/BUCK": None})
+        loaded = facts.load(self.t.root)
+        cut = lint.release_search(self.t.root, loaded, facts.hold(loaded), lint.walk(self.t.root))[1]
+        self.assertIsNone(cut.stop)
+        self.assertEqual({rel: cut.writes.get(rel) for rel in rels},
+                         {"BUCK": BUCK_KEPT, DEFS: BUCK_KEPT, "tests/BUCK": BUCK_KEPT, "ignored/BUCK": None})
+
+    def test_a_marker_line_in_a_file_of_the_build_without_blocks_is_refused(self):
+        """The cut takes no marked block out of a file of the build other than a build file of MARKED_BUILD_FILES
+        (Buck2's configuration, a .buckroot, the wrapper, a step module of a workflow), so a marker line in one that the
+        release keeps stops the cut, naming each line, as a marker line under .github/ stops it, in AGENTS.md's form
+        (<!-- ... -->) too; one in a file that the cut removes (under buck2/internal/, of INTERNAL) is not read, and a
+        build file beside them holds a block of its own."""
+        approve(self.t, APPROVED)
+        self.t.write("buck2/rules/BUCK", BUCK_KEPT + BUCK_BLOCK)
+        self.t.write("buck2/rules/defs.bzl", BUCK_KEPT + BUCK_BLOCK)
+        self.t.write("buck2/internal/ci/.buckconfig", "# BEGIN-INTERNAL\n")
+        markers = {".buckconfig": "[project]\n  ; BEGIN-INTERNAL\n  ignore = .git\n  # END-INTERNAL\n",
+                   ".buckroot": "<!-- END-INTERNAL -->\n",
+                   "buck2/bin/buck2": "#!/bin/sh\n# BEGIN-INTERNAL: the build service\n",
+                   "workflow_steps/plan.py": "x = 1\n    # END-INTERNAL\n"}
+        for rel, text in markers.items():
+            self.t.write(rel, text)
+        why = ("which a file of the build other than BUCK, PACKAGE, BUCK_TREE, *.bzl may not hold, as the cut takes no "
+               "marked block out of it")
+        lines = [(".buckconfig", 2, "BEGIN-INTERNAL"), (".buckconfig", 4, "END-INTERNAL"),
+                 (".buckroot", 1, "END-INTERNAL"), ("buck2/bin/buck2", 2, "BEGIN-INTERNAL"),
+                 ("workflow_steps/plan.py", 2, "END-INTERNAL")]
+        self.assertEqual(cut_plan(self.t).stop, (
+            ["%s: line %d is a marker line (%s), %s" % (rel, n, word, why) for rel, n, word in lines],
+            "oft release-tree: 5 marker line(s) in a file of the build other than BUCK, PACKAGE, BUCK_TREE, *.bzl, "
+            "whose marked blocks the cut does not take out; nothing changed"))
+        self.assertTrue(release_tree._under("buck2/internal/ci/.buckconfig", release_tree.INTERNAL))
+        for rel in markers:
+            self.t.write(rel, "# a file of the build\n")
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.t.read("buck2/rules/BUCK"), BUCK_KEPT)
+        self.assertEqual(self.t.read("buck2/rules/defs.bzl"), BUCK_KEPT)
+
+
 # The deviation record that agrees with a release recipe of test_deviation.PIN with no harness patch, and with a scan of
 # each build that holds no TLS name (RecordAloneScans)
 DEVIATION = {"library_commit": DEVIATION_COMMIT, "tls_backend": "none", "enable_debug": False, "unittests": False,
@@ -3571,8 +3850,9 @@ class ProvenanceGates(unittest.TestCase):
         return repo, git(repo, "rev-parse", "HEAD")
 
     def test_provenance_gates_read_the_tuple(self):
-        path, names, unread = self.verify.own_release_tree_tuple("PROVENANCE_INTERNAL")
-        self.assertEqual(os.path.realpath(path), os.path.realpath(release_tree.__file__), "tools/publish/verify")
+        names, unread = self.verify.own_release_tree_tuple("PROVENANCE_INTERNAL")
+        self.assertEqual(os.path.realpath(self.verify.release_tree_path()), os.path.realpath(release_tree.__file__),
+                         "tools/publish/verify")
         self.assertEqual((tuple(names), unread), (release_tree.PROVENANCE_INTERNAL, []), "tools/publish/verify")
         self.assertEqual(self.verify.own_provenance_internal(), release_tree.PROVENANCE_INTERNAL,
                          "tools/publish/verify")
@@ -4166,6 +4446,526 @@ class HeldFuzzTarget(unittest.TestCase):
         rc, out = release(self.t)
         self.assertEqual(rc, 0, out)
         self.assertEqual(self.t.read(rel), before)
+
+
+# The planted tree of check c2 of Dispatch issue OSSV-1394 (planted_tree): P is zlib, whose fuzz target h,
+# held_target, private_harnesses holds and whose fuzz target k, checksum_fuzzer, ships; Q is json, which an open finding
+# holds back whole and which keeps its held page (project.yaml and README.md); R is tcmalloc, which nothing holds back.
+# k has a proof that refutes (PLANTED_REFUTED), and an open finding of k (PLANTED_FINDING) holds back its statement s
+# (PLANTED_S) with the bound and decidability statements of s's pair.
+PLANTED_S = APPROVED + "/asan_agrees"
+PLANTED_S_VALUE = "%s/%s" % tuple(PLANTED_S.split("/")[1:])
+PLANTED_REFUTED = APPROVED + "/ubsan_agrees"
+REFUTATION = "proofs/%s/Refutation.v" % PLANTED_REFUTED
+PLANTED_FINDING = "findings/zlib/checksum_fuzzer/stand-in-abort"
+JSON_FINDING = "findings/json/fuzzer-parse_bjdata/stand-in-parse"
+JSON_UNPATCHED = "findings/json/unpatched.yaml"
+# a target of each name, as a project's build file names its fuzz targets
+TARGETS = 'rocq_unit(\n    name = "%s",\n)\n'
+# each project's build file, with no block: P's names the targets of h and k, Q's that of its fuzz target, and R's one
+# of its own
+PROJECT_BUILD_FILES = {"projects/zlib/BUCK": "".join(TARGETS % n for n in (KEPT_NAME, HELD_NAME, HELD_NAME + "-check")),
+                       "projects/json/BUCK": TARGETS % "fuzzer-parse_bjdata",
+                       "projects/tcmalloc/BUCK": TARGETS % "tcmalloc_page_heap"}
+_LOCAL_CONFIG = ".buckconfig" + ".local"
+_INTERNAL_CI = "buck2/internal/ci"
+# the files of the planted tree that only this repository has, which the cut removes: Buck2's local configuration, a
+# build file of the internal CI commands and an internal test of tools/oft/tests/
+PLANTED_INTERNAL_FILES = {_LOCAL_CONFIG: "[buck2]\n  instance = a stand-in\n", _INTERNAL_CI + "/BUCK": TARGETS % "gate",
+                          "tools/oft/tests/test_prove_pr.py": '"""A stand-in of an internal test."""\n'}
+# Q2, a project held whole that OSS-Fuzz does not have (release: private, no oss_fuzz), so that the cut removes its
+# whole folder and keeps no held page of it
+PLANTED_Q2 = ("projects/q2/project.yaml", "schema: oss-fuzz-theorems/project/1\nproject: q2\nlanguage: c++\n"
+                                          "status: excluded\nreason: allocator\nrelease: private\n")
+# the targets of the root BUCK: an alias of another target, a group of files, one by a glob, and a command
+ALIAS = 'alias(\n    name = "%s",\n    actual = "%s",\n)\n'
+FILEGROUP = 'filegroup(\n    name = "%s",\n    srcs = ["%s"],\n)\n'
+GLOB = 'filegroup(\n    name = "%s",\n    srcs = glob(["%s"]),\n)\n'
+GENRULE = 'genrule(\n    name = "%s",\n    cmd = "%s",\n)\n'
+# the cut's words for what a kept build file names (release_tree.build_file_names): a path that the cut removes for what
+# only this repository has, and a path under a folder of the facts (release_tree.FACT_FOLDERS)
+NAMES_REMOVED = "names %s, read as a path, which the cut removes"
+NAMES_FACTS = "names %s, under %s/, which a kept build file names only inside a marked block"
+
+
+def names_facts(path):
+    """NAMES_FACTS of path, under the folder of its first part."""
+    return NAMES_FACTS % (path, path.split("/", 1)[0])
+
+
+# What a kept build file or .buckconfig may not name outside a block, one case of c2 each: {case: (the file, a text of
+# it that names the path, what the guard reads there, the guard's words)}.  The cut stops on each in every plan, lint's
+# among them, and on none inside a block.  FACT_NAMES name a path under the facts' folders, whatever the hold;
+# INTERNAL_NAMES what only this repository has (INTERNAL, INTERNAL_PATTERNS); LABEL_NAMES a label of a project's target
+# or a target pattern of one project, which names projects/<p>/BUCK where the cut removes it as internal, and else the
+# project's folder, and a label under proofs/ in tests/BUCK.  The CONFIG_ ones are a .buckconfig's, which holds no
+# block, one after the other in one file.
+_FINDING_FILE = PLANTED_FINDING + "/finding.yaml"
+_UNIT_FINDING_FILE = layout.finding_dir("zlib", KEPT_NAME, "stand-in-abort", layout.NEW) + "/finding.yaml"
+_FACT_PATHS = {"a file of k's findings under findings/": _FINDING_FILE,
+               "a file of k's findings under its unit's folder": _UNIT_FINDING_FILE,
+               "k's refuting proof": REFUTATION,
+               "h's proofs folder": "proofs/" + HELD,
+               "a file under counterexamples/": "counterexamples/%s/asan_halts/expect.yaml" % HELD,
+               "a file under patches/": "patches/zlib/0001-stand-in.patch",
+               "a file under notes/": "notes/zlib.md",
+               "k's public proofs folder": "proofs/%s/plain_halts" % APPROVED}
+FACT_NAMES = {case: ("BUCK", FILEGROUP % ("f%d" % i, path), "the string %r" % path, names_facts(path))
+              for i, (case, path) in enumerate(_FACT_PATHS.items())}
+FACT_NAMES["k's refuting proof in a comment"] = ("BUCK", "# its proof is %s, which a release leaves out\n" % REFUTATION,
+                                                 "the word %r of a comment" % REFUTATION, names_facts(REFUTATION))
+# a .bzl file below buck2/ reads a plain string from the root; another file reads one from its folder where that names a
+# file or a folder, else from the root too
+FACT_NAMES["k's refuting proof in buck2/rules/x.bzl"] = ("buck2/rules/x.bzl", 'REFUTING = ["%s"]\n' % REFUTATION,
+                                                         "the string %r" % REFUTATION, names_facts(REFUTATION))
+FACT_NAMES["a file in Q2's folder in tools/oft/tests/BUCK"] = ("tools/oft/tests/BUCK",
+                                                               FILEGROUP % ("q2", PLANTED_Q2[0]),
+                                                               "the string %r" % PLANTED_Q2[0],
+                                                               names_facts(PLANTED_Q2[0]))
+FACT_NAMES["a path under proofs/ that tests/ does not hold"] = ("tests/BUCK", FILEGROUP % ("toy", "proofs/toy/x.v"),
+                                                                "the string 'proofs/toy/x.v'",
+                                                                names_facts("proofs/toy/x.v"))
+FACT_NAMES["a glob under proofs/ that tests/ does not hold"] = ("tests/BUCK", GLOB % ("toys", "proofs/toy/*.v"),
+                                                                "the string 'proofs/toy/*.v'",
+                                                                names_facts("proofs/toy/*.v"))
+# what the words of a build file name after what wraps them is taken off (backticks, a `:` that ends a sentence), a
+# path whose part below projects/ ends at a `:`, a path that leads up out of its file's folder, and a glob under P's
+# folder, whose part below projects/ is a name before its first glob
+FACT_NAMES["k's target by its path"] = ("BUCK", FILEGROUP % ("k_path", "projects/zlib:" + KEPT_NAME),
+                                        "the string 'projects/zlib:%s'" % KEPT_NAME,
+                                        names_facts("projects/zlib:" + KEPT_NAME))
+FACT_NAMES["a path under P in backticks in a comment"] = ("BUCK", "# its notes are in `projects/zlib/x`\n",
+                                                          "the word 'projects/zlib/x' of a comment",
+                                                          names_facts("projects/zlib/x"))
+FACT_NAMES["Q2's project.yaml up from tools/oft/tests/BUCK"] = ("tools/oft/tests/BUCK",
+                                                               FILEGROUP % ("q2_up", "../../../" + PLANTED_Q2[0]),
+                                                               "the string %r" % ("../../../" + PLANTED_Q2[0]),
+                                                               names_facts(PLANTED_Q2[0]))
+FACT_NAMES["a glob under P in the root BUCK"] = ("BUCK", GLOB % ("p_proofs", "projects/zlib/*.v"),
+                                                "the string 'projects/zlib/*.v'", names_facts("projects/zlib/*.v"))
+# a comment's `#` is no part of the word right after it
+FACT_NAMES["a path under P right after a comment's #"] = ("BUCK", "#projects/zlib/checksum_fuzzer/findings/x.yaml\n",
+                                                         "the word 'projects/zlib/checksum_fuzzer/findings/x.yaml' "
+                                                         "of a comment",
+                                                         names_facts("projects/zlib/checksum_fuzzer/findings/x.yaml"))
+FACT_CONFIG_NAMES = {"k's refuting proof as a value of .buckconfig": (".buckconfig", "[ci]\n  z = %s\n" % REFUTATION,
+                                                                      "the word %r" % REFUTATION,
+                                                                      names_facts(REFUTATION)),
+                     # the `=` before a value is no part of the value, as Buck2 splits a line at its first `=`
+                     "a path under P right after a value's =": (".buckconfig", "[ci]\n  x =projects/zlib/eq\n",
+                                                                "the word 'projects/zlib/eq'",
+                                                                names_facts("projects/zlib/eq"))}
+INTERNAL_NAMES = {
+    "a load of an internal .bzl file": (DEFS, 'load("//%s:x.bzl", "x_rule")\n' % _INTERNAL_CI,
+                                        "the string '//%s:x.bzl'" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI),
+    "an internal tool in a command": ("BUCK", GENRULE % ("tool", "$(exe //%s:tool) > $OUT" % _INTERNAL_CI),
+                                      "the word '//%s:tool' of a string" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI),
+    "an internal test file in a command": ("tools/oft/tests/BUCK", GENRULE % ("copy", "$(location :test_prove_pr.py)"),
+                                           "the word ':test_prove_pr.py' of a string",
+                                           NAMES_REMOVED % "tools/oft/tests/test_prove_pr.py"),
+    "Buck2's local configuration": ("buck2/checker_files.bzl", 'CHECKER_FILES = [".buckconfig" + ".local"]\n',
+                                    "the string %r" % _LOCAL_CONFIG, NAMES_REMOVED % _LOCAL_CONFIG),
+    "a target of R": ("BUCK", ALIAS % ("r", "//projects/tcmalloc:x"), "the string '//projects/tcmalloc:x'",
+                      NAMES_REMOVED % "projects/tcmalloc/BUCK"),
+    "a load of an internal .bzl file by a load's @": ("buck2/rules/x.bzl",
+                                                      'load("@root//%s:x.bzl", "y")\n' % _INTERNAL_CI,
+                                                      "the string '@root//%s:x.bzl'" % _INTERNAL_CI,
+                                                      NAMES_REMOVED % _INTERNAL_CI),
+    "a relative path out of its folder": ("buck2/rules/BUCK", ALIAS % ("tool", "../internal/ci/tool"),
+                                          "the string '../internal/ci/tool'", NAMES_REMOVED % (_INTERNAL_CI + "/tool")),
+    "an internal path in backticks in a comment": ("BUCK", "# the gate's tool is `%s/x`\n" % _INTERNAL_CI,
+                                                   "the word '%s/x' of a comment" % _INTERNAL_CI,
+                                                   NAMES_REMOVED % (_INTERNAL_CI + "/x")),
+    "an internal workflow before a `:` in a comment": ("BUCK", "# the gate's workflow is .github/workflows/ci.yml:\n",
+                                                       "the word '.github/workflows/ci.yml' of a comment",
+                                                       NAMES_REMOVED % ".github/workflows/ci.yml"),
+    # `+` groups from the left, so the run of literals after a name is no `+` of its own in the syntax tree
+    "a `+` of literals after a name": ("buck2/rules/x.bzl", 'TOOLS = prefix + "buck2/" + "internal/ci"\n',
+                                      "the string %r" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI),
+    # a chain longer than Python's default limit of recursion
+    "a `+` of 1,200 literals": ("buck2/rules/long.bzl", 'LONG = "buck2/" + "internal/ci"' + ' + ""' * 1200 + "\n",
+                                "the string %r" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI),
+    # a `+` of literals in brackets is a right operand, which counts as one string inside the longer chain too
+    "a `+` of literals in brackets in a longer one": ("buck2/rules/flags.bzl",
+                                                      'FLAG = "--config=" + (".buckconfig" + ".local")\n',
+                                                      "the string %r" % _LOCAL_CONFIG, NAMES_REMOVED % _LOCAL_CONFIG),
+    # an f-string of literals alone is a string literal in a `+` chain too
+    "an f-string of literals in a `+`": ("buck2/rules/fstring.bzl", 'TOOL = f"buck2/" + "internal/ci"\n',
+                                         "the string %r" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI),
+    # a path whose parts stand around a //, which reads as a label too
+    "a path with a // after its first part": ("BUCK", FILEGROUP % ("ci_x", "buck2//internal/ci/x.sh"),
+                                              "the string 'buck2//internal/ci/x.sh'",
+                                              NAMES_REMOVED % (_INTERNAL_CI + "/x.sh")),
+    "an option of a command, before a `.`": ("BUCK", GENRULE % ("run", "run --config=//%s:config." % _INTERNAL_CI),
+                                             "the word '//%s:config' of a string" % _INTERNAL_CI,
+                                             NAMES_REMOVED % _INTERNAL_CI),
+    "an internal test file as a target": ("tools/oft/tests/BUCK", ALIAS % ("prove_pr", ":test_prove_pr.py"),
+                                          "the string ':test_prove_pr.py'",
+                                          NAMES_REMOVED % "tools/oft/tests/test_prove_pr.py"),
+    # a comment's `#`s are no part of the word right after them
+    "an internal path right after a comment's #": ("BUCK", "#%s/tool.sh\n" % _INTERNAL_CI,
+                                                   "the word '%s/tool.sh' of a comment" % _INTERNAL_CI,
+                                                   NAMES_REMOVED % (_INTERNAL_CI + "/tool.sh")),
+    "an internal path right after a comment's ##": ("BUCK", "##%s/run.sh\n" % _INTERNAL_CI,
+                                                    "the word '%s/run.sh' of a comment" % _INTERNAL_CI,
+                                                    NAMES_REMOVED % (_INTERNAL_CI + "/run.sh")),
+    # Buck2's option `-c section.key=value` in a command, whose name holds a `.`
+    "an internal path after a -c section.key= in a command": ("BUCK", GENRULE % (
+        "configured", "buck2 build -c ci.tool=%s/c.sh" % _INTERNAL_CI), "the word '%s/c.sh' of a string" % _INTERNAL_CI,
+        NAMES_REMOVED % (_INTERNAL_CI + "/c.sh"))}
+# .buckconfig holds no Starlark, so each word of each of its lines is read, a word with no / among them: a root entry
+# of INTERNAL, such as .legion/, changes/ or approvals.yaml, by its name alone.  An ignore list names two such folders,
+# which are two names of one line, so the second case adds no text of its own.
+INTERNAL_CONFIG_NAMES = {"a value of .buckconfig": (".buckconfig", "[ci]\n  x = //%s:x\n" % _INTERNAL_CI,
+                                                    "the word '//%s:x'" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI),
+                         "a label with a cell in .buckconfig": (".buckconfig", "  y = root//%s:x\n" % _INTERNAL_CI,
+                                                                "the word 'root//%s:x'" % _INTERNAL_CI,
+                                                                NAMES_REMOVED % _INTERNAL_CI),
+                         "an internal folder in an ignore list": (".buckconfig",
+                                                                  "[project]\n  ignore = .git, .jj, .legion, changes\n",
+                                                                  "the word '.legion'", NAMES_REMOVED % ".legion"),
+                         "a second internal folder in the same list": (".buckconfig", "", "the word 'changes'",
+                                                                       NAMES_REMOVED % "changes"),
+                         "an internal file by its name alone": (".buckconfig", "[ci]\n  y = approvals.yaml\n",
+                                                                "the word 'approvals.yaml'",
+                                                                NAMES_REMOVED % "approvals.yaml"),
+                         "a label after an option in a ; comment": (".buckconfig",
+                                                                    "; gate=//%s:gate\n" % _INTERNAL_CI,
+                                                                    "the word '//%s:gate'" % _INTERNAL_CI,
+                                                                    NAMES_REMOVED % _INTERNAL_CI),
+                         "a root entry right after a # comment's mark": (".buckconfig", "#review.md\n",
+                                                                         "the word 'review.md'",
+                                                                         NAMES_REMOVED % "review.md"),
+                         "an internal path in a word with a leading # after a value": (".buckconfig",
+                                                                                      "[ci]\n  w = 1 #dev/stream/x\n",
+                                                                                      "the word 'dev/stream/x'",
+                                                                                      NAMES_REMOVED % "dev/stream/x"),
+                         # the `=` before a value, and a `section.key=` with no blank, are no part of the value
+                         "an internal path right after a value's =": (".buckconfig",
+                                                                      "[ci]\n  x =%s/eq.sh\n" % _INTERNAL_CI,
+                                                                      "the word '%s/eq.sh'" % _INTERNAL_CI,
+                                                                      NAMES_REMOVED % (_INTERNAL_CI + "/eq.sh")),
+                         "a root entry right after a value's =": (".buckconfig", "[ci]\n  x =.public\n",
+                                                                  "the word '.public'", NAMES_REMOVED % ".public"),
+                         "an internal path after a section.key= with no blank": (
+                             ".buckconfig", "x.y=%s/dot.sh\n" % _INTERNAL_CI, "the word '%s/dot.sh'" % _INTERNAL_CI,
+                             NAMES_REMOVED % (_INTERNAL_CI + "/dot.sh"))}
+# a label under buck2/internal/, and a load of a .bzl file there by a load's `@`, which the guard reads as what only
+# this repository has by its name (INTERNAL), so that each stops the cut of a tree that has no such folder too
+ABSENT_INTERNAL_NAMES = {"a label under buck2/internal/ in a tree without it": (
+    "BUCK", ALIAS % ("ci", "//%s:x" % _INTERNAL_CI), "the string '//%s:x'" % _INTERNAL_CI,
+    NAMES_REMOVED % _INTERNAL_CI),
+    "a load under buck2/internal/ in a tree without it": (
+        "buck2/rules/x.bzl", 'load("@root//%s:x.bzl", "y")\n' % _INTERNAL_CI,
+        "the string '@root//%s:x.bzl'" % _INTERNAL_CI, NAMES_REMOVED % _INTERNAL_CI)}
+# a group of targets by a list of them, or by a query
+SUITE = 'rocq_suite(\n    name = "%s",\n    deps = ["%s"],\n)\n'
+QUERY = 'rocq_suite(\n    name = "%s",\n    query = "%s",\n)\n'
+_U_CHECK = "//projects/%s-check" % RELEASED.replace("/", ":")
+LABEL_NAMES = {
+    "k's target": ("BUCK", ALIAS % ("k", "//projects/zlib:" + KEPT_NAME),
+                   "the string '//projects/zlib:%s'" % KEPT_NAME, NAMES_REMOVED % "projects/zlib/BUCK"),
+    "h's target": ("BUCK", ALIAS % ("h", "//projects/zlib:" + HELD_NAME),
+                   "the string '//projects/zlib:%s'" % HELD_NAME, NAMES_REMOVED % "projects/zlib/BUCK"),
+    "h's check": ("BUCK", ALIAS % ("h-check", "//projects/zlib:%s-check" % HELD_NAME),
+                  "the string '//projects/zlib:%s-check'" % HELD_NAME, NAMES_REMOVED % "projects/zlib/BUCK"),
+    "u's check": ("BUCK", ALIAS % ("u-check", _U_CHECK), "the string %r" % _U_CHECK, names_facts("projects/json")),
+    "the target pattern of P": ("BUCK", SUITE % ("p", "//projects/zlib/..."), "the string '//projects/zlib/...'",
+                                names_facts("projects/zlib/...")),
+    "a query over P": ("BUCK", QUERY % ("p_checks", "kind(rocq_check, //projects/zlib/...)"),
+                       "the word '//projects/zlib/...' of a string", names_facts("projects/zlib/...")),
+    "a query of k's dependencies": ("BUCK", QUERY % ("k_deps", "deps(//projects/zlib:%s)" % KEPT_NAME),
+                                    "the word '//projects/zlib:%s' of a string" % KEPT_NAME,
+                                    NAMES_REMOVED % "projects/zlib/BUCK"),
+    "a query of the dependencies of u's check": ("BUCK", QUERY % ("u_deps", "deps(%s)" % _U_CHECK),
+                                                 "the word %r of a string" % _U_CHECK, names_facts("projects/json")),
+    "a label under proofs/ in tests/BUCK": ("tests/BUCK", ALIAS % ("toy", "//proofs/toy:x"),
+                                            "the string '//proofs/toy:x'", names_facts("proofs/toy"))}
+# what names no path that the guard reads: in the root BUCK the target patterns of every project's targets and of every
+# target, a query over the first, and a label of the prelude's cell, read from the root as every label; in tests/BUCK a
+# path and a glob under proofs/ that tests/ holds, read from its own folder, and a file of the folder in a command; in
+# buck2/defs.bzl the bare name proofs, under which no path lies, and a string whose word keeps its leading `#`, which
+# only a comment's and a .buckconfig line's words lose; in buck2/rules/units.bzl the label of a project's target with a
+# placeholder in a docstring and as format strings, whose parts are no names; and in .buckconfig a glob under projects/
+# and a label of a kept folder of buck2/.  Each build file of it (NAMES_NOTHING_BUILD_FILES) holds a marked block in a
+# test, so that the cut writes it, and the guard reads what it writes
+NAMES_NOTHING = {"BUCK": (SUITE % ("all", "//projects/...") + SUITE % ("every", "//...")
+                          + QUERY % ("checks", "kind(rocq_check, //projects/...)")
+                          + ALIAS % ("rules", "prelude//:rules.bzl")),
+                 "tests/proofs/toy/x.v": "Definition x := 0.\n",
+                 "tests/BUCK": (FILEGROUP % ("toy", "proofs/toy/x.v") + GLOB % ("toys", "proofs/toy/*.v")
+                                + GENRULE % ("toy_copy", "cat $(location :proofs/toy/x.v) > $OUT")),
+                 DEFS: 'FOLDERS = {\n    "proofs": "the proofs of the units",\n}\nANCHOR = "#buck2/internal/ci/x"\n',
+                 "buck2/rules/units.bzl": ('"""The target of a fuzz target is //projects/<project>:<harness>, in its '
+                                           'project\'s build file."""\n'
+                                           'UNIT = "//projects/{}:{}"\nCHECK = "//projects/%s:%s-check"\n'),
+                 ".buckconfig": "[project]\n  ignore = projects/*/bin\n[ci]\n  gate = //buck2/rules:x\n"}
+NAMES_NOTHING_BUILD_FILES = ("BUCK", "tests/BUCK", DEFS, "buck2/rules/units.bzl")
+# what the held search, and not the guard of what a build file names, finds in the root BUCK: {case: (a text, the
+# label of the search)}: h's bare name and h as <project>/<harness>, as a word of a string or of a comment, and the
+# value <harness>/<statement> of k's statement s
+_H_ENTRY = "%s, a held fuzz target (private_harnesses of zlib)" % HELD
+HELD_SEARCH = {"the bare name of h": (TARGETS % HELD_NAME, _H_ENTRY),
+               "the bare name of h in a comment": ("# %s is held back\n" % HELD_NAME, _H_ENTRY),
+               "P/h in a comment": ("# %s is held back\n" % HELD, _H_ENTRY),
+               "the value k/s": (ALIAS % ("s", PLANTED_S_VALUE),
+                                 "%s, held statement %s without its project" % (PLANTED_S_VALUE, PLANTED_S))}
+# the last line of oft release-tree where the held search finds one thing in a file that the release keeps
+HELD_SEARCH_STOP = "oft release-tree: 1 disclosure(s) of what is held back in files the release keeps; nothing changed"
+# a target of the internal test file test_prove_pr.py in tools/oft/tests/BUCK, and of one the release keeps
+PROVE_PR_TARGET = 'python_test(\n    name = "test_prove_pr",\n    srcs = ["test_prove_pr.py"],\n)\n'
+KEPT_TEST_TARGET = 'python_test(\n    name = "test_lint",\n    srcs = ["test_lint.py"],\n)\n'
+# the target pattern of every project's targets, and a query over them, which name no file, in the root BUCK
+PATTERN_TARGET = 'rocq_unit(\n    name = "all",\n    deps = ["//projects/..."],\n)\n'
+QUERY_TARGET = 'rocq_suite(\n    name = "checks",\n    query = "kind(rocq_check, //projects/...)",\n)\n'
+# h's target, which the root BUCK names inside a marked block
+H_LABEL = "//projects/zlib:" + HELD_NAME
+# buck2/memory_classes.bzl, a build file as any other: a comment line with no path, and one marked block with the
+# entries of a file of h's proof folder, of a file of k's proof folder and of a file under Q's folder; and the table
+# that the cut writes of it, without the block
+_MEMORY_KEYS = ("proofs/%s/plain_halts/Proof.v" % HELD, "proofs/%s/plain_halts/Proof.v" % APPROVED,
+                "projects/%s/harness.yaml" % RELEASED)
+MEMORY_TABLE = ("# the memory class of each file whose check is larger than its unit's\n"
+                "MEMORY_CLASSES = {\n"
+                "    # BEGIN-INTERNAL: the files of this repository's units\n"
+                + "".join('    "%s": "large",\n' % key for key in _MEMORY_KEYS)
+                + "    # END-INTERNAL\n"
+                "}\n")
+MEMORY_CUT = "# the memory class of each file whose check is larger than its unit's\nMEMORY_CLASSES = {\n}\n"
+# {case: (a table that stops every plan, the stop's line)}: an entry keyed by a path under proofs/ or under projects/
+# outside the block, and a marker that is no comment line
+MEMORY_STOPS = {
+    "an entry under proofs/ outside the block": (
+        MEMORY_TABLE.replace("}\n", '    "%s": "large",\n}\n' % _MEMORY_KEYS[1]),
+        "%s: the string %r %s" % (MEMORY_CLASSES, _MEMORY_KEYS[1], names_facts(_MEMORY_KEYS[1]))),
+    "an entry under projects/ outside the block": (
+        MEMORY_TABLE.replace("}\n", '    "%s": "large",\n}\n' % _MEMORY_KEYS[2]),
+        "%s: the string %r %s" % (MEMORY_CLASSES, _MEMORY_KEYS[2], names_facts(_MEMORY_KEYS[2]))),
+    "a marker that is no comment line": (
+        MEMORY_TABLE.replace('",\n    # END-INTERNAL\n', '",  # END-INTERNAL\n'),
+        "%s: line 6 holds END-INTERNAL and is not a comment line (spaces, then #), as each marker line of a build "
+        "file must be" % MEMORY_CLASSES)}
+
+
+def json_finding_hold(t):
+    """Lay down an open finding of json/fuzzer-parse_bjdata whose input shows plain_halts false (an exit that the
+    statement does not allow), with json's unpatched pins the binaries it publishes.  json is not enrolled, so the
+    finding holds it back whole (Hold.held)."""
+    empty = hashlib.sha256(b"").hexdigest()
+    t.put_yaml(JSON_FINDING + "/finding.yaml", {
+        "schema": "oss-fuzz-theorems/finding/1", "statements": ["plain_halts"], "state": "open",
+        "summary": "A stand-in finding of json for these tests, which describes no bug in json.", "calls": 1,
+        "input": {"plain": {"exit": 1, "stdout_sha256": empty, "stderr_sha256": empty}},
+        "control": {"plain": {"exit": 0, "stdout_sha256": empty, "stderr_sha256": empty}}})
+    t.write(JSON_FINDING + "/input.bin", b"\0" * 6 + b"\njson input\n", mode="wb")
+    t.write(JSON_FINDING + "/control.bin", b"\0" * 6 + b"\njson control\n", mode="wb")
+    builds = t.yaml("projects/json/fuzzer-parse_bjdata/harness.yaml")["builds"]
+    t.put_yaml(JSON_UNPATCHED, {
+        "schema": "oss-fuzz-theorems/unpatched/1",
+        "asset": {"release": "findings-json", "file": "json-unpatched-bin.tar.zst", "bytes": 3000000,
+                  "sha256": "6f" * 32},
+        "harnesses": {"fuzzer-parse_bjdata": {b: {k: rec[k] for k in ("file", "bytes", "sha256")}
+                                              for b, rec in builds.items()}}})
+
+
+def planted_tree(t):
+    """The planted tree of PLANTED_S, made of t, the rendered fixture: HeldFuzzTarget's tree (zlib with held_target in
+    private_harnesses and checksum_fuzzer kept), with zlib's open finding of checksum_fuzzer (finding_hold), the
+    unpatched pins of held_target and a person as the primary_contact of the port's copy in each build record (zlib is
+    enrolled: lint.check_enrolled), so that the finding holds back PLANTED_S alone; a proof of k that refutes, json's
+    open finding (json_finding_hold), PROJECT_BUILD_FILES, PLANTED_INTERNAL_FILES and Q2 (PLANTED_Q2); recounted and
+    rendered again."""
+    maker = HeldFuzzTarget()
+    maker.t = t
+    maker.build()
+    finding_hold(t)
+    unpatched = t.yaml("findings/zlib/unpatched.yaml")
+    unpatched["harnesses"][HELD_NAME] = {b: {k: rec[k] for k in ("file", "bytes", "sha256")} for b, rec in
+                                         t.yaml("projects/%s/harness.yaml" % HELD)["builds"].items()}
+    t.put_yaml("findings/zlib/unpatched.yaml", unpatched)
+    for h in (KEPT_NAME, HELD_NAME):
+        rel = layout.provenance_dir("zlib", h, layout.OLD) + "/port/projects/zlib/project.yaml"
+        t.write(rel, t.read(rel).replace("primary_contact: n/a\n", "primary_contact: A. Maintainer\n"))
+    refute(t, PLANTED_REFUTED)
+    json_finding_hold(t)
+    for rel, text in {**PROJECT_BUILD_FILES, **PLANTED_INTERNAL_FILES, PLANTED_Q2[0]: PLANTED_Q2[1]}.items():
+        t.write(rel, text)
+    recount(t)
+    assert t.generate() == 0, t.last_output
+    hold = facts.hold(facts.load(t.root))
+    assert hold.held == {"json"} and hold.private == {"q2"} and hold.entries == {HELD} and PLANTED_S in hold.ids, hold
+
+
+class PlantedBuildFiles(SharedCheckout):
+    """Check c2 of the Verification document of Dispatch issue OSSV-1394, on its planted tree (planted_tree), what
+    `oft release-tree` does: it removes each project's build file and what only this repository has, finds the build
+    files in a git work tree as in a tree with no git index, writes each kept build file, buck2/memory_classes.bzl
+    among them, without its marked blocks, and stops on a kept build file or .buckconfig that names, outside a block, a
+    path that the cut removes for what only this repository has or a path under the facts' folders (NAME_GUARD_STOP),
+    whatever the hold, and on what the held search finds in a file it keeps.  The rule held's side of the same cases
+    is test_lint.HeldPlantedBuildFiles, and the rule build-files' test_lint.BuildFilesRule."""
+
+    prepare = staticmethod(planted_tree)
+
+    def assertStops(self, errors, last):
+        """release-tree refuses, prints each line of errors after `error: ` and then last, and leaves every file of the
+        checkout byte for byte as it was."""
+        before = snapshot(self.t)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 1, out)
+        for e in errors:
+            with self.subTest(error=e):
+                self.assertIn("error: %s\n" % e, out)
+        self.assertTrue(out.endswith("\n%s\n" % last), out)
+        self.assertEqual(snapshot(self.t), before)
+
+    def assertNamesStop(self, names, config=()):
+        """Each case of names (FACT_NAMES, INTERNAL_NAMES or LABEL_NAMES) and of config (a .buckconfig's, which holds
+        no block) outside a block, in a kept build file that holds no block: oft release-tree stops, naming the file,
+        what names the path, and the guard's words.  The cases of names, each inside a block of its own: the cut writes
+        each file without them."""
+        cases = list(names.values()) + list(config)
+        files = {}
+        for rel, text, _, _ in cases:
+            files[rel] = files.get(rel, "") + text
+        for rel, text in files.items():
+            self.t.write(rel, text)
+        self.assertStops(["%s: %s %s" % (rel, what, why) for rel, _, what, why in cases], NAME_GUARD_STOP % len(cases))
+        for rel in {rel for rel, _, _, _ in config}:
+            os.remove(self.t.path(rel))
+        kept = {rel: BUCK_KEPT if rel.endswith("BUCK") else 'CHECKS = ["plain"]\n' for rel, _, _, _ in names.values()}
+        blocks = dict(kept)
+        for rel, text, _, _ in names.values():
+            blocks[rel] += "# BEGIN-INTERNAL\n" + text + "# END-INTERNAL\n"
+        for rel, text in blocks.items():
+            self.t.write(rel, text)
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual({rel: cut.writes.get(rel) for rel in kept}, kept)
+
+    def test_each_projects_build_file_goes_in_a_git_work_tree_and_with_no_git_index(self):
+        """The cut removes projects/P/BUCK, which names the targets of h and k, and projects/R/BUCK, whose project
+        nothing holds back, and projects/Q/BUCK with Q's folder, and writes nothing in their place; Q keeps its held
+        page, and Q2, which has none, goes whole.  It removes Buck2's local configuration, the file under
+        buck2/internal/ci/ and tools/oft/tests/test_prove_pr.py too.  It finds them in the tree with no git index and in
+        a git work tree whose one commit holds it, and the two releases are the same, byte for byte."""
+        committed = tree_copy(self, self.t)
+        git_repo(committed.root)
+        released = {}
+        for where, t in (("no git index", self.t), ("a committed git work tree", committed)):
+            with self.subTest(where):
+                rc, out = release(t)
+                self.assertEqual(rc, 0, out)
+                for rel in list(PROJECT_BUILD_FILES) + list(PLANTED_INTERNAL_FILES):
+                    self.assertFalse(os.path.lexists(t.path(rel)), rel)
+                    self.assertNotIn("wrote %s" % rel, out)
+                self.assertIn("removed projects/json/BUCK\n", out)
+                self.assertEqual(sorted(os.listdir(t.path("projects", "json"))), ["README.md", "project.yaml"])
+                self.assertFalse(os.path.lexists(t.path(*PLANTED_Q2[0].split("/")[:2])))
+                summary = next(line for line in out.splitlines() if line.startswith("oft release-tree: kept "))
+                self.assertTrue(summary.endswith(" and projects/tcmalloc/BUCK and projects/zlib/BUCK"), summary)
+                released[where] = {rel: data for rel, data in snapshot(t).items() if not rel.startswith(".git/")}
+        self.assertEqual(released["no git index"], released["a committed git work tree"])
+
+    def test_the_root_buck_ships_without_its_block_and_with_its_target_pattern_and_query(self):
+        """The root BUCK names h's target inside a marked block, and the pattern //projects/... and a query over it
+        outside: the cut writes it without the block and with the pattern and the query."""
+        self.t.write("BUCK", PATTERN_TARGET + QUERY_TARGET + "# BEGIN-INTERNAL\n" + ALIAS % ("h", H_LABEL)
+                     + "# END-INTERNAL\n")
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual(cut.writes["BUCK"], PATTERN_TARGET + QUERY_TARGET)
+
+    def test_a_label_of_a_projects_target_outside_a_block_stops_the_release(self):
+        """Each case of LABEL_NAMES outside a block: the root BUCK names the target of k, of h or of h's check (P's),
+        of u's check (Q's), the target pattern of P, a query over it, or a query of the dependencies of k or of u's
+        check, and tests/BUCK a label under proofs/: oft release-tree stops on each.  Inside a block: the cut writes
+        each file without it."""
+        self.assertNamesStop(LABEL_NAMES)
+
+    def test_what_names_no_path_that_the_guard_reads_is_no_stop(self):
+        """NAMES_NOTHING: the root BUCK names the target patterns of every project's targets and of every target, a
+        query over the first and a label of the prelude's cell; tests/BUCK a path and a glob under proofs/ that tests/
+        holds and a file of its folder in a command; buck2/defs.bzl the bare name proofs and a string word with a
+        leading # (#buck2/internal/ci/x); buck2/rules/units.bzl a project's label with <project> in a docstring and
+        with {} and %s as format strings; and .buckconfig a glob under projects/ and a label of buck2/rules: the plan
+        does not stop.  Each build file holds a marked block here, so the cut writes it, without the block and with the
+        rest as it is, and the guard reads that text; the cut writes neither .buckconfig nor the proof."""
+        for rel, text in NAMES_NOTHING.items():
+            self.t.write(rel, text + BUCK_BLOCK if rel in NAMES_NOTHING_BUILD_FILES else text)
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual({rel: cut.writes.get(rel) for rel in NAMES_NOTHING},
+                         {rel: text if rel in NAMES_NOTHING_BUILD_FILES else None
+                          for rel, text in NAMES_NOTHING.items()})
+
+    def test_the_memory_classes_ship_without_their_block(self):
+        """buck2/memory_classes.bzl holds a comment line with no path, and one marked block with the entries of a file
+        of h's proof folder, of a file of k's proof folder and of a file under Q's folder: the cut writes it without
+        the block."""
+        self.t.write(MEMORY_CLASSES, MEMORY_TABLE)
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual(cut.writes[MEMORY_CLASSES], MEMORY_CUT)
+
+    def test_a_kept_build_file_that_names_a_path_under_the_facts_folders_stops_the_release(self):
+        """Each case of FACT_NAMES, and .buckconfig that holds k's refuting proof as a value, outside a block: oft
+        release-tree stops on each.  Inside a block: the cut writes each file without it."""
+        self.assertNamesStop(FACT_NAMES, FACT_CONFIG_NAMES.values())
+
+    def test_a_kept_build_file_that_names_an_internal_path_stops_the_release(self):
+        """Each case of INTERNAL_NAMES and of INTERNAL_CONFIG_NAMES, outside a block: oft release-tree stops on each.
+        Inside a block: the cut writes each file without it."""
+        self.assertNamesStop(INTERNAL_NAMES, INTERNAL_CONFIG_NAMES.values())
+
+    def test_a_label_under_buck2_internal_stops_the_release_of_a_tree_that_has_no_such_folder(self):
+        """ABSENT_INTERNAL_NAMES, in the planted tree without buck2/internal/: the root BUCK names //buck2/internal/ci:x
+        and a kept .bzl file loads @root//buck2/internal/ci:x.bzl, outside a block, and oft release-tree stops on each,
+        since the guard reads the internal paths by name, not by what the tree holds.  Inside a block: the cut writes
+        each file without them."""
+        shutil.rmtree(self.t.path("buck2", "internal"))
+        self.assertNamesStop(ABSENT_INTERNAL_NAMES)
+
+    def test_what_the_held_search_finds_in_the_root_buck_stops_the_release(self):
+        """Each case of HELD_SEARCH outside a block: the root BUCK holds h's bare name as a word of a string or of a
+        comment, h as <project>/<harness> in a comment, or the value <harness>/<statement> of k's statement s, which an
+        open finding holds back: oft release-tree stops on what its search finds.  Inside a block each is no stop, and
+        the cut writes the file without them."""
+        for name, (text, label) in HELD_SEARCH.items():
+            with self.subTest(name):
+                self.t.write("BUCK", text)
+                self.assertStops(["BUCK names " + label], HELD_SEARCH_STOP)
+        self.t.write("BUCK", BUCK_KEPT + "".join("# BEGIN-INTERNAL\n%s# END-INTERNAL\n" % text
+                                                 for text, _ in HELD_SEARCH.values()))
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual(cut.writes["BUCK"], BUCK_KEPT)
+
+    def test_the_target_of_an_internal_test_in_tools_oft_tests_buck(self):
+        """tools/oft/tests/BUCK holds the target of test_prove_pr.py, which the cut removes, inside a block: the cut
+        writes the file without that target.  Outside a block: oft release-tree stops."""
+        rel = "tools/oft/tests/BUCK"
+        self.t.write(rel, KEPT_TEST_TARGET + "# BEGIN-INTERNAL\n" + PROVE_PR_TARGET + "# END-INTERNAL\n")
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertEqual(cut.writes[rel], KEPT_TEST_TARGET)
+        self.t.write(rel, KEPT_TEST_TARGET + PROVE_PR_TARGET)
+        self.assertStops(["%s: the string 'test_prove_pr.py' %s"
+                          % (rel, NAMES_REMOVED % "tools/oft/tests/test_prove_pr.py")], NAME_GUARD_STOP % 1)
+
+    def test_a_build_file_with_crlf_line_ends_and_no_final_line_end_keeps_every_byte_outside_its_block(self):
+        """A build file with CRLF line ends and no final line end, with its block between kept lines or last: the
+        release's copy holds every byte outside the block as it was."""
+        texts = {"BUCK": (BUCK_KEPT + BUCK_BLOCK + BUCK_KEPT[:-1], BUCK_KEPT + BUCK_KEPT[:-1]),
+                 "buck2/rules/BUCK": (BUCK_KEPT + BUCK_BLOCK[:-1], BUCK_KEPT)}
+        for rel, (text, _) in texts.items():
+            self.t.write(rel, text.replace("\n", "\r\n").encode(), mode="wb")
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        for rel, (_, cut) in texts.items():
+            with self.subTest(rel=rel):
+                with open(self.t.path(rel), "rb") as f:
+                    self.assertEqual(f.read(), cut.replace("\n", "\r\n").encode())
 
 
 class KeepRule(unittest.TestCase):
@@ -4762,6 +5562,55 @@ def released_pr_yml_problems(text, carried):
             + ["pr.yml calls ./%s, which the release does not carry" % p for p in sorted(calls) if not carried(p)])
 
 
+# R7 of Dispatch issue OSSV-1029, decision D: each output of pr.yml's plan job that names a label of a set of the
+# self-hosted runner pool, which the reach step writes in a marked block, with that label and the hosted runner of the
+# same size, which a job's runs-on takes where the output is empty, as in the release's pr.yml; and each job that
+# runs on a set here, by the output it reads (test_workflow_verdicts' PrHoldTest holds each to it); the lint job reads
+# one by its arm (LINT_ARMS).
+POOL_RUNNERS = {"runner_2cpu": ("linux-2cpu-ephemeral", "ubuntu-24.04"),
+                "runner_4cpu": ("linux-4cpu-ephemeral", "ubuntu-24.04-4core"),
+                "runner_16cpu": ("linux-16cpu-ephemeral", "ubuntu-24.04-16core")}
+POOL_JOBS = {"keys": "runner_2cpu", "lint_records": "runner_2cpu",
+             "tests": "runner_4cpu", "whole_tree_lint": "runner_16cpu", "enroll_publish_tests": "runner_4cpu",
+             "stream_check": "runner_4cpu", "stream_tools": "runner_4cpu", "stream_outside_tests": "runner_2cpu",
+             "cluster_tests": "runner_4cpu", "made_from": "runner_4cpu", "unread_tables": "runner_4cpu"}
+# pr.yml's lint job runs on a set here by its arm, the plan's answers lint_files_left_out and lint_changed_only
+# (docs/checking.md, "lint: the runner", says why each arm takes its size; Dispatch issue OSSV-1029, R7, and its
+# comment d3b4dbc8):
+# {(lint_files_left_out, lint_changed_only): the output of POOL_RUNNERS that arm reads, or None for the arm whose
+# checkout leaves out the proof libraries, which keeps the standard runner LINT_STANDARD in both repositories}, over
+# each value the plan writes of each answer and none ("")
+LINT_STANDARD = "ubuntu-24.04"
+LINT_ARMS = {(left_out, changed_only): (None if left_out == "true" else "runner_4cpu" if changed_only == "true"
+                                        else "runner_16cpu")
+             for left_out in ("true", "false", "") for changed_only in ("true", "false", "")}
+
+
+def matrix_legs(body):
+    """The matrix values of a job's legs: its matrix's `leg` list, or [None] where its legs are no list."""
+    legs = ((body.get("strategy") or {}).get("matrix") or {}).get("leg")
+    return legs if isinstance(legs, list) else [None]
+
+
+def pool_runners(body, outputs, legs=None):
+    """The runner of each leg of a job's matrix (one, where its legs are no list), or of each matrix value of legs, by
+    its runs-on, when the plan's outputs are `outputs`."""
+    return [gh_value(body.get("runs-on"), {"needs": {"plan": {"outputs": outputs}}, "matrix": {"leg": leg}})
+            for leg in (matrix_legs(body) if legs is None else legs)]
+
+
+def lint_runners(body, outputs):
+    """{arm of LINT_ARMS: the runner of pr.yml's lint job (body) by its runs-on, where the plan answers that arm and
+    its other outputs are `outputs`}."""
+    return {arm: gh_value(body.get("runs-on"), {"needs": {"plan": {"outputs": dict(
+        outputs, lint_files_left_out=arm[0], lint_changed_only=arm[1])}}}) for arm in LINT_ARMS}
+
+
+def lint_arm_runners(labels):
+    """{arm of LINT_ARMS: the runner it takes where each output of POOL_RUNNERS names the label `labels` gives it}."""
+    return {arm: LINT_STANDARD if output is None else labels[output] for arm, output in LINT_ARMS.items()}
+
+
 class ReleasedPrYml(unittest.TestCase):
     """This repository's pr.yml as a release carries it (release_tree.strip_internal_blocks of it, as the cut writes
     it) is one that GitHub can run: it names no job that it lacks and calls no workflow that the release lacks (R1 of
@@ -4782,6 +5631,30 @@ class ReleasedPrYml(unittest.TestCase):
             return (os.path.isfile(os.path.join(REPO, *rel.split("/")))
                     and not release_tree._under(rel, release_tree.INTERNAL))
         self.assertEqual(released_pr_yml_problems(cut, carried), [])
+
+    def test_the_released_pr_yml_names_no_pool_label_and_each_pool_job_takes_its_hosted_runner(self):
+        """R7 of Dispatch issue OSSV-1029 (decision D): the pool's runner group refuses a public repository, so the
+        release's pr.yml names no label of the pool's sets, no step of its plan job writes an output of POOL_RUNNERS,
+        and each job of POOL_JOBS, in each leg of its matrix, runs on the hosted runner its output falls back to;
+        and the lint job, in each arm of LINT_ARMS, on the hosted runner its arm's output falls back to, or on
+        LINT_STANDARD."""
+        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
+        if not os.path.isfile(path):
+            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
+        with open(path, encoding="utf-8") as f:
+            cut = release_tree.strip_internal_blocks(f.read())
+        for label, _ in POOL_RUNNERS.values():
+            self.assertNotIn(label, cut)
+        jobs = yaml.safe_load(cut)["jobs"]
+        writes = [(s.get("id"), name) for s in jobs["plan"]["steps"] for name in POOL_RUNNERS
+                  if name + "=" in str(s.get("run", ""))]
+        self.assertEqual(writes, [])
+        for job, output in POOL_JOBS.items():
+            with self.subTest(job=job):
+                self.assertEqual(pool_runners(jobs[job], {}), [POOL_RUNNERS[output][1]] * len(matrix_legs(jobs[job])))
+        with self.subTest(job="lint", legs="by arm"):
+            self.assertEqual(lint_runners(jobs["lint"], {}),
+                             lint_arm_runners({name: hosted for name, (_, hosted) in POOL_RUNNERS.items()}))
 
     def test_the_check_names_a_job_the_file_lacks_and_a_workflow_the_release_lacks(self):
         """The control of the check: a pr.yml that names a job it lacks as an entry of a job's `needs` and another in a

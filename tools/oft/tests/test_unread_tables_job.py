@@ -17,10 +17,12 @@ commit deep, sparse in non-cone mode, with a fixture repository as its origin.
   Ratchet  the last step: each touched fuzz target with a .v file under its proofs/ is judged,
            every refusal is printed, and the step fails when there is one.
   Legs     each leg ratchets its own list of the plan's legs, a fuzz target with no .v file is
-           leg 0's and stays out of the checkout, and a leg fails when the lists do not hold each
-           touched fuzz target with a .v file once.
+           leg 0's and stays out of the checkout, a leg fails when the lists do not hold each
+           touched fuzz target with a .v file once, and all legs use the matching four-CPU pool
+           or hosted fallback.
   Packing  the plan's reach step packs those fuzz targets into legs by the bytes of their .v
-           files, which it reads from the trees API.
+           files, which the plan's base step reads from the trees API in the background; each
+           fuzz target over the packing cap starts a leg of its own.
   Callers  the job is the one caller of the tool under .github/, from the script of its ratchet
            step.
 
@@ -43,11 +45,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 import yaml
 
-from oft.tests import helpers
+from oft.tests import helpers, test_release_tree
+from oft.tests.test_git_guard_workflows import START as GUARD_START
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 WORKFLOW = os.path.join(REPO, ".github", "workflows", "pr.yml")
@@ -177,7 +181,8 @@ class Fixture:
     def checkout(self, commit):
         """head/ as the job's actions/checkout makes it, from that step's own `with:`: blobless, one commit deep,
         sparse in non-cone mode, and origin its promisor remote, from which git fetches a blob it reads."""
-        given = job()["steps"][0]
+        # the job's first step after the stall guard's start (test_git_guard_workflows holds the start in place)
+        given = job()["steps"][1]
         assert given["uses"].startswith("actions/checkout@"), given
         assert (given["with"]["path"], given["with"]["filter"], given["with"]["sparse-checkout-cone-mode"]) == (
             "head",
@@ -522,13 +527,16 @@ class Credentials(Case):
         """The job's checkouts persist no credential (the change's head in head/, and the base's scripts in base/),
         and touched and overlay, whose git commands reach the repository (the base commit, and the blobs a blobless
         checkout fetches when it reads them), take the job's token in their own environment alone: after both ran, no
-        file of head/.git holds it, so no later step, which may run the change's dev/stream/, can read it there."""
+        file of head/.git holds it, so no later step, which may run the change's dev/stream/, can read it there.  The
+        stall guard's start, the first step, reads the API with the token before any checkout, and the guard it starts
+        runs with GUARD_TOKEN empty (the workflow's STALL_GUARD)."""
         steps = job()["steps"]
         checkouts = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
         self.assertEqual([s["with"]["path"] for s in checkouts], ["head", "base"], checkouts)
         for s in checkouts:
             self.assertIs(s["with"].get("persist-credentials"), False, s)
-        takers = [s.get("id") for s in steps
+        self.assertEqual(steps[0], GUARD_START)
+        takers = [s.get("id") for s in steps[1:]
                   if "github.token" in json.dumps(s.get("env", {})) or "GITHUB_TOKEN" in json.dumps(s.get("env", {}))]
         self.assertEqual(takers, ["touched", "overlay"])
         fx = Fixture(self.tmp_path)
@@ -666,14 +674,26 @@ class Legs(Case):
                 self.assertEqual(rc, 1, out)
                 self.assertIn("is no leg of this job", out)
 
+    def test_every_leg_uses_the_four_cpu_pool_or_hosted_fallback(self):
+        """Large and unknown-size units keep their packing without increasing the runner's CPU count."""
+        pool, small = "pool-4cpu-label", "ubuntu-24.04-4core"
+        for outputs, want in (({"runner_4cpu": pool}, [pool] * 4),
+                              ({"runner_4cpu": ""}, [small] * 4),
+                              ({}, [small] * 4)):
+            with self.subTest(outputs=outputs):
+                self.assertEqual(test_release_tree.pool_runners(job(), outputs, range(4)), want)
+
 
 # A stand-in for `gh`: it answers `gh api repos/example/repository/git/trees/<tree>?recursive=1 -q <filter>`, the
-# reach step's one call, with jq's output of the filter over the tree its table holds for <tree> (UNREAD_TREES), and
-# fails a call of any other form, or of a tree that the table holds as "fail".  Each call is a line of UNREAD_CALLS.
+# one call of the base step's reads, with jq's output of the filter over the tree its table holds for <tree>
+# (UNREAD_TREES), and fails a call of any other form, or of a tree that the table holds as "fail".  Each call is a line
+# of UNREAD_CALLS.  While the file UNREAD_HOLD names is there, a call waits, after its line: a read that has not ended.
 GH = """#!%s
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 with open(os.environ["UNREAD_CALLS"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\\n")
+while os.path.exists(os.environ["UNREAD_HOLD"]):
+    time.sleep(0.01)
 args = sys.argv[1:]
 m = len(args) == 4 and args[0] == "api" and args[2] == "-q" and re.fullmatch(
     r"repos/example/repository/git/trees/([0-9a-f]{40})\\?recursive=1", args[1])
@@ -683,17 +703,29 @@ if reply in (None, "fail"):
     sys.exit("gh: HTTP 404: Not Found")
 sys.exit(subprocess.run(["jq", "-r", args[3]], input=json.dumps(reply), text=True).returncode)
 """
+# the reach step's bound on its wait for the base step's reads, as its text writes it, and a bound of 1 s in its place
+BOUND, SHORT_BOUND = "unread_wait=120", "unread_wait=1"
 
 
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
 class Packing(Case):
-    """The plan's reach step packs the fuzz targets with a .v file that the change touches into the legs of the job:
-    its own lines from `# unread-tables legs` to `# end of unread-tables legs`, run as GitHub runs the step, over a
-    commit of a fixture tree checked out in head/, with the stand-in GH above for the trees API.  A fuzz target's
-    estimated work is 20 s and 0.5 s for each MB of its .v files, and a leg's stays at 300 s or under
+    """The plan job packs the fuzz targets with a .v file that the change touches into the legs of the job.  Its base
+    step's lines from `# unread-tables reads` to `# end of unread-tables reads` (helpers.unread_reads) list those fuzz
+    targets and start the reads of their trees in the background; its reach step's lines from `# unread-tables legs`
+    to `# end of unread-tables legs` wait for those reads and pack.  Each case runs the two as GitHub runs the two
+    steps, in two shells, one after the other, with one RUNNER_TEMP, over a commit of a fixture tree checked out in
+    head/, with the stand-in GH above for the trees API.  A fuzz target's estimated work is 20 s and 0.5 s for each MB
+    of its .v files, and a leg of more than one stays at 150 s or under before the 256-leg folding
     (docs/checking.md, "unread_tables: the reach step's legs")."""
 
     MB = 1000000
+    # the most estimated work, in seconds, a leg of more than one fuzz target holds (docs/checking.md, "unread_tables:
+    # the reach step's legs")
+    CAP = 150
+    # fuzz targets over the cap, at it and under it: two by bytes, one at 150 s, two of unknown size and two of 1 MB
+    OVER_CAP = {"p/big": 600 * MB, "p/fails": "fail", "p/cut": "truncated", "p/edge": 261 * MB, "p/fits": 260 * MB,
+                "p/a": MB, "p/b": MB}
+    OVER_CAP_UNITS = [["p/big"], ["p/cut"], ["p/fails"], ["p/edge"], ["p/fits"], ["p/a", "p/b"]]
 
     def block(self):
         reach = [s for s in workflow()["jobs"]["plan"]["steps"] if s.get("id") == "reach"]
@@ -702,11 +734,12 @@ class Packing(Case):
         self.assertEqual(len(found), 1, "the block's two marks, once each")
         return found[0]
 
-    def legs(self, sizes, changed=None, name="run"):
-        """Run the block over a tree whose fuzz target u has proofs/lib/A.v, for each u of sizes, and a change of the
-        paths changed (by default each of those files).  sizes[u] is the bytes the trees API gives for A.v, or "fail"
-        (the call fails) or "truncated" (a truncated tree); proofs/lib/dune is 999 MB in every tree, and is no .v file.
-        (the outputs unread_legs and unread_units, parsed; the calls of gh; the output)."""
+    def workspace(self, sizes, changed=None, name="run"):
+        """A workspace whose head/ is a commit of a tree whose fuzz target u has proofs/lib/A.v, for each u of sizes,
+        and whose RUNNER_TEMP holds changed.txt, the paths changed (by default each of those files), as the base step
+        writes it.  sizes[u] is the bytes the trees API gives for A.v, or "fail" (the call fails) or "truncated" (a
+        truncated tree); proofs/lib/dune is 999 MB in every tree, and is no .v file.  (the workspace, the environment
+        of the two steps)."""
         ws = self.tmp_path / name
         head = str(ws / "head")
         os.makedirs(head)
@@ -736,39 +769,121 @@ class Packing(Case):
         os.chmod(bin_dir / "gh", 0o755)
         with open(ws / "trees.json", "w", encoding="utf-8") as fh:
             json.dump(trees, fh)
-        with open(ws / "changed.txt", "w", encoding="utf-8") as fh:
+        with open(tmp / "changed.txt", "w", encoding="utf-8") as fh:
             fh.write("".join(p + "\n" for p in (changed if changed is not None else
                                                  [f"projects/{u}/proofs/lib/A.v" for u in sorted(sizes)])))
-        calls = ws / "calls"
-        calls.touch()
-        r = subprocess.run(
-            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c",
-             "set -euo pipefail\nchanged=%s\n%s" % (ws / "changed.txt", self.block())],
-            cwd=ws, capture_output=True, text=True,
-            env=dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"], RUNNER_TEMP=str(tmp),
-                     GITHUB_OUTPUT=str(tmp / "output"), GITHUB_REPOSITORY="example/repository",
-                     GH_TOKEN=TOKEN, UNREAD_TREES=str(ws / "trees.json"), UNREAD_CALLS=str(calls)))
-        out = r.stdout + r.stderr
-        self.assertEqual(r.returncode, 0, out)
-        got = dict(line.split("=", 1) for line in read(tmp / "output").splitlines())
+        (ws / "calls").touch()
+        return ws, dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"], RUNNER_TEMP=str(tmp),
+                        GITHUB_OUTPUT=str(tmp / "output"), GITHUB_REPOSITORY="example/repository", GH_TOKEN=TOKEN,
+                        UNREAD_TREES=str(ws / "trees.json"), UNREAD_CALLS=str(ws / "calls"),
+                        UNREAD_HOLD=str(ws / "hold"))
+
+    def shell(self, ws, env, text):
+        """A step's lines `text`, started as GitHub starts a step, in a shell of its own in the workspace."""
+        return subprocess.Popen(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", text], cwd=ws, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def reads(self, ws, env):
+        """The base step's reads block, run to the end of its shell, which must exit 0 and print nothing: the reads
+        it started go on after it, and hold neither of its pipes (the wait for the shell's output would not end)."""
+        step = self.shell(ws, env, helpers.unread_reads(workflow()))
+        said = step.communicate(timeout=60)
+        self.assertEqual((step.returncode, *said), (0, "", ""))
+
+    def packed(self, ws, env, step):
+        """What the reach step's legs block gave, `step` its shell (shell), once it has ended, which must be with 0:
+        (the outputs unread_legs and unread_units, parsed; the calls of gh; what the step printed, its standard output
+        and then its standard error)."""
+        out = "".join(step.communicate(timeout=170))
+        self.assertEqual(step.returncode, 0, out)
+        got = dict(line.split("=", 1) for line in read(env["GITHUB_OUTPUT"]).splitlines())
         return (json.loads(got["unread_legs"]), json.loads(got.get("unread_units", "null")),
-                read(calls).splitlines(), out)
+                read(env["UNREAD_CALLS"]).splitlines(), out)
+
+    def legs(self, sizes, changed=None, name="run"):
+        """The two blocks over workspace(sizes, changed, name): the base step's reads, then the reach step's legs block,
+        which starts while the reads may still run and waits for them.  (packed's answer)."""
+        ws, env = self.workspace(sizes, changed, name)
+        self.reads(ws, env)
+        return self.packed(ws, env, self.shell(ws, env, "set -euo pipefail\n" + self.block()))
 
     def estimate(self, size):
         return 20 + size / (2 * self.MB)
 
-    def test_the_plan_reads_the_trees_with_its_own_token_and_gives_both_outputs(self):
+    def test_the_plan_reads_the_trees_with_its_own_token_and_gives_its_outputs(self):
         plan = workflow()["jobs"]["plan"]
         self.assertEqual(plan["permissions"]["contents"], "read")
-        reach = [s for s in plan["steps"] if s.get("id") == "reach"][0]
-        self.assertEqual(reach["env"]["GH_TOKEN"], "${{ github.token }}")
-        self.assertEqual((plan["outputs"]["unread_legs"], plan["outputs"]["unread_units"]),
-                         ("${{ steps.reach.outputs.unread_legs }}", "${{ steps.reach.outputs.unread_units }}"))
+        # the reads are the base step's, which comes before the reach step
+        ids = [s.get("id") for s in plan["steps"]]
+        self.assertLess(ids.index("base"), ids.index("reach"))
+        self.assertEqual(plan["steps"][ids.index("base")]["env"]["GH_TOKEN"], "${{ github.token }}")
+        for name in ("unread_legs", "unread_units"):
+            self.assertEqual(plan["outputs"][name], "${{ steps.reach.outputs.%s }}" % name)
+
+    def test_reads_that_end_after_the_base_step_give_what_the_reach_step_s_own_reads_gave(self):
+        """The reads go on after the base step.  Its shell ends while each read still waits (the stand-in holds every
+        call), with no bytes file made, and the reach step's block, started then, has not ended half a second later.
+        Once the reads end, the block gives, for the fuzz targets of
+        test_the_fuzz_targets_over_the_cap_are_the_first_legs_one_each, what it gave when it read the
+        trees itself (pr.yml before Dispatch issue OSSV-1029 moved the reads): the same two lines of GITHUB_OUTPUT,
+        and the same lines printed, which are the legs, each fuzz target's bytes, in the order the eight reads at a
+        time ended in, and the failed read's message.  Each tree is read once."""
+        sizes = self.OVER_CAP
+        units = json.dumps(self.OVER_CAP_UNITS, separators=(",", ":"))
+        ws, env = self.workspace(sizes)
+        hold = pathlib.Path(env["UNREAD_HOLD"])
+        hold.touch()
+        self.addCleanup(hold.unlink, missing_ok=True)   # a case that fails leaves no read waiting
+        self.reads(ws, env)
+        self.assertFalse(os.path.exists(os.path.join(env["RUNNER_TEMP"], "unread-bytes.tsv")))
+        step = self.shell(ws, env, "set -euo pipefail\n" + self.block())
+        with self.assertRaises(subprocess.TimeoutExpired):
+            step.wait(timeout=0.5)
+        hold.unlink()
+        legs, packed, calls, out = self.packed(ws, env, step)
+        self.assertEqual((legs, packed, len(calls)), (list(range(6)), json.loads(units), len(sizes)), out)
+        self.assertEqual(read(env["GITHUB_OUTPUT"]), "unread_units=%s\nunread_legs=[0,1,2,3,4,5]\n" % units)
+        self.assertEqual(sorted(out.splitlines()), [
+            "gh: HTTP 404: Not Found", "p/a\t1000000", "p/b\t1000000", "p/big\t600000000", "p/cut\t-1",
+            "p/edge\t261000000", "p/fails\t-1", "p/fits\t260000000",
+            "unread_tables: the fuzz targets with a .v file touched, their bytes of .v files (-1: unknown), the legs "
+            "%s" % units])
+
+    def test_reads_that_never_end_give_each_fuzz_target_minus_one_and_a_leg_of_its_own(self):
+        """The bytes file never comes: xargs, here a stand-in that fails, makes no read, so the base step's reads end
+        with no bytes file.  The reach step's block waits out its bound (here 1 s in place of its 120 s), says so on
+        one line, and gives each fuzz target -1, from a file of its own, and so a leg of its own:
+        three of 1 MB, which share one leg when their trees are read
+        (test_a_size_the_api_does_not_give_gets_a_leg_of_its_own).  What the reads wrote to their standard error is the
+        step's standard error."""
+        sizes = {"p/a": self.MB, "p/b": self.MB, "p/c": self.MB}
+        ws, env = self.workspace(sizes)
+        with open(ws / "bin" / "xargs", "w", encoding="utf-8") as fh:
+            fh.write("#!/bin/sh\necho 'xargs: a stand-in that fails' >&2\nexit 1\n")
+        os.chmod(ws / "bin" / "xargs", 0o755)
+        self.reads(ws, env)
+        err = os.path.join(env["RUNNER_TEMP"], "unread-bytes.err")
+        for _ in range(6000):   # the reads' one command has ended once its line is written
+            if os.path.exists(err) and os.path.getsize(err):
+                break
+            time.sleep(0.01)
+        block = self.block()
+        self.assertEqual(block.count(BOUND), 1, block)
+        step = self.shell(ws, env, "set -euo pipefail\n" + block.replace(BOUND, SHORT_BOUND))
+        legs, units, calls, out = self.packed(ws, env, step)
+        self.assertEqual((legs, units, calls), ([0, 1, 2], [["p/a"], ["p/b"], ["p/c"]], []), out)
+        said, legs_line, *rest = out.splitlines()
+        self.assertRegex(said, r"^unread_tables: .* did not end in 1 s: ")
+        self.assertIn('the legs [["p/a"],["p/b"],["p/c"]]', legs_line)
+        self.assertEqual(rest, ["p/a\t-1", "p/b\t-1", "p/c\t-1", "xargs: a stand-in that fails"])
+        self.assertEqual(sorted(f for f in os.listdir(env["RUNNER_TEMP"]) if f.startswith("unread-bytes")),
+                         ["unread-bytes-unknown.tsv", "unread-bytes.err", "unread-bytes.tmp"])
 
     def test_105_fuzz_targets_of_mixed_sizes_pack_into_few_legs_each_in_one(self):
         """105 fuzz targets, as #2680 touches, of 1 MB to 240 MB and three of 700 MB to 1.2 GB: each is in one leg, a
-        leg of more than one stays at 300 s of estimated work or under, each of the three is alone, and there are 22
-        legs, not 105 (their estimates sum to 22.3 legs of 300 s)."""
+        leg of more than one stays at 150 s of estimated work or under, and each of the three is alone, in legs 0 to 2,
+        the largest first; there are 40 legs, not 105 (their estimates sum to 44.6 legs of 150 s,
+        the three alone 9.7 of them)."""
         cycle, large = (1, 3, 8, 15, 30, 45, 60, 90, 150, 240), {7: 700, 50: 900, 93: 1200}
         sizes = {"p%d/h%03d" % (i % 7, i): large.get(i, cycle[i % len(cycle)]) * self.MB for i in range(105)}
         legs, units, calls, out = self.legs(sizes)
@@ -777,27 +892,36 @@ class Packing(Case):
         self.assertEqual(legs, list(range(len(units))), out)
         for leg in units:
             if len(leg) > 1:
-                self.assertLessEqual(sum(self.estimate(sizes[u]) for u in leg), 300, leg)
-        over = {u for u, size in sizes.items() if self.estimate(size) > 300}
+                self.assertLessEqual(sum(self.estimate(sizes[u]) for u in leg), self.CAP, leg)
+        over = {u for u, size in sizes.items() if self.estimate(size) > self.CAP}
         self.assertEqual(len(over), 3)
-        self.assertEqual([leg for leg in units if set(leg) & over], [[u] for u in sorted(over, key=sizes.get)[::-1]])
-        self.assertEqual(len(legs), 22, units)
+        self.assertEqual(units[:3], [[u] for u in sorted(over, key=sizes.get)[::-1]], out)
+        self.assertEqual(len(legs), 40, units)
         self.assertEqual(len(calls), 105)
 
+    def test_the_fuzz_targets_over_the_cap_are_the_first_legs_one_each(self):
+        """The largest estimate goes first: 320 s (600 MB); two of unknown size, a failed read and a truncated tree,
+        151 s each; and 150.5 s (261 MB). The 260 MB unit is at the cap and fills its own leg; two of 1 MB share the
+        last leg."""
+        legs, units, _calls, out = self.legs(self.OVER_CAP)
+        self.assertEqual((legs, units), (list(range(6)), self.OVER_CAP_UNITS), out)
+
     def test_the_largest_first_each_into_the_first_leg_it_fits(self):
-        """First fit, decreasing: 320 s alone; 220 s, and 70 s after it; 95 s, then 30 s and 25 s.  The 999 MB of
+        """First fit, decreasing: 320 s alone; 220 s alone; 95 s, and 70 s in a leg after it, since 165 s is over
+        150 s; then 30 s and 25 s, each into the first leg it fits, 95 s's, which then holds 150 s.  The 999 MB of
         proofs/lib/dune in each tree count for nothing."""
         sizes = {"p/a": 600 * self.MB, "p/b": 400 * self.MB, "p/c": 150 * self.MB, "p/d": 100 * self.MB,
                  "p/e": 20 * self.MB, "p/f": 10 * self.MB}
         legs, units, _calls, out = self.legs(sizes)
-        self.assertEqual((legs, units), ([0, 1, 2], [["p/a"], ["p/b", "p/d"], ["p/c", "p/e", "p/f"]]), out)
+        self.assertEqual((legs, units),
+                         ([0, 1, 2, 3], [["p/a"], ["p/b"], ["p/c", "p/e", "p/f"], ["p/d"]]), out)
 
     def test_the_same_tree_gives_the_same_legs(self):
-        """30 fuzz targets of 50 MB each (45 s): six to a leg, in the order of their names, whatever order the eight
-        reads at a time end in; and the same again from another checkout of the same tree."""
+        """30 fuzz targets of 50 MB each (45 s): three to a leg, in the order of their names, whatever order the eight
+        reads at a time end in, none over the cap; and the same again from another checkout of the same tree."""
         sizes = {"p/h%02d" % i: 50 * self.MB for i in range(30)}
         first = self.legs(sizes, name="first")[:2]
-        self.assertEqual(first, (list(range(5)), [sorted(sizes)[i:i + 6] for i in range(0, 30, 6)]))
+        self.assertEqual(first, (list(range(10)), [sorted(sizes)[i:i + 3] for i in range(0, 30, 3)]))
         self.assertEqual(self.legs(sizes, name="again")[:2], first)
 
     def test_a_size_the_api_does_not_give_gets_a_leg_of_its_own(self):
@@ -808,7 +932,8 @@ class Packing(Case):
         self.assertEqual((legs, units), ([0, 1, 2], [["p/cut"], ["p/fails"], ["p/a", "p/b", "p/c"]]), out)
 
     def test_a_change_that_touches_none_gets_one_leg_and_reads_no_tree(self):
-        """theories/, and a fuzz target with no .v file: one leg, leg 0, with an empty list, and no read of the API."""
+        """theories/, and a fuzz target with no .v file: one leg, leg 0, with an empty list, none over the cap, and no
+        read of the API."""
         sizes = {"p/a": self.MB}
         for changed in ([], ["theories/T.v"], ["projects/p/n/harness.yaml", "dev/stream/data/unread-tables/p__n.tsv"]):
             with self.subTest(changed=changed):
@@ -817,7 +942,7 @@ class Packing(Case):
 
     def test_past_256_legs_a_leg_takes_the_lists_i_and_i_plus_256(self):
         """GitHub runs 256 jobs of a matrix at most: 260 fuzz targets of unknown size are 260 lists, and leg i takes
-        the lists i and i + 256."""
+        the lists i and i + 256, preserving every unit despite the matrix limit."""
         sizes = {"p/h%03d" % i: "fail" for i in range(260)}
         legs, units, _calls, out = self.legs(sizes)
         self.assertEqual(legs, list(range(256)), out)

@@ -107,9 +107,10 @@ jobs:
       checks: read      # to read the publishing check's check run on the tagged commit
       pull-requests: read  # to read the pull request whose head is the tagged commit, and its reviews
     steps:
-      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/: the sparse set of
-      # pr.yml's job lint, on which `oft lint --release` and `oft generate --check` run as they run there (lint judges
-      # a file that the set leaves out by its name).  The whole tree does not fit on this runner's disk: release
+      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/ and a whole
+      # program's lib/top-lemmas.txt and lib/dependencies.yaml (lint's top-lemmas rule parses the list): the sparse
+      # set of pr.yml's job lint, on which `oft lint --release` and `oft generate --check` run as they run there (lint
+      # judges a file that the set leaves out by its name).  The whole tree does not fit on this runner's disk: release
       # 2026.12.0 holds 427,208 files, 16.5 GB, and the proof libraries are 14.5 GB of them (a checkout of the whole
       # tag ran out of disk).  The libraries' bytes are read before the push, outside this job: by the publishing check
       # on the whole commit (above), and for a platform release by its scans of each file that the release adds or
@@ -123,9 +124,13 @@ jobs:
             !/proofs/*/*/lib/*
             /proofs/*/*/lib/dune
             /proofs/*/*/lib/Instances/
+            /proofs/*/*/lib/top-lemmas.txt
+            /proofs/*/*/lib/dependencies.yaml
             !/projects/*/*/proofs/lib/*
             /projects/*/*/proofs/lib/dune
             /projects/*/*/proofs/lib/Instances/
+            /projects/*/*/proofs/lib/top-lemmas.txt
+            /projects/*/*/proofs/lib/dependencies.yaml
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -376,9 +381,13 @@ jobs:
             !/proofs/*/*/lib/*
             /proofs/*/*/lib/dune
             /proofs/*/*/lib/Instances/
+            /proofs/*/*/lib/top-lemmas.txt
+            /proofs/*/*/lib/dependencies.yaml
             !/projects/*/*/proofs/lib/*
             /projects/*/*/proofs/lib/dune
             /projects/*/*/proofs/lib/Instances/
+            /projects/*/*/proofs/lib/top-lemmas.txt
+            /projects/*/*/proofs/lib/dependencies.yaml
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"

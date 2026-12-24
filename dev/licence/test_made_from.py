@@ -3300,6 +3300,168 @@ class Measure(NewNames, Cases):
                              "\t".join(rows[p]))
 
 
+class Pool(Cases):
+    """A unit of POOL_FLOOR .v files or more is measured in a pool of processes before the run decides any file
+    (Unit.measure_all), and a smaller one in the run's own process, as the unit of every other case is.  Each case
+    measures such a unit in the pool and in one process (a copy of the generator whose floor no unit reaches), and the
+    two must keep the same counts of lines of code and hashes, give the same rows and fail alike."""
+
+    def setUp(self):
+        super().setUp()
+        if mf.cpus() < 2:
+            self.skipTest("one CPU: a run measures every file in its own process, so there is no pool to test")
+
+    def large_unit(self):
+        """40 files more than POOL_FLOOR: each fourth one Anthropic's, the next a copy of it, the next a part of it and
+        lines of its own, the next lines of its own alone; every file with one Require line and one proof, which more
+        than CUTOFF files hold (base), and each copy with a line that names its source's module (a stem, masked)."""
+        common = ["Proof.", "  intros; simpl; lia.", "Qed."]
+        times, files = {}, {}
+        for i in range(mf.POOL_FLOOR + 40):
+            w, src = chr(97 + i // 26) + chr(97 + i % 26), chr(97 + (i - i % 4) // 26) + chr(97 + (i - i % 4) % 26)
+            lines = (code("s" + w, 40) if i % 4 == 0
+                     else code("s" + src, 40) + ["Check F%s.s%s_aa." % (src, src)] if i % 4 == 1
+                     else code("s" + src, 12) + code("o" + w, 12) if i % 4 == 2
+                     else code("o" + w, 10))
+            times["F" + w] = 1 if i % 4 == 0 else 2
+            files["F" + w] = (ANTHROPIC if i % 4 == 0 else []) + ["From Coq Require Import Lia."] + lines + common
+        self.files("", times, **files)
+        self.finish()
+
+    def forged(self, old, new):
+        """The scratch checkout's generator, the one its unit file runs, with its one text old made new."""
+        path = os.path.join(self.top, "dev/licence/made_from.py")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(text.count(old), 1, old)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text.replace(old, new))
+
+    def in_one_process(self):
+        """The scratch checkout's generator with a floor that no unit reaches: it measures every file in the run's own
+        process, as the generator did before its pool."""
+        self.forged("\nPOOL_FLOOR = 200\n", "\nPOOL_FLOOR = 10 ** 9\n")
+
+    def plant(self, what):
+        """The scratch checkout's generator, with what (a statement) done in tokens whenever a line it reads holds
+        boom_, which only lib/Boom.v's lines do."""
+        line = "    return [t for line in lines for t in CODE_TOKEN.findall(line)]\n"
+        self.forged(line, '    if any("boom_" in x for x in lines):\n        %s\n%s' % (what, line))
+        self.write("lib/Boom.v", code("boom", 10))
+
+    def test_the_pool_keeps_the_counts_and_hashes_one_process_computes(self):
+        self.large_unit()
+        alone, pooled = mf.Unit(self.top, self.layout), mf.Unit(self.top, self.layout)
+        for u in (alone, pooled):
+            mf.to_decide(u)
+        pooled.measure_all(3)   # three workers, whose shares are not all of one length
+        self.assertEqual(pooled._all, {}, "the workers, not this process, measured the files")
+        self.assertEqual(set(pooled._hash_sequences), {(False, p) for p in alone.files})
+        self.assertEqual(set(pooled._lines), {(False, p) for p in alone.files})
+        for p in sorted(alone.files):
+            self.assertEqual(pooled._hash_sequence(p), alone._hash_sequence(p), p)
+            # a row's lines_of_code: the masked lines of code less the Require line every file of the fixture holds
+            self.assertEqual(pooled.lines_of_code(p), len(alone.code(p)), p)
+            self.assertEqual(alone.lines_of_code(p), len(alone.code(p)), p)
+        self.assertEqual(pooled.base, alone.base)
+        self.assertTrue(alone.base, "the fixture: the hashes of the lines every file holds are base")
+        self.assertEqual((pooled._all, pooled._code), ({}, {}),
+                         "reading the counts and the hashes the pool kept masked no file again in this process")
+
+    def test_a_unit_under_the_floor_is_measured_as_the_run_reads_it(self):
+        self.files("", dict(Src=1, Copy=2), Src=ANTHROPIC + code("src", 40), Copy=code("src", 40))
+        self.finish()
+        u = mf.Unit(self.top, self.layout)
+        u.measure_all(4)
+        self.assertEqual((u._hash_sequences, u._lines), ({}, {}))
+
+    def test_a_unit_measured_in_a_pool_gives_the_rows_of_one_process(self):
+        self.large_unit()
+        rc, pool = self.run_plain(out="pool.tsv")
+        self.assertEqual(rc, 0, pool)
+        self.in_one_process()
+        rc, one = self.run_plain(out="one.tsv")
+        self.assertEqual(rc, 0, one)
+        self.assertEqual(pool, one)
+        outs = []
+        for out in ("pool.tsv", "one.tsv"):
+            with open(os.path.join(self.top, out), "rb") as f:
+                outs.append(f.read())
+        self.assertEqual(outs[0], outs[1])
+        decisions = {r[6] for r in self.rows(os.path.join(self.top, "pool.tsv"))}
+        self.assertLessEqual({"made from (block)", "written here"}, decisions, decisions)
+
+    def test_a_worker_that_raises_fails_the_run_as_one_process_does(self):
+        self.large_unit()
+        self.plant('raise ValueError("a planted fault")')
+        rc, pool = self.run_plain(out="pool.tsv")
+        self.in_one_process()
+        rc_one, one = self.run_plain(out="one.tsv")
+        self.assertEqual((rc, rc_one), (mf.DEFECT, mf.DEFECT), pool + one)
+        for out in (pool, one):
+            self.assertIn("Traceback (most recent call last):", out)
+            self.assertEqual(out.rstrip("\n").split("\n")[-1], "ValueError: a planted fault", out)
+        self.assertIn("measuring the unit's files, raised:", pool)
+        for out in ("pool.tsv", "one.tsv"):
+            self.assertFalse(os.path.exists(os.path.join(self.top, out)), out)
+
+    def test_a_worker_killed_by_a_signal_kills_the_run_with_it(self):
+        # as the memory guard's SIGKILL kills a run that measures in its own process, which --check reads as a run it
+        # cannot decide on (2), not as a defect of the generator (5)
+        self.large_unit()
+        self.plant("os.kill(os.getpid(), 9)")
+        ends = []
+        for out in ("pool.tsv", "one.tsv"):
+            if out == "one.tsv":
+                self.in_one_process()
+            p = subprocess.run([sys.executable, self.unit_file, "--top", self.top, os.path.join(self.top, out)]
+                               + self.history_args(), cwd=self.top, capture_output=True, text=True, timeout=300)
+            ends.append(p.returncode)
+            self.assertFalse(os.path.exists(os.path.join(self.top, out)), out)
+        self.assertEqual(ends, [-9, -9])
+
+
+class PoolSize(unittest.TestCase):
+    """The processes a run measures in: one for each CPU, or half as many, at least one, in each of the two runs of
+    --check, which run at once and to which generate gives MADE_FROM_CHECK_RUN=1."""
+
+    def test_a_run_of_check_measures_in_half_the_cpus(self):
+        for n, alone, in_check in ((1, 1, 1), (2, 2, 1), (3, 3, 1), (4, 4, 2), (16, 16, 8)):
+            with self.subTest(cpus=n), mock.patch.object(mf, "cpus", return_value=n):
+                with mock.patch.dict(os.environ):
+                    os.environ.pop(mf.CHECK_RUN, None)
+                    self.assertEqual(mf.processes(), alone)
+                with mock.patch.dict(os.environ, {mf.CHECK_RUN: "1"}):
+                    self.assertEqual(mf.processes(), in_check)
+
+    def test_the_cpus_are_nproc_s_count_not_the_node_s(self):
+        """cpus is what nproc answers, as on a runner of the self-hosted pool, whose image's nproc answers its pod's
+        CPU quota where the affinity set counts the node's CPUs (Dispatch issue OSSV-1029): with a stand-in nproc on
+        PATH that prints 3, in a process whose affinity set holds 60 CPUs, a run alone measures in 3 processes.  Never
+        more than the affinity set (a stand-in that prints 100 gives 60), and the affinity set where no nproc runs or
+        it prints no count."""
+        for said, want in (("3", 3), ("100", 60), (None, 60), ("three", 60), ("0", 60), ("", 60)):
+            with self.subTest(nproc=said), tempfile.TemporaryDirectory() as d, \
+                    mock.patch.object(mf.os, "sched_getaffinity", return_value=set(range(60))), \
+                    mock.patch.dict(os.environ, {"PATH": d}):
+                if said is not None:
+                    with open(os.path.join(d, "nproc"), "w") as f:
+                        f.write("#!/bin/sh\necho %s\n" % said)
+                    os.chmod(os.path.join(d, "nproc"), 0o755)
+                os.environ.pop(mf.CHECK_RUN, None)
+                self.assertEqual((mf.cpus(), mf.processes()), (want, want))
+
+    def test_generate_tells_each_run_it_is_one_of_two(self):
+        layout = mf.Layout(os.path.join(tempfile.gettempdir(), "projects/p/h/proofs/provenance/evidence/licence",
+                                        "made_from.py"), (), None)
+        calls = []
+        with mock.patch.object(mf.subprocess, "Popen", lambda cmd, **kwargs: calls.append((cmd, kwargs))):
+            mf.generate(layout, tempfile.gettempdir(), None, "out.tsv")
+        (cmd, kwargs), = calls
+        self.assertEqual(cmd[1:3], ["-I", layout.unit_file])
+        self.assertEqual(kwargs["env"], dict(os.environ, **{mf.CHECK_RUN: "1"}))
+
+
 class OtherUnit(Cases):
     """OSSV-552's R4 (its plan's PD7 and PD8): a file a run decides that names a .v file of another fuzz target takes it
     as its source with no score, on a scratch checkout with a second fuzz target, OTHER, beside the unit.  Its row is

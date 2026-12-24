@@ -11,9 +11,9 @@
                    counting the rules it ran; then compile a file that
                    names each statement harness.yaml lists (but a withheld or
                    withdrawn one, which Statements.v does not carry) and
-                   prints its assumptions: a unit with no such statement, a
-                   Statements.v that lacks one, one that is an axiom (Axiom,
-                   Parameter, Admitted), or an assumption outside
+                   prints its assumptions: a fuzz target with no such
+                   statement, a Statements.v that lacks one, one that is an
+                   axiom (Axiom, Parameter, Admitted), or an assumption outside
                    toolchain/allowed-axioms.txt fails; and, after the build,
                    the tool check of each live: code check (binary_code.py):
                    a check whose branch to a trap its line fact and the
@@ -47,18 +47,30 @@
                    has none yet, to commit, only when no run timed out or
                    died of a signal a finding does not record, its input
                    shows each statement false and its control none
+  lemmas           for a unit whose proof library lists its top lemmas
+                   (lib/top-lemmas.txt, a whole program's: lemmas.py), with
+                   a statement or none: build the library as proofs does,
+                   then compile one wrapper this tool writes for each module
+                   of the list, which prints the assumptions of each of its
+                   lemmas; a lemma the library does not define, one that is
+                   an axiom (Admitted, Axiom, Parameter), or one that assumes
+                   what toolchain/allowed-axioms.txt does not hold fails, and
+                   is named (check_lemmas)
 
 --rocqchk adds rocqchk, an independent re-check of the compiled libraries:
-over the statements, and once per harness over the wrappers of all its proofs.
+over the statements, once per harness over the wrappers of all its proofs, and
+over the library modules a list of top lemmas names.
 Off by default: without its bytecode machine (see _rocqchk) it re-checks every
 vm_compute certificate by reduction, which takes hours for one proof.
 
 Each part refuses a unit when it examined nothing it was asked to examine: a unit
-with no statement Statements.v defines refuses statements, and a unit with no
-proof is refused when --parts names proofs. A run requesting statements or proofs
-that covers no compiling work, and whose guard refuses no proof directory, is
-VOID (7), not a proof verdict. Without --parts,
-a unit is checked on each of statements, proofs and counterexamples that it has.
+with no statement Statements.v defines refuses statements (but a whole program,
+which may hold none), a unit with no proof is refused when --parts names proofs,
+and one with no list of top lemmas when it names lemmas. A run requesting
+statements, proofs or lemmas that covers no compiling work, and whose guard
+refuses no proof directory, is VOID (7), not a proof verdict. Without --parts,
+a unit is checked on each of statements, proofs, counterexamples and lemmas that
+it has.
 
 Every check first loads the facts of the whole tree and checks its rules.
 --facts-to DIR and --facts-from DIR split that from the rest, so that each unit
@@ -106,6 +118,16 @@ statement side builds of theories/ only the files that compile at every model
 (unitmodel.CORE_AT_EVERY_MODEL, statement_targets), never theories/Premises.v,
 and its view holds no other file of theories/ but theories/dune.
 
+A whole program whose proof library names a dependency (lib/dependencies.yaml:
+dependencies.py, today dev/gateway-model, the theory GatewayModel) has its
+statements and proofs built with that dependency's theories: before any build
+of the unit, the statements' and the library's, this tool writes the
+dependency's dune stanza, untracked, in its folder (render_dependencies, as it
+writes lib/dune), which builds only the modules the unit's files require and
+none that writes a file, and each wrapper it compiles gets the dependency's
+load path (_loadpath).  A runner that checks the unit in a read-only view
+writes the stanza before it makes the view (ci/check-units.sh).
+
 CI runs `python3 -m oft.check`, which loads the checker and none of the other
 commands' modules (keys.py says which files the checker is).
 """
@@ -126,7 +148,8 @@ import time
 
 import yaml
 
-from . import binary_code, facts, fetch, layout, names, render, rules, schema, shapes, unitmodel, yamlio
+from . import (binary_code, dependencies, facts, fetch, layout, lemmas, names, render, rules, schema, shapes,
+               unitmodel, yamlio)
 
 # VOID is not a verdict. Elsewhere 0, 1, 2, 124, 134, 137, 139, 141, 143 and 255 are in use;
 # 3 and 4 are the n6 pod's own "nothing was checked" codes, which it writes today.  The n6 pod and
@@ -259,7 +282,8 @@ class CheckError(RuntimeError):
 
 class Compilation:
     """Compiling work covered by one check: dune targets (cache hits included) and rocq compile invocations, in
-    `files`; and in `refused`, the proof directories build_proof_dirs' guard refused before any compile of them.
+    `files`; and in `refused`, the proof directories build_proof_dirs' guard refused before any compile of them, and
+    a list of top lemmas check_lemmas refused before it compiled anything (each a FAIL judged on its own files).
 
     `run` keeps one of these and reads it for the void rules.  Every function below that compiles takes it as
     a KEYWORD argument defaulting to None, so each keeps the signature it had before this
@@ -642,10 +666,47 @@ def rocqchk_axioms(text):
     return ok, axioms
 
 
+def _dependencies(h):
+    """The dependencies h's proof library names (dependencies.of_harness); CheckError for a dependency file that does
+    not read."""
+    try:
+        return dependencies.of_harness(h)
+    except dependencies.DependencyError as e:
+        raise CheckError(str(e)) from None
+
+
 def _loadpath(build, h):
-    """-Q mappings for the core and one harness, from a _build/default tree."""
+    """-Q mappings for the core and one harness, from a _build/default tree, and for each dependency the harness's
+    proof library names (dependencies.py: its folder, under its theory's name)."""
     return ["-Q", os.path.join(build, "theories"), names.rocq_core(h.tree.namespace),
-            "-Q", os.path.join(build, h.dir), h.data["rocq"]]
+            "-Q", os.path.join(build, h.dir), h.data["rocq"]] + [
+        a for dep in _dependencies(h) for a in ("-Q", os.path.join(build, dependencies.root(dep)),
+                                                dependencies.REGISTRY[dep]["theory"])]
+
+
+def render_dependencies(root, h, out):
+    """Write the dune file of each dependency h's proof library names (dependencies.dune_path) as this oft generate
+    renders it (generate.dependency_dune), as _lib_targets writes lib/dune: dune then builds of the dependency only the
+    modules h's statements and proofs require, and none that writes a file.  The file is no tracked file of the tree
+    (.gitignore names it; keys.check_hand_dune refuses a tracked one that declares the theory).  One that already holds
+    the rendering is left as it is (dependencies.write_dune): a runner that checks h in a read-only view writes it
+    before it makes the view (ci/check-units.sh), and it is not written again.  CheckError for a dependency file that
+    does not read, for a dependency whose folder the tree does not hold, and for a folder or a dune path reached through
+    a symbolic link or that is not a plain directory or file."""
+    from . import generate
+    for dep in _dependencies(h):
+        folder = dependencies.root(dep)
+        if not os.path.isdir(os.path.join(root, folder)):
+            raise CheckError("%s: names the dependency %s, and the tree holds no %s" % (
+                dependencies.path(h.tree.proof_libs["%s/%s" % (h.project.name, h.name)]), dep, folder))
+        try:
+            wrote = dependencies.write_dune(root, dep, generate.dependency_dune(dep, h.tree.opam_stem))
+        except dependencies.DependencyError as e:
+            raise CheckError(str(e)) from None
+        except OSError as e:
+            raise CheckError("%s cannot be written (%s)" % (dependencies.dune_path(dep), e)) from None
+        if wrote:
+            print("%s: written as this oft generate renders it" % dependencies.dune_path(dep), file=out)
 
 
 def _rocqchk(root, qargs, modules, allowed, log):
@@ -669,10 +730,13 @@ def check_statements(root, h, allowed, work, out, rocqchk=False, compilation=Non
     if not h.builds():
         raise CheckError("every build is withheld: nothing to check")
     listed = sorted(st.name for st in h.statements.values() if st.rendered())
-    if not listed:
+    # a whole program may hold no statement (facts.Harness.whole_program): its check builds its images and its
+    # symbols, and there is no Statements.v to compile or statement to define
+    bare = not listed and h.whole_program()
+    if not listed and not bare:
         raise CheckError("every statement harness.yaml lists is withheld or withdrawn, so Statements.v defines none: "
                          "nothing to check")
-    if not os.path.isfile(os.path.join(root, h.dir, "Statements.v")):
+    if not bare and not os.path.isfile(os.path.join(root, h.dir, "Statements.v")):
         raise CheckError("%s/Statements.v is missing (run ./oft generate)" % h.dir)
     # Also here, and not only in run(), which checks every build of the unit before any part of it runs: the two
     # gate-job scripts, under tools/publish/ and dev/stream/bin/, call check_statements themselves,
@@ -682,6 +746,7 @@ def check_statements(root, h, allowed, work, out, rocqchk=False, compilation=Non
     mods = [h.data["rocq"] + "." + f[:-2] for f in ("Images.v", "Statements.v", "Characterise.v")
             if os.path.isfile(os.path.join(root, h.dir, f))]
     log = _unit_log(work, h, "statements")
+    render_dependencies(root, h, out)
     start = _log_end(log)
     # The statement side never reads or writes the caller's dune cache (OSSV-299 R7; own_dune_cache): every rule of it
     # runs here, and the line below counts them.  --display short: the log names each rule dune ran.
@@ -694,6 +759,15 @@ def check_statements(root, h, allowed, work, out, rocqchk=False, compilation=Non
     # After the build, never before it: a refusal before anything compiled would make run() say NOT A VERDICT.
     check_live_code(root, h, out)
     build = os.path.join(root, "_build", "default")
+    if bare:
+        # what the statement side of a whole program with no statement holds: its images, its symbols, and its shape
+        # files (shape/*.v, which statement_targets builds as the default alias of shape/), when it has them
+        shape = len(h.shape_files())
+        compiled = "its images and symbols" + (", and its %d shape file%s" % (shape, "" if shape == 1 else "s")
+                                               if shape else "")
+        print("%s: statement side compiled (%s); no statement is listed, so none is defined%s"
+              % (h.dir, compiled, counted), file=out)
+        return
     check_defined(root, h, listed, build, work, allowed, compilation=compilation)
     if not rocqchk:
         print("%s: statements compiled, each of the %d listed defined%s" % (h.dir, len(listed), counted), file=out)
@@ -904,7 +978,7 @@ def compile_lib(root, h, work, libs, out, compilation=None):
     (_build_statement_side), so the library build never takes a file of it from the caller's cache (OSSV-299 R7): after
     check_statements nothing runs, and in a `--parts proofs` run that first build compiles it.  The library's log holds
     the library's build alone.  A library that failed once fails again with _again's one line, so that its log is
-    quoted once."""
+    quoted once.  The dune file of each dependency h names is written first (render_dependencies)."""
     compilation = counter(compilation)
     if h.dir in libs:
         if isinstance(libs[h.dir], CheckError):
@@ -915,6 +989,7 @@ def compile_lib(root, h, work, libs, out, compilation=None):
         libs[h.dir] = []
         return []
     try:
+        render_dependencies(root, h, out)
         targets = _lib_targets(root, h, rel, out)
         slog = _unit_log(work, h, "statements")
         rc = _build_statement_side(root, h, work, slog, compilation)
@@ -967,7 +1042,7 @@ def _lib_targets(root, h, rel, out):
     if not targets:
         raise CheckError("%s: holds no .v file" % rel)
     dune = os.path.join(src, "dune")
-    want = generate.proof_lib_dune(h.tree.namespace, h.tree.opam_stem, h.project.name, h.name)
+    want = generate.proof_lib_dune(h.tree.namespace, h.tree.opam_stem, h.project.name, h.name, _dependencies(h))
     if not os.path.isfile(dune) or facts.read(dune) != want:
         with open(dune, "w", encoding="utf-8") as f:
             f.write(want)
@@ -1327,6 +1402,91 @@ def rocqchk_proofs(root, h, checked, allowed, work, out):
     n = _rocqchk(root, q, [c["module"] for c in checked], allowed, log)
     folder = layout.proofs_dir(h.project.name, h.name, h.tree.unit_layout("%s/%s" % (h.project.name, h.name)))
     print("%s: rocqchk over the wrappers of %d proof(s): %d axioms, all allowed" % (folder, len(checked), n), file=out)
+
+
+def _wrapper_failed_line(log):
+    """The line of the wrapper that Rocq's first error in log names (lemmas.failed_line of each line), read as every
+    log of this tool is (_log_lines: in bounded pieces, a byte that is not UTF-8 replaced), or None."""
+    with open(log, "rb") as f:
+        for line, _cut in _log_lines(f):
+            n = lemmas.failed_line(line)
+            if n is not None:
+                return n
+    return None
+
+
+def check_lemmas(root, h, allowed, work, out, libs, rocqchk=False, compilation=None):
+    """The lemmas part: audit each lemma that h's list of top lemmas names (Harness.top_lemmas_path, lemmas.py), with
+    or without a statement.  The list must parse (lemmas.parse, a line that is not UTF-8 refused with the rest); then
+    the proof library is built (compile_lib), and each module of the list gets a wrapper of this tool's
+    (lemmas.wrapper), compiled with its own flags and load path against the statements and the built library, which
+    prints the assumptions of each of the module's lemmas into a file of its own.  A lemma passes when it is defined
+    (its line of the wrapper compiles), is not among its own axioms (Admitted, Axiom, Parameter) and assumes only axioms
+    of the allowlist (lemmas.judge); its line names what Print Assumptions read.  One CheckError names every lemma that
+    fails, each on a line of its own; a wrapper that does not compile, or whose compile runs out of stack (the two
+    classes of _failed_run), names the lemma of the line of its first error, with Rocq's error, and the lemmas after it
+    are not read.  With rocqchk, once every lemma passed, rocqchk re-checks the library's modules the list names and
+    holds every assumption of their closures to the allowlist, as check_statements does the statements."""
+    compilation = counter(compilation)
+    listed = h.top_lemmas_path()
+    if listed is None:
+        raise CheckError("%s: no list of top lemmas (%s in its proof library) to check" % (h.dir, lemmas.LIST))
+    found, refused = lemmas.parse(facts.read_bytes(os.path.join(root, listed)))
+    if refused:
+        # judged on its own file, though nothing compiled: a FAIL, never VOID (the refused proof directories' rule)
+        compilation.refused += 1
+        raise CheckError("%s: %s" % (listed, "; ".join("line %d: %s" % r for r in refused)))
+    libq = compile_lib(root, h, work, libs, out, compilation=compilation)
+    base = os.path.join(root, "_build", "default")
+    prefix = names.rocq_proof(h.tree.namespace, h.project.name, h.name, "lib")
+    modules = lemmas.modules([name for _n, name in found])
+    why = []
+    for module, mlemmas in modules:
+        d = tempfile.mkdtemp(prefix="lemmas-", dir=work)
+        text, lines = lemmas.wrapper(prefix, module, mlemmas)
+        with open(os.path.join(d, "Wrapper.v"), "w", encoding="utf-8") as f:
+            f.write(text)
+        log = os.path.join(d, "wrapper.log")
+        failed = None    # the refusal of a wrapper that does not compile, after those of the lemmas it read
+        read = mlemmas
+        rc = compilation.run(["rocq", "compile", "-w", "-all"] + _loadpath(base, h) + libq
+                             + ["-Q", d, "OftLemmas", os.path.join(d, "Wrapper.v")], d, log)
+        if rc != 0:
+            stops = _failed_why(log, rc, work)
+            at = lines.get(_wrapper_failed_line(log))
+            if at:
+                read, after = mlemmas[:mlemmas.index(at)], mlemmas[mlemmas.index(at) + 1:]
+                rest = "; not read after it: %s" % ", ".join(module + "." + a for a in after) if after else ""
+                failed = ("%s.%s: its line of the wrapper (Print Assumptions of it): %s%s (see %s)%s"
+                          % (module, at, stops, rest, log, log_errors(log)))
+            else:
+                read = []
+                failed = ("%s: not read: the wrapper that requires their module %s of the library: %s (see %s)%s"
+                          % (", ".join(module + "." + a for a in mlemmas), module, stops, log, log_errors(log)))
+        for lemma in read:
+            name = "%s.%s" % (module, lemma)
+            try:
+                axioms = wrapper_assumptions(facts.read_raw(os.path.join(d, lemma + ".out")))
+            except (OSError, CheckError) as e:
+                why.append("%s: %s (see %s)" % (name, e, log))
+                continue
+            bad = lemmas.judge("%s.%s" % (prefix, name), axioms, allowed)
+            if bad:
+                why.append("%s: %s" % (name, bad))
+                continue
+            print("%s: %s: assumptions: %s" % (listed, name, "%d axioms, all allowed" % len(axioms) if axioms
+                                               else "closed under the global context"), file=out)
+        why += [failed] if failed else []
+    if why:
+        raise CheckError("\n".join(why))
+    passed = ("%s: each of the %d listed lemma(s) is defined, closed by Qed or Defined, and assumes only allowed axioms"
+              % (listed, len(found)))
+    if not (rocqchk and modules):
+        print(passed, file=out)
+        return
+    log = os.path.join(work, names.ident(h.project.name) + "." + names.ident(h.name) + ".lemmas.rocqchk.log")
+    n = _rocqchk(root, _loadpath(base, h) + libq, ["%s.%s" % (prefix, module) for module, _ in modules], allowed, log)
+    print("%s; rocqchk over the %d module(s) of the list: %d axioms, all allowed" % (passed, len(modules), n), file=out)
 
 
 class InstanceError(CheckError):
@@ -1810,7 +1970,7 @@ def _limit(n):
 
 
 def runtime():
-    """The runtime the stack line names, by the gate's own test (bin/ossv-gate-job: `case "$(uname -r)" in
+    """The runtime the stack line names, by the test of the release gate's job script (`case "$(uname -r)" in
     *gvisor*)`): a name, so it only labels the line; what the stack is, is what measure_stack measured."""
     return "gvisor" if "gvisor" in os.uname().release else "linux"
 
@@ -1898,30 +2058,36 @@ def stack_exhausted_in(log, returncode):
         return False
 
 
+def _failed_why(log, rc, work):
+    """What a compile that exited rc, its output in log, says of itself: stack_exhausted_words when stack_exhausted_in
+    holds, else `does not compile`."""
+    return stack_exhausted_words(work) if stack_exhausted_in(log, rc) else "does not compile"
+
+
 def _failed_run(path, log, rc, work):
-    """The CheckError of a compile of path that exited rc, its output in log: `<path>: stack exhausted ...` when
-    stack_exhausted_in holds (stack_exhausted_words), else `<path>: does not compile`, and after the first line the
-    log's first Error: blocks (log_errors), so that a reader of the message sees what failed without the log.  Both
-    read the log in bounded pieces, so a log of any size takes little memory."""
-    why = stack_exhausted_words(work) if stack_exhausted_in(log, rc) else "does not compile"
-    return CheckError("%s: %s (see %s)%s" % (path, why, log, log_errors(log)))
+    """The CheckError of a compile of path that exited rc, its output in log: `<path>: <_failed_why>`, and after the
+    first line the log's first Error: blocks (log_errors), so that a reader of the message sees what failed without the
+    log.  Both read the log in bounded pieces, so a log of any size takes little memory."""
+    return CheckError("%s: %s (see %s)%s" % (path, _failed_why(log, rc, work), log, log_errors(log)))
 
 
 # The parts `oft check` runs when --parts is not given: each of them that the unit has.
-DEFAULT_PARTS = "statements,proofs,counterexamples"
+DEFAULT_PARTS = "statements,proofs,counterexamples,lemmas"
 
 
 # The parts whose check COMPILES the unit's published binaries, projects/<p>/bin/<h>/, the ones harness.yaml pins:
-# statements and proofs both build the images dune makes of them (images/dune's `elf-snapshot %{elf}`), which
-# Statements.v and every proof over it are about.  Each run of these parts needs every published build of the unit,
-# so the whole unit's pins are checked for them (verify_builds, in run()).
+# statements, proofs and lemmas all build the images dune makes of them (images/dune's `elf-snapshot %{elf}`), which
+# Statements.v, every proof over it and the proof library are about (compile_lib builds the statement side before the
+# library).  Each run of these parts needs every published build of the unit, so the whole unit's pins are checked
+# for them (verify_builds, in run()); they are the parts that compile Rocq, so each reads the allowlist and needs the
+# stack, and a run of them that compiled nothing is VOID.
 #
 # The other two parts are not here, because each needs only the one binary it runs and checks that one itself:
 # findings runs the UNPATCHED binaries and compares each with its pin in the project's unpatched.yaml
 # (check_finding), holding no projects/<p>/bin at all in its view (unitpaths.binaries), and counterexamples
 # compares the build its counterexample names with that build's pin before qemu runs it (check_counterexample).
 # Asking either for the whole unit's pins would refuse a run that holds the builds it needs and no others.
-PARTS_THAT_COMPILE_THE_BINARIES = {"statements", "proofs"}
+PARTS_THAT_COMPILE_THE_BINARIES = {"statements", "proofs", "lemmas"}
 
 
 # The default --timeout: the seconds one counterexample or finding run of a binary under qemu gets.  It must hold the
@@ -1972,8 +2138,9 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
         qemu="qemu-riscv64", timeout=RUN_TIMEOUT_SECONDS, rocqchk=False, record=False, facts_to=None, facts_from=None,
         statements=None, lib=None, proof_jobs=1, stack_from_parent=False, proofs_built=False, checks_instances=True,
         out=sys.stdout):
-    """parts: the comma-separated parts to check, where naming proofs refuses a unit with no proof; None (no --parts)
-    checks each part of DEFAULT_PARTS that the unit has, so an unproved unit is checked on its statements.
+    """parts: the comma-separated parts to check, where naming proofs refuses a unit with no proof and naming lemmas a
+    unit with no list of top lemmas; None (no --parts) checks each part of DEFAULT_PARTS that the unit has, so an
+    unproved unit is checked on its statements, and a unit with a list of top lemmas on them too (check_lemmas).
 
     facts_to    a directory; load the facts of the whole tree, check its rules, write each unit's facts there
                 (write_facts) and check nothing
@@ -1990,7 +2157,8 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
     stack_from_parent  this is such a process: it prints its parent's measured stack, not its own (prepare_stack)
     checks_instances  false for such a process too: its parent checks the unit's instances (instances_to_check)
 
-    Before it checks statements or proofs it sets the stack limit, measures the stack and prints it (prepare_stack).
+    Before it checks statements, proofs or lemmas it sets the stack limit, measures the stack and prints it
+    (prepare_stack).
     Before a unit compiles anything that reads its binaries (PARTS_THAT_COMPILE_THE_BINARIES), every published build
     of that unit must be the binary harness.yaml pins, in bytes and SHA-256 (fetch.verify_builds); a unit whose
     binaries differ fails there, with nothing of it compiled."""
@@ -2039,11 +2207,11 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
     libs = {}
     compilation = Compilation()
     try:
-        allow = allowed_axioms(root, allowed) if want & {"statements", "proofs"} else set()
+        allow = allowed_axioms(root, allowed) if want & PARTS_THAT_COMPILE_THE_BINARIES else set()
     except CheckError as e:
         print("FAIL %s" % e, file=out)
         return 1
-    if want & {"statements", "proofs"}:
+    if want & PARTS_THAT_COMPILE_THE_BINARIES:
         prepare_stack(work, out, child=stack_from_parent)
     memory = None
     for unit in units:
@@ -2111,6 +2279,13 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
             if st.counterexample and "counterexamples" in want:
                 steps.append((st.counterexample.path, lambda st=st: check_counterexample(
                     root, st, st.counterexample, qemu, timeout, work, out), True))
+        listed = h.top_lemmas_path() if "lemmas" in want else None
+        if listed:
+            # after the proofs, which share its library (compile_lib builds it once per run).  Its FAIL line is
+            # `FAIL lemmas: <lemma>: ...`, as the statements step's is `FAIL statements: ...`: the build cluster's unit
+            # driver reads a FAIL line whose first word is a path as a statement's, and a lemma is no statement
+            steps.append(("lemmas", lambda h=h: check_lemmas(root, h, allow, work, out, libs, rocqchk,
+                                                             compilation=compilation), True))
         unproved = not any(st.proof for st in h.statements.values())
         instances = [("%s instance" % st.id, lambda st=st: check_instance(
             root, st, allow, work, out, libs, compilation=compilation), True)
@@ -2127,6 +2302,13 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
             # them only of a unit the plan lists in proof_units
             print("FAIL %s: nothing to check for part proofs: the unit has no proof (check it with --parts statements)"
                   % unit, file=out)
+            bad += 1
+            continue
+        if named and "lemmas" in want and not listed:
+            # as for proofs: check-units.sh and the unit driver ask for lemmas only of a unit the plan lists in
+            # lemma_units
+            print("FAIL %s: nothing to check for part lemmas: the unit has no list of top lemmas (%s in its proof "
+                  "library)" % (unit, lemmas.LIST), file=out)
             bad += 1
             continue
         # This unit has something to compile, so every published build of it must be the binary harness.yaml pins
@@ -2177,11 +2359,11 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
     #
     # What a reader needs for the void rules goes on the line BEFORE it, which starts with neither
     # `oft check: ` nor `FAIL `, so nothing that scans for either picks it up.  It is printed only for a
-    # run that wanted statements or proofs, the one case the void rule reads: `--record` prints the runs it
+    # run that wanted statements, proofs or lemmas, the one case the void rule reads: `--record` prints the runs it
     # would commit as YAML up to the `oft check: ` line, and a COMPILED line in front of them made
     # yamlio.load raise (CI run 42264478851, job tests; the third non-author review of #2109).  A
     # counterexamples or findings run compiles nothing by design and has nothing to say here.
-    counted = bool(want & {"statements", "proofs"})
+    counted = bool(want & PARTS_THAT_COMPILE_THE_BINARIES)
     if counted:
         print("COMPILED %d file(s) with dune -j %s"
               % (compilation.files, compilation.jobs if compilation.jobs is not None else "-"), file=out)
@@ -2193,6 +2375,7 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
     # the compiles started, 0 here, and the refusal alone keeps the run from void.  A library the guard refuses still
     # voids it: that refusal is of the harness the run was given, before any proof directory is read.
     if counted and compilation.files == 0 and not compilation.refused:
+        # the words stay as they were: the stream's tools and their tests match the VOID line whole
         return void(out, "COMPILED 0 file(s): no statements or proofs were compiled")
     return 1 if bad or not examined else 0
 
@@ -2317,9 +2500,10 @@ def snapshot_segments(elf, tool="elf-snapshot"):
 def add_arguments(c):
     """oft check's arguments, for `oft check` and for `python3 -m oft.check`."""
     c.add_argument("units", nargs="+", metavar="PROJECT/HARNESS")
-    c.add_argument("--parts", help="comma-separated, of statements, proofs, counterexamples and findings; naming "
-                                   "proofs refuses a unit with no proof (default: each of statements, proofs and "
-                                   "counterexamples that the unit has)")
+    c.add_argument("--parts", help="comma-separated, of statements, proofs, counterexamples, findings and lemmas; "
+                                   "naming proofs refuses a unit with no proof, and naming lemmas one with no list of "
+                                   "top lemmas (default: each of statements, proofs, counterexamples and lemmas that "
+                                   "the unit has)")
     c.add_argument("--allowed", default="toolchain/allowed-axioms.txt")
     c.add_argument("--qemu", default="qemu-riscv64")
     c.add_argument("--timeout", type=int, default=RUN_TIMEOUT_SECONDS,

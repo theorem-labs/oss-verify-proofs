@@ -51,7 +51,13 @@ of each original it names; no other fingerprint hashes that file, so an edit to
 it moves the classifier statements' fingerprints alone. A halts statement split
 at the driver's counting bit also hashes the code rendered for its fuzz target's
 `ScriptedShapes.v`. Both halves use that file. The any-exit twin uses the shared
-shapes. The code of a Rocq file
+shapes. An `until-stopped`
+statement's fingerprint also hashes the code of each shape file of its unit
+(`shape/*.v` in its statement folder) and of each `.v` file of the model that
+its proof library names in `dependencies.yaml` (`dev/gateway-model/theories/`).
+No other fingerprint hashes them. In a tree without the model's theories, or a
+unit without its shape files, such a statement has no fingerprint, and the facts
+have an error that names the path. The code of a Rocq file
 is its text with each
 comment, and each run of white space outside a string literal, taken as one
 space. So a docstring edit in a statement file does not change a fingerprint,
@@ -78,8 +84,9 @@ changes: after a rebuild of its binaries, a change to the code of
 the shapes, a new LPS version, a new distribution, a change to its
 definition (its reading or exit set), or, for an agreement statement, a
 change to its project's own budget pair (project.yaml `budgets`, which its
-term carries). Cite a statement as
-`project/harness/statement@r<revision>`.
+term carries). An `until-stopped` statement's meaning also changes with the
+code of its unit's shape files and of the model's theories (below). Cite a
+statement as `project/harness/statement@r<revision>`.
 
 A fingerprint starts from the version of the way it is computed: version 2,
 `oss-fuzz-theorems/statement/2`, hashes the code of `Shapes.v` and `Images.v`;
@@ -147,3 +154,16 @@ to hide a proof that failed. PREVIOUS may then be a commit that is not a
 release, such as a proof branch's base before the change. Only the pins count
 in that run: its revision errors and its exit status compare with that commit,
 not with a release, so ignore them and do not add `--write-revisions`.
+
+An edit of the model's theories (`dev/gateway-model/theories/`) or of a unit's
+shape files (`shape/*.v`) moves the fingerprint of each `until-stopped`
+statement that reads them. Lint and `oft check` refuse a proof whose
+`fingerprint:` is not its statement's fingerprint. So the pull request that
+makes such an edit also re-pins each proof of those statements: run
+`./oft revisions BASE --repin-changed`, with BASE a checkout of the pull
+request's base, which sets `fingerprint:` in each such proof's `proof.yaml` to
+the new fingerprint. As above, only the pins count in that run. The meaning of
+each of those statements changed, so each one takes the next revision:
+`./oft revisions PREVIOUS`, with PREVIOUS a checkout of the previous release,
+gives that revision, and `--write-revisions` writes it. A shape file is a fact:
+only a release pull request changes it.

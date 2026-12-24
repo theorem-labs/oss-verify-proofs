@@ -10,3 +10,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+# The dune file oft check writes in a dependency's folder for a unit that names it (tools/oft/dependencies.py): never
+# tracked, as keys.check_hand_dune refuses a tracked one that declares the dependency's theory.
+/dev/gateway-model/theories/dune

@@ -16,7 +16,7 @@ set -euo pipefail
 # change is on the base: the lock is the base's (base/dev/stream), as the checker that reads these
 # tools is, since a package installed here runs in every later step of the job (a wheel's .pth file
 # runs at each start of python), the base's steps among them.  The other jobs that install the `ci`
-# group (stream_outside_tests, stream_alone_tests and stream_whole_tree_tests) run no step of the
+# group (stream_outside_tests and stream_whole_tree_tests) run no step of the
 # base's and read the change's own lock, by dev/stream/ci/install-ci-group.sh.
 #
 # uv itself is the one pin the workflow writes, because uv is what reads the lock and so cannot come

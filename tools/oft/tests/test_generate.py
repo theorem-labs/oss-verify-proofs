@@ -1,6 +1,7 @@
 """oft generate: deterministic, complete, and checked; and the schemas under it."""
 import ast
 import glob
+import hashlib
 import io
 import os
 import re
@@ -9,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -16,8 +18,10 @@ from oft import (check, claims, facts, fetch, generate, layout, names, paths, po
                  shapes, symbols, unitmodel, yamlio)
 from oft.tests import test_classifier_images as ci
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, HERE, NEW_NAMESPACE, OWN, OWN_YAML,
-                               PUB_YAML, REPO, SIB, assert_rocq_bound, edit, git, git_repo, name_harness_model,
-                               name_project_model, pub_fixture, recipe_built_zlib, rename_namespace, tree)
+                               PROGRAM_DIR, PROGRAM_FACT, PROGRAM_HARNESS, PROGRAM_MODEL, PROGRAM_MODEL_FILES,
+                               PROGRAM_SHAPE, PROGRAM_SHAPE_FILES, PUB_YAML, REPO, SIB, assert_rocq_bound, edit, git,
+                               git_repo, load_whole, name_harness_model, name_project_model, program_tree, pub_fixture,
+                               put_program_fact, recipe_built_zlib, rename_namespace, tree)
 from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, OWN_COMMIT, Tools, make_release, name_own_model,
                                         run as run_oft)
 from oft.tests.test_layout import old_layout_tree
@@ -268,6 +272,38 @@ class DistributionBody(unittest.TestCase):
                 self.assertIsNone(claims.distribution_body_error(body, data))
 
 
+# OSSV-976's kind doc, section 3(a): the Definition of an until-stopped statement from its harness.yaml entry: the
+# unit's Shape.until_stopped applied to the halts budget, the entry's assumes as a Rocq list of cons and nil of
+# TrustBase's parts, its property and its build's image; then, for each name of its also in order, a conjunct of that
+# Definition of Shape applied to the same arguments but the property.  The rule tests compare with this text.
+def by_rule_3a(name, entry):
+    parts = "nil"
+    for a in reversed(entry.get("assumes", [])):
+        parts = "(cons TrustBase.%s %s)" % (a, parts)
+    args, img = "Budgets.Standard.lim_source " + parts, "Images." + entry["builds"][0]
+    return "\n".join(["Definition %s : Prop :=" % name,
+                      "  Shape.until_stopped %s %s %s" % (args, entry["property"], img)]
+                     + ["  /\\ Shape.%s %s %s" % (n, args, img) for n in entry.get("also", [])]) + "."
+
+
+# The one sample of OSSV-976's kind doc the tests compare with: the Definition of section 3(d) at this version of the
+# doc (Dispatch issue OSSV-976's artifact until-stopped-kind-md, version 7, lines 188-193), copied byte for byte, so
+# that a later change of the sample is an edit of this test
+KIND_DOC_VERSION = 7
+KIND_DOC_3D = (
+    "Definition plain_until_stopped_deadline : Prop :=\n"
+    "  Shape.until_stopped Budgets.Standard.lim_source (cons TrustBase.openssl_contract (cons TrustBase.clock_advances "
+    "nil)) GatewayModel.TraceProps.P_deadline Images.plain\n"
+    "  /\\ Shape.no_crash Budgets.Standard.lim_source (cons TrustBase.openssl_contract (cons TrustBase.clock_advances "
+    "nil)) Images.plain\n"
+    "  /\\ Shape.own_objects Budgets.Standard.lim_source (cons TrustBase.openssl_contract (cons "
+    "TrustBase.clock_advances nil)) Images.plain\n"
+    "  /\\ Shape.within_budget Budgets.Standard.lim_source (cons TrustBase.openssl_contract (cons "
+    "TrustBase.clock_advances nil)) Images.plain\n"
+    "  /\\ Shape.closes_each_connection Budgets.Standard.lim_source (cons TrustBase.openssl_contract (cons "
+    "TrustBase.clock_advances nil)) Images.plain.")
+
+
 class StatementText(unittest.TestCase):
     def test_zlib_checksum_fuzzer(self):
         with tree() as t:
@@ -293,6 +329,20 @@ class StatementText(unittest.TestCase):
         self.assertIn("It covers every input and any refusal, unlike [plain_halts], but allows any exit status.", s)
         self.assertIn("It covers every input and any refusal, unlike [ubsan_halts], but allows any exit status.", s)
         self.assertNotIn("stronger than", s)
+
+    def test_no_asan_entry_names_the_driver_among_the_instrumented_code(self):
+        """The driver is compiled without a sanitizer in every build (theorem-labs/oss-verify,
+        infra/base-builder/toolchain.sh, line 103), so an ASan statement that lists it among the code the build
+        instruments says more than its proof shows (OSSV-537, R9). The literal check catches a library name with a
+        dot, such as llama.cpp, which the regular expression's [^.)]* stops at."""
+        for block in ("agree_asan", "agree_asan-ubsan", "agree_asan_python", "agree_asan-ubsan_python",
+                      "agree_asan-ubsan_rust"):
+            for library_name in ("zlib", "llama.cpp"):
+                with self.subTest(block=block, library_name=library_name):
+                    text = " ".join(render.fill("Statements.v.tmpl", block, library_name=library_name).split())
+                    self.assertIn("instrument", text)
+                    self.assertNotRegex(text, r"instruments?\b[^.)]*\bdriver")
+                    self.assertNotIn("the driver, less", text)
 
     HALTS_BUDGET = ("plain_halts", "ubsan_halts", "asan_halts", "asan_ubsan_halts")
 
@@ -610,6 +660,78 @@ class StatementText(unittest.TestCase):
                     self.assertTrue(os.path.exists(os.path.normpath(os.path.join(base, target))),
                                     "%s links to %s" % (rel, target))
 
+    def toy_statements(self, t, change=None):
+        """The toy's Statements.v, the toy (full) with change applied to its harness.yaml's statements first."""
+        program_tree(t, "full")
+        if change:
+            edit(t, PROGRAM_HARNESS, lambda y: change(y["statements"]))
+            self.assertEqual(t.generate(), 0, t.last_output)
+        return t.read(PROGRAM_DIR + "/Statements.v")
+
+    def test_an_until_stopped_statement_renders_by_the_rule_of_section_3a(self):
+        """Each until-stopped entry of the toy's harness.yaml renders as the rule of OSSV-976's kind doc, section
+        3(a), gives it from the entry's fields (by_rule_3a), with the name section 3(g) gives: plain_until_stopped_toy,
+        with no assumes and no also, and plain_until_stopped_deadline, with both.  The rule's text, not a sample of the
+        doc."""
+        with tree() as t:
+            text = self.toy_statements(t)
+            entries = {n: s for n, s in t.yaml(PROGRAM_HARNESS)["statements"].items() if s["kind"] == "until-stopped"}
+        self.assertEqual(sorted(entries), ["plain_until_stopped_deadline", "plain_until_stopped_toy"])
+        for name, entry in sorted(entries.items()):
+            with self.subTest(name=name):
+                self.assertEqual(name, "plain_until_stopped_" + entry["property"].rsplit(".", 1)[1][len("P_"):].lower())
+                self.assertIn(by_rule_3a(name, entry), definitions(text))
+
+    def test_the_deadline_statement_matches_kind_doc_v7_section_3d(self):
+        """The one sample check: the toy's plain_until_stopped_deadline, the entry of section 3(d) of OSSV-976's kind
+        doc, renders byte for byte as the Definition of that section at KIND_DOC_VERSION (its lines 188-193), with its
+        four also conjuncts in list order and its two assumes as a list of cons and nil."""
+        self.assertEqual(KIND_DOC_VERSION, 7)
+        with tree() as t:
+            text = self.toy_statements(t)
+        self.assertIn(KIND_DOC_3D, definitions(text))
+
+    def test_the_docstring_names_each_also_conjunct(self):
+        """The doc comment of an until-stopped statement names its property, each part of the trust base it assumes
+        and each of its also conjuncts, by name and in order; one with none of them names none, and says that it
+        assumes nothing."""
+        with tree() as t:
+            text = self.toy_statements(t)
+        doc = {name: flat(text.split("\nDefinition %s :" % name)[0].rsplit("(** ", 1)[1])
+               for name in ("plain_until_stopped_toy", "plain_until_stopped_deadline")}
+        deadline = doc["plain_until_stopped_deadline"]
+        self.assertIn("meet [GatewayModel.TraceProps.P_deadline].", deadline)
+        self.assertIn("Assumed: [TrustBase.openssl_contract] and [TrustBase.clock_advances].", deadline)
+        self.assertIn("It also states four conjuncts, each a definition of the unit's shape: [Shape.no_crash], "
+                      "[Shape.own_objects], [Shape.within_budget] and [Shape.closes_each_connection].", deadline)
+        toy = doc["plain_until_stopped_toy"]
+        self.assertIn("meet [GatewayModel.TraceProps.P_toy]. It assumes no part of the trust base.", toy)
+        self.assertNotIn("[Shape.", toy)
+        self.assertNotIn("[TrustBase.", toy)
+        for d in doc.values():
+            self.assertTrue(d.endswith("Not claimed: that a run ends, or that it ever writes a byte. *)"), d)
+
+    def test_the_requires_lines_of_the_shape_modules_and_the_property(self):
+        """Statements.v requires, after Images, the unit's shape modules its until-stopped statements name, Shape, and
+        TrustBase while one assumes a part of the trust base, and the modules of the model their properties name, in
+        order; with no until-stopped statement, neither line, as a fuzz target's Statements.v has neither."""
+        images = "From OssFuzzTheorems.toy.prog Require Images.\n"
+        shape = "From OssFuzzTheorems.toy.prog.shape Require "
+        cases = (
+            (None, shape + "Shape TrustBase.\nFrom GatewayModel Require TraceProps.\n\n"),
+            (lambda s: s.pop("plain_until_stopped_deadline"),
+             shape + "Shape.\nFrom GatewayModel Require TraceProps.\n\n"),
+            (lambda s: s["plain_until_stopped_deadline"].update(property="GatewayModel.Trace.P_deadline"),
+             shape + "Shape TrustBase.\nFrom GatewayModel Require Trace TraceProps.\n\n"),
+            (lambda s: [s.pop(n) for n in ("plain_until_stopped_toy", "plain_until_stopped_deadline")], "\n"))
+        for change, after in cases:
+            with self.subTest(after=after), tree() as t:
+                text = self.toy_statements(t, change)
+                self.assertIn(images + after + "(** ** ", text)
+        with tree() as t:
+            self.assertIn("From OssFuzzTheorems.zlib.checksum_fuzzer Require Images Distribution.\n\n(** ** ",
+                          t.read("projects/zlib/checksum_fuzzer/Statements.v"))
+
 
 class LiveCode(unittest.TestCase):
     """`live: code`: a trap check that prints no text, found in the binary by its code (docs/facts.md, "A check").
@@ -892,6 +1014,162 @@ class Shapes(unittest.TestCase):
         self.assertFalse(shapes.binds(failed, dict(halts, exits=[0, 2, 79]), self.READ))
         self.assertFalse(shapes.binds(dict(failed, live="unknown"), halts, self.READ))
 
+    UNTIL = {"kind": "until-stopped", "builds": ["plain"], "reading": "may-fail",
+             "property": "GatewayModel.TraceProps.P_deadline"}
+    ALSO = ["no_crash", "own_objects", "within_budget", "closes_each_connection"]
+
+    def test_each_also_name_is_one_conjunct_in_list_order(self):
+        """shapes.term renders an until-stopped entry with zero, one and four also names, and the four in another
+        order, as the rule of section 3(a) gives it (by_rule_3a): one conjunct `/\\ Shape.<name>` a name, in the list's
+        order, after Shape.until_stopped."""
+        for also in ([], self.ALSO[:1], self.ALSO, list(reversed(self.ALSO))):
+            with self.subTest(also=also):
+                entry = dict(self.UNTIL, also=also) if also else dict(self.UNTIL)
+                params, body = shapes.term(entry, distribution=False)
+                self.assertEqual(params, "")
+                self.assertEqual("Definition s : Prop :=\n  %s." % body, by_rule_3a("s", entry))
+                conjuncts = body.split("\n  /\\ ")
+                self.assertEqual([c.split()[0] for c in conjuncts],
+                                 ["Shape.until_stopped"] + ["Shape." + n for n in also])
+
+    def test_assumes_renders_as_nil_or_cons_in_list_order(self):
+        """Statements.v opens no list_scope, so assumes renders as nil or as cons cells of TrustBase's parts, in the
+        list's order, in Shape.until_stopped and in each conjunct alike: zero, one and two names, and the two in the
+        other order, each with zero, one and four also names."""
+        want = {(): "nil", ("openssl_contract",): "(cons TrustBase.openssl_contract nil)",
+                ("openssl_contract", "clock_advances"):
+                    "(cons TrustBase.openssl_contract (cons TrustBase.clock_advances nil))",
+                ("clock_advances", "openssl_contract"):
+                    "(cons TrustBase.clock_advances (cons TrustBase.openssl_contract nil))"}
+        for assumes, parts in want.items():
+            for also in ([], self.ALSO[:1], self.ALSO):
+                with self.subTest(assumes=assumes, also=also):
+                    entry = dict(self.UNTIL, assumes=list(assumes), also=also)
+                    body = shapes.term(entry, distribution=False)[1]
+                    self.assertEqual("Definition s : Prop :=\n  %s." % body, by_rule_3a("s", entry))
+                    conjuncts = body.split("\n  /\\ ")
+                    self.assertEqual(len(conjuncts), 1 + len(also))
+                    for c in conjuncts:
+                        self.assertIn(" Budgets.Standard.lim_source %s " % parts, c)
+
+    def test_every_field_a_halts_statement_has_is_refused_on_until_stopped(self):
+        """The fields of the other kinds that choose their text have no meaning for an until-stopped statement, so
+        each is refused, naming it (OSSV-976's kind doc, section 3(a)); and its own fields are refused on the other
+        kinds."""
+        values = {"exits": "any", "budgets": "standard", "abort": "error", "machine": "rv64g", "twin": "any-exit",
+                  "classifier": "a", "originals": "published", "binds_checks": False,
+                  "instance": {"file": "input.bin", "sha256": "ab" * 32, "bytes": 6, "path": "reaches-harness"}}
+        self.assertEqual(sorted(values), sorted(shapes.UNTIL_STOPPED_REFUSED))
+        for field, value in values.items():
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(shapes.ShapeError, "^an until-stopped statement takes no %s$" % field):
+                    shapes.term(dict(self.UNTIL, **{field: value}), distribution=False)
+        halts = {"kind": "halts", "builds": ["plain"], "reading": "may-fail", "exits": "any"}
+        for field, value in (("property", self.UNTIL["property"]), ("assumes", []), ("also", self.ALSO)):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(shapes.ShapeError, "^%s applies to until-stopped statements only$" % field):
+                    shapes.term(dict(halts, **{field: value}), distribution=False)
+        for bad, why in ((dict(self.UNTIL, builds=["plain", "plain"]), "builds names 2 builds"),
+                         (dict(self.UNTIL, reading="budget"), "^reading: an until-stopped statement is read may-fail"),
+                         ({k: v for k, v in self.UNTIL.items() if k != "property"}, "names its property")):
+            with self.subTest(why=why):
+                with self.assertRaisesRegex(shapes.ShapeError, why):
+                    shapes.term(bad, distribution=False)
+
+
+class Names(unittest.TestCase):
+    def test_the_until_stopped_names(self):
+        """The name of an until-stopped statement is <build>_until_stopped_<p>, <p> the last segment of its property
+        less a leading P_, in lower case: the eight names of the table of OSSV-976's kind doc, section 3(g).  Like any
+        name but an agreement's or a halts statement's, it gives no builds (names.statement_builds)."""
+        table = {"P_schema": "plain_until_stopped_schema", "P_items": "plain_until_stopped_items",
+                 "P_request_monitor": "plain_until_stopped_request_monitor",
+                 "P_reply_monitor": "plain_until_stopped_reply_monitor",
+                 "P_credential": "plain_until_stopped_credential", "P_deadline": "plain_until_stopped_deadline",
+                 "P_policy": "plain_until_stopped_policy", "P_failover": "plain_until_stopped_failover"}
+        for prop, name in table.items():
+            with self.subTest(prop=prop):
+                got = names.statement_name("until-stopped", ["plain"], "may-fail",
+                                           property="GatewayModel.TraceProps." + prop)
+                self.assertEqual(got, name)
+                self.assertIsNone(names.statement_builds(got))
+        self.assertEqual(names.statement_name("until-stopped", ["plain"], "may-fail", property="M.N.Ok_Schema"),
+                         "plain_until_stopped_ok_schema")
+        with self.assertRaises(ValueError):
+            names.statement_name("until-stopped", ["plain"], "may-fail")
+
+
+
+class Kinds(unittest.TestCase):
+    """R10's "the statement kind" as a class (OSSV-980, plan section 7): each kind of the schema's enum has its entry in
+    each registry a statement kind needs, so a kind the schema gains fails here until every registry has it."""
+    maxDiff = None
+
+    # a statement of each kind, with the fields its kind needs; the inventory holds this table to the schema's enum
+    SAMPLES = {
+        "halts": {"kind": "halts", "builds": ["plain"], "reading": "budget", "exits": [0, 2]},
+        "agreement": {"kind": "agreement", "builds": ["plain", "asan"], "reading": "may-fail", "budgets": "asan"},
+        "bound": {"kind": "bound", "builds": ["plain", "asan"], "reading": "may-fail"},
+        "decidability": {"kind": "decidability", "builds": ["plain", "asan"], "reading": "may-fail"},
+        "classifier-total": {"kind": "classifier-total", "builds": ["plain", "asan"], "classifier": "a"},
+        "classifier-sound": {"kind": "classifier-sound", "builds": ["plain", "asan"], "reading": "may-fail",
+                             "classifier": "a", "originals": "published"},
+        "classifier-maybe": {"kind": "classifier-maybe", "builds": ["plain", "asan"], "classifier": "a"},
+        "classifier-bound": {"kind": "classifier-bound", "builds": ["plain", "asan"], "classifier": "a"},
+        "until-stopped": {"kind": "until-stopped", "builds": ["plain"], "reading": "may-fail",
+                          "property": "GatewayModel.TraceProps.P_toy"},
+    }
+    # a run of the plain build that aborts on one byte, nothing refused: what a witness records
+    WITNESS = {"build": "plain", "input_hex": "00", "outcome": "abort", "runner": "qemu-riscv64 10.0.11"}
+
+    @staticmethod
+    def blocks(template, prefix, kind):
+        """The blocks of template for kind: prefix + the kind, alone or with a variant after an underscore, the kind
+        written with its hyphens or with underscores."""
+        heads = {prefix + kind, prefix + kind.replace("-", "_")}
+        return sorted(b for b in render.blocks(template) if b in heads or any(b.startswith(x + "_") for x in heads))
+
+    def test_every_kind_has_every_registry_entry(self):
+        """For each kind of schemas/harness.yaml's statement kind enum: its place in the order of a harness's statements
+        (generate.KIND_ORDER), its name (names.statement_name), its Rocq text (shapes.term), its blocks of
+        Statements.v.tmpl (the section title, the doc comment), of harness-README.md.tmpl (the row's line) and of
+        project-README.md.tmpl (the family), its sentence of a harness with no check (generate.NO_CHECK_CLAIMS),
+        whether one run refutes it (rules.WITNESS_KINDS, else witness_problems says it takes no witness) and its
+        instance form (shapes.instance_type, or a refusal that says it has none).  Each missing entry is listed."""
+        enum = schema.load_schema("harness")["defs"]["statement"]["fields"]["kind"]["values"]
+        self.assertEqual(sorted(enum), sorted(self.SAMPLES))
+        no_check = {k for k, _ in generate.NO_CHECK_CLAIMS}
+        harness = {"builds": {b: {"file": "h." + b} for b in ("plain", "asan")}}
+        missing = []
+        for kind, st in sorted(self.SAMPLES.items()):
+            if kind not in generate.KIND_ORDER:
+                missing.append((kind, "generate.KIND_ORDER"))
+            try:
+                names.statement_name(kind, st["builds"], st.get("reading"), st.get("classifier"),
+                                     property=st.get("property"))
+            except (KeyError, ValueError, TypeError):
+                missing.append((kind, "names.statement_name"))
+            try:
+                for distribution in (False, True):
+                    shapes.term(st, distribution=distribution)
+            except (shapes.ShapeError, KeyError):
+                missing.append((kind, "shapes.term"))
+            for template, prefix in (("Statements.v.tmpl", "title_"), ("Statements.v.tmpl", "doc_"),
+                                     ("harness-README.md.tmpl", "line_"), ("project-README.md.tmpl", "family_")):
+                if not self.blocks(template, prefix, kind):
+                    missing.append((kind, "%s %s" % (template, prefix)))
+            if ("classifier" if kind in shapes.CLASSIFIER_KINDS else kind) not in no_check:
+                missing.append((kind, "generate.NO_CHECK_CLAIMS"))
+            problems = rules.witness_problems(dict(st, status="witnessed-false", witness=self.WITNESS), harness)
+            if not (kind in rules.WITNESS_KINDS and not problems) and not any(kind in p for p in problems):
+                missing.append((kind, "the witness decision"))
+            try:
+                shapes.instance_type(st)
+            except shapes.ShapeError as e:
+                if "has no instance form" not in str(e):
+                    missing.append((kind, "shapes.instance_type"))
+        self.assertEqual(missing, [])
+
 
 class Code(unittest.TestCase):
     """rocq.code: what a fingerprint hashes of theories/Shapes.v and theories/Images.v."""
@@ -1074,6 +1352,148 @@ class Fingerprints(unittest.TestCase):
                 self.assertEqual({k: after[k] for k in own}, {k: None for k in own})
                 self.assertEqual({k: v for k, v in after.items() if k not in own},
                                  {k: v for k, v in before.items() if k not in own})
+
+    TOY_UNTIL = ("toy/prog/plain_until_stopped_deadline", "toy/prog/plain_until_stopped_toy")
+
+    def moved(self, edit_tree, variant="full"):
+        """The ids of the statements whose fingerprint edit_tree(t) moves in the fixture tree with the toy."""
+        with tree() as t:
+            program_tree(t, variant)
+            before = fingerprints(t)
+            edit_tree(t)
+            after = fingerprints(t)
+        self.assertEqual(sorted(before), sorted(after))
+        self.assertTrue(all(before[k] for k in self.TOY_UNTIL + ("toy/prog/plain_halts_may_fail",)))
+        return sorted(k for k in before if before[k] != after[k])
+
+    def test_until_stopped_holds_the_shape_and_model_digests(self):
+        """An until-stopped statement's fingerprint hashes what every statement's does, then the code of each of its
+        unit's shape files (unit-shape) and of each .v of the model's theories (model), each by its path (OSSV-976's
+        kind doc, section 3(i) item 5); the unit's halting statement hashes neither."""
+        with tree() as t:
+            program_tree(t, "full")
+            loaded = facts.load(t.root)
+            self.assertEqual(loaded.errors, [])
+            ns = loaded.namespace
+            head = ["shapes %s" % facts.code_sha256(t.path("theories/Shapes.v"), ns),
+                    "images %s" % facts.code_sha256(t.path("theories/Images.v"), ns),
+                    "semantics %s" % t.yaml("release.yaml")["semantics"]["version"]]
+            tail = (["unit-shape shape/%s %s" % (f, facts.code_sha256(t.path(PROGRAM_SHAPE, f), ns))
+                     for f in sorted(PROGRAM_SHAPE_FILES)]
+                    + ["model %s %s" % (f, facts.code_sha256(t.path(PROGRAM_MODEL, f), ns))
+                       for f in sorted(PROGRAM_MODEL_FILES)])
+            build = "build plain %s" % t.yaml(PROGRAM_HARNESS)["builds"]["plain"]["sha256"]
+            stated = [st for st in loaded.statements() if st.harness.name == "prog"]
+        self.assertEqual(sorted(st.kind for st in stated), ["halts", "until-stopped", "until-stopped"])
+        for st in stated:
+            with self.subTest(statement=st.id):
+                params, body = st.term()
+                lines = ([facts.FINGERPRINT_TAG, st.id, "Definition %s%s : Prop := %s." % (st.name, params, body),
+                          build] + head + (tail if st.kind == "until-stopped" else []))
+                self.assertEqual(st.fingerprint, hashlib.sha256(("\n".join(lines) + "\n").encode()).hexdigest())
+
+    def test_a_shape_edit_moves_the_fingerprint(self):
+        """A code edit of any shape file of the unit moves each of its until-stopped statements' fingerprints and no
+        other; a comment edit moves none."""
+        def edit_code(name, old, new):
+            def edit_tree(t):
+                rel = "%s/%s" % (PROGRAM_SHAPE, name)
+                self.assertIn(old, t.read(rel))
+                t.write(rel, t.read(rel).replace(old, new))
+            return edit_tree
+        self.assertEqual(self.moved(edit_code("Shape.v", "Image) : Prop := True.", "Image) : Prop := False.")),
+                         list(self.TOY_UNTIL))
+        for name in PROGRAM_SHAPE_FILES:
+            with self.subTest(name=name):
+                self.assertEqual(self.moved(edit_code(name, "\nDefinition ", "\nDefinition extra := 0.\nDefinition ")),
+                                 list(self.TOY_UNTIL))
+                self.assertEqual(self.moved(edit_code(name, "\nDefinition ", "\n(* a note *)\nDefinition ")), [])
+
+    def test_a_model_definition_edit_moves_it_and_a_model_tests_edit_does_not(self):
+        """An edit of a definition of the model's theories moves each until-stopped statement's fingerprint and no
+        other; an edit of the model's tests, outside its theories, moves none."""
+        def model(t):
+            rel = PROGRAM_MODEL + "/TraceProps.v"
+            t.write(rel, t.read(rel).replace("Prop := True.", "Prop := t = t."))
+
+        def tests(t):
+            t.write("dev/gateway-model/tests/Check.v", "Definition t := 1.\n")
+            t.write("dev/gateway-model/tests/run.sh", "# changed\n")
+        self.assertEqual(self.moved(model), list(self.TOY_UNTIL))
+        with tree() as t:
+            program_tree(t, "full")
+            t.write("dev/gateway-model/tests/Check.v", "Definition t := 0.\n")
+            t.write("dev/gateway-model/tests/run.sh", "# as the model has it\n")
+            before = fingerprints(t)
+            tests(t)
+            self.assertEqual(fingerprints(t), before)
+
+    def test_a_missing_model_is_an_error_that_names_the_path(self):
+        """A tree without the model's theories (one cut without dev/), or a unit without its shape files, cannot
+        state an until-stopped statement: an error of the facts for each, naming the path, and no fingerprint, never
+        another one; every other statement keeps its fingerprint."""
+        for gone, why in ((PROGRAM_MODEL, "dev/gateway-model/theories is missing"),
+                          (PROGRAM_SHAPE, "projects/toy/prog/shape holds no shape file")):
+            with self.subTest(gone=gone), tree() as t:
+                program_tree(t, "full")
+                before = fingerprints(t)
+                shutil.rmtree(t.path(gone))
+                loaded = facts.load(t.root)
+                self.assertEqual(sorted(loaded.errors), [
+                    "%s: cannot be stated: %s, which an until-stopped statement's fingerprint reads" % (sid, why)
+                    for sid in self.TOY_UNTIL])
+                after = {s.id: s.fingerprint for s in loaded.statements()}
+                self.assertEqual({k: after[k] for k in self.TOY_UNTIL}, {k: None for k in self.TOY_UNTIL})
+                self.assertEqual({k: v for k, v in after.items() if k not in self.TOY_UNTIL},
+                                 {k: v for k, v in before.items() if k not in self.TOY_UNTIL})
+
+    # Each statement's fingerprint as main's tools at #4002's merge give it (`git archive` of that merge's tools, run
+    # on 2026-11-28 over the fixture tree helpers.tree() writes, with test_classifier_images.with_images): one of each
+    # kind of main.  A withheld statement has none.
+    GOLDEN = {
+        "json/fuzzer-parse_bjdata/asan_agrees": "b8ba449c10cb82d872d90c541456110d3536dad4ebdee6f6b813426186eb0386",
+        "json/fuzzer-parse_bjdata/plain_halts": "6b34a3e6ee550fdd7443eddd336c7ccddeb25681bab7cd06b816725d80f8cca5",
+        "zlib/api-driver/asan_agrees": "5da966fd2ddacb04b1c94d27a30d5e667b9fd47e0df96cc7fb83311f53886c29",
+        "zlib/api-driver/asan_ubsan_agrees": None,
+        "zlib/api-driver/ubsan_agrees": "2c956a07aa552608b69fba994bc3d1201717b3df3917e628a3c1c4a2317c4a1f",
+        "zlib/checksum_fuzzer/asan_agreement_decidable":
+            "ffdb97441a47e52a429310e06d9f4a8e95311efdc1746430433bab61205f9a4c",
+        "zlib/checksum_fuzzer/asan_agrees": "cd09ecf7f0be32d93ecca2a6ae713cdaa1eaf8fe422c1dd9c374f1419308ca98",
+        "zlib/checksum_fuzzer/asan_bound_diff": "e61df7af3a2cbfc8675222e3cc3b8c182e56829f0cd62eb3e1d6f8643830ccb6",
+        "zlib/checksum_fuzzer/asan_bound_good": "d9b2947fc04c02afa39e8747ec2bf517fb8e2f48dab3fbccde070b54b3dfde56",
+        "zlib/checksum_fuzzer/asan_ca_sound": "80ac8155eb7d51c676b89ae6934828c81695c2c14577eea6d61c061f5d94b742",
+        "zlib/checksum_fuzzer/asan_ca_total": "4260bbd872b1f6e1a6fe62e5d46fa0bc8c7665f3fe98237c5a4e4492bb57147a",
+        "zlib/checksum_fuzzer/asan_cb_sound": "137bdd338aa834bd7738fd7e984f652f048edd726da566b9f9db01c72fdb7878",
+        "zlib/checksum_fuzzer/asan_cb_total": "20fa9b580b8c6f2aa48d3e89ade56456fd6b250da28d6bfd03b1a73eddefd706",
+        "zlib/checksum_fuzzer/asan_disagrees_at_most":
+            "16ca5dabaddc61b61152d0f82c39bf52f7dd7c18268313fb2322f5a83b725d94",
+        "zlib/checksum_fuzzer/asan_halts": "758eb9cb95f255cea48da4f224ea0b4e410e585c82d3002731f07552667d8e29",
+        "zlib/checksum_fuzzer/asan_maybe_diff": "6010068a2f3f42bdf0b2f924135a72b488f74e21bf872d7485ec7351cb190dc6",
+        "zlib/checksum_fuzzer/asan_maybe_good": "6b6b5b56807344a8dee9998cc4fd64b2baa27dd751b35ebd6789bb8a8f5116f8",
+        "zlib/checksum_fuzzer/asan_ubsan_agrees": "d471bc517f58f3872739500747a34e1e901f1b1d428a345ca07755c7aefea7ec",
+        "zlib/checksum_fuzzer/asan_ubsan_halts": "a6dfe035ee2fac1348bc54473684b2aa38c500dcd62130eb1ecc060a541f67db",
+        "zlib/checksum_fuzzer/plain_halts": "104ced7f979164794fae1792cc3f46f2dc825c2de6b57e96713b83255d5742f7",
+        "zlib/checksum_fuzzer/plain_halts_may_fail": "b9a9451d599a357d655e869b642c20d980fa5dde556d3a82e3d5444e0bb6062a",
+        "zlib/checksum_fuzzer/ubsan_agrees": "f3aee1874377494273480e052760aa5282495c7fa211fd1041b5d91646a9e870",
+        "zlib/checksum_fuzzer/ubsan_halts": "285923d2ca09715efbb437026d1e4be9c9874f4915e6e197c46eb065716a69c8",
+        "zlib/checksum_fuzzer/ubsan_halts_may_fail": "7601584add92cea071556077bdc289f2071e59ca7c435541b723319f56d4aced",
+    }
+
+    def test_no_other_kind_fingerprint_moves(self):
+        """R8: each statement of each kind of main keeps the fingerprint main's tools give it (GOLDEN): the fixture
+        tree's, then with the eight classifier statements, then with the toy and its until-stopped statements too."""
+        with tree() as t:
+            got = fingerprints(t)
+            self.assertEqual(got, {k: self.GOLDEN[k] for k in got})
+            ci.with_images(t)
+            self.assertEqual(fingerprints(t), self.GOLDEN)
+            program_tree(t, "full")
+            loaded = facts.load(t.root)
+            self.assertEqual(loaded.errors, [])
+            self.assertEqual({s.id: s.fingerprint for s in loaded.statements() if s.harness.name != "prog"},
+                             self.GOLDEN)
+            kinds = {s.kind for s in loaded.statements() if s.id in self.GOLDEN}
+        self.assertEqual(kinds, set(generate.KIND_ORDER) - {"until-stopped"})
 
 
 class Namespace(unittest.TestCase):
@@ -1761,7 +2181,7 @@ class MovedUnitPages(unittest.TestCase):
         section "Check it", byte for byte, the section of the page of a fuzz target at release.yaml's model
         (generate.harness_readme, needs_release; MovedUnitCommand.assert_release_page).  Returns the units of the tree
         and the units of each kind: (at another model, at release.yaml's)."""
-        loaded = facts.load(root)
+        loaded = load_whole(root)
         models = unitmodel.units_of_tree(root)
         kinds = ([], [])
         for unit, model in models.items():
@@ -2086,6 +2506,10 @@ EXPRESSION = re.compile(r"\$\{\{.*?\}\}")   # a GitHub Actions expression
 # a step's sparse-checkout that is the plan's output checkout_<job> alone: pr.yml's check, controls and made_from, which
 # check out the set the plan's lint_gate step (.github/scripts/pr/plan-lint-gate.sh) writes there (planned_patterns)
 PLANNED = re.compile(r"\$\{\{\s*needs\.plan\.outputs\.checkout_(\w+)\s*\}\}")
+# a `git -C base sparse-checkout set --no-cone --stdin <<< "$<name>"` whose $<name> holds the lines of the base's own
+# `pr_checkout.py patterns <job>` (pr.yml's base steps of the plan and keys jobs, Dispatch issue OSSV-1029's A3):
+# partial_checkouts reads it as the set planned_patterns gives for that job
+STDIN_SET = re.compile(r'git -C base sparse-checkout set --no-cone --stdin <<< "\$(\w+)"')
 _WHOLE = "whole directories in cone mode, so each proof library is in the checkout whole or not at all"
 _FOLDERS = ("whole folders in or out, none inside a proof library, so each proof library is in the checkout whole or "
             "not at all")
@@ -2094,6 +2518,10 @@ _FOLDERS = ("whole folders in or out, none inside a proof library, so each proof
 # a proof library's lib/dune without its other sources.  A new such line, or a changed one, fails InstanceList until a
 # person reads it and writes it here.
 UNREAD = {
+    (".github/workflows/pr.yml",
+     "${{ matrix.leg != 'hosted' && needs.plan.outputs.checkout_enroll_publish_tests || '/*' }}\n"
+     "!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/"):
+        "enroll_publish_tests: either sparse set is followed by both whole-library exclusions, so no lib/dune remains",
     (".github/scripts/pr/unread-tables-touched.sh", 'git -C head sparse-checkout add "${dirs[@]}"'):
         "the touched step of pr.yml's unread_tables job (#3566): the folders /projects/<p>/<h>/ of the fuzz targets "
         "the change touches, added to the job's non-cone set /dev/stream/: " + _FOLDERS,
@@ -2132,8 +2560,9 @@ UNREAD = {
      'git(repo, "sparse-checkout", "add", "--stdin", data="".join(p + "\\n" for p in patterns).encode())'):
         "materialize, the base's preparation of a narrowed checkout of pr.yml (OSSV-1091): it adds to the checkout, "
         "by literal path or whole folder, files its caller found in the commit: the libraries of check's selected "
-        "units and the proofs/ folders of made_from's units, whole; the lib/dune and lib/Instances/ alone of every "
-        "other library (the plan job, check_route), as the lint set this test compares keeps them; Dune includes "
+        "units and the proofs/ folders of made_from's units, whole; the lib/dune and lib/Instances/ of every other "
+        "library (the plan job), and with them its top-lemmas.txt and dependencies.yaml (check_route), as the lint "
+        "set this test compares keeps them; Dune includes "
         "(controls, whose set holds no release.yaml, so oft generate refuses it); the .v files a made_from proof "
         "names, with no lib/dune, so no library",
     (".github/workflows/publish.yml", "${{ needs.cut.result != 'success' && 'tools/publish' || '' }}"):
@@ -2171,6 +2600,9 @@ UNREAD = {
     ("tools/oft/ci/pr-steps.sh",
      "printf '/*\\n!/proofs/*/*/lib/\\n!/projects/*/*/proofs/lib/\\n' > \"$checkout/.git/info/sparse-checkout\""):
         "release-check.yml's plan set (test_workflow_verdicts holds them equal): no library, dune included",
+    ("tools/oft/ci/pr-steps.sh", 'cp "$W/plan-sparse" "$checkout/.git/info/sparse-checkout" &&'):
+        "--plan-only's checkout: plan-sparse holds the patterns of the plan job's checkout step in the pr.yml it "
+        "rehearses, which this test reads in this repository's pr.yml: no file of a proof library, dune included",
     ("tools/oft/layout.py", 'lines.append("  git sparse-checkout add %s" % (lib if in_cone else "/%s/" % lib))'):
         "advice that oft prints to a person: it adds one library back whole",
     ("tools/publish/dry-run", 'git(path, "sparse-checkout", "set", "--no-cone", *sparse)'):
@@ -2187,7 +2619,8 @@ UNREAD = {
     ("dev/stream/bin/ossv-verdicts",
      'repo, "sparse-checkout", "set", "--no-cone", "--stdin", stdin="".join(f"{p}\\n" for p in patterns).encode()'):
         "check_out (the inputs of a check job of verdicts.yml): '/*' with the projects and dev folders out and, back "
-        "in, projects/.gitattributes and each project of the leg whole, proofs and libraries in it: " + _FOLDERS,
+        "in, projects/.gitattributes and each project of the leg whole, proofs and libraries in it, and for a leg that "
+        "takes the model dev/gateway-model/theories/ with each .gitattributes on the way to it: " + _FOLDERS,
 }
 
 # check_route's two sets (OSSV-1011), the head's checkout and the base's worktree: '/*' without every proof library and,
@@ -2354,7 +2787,8 @@ def partial_checkouts(root=REPO):
     """The partial checkouts of the repository at root: ([(where, cone, [pattern])], [(where, file, line)]).  The
     first list holds each one whose patterns this reads: the `sparse-checkout` of each step of a workflow or an
     action (where it is the plan's output checkout_<job> alone, the set planned_patterns gives), and each `git
-    sparse-checkout set` that git grep finds in a shell or Python file outside FACTS_TREES.  The second holds each one
+    sparse-checkout set` that git grep finds in a shell or Python file outside FACTS_TREES (a `--stdin` set of the
+    base's own `patterns <job>` lines, STDIN_SET, as the set planned_patterns gives).  The second holds each one
     that _sparse_set cannot read (each `add` among them, and each set with a pattern of values alone), each line of a
     folded block of a YAML file (`run: >-`, _folded_lines), whose text this does not unfold, and each line that names
     one in another way: a string, a write of git's sparse-checkout file, a file in another language.  Markdown files
@@ -2415,6 +2849,18 @@ def partial_checkouts(root=REPO):
                 got = _shell_command(line) if language == "shell" else None
                 if got == "comment":
                     continue
+                stdin = STDIN_SET.search(line)
+                if stdin:
+                    # a set of the lines of the base's own `pr_checkout.py patterns <job>` (pr.yml's base steps,
+                    # Dispatch issue OSSV-1029's A3): read as the set planned_patterns gives; in a tree without that
+                    # script (a release's) the step's presence test leaves the line unrun, and it checks out nothing
+                    made = re.findall(r"\b%s=\$\(python3? base/tools/publish/pr_checkout\.py patterns (\w+)\b"
+                                      % stdin.group(1), source)
+                    if len(set(made)) == 1:
+                        patterns = planned_patterns(root, made[0])
+                        if not patterns:
+                            continue
+                        got = ("set", ["--no-cone"] + patterns.split())
             if got is None:
                 unread.append(("%s:%d" % (rel, n), rel, line.strip()))
             else:
@@ -3149,6 +3595,28 @@ def put_symbol_fact(t, build, rows):
                   pin)
 
 
+# the toy whole program's Symbols.v (its symbol fact, revision 4, is helpers.PROGRAM_FACT)
+TOY_SYMBOLS_V = PROGRAM_DIR + "/Symbols.v"
+# the identifier of each function of the toy, (name, object file): a name other functions share takes its object, with
+# each character of either outside [A-Za-z0-9_] written _, and a name one function alone has keeps s_<name>
+TOY_IDENTS = {("_start", "start.o"): "s__start", ("dup", "a.o"): "s_dup__a_o", ("shared", "a.o"): "s_shared__a_o",
+              ("b_entry", "b.o"): "s_b_entry", ("dup", "b.o"): "s_dup__b_o", ("shared", "b.o"): "s_shared__b_o",
+              ("c_entry", "libtoy.a(c.o)"): "s_c_entry", ("shared", "libtoy.a(c.o)"): "s_shared__libtoy_a_c_o_"}
+# the toy's module Sec: its one section, .text
+TOY_SEC = ("\nModule Sec.\nDefinition s_text : Z := 0x11160.\n\nModule Size.\nDefinition s_text : Z := 260.\nEnd Size.\n"
+           "End Sec.\n")
+
+
+def plain_module(text):
+    """The module Plain of a Symbols.v, to its end."""
+    return text[text.index("Module Plain."):]
+
+
+def generate_errors(t):
+    """The lines of the last `oft generate` of t that report an error."""
+    return [line for line in t.last_output.splitlines() if line.startswith("error: ")]
+
+
 class SymbolsModule(unittest.TestCase):
     """Symbols.v: the functions and data objects of a fuzz target by name, a module for each build with a symbol fact,
     so that a contract names them and not their addresses."""
@@ -3202,7 +3670,10 @@ class SymbolsModule(unittest.TestCase):
                 "Definition s_dummy : Z := 4.\n"
                 "End Size.\n"
                 "End Asan.\n"))
-        self.assertEqual(names.rocq_idents(["a", "dummy", "b.c", "dummy"]), {"a": "s_a", "b.c": "s_b_c"})
+        # the identifier names.symbol_idents gives each row, None for each of a name two rows share, functions or not
+        rows = [symbols.Sym(n, k, 0x11270 + 8 * i, 8, "-", "-", "-", "-")
+                for i, (n, k) in enumerate((("a", "func"), ("dummy", "func"), ("b.c", "object"), ("dummy", "object")))]
+        self.assertEqual(names.symbol_idents(rows), ["s_a", None, "s_b_c", None])
 
     def test_a_size_never_clashes_with_an_address(self):
         """musl's static old_tz and old_tz_size (__tz.c), in every ASan build of libreac: the size of old_tz and the
@@ -3289,6 +3760,197 @@ class SymbolsModule(unittest.TestCase):
             os.remove(t.path(SYMBOL_FACT))
             self.assertEqual(t.generate(check=True), 1)
             self.assertIn("%s: generated file that the facts no longer produce; remove it" % SYMBOLS_V, t.last_output)
+
+    def test_a_shared_name_gets_an_identifier_per_object_for_a_whole_program(self):
+        """A whole program's Symbols.v names every function of its fact, the three `shared` (of two plain objects and an
+        archive member) and the global and the local `dup` too: a name other functions share by the name and the
+        object file, s_<name>__<object>, a name one function alone has by itself; so no comment leaves a name out."""
+        with tree() as t:
+            program_tree(t)
+            _pin, rows = symbols.load(t.path(PROGRAM_FACT))
+            functions = [r for r in rows if r.kind == "func"]
+            self.assertEqual(sorted((r.name, r.object) for r in functions), sorted(TOY_IDENTS))
+            text = t.read(TOY_SYMBOLS_V)
+        defs = "".join("Definition %s : Z := 0x%x.\n" % (TOY_IDENTS[r.name, r.object], r.address) for r in functions)
+        sizes = "".join("Definition %s : Z := %d.\n" % (TOY_IDENTS[r.name, r.object], r.size) for r in functions)
+        self.assertEqual(plain_module(text),
+                         "Module Plain.\n" + defs + "\nModule Size.\n" + sizes + "End Size.\n" + TOY_SEC + "End Plain.\n")
+        self.assertIn("[s_<name>__<object>]", text)
+
+    def test_a_unique_name_keeps_its_identifier(self):
+        """A name one function alone has keeps s_<name> in a whole program, as in a fuzz target, though its row names
+        its object file; such a row with no object file (`-`) is no error, and keeps it too."""
+        with tree() as t:
+            program_tree(t)
+            module = plain_module(t.read(TOY_SYMBOLS_V))
+            for name, address in (("_start", 0x11160), ("b_entry", 0x111a4), ("c_entry", 0x11200)):
+                self.assertIn("Definition s_%s : Z := 0x%x.\n" % (name, address), module)
+            put_program_fact(t, lambda rows: [r._replace(object="-") if r.name == "c_entry" else r for r in rows])
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(plain_module(t.read(TOY_SYMBOLS_V)), module)
+
+    def test_a_function_whose_name_only_a_data_object_shares_keeps_its_identifier(self):
+        """In a whole program's fact (revision 4) the one function of a name keeps s_<name> though a data object has
+        that name too (OSSV-980's R6, D7), and the object, of a name two rows share, gets none; functions of a name
+        other functions share are named by their object files.  In a fuzz target's fact (revision 2) neither row of
+        such a name gets one, as before."""
+        rows = [symbols.Sym(n, k, 0x11270 + 8 * i, 8, "-", "-", "-", "-", o) for i, (n, k, o) in enumerate((
+            ("foo", "func", "a.o"), ("foo", "object", "-"), ("bar", "func", "b.o"), ("bar", "func", "c.o")))]
+        self.assertEqual(names.symbol_idents(rows), ["s_foo", None, "s_bar__b_o", "s_bar__c_o"])
+        self.assertEqual(names.symbol_idents([r._replace(object=None) for r in rows[:2]]), [None, None])
+
+    def test_a_whole_program_says_which_data_objects_share_a_function_s_name(self):
+        """A whole program's Symbols.v with a function foo and a data object foo defines s_foo once, for the function,
+        and its comment says that the object foo has no identifier, and not that foo has none; the same of a data
+        object shared, whose functions are named by their object files.  The header says so of every such name."""
+        with tree() as t:
+            program_tree(t)
+            put_program_fact(t, lambda rows: rows + [
+                symbols.Sym("foo", "func", 0x11300, 8, "1f" * 32, "2e" * 32, "-", "-", "x.o"),
+                symbols.Sym("foo", "object", 0x13000, 8, "1f" * 32, "-", "-", "-", "-"),
+                symbols.Sym("shared", "object", 0x13008, 8, "1f" * 32, "-", "-", "-", "-")])
+            self.assertEqual(t.generate(), 0, t.last_output)
+            text = t.read(TOY_SYMBOLS_V)
+        module = plain_module(text)
+        self.assertEqual(re.findall(r"^Definition s_foo : Z := (\S+)\.$", module, re.M), ["0x11300", "8"])
+        self.assertEqual(" ".join(module[module.index("(**") + 3:module.index("*)")].split()), (
+            "The data object named [foo] shares its name with the function [s_foo], so this module defines no "
+            "identifier for the object. The data object named [shared] shares its name with the functions "
+            "[s_shared__a_o], [s_shared__b_o] and [s_shared__libtoy_a_c_o_], so this module defines no identifier for "
+            "the object."))
+        self.assertNotIn("Two or more", module)
+        self.assertIn("A function whose name only data objects share keeps [s_<name>], and a data object whose name a "
+                      "function shares has no identifier.", " ".join(text[:text.index("*)")].split()))
+
+    def test_the_identifier_does_not_hold_the_address_or_the_build_path(self):
+        """The toy linked in other folders (its map names out/build/a.o, out/build/b.o, out/build/start.o and
+        /opt/lib/libtoy.a(c.o)) gives the same fact and the same Symbols.v: the object is the base name and the member,
+        and an identifier is made of a name and an object, with no folder and no address in it."""
+        from oft.tests.test_symbols import TOY_MAP, TOY_SHA, toy
+        elsewhere = facts.read(TOY_MAP)
+        for name in ("a.o", "b.o", "start.o"):
+            elsewhere = elsewhere.replace(" %s:(" % name, " out/build/%s:(" % name)
+        elsewhere = elsewhere.replace(" libtoy.a(c.o):(", " /opt/lib/libtoy.a(c.o):(")
+        self.assertEqual(elsewhere.count("out/build/"), 6)
+        with tree() as t:
+            program_tree(t)
+            before = t.read(TOY_SYMBOLS_V)
+            symbols.write(t.path(PROGRAM_FACT), toy(elsewhere), TOY_SHA)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read(TOY_SYMBOLS_V), before)
+            _pin, rows = symbols.load(t.path(PROGRAM_FACT))
+        for r in rows:
+            if r.kind == "func":
+                self.assertNotIn("%x" % r.address, TOY_IDENTS[r.name, r.object])
+        self.assertEqual(sorted(re.findall(r"^Definition (\S+) : Z := 0x", before, re.M)),
+                         sorted(list(TOY_IDENTS.values()) + ["s_text"]))
+
+    def test_a_function_that_moves_keeps_its_identifier(self):
+        """A rebuild that moves every function and the section by 0x100 changes the addresses Symbols.v gives and no
+        identifier: an identifier comes from the name and the object file, never from the address."""
+        with tree() as t:
+            program_tree(t)
+            before = t.read(TOY_SYMBOLS_V)
+            put_program_fact(t, lambda rows: [r._replace(address=r.address + 0x100) for r in rows])
+            self.assertEqual(t.generate(), 0, t.last_output)
+            after = t.read(TOY_SYMBOLS_V)
+        self.assertNotEqual(after, before)
+        self.assertEqual(re.findall(r"^Definition (\S+) :", after, re.M), re.findall(r"^Definition (\S+) :", before, re.M))
+        self.assertIn("Definition s_shared__b_o : Z := 0x112e4.\n", after)
+        self.assertIn("Definition s_shared__b_o : Z := 0x111e4.\n", before)
+
+    def test_two_functions_of_one_name_and_one_object_are_refused_and_named(self):
+        """Two functions of one name in one object file: nothing tells them apart, so oft generate refuses the fact,
+        names both, and renders nothing (rules.symbol_facts)."""
+        with tree() as t:
+            program_tree(t)
+            put_program_fact(t, lambda rows: [r._replace(object="a.o") if (r.name, r.object) == ("shared", "b.o")
+                                              else r for r in rows])
+            self.assertEqual(t.generate(), 1, t.last_output)
+            self.assertEqual(generate_errors(t), [
+                "error: %s: 2 functions named 'shared' are of one object file, a.o, so their name and object do not "
+                "tell them apart: at 0x11194 and 0x111e4" % PROGRAM_FACT])
+            self.assertIn("nothing rendered", t.last_output)
+
+    def test_two_names_one_identifier_is_still_refused(self):
+        """The clash check holds for a whole program's identifiers too: a function shared__a.o, whose name no other
+        function has, gives s_shared__a_o, as shared of a.o does; and crc32.z beside crc32_z gives s_crc32_z twice, as
+        in a fuzz target.  oft generate refuses the fact, naming both, and renders nothing."""
+        for extra, clash in (([("shared__a.o", "x.o")], "'shared' of a.o and 'shared__a.o' both give s_shared__a_o"),
+                             ([("crc32.z", "x.o"), ("crc32_z", "y.o")], "'crc32.z' and 'crc32_z' both give s_crc32_z")):
+            with self.subTest(clash=clash), tree() as t:
+                program_tree(t)
+                put_program_fact(t, lambda rows, extra=extra: rows + [
+                    symbols.Sym(n, "func", 0x11300 + 8 * i, 8, "1f" * 32, "2e" * 32, "-", "-", o)
+                    for i, (n, o) in enumerate(extra)])
+                self.assertEqual(t.generate(), 1, t.last_output)
+                errors = generate_errors(t)
+                self.assertEqual(len(errors), 1, t.last_output)
+                self.assertTrue(errors[0].startswith("error: %s: two names give one identifier of Symbols.v"
+                                                     % PROGRAM_FACT), errors)
+                self.assertIn(clash, errors[0])
+                self.assertIn("nothing rendered", t.last_output)
+
+    def test_a_shared_name_with_no_object_is_refused_and_named(self):
+        """The object file of one of the two dup taken out of the fact (`-`): Symbols.v could not tell the two apart,
+        so oft generate refuses the fact, names the functions of that name, and renders nothing."""
+        with tree() as t:
+            program_tree(t)
+            put_program_fact(t, lambda rows: [r._replace(object="-") if (r.name, r.object) == ("dup", "a.o") else r
+                                              for r in rows])
+            self.assertEqual(t.generate(), 1, t.last_output)
+            self.assertEqual(generate_errors(t), [
+                "error: %s: 2 functions are named 'dup', so each names its object file, which tells them apart in "
+                "Symbols.v, but the one at 0x11174 names none (-): 'dup' at 0x11174 (-) and at 0x111c4 (b.o)"
+                % PROGRAM_FACT])
+            self.assertIn("nothing rendered", t.last_output)
+
+    def test_a_whole_program_s_fact_of_revision_2_is_refused(self):
+        """A whole program's symbol fact names each function's object file (R6), so that Symbols.v gives each function
+        an identifier: one of revision 2, which names none (the toy's rows with no object), is refused by oft generate
+        and lint, naming the fact.  Inside a revision 4 fact a function of a unique name may still name none
+        (test_a_unique_name_keeps_its_identifier)."""
+        why = ("a whole program's symbol fact names each function's object file (revision 4), which oft symbols --map "
+               "writes from the link map, and this one, of revision 1 or 2, names none")
+        with tree() as t:
+            program_tree(t)
+            put_program_fact(t, lambda rows: [r._replace(object=None) for r in rows])
+            self.assertTrue(t.read(PROGRAM_FACT).startswith("# oss-fuzz-theorems/symbols/2 sha256="))
+            self.assertEqual(t.generate(), 1, t.last_output)
+            self.assertEqual(generate_errors(t), ["error: %s: %s" % (PROGRAM_FACT, why)])
+            self.assertIn("nothing rendered", t.last_output)
+            self.assertEqual([str(f) for f in t.lint() if PROGRAM_FACT in str(f)],
+                             ["schema %s: %s" % (PROGRAM_FACT, why)])
+
+    def test_only_a_whole_program_has_a_fact_with_objects(self):
+        """A fuzz target's symbol fact names no object file (revision 4 is a whole program's, which oft symbols writes
+        from the link map): oft generate and lint refuse one that does, naming the fact."""
+        why = ("a fuzz target's symbol fact names no object file: revision 4, which names them, is a whole "
+               "program's (oft symbols --map)")
+        with tree() as t:
+            pin, rows = symbols.load(t.path(SYMBOL_FACT))
+            symbols.write(t.path(SYMBOL_FACT), [r._replace(object="x.o" if r.kind == "func" else "-") for r in rows], pin)
+            self.assertEqual(t.generate(), 1, t.last_output)
+            self.assertEqual(generate_errors(t), ["error: %s: %s" % (SYMBOL_FACT, why)])
+            self.assertEqual([str(f) for f in t.lint() if SYMBOL_FACT in str(f)], ["schema %s: %s" % (SYMBOL_FACT, why)])
+
+    @unittest.skipUnless(os.path.isdir(os.path.join(REPO, "projects")),
+                         "no projects/ around tools/oft: the runner image holds tools/oft alone")
+    def test_the_three_fuzz_targets_keep_their_symbols_v(self):
+        """The Symbols.v of each fuzz target of the repository with a symbol fact (three when this was written), read
+        here and never written, is what symbols_v renders from its harness.yaml and its facts, byte for byte.  The units
+        are found, not named: a unit of a held project may not be named in a file the release keeps (lint's held)."""
+        facts_of = sorted(glob.glob(os.path.join(REPO, "projects", "*", "*", "symbols", "*.tsv")))
+        units = sorted({layout.unit_of(os.path.relpath(p, REPO)) for p in facts_of})
+        self.assertGreaterEqual(len(units), 3, units)
+        in_repo = types.SimpleNamespace(path=lambda *parts: os.path.join(REPO, *parts))
+        for unit in units:
+            p, h = unit.split("/")
+            with self.subTest(unit=unit):
+                harness = facts.Harness(types.SimpleNamespace(name=p, tree=in_repo), h,
+                                        yamlio.load_file(os.path.join(REPO, "projects", p, h, "harness.yaml")))
+                with open(os.path.join(REPO, "projects", p, h, "Symbols.v"), encoding="utf-8", newline="") as f:
+                    self.assertEqual(generate.symbols_v(harness), f.read())
 
 
 class SharedFiles(unittest.TestCase):

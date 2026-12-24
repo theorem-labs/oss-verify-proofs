@@ -168,6 +168,9 @@ case "$pin_check" in
 esac
 echo "tools=${tools%%/*}" >> "$GITHUB_OUTPUT"
 echo "deferred=$deferred" >> "$GITHUB_OUTPUT"
+# The plan job's plan step needs no more than `tools` (PLAN_TOOLS_ONLY): the keys job runs this script whole for the
+# plan (tools/oft/README.md, "keys").
+[ -z "${PLAN_TOOLS_ONLY:-}" ] || exit 0
 # The `oft plan` call below runs as `bounded NAME OUT timeout -k <grace> <n> COMMAND...`: it writes the call's
 # output to OUT and reads the bound <n> from the timeout words, so the call line holds its bound once.  A
 # status of 124 (timeout ended the call) or 137 (the call ignored SIGTERM and was killed <grace> s later)

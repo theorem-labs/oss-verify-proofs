@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import facts, keys, layout, pack, schema
+from . import facts, keys, layout, lemmas, pack, schema
 
 KINDS = ("release", "maintainer", "contributor")
 # The files of keys.NOT_THE_CHECKER a plan runs: `python -m oft plan` goes through __main__.py's cmd_plan, whose
@@ -37,7 +37,9 @@ PLANNER = ("tools/oft/__main__.py", "tools/oft/plan.py", "tools/oft/pack.py")
 # enroll-build.yml run them and no check opens them.  Under tools/ keys.NOT_THE_CHECKER names them; outside it no
 # key holds them, so paths_a_check_reads names them here.
 ENROLLMENT_SCRIPTS = "dev/enroll/"
-# The model gateway's formal model (OSSV-498) and the workflow that builds it: no check opens either.
+# The model gateway's formal model (OSSV-498) and the workflow that builds it.  No check opens the workflow, and no
+# check opens the model but that of a whole program whose dependency file names it (tools/oft/dependencies.py), whose
+# build key holds the model's theories/ (keys.keys, the component dependency:dev/gateway-model).
 GATEWAY_MODEL = "dev/gateway-model/"
 GATEWAY_MODEL_WORKFLOW = ".github/workflows/gateway-model.yml"
 # The tools that run this repository's evals (OSSV-643: dev/evals/paired-run/) and the workflow that runs the paired
@@ -145,26 +147,43 @@ def hosted_skips(skipped, rows, checks, cap=pack.HOSTED_CAP):
     return out
 
 
+def lemma_units(root, change, tree):
+    """The whole programs of tree whose proof library lists its top lemmas (lemmas.LIST in lib/ of its proofs folder,
+    in either layout) at the commit change, read from git's tree of that commit by one git and only when the tree has a
+    whole program, as keys.keys reads the proofs: so that a checkout without the proof libraries, pr.yml's and
+    release-check.yml's plan jobs', gives the answer a whole one does.  git ls-tree reads no blob, so a checkout with
+    no blob (filter blob:none) fetches none for it."""
+    listed = {}
+    for h in tree.harnesses():
+        if h.whole_program():
+            for lay in layout.LAYOUTS:
+                listed[lemmas.path(layout.proof_lib_dir(h.project.name, h.name, lay))] = h.project.name + "/" + h.name
+    found = keys.ls_tree(root, change, "--", *sorted(listed)) if listed else []
+    return {listed[path] for _mode, kind, _oid, path in found if kind == "blob" and path in listed}
+
+
 def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None, units=None, max_jobs=20,
          rocqchk=False, hosted=False, deferred=None, out=sys.stdout):
     """Print {"all", "units", "check_units", "parts", "jobs"} for the parts rows() checks; units, if given, limits
     the plan to those units (the units named in weekly.yml's dispatch).  parts holds every part's row with its key and
     components.  Each job lists its units, the units whose build it checks (check_units) and those of them with a proof
     of one of their statements (proof_units, which check-units.sh checks with their proofs and the rest on their
-    statements), the projects whose binaries those and the counterexamples need, the units whose counterexamples and
-    findings it runs, `cpus`, the CPUs its check may give dune (pack.job_cpus of its proof_units: a unit checked
-    on its statements alone never needs fewer; 0 for every CPU), and `checkers`: one {"image", "units"} for each
-    checker image of its check_units, the `image` component of each one's build part (keys.keys), sorted by image,
-    each with its units in check_units' order, and [] for a job with no build.  pack.shards deals the units whose
-    proofs it builds by their measured time.  A job carries no keys (the parts do): the workflows pass the jobs as one
-    job output, which grows with the tree, and GitHub allows a job 1 MB of outputs (the jobs of a plan of every
-    harness stay under 400,000 characters: test_keys.Plan).  With `hosted`, the units no hosted job can check
+    statements) and the whole programs among them with a list of top lemmas at change (lemma_units, which it checks on
+    their lemmas too), the projects whose binaries those and the counterexamples need, the units whose counterexamples
+    and findings it runs, `cpus`, the CPUs its check may give dune (pack.job_cpus of the union of its proof_units and
+    lemma_units: a unit checked on its statements alone never needs fewer; 0 for every CPU), and `checkers`: one
+    {"image", "units"} for each checker image of its check_units, the `image` component of each one's build part
+    (keys.keys), sorted by image, each with its units in check_units' order, and [] for a job with no build.
+    pack.shards deals the units whose proof libraries it builds by their measured time. A job carries no keys (the
+    parts do): the workflows pass the jobs as one job output, which grows with the tree, and GitHub allows a job 1 MB
+    of outputs (the jobs of a plan of every harness stay under 400,000 characters: test_keys.Plan). With `hosted`, the
+    units no hosted job can check
     (pack.too_long_for_hosted) are left out of the plan altogether, and `skipped` holds one sentence about each for
     the run's summary (hosted_skips); without it the plan carries every unit and `skipped` is empty.  `cluster` is
-    {unit: reason} for each unit of `units` that pack.cluster_units names among the units with a proof: those no
-    hosted job can be planned to check, whose verdict comes from the build cluster.  When pr.yml's elsewhere step
-    refuses the markers, it fails a merge queue group whose `cluster` holds a unit, and in a pull request's run that a
-    merge queue checks after it takes only the units of `cluster` out (drop_units), for the group; in the internal
+    {unit: reason} for each unit of `units` that pack.cluster_units names among the units with a proof or top lemmas:
+    those no hosted job can be planned to check, whose verdict comes from the build cluster. When pr.yml's elsewhere
+    step refuses the markers, it fails a merge queue group whose `cluster` holds a unit, and in a pull request's run
+    that a merge queue checks after it takes only the units of `cluster` out (drop_units), for the group; in the internal
     repository release-check.yml's plan step takes each out of the hosted plan (drop_units), and its release-check
     job reads the marker on the commit for it (vm_evidence_units).  A plan with no `cluster` was written by tools
     older than that rule.  `deferred` is rows()'s: a part it defers is in parts, with check false, and in no job.  A
@@ -176,6 +195,8 @@ def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None,
         wanted = [(u, p) for u, p in wanted if u in units]
     parts = [dict(r, components=c)
              for r, c, _o in rows(root, wanted, change, base, kind, tools, store, rocqchk, deferred)]
+    listing = lemma_units(root, change, tree)
+    proof_libraries = proved | listing
     of = {}
     for r in parts:
         if r["check"]:
@@ -191,14 +212,14 @@ def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None,
     for line in said:
         print("plan: " + line, file=sys.stderr)
     n = max(1, min(max_jobs, len(chosen)))
-    # the units whose proofs this run builds, dealt by the minutes the sweep measured for each (pack.py), then the
-    # rest.  A proved unit the sweep has not timed is named here and dealt a job of its own: a silent middling
-    # weight for one is what cancelled shard 29 of run 42556340137 (pack.py's docstring).
+    # An untimed proof library gets a job of its own: a silent middling weight for one is what cancelled shard 29 of
+    # run 42556340137 (pack.py's docstring).
     table, measured = pack.load(), {u: m for u, (m, o) in rows_.items() if o == "finished" and u not in skipped}
-    building = proved & {u for u in chosen if "build" in of[u]}
+    building = proof_libraries & {u for u in chosen if "build" in of[u]}
     untimed = pack.unmeasured(chosen, building, measured)
     if untimed:
-        print("plan: %s with proofs and no measured sweep time in %s, so each is planned a job of its own: %s"
+        print("plan: %s with proofs or top lemmas and no measured sweep time in %s, "
+              "so each is planned a job of its own: %s"
               % ("1 unit" if len(untimed) == 1 else "%d units" % len(untimed),
                  "tools/oft/templates/sweep-times.tsv", " ".join(untimed)),
               file=sys.stderr)
@@ -213,12 +234,13 @@ def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None,
             checkers.setdefault(image[u], []).append(u)
         jobs.append({"index": i, "units": " ".join(shard), "check_units": " ".join(build),
                      "proof_units": " ".join(u for u in build if u in proved),
+                     "lemma_units": " ".join(u for u in build if u in listing),
                      "projects": _projects(build, cx),
                      "counterexamples": " ".join(cx),
                      "findings": " ".join(u for u in shard if "findings" in of[u]),
-                     "cpus": pack.job_cpus([u for u in build if u in proved], table),
+                     "cpus": pack.job_cpus([u for u in build if u in proof_libraries], table),
                      "checkers": [{"image": k, "units": " ".join(checkers[k])} for k in sorted(checkers)]})
-    cluster = {u: why for u, why in pack.cluster_units(proved).items() if u in chosen}
+    cluster = {u: why for u, why in pack.cluster_units(proof_libraries).items() if u in chosen}
     json.dump({"all": bool(parts) and all(r["check"] for r in parts), "units": chosen,
                "check_units": [u for u in chosen if "build" in of[u]], "parts": parts, "jobs": jobs,
                "skipped": said, "cluster": cluster}, out)
@@ -233,18 +255,20 @@ def _projects(build, cx):
     return " ".join(sorted({u.split("/")[0] for u in build + cx}))
 
 
-# The fields of a job that list units, each a space-separated list, as plan() writes them.
+# The fields that every job of a plan lists units in, each a space-separated list, as plan() writes them; a job of a
+# plan an older plan() wrote has no lemma_units, so drop_units reads that field only where the job has it.
 JOB_UNIT_FIELDS = ("units", "check_units", "proof_units", "counterexamples", "findings")
 
 
 def drop_units(plan, units):
     """PLAN, a plan as plan() writes it, with UNITS taken out: out of its `units` and `check_units` and out of each
-    job's JOB_UNIT_FIELDS and `checkers`.  Each job's `projects` and `cpus` are computed again from what the job keeps,
-    as plan() computes them: the projects of its check_units and counterexamples (_projects), and pack.job_cpus of its
-    proof_units; a checker image left with no unit goes from `checkers`, since pr.yml's legs step makes one route job
-    for each image there (a job of a plan older than `checkers` gets none).  A job left with no unit goes, and the
-    jobs left are numbered again from 0.  `parts`, and every other field of the plan and of a job, stay as they were.
-    `oft plan-drop` runs it on a plan.json.
+    job's JOB_UNIT_FIELDS, its `lemma_units` and its `checkers`.  Each job's `projects` and `cpus` are computed again
+    from what the job keeps, as plan() computes them: the projects of its check_units and counterexamples (_projects),
+    and pack.job_cpus of the union of its proof_units and lemma_units; a checker image left with no unit goes from
+    `checkers`, since pr.yml's legs step makes one route job for each image there (a job of a plan older than `checkers`
+    gets none, and one older than `lemma_units` gets none of that either). A job left with no unit goes, and the jobs
+    left are numbered again from 0.
+    `parts`, and every other field of the plan and of a job, stay as they were.  `oft plan-drop` runs it on a plan.json.
 
     pr.yml's elsewhere step takes out only the units whose verdict comes from the build cluster (`cluster`), in the
     run of a pull request that a merge queue checks after it, when the step refuses the run's marker; release-check.yml
@@ -255,7 +279,8 @@ def drop_units(plan, units):
     table = pack.load()
     jobs = []
     for job in plan["jobs"]:
-        kept = {field: [u for u in job[field].split() if u not in gone] for field in JOB_UNIT_FIELDS}
+        fields = JOB_UNIT_FIELDS + (("lemma_units",) if "lemma_units" in job else ())
+        kept = {field: [u for u in job[field].split() if u not in gone] for field in fields}
         if not kept["units"]:
             continue
         checkers = {} if "checkers" not in job else {"checkers": [
@@ -263,7 +288,7 @@ def drop_units(plan, units):
             for us in [[u for u in c["units"].split() if u not in gone]] if us]}
         jobs.append(dict(job, index=len(jobs), **{field: " ".join(us) for field, us in kept.items()},
                          projects=_projects(kept["check_units"], kept["counterexamples"]),
-                         cpus=pack.job_cpus(kept["proof_units"], table), **checkers))
+                         cpus=pack.job_cpus({*kept["proof_units"], *kept.get("lemma_units", ())}, table), **checkers))
     return dict(plan, units=[u for u in plan["units"] if u not in gone],
                 check_units=[u for u in plan["check_units"] if u not in gone], jobs=jobs)
 
@@ -873,8 +898,11 @@ def paths_a_check_reads(changed):
     enroll-build.yml run and no check opens; a file of dev/licence/, the shared licence-record generator
     (LICENCE_GENERATOR), which no check opens; a file of dev/stream/, the stream's operational tools (STREAM_TOOLS),
     which the stream's boxes run, pr.yml's stream_tools and cluster_tests jobs check, and no check of a proof opens; a
-    file of dev/gateway-model/, the gateway's formal model (GATEWAY_MODEL), or its workflow (GATEWAY_MODEL_WORKFLOW),
-    which no check opens; a file of dev/evals/, the tools
+    file of dev/gateway-model/, the gateway's formal model (GATEWAY_MODEL), which no check opens but that of a unit
+    whose dependency file names it, whose build key holds the model's theories/ (keys.keys, the component
+    dependency:dev/gateway-model), so vm_evidence_keys asks a marker for that unit's new key and catches any change to
+    them, as it does for a unit's proofs folder, or its workflow (GATEWAY_MODEL_WORKFLOW), which no check opens; a
+    file of dev/evals/, the tools
     that run the evals (EVALS), or the paired run's workflow (EVALS_WORKFLOW), which no check opens; the build
     service's release-test workflow (BUILD_SERVICE_WORKFLOW), which `oft check` does not open; and a fuzz target's or
     a project's generated README.md, which no key holds and no check opens (_generated_readme), and which a proof

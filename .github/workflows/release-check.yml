@@ -195,6 +195,23 @@ env:
   # branch).  A dispatch has none, and plans every part of every harness with a committed proof or
   # finding.
   EVENT_BASE: ${{ github.event_name == 'push' && github.event.before || '' }}
+  # pr.yml's STALL_GUARD, the run of lps_pin's step `the stall guard of github.com`: lps_pin is pr.yml's job, step for
+  # step, and pr.yml's comment says why the step runs (tools/oft/tests/test_git_guard_workflows.py holds the texts equal).
+  STALL_GUARD: >-
+    r=$GITHUB_SHA; [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ] || r=main; g=$RUNNER_TEMP/git-guard; why=;
+    api() { curl -sS --connect-timeout 10 -m 10 --retry 3 --retry-all-errors --retry-max-time 12 -w '%{http_code}'
+    -H "authorization: Bearer $GUARD_TOKEN" "$@"; };
+    s=$(api -D "$g.headers" -o "$g.rate" "$GITHUB_API_URL/rate_limit") || s=;
+    if [ "$s" != 200 ]; then why="the read of the API's rate limit answered ${s:-nothing}";
+    elif ! left=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["resources"]["core"]["remaining"])'
+    "$g.rate"); then why="python3 read no count of calls left from the API's rate limit";
+    elif [ "$left" -lt 3000 ]; then why="$left API calls left this hour, under 3000";
+    else s=$(api -H "accept: application/vnd.github.raw" -o "$g.py"
+    "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/workflows/stall-guard.py?ref=$r") || s=;
+    if [ "$s" = 404 ] && [ "$r" = main ]; then why="main does not hold the guard yet";
+    elif [ "$s" != 200 ]; then why="the read of the guard at $r answered ${s:-nothing}";
+    else GUARD_TOKEN= python3 "$g.py" start --api-headers "$g.headers" || why="the guard's start exited $?"; fi; fi;
+    [ -z "$why" ] || echo "::warning::git-guard: not started: $why"
 
 jobs:
   plan:
@@ -986,6 +1003,7 @@ jobs:
           TOOLS: ${{ runner.temp }}/tools
           UNITS: ${{ matrix.job.check_units }}
           PROOF_UNITS: ${{ toJSON(matrix.job.proof_units) }}  # JSON: check-units.sh refuses null, a plan without it
+          LEMMA_UNITS: ${{ toJSON(matrix.job.lemma_units) }}  # JSON too: a whole program's top lemmas are checked
           PROJECTS: ${{ matrix.job.projects }}
           CX_UNITS: ${{ matrix.job.counterexamples }}
           FINDINGS: ${{ matrix.job.findings }}
@@ -1225,8 +1243,8 @@ jobs:
     # own model against the models and the checker and runner images this repository pins, on the push path: the
     # same job as pr.yml's, step for step, since a commit can reach main without a pull request run here (a ruleset
     # bypass, a push, the release cut) and the status of main must say the same thing as the status of a pull
-    # request.  pr.yml's job comment says what the pins are, why a repin is held to this tree's build definition and
-    # an unchanged digest is not, and why a theories/ change no job compiled is a failure (Dispatch issue OSSV-440).
+    # request.  tools/oft/README.md, "lps_pin", says what the pins are, why a repin is held to this tree's build
+    # definition and an unchanged digest is not, and why a theories/ change no job compiled is a failure (OSSV-440).
     # tools/oft/tests/test_workflow_verdicts.py holds these steps and pr.yml's to one text, so a change to either is a
     # change to both.  It runs on the public repository as every other job of this workflow does: the cut ships
     # theories/, release.yaml and toolchain/, and each published project.yaml and harness.yaml keeps its own model's
@@ -1245,6 +1263,9 @@ jobs:
       packages: read       # the pinned checker image from ghcr.io
       attestations: read   # images.yml's build attestations of the pinned checker and runner images
     steps:
+      - name: the stall guard of github.com (the workflow's env says why)
+        env: {GUARD_TOKEN: '${{ github.token }}'}
+        run: eval "$STALL_GUARD"
       # theories/ with the dune-project that declares its package, and release.yaml and toolchain/ for the two pins,
       # and each project.yaml, each harness.yaml (a harness's own model, OSSV-775) and tools/oft/model.yaml as data.
       # Not the tree: no other dune file takes part in `dune build @theories/default`, and the proof libraries are
@@ -1385,71 +1406,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           IMAGE: ${{ steps.image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.checker_repin }}
-        run: |
-          set -euo pipefail
-          case "$REPIN" in true|false) ;; *)
-            echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
-          # images.yml stores each attestation in the repository it ran in and does not push it beside the image,
-          # since it names that private repository; a token of the public repository reads none of them.  The
-          # public repository takes release.yaml from that repository's main, by a release, and this step holds
-          # images.checker there.
-          if [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ]; then
-            echo "theorem-labs/oss-verify-proofs holds no attestation of $IMAGE: the repository whose images.yml built it verifies it"
-            echo "- the checker image's attestation: not read in theorem-labs/oss-verify-proofs, which holds none" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          gh_version=$(gh --version)
-          echo "$gh_version"
-          gh_version=${gh_version%%$'\n'*}
-          if ! [[ "$gh_version" =~ ^gh\ version\ ([0-9]+)\.([0-9]+)\. ]] ||
-             (( 10#${BASH_REMATCH[1]} < 2 || (10#${BASH_REMATCH[1]} == 2 && 10#${BASH_REMATCH[2]} < 67) )); then
-            echo "::error::gh 2.67 or newer is needed, not '$gh_version': gh 2.49 to 2.66 could exit 0 for a digest" \
-              "with no attestation of the predicate type asked for (CVE-2025-25204)"
-            exit 1
-          fi
-          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/images.yml@refs/heads/main"
-          # three tries, 10 and 20 s apart, for a passing error of the API or the registry
-          verified=
-          for try in 1 2 3; do
-            if gh attestation verify "oci://$IMAGE" --repo "$GITHUB_REPOSITORY" --cert-identity "$identity" \
-                 --source-ref refs/heads/main --format json > "$RUNNER_TEMP/attestation.json"; then
-              verified=1
-              break
-            fi
-            [ "$try" = 3 ] || sleep $((try * 10))
-          done
-          [ -n "$verified" ] || {
-            echo "::error::gh attestation verify refused $IMAGE in 3 tries: release.yaml's images.checker is no image images.yml built and attested on main"
-            echo "- the checker image's attestation: refused" >> "$GITHUB_STEP_SUMMARY"
-            exit 1; }
-          # An unchanged images.checker: gh's exit status is the verdict, and nothing it printed is read.
-          if [ "$REPIN" = false ]; then
-            echo "attested: gh attestation verify passed $IMAGE, built by images.yml on refs/heads/main"
-            echo "- the checker image's attestation: verified, images.yml on refs/heads/main" >> "$GITHUB_STEP_SUMMARY"
-            echo "images.checker is unchanged by this change, and was held to its build definition when it was pinned: its attestation alone is verified here"
-            exit 0
-          fi
-          # The commit each attestation says images.yml built the image at: its signing certificate's source
-          # repository digest.  With --format json, gh prints a JSON array on stdout, one object per verified
-          # attestation, whose verificationResult is sigstore-go's VerificationResult; its signature.certificate is
-          # the certificate's summary, with the Fulcio extensions inline (cli/cli v2.103.3, the runner image's gh:
-          # pkg/cmd/attestation/verification/sigstore.go:28-31 and verify/verify.go:321, and its log lines go to
-          # stderr, and only to a terminal, io/handler.go:45-50; sigstore-go v1.3.0, which that gh builds with:
-          # pkg/verify/signed_entity.go:256 and 263, pkg/fulcio/certificate/summarize.go:26-30 and extensions.go:111).
-          # A build of the same files gives another digest each time (images.yml's header), so one image has one
-          # such commit; each one named is held to the same rule.
-          commits=$(jq -r '[.[].verificationResult.signature.certificate.sourceRepositoryDigest] | unique | .[]' \
-            "$RUNNER_TEMP/attestation.json") || commits=
-          [ -n "$commits" ] || {
-            echo "::error::gh attestation verify passed $IMAGE and named no commit images.yml built it at"; exit 1; }
-          for c in $commits; do
-            [[ "$c" =~ ^[0-9a-f]{40}$ ]] || {
-              echo "::error::the attestation of $IMAGE names '$c' as the commit images.yml built it at, not a commit"; exit 1; }
-          done
-          echo "attested: images.yml built $IMAGE on refs/heads/main at $commits"
-          echo "- the checker image's attestation: images.yml on refs/heads/main, at \`$commits\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "commits=${commits//$'\n'/ }" >> "$GITHUB_OUTPUT"
-          echo "the rollback rule below holds the repinned checker image to this change's build definition"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-attestation.sh"
       - name: the runner image release.yaml pins, by digest (fail closed)
         id: runner_image
         working-directory: head
@@ -1480,85 +1437,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           IMAGE: ${{ steps.runner_image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.runner_repin }}
-        run: |
-          set -euo pipefail
-          case "$REPIN" in true|false) ;; *)
-            echo "::error::the plan answered runner_repin '$REPIN', neither true nor false"; exit 1 ;; esac
-          # As for the checker image: the public repository holds no attestation, and takes release.yaml from this
-          # repository's main, by a release, where this step holds images.runner.
-          if [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ]; then
-            echo "theorem-labs/oss-verify-proofs holds no attestation of $IMAGE: the repository whose images.yml built it verifies it"
-            echo "- the runner image's attestation: not read in theorem-labs/oss-verify-proofs, which holds none" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          gh_version=$(gh --version)
-          echo "$gh_version"
-          gh_version=${gh_version%%$'\n'*}
-          if ! [[ "$gh_version" =~ ^gh\ version\ ([0-9]+)\.([0-9]+)\. ]] ||
-             (( 10#${BASH_REMATCH[1]} < 2 || (10#${BASH_REMATCH[1]} == 2 && 10#${BASH_REMATCH[2]} < 67) )); then
-            echo "::error::gh 2.67 or newer is needed, not '$gh_version': gh 2.49 to 2.66 could exit 0 for a digest" \
-              "with no attestation of the predicate type asked for (CVE-2025-25204)"
-            exit 1
-          fi
-          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/images.yml@refs/heads/main"
-          # three tries, 10 and 20 s apart, for a passing error of the API or the registry
-          verified=
-          for try in 1 2 3; do
-            if gh attestation verify "oci://$IMAGE" --repo "$GITHUB_REPOSITORY" --cert-identity "$identity" \
-                 --source-ref refs/heads/main --format json > "$RUNNER_TEMP/runner-attestation.json"; then
-              verified=1
-              break
-            fi
-            [ "$try" = 3 ] || sleep $((try * 10))
-          done
-          [ -n "$verified" ] || {
-            echo "::error::gh attestation verify refused $IMAGE in 3 tries: release.yaml's images.runner is no image images.yml built and attested on main"
-            echo "- the runner image's attestation: refused" >> "$GITHUB_STEP_SUMMARY"
-            exit 1; }
-          # An unchanged images.runner: gh's exit status is the verdict, and nothing it printed is read.
-          if [ "$REPIN" = false ]; then
-            echo "attested: gh attestation verify passed $IMAGE, built by images.yml on refs/heads/main"
-            echo "- the runner image's attestation: verified, images.yml on refs/heads/main" >> "$GITHUB_STEP_SUMMARY"
-            echo "images.runner is unchanged by this change, and was held to its build definition when it was pinned: its attestation alone is verified here"
-            exit 0
-          fi
-          # The commit each attestation names, read as the checker's step reads it.
-          commits=$(jq -r '[.[].verificationResult.signature.certificate.sourceRepositoryDigest] | unique | .[]' \
-            "$RUNNER_TEMP/runner-attestation.json") || commits=
-          [ -n "$commits" ] || {
-            echo "::error::gh attestation verify passed $IMAGE and named no commit images.yml built it at"; exit 1; }
-          for c in $commits; do
-            [[ "$c" =~ ^[0-9a-f]{40}$ ]] || {
-              echo "::error::the attestation of $IMAGE names '$c' as the commit images.yml built it at, not a commit"; exit 1; }
-          done
-          echo "attested: images.yml built $IMAGE on refs/heads/main at $commits"
-          echo "- the runner image's attestation: images.yml on refs/heads/main, at \`$commits\`" >> "$GITHUB_STEP_SUMMARY"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          built="$RUNNER_TEMP/runner-built-from"
-          git init -q "$built"
-          git -C "$built" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          refused=0
-          for c in $commits; do
-            GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="$auth" \
-              GIT_TERMINAL_PROMPT=0 git -C "$built" fetch -q --no-tags --depth=1 --filter=blob:none origin "$c" || {
-                echo "::error::$c, the commit images.yml built $IMAGE at, cannot be fetched from $GITHUB_REPOSITORY"
-                exit 1; }
-            # the Dockerfile's blob id, and tests/toy/'s tree id: the fetch above has every tree of the commit
-            for f in toolchain/runner.Dockerfile tests/toy; do
-              there=$(git -C "$built" rev-parse -q --verify "$c:$f") || there=none
-              here=$(git rev-parse -q --verify "HEAD:$f") || here=none
-              if [ "$there" = "$here" ] && { [ "$here" != none ] || [ "$f" = tests/toy ]; }; then
-                echo "$f: the one images.yml built $IMAGE from at $c ($here)"
-              else
-                echo "::error::$IMAGE was built from another $f than this change's: images.yml built it at $c, whose $f is $there, and this change's is $here"
-                echo "- $f differs from the one the image was built from at \`$c\`" >> "$GITHUB_STEP_SUMMARY"
-                refused=1
-              fi
-            done
-          done
-          [ "$refused" = 0 ] || exit 1
-          echo "the repinned runner image was built from this change's toolchain/runner.Dockerfile and tests/toy/" |
-            tee -a "$GITHUB_STEP_SUMMARY"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-runner-attestation.sh"
       - name: sign in to ghcr.io, where the pinned images are
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1576,23 +1455,7 @@ jobs:
         env:
           IMAGE: ${{ steps.runner_image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.runner_repin }}
-        run: |
-          set -euo pipefail
-          case "$REPIN" in
-            false)
-              echo "images.runner is unchanged by this change: its labels are not read here"
-              exit 0 ;;
-            true) ;;
-            *) echo "::error::the plan answered runner_repin '$REPIN', neither true nor false"; exit 1 ;;
-          esac
-          labels=$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Image.Config.Labels}}') || {
-            echo "::error::the labels of the runner image $IMAGE cannot be read"; exit 1; }
-          tree=$(jq -r '."oss-fuzz-theorems.tools.tree" // "none"' <<< "$labels") || tree=none
-          [[ "$tree" =~ ^[0-9a-f]{40}$ ]] || {
-            echo "::error::the runner image $IMAGE names no git tree of the tools/oft it carries: its label oss-fuzz-theorems.tools.tree is '$tree'"
-            exit 1; }
-          echo "the runner image carries the tools/oft of git tree $tree (its label oss-fuzz-theorems.tools.tree)" |
-            tee -a "$GITHUB_STEP_SUMMARY"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-runner-tools.sh"
       # The models and checker images projects and harnesses name, and the rollback rule: the base's action, as for
       # every local one.
       - name: each model and checker image a project or a harness names, held as release.yaml's are (the base's project-models action)
@@ -1616,30 +1479,7 @@ jobs:
         working-directory: head
         env:
           REPIN: ${{ needs.plan.outputs.checker_repin }}
-        run: |
-          set -euo pipefail
-          case "$REPIN" in true|false) ;; *)
-            echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
-          named=$(python - <<'PY'
-          import glob
-          import yaml
-          for path in sorted(glob.glob("projects/*/project.yaml") + glob.glob("projects/*/*/harness.yaml")):
-              with open(path, "rb") as f:
-                  text = f.read()
-              if path.endswith("/harness.yaml") and b"semantics" not in text and b"images" not in text:
-                  continue
-              data = yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
-              if isinstance(data, dict) and ("semantics" in data or "images" in data):
-                  print(path)
-          PY
-          )
-          [ -z "$named" ] || {
-            echo "::error::the base's tools have no tools/oft/ci/project-models, so nothing this job trusts can hold a project's or a harness's own model, and this change names one in ${named//$'\n'/, }"
-            exit 1; }
-          [ "$REPIN" = false ] || [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ] || {
-            echo "::error::release.yaml's images.checker moves, and the base's tools have no tools/oft/ci/project-models, whose rollback rule holds that image to this change's toolchain/checker.Dockerfile"
-            exit 1; }
-          echo "the base's tools have no project-models action, no project.yaml or harness.yaml names a model or a checker image, and no rollback rule applies: nothing for it to hold"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-no-project-models.sh"
       # A base lacks these scripts in the change that brings them, in its merge queue group and in its push, and in the
       # public repository in the first release that carries them, whose repin the internal repository's job held.
       - name: the base holds the scripts of the checker repin steps below, or no checker repin needs them (fail closed)
@@ -1689,49 +1529,7 @@ jobs:
           PIN: ${{ steps.pin.outputs.pin }}
           THEORIES: ${{ needs.plan.outputs.theories }}
           REPIN: ${{ needs.plan.outputs.checker_repin }}
-        run: |
-          set -euo pipefail
-          case "$THEORIES $REPIN" in
-            "false false")
-              echo "theories/ unchanged and images.checker unchanged by this change: the image's model and theories/ are as they were before it"
-              exit 0 ;;
-            "true true" | "true false" | "false true") ;;
-            *) echo "::error::the plan answered theories '$THEORIES' and checker_repin '$REPIN', each to be true or false"; exit 1 ;;
-          esac
-          [[ "$PIN" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::the pin step gave no hash ('$PIN')"; exit 1; }
-          docker pull --quiet "$IMAGE"
-          # The image is pinned by digest and the pins agree, but a digest alone says nothing of the model inside
-          # it: a change could move semantics.commit and LPS_TREE_SHA256 together and leave images.checker at an
-          # image built from the model before them.  The image keeps the files it was built from, in ~opam/lps,
-          # and the build refused them unless they hashed to its LPS_TREE_SHA256, so hashing them here, the way
-          # that build does, ties the image to the commit release.yaml names.
-          got=$(docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp "$IMAGE" \
-            bash -c 'cd ~opam/lps && find . -type f -printf "%P\n" | LC_ALL=C sort |
-              xargs -d "\n" -r sha256sum | sha256sum | cut -c1-64') || {
-                echo "::error::the model's files cannot be read in the checker image $IMAGE"; exit 1; }
-          echo "the checker image's own model files hash to $got"
-          echo "- the checker image's own model files hash to \`$got\`" >> "$GITHUB_STEP_SUMMARY"
-          [ "$got" = "$PIN" ] || {
-            echo "::error::the checker image release.yaml pins was built from another model: its files hash to $got, and the pin is $PIN"
-            echo "the checker image was built from another model: \`$got\` against \`$PIN\`" >> "$GITHUB_STEP_SUMMARY"
-            exit 1; }
-          # The theory whole, not the changed files alone: a Rocq file compiles with its siblings or not at all.
-          # Every theories/*.v must leave its .vo: `dune build @theories/default` passes over a theories/ with no
-          # dune file, or over a file no stanza names, having compiled nothing, and on a draft this job is the
-          # only one that compiles theories/ at all.  No network, as every check of this repository compiles.
-          docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$GITHUB_WORKSPACE/head:/work" -w /work "$IMAGE" \
-            bash -c 'dune build --root . @theories/default &&
-              for v in theories/*.v; do
-                [ -f "_build/default/${v%.v}.vo" ] ||
-                  { echo "no _build/default/${v%.v}.vo: @theories/default compiled nothing for $v"; exit 1; }
-              done &&
-              echo "compiled: $(find _build/default/theories -name "*.vo" | wc -l) theory file(s)"' || {
-              echo "::error::this change's theories/ does not compile against the model release.yaml and toolchain/checker.Dockerfile pin (the hashes are in the step above): it is written for another model, or theories/ builds nothing"
-              echo "theories/ does not compile against the pinned model" >> "$GITHUB_STEP_SUMMARY"
-              exit 1; }
-          echo "theories/ compiles against the pinned model"
-          echo "theories/ compiles against the pinned model" >> "$GITHUB_STEP_SUMMARY"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-theories.sh"
 
   release-check:
     needs: [plan, fetch-drafts, check, lps_pin]
@@ -1806,16 +1604,16 @@ jobs:
           # plan.vm_evidence_units for the commit marker a release check reads).
           # Of the comments
           # that carry the marker the newest answers, since a later run of the queue check posts a later comment:
-          # --slurp hands the whole list to one jq program, so `last` is the newest of every page, not of each;
-          # the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA exported
-          # and VM_MODES as $modes.
+          # jq -s hands one jq program every page at once, so `last` is the newest of all pages, not of each;
+          # a CLI older than 2.48, such as runner_2cpu's, has no --slurp, and the CLI refuses --slurp with
+          # its own --jq, so the pages go through jq here, with HEAD_SHA exported and VM_MODES as $modes.
           # A marker for another commit, by anyone else, or not on the first line counts for nothing, and so does
           # a comment anyone else changed and a read that fails: `said` is empty then.  What is checked is the
           # comment, not the VM check it reports.
           # shellcheck disable=SC2016  # a jq program: $lines, $mode and $modes are jq's, not the shell's
           said="$(export HEAD_SHA="$VM_HEAD"
-            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/$VM_COMMENTS?per_page=100" \
-              | jq -r --argjson modes "$VM_MODES" '
+            gh api --paginate "repos/$GITHUB_REPOSITORY/$VM_COMMENTS?per_page=100" \
+              | jq -s -r --argjson modes "$VM_MODES" '
             [ .[][] | select(.user.login == env.VM_EVIDENCE_BY and .user.type == "Bot")
               | (.body | split("\n")) as $lines
               | first($modes[]

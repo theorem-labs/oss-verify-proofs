@@ -115,8 +115,8 @@ Definition asan_ubsan_halts_any_exit : Prop :=
     build ever faults, aborts or leaves the model, and the two write the same
     bytes and exit with the same status.  An ASan report aborts, so a proof
     shows that ASan reports nothing on any such input: no memory error that this
-    build's ASan detects happens in the code it instruments (the harness, zlib
-    and the driver, less the code the harness README lists as uninstrumented).
+    build's ASan detects happens in the code it instruments (the harness and
+    zlib, less the code the harness README lists as uninstrumented).
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -133,8 +133,7 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, zlib and the driver, less the code the harness README lists as
-    uninstrumented). *)
+    harness and zlib, less the code the harness README lists as uninstrumented). *)
 Definition asan_ubsan_agrees : Prop :=
   agrees Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 
@@ -145,8 +144,8 @@ Definition asan_ubsan_agrees : Prop :=
     the two write the same bytes and exit with the same status.  An ASan report
     aborts, so a proof shows that ASan reports nothing on any such input: no
     memory error that this build's ASan detects happens in the code it
-    instruments (the harness, zlib and the driver, less the code the harness
-    README lists as uninstrumented).
+    instruments (the harness and zlib, less the code the harness README lists as
+    uninstrumented).
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -163,8 +162,8 @@ Definition ubsan_agrees_alloc_forced_only : Prop :=
 (** As [asan_agrees_alloc_forced_only], for the ASan+UBSan build, with 2 GiB for
     the plain build.  An ASan report aborts and a failed UBSan check traps, so a
     proof shows that neither sanitizer fires on any such input in the code they
-    instrument (the harness, zlib and the driver, less the code the harness
-    README lists as uninstrumented). *)
+    instrument (the harness and zlib, less the code the harness README lists as
+    uninstrumented). *)
 Definition asan_ubsan_agrees_alloc_forced_only : Prop :=
   agrees_in Env.alloc_forced_only Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 

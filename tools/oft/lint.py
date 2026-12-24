@@ -6,21 +6,24 @@
                   stored, but where binary data belongs (BINARY_OK, and a
                   classifier program its proof.yaml pins), no old-layout path
                   lies beside a per-project one (layout.py), a symbol fact
-                  is named for a build its harness.yaml publishes, and a
-                  line fact for one without UBSan
+                  is named for a build its harness.yaml publishes, a line
+                  fact for one without UBSan, and a shape file (shape/*.v of
+                  a statement folder) is a whole program's whose proof
+                  library names the model (dependencies.names_model)
     schema        closed schemas and the rules between facts (schema.py, rules.py),
-                  each symbol fact reads whole and is of the binary
-                  harness.yaml pins, each line fact reads as
+                  each symbol fact reads whole, is of the binary harness.yaml
+                  pins and gives Symbols.v, each line fact reads as
                   binary_code.load reads it and is of the binary harness.yaml
                   pins (check_binary_facts), a deviation record says
                   what its build record and the TLS scans of its builds say
                   (check_deviation), and each statement's instance is the
                   file its record names, of fewer than 64 MiB, on the path
-                  the driver takes with it (check_instances); a project of
-                  shapes.REQUIRED must carry both; a live: code trap check's
-                  source copy is a .c file, and the file and the range pass
-                  trap_source_problem's A to E; a live: true trap check's
-                  range calls no bare trap macro, which prints no text
+                  the driver takes with it (check_instances); a fuzz target
+                  of a project of shapes.REQUIRED must carry both; a live:
+                  code trap check's source copy is a .c file, and the file
+                  and the range pass trap_source_problem's A to E; a live:
+                  true trap check's range calls no bare trap macro, which
+                  prints no text
                   (check_trap_checks); each name of a
                   project's private_harnesses is one that every reader of the
                   held entries can hold and that neither the cut nor the
@@ -50,13 +53,14 @@
                   arguments of toolchain/checker.Dockerfile (check_fork_build)
     free-text     every free-text field has a place in the rendering
     proofs        no axioms, admits, plugins or file effects in a fuzz target's
-                  proofs folder, no file reads (Load, Cd, Extra Dependency) in
-                  the generated Rocq files of projects/, no wall-clock
-                  limits in a Rocq file, and nothing but a theory's name,
-                  package and theories and an include_subdirs mode in a build
-                  file oft check builds from: a statement folder's dune, the
-                  proofs folder's barrier dune and a proof library's lib/dune
-                  (scan_build_file)
+                  proofs folder or in a whole program's shape files
+                  (shape/*.v, scanned as a proof is), no file reads (Load, Cd,
+                  Extra Dependency) in the generated Rocq files of projects/,
+                  no wall-clock limits in a Rocq file, and nothing but a
+                  theory's name, package and theories and an include_subdirs
+                  mode in a build file oft check builds from: a statement
+                  folder's dune, the proofs folder's barrier dune and a proof
+                  library's lib/dune (scan_build_file)
     licence       a proof file's licence lines agree with NOTICE, or, in a
                   third-party proof file, with its row of
                   tools/oft/third-party-proofs.yaml, which pins its bytes,
@@ -67,8 +71,8 @@
                   sentence on them (scan_licence, load_third_party,
                   scan_third_party_text, scan_pinned, check_notice)
     contract-literals
-                  a contract file (lib/[UAB/]Prog/**/<fn>_c.v) of a fuzz
-                  target with a symbol fact writes no numeral, hexadecimal
+                  a contract file (lib/[UAB/]Prog/**/<fn>_c.v) of a unit
+                  with a symbol fact writes no numeral, hexadecimal
                   or decimal, inside an allocated section of one of its
                   builds, and
                   names only what its build's Symbols.v defines
@@ -88,6 +92,28 @@
                   touches names what the release holds back where the
                   release keeps it, read as `oft release-tree`'s search
                   reads it, with the cut's own needles and plan (check_held)
+    build-files   (with no change list, in a run that holds the cross-project
+                  rules, in the internal tree) no file of the Buck2 build
+                  that the release keeps fails a guard of the cut's text, by
+                  the cut's own function (check_build_files)
+    whole-program-private
+                  a whole program (whole_program: true) is a unit of a
+                  `release: private` project (check_whole_program_private)
+    top-lemmas    a whole program's proof library lists its top lemmas in
+                  lib/top-lemmas.txt, UTF-8 text, one <module>.<lemma> a
+                  line, none twice (lemmas.py), and only a whole program's
+                  does: judged by the tracked names, so in a sparse checkout
+                  too (check_top_lemmas)
+    dependencies  a proof library's dependency file (lib/dependencies.yaml)
+                  names only the dependencies of dependencies.REGISTRY, and
+                  only a whole program's library has one (check_dependencies);
+                  each module of a dependency's folder that a check can
+                  build, every one but those its exclude names, passes the
+                  proof rules as a proof file does (scan_proof): it declares
+                  no axiom, loads no ML module, reads or writes no file
+                  (an extraction command, Redirect, Print Universes or Print
+                  Sorted Universes or Profile with a file name among them)
+                  and changes no load path (check_dependency_modules)
     cluster-word  in a tree with tools/publish/: no line of a text file (an
                   internal path's among them) and no path says the old name
                   of the build cluster (f-a-r-m as a part of a name or of
@@ -262,8 +288,8 @@ import threading
 import time
 import urllib.parse
 
-from . import (binary_code, deviation, facts, generate, layout, model, names, nsrename, paths, rocq, rules, schema,
-               shapes, symbols, unitmodel, urls, yamlio)
+from . import (binary_code, dependencies, deviation, facts, generate, layout, lemmas, model, names, nsrename, paths,
+               render, rocq, rules, schema, shapes, symbols, unitmodel, urls, yamlio)
 # paths.py's INTERNAL, under a name of its own: the module's name, a dot and the list's name read as a private host
 # name (PRIVATE_HOST_NAME, its suffix `internal`), and a release carries this file
 from .paths import INTERNAL as PATHS_INTERNAL
@@ -1273,8 +1299,11 @@ def judge(u, known, strict=True, full=True, ref=None, own_library=frozenset()):
 
 def link_strict(rel):
     """Rendered text, docs and facts: everything but the tools (tools/, and dev/enroll/, the enrollment scripts'
-    place outside it), the tests and the workflows, whose links are code, not content."""
-    return not rel.startswith(("tools/", "dev/enroll/", "tests/", ".github/"))
+    place outside it), the tests, the workflows and the Buck2 build (buck2/, workflow_steps/ and the root's BUCK,
+    .buckconfig and .buckroot: a lock file's registry URLs, a release URL in the wrapper), whose links are code, not
+    content."""
+    return not (rel.startswith(("tools/", "dev/enroll/", "tests/", ".github/", "buck2/", "workflow_steps/"))
+                or rel in ("BUCK", ".buckconfig", ".buckroot"))
 
 
 def _bases(where):
@@ -1363,6 +1392,27 @@ def admitting(u, index):
 
 
 # ------------------------------------------------------------------- proofs
+
+# The commands of Rocq 9.2 that write a file a string literal names, each seen in rocq compile, which leaves the file in
+# its working directory: Print Universes and Print Sorted Universes ('Universes written to file'), with the file name
+# after an optional Subgraph ( ... ), whose names may be strings too, and an optional With or Without Constraint Sources
+# (Print Grammar printable); and the control flag Profile with a file name, before a command, which writes <file>.json.
+# Without the string each prints to the log alone and writes nothing, so each is matched only with its string, in the
+# code with its comments blanked and its string literals' quotes kept (_quotes_kept).  Each is (its word, its pattern):
+# every match of the pattern holds the word, so a text that holds no word holds no match (_quotes_kept's shortcut).
+_FILE_NAMED_COMMANDS = (
+    ("Universes", (r'Print\s+(?:Sorted\s+)?Universes(?=(?:\s+Subgraph\s*\((?:[^()"]|"[^"]*")*\))?'
+                   r'(?:\s*\bWith(?:out)?\s+Constraint\s+Sources)?\s*")')),
+    ("Profile", r'Profile(?=\s*")'))
+_FILE_NAMED = "|".join(pattern for _word, pattern in _FILE_NAMED_COMMANDS)
+_FILE_NAMED_WORDS = tuple(word for word, _pattern in _FILE_NAMED_COMMANDS)
+# The proofs rule refuses each of them wherever it stands in the code, as it refuses a word of FORBIDDEN_IN_PROOFS,
+# so Show Ltac Profile "<prefix>", which prints the Ltac profile and writes nothing, is refused with Profile
+# "<file>".  scan_proof matches FILE_NAMED_IN_PROOFS over _quotes_kept, where the commands see their string:
+# FORBIDDEN_IN_PROOFS cannot hold them, since the rules match it on the text with each string blanked, its quotes
+# too (_Strip, _rule_word_matches).
+FILE_NAMED_IN_PROOFS = re.compile(r"\b(?:" + _FILE_NAMED + r")\b")
+
 
 def _blank(piece):
     """rocq.strip's blanking of a comment's or a string literal's piece, _BLANK.sub(" ", piece): each character a
@@ -1464,7 +1514,7 @@ _SECTION_WORD = re.compile(r"(Section|Module|End|Variables?|Hypothes[ie]s|Contex
 _LTAC_PROFILE = re.compile(rf"[{_BLANKS}]+Ltac[{_BLANKS}]+Profile\b")
 
 
-def _assumptions_outside_sections(strip, where):
+def _assumptions_outside_sections(strip, where, what="a proof"):
     """The proofs rule's findings on the words of _SECTION_WORD in the Rocq text of strip (a _Strip).  A sentence counts
     by its first word after its lead (_COMMAND_LEAD), so each place _SECTION_WORD matches counts, in the text's order,
     when its sentence's lead ends there; no other sentence is read, and the lead of each sentence read is matched
@@ -1488,12 +1538,12 @@ def _assumptions_outside_sections(strip, where):
         if word == "Reset":
             if not _LTAC_PROFILE.match(stripped, m.end()):
                 out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "'Reset' goes back in the file, "
-                                   "past an open Section too, which is not allowed in a proof"))
+                                   "past an open Section too, which is not allowed in %s" % what))
             continue
         if word == "Attributes":
             out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "'Attributes' sets attributes of the "
                                "whole file (a deprecated or warn note prints wherever it is used), which is not "
-                               "allowed in a proof"))
+                               "allowed in %s" % what))
             continue
         if word in ("Section", "Module", "End") and not lead.opens(word):
             continue
@@ -1507,7 +1557,7 @@ def _assumptions_outside_sections(strip, where):
                 opened.pop()
         elif "Section" not in opened:
             out.append(Finding("proofs", "%s:%d" % (where, line(m.start())),
-                               "%r outside a Section declares an axiom, which is not allowed in a proof" % word))
+                               "%r outside a Section declares an axiom, which is not allowed in %s" % (word, what)))
     return out
 
 
@@ -1960,8 +2010,9 @@ _MODULE_TYPE_SENTENCE = re.compile(rf"Module[{_BLANKS}]+Type(?![\w'\x80-\U0010ff
 _MODULE_NAME = re.compile(rf"(?<![\w'])[^\W\d][\w']*(?:[{_BLANKS}]*\.[{_BLANKS}]*[^\W\d][\w']*)*")
 
 
-def _module_type_sentences(strip, where):
-    """Refuse a listed or sealed module type in an Include, a Module Type sentence holding `:=` or one holding `<+`."""
+def _module_type_sentences(strip, where, what="a proof"):
+    """Refuse a listed or sealed module type in an Include, a Module Type sentence holding `:=` or one holding `<+`.
+    what: what the file is in each finding's words, as scan_proof takes it (a proof, or a shape file)."""
     stripped = strip()
     if "Include" not in stripped and "Module" not in stripped and "<+" not in stripped:
         return []
@@ -1985,7 +2036,7 @@ def _module_type_sentences(strip, where):
                         "proofs",
                         f"{where}:{line(lead.end)}",
                         f"this sentence names the module type {shown!r}, whose Parameters it can declare as "
-                        "axioms, which is not allowed in a proof",
+                        f"axioms, which is not allowed in {what}",
                     )
                 )
                 break
@@ -2180,6 +2231,22 @@ def _file_commands(strip, where, rule, what):
     return out
 
 
+# a string literal of a Rocq file's code ("" inside one is a quote; an unclosed one runs to the end), as rocq.tokens
+# reads one: its text, then its closing quote
+_STRING_LITERAL = re.compile(r'"((?:[^"]|"")*)("?)')
+_NOT_LINE_END = re.compile(r"[^\n]")
+
+
+def _quotes_kept(strip):
+    """The code of the Rocq text of strip (a _Strip) with each string literal blanked but its quotes, lines and offsets
+    kept: where strip() blanks the quotes too, a pattern sees here where a string stands (FILE_NAMED_IN_PROOFS).  None
+    when the text holds no word of _FILE_NAMED_WORDS, where FILE_NAMED_IN_PROOFS then matches nothing."""
+    if not any(word in strip.text for word in _FILE_NAMED_WORDS):
+        return None
+    # its comments blanked, so each `"` left is one of a string literal of the code (rocq.tokens)
+    return _STRING_LITERAL.sub(lambda m: '"' + _NOT_LINE_END.sub(" ", m.group(1)) + m.group(2), strip(strings=False))
+
+
 def _lexer_doubts(strip, where, what="a proof"):
     """The places where Rocq could lex the text of strip (a _Strip) otherwise than rocq.strip does (see
     _TOKEN_DECLARATION).  A declaration that a word character precedes is no candidate (_rule_word_matches leaves it
@@ -2190,8 +2257,8 @@ def _lexer_doubts(strip, where, what="a proof"):
     for m in _COMMENT_AFTER.finditer(text) if ".(*" in text or "`(*" in text or ":(*" in text else ():
         if stripped[m.start()] == m.group() and stripped[m.end()] == " ":   # code, then a comment's `(*`
             out.append(Finding("proofs", "%s:%d" % (where, comment(m.end())),
-                               "a comment right after %r, which a token can take its '(' into, is not allowed in "
-                               "%s" % (m.group(), what)))
+                               "a comment right after %r, which a token can take its '(' into, is not allowed in %s"
+                               % (m.group(), what)))
     line = _line_counter(text)
     stop = 0
     for m in strip.words()[_TOKEN_DECLARATION]:
@@ -2306,28 +2373,36 @@ def scan_wall_clock(text, where, stripped=None, *, strip=None, doubts=True):
     return out
 
 
-def scan_proof(text, where, *, strip=None):
-    """proofs: the findings on the proof file `text` at `where`.  strip: as scan_wall_clock takes it."""
+def scan_proof(text, where, what="a proof", *, strip=None):
+    """proofs.  The findings of the proof rules on the Rocq file text at where, what it is (a proof, or a shape file:
+    scan_file) in each finding's words: no word of FORBIDDEN_IN_PROOFS and no command of FILE_NAMED_IN_PROOFS, no
+    note attribute, no axiom outside a Section, nothing Rocq could lex otherwise than these rules, no command that
+    reads a file, no sentence that names a listed or sealed module type (_module_type_sentences) and no wall-clock
+    limit.  strip: as scan_wall_clock takes it."""
     out = []
     strip = _Strip(text) if strip is None else strip
     stripped = strip()
     line = _line_counter(stripped)
     found = strip.words()[FORBIDDEN_IN_PROOFS]
     sealed = _sealed_parameters(strip) if "_seal_t" in stripped and any(m.group() == "Parameter" for m in found) else ()
-    for m in found:
+    words = found
+    code = _quotes_kept(strip)
+    if code is not None:   # each command of FILE_NAMED_IN_PROOFS too, in its place among the words
+        words = sorted(words + list(FILE_NAMED_IN_PROOFS.finditer(code)), key=lambda m: m.start())
+    for m in words:
         if m.start() in sealed:
             continue
         word = " ".join(m.group().split())
-        out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "%r is not allowed in a proof" % word))
+        out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "%r is not allowed in %s" % (word, what)))
     note = _line_counter(stripped)
     for m in NOTE_ATTRIBUTE.finditer(stripped) if "#[" in stripped else ():
         out.append(Finding("proofs", "%s:%d" % (where, note(m.start())),
-                           "the attribute %r is not allowed in a proof" % m.group(1)))
+                           "the attribute %r is not allowed in %s" % (m.group(1), what)))
     out += (
-        _assumptions_outside_sections(strip, where)
-        + _lexer_doubts(strip, where)
-        + _file_commands(strip, where, "proofs", "a proof")
-        + _module_type_sentences(strip, where)
+        _assumptions_outside_sections(strip, where, what)
+        + _lexer_doubts(strip, where, what)
+        + _file_commands(strip, where, "proofs", what)
+        + _module_type_sentences(strip, where, what)
     )
     return out + scan_wall_clock(text, where, strip=strip, doubts=False)
 
@@ -2937,21 +3012,30 @@ def scan_build_file(text, where):
 
 # -------------------------------------------------------- contract-literals
 
-# A contract file: the contract of one function, <fn>_c.v, under the Prog/ folder of a fuzz target's proof library for
-# the plain build (lib/Prog/) or for another build (lib/U/Prog/, lib/A/Prog/, lib/B/Prog/), in either layout.
+# A contract file: the contract of one function, <fn>_c.v, under the Prog/ folder of a unit's proof library for the
+# plain build (lib/Prog/) or for another build (lib/U/Prog/, lib/A/Prog/, lib/B/Prog/), in either layout.
 CONTRACT_FILE = re.compile(layout.PROOF_HARNESS_RE + r"/lib/(?:[UAB]/)?Prog/(?:[^/]+/)*[^/]+_c\.v$")
 # the paths row of a build's symbol fact, whose file name must be a build its harness.yaml publishes
 SYMBOL_FACT = "projects/{project}/{harness}/symbols/*.tsv"
+# the paths row of a whole program's shape file (OSSV-976's kind doc, section 3(c)), which only a whole program whose
+# proof library names the model holds (dependencies.names_model)
+SHAPE_FILE = "projects/{project}/{harness}/shape/*.v"
+SHAPE_FILE_UNIT = (
+    "a shape file, a definition of an until-stopped statement's shape, is a whole program's whose proof library names "
+    "the model %s in its dependency file (whole_program: true in harness.yaml; %s), and %s/%s is not one")
+# a shape file's path (SHAPE_FILE): it fixes what a statement means and oft check compiles it, so scan_file scans its
+# text as a proof's (scan_proof)
+SHAPE_ROCQ = re.compile(r"projects/[^/]+/[^/]+/%s/[^/]+\.v" % facts.SHAPE_DIR)
 # the paths row of a build's line fact, whose file name must be a build without UBSan its harness.yaml publishes
 LINE_FACT = "projects/{project}/{harness}/lines/*.tsv"
-# the builds a fact of each of those rows may be named for, of a facts.Harness, and the finding for another name
+# the builds a fact of SYMBOL_FACT or LINE_FACT may be named for, of a facts.Harness, and the finding for another name
 FACT_BUILDS = {SYMBOL_FACT: (facts.Harness.builds, "%r is no build %s/%s publishes"),
                LINE_FACT: (lambda h: facts.builds_without_ubsan(h.data), "%r is no build without UBSan that %s/%s "
                                                                          "publishes")}
 # A hexadecimal numeral as Rocq lexes one, not the end of an identifier (A_0x132a0): its digits (and _), then a
 # fraction (a `.` and at least one digit, so a sentence's full stop is none) and a binary exponent, each optional:
 # 0x1.32ap16 is 0x132a0 (rocq 9.2, in Q).  Groups: the digits, the fraction's digits, the exponent.  It is an address
-# when its value is an integer and an allocated section of one of the fuzz target's builds holds it (scan_contract);
+# when its value is an integer and an allocated section of one of the unit's builds holds it (scan_contract);
 # any other (the image's base, a division's magic multiplier, a float's bits, a stack bound) is a number Symbols.v
 # could not name.
 _HEX = re.compile(r"(?<![\w'])0[xX]([0-9a-fA-F][0-9a-fA-F_]*)(?:\.([0-9a-fA-F][0-9a-fA-F_]*))?"
@@ -2969,18 +3053,23 @@ BuildSymbols = collections.namedtuple("BuildSymbols", "table shared sections")
 
 def build_symbols(rows):
     """What a contract may use of a build whose symbol fact is rows ([symbols.Sym]), as generate.symbols_v renders
-    the build's module of Symbols.v: table, what the module defines (symbols.table); shared, {path: (name, what)} of
-    each path a name that two or more rows share would have, which the module does not define (names.rocq_idents);
-    and sections, (address, end, name) of each allocated section that holds a byte, by address.  ValueError as
-    names.symbol_idents."""
+    the build's module of Symbols.v: table, what the module defines (symbols.table); shared, {path: (name, what,
+    paths)} of each path a name that two or more rows share would have, which the module does not define
+    (names.symbol_idents), with the paths of that kind the module gives the functions of that name of a whole program,
+    by their object files (none for a fuzz target); and sections, (address, end, name) of each allocated section that
+    holds a byte, by address.  ValueError as names.symbol_idents."""
     tab = symbols.table(rows)
+    given = collections.defaultdict(list)   # name: the identifiers the module gives the functions and objects of it
+    for ident, r in tab.functions.items():
+        given[r.name].append(ident)
     shared = {}
     for r in rows:
         section = r.kind == "section"
         ident = names.section_ident(r.name) if section else names.rocq_ident(r.name)
         if (tab.sections if section else tab.functions).get(ident) is None:
-            for path in symbols.paths(ident, section):
-                shared.setdefault(path, (r.name, "sections" if section else "functions or objects"))
+            for which, path in enumerate(symbols.paths(ident, section)):
+                shared.setdefault(path, (r.name, "sections" if section else "functions or objects",
+                                         [] if section else [symbols.paths(i, False)[which] for i in given[r.name]]))
     return BuildSymbols(tab, shared, tuple(sorted((r.address, r.address + r.size, r.name) for r in rows
                                                   if r.kind == "section" and r.size)))
 
@@ -2997,10 +3086,10 @@ def _section_of(value, builds):
 
 
 def contract_symbols(tree, rels):
-    """{"<project>/<harness>": {build: build_symbols of its symbol fact}} of each fuzz target with a contract file
-    among rels, for each of its symbol facts (facts.Harness.symbol_facts), in that order, as generate.symbols_v reads
-    them; None for a fact that does not load, which check_binary_facts reports, or that oft generate refuses
-    (rules.symbol_facts).  A fuzz target with no symbol fact is left out."""
+    """{"<project>/<harness>": {build: build_symbols of its symbol fact}} of each unit with a contract file among rels,
+    for each of its symbol facts (facts.Harness.symbol_facts), in that order, as generate.symbols_v reads them; None for
+    a fact that does not load, which check_binary_facts reports, or that oft generate refuses (rules.symbol_facts,
+    which check_binary_facts reports too).  A unit with no symbol fact is left out."""
     out = {}
     for unit in sorted({layout.unit_of(rel) for rel in rels if CONTRACT_FILE.match(rel)}):
         p, h = unit.split("/")
@@ -3063,7 +3152,7 @@ def _decimal_value(m):
 
 
 def scan_contract(text, where, builds, *, strip=None):
-    """contract-literals.  The findings on the contract file `text` at `where` of a fuzz target with symbol facts,
+    """contract-literals.  The findings on the contract file `text` at `where` of a unit with symbol facts,
     builds ({build: build_symbols of its fact, or None for one that does not load}): each numeral, hexadecimal or
     decimal, whose value an allocated section of one of the builds holds, an address, which a rebuild moves and
     Symbols.v names; and
@@ -3091,8 +3180,10 @@ def scan_contract(text, where, builds, *, strip=None):
         elif builds[build] is None or symbols.defines(builds[build].table, path):
             continue   # defined, or a fact that does not load: check_binary_facts or oft generate reports that
         elif path in builds[build].shared:
-            msg = ("%s has no symbol %s: %s names two or more %s of %s, so Symbols.v gives it no identifier"
-                   % ((build, path) + builds[build].shared[path] + (build,)))
+            name, what, told = builds[build].shared[path]
+            msg = ("%s has no symbol %s: %s names two or more %s of %s, so Symbols.v %s"
+                   % (build, path, name, "functions" if told else what, build,
+                      "names each by its object file: " + render.join_words(told) if told else "gives it no identifier"))
         else:
             msg = "%s has no symbol %s" % (build, path)
         out.append((m.start(), msg))
@@ -3408,6 +3499,25 @@ def index_links(root, among):
 # and harness.yaml files alone).  The release cut keeps nothing of a `release: private` project but its project.yaml
 # in the held form and its page (release_tree), so a NOTICE ships only with a project that is not private: check_paths
 # refuses one there.
+# And .github/workflows/stall-guard.py, the relay through which each job of pr.yml and of the workflows it calls reaches
+# github.com (tools/oft/README.md, "The stall guard"): in .github/workflows/ so that a change to it needs the Workflows
+# permission, as one to pr.yml does.  Here first, since pr.yml lints a change by its base's rules; a release carries
+# it, as it carries pr.yml, which starts it.  It is named by its exact path, so a neighbour gets no class.
+# And the shipped files of the Buck2 build of Dispatch issue OSSV-1393, at paths that no pattern matched before it:
+# .buckconfig, which holds local values alone (the build service's are in its internal twin, below), and .buckroot,
+# Buck2's empty marker of the project's root; the root BUCK, the targets of theories/ and of the checker's files;
+# buck2/bin/buck2, the wrapper, a text file (the rule paths refuses an ELF file there), which a release's build runs
+# too; the rules, the generated files, the platforms, the toolchains and the Python environment (buck2/rules/,
+# buck2/gen/, buck2/platforms/, buck2/toolchains/, buck2/python/) and the .bzl files of buck2/ itself; and
+# workflow_steps/, the one folder of the modules that hold the logic of a shipped workflow's steps, outside tools/ so
+# that a module added there moves no key.  The folder is buck2/, not buck/, which differs from the root BUCK only in
+# case: the rule paths refuses two such paths, of which a checkout on a case-insensitive file system keeps one.  A build
+# file (each BUCK, PACKAGE, BUCK_TREE and .bzl file outside projects/<p>/, buck2/memory_classes.bzl among them) names
+# what a release may leave out only inside marked blocks, which the cut takes out (release_tree.MARKED_BUILD_FILES).
+# Here first, since pr.yml lints a change by its base's rules; a release carries them, since release_tree.INTERNAL does
+# not name them.  A build file in a folder that a paths.TABLE row covers, such as tools/oft/**, dev/stream/**, tests/**
+# or changes/*/*, needs no entry here, since classify_path reads these lists only for a path that no row matches; two
+# entries of these lists that match one path fail the rule paths.
 LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".claude/skills/porting-released-proofs/references/*.md",
                   ".claude/skills/clean-room-restatement/SKILL.md",
@@ -3499,6 +3609,18 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/required-collect.sh",
                   ".github/scripts/pr/service-check-rules-work.sh",
                   ".github/scripts/pr/service-check-rules-tree.sh",
+                  ".github/workflows/stall-guard.py",
+                  ".buckconfig",
+                  ".buckroot",
+                  "BUCK",
+                  "buck2/bin/buck2",
+                  "buck2/rules/**",
+                  "buck2/gen/**",
+                  "buck2/platforms/**",
+                  "buck2/toolchains/**",
+                  "buck2/python/**",
+                  "buck2/*.bzl",
+                  "workflow_steps/**",
                   PROJECT_NOTICE)
 # What only this repository has, as paths.TABLE's internal rows are, that only lint judges, here for the same reason:
 # a row of paths.TABLE is part of the checker, and the INTERNAL of paths.py is made of those rows.  dev/enroll/, the
@@ -3515,9 +3637,10 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # paths.TABLE could take the place of the first two entries.  Dispatch issue OSSV-424 changed paths.py and kept them
 # here: its R5 names this list as the place of the scan workflow (.github/workflows/held-refscan.yml), and it moves
 # no other entry.
-# dev/gateway-model/, the model gateway's formal model (OSSV-498): Rocq definitions and an extracted checker that no
-# checker unit reads and its own build script builds, which no release carries, so the cut removes it whole and no
-# unit's key moves; and .github/workflows/gateway-model.yml, the workflow that builds and checks it.
+# dev/gateway-model/, the model gateway's formal model (OSSV-498): Rocq definitions and an extracted checker that its
+# own build script builds, and that no checker unit reads but a whole program whose dependency file names it
+# (tools/oft/dependencies.py: its theories/ alone, in that unit's key and view); no release carries it, so the cut
+# removes it whole; and .github/workflows/gateway-model.yml, the workflow that builds and checks it.
 # And .github/workflows/gateway-model-group.yml, which Dispatch issue OSSV-498 adds: a workflow that pr.yml calls,
 # which holds the model gateway's formal model's jobs of a merge queue group.  Here first, since pr.yml lints a change
 # by its base's rules.  No release carries it: the cut removes it, and pr.yml's job gateway_model, which calls it, and
@@ -3600,6 +3723,19 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # .github/workflows/branch-references.yml scans every branch and cross-repository pull request head for committed file
 # references to candidate branches of OSSV branch cleanup.  Only this repository runs it, so no release carries it and
 # the cut removes it too.
+# The internal files of the Buck2 build of Dispatch issue OSSV-1393, which name the build service's internal addresses
+# or this repository's internal tools: Buck2's local configuration, the name .buckconfig with the suffix .local, which
+# holds the client's instance and header and the platforms' pools and images, which the shipped .buckconfig and
+# platforms read (its entry is written in two parts, as the rule private-data reads the whole name as a private host
+# name); buck2/internal/, the commands of the CI workflow (ci/), its reports (report/) and the route of its token to
+# the build service (proxy/), in one folder whose name no released test joins through, as test_release_tree's
+# ReleasedTests reads a join by the last part of a folder the cut removes; and the two workflows
+# .github/workflows/ci.yml and .github/workflows/ci-reentry.yml.  And projects/{project}/BUCK, a project's build file,
+# outside every statement folder, so that no unit's key moves (keys.py reads a project's project.yaml and harness.yaml
+# files alone): it is the generator's output over this repository's facts, held units included, so each release
+# removes it (release_tree.INTERNAL_PATTERNS, which writes the placeholder as `*`) until stage 1's switch, which writes
+# it from the release's own facts, moves this entry to LINT_ONLY_HAND.  Here first, since pr.yml lints a change by its
+# base's rules.  No release carries them, so the cut removes them too.
 # .legion/, the last entry here: Legion's role files for this repository's work (.legion/roles/<role>.md), which Legion
 # reads from main and gives to each role of an issue here.  They name Dispatch issues and this repository's internal
 # tools, and no release carries them, so the cut removes the directory whole.  It is here first, since pr.yml lints a
@@ -3624,7 +3760,9 @@ LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
                       ".github/workflows/candidate.yml", ".github/facts-review/**",
                       ".github/actions/check-route/action.yml",
                       ".github/workflows/job-route-admission.yml",
-                      ".github/workflows/branch-references.yml", ".legion/**")
+                      ".github/workflows/branch-references.yml", ".buckconfig" ".local", "buck2/internal/**",
+                      ".github/workflows/ci.yml", ".github/workflows/ci-reentry.yml", "projects/{project}/BUCK",
+                      ".legion/**")
 
 
 def classify_path(rel):
@@ -3639,20 +3777,31 @@ def classify_path(rel):
 
 @functools.lru_cache(maxsize=1)
 def _internal_firsts():
-    """The first segments of the entries of PATHS_INTERNAL and of the patterns of LINT_ONLY_INTERNAL, each a literal
-    that a path under it, or the path itself, starts with (paths.is_internal compares an entry as a string, and
-    paths.match a literal segment as itself); None when one of them has a placeholder ({) or a glob (*, ?, [) there,
-    which another first segment can match."""
-    firsts = frozenset(p.split("/", 1)[0] for p in PATHS_INTERNAL + LINT_ONLY_INTERNAL)
-    return None if any(c in first for first in firsts for c in "{*?[") else firsts
+    """(firsts, lasts) for is_internal's early exit, or None when a pattern can match a path that neither names.
+    firsts: the first segments of the entries of PATHS_INTERNAL and of the patterns of LINT_ONLY_INTERNAL with no
+    placeholder ({), each a literal that a path under it, or the path itself, starts with (paths.is_internal compares an
+    entry as a string, and paths.match a literal segment as itself).  lasts: "/" and the last segment of each pattern
+    with a placeholder, a literal that each path it matches ends with.  projects/{project}/BUCK is tested by its last
+    segment and not its first, since projects/ holds nearly every file of the tree, each of which would take the full
+    test.  None when a first segment, or a last segment of a pattern with a placeholder (** among them), holds a
+    placeholder or a glob (*, ?, [): another path can match it."""
+    plain = PATHS_INTERNAL + tuple(p for p in LINT_ONLY_INTERNAL if "{" not in p)
+    lasts = tuple("/" + p.rsplit("/", 1)[-1] for p in LINT_ONLY_INTERNAL if "{" in p)
+    firsts = frozenset(p.split("/", 1)[0] for p in plain)
+    if any(c in s for s in list(firsts) + list(lasts) for c in "{*?["):
+        return None
+    return firsts, lasts
 
 
 def is_internal(rel):
     """paths.is_internal, or a path of LINT_ONLY_INTERNAL: what only this repository has, which no release carries.  A
-    path whose first segment is none of theirs (_internal_firsts) is neither, and takes no further test."""
-    firsts = _internal_firsts()
-    if firsts is not None and rel.split("/", 1)[0] not in firsts:
-        return False
+    path whose first segment is none of theirs (_internal_firsts) takes no further test, but where it ends with the
+    last segment of a pattern with a placeholder, which alone it then tests."""
+    index = _internal_firsts()
+    if index is not None:
+        firsts, lasts = index
+        if rel.split("/", 1)[0] not in firsts:
+            return rel.endswith(lasts) and any(paths.match(p, rel) is not None for p in LINT_ONLY_INTERNAL if "{" in p)
     return paths.is_internal(rel) or any(paths.match(p, rel) is not None for p in LINT_ONLY_INTERNAL)
 
 
@@ -3760,6 +3909,8 @@ def check_paths(tree, files, unread=(), links=None, internal_tree=False, *, jobs
                 build = os.path.basename(rel)[:-len(".tsv")]
                 if build not in dict(builds(proj.harnesses[h])):
                     out.append(Finding("paths", rel, refusal % (build, p, h)))
+            if pat == SHAPE_FILE and not dependencies.names_model(proj.harnesses[h]):
+                out.append(Finding("paths", rel, SHAPE_FILE_UNIT % (dependencies.MODEL, dependencies.FILE, p, h)))
         if pat in PATCH_PATTERNS:
             if p not in entry_files:
                 entry_files[p] = {tree.projects[p].patch_path(e["file"])
@@ -3872,28 +4023,31 @@ def check_proof_folders(tree, projects=None):
 
 
 # The facts of a build that are each of its pinned binary, by the method of facts.Harness that lists them, called with
-# the harness: the command that writes one, its loader (the sha256 its header names; facts.BoundedFileError for a file
-# it does not read) and the error that loader refuses a text with
-BINARY_FACTS = ((facts.Harness.symbol_facts, "oft symbols", lambda path: symbols.load(path)[0], ValueError),
-                (facts.Harness.line_facts, "oft lines", lambda path: binary_code.load(path).sha256,
-                 binary_code.Refused))
+# the harness: the command that writes one, its loader ((the sha256 its header names, its rows); facts.BoundedFileError
+# for a file it does not read), the error that loader refuses a text with, and the rule its rows keep, called with
+# the harness and the rows (None: none past the loader)
+BINARY_FACTS = ((facts.Harness.symbol_facts, "oft symbols", symbols.load, ValueError, rules.symbol_fact),
+                (facts.Harness.line_facts, "oft lines", lambda path: (binary_code.load(path).sha256, None),
+                 binary_code.Refused, None))
 
 
 def check_binary_facts(tree, files, projects=None):
     """schema: a build's symbol fact (`oft symbols`) and its line fact (`oft lines`) each read as their module reads
     them (symbols.load, binary_code.load), and each is of the binary harness.yaml pins for the build: a rebuild that
-    changes the binary leaves the fact stale until its command runs again.  Only a fact among files is read, of a
-    fuzz target of projects (None: every project), and neither loader reads a symbolic link, a special file or a file
-    over its cap: check_paths reports each."""
+    changes the binary leaves the fact stale until its command runs again.  A symbol fact also gives Symbols.v
+    (rules.symbol_fact, by which oft generate refuses it too: a whole program's, and only a whole program's, names
+    object files, and there a function of a name other functions share names its own).  Only a fact among files is
+    read, of a unit of projects (None: every project), and neither loader reads a symbolic link, a special file or a
+    file over its cap: check_paths reports each."""
     listed = set(files)
     out = []
     for h in _harnesses_of(tree, projects):
-        for facts_of, command, load, refused in BINARY_FACTS:
+        for facts_of, command, load, refused, rule in BINARY_FACTS:
             for build, rec, rel in facts_of(h):
                 if rel not in listed:
                     continue
                 try:
-                    sha256 = load(tree.path(rel))
+                    sha256, rows = load(tree.path(rel))
                 except facts.BoundedFileError:
                     continue
                 except refused as e:
@@ -3903,6 +4057,12 @@ def check_binary_facts(tree, files, projects=None):
                 if sha256 != pin:
                     out.append(Finding("schema", rel, "of the binary with sha256 %s, but harness.yaml pins builds.%s"
                                        ".sha256 %s: run %s again for this build" % (sha256, build, pin, command)))
+                if rule is None:
+                    continue
+                try:
+                    rule(h, rows)
+                except ValueError as e:
+                    out.append(Finding("schema", rel, str(e)))
     return out
 
 
@@ -3927,7 +4087,7 @@ def check_deviation(tree, projects=None):
         rel = "%s/harness.yaml" % h.dir
         record = h.data.get("deviation")
         if record is None:
-            if h.project.name in shapes.REQUIRED:
+            if h.project.name in shapes.REQUIRED and not h.whole_program():   # a whole program's is optional
                 out.append(Finding("schema", rel, "deviation: required for project %s" % h.project.name))
             continue
         builds = h.data.get("builds")
@@ -4003,12 +4163,135 @@ def check_instances(tree, projects=None):
                 continue
             inst = s.get("instance") if isinstance(s, dict) else None
             if inst is None:
-                if h.project.name in shapes.REQUIRED:
+                if h.project.name in shapes.REQUIRED and not h.whole_program():   # a whole program takes none
                     out.append(Finding("schema", rel, "statements.%s.instance: required for project %s"
                                        % (name, h.project.name)))
             elif isinstance(inst, dict):
                 out += [Finding("schema", rel, msg) for msg in _instance(tree, h, name, inst)]
     return out
+
+
+def check_whole_program_private(tree, projects=None):
+    """whole-program-private: a whole program (whole_program: true) is a unit of a project whose project.yaml says
+    `release: private`, since no public release takes one yet (OSSV-980, R1): another issue lifts this rule.
+    projects: the projects judged (None: every one)."""
+    return [Finding("whole-program-private", "%s/harness.yaml" % h.dir, WHOLE_PROGRAM_PRIVATE % h.project.name)
+            for h in _harnesses_of(tree, projects)
+            if h.whole_program() and h.project.data.get("release") != "private"]
+
+
+WHOLE_PROGRAM_PRIVATE = (
+    "whole_program: true, and projects/%s/project.yaml does not say `release: private`: a whole program is private, "
+    "since a public release takes none: `oft lint --release` wants all four builds of a public unit (check_records), "
+    "tools/publish/release_pins.py wants each build's file named <name>.<build> (BUILD_FILE), and the release cut "
+    "removes dev/gateway-model/, so a public unit that reads the model cannot compile in a release")
+
+
+# a file under a proof library in either layout: (the library's folder, the path inside it)
+_IN_LIB = re.compile(r"(%s/lib)/(.+)" % layout.PROOF_HARNESS_RE)
+
+
+def _library_files(names):
+    """{library folder: the paths under it} of each proof library, in either layout, that names, the tracked names of
+    the run (walk's and those a sparse checkout leaves out, left_out), hold (_IN_LIB): so that a library a sparse
+    checkout leaves out but for its dune file, its list and its dependency file is still a library.  check_top_lemmas
+    and check_dependencies read it."""
+    held = {}
+    for rel in names:
+        m = _IN_LIB.fullmatch(rel)
+        if m:
+            held.setdefault(m.group(1), set()).add(m.group(2))
+    return held
+
+
+def check_top_lemmas(tree, libraries, projects=None):
+    """top-lemmas: the proof library of a whole program (lib/ of its proofs folder, in either layout) names its top
+    lemmas in lemmas.LIST, which `oft check --parts lemmas` audits, UTF-8 text, each a <module>.<lemma> listed once
+    (lemmas.parse; an empty list names none and is no finding); a fuzz target's library has none, since the part is a
+    whole program's.  A unit with no library needs no list.  libraries: _library_files of the run; a list is parsed
+    where it is on disk, and one read_bounded does not read is check_paths' to report.  projects: the projects judged
+    (None: every one)."""
+    out = []
+    for h in _harnesses_of(tree, projects):
+        for lay in layout.LAYOUTS:
+            lib = layout.proof_lib_dir(h.project.name, h.name, lay)
+            if lib not in libraries:
+                continue
+            listed = lemmas.path(lib)
+            if not h.whole_program():
+                if lemmas.LIST in libraries[lib]:
+                    out.append(Finding("top-lemmas", listed, TOP_LEMMAS_FUZZ_TARGET))
+                continue
+            if lemmas.LIST not in libraries[lib]:
+                out.append(Finding("top-lemmas", lib, TOP_LEMMAS_MISSING % listed))
+                continue
+            try:
+                data = facts.read_bounded(tree.path(listed), facts.MAX_BYTES)
+            except (OSError, facts.BoundedFileError):
+                continue
+            for n, why in lemmas.parse(data)[1]:
+                out.append(Finding("top-lemmas", "%s:%d" % (listed, n), why))
+    return out
+
+
+TOP_LEMMAS_MISSING = (
+    "a whole program's proof library lists its top lemmas, which `oft check --parts lemmas` compiles and audits, in "
+    "%s (one <module>.<lemma> a line; an empty list names none), and this one has none")
+TOP_LEMMAS_FUZZ_TARGET = (
+    "a fuzz target has no list of top lemmas: the part that audits one, `oft check --parts lemmas`, is a whole "
+    "program's (whole_program: true in harness.yaml), and a fuzz target's lemmas are audited through the proofs that "
+    "use them")
+
+
+def check_dependencies(tree, libraries, projects=None):
+    """dependencies: a proof library's dependency file (dependencies.FILE, in either layout) reads as
+    dependencies.SCHEMA and names only paths of dependencies.REGISTRY, none twice (dependencies.parse), and only a
+    whole program's library has one: a fuzz target's proofs read no dependency.  libraries: _library_files of the run;
+    a file is parsed where it is on disk.  projects: the projects judged (None: every one)."""
+    out = []
+    for h in _harnesses_of(tree, projects):
+        for lay in layout.LAYOUTS:
+            lib = layout.proof_lib_dir(h.project.name, h.name, lay)
+            if dependencies.FILE not in libraries.get(lib, ()):
+                continue
+            listed = dependencies.path(lib)
+            if not h.whole_program():
+                out.append(Finding("dependencies", listed, DEPENDENCIES_FUZZ_TARGET))
+                continue
+            try:
+                dependencies.of_lib(tree.root, lib)
+            except dependencies.DependencyError as e:
+                out.append(Finding("dependencies", listed, e.why))
+    return out
+
+
+def check_dependency_modules(tree, files):
+    """dependencies: each module of a dependency's folder (dependencies.ROOTS) that a check can build, every one but
+    those the dependency's exclude names (dependencies.REGISTRY), passes the proof rules as a proof file does
+    (scan_proof, FORBIDDEN_IN_PROOFS): it declares no axiom, loads no ML module, reads or writes no file and changes no
+    load path, and is read as text, as scan_file reads a proof file (UNREAD_ROCQ).  Each finding is this rule's, at the
+    module's line, or at the module for one that is not read.  files: the files of the run (walk)."""
+    out = []
+    for dep, entry in sorted(dependencies.REGISTRY.items()):
+        folder, what = dependencies.root(dep) + "/", DEPENDENCY_MODULE % dep
+        for rel in sorted(f for f in files if f.startswith(folder) and f.endswith(".v")):
+            if rel[len(folder):-len(".v")].replace("/", ".") in entry["exclude"]:
+                continue
+            text = read_text(tree.path(rel), facts.file_cap(rel))
+            if text is None:
+                out.append(Finding("dependencies", rel, UNREAD_ROCQ + " as " + what))
+                continue
+            out += [Finding("dependencies", f.where, f.msg, f.key) for f in scan_proof(text, rel, what)]
+    return out
+
+
+DEPENDENCIES_FUZZ_TARGET = (
+    "a fuzz target has no dependency file: only a whole program's proofs may read a dependency "
+    "(whole_program: true in harness.yaml; tools/oft/dependencies.py)")
+# what a module of a dependency is, in the words of scan_proof's findings ("... is not allowed in <it>")
+DEPENDENCY_MODULE = (
+    "a module of the dependency %s (only a module its exclude names, which no check builds, may hold it: "
+    "tools/oft/dependencies.py REGISTRY)")
 
 
 def check_project_pages(tree, projects=None):
@@ -4388,11 +4671,23 @@ def _is_pin(pin, asset):
     return isinstance(asset, dict) and pin == {k: asset.get(k) for k in pin}
 
 
-def _record_builds(binaries):
+# The file of a fuzz target's binary in its build record, <name>.<build> (its harness.yaml holds it to
+# <harness>.<build>: facts.build_file_problems); harness's build definition also admits a whole program's file, the
+# program's own name.
+FUZZ_TARGET_RECORD_FILE = r"^[A-Za-z0-9._+-]+\.(" + "|".join(schema.BUILDS) + ")$"
+
+
+def _record_builds(binaries, whole_program):
     """({build: (sha256, bytes)} of a build record's binaries, None), or (None, why they are not one typed entry for
-    each build they name)."""
+    each build they name): each as harness's build definition, a fuzz target's (whole_program false) with a file of
+    FUZZ_TARGET_RECORD_FILE."""
     if not isinstance(binaries, list):
         return None, "binaries is %.80r, not a list" % (binaries,)
+    s = schema.load_schema("harness")
+    spec = s["defs"]["build"]
+    if not whole_program:
+        fields = spec["fields"]
+        spec = dict(spec, fields=dict(fields, file=dict(fields["file"], pattern=FUZZ_TARGET_RECORD_FILE)))
     out = {}
     for i, b in enumerate(binaries):
         at = "binaries[%d]" % i
@@ -4401,7 +4696,8 @@ def _record_builds(binaries):
             return None, "%s.build is %.40r, not one of %s" % (at, build, ", ".join(schema.BUILDS))
         if build in out:
             return None, "binaries names the build %s more than once" % build
-        problems = schema.validate_def("harness", "build", {k: b[k] for k in ("file", "bytes", "sha256") if k in b}, at)
+        problems = []
+        schema._check(spec, {k: b[k] for k in ("file", "bytes", "sha256") if k in b}, at, s["defs"], problems)
         problems += ["%s: missing key %r" % (at, k) for k in ("bytes", "sha256") if k not in b]
         if problems:
             return None, "; ".join(problems)
@@ -4476,7 +4772,8 @@ def static_asan_commits(tree):
 
 def check_records(tree, projects=None):
     """records (with --release): every fuzz target with a proof has a build record, and each record is complete and
-    says what the facts say: no unfinished value; its binaries are the published builds of its harness.yaml, all four;
+    says what the facts say: no unfinished value; its binaries are the published builds of its harness.yaml, all four
+    (a whole program of a `release: private` project: its one build, plain);
     what built them (a builder image of release.yaml that its project.yaml's build.builder names, images.builder[0]
     when a recipe built them, since both publish paths rebuild every recipe-built target in that image; a port record
     names no recipe; a fallback record's complete fallback block); LICENSES/ exactly the texts its components name;
@@ -4510,20 +4807,24 @@ def check_records(tree, projects=None):
             add("unfinished values, which a published record never has (pending, NOASSERTION or TODO): %s"
                 % "; ".join(pending[:4]))
         # the binaries: each side typed before they are compared, by each build's sha256 and bytes
-        recb, error = _record_builds(r.get("binaries") or [])
+        whole_program = har is not None and har.whole_program()
+        recb, error = _record_builds(r.get("binaries") or [], whole_program)
         if error:
             add(error)
         harness_yaml = "projects/%s/%s/harness.yaml" % (p, h)
         hb = {b: (rec.get("sha256"), rec.get("bytes")) for b, rec in har.builds()} if har else {}
+        # a whole program of a `release: private` project has one build, plain (facts.harness_fields); a public
+        # release takes no whole program (check_whole_program_private), so its records want all four
+        want = ("plain",) if whole_program and proj.data.get("release") == "private" else schema.BUILDS
         if not hb:
             add("%s has no published builds, and the record names binaries of them" % harness_yaml)
-        elif len(hb) != len(schema.BUILDS):
-            add("%s publishes %d builds, not %d" % (harness_yaml, len(hb), len(schema.BUILDS)))
+        elif len(hb) != len(want):
+            add("%s publishes %d builds, not %d" % (harness_yaml, len(hb), len(want)))
         if recb is not None and hb and recb != hb:
             add("binaries differ from the published builds of %s (each build's sha256 and bytes): %s"
                 % (harness_yaml, ", ".join(b for b in schema.BUILDS if recb.get(b) != hb.get(b))))
-        if recb is not None and len(recb) != len(schema.BUILDS):
-            add("%d binaries, not %d: a record has one of each build" % (len(recb), len(schema.BUILDS)))
+        if recb is not None and len(recb) != len(want):
+            add("%d binaries, not %d: a record has one of each build" % (len(recb), len(want)))
         # what built them
         fb = r.get("fallback")
         tc = _mapping(r.get("toolchain"))
@@ -6741,25 +7042,27 @@ def _head_blobs(root, rels, links=True, rev="HEAD"):
     return blobs, sorted(wanted - set(blobs))
 
 
-def release_search(root, tree, hold):
+def release_search(root, tree, hold, files=None):
     """(needles, plan) of the release cut of the tree at root, whose facts lint has loaded and checked (tree), and
     whose hold is hold (facts.hold of tree): the cut's own needles (disclosure.needles) and its own Plan
     (release_tree.plan, which loads the facts a second time, as `oft release-tree` does, without the two checks that
-    decide neither which files the release keeps nor what it reads in them).  facts.BoundedFileError when a holding
-    finding's evidence cannot be read within its cap, as disclosure.needles raises it.  disclosure and release_tree are
-    imported here and not at load: each imports this module at load, so an import at load is a cycle."""
+    decide neither which files the release keeps nor what it reads in them).  files: the tree's files as walk lists
+    them, which the plan reads for the files of the Buck2 build and of INTERNAL_PATTERNS, None to have it list them.
+    facts.BoundedFileError when a holding finding's evidence cannot be read within its cap, as disclosure.needles
+    raises it.  disclosure and release_tree are imported here and not at load: each imports this module at load, so an
+    import at load is a cycle."""
     from . import disclosure, release_tree
     needles = disclosure.needles(tree, hold)
-    return needles, release_tree.plan(tree, hold, whole=False, needles=needles)
+    return needles, release_tree.plan(tree, hold, whole=False, needles=needles, listed=files)
 
 
-def _cut_search(root, tree, hold):
-    """(needles, plan, findings) for the search of the rule held over the tree at root (release_search): findings is []
-    when the search can run, and else the findings that say why it cannot -- a holding finding's evidence that cannot
-    be read within its cap, or a stop of the cut before its search (release_tree.Plan.stop), in the cut's words --
-    with needles and plan None."""
+def _cut_search(root, tree, hold, files=None):
+    """(needles, plan, findings) for the search of the rule held over the tree at root (release_search, with files):
+    findings is [] when the search can run, and else the findings that say why it cannot -- a holding finding's
+    evidence that cannot be read within its cap, or a stop of the cut before its search (release_tree.Plan.stop), in
+    the cut's words -- with needles and plan None."""
     try:
-        needles, cut = release_search(root, tree, hold)
+        needles, cut = release_search(root, tree, hold, files)
     except facts.BoundedFileError as e:
         return None, None, [Finding("held", root, "a holding finding's evidence cannot be read within its cap, so "
                                                   "what the release may not keep is not known: %s" % e)]
@@ -6781,13 +7084,15 @@ def _cut_texts(cut, rendered=True):
     return texts
 
 
-def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, compare=None, jobs=None):
+def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, compare=None, jobs=None, files=None):
     """held: no file that a change touches (changed, the paths --changed lists) names what the release holds back, where
-    the release keeps it, nor a file the change makes the release keep, nor a file the cut writes.  The search of `oft
-    release-tree`, with the cut's own needles and plan (release_search), over those files (disclosure.search_files),
-    each file read as the cut reads it -- a file the cut writes as the text it writes (a project.yaml without its
-    private_harnesses, AGENTS.md and .github/workflows/pr.yml without their marked blocks, the build records,
-    lint-exceptions.yaml and the tables it rewrites, tools/oft/templates/cluster-checks.tsv from the corpus check table), a
+    the release keeps it, nor a file the change makes the release keep, nor a file the cut writes but a build file.  The
+    search of `oft release-tree`, with the cut's own needles and plan (release_search), over those files
+    (disclosure.search_files), each file read as the cut reads it -- a file the cut writes as the text it writes (a
+    project.yaml without its private_harnesses, AGENTS.md, .github/workflows/pr.yml and the build files of
+    release_tree.MARKED_BUILD_FILES (each BUCK, PACKAGE, BUCK_TREE and .bzl file outside projects/<p>/) without their
+    marked blocks, the build records, lint-exceptions.yaml and the tables it rewrites,
+    tools/oft/templates/cluster-checks.tsv from the corpus check table), a
     generated file as rendered from the release's facts (render_all), any other on disk -- and none that the cut removes
     or a path that is no file.  So a change that would stop the cut ("nothing changed") fails its own pull request,
     where before the cut was the first to read it: a comment that named a held fuzz target in a workflow the release
@@ -6799,36 +7104,42 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     which the cut cannot cut: facts.load names that file missing, but lint --skeleton clears the facts' errors of a tree
     with no project and no release.yaml (_run).  The needles and the plan are the cut's, so they read what the cut reads
     for them: the facts, the holding findings, and the files the cut rewrites or cuts (the build records' copies of the
-    port, the tables, AGENTS.md, .github/workflows/pr.yml, .gitignore, lint-exceptions.yaml).  It reads the files the
-    change touches, of those the per-file rules read (scope, as _run gives it: those that differ from since under
-    --changed-only, else every one).  A file that the change does not touch can stop the cut when the change makes the
-    release keep it: the rest of a statement folder the change touches, and the proofs folder of a fuzz target whose
-    first kept proof it brings (newly_kept, by git's tree at compare, the commit --changed-only compares with); the rule
-    reads those too.  A file the cut writes can take its text from a file the release does not keep (the corpus check
-    table, dev/stream/data/corpus-checks.tsv), so the rule reads each, whatever the change touches: there are few (10 on
-    the real tree, 2026-11-24).
+    port, the tables, AGENTS.md, .github/workflows/pr.yml, the build files, .gitignore, lint-exceptions.yaml).  It reads
+    the files the change touches, of those the per-file rules read (scope, as _run gives it: those that differ from
+    since under --changed-only, else every one).  A file that the change does not touch can stop the cut when the
+    change makes the release keep it: the rest of a statement folder the change touches, and the proofs folder of a
+    fuzz target whose first kept proof it brings (newly_kept, by git's tree at compare, the commit --changed-only
+    compares with); the rule reads those too.  A file the cut writes can take its text from a file the release does not
+    keep (the corpus check table, dev/stream/data/corpus-checks.tsv), so the rule reads each, whatever the change
+    touches: there are few (10 on the real tree, 2026-11-24).  But a build file the cut writes it reads only where the
+    change touches it: the cut writes one for each build file with a marked block, which is many.
 
     Left to the cut: a changed hold can make text in a kept, untouched file name what is held. A new hold or a row
     removed from tools/publish/public-before-hold.tsv can do this. Adding a fuzz target to a project held whole, or a
     line to tools/publish/private-harnesses.txt, changes disclosure.needles. The change's own labelled run finds such
-    text through its G7 cut. `oft release-tree` also finds it at the release cut.
+    text through its G7 cut. `oft release-tree` also finds it at the release cut, in an untouched build file too.
 
     The stops of the cut before its search that the rule reports, in the cut's words, and then reads no file: a stray
     file of a proofs folder, a symbolic link where the cut removes, a file it cannot edit line by line, a table,
-    AGENTS.md, .github/workflows/pr.yml or .gitignore it cannot write, a marker line in a file under .github/ other than
-    pr.yml (release_tree.Plan.stop), and a holding finding's evidence it cannot read within its cap; on each, which
-    files the release keeps, or what it looks for, is not known.  It does not repeat the cut's two other stops
-    (release_tree.plan, whole=False): a file git tracks at an ignored path (tracked_ignored, which lists the whole tree
-    through git) and the rules over the facts as the release has them (rules.check of the cut's facts, the schema rules
-    a second time).  Neither decides which files the release keeps nor what text it reads in them, so the search runs as
-    the cut's would; lint's own rules check the tree's facts, and `oft release-tree` still runs both at the release.  A
-    file it reads that a sparse checkout leaves out (unread, left_out: a proof library, in pr.yml's lint checkout of a
-    pull request) is read from git's objects (_head_blobs), but a touched one that differs from since, which is lint's
-    paths finding and which the lint job checks out; one whose bytes git cannot give is this rule's finding
-    (HELD_LEFT_OUT).  The render runs only when the change touches a generated file (some 3.5 s on the real tree).
-    jobs: the processes that read the files (forked_map; default: as the per-file rules choose).  No exception clears a
+    AGENTS.md, .github/workflows/pr.yml, a build file or .gitignore it cannot write, a marker
+    line in a file under .github/ other than pr.yml or in a file of the build that holds no marked block (a .buckconfig,
+    a .buckroot, another file under buck2/ or workflow_steps/), a kept build file or .buckconfig that names a path that
+    the cut removes for what only this repository has or a path under the facts' folders (release_tree.build_file_names,
+    FACT_FOLDERS) (release_tree.Plan.stop), and a holding finding's evidence it cannot read within its cap; on each,
+    which files the release keeps, or what it looks for, is not known.  Each of those is about a file's text and not
+    about the hold.  It does not repeat the cut's two other stops (release_tree.plan, whole=False): a file git tracks at
+    an ignored path (tracked_ignored, which lists the whole tree through git) and the rules over the facts as the
+    release has them (rules.check of the cut's facts, the schema rules a second time).  Neither decides which files the
+    release keeps nor what text it reads in them, so the search runs as the cut's would; lint's own rules check the
+    tree's facts, and `oft release-tree` still runs both at the release.  A file it reads that a sparse checkout leaves
+    out (unread, left_out: a proof library, in pr.yml's lint checkout of a pull request) is read from git's objects
+    (_head_blobs), but a touched one that differs from since, which is lint's paths finding and which the lint job
+    checks out; one whose bytes git cannot give is this rule's finding (HELD_LEFT_OUT).  The render runs only when the
+    change touches a generated file (some 3.5 s on the real tree).
+    jobs: the processes that read the files (forked_map; default: as the per-file rules choose).  files: the tree's
+    files as walk lists them, which _run has listed, for the cut's plan (release_search).  No exception clears a
     finding of this rule: the cut reads none."""
-    from . import disclosure
+    from . import disclosure, release_tree
     if not os.path.isdir(tree.path(PUBLISH_DIR)) or tree.errors or not os.path.isfile(tree.path("release.yaml")):
         return []
     rels = [rel for rel in sorted(set(changed)) if scope is None or rel in scope]
@@ -6837,13 +7148,15 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     hold = facts.hold(tree)
     out = []
     left = [rel for rel in rels if rel in unread and (since is None or rel not in since)]
-    needles, cut, stopped = _cut_search(root, tree, hold)
+    needles, cut, stopped = _cut_search(root, tree, hold, files)
     if stopped:
         return stopped
     again = newly_kept(root, tree, cut, hold, rels, unread, compare)
     # every file the cut writes, too: its text can come from a file the change touches that the release does not keep
-    # (tools/oft/templates/cluster-checks.tsv from dev/stream/data/corpus-checks.tsv, cut_pack_data), and there are few
-    read = rels + again + [rel for rel in sorted(cut.writes) if rel not in rels and rel not in again]
+    # (tools/oft/templates/cluster-checks.tsv from dev/stream/data/corpus-checks.tsv, cut_pack_data), and there are few;
+    # but a build file only where the change touches it, as its text comes from that file alone
+    read = rels + again + [rel for rel in sorted(cut.writes)
+                           if rel not in rels and rel not in again and not release_tree.is_build_file(rel)]
     # a generated file is read as the cut reads it, rendered from the release's facts (render_all), so the render runs
     # only when the change touches one
     texts = _cut_texts(cut, rendered=any(paths.is_gen(rel) for rel in rels + again))
@@ -6852,7 +7165,6 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     # or generated: disclosure.reads_blob), but one that differs from since, which lint's rule paths names and the lint
     # job checks out.  The cut skips each entry of release_tree.INTERNAL that is on disk; one this checkout leaves out
     # is not on disk, and the cut removes it all the same, so it is skipped here too.
-    from . import release_tree
     skip = {s.rstrip("/") for s in cut.skip} | {f.rstrip("/") for f in release_tree.INTERNAL}
     want = sorted(rel for rel in set(left) | {rel for rel in again if rel in unread}
                   if rel not in texts and disclosure.reads_blob(rel, skip))
@@ -6862,6 +7174,23 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     named = disclosure.search_files(root, needles, read, skip, texts,
                                     jobs or (default_jobs() if len(read) >= PARALLEL_FILES else 1), blobs)
     return out + [Finding("held", rel, HELD_NAMED % label) for rel, label in named]
+
+
+def check_build_files(tree, files):
+    """build-files: in a run with no change list, in a tree that has tools/publish/ (the internal tree, which `oft
+    release-tree` cuts), no file of the Buck2 build that the release keeps whatever the hold fails a guard of the cut's
+    text (release_tree.kept_build_file_stops, by the cut's own function, build_file_guards): a marked block the cut
+    cannot take out, a name of an internal path or of a path under the facts' folders, a marker line in a file that
+    holds no marked block.  Each lint run of a change meets them through the cut's plan
+    (check_held), but with the base's tools (.github/scripts/pr/lint.sh), which do not know an entry that the change
+    adds to the internal class; pr.yml's whole_tree_lint runs the head's tools on the whole tree in every merge group,
+    so there the change that makes a path internal meets each kept build file that names it, before it merges.  A
+    finding names the file and, in the cut's words, what fails there.  files: the tree's files as walk lists them.  No
+    exception clears a finding of this rule: the cut reads none."""
+    from . import release_tree
+    if not os.path.isdir(tree.path(PUBLISH_DIR)) or tree.errors:
+        return []
+    return [Finding("build-files", rel, what) for rel, what in release_tree.kept_build_file_stops(tree, files)]
 
 
 def _text(root, rel, errors="replace"):
@@ -8702,6 +9031,8 @@ def check_trap_checks(tree, unread, projects=None):
     out = []
     needs = "checks[%d]: live: code needs a trap macro in its source copy (docs/facts.md, \"A check\"): %s"
     for h in _harnesses_of(tree, projects):
+        if h.whole_program():   # a whole program has no checks (facts.harness_fields)
+            continue
         read = {}   # {source copy: its _CSource, or None when it cannot be read whole}
         where = os.path.join(h.dir, "harness.yaml")
         for i, c in enumerate(h.data["checks"]):
@@ -9328,6 +9659,12 @@ def rule_texts(rel, text, own, *, strip=None):
     return blanked, links, read_from
 
 
+# Rocq compiles a file that holds a NUL byte (in a comment, say), so a Rocq file the proof rules cannot read is refused,
+# not skipped (scan_file, check_dependency_modules)
+UNREAD_ROCQ = ("a Rocq file that is not read as text (it holds a NUL byte, or it is not a regular file of at most its "
+               "cap) is not allowed")
+
+
 def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_party=None, private=None,
               internal_tree=False):
     """(the findings of the per-file text rules on rel, whether it is a text file, whether it is a proof file that
@@ -9348,11 +9685,9 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
     pinned = scan_pinned(path, rel)
     text = read_text(path, facts.file_cap(rel))
     if text is None:
-        # Rocq compiles a file that holds a NUL byte (in a comment, say), so a Rocq file the proof rules cannot read is
-        # refused, not skipped
+        # a Rocq file the proof rules cannot read is refused, not skipped (UNREAD_ROCQ)
         if proof_rocq(rel) or rel.endswith(".v") and rel.startswith("projects/"):
-            return [Finding("proofs", rel, "a Rocq file that is not read as text (it holds a NUL byte, or it is not a "
-                                           "regular file of at most its cap) is not allowed")], False, False
+            return [Finding("proofs", rel, UNREAD_ROCQ)], False, False
         # nor is a build file oft check builds from that this rule cannot read (build_file_problems)
         if BUILD_FILE.fullmatch(rel):
             return [Finding("proofs", rel, "a build file oft check builds from that is not read as text (it holds a "
@@ -9367,6 +9702,7 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
     own_source = oss_verify_source(own, rel)
     port_text = port_record(rel)
     proof_v = proof_rocq(rel)
+    shape = SHAPE_ROCQ.fullmatch(rel) is not None
     # the text stripped, in each variant a rule asks for, lexed once for them all
     strip = _Strip(text)
     blanked, link_text, read_from_text = rule_texts(rel, text, own, strip=strip)
@@ -9401,11 +9737,13 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
         builds = None if contracts is None or not CONTRACT_FILE.match(rel) else contracts.get(unit)
         if builds:
             out += scan_contract(text, rel, builds, strip=strip)
+    elif shape:
+        out += scan_proof(text, rel, "a shape file", strip=strip)
     elif rel.startswith("projects/") and rel.endswith(".v"):
         out += scan_project_rocq(text, rel, strip=strip)
     if BUILD_FILE.fullmatch(rel):
         out += scan_build_file(text, rel)
-    if not proof_v and wall_clock_scanned(rel):
+    if not (proof_v or shape) and wall_clock_scanned(rel):
         out += scan_wall_clock(text, rel, strip=strip)
     return out, True, bare
 
@@ -9627,13 +9965,31 @@ def memory_reading(proc="/proc", cgroup="/sys/fs/cgroup"):
     return MemoryReading(min(avail, here), "%s; %s" % (why, host))
 
 
+def pool_cpus():
+    """The default number of a pool's workers in oft lint, and in the tests' loads of the whole tree: what `nproc`
+    answers, at most the CPUs this process may run on (facts.cpus).  A runner of the self-hosted pool gives its pod a
+    CPU quota on a node of many more CPUs: there the affinity set counts the node's, and the runner image's nproc
+    answers the quota; elsewhere nproc answers the affinity set.  Where nproc does not run within 10 s, fails, or
+    prints no positive count, facts.cpus.  facts.cpus itself stays the affinity set, since keys.checker hashes
+    facts.py: a change there moves every proof unit's key.  The tree's other readings of nproc for a pool are the
+    stream tools' unread-tables script, dev/stream/src/ossv/tools_check.py and tools/publish/verify's file_cpus, which
+    holds this rule in a copy of its own (verify imports no oft module but the run's --oft tools)."""
+    here = facts.cpus()
+    try:
+        said = subprocess.run(["nproc"], capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return here
+    count = re.fullmatch(rb"([1-9][0-9]*)\n?", said.stdout) if said.returncode == 0 else None
+    return min(int(count.group(1)), here) if count else here
+
+
 def default_jobs(explain=False, proc="/proc", cgroup="/sys/fs/cgroup"):
-    """The default number of processes of forked_map: the CPUs this process may run on (facts.cpus),
-    but no more than the available memory (memory_reading) holds at WORKER_GIB each, and at least 1.
+    """The default number of processes of forked_map: the CPUs this process may run on as nproc counts them
+    (pool_cpus), but no more than the available memory (memory_reading) holds at WORKER_GIB each, and at least 1.
     With explain, one line on stderr: the number, the CPUs, the memory it was sized from and memory_reading's
     account of where that came from -- MemAvailable and the one cgroup that bound it -- so that a run on one
     process says whether the machine is small or the reading of it was."""
-    cpus, reading = facts.cpus(), memory_reading(proc, cgroup)
+    cpus, reading = pool_cpus(), memory_reading(proc, cgroup)
     avail = reading.available
     jobs = cpus if avail is None else max(1, min(cpus, avail // int(WORKER_GIB * 2 ** 30)))
     if explain:
@@ -9943,7 +10299,7 @@ def write_inputs(root, out_dir, projects=None, changed=None, pr_kind=None, chang
 
 def _write_inputs(root, out_dir, projects, changed, pr_kind, changed_only, pending_base, jobs):
     since = None if changed_only is None else changed_since(root, changed_only)
-    tree = facts.load(root)
+    tree = facts.load(root, jobs=pool_cpus())
     files, unread = walk(root), left_out(root)
     owner = {rel: project_of(rel) for rel in set(files) | unread}
     every = sorted(set(owner.values()) - {None})   # the subjects of the tree (subjects)
@@ -10249,7 +10605,7 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
     if changed_only is not None:   # first: it may refuse the run
         tracked, untracked = git_changes(root, changed_only)
         since = set(tracked) | set(untracked)
-    tree = facts.load(root)
+    tree = facts.load(root, jobs=pool_cpus())
     # whether the tree is the internal one, where cluster-word runs: a per-project run reads a copy of its project's
     # files, which has no PUBLISH_DIR, so it takes that from its input files (write_inputs)
     internal_tree = os.path.isdir(tree.path(PUBLISH_DIR)) if given is None else given[min(given)]["internal_tree"]
@@ -10361,12 +10717,17 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         by_project(check_binary_facts(tree, mine, sel))
         by_project(check_deviation(tree, sel))
         by_project(check_instances(tree, sel))
+        by_project(check_whole_program_private(tree, sel))
+        libraries = _library_files(set(mine) | mine_unread)
+        by_project(check_top_lemmas(tree, libraries, sel))
+        by_project(check_dependencies(tree, libraries, sel))
         by_project(check_disclosure(tree, sel))
         by_project(check_enrolled(tree, sel))
     if cross_part:
         add(None, check_model_field(tree, release))
         add(None, check_private_harnesses(tree))
         add(None, check_port_none(tree))
+        add(None, check_dependency_modules(tree, files))
     if per_project:
         by_project(check_free_text(tree, sel))
         by_project(check_trap_checks(tree, mine_unread, sel))
@@ -10404,7 +10765,11 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
               file=sys.stderr)
     if cross_part and changed is not None:
         # what the change touches, of the files the per-file rules read, as the release cut's search reads it
-        add(None, check_held(root, tree, changed, unread, since, scope, changed_only, jobs))
+        add(None, check_held(root, tree, changed, unread, since, scope, changed_only, jobs, files))
+    if cross_part and changed is None:
+        # with no change list, as the whole-tree lint of a merge group runs the head's tools: the guards of the cut's
+        # text over every kept build file, which the change's own lint runs with the base's tools
+        add(None, check_build_files(tree, files))
     if given is None:
         today = utc_today() if today is None else today
         # the base's lint-exceptions.yaml, read once (_base_entries): its licence-pending entries, and the

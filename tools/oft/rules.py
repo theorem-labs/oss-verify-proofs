@@ -5,7 +5,7 @@ import os
 import re
 from fractions import Fraction
 
-from . import facts, layout, names, schema, shapes, yamlio
+from . import dependencies, facts, layout, names, schema, shapes, yamlio
 
 PB = facts.PHRASEBOOK
 PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)\}")
@@ -57,18 +57,38 @@ def check(tree):
 
 
 def symbol_facts(tree):
-    """Each build's symbol fact (facts.Harness.symbol_facts) loads, and no two of its names give one identifier of
-    Symbols.v in one namespace (names.symbol_idents), which oft generate renders from the facts.  Not in check:
-    symbols.py is not the checker (keys.NOT_THE_CHECKER), and `oft check`, which runs check, must never open it; oft
-    generate runs both."""
+    """Each build's symbol fact (facts.Harness.symbol_facts) loads and passes symbol_fact, by which oft generate renders
+    Symbols.v from the facts.  Not in check: symbols.py is not the checker (keys.NOT_THE_CHECKER), and `oft check`,
+    which runs check, must never open it; oft generate runs both, and lint's schema rule (lint.check_binary_facts)
+    runs symbol_fact too."""
     from . import symbols
     for h in tree.harnesses():
         for _b, _rec, rel in h.symbol_facts():
             try:
-                names.symbol_idents(symbols.load(tree.path(rel))[1])
+                symbol_fact(h, symbols.load(tree.path(rel))[1])
             except (ValueError, facts.BoundedFileError) as e:
                 tree.err(rel, str(e))
     return tree.errors
+
+
+def symbol_fact(h, rows):
+    """ValueError, saying why, when rows, a symbol fact of the harness h, cannot give Symbols.v: a fuzz target's whose
+    rows name object files (revision 4, which `oft symbols --map` writes, is a whole program's), a whole program's whose
+    rows name none (revision 1 or 2: R6, a whole program's fact records each function's object file, so that Symbols.v
+    gives each function an identifier), and as names.symbol_idents, for two of its names that give one identifier of
+    one namespace and, in a whole program's, for a function of a name other functions share with no object file, or
+    with the object file of another of them; a function of a unique name may still name none.  symbols is imported
+    here, as in symbol_facts: it is not the checker, and each caller (symbol_facts, lint.check_binary_facts) loaded
+    rows by it."""
+    from . import symbols
+    objects = symbols.object_fact(rows)
+    if not h.whole_program() and objects:
+        raise ValueError("a fuzz target's symbol fact names no object file: revision 4, which names them, is a whole "
+                         "program's (oft symbols --map)")
+    if h.whole_program() and not objects:
+        raise ValueError("a whole program's symbol fact names each function's object file (revision 4), which oft "
+                         "symbols --map writes from the link map, and this one, of revision 1 or 2, names none")
+    names.symbol_idents(rows)
 
 
 def _approvals(tree):
@@ -529,7 +549,7 @@ def _harness(tree, h):
         tree.err(where, "origin differs from project.yaml")
     # the port, by its name or by a GitHub URL in any case, with or without .git or a trailing slash. repo_label reads
     # the URL: these rules also run in `oft check` and `oft generate`, which need only PyYAML, and urls.parse needs idna
-    repo = (d["source"].get("from") or {}).get("repository")
+    repo = ((d.get("source") or {}).get("from") or {}).get("repository")   # a whole program has no source
     if repo and facts.repo_label(repo.lower()) == "theorem-labs/oss-verify" and d["origin"] != "oss-verify":
         tree.err(where, "only an oss-verify target may name theorem-labs/oss-verify as source.from.repository")
     # a build record says what built the binaries: recipe/ (in provenance/ of the fuzz target's proofs folder) a build
@@ -541,6 +561,90 @@ def _harness(tree, h):
     if not facts.port(h.project) and os.path.isdir(tree.path(record, "port")):
         tree.err(where, "%s's build record carries a port build (%s/port/), and project.yaml's "
                  "build.oss_verify names no port" % (h.name, record))
+    whole = h.whole_program()
+    if not whole:
+        _sources(tree, h, where)
+    for name, s in (d.get("statements") or {}).items():
+        ex = s.get("exits", "any")
+        # count is a counting-mode allocation count, which can be 78 with no harness that rejects
+        if s["kind"] != "halts" or ex in ("any", "count"):
+            continue
+        if whole and shapes.REJECTED in ex:
+            tree.err(where, "statements.%s: exits include %d, the status the fuzz driver gives for an input the target "
+                            "turns away, and a whole program has no fuzz driver" % (name, shapes.REJECTED))
+        elif not whole and (shapes.REJECTED in ex) != bool(d.get("rejects")):
+            tree.err(where, "statements.%s: exits include %d exactly when the harness lists rejects"
+                     % (name, shapes.REJECTED))
+    if ("commit" in d["library"]) == ("archive_sha256" in d["library"]):
+        tree.err(where, "library names exactly one of commit and archive_sha256")
+    if not whole:
+        # a whole program's file is the program's own name (facts.harness_fields)
+        for problem in facts.build_file_problems(h.name, d["builds"]):
+            tree.err(where, problem)
+    _classifier_images(tree, h, where)
+    for f in d.get("model_gap", []):
+        if f not in PB["features"]:
+            tree.err(where, "unknown model_gap feature %r" % f)
+    for b, rec in d["builds"].items():
+        if not rec.get("withheld") and not all(k in rec for k in ("bytes", "sha256", "segments")):
+            tree.err(where, "builds.%s: a published build has bytes, sha256 and segments" % b)
+        un = rec.get("uninstrumented") or []
+        if un and rec.get("withheld"):
+            tree.err(where, "builds.%s: a withheld build shows no detail, so no uninstrumented list" % b)
+        seen = set()
+        for i, u in enumerate(un):
+            k = (u["name"], u["kind"], u.get("source"), u.get("sha256"))
+            if k in seen:
+                tree.err(where, "builds.%s.uninstrumented[%d]: %s listed twice" % (b, i, u["name"]))
+            seen.add(k)
+            if u["kind"] in ("assembly", "fortran") and "source" not in u:
+                tree.err(where, "builds.%s.uninstrumented[%d]: a library member names its source file" % (b, i))
+    dev = d.get("deviation")
+    if dev is not None:
+        if set(dev["sanitizer"]) != set(d["builds"]):
+            tree.err(where, "deviation.sanitizer names the builds %s, but builds names %s"
+                     % (", ".join(sorted(dev["sanitizer"])), ", ".join(sorted(d["builds"]))))
+        if dev["library_commit"] != d["library"].get("commit"):
+            tree.err(where, "deviation.library_commit is %s, but library.commit is %s"
+                     % (dev["library_commit"], d["library"].get("commit", "absent")))
+    if d.get("debug_additions") and not (dev and (dev["enable_debug"] or dev["unittests"])):
+        tree.err(where, "debug_additions: only a harness whose deviation.enable_debug or deviation.unittests is true "
+                        "lists them")
+    seen = set()
+    for i, sc in enumerate(d.get("excluded_scenarios") or []):
+        if sc["name"] in seen:
+            tree.err(where, "excluded_scenarios[%d]: %s listed twice" % (i, sc["name"]))
+        seen.add(sc["name"])
+    if ("distribution" in d) != os.path.isfile(h.tree.path(h.dir, "Distribution.v")):
+        tree.err(where, "Distribution.v exists exactly when distribution is given")
+    _distribution(tree, h, where)
+    for st in h.statements.values():
+        _statement(tree, h, st, where)
+    if h.project.data["language"] == "go":
+        _go_harness(tree, h, where)
+    else:
+        for i, c in enumerate(d.get("checks") or []):
+            if c["stops_with"] == "fail":
+                tree.err(where, "checks[%d]: stops_with: fail is t.Fatal, t.Error or t.Fail in a Go fuzz test" % i)
+    kinds = {(s.kind, tuple(s.data["builds"])) for s in h.statements.values()}
+    for s in h.statements.values():
+        if s.kind in ("bound", "decidability") and ("agreement", tuple(s.data["builds"])) not in kinds:
+            tree.err(where, "%s: a bound or decidability statement goes with its pair's agreement statement"
+                     % s.name)
+    # A harness that publishes a build has a statement for `oft check` to check, or has withdrawn every one, on purpose
+    # and with a reason: plan leaves such a harness out of every check, so a withheld statement must not be all it has.
+    # A whole program is a part of the plan with no statement too (keys.wanted), so it may hold none.
+    statuses = {s.data.get("status") for s in h.statements.values()}
+    if h.builds() and not whole and not any(s.rendered() for s in h.statements.values()) \
+            and statuses != {"withdrawn"}:
+        tree.err(where, "publishes a build, but every statement is withheld, so Statements.v carries none and no check "
+                        "checks it: withhold the builds too, or withdraw the statements")
+
+
+def _sources(tree, h, where):
+    """A fuzz target's source, its checks and its rejects: what it names of the source of the code its driver calls (a
+    whole program has none of them, facts.harness_fields)."""
+    d = h.data
     # sources: listed files exist, nothing unlisted, pending means none
     src = d["source"]
     held = src.get("pending")
@@ -584,75 +688,6 @@ def _harness(tree, h):
                 tree.err(where, "checks[%d]: %s goes with stops_with: exit, and only there" % (i, k))
         if c["live"] == "code" and c["stops_with"] != "trap":
             tree.err(where, "checks[%d]: live: code goes with stops_with: trap, and only there" % i)
-    for name, s in d["statements"].items():
-        ex = s.get("exits", "any")
-        # count is a counting-mode allocation count, which can be 78 with no harness that rejects
-        if s["kind"] != "halts" or ex in ("any", "count"):
-            continue
-        if (shapes.REJECTED in ex) != bool(d.get("rejects")):
-            tree.err(where, "statements.%s: exits include %d exactly when the harness lists rejects"
-                     % (name, shapes.REJECTED))
-    if ("commit" in d["library"]) == ("archive_sha256" in d["library"]):
-        tree.err(where, "library names exactly one of commit and archive_sha256")
-    for b, rec in d["builds"].items():
-        if rec["file"] != names.build_file(h.name, b):
-            tree.err(where, "builds.%s.file must be %s" % (b, names.build_file(h.name, b)))
-    _classifier_images(tree, h, where)
-    for f in d.get("model_gap", []):
-        if f not in PB["features"]:
-            tree.err(where, "unknown model_gap feature %r" % f)
-    for b, rec in d["builds"].items():
-        if not rec.get("withheld") and not all(k in rec for k in ("bytes", "sha256", "segments")):
-            tree.err(where, "builds.%s: a published build has bytes, sha256 and segments" % b)
-        un = rec.get("uninstrumented") or []
-        if un and rec.get("withheld"):
-            tree.err(where, "builds.%s: a withheld build shows no detail, so no uninstrumented list" % b)
-        seen = set()
-        for i, u in enumerate(un):
-            k = (u["name"], u["kind"], u.get("source"), u.get("sha256"))
-            if k in seen:
-                tree.err(where, "builds.%s.uninstrumented[%d]: %s listed twice" % (b, i, u["name"]))
-            seen.add(k)
-            if u["kind"] in ("assembly", "fortran") and "source" not in u:
-                tree.err(where, "builds.%s.uninstrumented[%d]: a library member names its source file" % (b, i))
-    dev = d.get("deviation")
-    if dev is not None:
-        if set(dev["sanitizer"]) != set(d["builds"]):
-            tree.err(where, "deviation.sanitizer names the builds %s, but builds names %s"
-                     % (", ".join(sorted(dev["sanitizer"])), ", ".join(sorted(d["builds"]))))
-        if dev["library_commit"] != d["library"].get("commit"):
-            tree.err(where, "deviation.library_commit is %s, but library.commit is %s"
-                     % (dev["library_commit"], d["library"].get("commit", "absent")))
-    if d.get("debug_additions") and not (dev and (dev["enable_debug"] or dev["unittests"])):
-        tree.err(where, "debug_additions: only a harness whose deviation.enable_debug or deviation.unittests is true "
-                        "lists them")
-    seen = set()
-    for i, sc in enumerate(d.get("excluded_scenarios") or []):
-        if sc["name"] in seen:
-            tree.err(where, "excluded_scenarios[%d]: %s listed twice" % (i, sc["name"]))
-        seen.add(sc["name"])
-    if ("distribution" in d) != os.path.isfile(h.tree.path(h.dir, "Distribution.v")):
-        tree.err(where, "Distribution.v exists exactly when distribution is given")
-    _distribution(tree, h, where)
-    for st in h.statements.values():
-        _statement(tree, h, st, where)
-    if h.project.data["language"] == "go":
-        _go_harness(tree, h, where)
-    else:
-        for i, c in enumerate(d["checks"]):
-            if c["stops_with"] == "fail":
-                tree.err(where, "checks[%d]: stops_with: fail is t.Fatal, t.Error or t.Fail in a Go fuzz test" % i)
-    kinds = {(s.kind, tuple(s.data["builds"])) for s in h.statements.values()}
-    for s in h.statements.values():
-        if s.kind in ("bound", "decidability") and ("agreement", tuple(s.data["builds"])) not in kinds:
-            tree.err(where, "%s: a bound or decidability statement goes with its pair's agreement statement"
-                     % s.name)
-    # A harness that publishes a build has a statement for `oft check` to check, or has withdrawn every one, on purpose
-    # and with a reason: plan leaves such a harness out of every check, so a withheld statement must not be all it has.
-    statuses = {s.data.get("status") for s in h.statements.values()}
-    if h.builds() and not any(s.rendered() for s in h.statements.values()) and statuses != {"withdrawn"}:
-        tree.err(where, "publishes a build, but every statement is withheld, so Statements.v carries none and no check "
-                        "checks it: withhold the builds too, or withdraw the statements")
 
 
 # the stops a Go check can have: a panic, t.Fatal/t.Error/t.Fail, os.Exit, or none (the C, C++ and Python kinds name
@@ -674,7 +709,7 @@ def _go_harness(tree, h, where):
                  % names.DSL_ENTRY)
     for b in sorted(set(h.data["builds"]) - {"plain"}):
         tree.err(where, "builds.%s: a Go fuzz target has only the plain build" % b)
-    for i, c in enumerate(h.data["checks"]):
+    for i, c in enumerate(h.data.get("checks") or []):
         if c["stops_with"] not in GO_STOPS:
             tree.err(where, "checks[%d]: a Go check stops with one of %s, not %s"
                      % (i, ", ".join(GO_STOPS), c["stops_with"]))
@@ -807,7 +842,7 @@ def _has_no_patches(h):
     upstream file unmodified.  An absent count is unknown, so not none."""
     p = h.project.data
     return ((p.get("library") or {}).get("patch_count") == 0 and not p.get("patches")
-            and h.data["source"].get("modified") is False)
+            and (h.data.get("source") or {}).get("modified") is False)
 
 
 def _classifier_statement(tree, h, st, w):
@@ -860,17 +895,60 @@ def _classifier_shapes_copy(tree):
                  "that text (rules.LPS_CLASSIFIER_NAMES_COPY)" % LPS_CLASSIFIER_NAMES_COPY["commit"][:12])
 
 
+# The words of an until-stopped statement's findings (shapes.UNTIL_STOPPED; OSSV-976's kind doc, section 3), beside
+# shapes.UNTIL_STOPPED_PROPERTY.
+UNTIL_STOPPED_FUZZ_TARGET = (
+    "an until-stopped statement is a whole program's (whole_program: true in harness.yaml), about the model its proof "
+    "library names: a fuzz target has none")
+UNTIL_STOPPED_NO_MODEL = (
+    "an until-stopped statement states a property of the model %s, which the unit's proof library names in %s, and "
+    "this unit names none")
+UNTIL_STOPPED_THEORY = (
+    "property is %s: it names a definition of a module of the model %s, which the unit's dependency file names, so it "
+    "is %s.<module>.<definition>")
+UNTIL_STOPPED_UNDEFINED = "%s names %s, which the unit's %s does not define (Definition %s)"
+# where an until-stopped statement's assumes and also are defined: each a Definition of the unit's shape/<module>.v
+UNTIL_STOPPED_MODULES = (("assumes", "TrustBase"), ("also", "Shape"))
+
+
+def _until_stopped(tree, h, st, w):
+    """An until-stopped statement (shapes.UNTIL_STOPPED) is a whole program's whose proof library names the model,
+    dependencies.MODEL, in its dependency file; its property is a definition of a module of the model's theory; each
+    name of its assumes is a Definition of the unit's shape/TrustBase.v, and each of its also one of shape/Shape.v (the
+    kind doc, sections 3(a), 3(e) and 3(i) item 7).  Its one build and its reading, may-fail, are shapes.term's to
+    refuse.  Each message names the field."""
+    d = st.data
+    if not h.whole_program():
+        return tree.err(w, UNTIL_STOPPED_FUZZ_TARGET)
+    if not dependencies.names_model(h):
+        return tree.err(w, UNTIL_STOPPED_NO_MODEL % (dependencies.MODEL, dependencies.path(h.proof_lib())))
+    theory = dependencies.REGISTRY[dependencies.MODEL]["theory"]
+    segments = d.get("property", "").split(".")
+    if segments[0] != theory or len(segments) < 3:
+        tree.err(w, UNTIL_STOPPED_THEORY % (d.get("property"), dependencies.MODEL, theory))
+    for field, module in UNTIL_STOPPED_MODULES:
+        defined = h.shape_definitions(module) or set()
+        for name in d.get(field, []):
+            if name not in defined:
+                tree.err(w, UNTIL_STOPPED_UNDEFINED % (field, name, h.shape_path(module), name))
+
+
 def _statement(tree, h, st, where):
     d, w = st.data, "%s: statements.%s" % (where, st.name)
     try:
-        expect = names.statement_name(d["kind"], d["builds"], d.get("reading"), d.get("classifier"), d.get("twin"))
+        expect = names.statement_name(d["kind"], d["builds"], d.get("reading"), d.get("classifier"), d.get("twin"),
+                                      d.get("property"))
     except (KeyError, IndexError):
         return tree.err(w, "unknown builds %r" % (d["builds"],))
     except ValueError:
+        if d["kind"] == shapes.UNTIL_STOPPED:
+            return tree.err(w, shapes.UNTIL_STOPPED_PROPERTY)
         return tree.err(w, "a classifier statement names its classifier, a or b")
     held = {h.data["builds"].get(b, {}).get("withheld") for b in d["builds"]} - {None}
     if d["kind"] in shapes.CLASSIFIER_KINDS:
         held |= _classifier_statement(tree, h, st, w)
+    if d["kind"] == shapes.UNTIL_STOPPED:
+        _until_stopped(tree, h, st, w)
     if st.name != expect:
         tree.err(w, "its fields give the name %s" % expect)
     if "twin" in d:
@@ -955,6 +1033,9 @@ def witness_problems(d, harness):
     if d["kind"] in shapes.CLASSIFIER_KINDS:
         out.append("a %s statement has no witness form, so it takes no witness: a witness is a run of one build, "
                    "which shows no classifier's answer" % d["kind"])
+    elif d["kind"] == shapes.UNTIL_STOPPED:
+        out.append("an until-stopped statement has no witness form, so it takes no witness: a witness records how a "
+                   "run ends, and the statement reads the model's events of every first part of a run")
     elif d["kind"] not in WITNESS_KINDS:
         out.append("a witness is one run, which refutes no %s statement" % d["kind"])
     elif wt["outcome"] == "exit":

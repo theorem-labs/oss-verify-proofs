@@ -336,16 +336,16 @@ for VM_PR in $prs; do
   # plan.vm_evidence_units for the commit marker a release check reads).
   # Of the comments
   # that carry the marker the newest answers, since a later run of the queue check posts a later comment:
-  # --slurp hands the whole list to one jq program, so `last` is the newest of every page, not of each;
-  # the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA exported
-  # and VM_MODES as $modes.
+  # jq -s hands one jq program every page at once, so `last` is the newest of all pages, not of each;
+  # a CLI older than 2.48, such as runner_2cpu's, has no --slurp, and the CLI refuses --slurp with
+  # its own --jq, so the pages go through jq here, with HEAD_SHA exported and VM_MODES as $modes.
   # A marker for another commit, by anyone else, or not on the first line counts for nothing, and so does
   # a comment anyone else changed and a read that fails: `said` is empty then.  What is checked is the
   # comment, not the VM check it reports.
   # shellcheck disable=SC2016  # a jq program: $lines, $mode and $modes are jq's, not the shell's
   said="$(export HEAD_SHA="$VM_HEAD"
-    gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/$VM_COMMENTS?per_page=100" \
-      | jq -r --argjson modes "$VM_MODES" '
+    gh api --paginate "repos/$GITHUB_REPOSITORY/$VM_COMMENTS?per_page=100" \
+      | jq -s -r --argjson modes "$VM_MODES" '
     [ .[][] | select(.user.login == env.VM_EVIDENCE_BY and .user.type == "Bot")
       | (.body | split("\n")) as $lines
       | first($modes[]

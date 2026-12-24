@@ -19,6 +19,18 @@ code, joined by `,`, or `-` when the line table has none; a function of size 0 (
 four are `-`.  For a data object and a section, exact is the SHA-256 of its bytes, or `-` for one with no file
 contents (.bss), and masked, targets and lines are `-`.
 
+A whole program's fact (a unit whose harness.yaml says whole_program: true) is of revision 4,
+
+    # oss-fuzz-theorems/symbols/4 sha256=<the sha256 of the stripped binary>
+    <the eight columns of revision 2> TAB <object>
+
+whose ninth column is a function's object file, as lld's link map of the build (link_map) names the input section that
+holds its address: `<archive base name>(<member>)` or `<object base name>`, the build's folders left out (object_name),
+so that the functions of one name (a program's static functions of different files) are told apart, and Symbols.v
+names each of them (names.symbol_idents); a data object and a section have `-`.  write writes revision 2 for rows
+with no object, so a fuzz target's fact is what it always was.  Revision 3 is draft #2900's, which this module does
+not read.
+
 masked alone says too little: it is equal for two functions that call different functions or read different globals,
 since the call's displacement and the address halves are the bytes it zeroes.  targets holds what those zeroed
 immediates mean, so that classify.py and contracts.py see such a change (classify.py).
@@ -27,7 +39,8 @@ The addresses come from the unstripped twin's .symtab and the bytes from the str
 stripped file that is not the pinned binary, and a pair whose .text, data objects' bytes or allocated sections differ
 (but a note's bytes: each link writes its own build-id).  The line table is the text output of
 `llvm-dwarfdump --debug-line` of the unstripped twin, run in the toolchain image of release.yaml, so neither this
-module nor its tests need LLVM.
+module nor its tests need LLVM; a whole program built with no line table has none, and each of its functions' lines
+is `-`.
 
 The line fact of a build without UBSan (`oft lines`, run_lines) is here too: the sequences of the same line table that
 have a row of one of the fuzz target's own files, matched to its source copy by DWARF md5, which binary_code.py, the
@@ -51,12 +64,17 @@ from . import binary_code, elf, facts, layout, names, yamlio
 from .binary_code import b_imm, jal_imm, sx
 
 HEADER = "# oss-fuzz-theorems/symbols/2 sha256=%s"
+# the header of a fact whose rows name their object file (a whole program's), revision 4
+OBJECT_HEADER = "# oss-fuzz-theorems/symbols/4 sha256=%s"
 # the most bytes a symbol fact may hold: facts.MAX_BYTES, which facts.file_cap gives its path (no row of facts.CAPS
 # names it); test_symbols holds the two equal
 CAP = 5 << 20
-# the header of a fact this module reads: the revision it writes (HEADER, 2) and the one before it, whose rows have
-# no targets column, so that a tool of this revision reads a fact a commit before the column still has (_row)
-_HEADER = re.compile(r"# oss-fuzz-theorems/symbols/([12]) sha256=([0-9a-f]{64})")
+# the header of a fact this module reads: the revisions it writes (HEADER, 2, and OBJECT_HEADER, 4) and revision 1,
+# whose rows have no targets column, so that a tool of this revision reads a fact a commit before the column still has
+# (_row); revision 3 is draft #2900's
+_HEADER = re.compile(r"# oss-fuzz-theorems/symbols/([124]) sha256=([0-9a-f]{64})")
+# the columns of a row of each revision
+_FIELDS = {1: 7, 2: 8, 4: 9}
 _SHA = re.compile(r"[0-9a-f]{64}")
 _LINES = re.compile(r"-|[^\s,]+:[0-9]+-[0-9]+(?:,[^\s,]+:[0-9]+-[0-9]+)*")
 # the sections the linker fills with pointers, one slot each, whose place says nothing about what a slot holds:
@@ -70,12 +88,29 @@ SLOT_SECTIONS = (".got", ".got.plt", ".plt.got", ".data.rel.ro")
 KINDS = ("func", "object", "section")
 
 
-class Sym(collections.namedtuple("Sym", "name kind address size exact masked targets lines")):
+class Sym(collections.namedtuple("Sym", "name kind address size exact masked targets lines object", defaults=(None,))):
     """One row of a symbol fact: a function's, a data object's or an allocated section's name, its kind (KINDS),
     address and size, the SHA-256 of its bytes (exact; `-` for an object or section with no file contents and a
     function of size 0) and of mask() of them (masked; `-` but for a function with a size), what the immediates
     mask() zeroed point at (targets, a target_id: `-` but for a function with a size, and `-` or `?` for one of
-    those too), and its source lines (`-` but for a function with a size)."""
+    those too), its source lines (`-` but for a function with a size), and its object file (object_name): None in a
+    fact of a revision with no such column, `-` for a data object and a section, and for a function with none."""
+
+    def in_object_fact(self):
+        """Whether this row is of a fact of revision 4, which names object files (a whole program's): its object is an
+        object file or `-`, where a row of revision 1 or 2 has none (None)."""
+        return self.object is not None
+
+    def names_object(self):
+        """Whether this row names an object file: a function's row of a fact of revision 4 that the link map gave one
+        (neither None nor `-`)."""
+        return self.object not in (None, "-")
+
+
+def object_fact(rows):
+    """Whether rows ([Sym]) are a symbol fact of revision 4, which names object files: a whole program's
+    (Sym.in_object_fact)."""
+    return any(r.in_object_fact() for r in rows)
 
 
 # ------------------------------------------------------------------ masking
@@ -1308,6 +1343,115 @@ def source_lines(table, address, size):
     return ",".join("%s:%d-%d" % (name, first, last) for name, (first, last) in spans.items()) or "-"
 
 
+# lld's link map (`ld.lld -Map=FILE`): a header line, then a line for each output section (column Out), each input
+# section of it (In) and each symbol of that (Symbol), in the columns VMA, LMA, Size and Align, and the indent after
+# Align that says which of the three it is:
+#
+#              VMA              LMA     Size Align Out     In      Symbol
+#            11160            11160      104    16 .text
+#            11174            11174       20     4         a.o:(.text.dup)
+#            11174            11174       20     1                 dup
+#
+# VMA, LMA and Size are hexadecimal and Align decimal: the toy's 16-aligned c_entry prints 16, in lld 18 as in lld 20
+# (fixtures/program/README.md).  An input section is `<path>:(<section>)`, its path `<object>` or
+# `<archive>(<member>)` as the link named the file, with its folders.  The map is read as #4010's
+# changes/gateway-binary/map-check.py reads the model gateway's, by VMA and Size alone.
+MAP_HEADER = ("VMA", "LMA", "Size", "Align", "Out", "In", "Symbol")
+_MAP_LINE = re.compile(r" *([0-9a-f]+) +[0-9a-f]+ +([0-9a-f]+) +([0-9]+) ( *)(\S.*)")
+_MAP_COLUMNS = {0: "Out", 8: "In", 16: "Symbol"}
+_INPUT_SECTION = re.compile(r"(.+?):\((.+)\)")
+# an archive member's path: the archive's base name and the member are group 1
+_MEMBER = re.compile(r"(?:.*/)?([^/()]+\(.*\))")
+
+
+class InputSection(collections.namedtuple("InputSection", "address size align out path section")):
+    """An input section of a link map (link_map): its address (VMA) and size, its alignment, the output section it is
+    in (None before the map names one), the path the link gave its file, and the name of its section."""
+
+
+def link_map(text):
+    """[InputSection] of each input section with a size of the link map text, lld's `-Map` output, in its order: an
+    In line `<path>:(<section>)` (an In line of a linker script's, an assignment, is none).  ValueError, naming the
+    line, for a map with no header and a line of no column of the map."""
+    lines = text.splitlines()
+    if not lines or lines[0].split() != list(MAP_HEADER):
+        raise ValueError("line 1: not the header of lld's -Map output, %s" % " ".join(MAP_HEADER))
+    out, found = None, []
+    for no, line in enumerate(lines[1:], 2):
+        m = _MAP_LINE.fullmatch(line)
+        column = _MAP_COLUMNS.get(len(m.group(4))) if m else None
+        if column is None:
+            raise ValueError("line %d: no line of lld's -Map output: VMA, LMA and Size in hexadecimal, Align in decimal, "
+                             "then an output section, an input section or a symbol at the indent of its column" % no)
+        if column == "Out":
+            out = m.group(5)
+            continue
+        held = _INPUT_SECTION.fullmatch(m.group(5)) if column == "In" else None
+        if held and int(m.group(2), 16):
+            found.append(InputSection(int(m.group(1), 16), int(m.group(2), 16), int(m.group(3)), out, held.group(1),
+                                      held.group(2)))
+    return found
+
+
+def objects_of(functions, inputs):
+    """The InputSection of inputs (link_map) that holds each of functions, [(name, address)], in their order: the one
+    whose [address, address + size) holds its address, so that a function of size 0 at the start of an input section
+    (musl's _start) takes that section, and none at its end.  ValueError, naming them, for the functions no input
+    section holds, and for those two hold (input sections whose addresses overlap)."""
+    spans = sorted(inputs, key=lambda s: (s.address, s.size))
+    starts, reach, end = [s.address for s in spans], [], 0
+    for s in spans:
+        end = max(end, s.address + s.size)
+        reach.append(end)
+    out, missing, twice = [], [], []
+    for name, address in functions:
+        held, i = [], bisect.bisect_right(starts, address) - 1
+        while i >= 0 and reach[i] > address:
+            if address < spans[i].address + spans[i].size:
+                held.append(spans[i])
+            i -= 1
+        if len(held) == 1:
+            out.append(held[0])
+        elif held:
+            twice.append("%s at 0x%x (%s)" % (name, address, " and ".join("%s:(%s)" % (s.path, s.section)
+                                                                          for s in held)))
+        else:
+            missing.append("%s at 0x%x" % (name, address))
+    if missing:
+        raise ValueError("no input section of the link map holds %s" % ", ".join(missing))
+    if twice:
+        raise ValueError("two input sections of the link map hold %s" % ", ".join(twice))
+    return out
+
+
+def object_name(path):
+    """The object file of an input section's path (InputSection.path) as a symbol fact records it: an archive member's
+    `<archive>(<member>)` with the archive's base name, else the object's base name.  The folders are the build's
+    (out/openssl/src, /opt/musl-sysroot/usr/lib), which a rebuild in another folder or another sysroot moves, and the
+    names do not: out/openssl/src/libcrypto.a(libcrypto-lib-bss_mem.o) is libcrypto.a(libcrypto-lib-bss_mem.o)."""
+    m = _MEMBER.fullmatch(path)
+    return m.group(1) if m else posixpath.basename(path)
+
+
+def _objects(functions, allocated, text):
+    """{(name, address): object_name} of each function of functions (elf.Symbol) by the link map text, read in the
+    input sections of the binary's allocated sections (allocated, elf.Section): a debug section's input sections have
+    offsets in it for addresses, which may be those of code.  ValueError as objects_of, and, naming each with the path
+    the map gives its file, for two functions of one name whose object files have one name, which neither the fact
+    nor Symbols.v could tell apart."""
+    sections = {s.name for s in allocated}
+    funcs = [(s.name, s.address) for s in functions if s.kind == "func"]
+    held = objects_of(funcs, [s for s in link_map(text) if s.out in sections])
+    by = collections.defaultdict(dict)
+    for (name, address), s in zip(funcs, held):
+        by[name, object_name(s.path)][address] = s.path
+    same = ["%d functions named %r have one object file, %s: %s" % (len(at), name, obj, " and ".join(
+        "at 0x%x in %s" % a for a in sorted(at.items()))) for (name, obj), at in by.items() if len(at) > 1]
+    if same:
+        raise ValueError("functions of one name are told apart by their object files, but " + "; ".join(same))
+    return {f: object_name(s.path) for f, s in zip(funcs, held)}
+
+
 def locator(rows, word=None):
     """A function from an address to where it lands, `<name>:<size>+0x<offset>`: the smallest function or data
     object of rows ([Sym]) that holds it, else the function of size 0 that starts exactly there, else the section
@@ -1442,14 +1586,17 @@ def _twins(unstripped, stripped, sha256):
     return full, bare
 
 
-def read(unstripped, stripped, lines_text, sha256):
+def read(unstripped, stripped, lines_text, sha256, map_text=None):
     """[Sym] of every function and data object of the unstripped twin (elf.Elf.symbols) and every allocated section,
     by address and then name, its bytes taken from the stripped binary, which must be the one whose sha256 harness.yaml
     pins, sha256, and whose .text, data objects' bytes and allocated sections must be the twin's (a note aside: each
-    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin.  A function's
-    bytes are those of the executable section that holds it: .text, or another, such as libc++'s __lcxx_override."""
+    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin, or None for a
+    binary with no line table.  map_text, lld's link map of the build (a whole program's: link_map), gives each
+    function its object file (_objects) and each data object and section `-`, a fact of revision 4; with none, no row
+    has an object.  A function's bytes are those of the executable section that holds it: .text, or another, such as
+    libc++'s __lcxx_override."""
     full, bare = _twins(unstripped, stripped, sha256)
-    table = line_table(lines_text)
+    table = line_table(lines_text or "")
     code_of = bare.code()
     out, points = [], {}    # points: the index in out of each function row -> its mask_targets() targets
     functions = full.symbols()
@@ -1501,19 +1648,25 @@ def read(unstripped, stripped, lines_text, sha256):
     find = locator(out, word)
     for i, found in points.items():
         out[i] = out[i]._replace(targets=target_id(found, find))
+    if map_text is not None:
+        objects = _objects(functions, sections, map_text)
+        out = [s._replace(object=objects[s.name, s.address] if s.kind == "func" else "-") for s in out]
     return sorted(out, key=lambda s: (s.address, s.name))
 
 
 def _row(text, where, revision=2):
     """The Sym of one row of a symbol fact of that revision.  A row of revision 1 has no targets column: its
     function rows get `?`, the targets that are equal to nothing, since a fact written before the column says
-    nothing about what the immediates its mask zeroed point at.  Only revision 2 is ever written (write)."""
+    nothing about what the immediates its mask zeroed point at.  A row of revision 4 has a ninth column, the object
+    file of a function (object_name) or `-`, which a data object and a section always have; a row of revision 1 or 2
+    has no object (None).  Only revisions 2 and 4 are ever written (write)."""
     fields = text.split("\t")
-    want = 8 if revision == 2 else 7
+    want = _FIELDS[revision]
     if len(fields) != want:
         raise ValueError("%s: %d fields, not %d" % (where, len(fields), want))
     if revision == 1:
         fields = fields[:6] + ["?" if fields[1] == "func" and fields[3] != "0" else "-"] + fields[6:]
+    object_ = fields.pop() if revision == 4 else None
     name, kind, address, size, exact, masked, targets, lines = fields
     if not re.fullmatch(r"\S+", name):
         raise ValueError("%s: the name %r is empty or holds a space" % (where, name))
@@ -1543,18 +1696,27 @@ def _row(text, where, revision=2):
             raise ValueError("%s: the targets %r are neither a sha256 nor - nor ?" % (where, targets))
         if not _LINES.fullmatch(lines):
             raise ValueError("%s: the lines %r are neither - nor <file>:<first>-<last>, joined by ," % (where, lines))
-    return Sym(name, kind, int(address, 16), int(size), exact, masked, targets, lines)
+    if object_ is not None:
+        if not re.fullmatch(r"\S+", object_):
+            raise ValueError("%s: the object %r is empty or holds a space" % (where, object_))
+        if kind != "func" and object_ != "-":
+            raise ValueError("%s: the %s has no object file, but %r is not -" % (where, kind, object_))
+    return Sym(name, kind, int(address, 16), int(size), exact, masked, targets, lines, object_)
 
 
 def write(path, syms, stripped_sha256):
-    """Write the symbol fact of syms, read from the stripped binary whose sha256 is stripped_sha256, at path; a row
-    that load would refuse is refused instead."""
+    """Write the symbol fact of syms, read from the stripped binary whose sha256 is stripped_sha256, at path: of
+    revision 4 when a row has an object (read was given a link map: a whole program's), where a row with none has `-`,
+    and else of revision 2, the form of each fact before revision 4, byte for byte.  A row that load would refuse is
+    refused instead."""
     if not _SHA.fullmatch(stripped_sha256):
         raise ValueError("%r is not a sha256" % stripped_sha256)
-    rows = [HEADER % stripped_sha256]
+    revision = 4 if object_fact(syms) else 2
+    rows = [(OBJECT_HEADER if revision == 4 else HEADER) % stripped_sha256]
     for s in syms:
-        row = "\t".join((s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.targets, s.lines))
-        _row(row, "the row of %r" % s.name)
+        fields = (s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.targets, s.lines)
+        row = "\t".join(fields + ((s.object if s.in_object_fact() else "-",) if revision == 4 else ()))
+        _row(row, "the row of %r" % s.name, revision)
         rows.append(row)
     text = "\n".join(rows) + "\n"
     if len(text.encode("utf-8")) > CAP:
@@ -1572,8 +1734,8 @@ def load(path):
 
 
 def parse(text):
-    """(stripped sha256, [Sym]) of the text of a symbol fact, of the revision of its header (HEADER, and the one
-    before it, whose rows have no targets: _row); ValueError, naming the line, for one it cannot read."""
+    """(stripped sha256, [Sym]) of the text of a symbol fact, of the revision of its header (HEADER, OBJECT_HEADER, and
+    revision 1, whose rows have no targets: _row); ValueError, naming the line, for one it cannot read."""
     if not text.endswith("\n"):
         raise ValueError("it does not end with a newline")
     lines = text[:-1].split("\n")
@@ -1588,7 +1750,7 @@ def parse(text):
 # What Symbols.v defines (generate.symbols_v renders it, templates/Symbols.v.tmpl), read in one place by lint's
 # contract-literals, contracts.py and prove.py: a module per build with a symbol fact (names.BUILD_MODULE), which
 # defines s_<ident> and Size.s_<ident> for each function and data object, and, when the fact has sections, the same
-# under Sec for each section, by the identifiers names.symbol_idents gives their names.
+# under Sec for each section, by the identifiers names.symbol_idents gives the rows.
 
 # the paths after Symbols.<Build> that name a module, not a definition: the build's module, Size, Sec and Sec.Size
 MODULES = ("", "Size", "Sec", "Sec.Size")
@@ -1607,12 +1769,19 @@ class Table(collections.namedtuple("Table", "functions sections modules")):
 
 
 def table(rows):
-    """The Table of a build whose symbol fact is rows ([Sym]).  A name two or more rows share has no identifier
-    (names.rocq_idents); ValueError as names.symbol_idents."""
-    idents, sections = names.symbol_idents(rows)
-    return Table({idents[r.name]: r for r in rows if r.kind != "section" and r.name in idents},
-                 {sections[r.name]: r for r in rows if r.kind == "section" and r.name in sections},
+    """The Table of a build whose symbol fact is rows ([Sym]), by the identifier names.symbol_idents gives each row: a
+    name two or more rows share has none, but where a whole program's fact gives functions of one name their object
+    files, each of them has its own; ValueError as names.symbol_idents."""
+    named = [(i, r) for i, r in zip(names.symbol_idents(rows), rows) if i is not None]
+    return Table({i: r for i, r in named if r.kind != "section"}, {i: r for i, r in named if r.kind == "section"},
                  frozenset(MODULES if any(r.kind == "section" for r in rows) else MODULES[:2]))
+
+
+def label(row):
+    """The name a work key and a report give a row (a Sym) of its build (contracts.py, prove.py): its name, and for a
+    function a whole program's fact gives an object file, `<name>@<object>`, since there functions of one name are told
+    apart by their object files, as Symbols.v tells them apart (names.symbol_idents)."""
+    return "%s@%s" % (row.name, row.object) if row.names_object() else row.name
 
 
 def paths(ident, section):
@@ -1657,7 +1826,7 @@ def defines(tab, path):
 
 
 def _published(root, harness, build, fact):
-    """(the statement folder of the fuzz target harness, <project>/<harness>, and the path of the fact of the build,
+    """(the statement folder of the unit harness, <project>/<harness>, and the path of the fact of the build,
     each relative to root; the build's pinned sha256; harness.yaml's data), for `oft symbols` and `oft lines`: fact is
     layout.symbol_fact or layout.line_fact.  ValueError for a unit with no harness.yaml, or a build its harness.yaml
     publishes with no sha256."""
@@ -1679,13 +1848,27 @@ def _read_text(path):
         return f.read()
 
 
-def run(root, unstripped, stripped, lines, harness, build, out):
+def run(root, unstripped, stripped, lines, harness, build, out, map_path=None):
     """`oft symbols`: write the build's symbol fact (layout.symbol_fact) from its unstripped twin, its stripped binary,
-    which must be the one harness.yaml pins, and the `llvm-dwarfdump --debug-line` output of the twin; what it did, or
-    why it refused, goes to out.  The exit status."""
+    which must be the one harness.yaml pins, the `llvm-dwarfdump --debug-line` output of the twin at the path lines
+    (None: the binary has no line table, which only a whole program may say), and lld's link map at map_path, which a
+    whole program (harness.yaml's whole_program: true) needs, so that its fact names each function's object file, and
+    a fuzz target, whose fact stays revision 2, refuses; what it did, or why it refused, goes to out.  The exit
+    status."""
     try:
-        _, rel, pin, _ = _published(root, harness, build, layout.symbol_fact)
-        syms = read(unstripped, stripped, _read_text(lines), pin)
+        _, rel, pin, data = _published(root, harness, build, layout.symbol_fact)
+        if facts.is_whole_program(data):
+            if map_path is None:
+                raise ValueError("projects/%s is a whole program: its symbol fact needs the link map that gives each "
+                                 "function its object file (--map)" % harness)
+        elif map_path is not None:
+            raise ValueError("projects/%s is a fuzz target: it takes no link map (--map): its symbol fact names no "
+                             "object file" % harness)
+        elif lines is None:
+            raise ValueError("projects/%s is a fuzz target: it needs the line table of its unstripped twin (--lines)"
+                             % harness)
+        syms = read(unstripped, stripped, None if lines is None else _read_text(lines), pin,
+                    None if map_path is None else facts.read(map_path))
         write(os.path.join(root, rel), syms, pin)
     except (OSError, ValueError) as e:
         print("FAIL oft symbols: %s" % e, file=out)
@@ -1790,7 +1973,7 @@ def read_lines(unstripped, stripped, lines_text, sha256, build, source_dir):
     sequences = line_sequences(lines_text, own)
     if not sequences:
         raise ValueError("the line table has no row of a file whose md5 is that of a copy under source/ (%s): the "
-                         "fuzz target's own files cannot be told" % (", ".join(sorted(own.values())) or "none"))
+                         "unit's own files cannot be told" % (", ".join(sorted(own.values())) or "none"))
     lo, hi = bare.text_addr, bare.text_addr + len(bare.text)
     kept = [s for s in sequences if any(lo <= r.address < hi for r in s.rows)]
     asan = None

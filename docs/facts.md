@@ -115,7 +115,7 @@ looks for no other form.
 | `source` | the copy of the fuzz target in `source/`, exactly as it was built: where it came from (`from`), whether it differs from that file (`modified`), its licence; `pending` when the copy is not in this release yet |
 | `library` | as in project.yaml, for this harness's builds |
 | `modifications` | how this program differs from what OSS-Fuzz runs, or, for a fuzz target OSS-Fuzz does not run (an `oss-verify` target, or an `upstream` one of a project OSS-Fuzz does not have), from a libFuzzer build of that fuzz target |
-| `builds` | the builds (four for most harnesses; some have two). A published build has `bytes`, `sha256`, `segments` (how many files each loadable segment's memory image is split into when it is generated; `images/dune` lists them) and `uninstrumented` (the code linked into it that no sanitizer instruments). A withheld build has only its file name and `withheld`, the reason |
+| `builds` | the builds (four for most harnesses, two for some, and one, `plain`, for a whole program). A published build has `bytes`, `sha256`, `segments` (how many files each loadable segment's memory image is split into when it is generated; `images/dune` lists them) and `uninstrumented` (the code linked into it that no sanitizer instruments). A withheld build has only its file name and `withheld`, the reason |
 | `licence` | the SPDX expression of the binaries, or `NOASSERTION` while it is not recorded |
 | `checks` | each check recorded for the harness beyond not crashing (below). The record is not complete yet: some harnesses with proofs make checks that it does not list ([exploring.md](exploring.md)) |
 | `rejects` | each place where the fuzz target turns an input away by returning a value other than 0 or -1 (the driver's status 78), with its lines. An explicit list of halts exit statuses includes 78 exactly when the harness lists `rejects`. A counting twin allows 78 as a count, and `exits: any` allows every status ([statements.md](statements.md#halting-build_halts-build_halts_may_fail)) |
@@ -129,6 +129,64 @@ looks for no other form.
 | `debug_additions` | the functions that the harness calls and that only the debug configuration (`ENABLE_DEBUG` with `UNITTESTS`) makes callable from outside their file: a `UNITTEST` definition, which is `static` unless `UNITTESTS` is defined, or a definition that only `ENABLE_DEBUG` (`DEBUGBUILD`) compiles. Optional. Each entry has a `function` (its C name) and a `source` (the file of the library that defines it, as a path from the top of the library's tree at `library.commit`, for example `lib/bufq.c`). A harness lists them only when `deviation.enable_debug` or `deviation.unittests` is true |
 | `statements` | the statements (below) |
 | `semantics`, `images` | the fuzz target's own model and checker, in place of its project's (project.yaml's own, else release.yaml's), in project.yaml's form (above): both blocks or neither, as the last two top-level entries of the file ([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)). The fingerprints of the fuzz target's statements hash this `semantics.version`. A release keeps the two blocks of each `harness.yaml` that it publishes, while their model commit is public ([checking.md](checking.md#a-release-with-units-at-several-models)). Absent for most fuzz targets |
+| `whole_program` | `true` when the unit is a whole program, a program with no fuzz driver ("A whole program", below). Absent for a fuzz target |
+
+### A whole program
+
+A whole program is a unit that is a program of its own, such as the model
+gateway's binary. No fuzz driver reads its input, and nothing calls into it.
+`whole_program: true` in its `harness.yaml` marks it. Each rule that only a
+fuzz target needs reads this mark, so no rule of a fuzz target changes. This
+table gives what each field is to a fuzz target and to a whole program
+(`WHOLE_PROGRAM_FIELDS` in [tools/oft/facts.py](../tools/oft/facts.py)). The
+facts refuse a field that the table refuses, and a missing field that the
+table requires.
+
+| field | fuzz target | whole program |
+|---|---|---|
+| `schema`, `project`, `harness`, `rocq`, `summary`, `library`, `licence` | required | required |
+| `origin` | required | required, and only `oss-verify`: OSS Verify's port builds every whole program |
+| `builds` | required | required, and only `plain` |
+| `builds.<build>.file` | `<harness>.<build>` | the program's own file name: letters, digits, `.`, `_`, `+` and `-`, with no `.` first |
+| `builds.<build>.uninstrumented` | optional | optional, with no entry of kind `driver` |
+| `entry`, `source`, `modifications`, `checks` | required (`checks` may be `[]`) | refused |
+| `rejects`, `failure_handlers`, `distribution`, `classifiers`, `originals`, `excluded_scenarios`, `debug_additions` | optional | refused |
+| `model_gap`, `deviation`, `semantics`, `images` | optional | optional |
+| `deviation.harness_origin` | required in `deviation` | refused |
+| `statements` | required | optional: absent is no statement |
+| `instance` and `binds_checks` of a statement | optional | refused |
+| `whole_program` | absent | `true` |
+
+For a fuzz target of a project that `shapes.REQUIRED` names, lint requires
+`deviation` and the `instance` of each statement. For a whole program, it
+requires neither. A whole program's halts statement does not allow status 78
+in a finite exit set: 78 is the driver's status for an input that a fuzz
+target turns away.
+
+A whole program is private. Lint (its rule `whole-program-private`) refuses
+`whole_program: true` in a project whose `project.yaml` does not say
+`release: private`, because no public release takes a whole program yet:
+
+- `oft lint --release` wants all four builds of a public unit.
+- `tools/publish/release_pins.py` wants the file of each build named
+  `<harness>.<build>`.
+- The release cut removes `dev/gateway-model/`, so a public unit that reads
+  the model cannot compile in a release.
+
+`oft lint --release` takes the one `plain` build of a whole program of a
+`release: private` project.
+
+A whole program may hold no statement. `oft generate` then renders its
+`Images.v`, `images/dune`, `dune` and `README.md`, and its `Symbols.v` when it
+has a symbol fact, but no `Statements.v`. The plan still gives it a build
+part, and `oft check` builds its images and its `Symbols.v`
+([checking.md](checking.md#a-whole-program)).
+
+Its symbol fact is of revision 4
+([below](#projectsprojectharnesssymbolsbuildtsv)). Its proof library may hold
+a list of top lemmas, `top-lemmas.txt`, and a dependency file,
+`dependencies.yaml` ([below](#a-whole-programs-proof-library)). It may hold
+`until-stopped` statements ([below](#an-until-stopped-statement)).
 
 ### A check
 
@@ -1016,23 +1074,26 @@ finding holds it (`facts.hold`).
 
 | field | meaning |
 |---|---|
-| `kind` | `halts`, `agreement`, `bound` (disagrees at most *b*), `decidability`, or a classifier statement: `classifier-total`, `classifier-sound`, `classifier-maybe` or `classifier-bound` ([statements.md](statements.md#classifier-statements-_ca_total-_cb_total-_ca_sound-_cb_sound-_maybe_good-_maybe_diff-_bound_good-_bound_diff)) |
+| `kind` | `halts`, `agreement`, `bound` (disagrees at most *b*), `decidability`, a classifier statement: `classifier-total`, `classifier-sound`, `classifier-maybe` or `classifier-bound` ([statements.md](statements.md#classifier-statements-_ca_total-_cb_total-_ca_sound-_cb_sound-_maybe_good-_maybe_diff-_bound_good-_bound_diff)), or `until-stopped`, a whole program's statement about runs that go on until something stops them ("An `until-stopped` statement", below) |
 | `classifier` | classifier statements only: `a` or `b`, the program of `classifiers.<build>` it names |
 | `originals` | `classifier-sound` only, required there: `unpatched` (name harness.yaml's `originals`) or `published` (name the published builds; allowed only where project.yaml gives `library.patch_count` 0 and lists no patches, and `source.modified` is false) |
-| `builds` | the build it is about; for a pair statement, `plain` and the sanitizer build |
-| `reading` | what the environment may refuse. `budget` (halts only): only what the process's state forces, for example a memory request past the budget or an open of a missing file. `may-fail`: every kind of call that LPS lets fail, at any time. `alloc-forced-only`: the same, except that a memory request fails only when the budget is spent or no address range is free |
+| `builds` | the build it is about: for a pair statement, `plain` and the sanitizer build, and for an `until-stopped` statement, one build |
+| `reading` | what the environment may refuse. `budget` (halts only): only what the process's state forces, for example a memory request past the budget or an open of a missing file. `may-fail`: every kind of call that LPS lets fail, at any time. `alloc-forced-only`: the same, except that a memory request fails only when the budget is spent or no address range is free. An `until-stopped` statement is read `may-fail` |
 | `exits` | the allowed statuses of a halts statement. `any` allows every status. The explicit lists are `[0, 2]`, `[0, 2, 78]` for a harness that lists `rejects`, and `[0, 2, 3]` for a DSL fuzz target with entry `target_run` and reading `budget`. The last list covers inputs outside counting mode and requires a counting twin. Only that twin uses `count`, which allows 0 through 251 inclusive on inputs that request counting mode. |
 | `budgets` | agreement only: `standard` (16 GiB for the plain build) or `asan` (2 GiB); absent when project.yaml `budgets.agrees` sets a pair for the statement's sanitizer |
 | `abort` | agreement only: `signal` when `abort()` is read as death by SIGABRT rather than as a step that LPS does not interpret; the statement forbids it either way |
 | `machine` | `rv64gc` when the process is told its machine has no vector unit |
 | `twin` | how a second statement differs from its first. `any-exit` adds `_any_exit` to the name of a halts statement with the same build and reading and allows every status. `alloc-forced-only` adds `_alloc_forced_only` to the name of a `may-fail` agreement for the same build pair and changes its reading. `counting` adds `_counting` to the name of a halts statement with `exits: [0, 2, 3]` and covers inputs that request counting mode. Both halves are required. [Twins](statements.md#twins-build_halts_any_exit-build_agrees_alloc_forced_only-build_halts_counting) |
-| `binds_checks` | halts only: whether a check of the harness that ends the process when it fails is excluded by this statement, so that a proof of the statement proves the check. A check binds only as "Failure handlers" above says |
+| `binds_checks` | halts only: whether a check of the harness that ends the process when it fails is excluded by this statement, so that a proof of the statement proves the check. A check binds only as "Failure handlers" above says. A whole program's statement takes none |
+| `property` | `until-stopped` only, required there: the property of the model that the run's events meet, a definition of a module of the model's theory, `GatewayModel.<module>.<definition>` |
+| `assumes` | `until-stopped` only: the parts of the trust base that the statement assumes, each the name of a `Definition` of the unit's `shape/TrustBase.v`. Absent for none |
+| `also` | `until-stopped` only: the other conjuncts that the statement states, in order, each the name of a `Definition` of the unit's `shape/Shape.v`. Absent for none |
 | `status` | the exported status; `proved`, `refuted` and `counterexample` are derived, never written |
 | `basis`, `reason` | why a statement is suspected false (`basis` is always `reading`). A withdrawn statement also has a `reason` |
-| `witness` | the run that shows a statement false (witnessed): the build, the input file (its bytes in hex, or its size and SHA-256), the memory request refused (which call, its position k in the run, counted as below, and its size; absent when nothing was refused), how the build ended (a signal, or an exit with a status the statement does not allow), and what ran it. A classifier statement takes no witness: a witness is a run of one build, which shows no classifier's answer |
+| `witness` | the run that shows a statement false (witnessed): the build, the input file (its bytes in hex, or its size and SHA-256), the memory request refused (which call, its position k in the run, counted as below, and its size; absent when nothing was refused), how the build ended (a signal, or an exit with a status the statement does not allow), and what ran it. A classifier statement takes no witness: a witness is a run of one build, which shows no classifier's answer. An `until-stopped` statement takes none either: a witness records how a run ends, and the statement reads the model's events of every first part of a run |
 | `gap` | for a statement "blocked by the model" when the rest of its harness is not: the feature that LPS does not cover |
 | `withheld` | why a withheld statement is withheld: `source-bundle` or `not-yet-published` |
-| `instance` | one input on which every premise of the statement is to hold. A lemma `<statement>_instance` in `proofs/lib/Instances/<statement>.v` proves that the premises hold on it, and `oft check` checks that lemma. An instance with no lemma is recorded, not yet proved, and the harness README says so. `oft check` does not check the lemma of a `withheld` or `withdrawn` statement, so the harness README says that such an instance is not proved. Optional, and a classifier statement takes none: its shapes have no instance form. It has these fields: `file` (the name of the input file in `proofs/provenance/evidence/instances/`), `sha256` (the SHA-256 of the file), `bytes` (the size of the file, from 0 to 67,108,863) and `path`. `path` is `refused-by-driver` when the driver exits with status 2 before it calls the harness, or `reaches-harness` when the driver calls the harness on the file. The input gives the program name and the input file name of the harness's `distribution` (`argv0` and `input_file`). When the harness has no `distribution`, the program name is the harness's name and the input file name is `input.bin` |
+| `instance` | one input on which every premise of the statement is to hold. A lemma `<statement>_instance` in `proofs/lib/Instances/<statement>.v` proves that the premises hold on it, and `oft check` checks that lemma. An instance with no lemma is recorded, not yet proved, and the harness README says so. `oft check` does not check the lemma of a `withheld` or `withdrawn` statement, so the harness README says that such an instance is not proved. Optional. A classifier statement and an `until-stopped` statement take none: their shapes have no instance form. No statement of a whole program takes one. It has these fields: `file` (the name of the input file in `proofs/provenance/evidence/instances/`), `sha256` (the SHA-256 of the file), `bytes` (the size of the file, from 0 to 67,108,863) and `path`. `path` is `refused-by-driver` when the driver exits with status 2 before it calls the harness, or `reaches-harness` when the driver calls the harness on the file. The input gives the program name and the input file name of the harness's `distribution` (`argv0` and `input_file`). When the harness has no `distribution`, the program name is the harness's name and the input file name is `input.bin` |
 | `revision` | the statement's revision, 1 unless its meaning changed ([versioning.md](versioning.md)) |
 
 A witness's position k counts only these calls of the run, in order:
@@ -1073,6 +1134,128 @@ witness does not record. A witness that ends in an exit is for a halts
 statement whose exit set leaves out its status. For either half of a counting
 split, the witness gives its input bytes in `input_hex` so lint can check the
 counting bit. `oft lint` refuses a witness from the other half.
+
+### An `until-stopped` statement
+
+A program such as a server runs until something stops it, so a halts
+statement, which says that every run ends, does not hold of it. An
+`until-stopped` statement says what each run does while it runs
+([statements.md](statements.md#build_until_stopped_p)). Only a whole program
+whose proof library names the model, `dev/gateway-model`, in its dependency
+file `proofs/lib/dependencies.yaml` may hold one
+([below](#a-whole-programs-proof-library)).
+
+- `property` names a definition of the model, for example
+  `GatewayModel.TraceProps.P_deadline`. Its first segment is `GatewayModel`,
+  the theory of the model, and a module and a definition follow it. Rocq
+  checks its type when `Statements.v` compiles.
+- Each name of `assumes` is a `Definition` of the unit's `shape/TrustBase.v`.
+- Each name of `also` is a `Definition` of the unit's `shape/Shape.v`.
+- `builds` names one build, and `reading` is `may-fail`.
+- It takes no `exits`, `budgets`, `abort`, `machine`, `twin`, `classifier`,
+  `originals`, `binds_checks`, `instance` or `witness`.
+
+Lint (its rule `schema`) refuses a statement that breaks one of these rules.
+The name of the statement is `<build>_until_stopped_<p>`. `<p>` is the last
+segment of `property`, without a leading `P_`, in lower case:
+`GatewayModel.TraceProps.P_deadline` gives `plain_until_stopped_deadline`.
+
+The shape of the statement is in the unit's shape files, the Rocq files
+`shape/*.v` of its statement folder (`projects/<project>/<harness>/shape/`).
+A person writes them. `Shape.v` defines `until_stopped`, the shape that each
+statement applies, and each name of `also`. `TrustBase.v` defines each name
+of `assumes`. A shape file is a fact (class `facts` in
+[tools/oft/paths.py](../tools/oft/paths.py)), so only a release pull request
+changes one. Lint (its rule `paths`) allows shape files only in a whole
+program whose dependency file names the model, with or without an
+`until-stopped` statement. Lint (its rule `proofs`) scans each shape file as
+a proof file, so a shape file declares no axiom, writes no file, declares no
+ML module and changes no load path. `oft check` compiles each shape file of
+such a unit, also when no statement reads it. The build key of the unit holds
+them, with the rest of its statement folder. The fingerprint of each
+`until-stopped` statement hashes the code of each shape file of its unit and
+of each `.v` file of the model's theories ([versioning.md](versioning.md)).
+
+## `projects/<project>/<harness>/symbols/<build>.tsv`
+
+The symbol fact of a published build. `oft symbols` writes it
+([tools/oft/README.md](../tools/oft/README.md), `./oft symbols`), and
+`oft generate` renders the build's module of `Symbols.v` from it. Its first
+line names its revision and the SHA-256 of the stripped binary that
+`harness.yaml` pins for the build. Then it has one row for each function, each
+data object with a size and each allocated section of the build, in columns
+that tabs separate.
+
+- Revision 2 has eight columns: `name`, `kind` (`func`, `object` or
+  `section`), `address`, `size`, `exact`, `masked`, `targets` and `lines`.
+  The docstring of [tools/oft/symbols.py](../tools/oft/symbols.py) says what
+  each one holds. A fuzz target's fact is of revision 2.
+- Revision 4 adds a ninth column, `object`. A whole program's fact is of
+  revision 4, and no other unit's fact is.
+
+`object` is the object file of a function: the file of the input section that
+holds the function's address in lld's link map of the build, which
+`oft symbols --map` reads. The fact keeps the base name of the file and drops
+its folders. An archive member is `<archive>(<member>)`, for example
+`libcrypto.a(libcrypto-lib-bss_mem.o)`, and an object file is its base name,
+for example `a.o`. A rebuild in another folder or with another sysroot moves
+the folders, and it does not change these names. A data object and a section
+have `-`. In a revision 4 fact, each function whose name another function of
+the build has names its object file, and no two of them name one file. So
+`Symbols.v` gives an identifier to each function whose name other functions
+share ([proving.md](proving.md#what-a-proof-may-use)).
+
+`oft generate` and lint (its rule `schema`) refuse a fact of revision 4 of a
+fuzz target, a fact of an older revision of a whole program, and a revision 4
+fact that does not tell two functions of one name apart. When the build of a
+whole program has no line table, each function has `-` in `lines`.
+
+## A whole program's proof library
+
+A whole program's proof library is `projects/<project>/<harness>/proofs/lib/`
+(`proofs/<project>/<harness>/lib/` in the old layout). Beside its Rocq files,
+it may hold two files that a person writes. Each is class `contrib`, so a
+proof pull request may change it.
+
+`top-lemmas.txt` lists the top lemmas of the library. `oft check` compiles each
+one and audits its axioms, whether the unit has statements or not
+([checking.md](checking.md#a-whole-programs-top-lemmas)). For example:
+
+    # the top lemmas of this library
+    Closed.oss980_closed
+
+- Each line names one lemma as `<module>.<lemma>`. The module is the path of
+  a file of the library, with `.` for `/` and with no `.v`: `Closed` for
+  `lib/Closed.v`, `Mem.Heap` for `lib/Mem/Heap.v`. That file defines the
+  lemma.
+- A line whose first character other than a blank is `#` is a comment. A
+  blank line names nothing.
+- Each line is UTF-8 text, each name has that form, and no name is in the
+  list twice.
+- An empty list names no lemma.
+
+Lint (its rule `top-lemmas`) requires the list in a whole program's proof
+library, and refuses it in a fuzz target's. A unit with no proof library needs
+no list.
+
+`dependencies.yaml` names the dependencies that the proofs of the unit read:
+
+    schema: oss-fuzz-theorems/dependencies/1
+    dependencies: [dev/gateway-model]
+
+- The only dependency is `dev/gateway-model`, the model gateway's formal
+  model. Its theory is `GatewayModel`, the Rocq files of
+  `dev/gateway-model/theories/`. A closed table in code, `REGISTRY` of
+  [tools/oft/dependencies.py](../tools/oft/dependencies.py), gives each path
+  that the file may name.
+- The file holds these two keys and nothing else, and it names no path twice.
+- Only a whole program's library has one (lint's rule `dependencies`).
+
+The proof library and the proofs of a unit whose file names the model get the
+theory `GatewayModel`, and the build key of the unit holds
+`dev/gateway-model/theories/`
+([checking.md](checking.md#the-model-as-a-dependency)). Only such a unit may
+hold shape files and `until-stopped` statements.
 
 ## `projects/<project>/<harness>/counterexamples/<statement>/expect.yaml`
 
