@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: libtasn1/asn1_get_length_der_fuzzer/ubsan_halts
+fingerprint: 41d48418b075191da1365d41f1bd8b232e677bf8e6fea21597d6e5d1eefd2805
