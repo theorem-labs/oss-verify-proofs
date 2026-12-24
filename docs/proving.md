@@ -33,11 +33,32 @@ The fingerprint must be the statement's current one, so a proof is always of the
 statement as published. `check:` (wall time and peak memory), when present, is
 written by CI or a maintainer, never by the author. The file names no author.
 
+The proof library of a whole program ([facts.md](facts.md#a-whole-program))
+may also hold two files that are not Rocq files
+([facts.md](facts.md#a-whole-programs-proof-library)). A proof pull request
+may change both:
+
+- `proofs/lib/top-lemmas.txt` lists the top lemmas of the library, one
+  `<module>.<lemma>` on each line. `oft check` compiles each listed lemma and
+  audits its axioms, whether the unit has statements or not
+  ([checking.md](checking.md#a-whole-programs-top-lemmas)). So a lemma that no
+  proof of a statement uses yet is checked when the list names it. A whole
+  program's library must have the list, and an empty list names no lemma.
+- `proofs/lib/dependencies.yaml` names the dependencies that the proofs of the
+  unit may read. Today the one dependency is the model gateway's formal model,
+  `dev/gateway-model` (below).
+
 ## What a proof may use
 
 Only Rocq's own libraries (Corelib, Stdlib, Ltac2), the library of this
 repository, the LPS core library (`LinuxProcessSemantics`) and the libraries it
-builds on (stdpp, Flocq, rocq-read-file). A proof
+builds on (stdpp, Flocq, rocq-read-file). A proof of a whole program may also
+use the model gateway's formal model, the theory `GatewayModel` of
+`dev/gateway-model/theories/`, when the unit names the model in
+`proofs/lib/dependencies.yaml`. The `dune` files that `oft generate` renders
+for its proof library and its proofs then list `GatewayModel`
+([checking.md](checking.md#the-model-as-a-dependency)). The `dune` files of
+any other unit do not list it, so its proofs cannot load it. A proof
 may not declare an `Axiom` or `Parameter`, end in `Admitted`, admit an
 obligation (`Admit Obligations`), declare an axiom another way (`Declare
 Instance`, `Declare Module`, or a `Variable`, `Hypothesis` or `Context` outside
@@ -100,20 +121,47 @@ comment does not allow another primitive. To add one, change the list in the
 same pull request and say there why the primitive cannot depend on time or
 on the machine.
 
-A contract file of a fuzz target with a symbol fact (`<fn>_c.v` under
+A contract file of a unit with a symbol fact (`<fn>_c.v` under
 `lib/Prog/`, `lib/U/Prog/`, `lib/A/Prog/` or `lib/B/Prog/` of its proofs
-folder) names each function, data object and section from the fuzz target's
+folder) names each function, data object and section from the unit's
 `Symbols.v` ([facts.md](facts.md)): a function or a data object as
 `Symbols.<Build>.s_<name>`, a section as `Symbols.<Build>.Sec.s_<name>` (the
 name less its leading `.`), and data inside one as that and an offset; never by
 its address, so that a rebuild that moves it changes `Symbols.v` and not the
 contract. `oft lint` (its `contract-literals` rule) refuses a numeral there,
 hexadecimal or decimal (`0x132a0` and `78496` alike), outside comments and
-strings, whose value lies inside an allocated section of one of the fuzz
-target's builds, and a name that the build's `Symbols.v` does not define. A
+strings, whose value lies inside an allocated section of one of the unit's
+builds, and a name that the build's `Symbols.v` does not define. A
 numeral that no section holds (a count, a size, an offset, the image's base, a
 division's magic multiplier, a stack bound) passes, and so does one that is not
 an integer.
+
+In a fuzz target, a name that two or more functions or data objects of a build
+share has no identifier in `Symbols.v`. In a whole program, several functions
+may share a name: static functions of different files, such as musl's
+`dummy`. A whole program's symbol fact names the object file of each function
+(revision 4, [facts.md](facts.md#projectsprojectharnesssymbolsbuildtsv)). So
+`Symbols.v` gives each function whose name other functions share an identifier
+of its name and its object file, `s_<name>__<object>`, with each character of
+the object file outside `[A-Za-z0-9_]` written `_`. A name that one function
+alone has keeps `s_<name>`. Data objects and sections keep the rule of a fuzz
+target. The toy whole program of the tests
+([tools/oft/tests/fixtures/program/](../tools/oft/tests/fixtures/program/))
+has three static functions named `shared`, one in `a.o`, one in `b.o` and one
+in the member `c.o` of the archive `libtoy.a`, and two functions named `dup`,
+one in `a.o` and one in `b.o`. A contract names them like this:
+
+    Definition B : Z := Symbols.Plain.s_shared__b_o.
+    Definition C : Z := Symbols.Plain.s_shared__libtoy_a_c_o_.
+    Definition D : Z := Symbols.Plain.Size.s_dup__a_o.
+
+`c_entry`, a name that no other function has, stays
+`Symbols.Plain.s_c_entry`. The name alone, `Symbols.Plain.s_shared`, names no
+function: `oft lint` refuses it in a contract file, and its finding gives the
+identifier of each function of that name. The identifier holds no address, so
+a rebuild that moves a function keeps it. A rebuild that adds a second function
+of a name changes the identifier of the first one, so each proof that names it
+no longer compiles, which shows the change.
 
 A proof file whose numerals were read out of a published binary says so in a
 comment of its own, which the start-up tools write:
@@ -200,3 +248,8 @@ these commands run the same check on your own machine.
 through a wrapper that it writes itself, and checks every assumption the wrapper
 prints against the allowlist ([checking.md](checking.md)). `--rocqchk` adds an
 independent re-check with `rocqchk`, which can take hours for one proof.
+
+For a whole program, add `lemmas` to `--parts` to check the top lemmas that its
+`proofs/lib/top-lemmas.txt` lists. A unit with no proof takes
+`--parts statements,lemmas`, since `--parts proofs` fails a unit with no
+proof.

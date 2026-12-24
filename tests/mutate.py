@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """tests/mutate.py: a vacuous statement kind must fail the controls.
 
-    python3 tests/mutate.py        (from the repository root, in the checker image; tests/check.sh runs it)
+    python3 tests/mutate.py [--scripted] [--part K/M]
+        (from the repository root, in the checker image; tests/check.sh runs it)
 
 The ordinary suite mutates the statement kinds in theories/Shapes.v and the shapes in theories/ClassifierShapes.v.
 In the temporary tree prepared by tests/scripted/check.sh, --scripted mutates the two halts shapes in the toy's
@@ -28,7 +29,14 @@ The mutations include the ones the reviews of these controls used, and, for each
 and each classifier shape but the bounds, a premise that contradicts the shape's input predicate.
 
 Each mutated file is written into a temporary copy, which is deleted when its build ends.
+
+With --part K/M (0 <= K < M) it builds the unmutated copy and only the mutations whose index in MUTATIONS (with
+--scripted, SCRIPTED_MUTATIONS) is K modulo M, each as the run with no --part builds it, at the same width; so the parts
+0/M .. M-1/M build each mutation once, and CI can run them side by side (tests/check.sh --part mutate:K/M).  Its closing
+line counts its share, and it exits 1 as above for what it builds.  A part that holds no mutation (M larger than the
+number of kinds) builds nothing and exits 0.
 """
+import argparse
 import concurrent.futures
 import os
 import re
@@ -196,11 +204,32 @@ def plan(cores):
     return parallel, max(1, cores // parallel)
 
 
-def main(mutations=None):
-    if mutations is None:
-        mutations = MUTATIONS
+def part(value):
+    """--part's K/M as (K, M), for 0 <= K < M, written with no leading zero."""
+    m = re.fullmatch(r"(0|[1-9][0-9]*)/([1-9][0-9]*)", value)
+    if not m or int(m.group(1)) >= int(m.group(2)):
+        raise argparse.ArgumentTypeError("%r is not K/M with 0 <= K < M" % value)
+    return int(m.group(1)), int(m.group(2))
+
+
+def main(argv=()):
+    parser = argparse.ArgumentParser(prog="tests/mutate.py", description="A vacuous statement kind must fail.",
+                                     allow_abbrev=False)
+    parser.add_argument("--scripted", action="store_true",
+                        help="mutate the two halts shapes of the toy's ScriptedShapes.v (tests/scripted/check.sh)")
+    parser.add_argument("--part", type=part, metavar="K/M", help="build only the mutations whose index is K modulo M")
+    args = parser.parse_args(list(argv))
+    suite = SCRIPTED_MUTATIONS if args.scripted else MUTATIONS
+    mutations, suffix = suite, ""   # with --part: its share, and its name for the closing line
+    if args.part is not None:
+        k, m = args.part
+        mutations, suffix = suite[k::m], " (part %d/%d)" % (k, m)
+        if not mutations:
+            print("part %d/%d holds no mutation: there are %d kinds" % (k, m, len(suite)))
+            return 0
+    # the files of the whole suite, so that a part's copies are the ones the run with no --part builds
     originals = {}
-    for path in dict.fromkeys(m[0] for m in mutations):
+    for path in dict.fromkeys(m[0] for m in suite):
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
             originals[path] = f.read()
     parallel, jobs = plan(width())
@@ -233,11 +262,9 @@ def main(mutations=None):
                 print("MISSED  %s, %s: the build fails only at %s\n%s" % (name, what, ", ".join(files) or "?", out[-2000:]))
             else:
                 print("MISSED  %s, %s: the copy builds" % (name, what))
-    print("mutations caught: %d of %d kinds" % (caught, len(mutations)))
+    print("mutations caught: %d of %d kinds%s" % (caught, len(mutations), suffix))
     return 0 if caught == len(mutations) else 1
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["--scripted"]):
-        sys.exit("usage: tests/mutate.py [--scripted]")
-    sys.exit(main(SCRIPTED_MUTATIONS if sys.argv[1:] else MUTATIONS))
+    sys.exit(main(sys.argv[1:]))

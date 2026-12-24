@@ -62,7 +62,11 @@ request on a `cicd/` branch that changes `tools/oft/migration-pin.yaml` and no
 other file, or OSSV-771's pull request (#2900), which carries parts 1, 2, 4
 and 8 of #2648 (open since 2026-11-13), or OSSV-768's change, which adds
 zlib's statement kinds and its table of third-party proof files to
-`tools/oft/` and `theories/`. A pull request that adds an internal value of the
-rule `private-data` or `cluster-word` adds it to
+`tools/oft/` and `theories/`, or a change of OSSV-1393 that the stages of its
+Buck2 build need in `tools/oft/`: the entries of `tools/oft/lint.py`'s
+lint-only lists for the files of that build, the build files of test folders
+under `tools/oft/tests/`, and each other change that a stage needs there, such
+as the cut of marked blocks in `tools/oft/release_tree.py`. A pull request that
+adds an internal value of the rule `private-data` or `cluster-word` adds it to
 `tools/publish/lint-internal-values.tsv`, not to `tools/oft/lint.py`, because
 the release cut copies `tools/oft/lint.py` to public `main`.

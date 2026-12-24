@@ -18,6 +18,26 @@ defaults:
     shell: bash
 env:
   PYTHONDONTWRITEBYTECODE: "1"
+  # The run of each job's step `the stall guard of github.com`, before the job's first git access to github.com: a TLS
+  # handshake GitHub leaves unanswered costs git 300 s, and the guard sends it again after 30 s (tools/oft/README.md,
+  # "The stall guard").  The job's token reads the API's budget, uncounted, and then the guard: at the run's commit, or
+  # at main in a job that holds id-token, which runs no file of the change (pr.yml's corpus_rows' comment).  Under 3000
+  # calls left, or on any failure, the job goes on without the guard and a warning says why.
+  STALL_GUARD: >-
+    r=$GITHUB_SHA; [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ] || r=main; g=$RUNNER_TEMP/git-guard; why=;
+    api() { curl -sS --connect-timeout 10 -m 10 --retry 3 --retry-all-errors --retry-max-time 12 -w '%{http_code}'
+    -H "authorization: Bearer $GUARD_TOKEN" "$@"; };
+    s=$(api -D "$g.headers" -o "$g.rate" "$GITHUB_API_URL/rate_limit") || s=;
+    if [ "$s" != 200 ]; then why="the read of the API's rate limit answered ${s:-nothing}";
+    elif ! left=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["resources"]["core"]["remaining"])'
+    "$g.rate"); then why="python3 read no count of calls left from the API's rate limit";
+    elif [ "$left" -lt 3000 ]; then why="$left API calls left this hour, under 3000";
+    else s=$(api -H "accept: application/vnd.github.raw" -o "$g.py"
+    "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/workflows/stall-guard.py?ref=$r") || s=;
+    if [ "$s" = 404 ] && [ "$r" = main ]; then why="main does not hold the guard yet";
+    elif [ "$s" != 200 ]; then why="the read of the guard at $r answered ${s:-nothing}";
+    else GUARD_TOKEN= python3 "$g.py" start --api-headers "$g.headers" || why="the guard's start exited $?"; fi; fi;
+    [ -z "$why" ] || echo "::warning::git-guard: not started: $why"
 
 jobs:
   test:
@@ -28,6 +48,9 @@ jobs:
       contents: read   # the checkout
       packages: read   # the pinned checker image from ghcr.io
     steps:
+      - name: the stall guard of github.com (the workflow's env says why)
+        env: {GUARD_TOKEN: '${{ github.token }}'}
+        run: eval "$STALL_GUARD"
       # why: docs/checking.md#search_rows_rocq-the-checkout
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:

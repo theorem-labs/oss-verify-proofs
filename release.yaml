@@ -1,6 +1,6 @@
 schema: oss-fuzz-theorems/release/1
-release: 2026.12.3
-date: '2026-12-19'
+release: 2026.12.4
+date: '2026-12-21'
 namespace: OSSVerify
 opam_stem: oss-verify
 oss_fuzz:

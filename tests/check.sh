@@ -1,9 +1,10 @@
 #!/bin/bash
 # tests/check.sh: run the proof check CI runs (docs/checking.md) on the controls.
 #
-#   ./tests/check.sh [--rocqchk] [--full]   (from the repository root, in the
-#                                            release checker image, after `dune build`)
-#   ./tests/scripted/check.sh               (from the repository root, in the path-walk checker)
+#   ./tests/check.sh [--rocqchk] [--full] [--part build+controls|mutate:K/M]
+#        (from the repository root, in the release checker image, after `dune build`)
+#   ./tests/scripted/check.sh
+#        (from the repository root, in the path-walk checker)
 #
 # For each control it
 #   1. compiles the candidate proof on its own, against the .vo files that
@@ -38,26 +39,60 @@
 # each shape of theories/ClassifierShapes.v, vacuous in a scratch copy and
 # requires the build of the controls to fail on it. The scripted entry point stages its two
 # refutations in a temporary tree and runs this checker there with --scripted.
+#
+# --part runs one part of that, so that CI can run the parts side by side.
+# build+controls runs this script's harness (tests/test_check.py) and every
+# positive, negative and instance control, and no mutation control (the leg
+# that runs it runs `dune build` first, which it needs).  mutate:K/M, for
+# 0 <= K < M, runs no control and needs neither the build nor the allowlist:
+# mutate.py's harness (tests/test_mutate.py) in part 0 alone, and
+# `tests/mutate.py --part K/M`, which builds the mutations whose index is K
+# modulo M.  So build+controls and mutate:0/M .. mutate:M-1/M run each control
+# and each mutation kind once.  A part's closing line names it and counts what
+# it ran, and its exit status is the verdict on what it ran.  With --scripted,
+# whose tree holds neither harness, a part runs neither, and its mutations are
+# those of `tests/mutate.py --scripted`.
 set -euo pipefail
 
-FULL=0; ROCQCHK=0; SCRIPTED=0
-for a in "$@"; do
-  case "$a" in
+FULL=0; ROCQCHK=0; SCRIPTED=0; PART=""
+usage() { echo "usage: tests/check.sh [--rocqchk] [--full] [--scripted] [--part build+controls|mutate:K/M]"; exit 2; }
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --rocqchk) ROCQCHK=1 ;;
     --scripted) SCRIPTED=1 ;;
     --full) ROCQCHK=1; FULL=1 ;;
-    *) echo "usage: tests/check.sh [--rocqchk] [--full] [--scripted]"; exit 2 ;;
+    --part) [ -n "${2:-}" ] || usage; PART="$2"; shift ;;
+    --part=?*) PART="${1#--part=}" ;;
+    *) usage ;;
   esac
+  shift
 done
+# What this run runs: this script's harness and the controls; mutate.py's harness; mutate.py, with these arguments
+CONTROLS=1; MUTATE_HARNESS=1; MUTATE=1; MUTATE_ARGS=()
+case "$PART" in
+  "") ;;
+  build+controls) MUTATE_HARNESS=0; MUTATE=0 ;;
+  mutate:*)
+    [[ "$PART" =~ ^mutate:(0|[1-9][0-9]*)/([1-9][0-9]*)$ ]] || usage
+    K="${BASH_REMATCH[1]}"; M="${BASH_REMATCH[2]}"
+    # K < M, compared as numerals with no leading zero: bash's arithmetic wraps past 2^63
+    [ "${#K}" -lt "${#M}" ] || { [ "${#K}" -eq "${#M}" ] && [[ "$K" < "$M" ]]; } || usage
+    [ "$ROCQCHK" = 0 ] || { echo "check.sh: --rocqchk and --full re-check the controls, which part $PART does not run"; exit 2; }
+    CONTROLS=0; MUTATE_ARGS=(--part "$K/$M"); [ "$K" = 0 ] || MUTATE_HARNESS=0 ;;
+  *) usage ;;
+esac
+[ "$SCRIPTED" = 0 ] || MUTATE_ARGS=(--scripted "${MUTATE_ARGS[@]}")
 ROOT="$(pwd)"
 B="$ROOT/_build/default"
 ALLOW="$ROOT/toolchain/allowed-axioms.txt"
 toy=exit0
 [ "$SCRIPTED" = 0 ] || toy=ebreak
-for f in "$B/theories/Shapes.vo" "$B/tests/toy/$toy/Statements.vo" "$ALLOW"; do
-  [ -e "$f" ] || { echo "check.sh: missing $f (run from the repository root after dune build)"; exit 2; }
-done
-[ -s "$ALLOW" ] || { echo "check.sh: $ALLOW is empty"; exit 2; }
+if [ "$CONTROLS" = 1 ]; then  # what the controls read; part mutate:K/M runs none
+  for f in "$B/theories/Shapes.vo" "$B/tests/toy/$toy/Statements.vo" "$ALLOW"; do
+    [ -e "$f" ] || { echo "check.sh: missing $f (run from the repository root after dune build)"; exit 2; }
+  done
+  [ -s "$ALLOW" ] || { echo "check.sh: $ALLOW is empty"; exit 2; }
+fi
 WORK="$(mktemp -d)"
 ulimit -s unlimited 2> /dev/null || true
 
@@ -194,13 +229,6 @@ check() {
   echo "pass"
 }
 
-# This repository's libraries, as built from this tree.
-mapfile -t OWN < <(
-  { (cd "$B/theories" && find . -name '*.vo' -printf 'OSSVerify.Core.%P\n')
-    (cd "$B/tests" && find . -name '*.vo' -printf 'OSSVerify.Tests.%P\n'); } \
-  | sed 's/\.vo$//; s#/#.#g' | LC_ALL=C sort)
-[ "${#OWN[@]}" -gt 3 ] || { echo "check.sh: found only ${#OWN[@]} compiled libraries"; exit 2; }
-
 fail=0; passed=0; refused=0; instances=0
 
 # tests/test_check.py and tests/test_mutate.py are the harnesses of this script
@@ -217,31 +245,40 @@ harness_runs() {  # harness_runs FILE WHOSE: true where FILE's harness runs, els
   return 1
 }
 
-# This script's own harness (tests/test_check.py, which says what it holds),
-# run on a small tree with a stand-in rocq.
-if [ "$SCRIPTED" = 0 ] && harness_runs tests/test_check.py "this script's harness"; then
-  if python3 "$ROOT/tests/test_check.py" > "$WORK/test_check.log" 2>&1; then
-    echo "PASS    tests/test_check.py (this script's harness)"
-  else
-    fail=1; echo "FAIL    tests/test_check.py (this script's harness); see $WORK/test_check.log"
-    tail -n 40 -- "$WORK/test_check.log" | sed 's/^/  | /'
-  fi
-fi
+if [ "$CONTROLS" = 1 ]; then
+  # This repository's libraries, as built from this tree.
+  mapfile -t OWN < <(
+    { (cd "$B/theories" && find . -name '*.vo' -printf 'OSSVerify.Core.%P\n')
+      (cd "$B/tests" && find . -name '*.vo' -printf 'OSSVerify.Tests.%P\n'); } \
+    | sed 's/\.vo$//; s#/#.#g' | LC_ALL=C sort)
+  [ "${#OWN[@]}" -gt 3 ] || { echo "check.sh: found only ${#OWN[@]} compiled libraries"; exit 2; }
 
-# The controls run $JOBS at a time: oft check's own width (tools/oft/check.py,
-# _jobs), OFT_JOBS when it is a positive number, else the cgroup's CPU quota,
-# at most the CPUs this process may run on.  In the release gate's pod
-# (dev/stream/bin/ossv-gate-job, pod_width) OFT_JOBS is the pod's CPU limit,
-# where nproc would count the node's cores.  None shares state with another:
-# each compiles in its own folder, $WORK/<label> (an instance control: its own
-# log and oft check's own temporary folder), against the read-only _build.  Each
-# control writes its lines, then one word for its outcome (passed, refused,
-# instance or fail), into a file of its own under $OUT, and the files are read
-# in the order the controls were started, which is the order of the loops
-# below.  So the output, and the exit status, are the ones the controls give
-# one at a time.
-JOBS="$(PYTHONPATH="$ROOT/tools${PYTHONPATH:+:$PYTHONPATH}" python3 -c 'from oft import check; print(check._jobs())')"
-[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "check.sh: oft check's width is '$JOBS', not a positive number"; exit 2; }
+  # This script's own harness (tests/test_check.py, which says what it holds),
+  # run on a small tree with a stand-in rocq.
+  if [ "$SCRIPTED" = 0 ] && harness_runs tests/test_check.py "this script's harness"; then
+    if python3 "$ROOT/tests/test_check.py" > "$WORK/test_check.log" 2>&1; then
+      echo "PASS    tests/test_check.py (this script's harness)"
+    else
+      fail=1; echo "FAIL    tests/test_check.py (this script's harness); see $WORK/test_check.log"
+      tail -n 40 -- "$WORK/test_check.log" | sed 's/^/  | /'
+    fi
+  fi
+
+  # The controls run $JOBS at a time: oft check's own width (tools/oft/check.py,
+  # _jobs), OFT_JOBS when it is a positive number, else the cgroup's CPU quota,
+  # at most the CPUs this process may run on.  In the release gate's pod
+  # (dev/stream/bin/ossv-gate-job, pod_width) OFT_JOBS is the pod's CPU limit,
+  # where nproc would count the node's cores.  None shares state with another:
+  # each compiles in its own folder, $WORK/<label> (an instance control: its own
+  # log and oft check's own temporary folder), against the read-only _build.  Each
+  # control writes its lines, then one word for its outcome (passed, refused,
+  # instance or fail), into a file of its own under $OUT, and the files are read
+  # in the order the controls were started, which is the order of the loops
+  # below.  So the output, and the exit status, are the ones the controls give
+  # one at a time.
+  JOBS="$(PYTHONPATH="$ROOT/tools${PYTHONPATH:+:$PYTHONPATH}" python3 -c 'from oft import check; print(check._jobs())')"
+  [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "check.sh: oft check's width is '$JOBS', not a positive number"; exit 2; }
+fi
 OUT="$WORK/outcomes"
 mkdir -p "$OUT"
 started=0; running=0
@@ -336,42 +373,50 @@ instance() {  # instance DIR: DIR is a directory of tests/instances/
   fi
 }
 
-# The positive controls: every Proof.v and Refutation.v under tests/proofs/.
-mapfile -t POS < <(find "$ROOT/tests/proofs" -name 'Proof.v' -o -name 'Refutation.v' | LC_ALL=C sort)
-[ "${#POS[@]}" -gt 0 ] || { echo "check.sh: no positive controls found"; exit 1; }
-NEG=(); INST=(); mutate_args=()
-if [ "$SCRIPTED" = 1 ]; then
-  for half in plain_halts_count plain_halts_check_failed; do
-    test -f "$ROOT/tests/proofs/toy/ebreak/$half/Refutation.v" || { echo "check.sh: missing $half control"; exit 1; }
+if [ "$CONTROLS" = 1 ]; then
+  # The positive controls: every Proof.v and Refutation.v under tests/proofs/.
+  mapfile -t POS < <(find "$ROOT/tests/proofs" -name 'Proof.v' -o -name 'Refutation.v' | LC_ALL=C sort)
+  [ "${#POS[@]}" -gt 0 ] || { echo "check.sh: no positive controls found"; exit 1; }
+  NEG=(); INST=()
+  if [ "$SCRIPTED" = 1 ]; then
+    for half in plain_halts_count plain_halts_check_failed; do
+      test -f "$ROOT/tests/proofs/toy/ebreak/$half/Refutation.v" || { echo "check.sh: missing $half control"; exit 1; }
+    done
+  else
+    mapfile -t NEG < <(find "$ROOT/tests/negative" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+    [ "${#NEG[@]}" -gt 0 ] || { echo "check.sh: no negative controls found"; exit 1; }
+    mapfile -t INST < <(find "$ROOT/tests/instances" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+    [ "${#INST[@]}" -gt 0 ] || { echo "check.sh: no instance controls found"; exit 1; }
+  fi
+  for f in "${POS[@]}"; do spawn positive "$f"; done
+  for dir in "${NEG[@]}"; do spawn negative "$dir"; done
+  for dir in "${INST[@]}"; do spawn instance "$dir"; done
+  while [ "$running" -gt 0 ]; do reap; done
+  for ((i = 1; i <= started; i++)); do
+    o="$OUT/$(printf '%05d' "$i")"
+    outcome="$(tail -n 1 -- "$o")"
+    case "$outcome" in
+      passed)   head -n -1 -- "$o"; passed=$((passed + 1)) ;;
+      refused)  head -n -1 -- "$o"; refused=$((refused + 1)) ;;
+      instance) head -n -1 -- "$o"; instances=$((instances + 1)) ;;
+      fail)     head -n -1 -- "$o"; fail=1 ;;
+      *)  # It stopped at a command that failed (set -e), where the loops that
+          # ran one control at a time stopped this script: what it printed, and
+          # that command's exit status.
+          cat -- "$o"; rc="${status[${pids[$i]}]}"; [ "$rc" != 0 ] || rc=1; exit "$rc" ;;
+    esac
   done
-  mutate_args=(--scripted)
-else
-  mapfile -t NEG < <(find "$ROOT/tests/negative" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
-  [ "${#NEG[@]}" -gt 0 ] || { echo "check.sh: no negative controls found"; exit 1; }
-  mapfile -t INST < <(find "$ROOT/tests/instances" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
-  [ "${#INST[@]}" -gt 0 ] || { echo "check.sh: no instance controls found"; exit 1; }
 fi
-for f in "${POS[@]}"; do spawn positive "$f"; done
-for dir in "${NEG[@]}"; do spawn negative "$dir"; done
-for dir in "${INST[@]}"; do spawn instance "$dir"; done
-while [ "$running" -gt 0 ]; do reap; done
-for ((i = 1; i <= started; i++)); do
-  o="$OUT/$(printf '%05d' "$i")"
-  outcome="$(tail -n 1 -- "$o")"
-  case "$outcome" in
-    passed)   head -n -1 -- "$o"; passed=$((passed + 1)) ;;
-    refused)  head -n -1 -- "$o"; refused=$((refused + 1)) ;;
-    instance) head -n -1 -- "$o"; instances=$((instances + 1)) ;;
-    fail)     head -n -1 -- "$o"; fail=1 ;;
-    *)  # It stopped at a command that failed (set -e), where the loops that
-        # ran one control at a time stopped this script: what it printed, and
-        # that command's exit status.
-        cat -- "$o"; rc="${status[${pids[$i]}]}"; [ "$rc" != 0 ] || rc=1; exit "$rc" ;;
-  esac
-done
 
+# The mutation controls (tests/mutate.py): each statement kind of Shapes.v and
+# each shape of ClassifierShapes.v (with --scripted, each split halts shape of
+# the toy's ScriptedShapes.v), made vacuous in a scratch copy, must fail
+# the build of the controls.  tests/test_mutate.py first holds mutate.py's own
+# harness (the order of its two builds, each stopping at its first error, and
+# its width) with a stand-in dune; a failure there fails the mutation controls.
+# Part mutate:K/M runs that harness in part 0 alone, and mutate.py's part K/M.
 mutations=caught
-if [ "$SCRIPTED" = 0 ] && harness_runs tests/test_mutate.py "mutate.py's harness"; then
+if [ "$MUTATE_HARNESS" = 1 ] && [ "$SCRIPTED" = 0 ] && harness_runs tests/test_mutate.py "mutate.py's harness"; then
   if python3 "$ROOT/tests/test_mutate.py" > "$WORK/test_mutate.log" 2>&1; then
     echo "PASS    tests/test_mutate.py (mutate.py's harness)"
   else
@@ -379,7 +424,9 @@ if [ "$SCRIPTED" = 0 ] && harness_runs tests/test_mutate.py "mutate.py's harness
     sed 's/^/  | /' "$WORK/test_mutate.log"
   fi
 fi
-python3 "$ROOT/tests/mutate.py" "${mutate_args[@]}" || { fail=1; mutations=FAILED; }
+if [ "$MUTATE" = 1 ]; then
+  python3 "$ROOT/tests/mutate.py" "${MUTATE_ARGS[@]}" || { fail=1; mutations=FAILED; }
+fi
 
 if [ "$FULL" = 1 ]; then
   # Every positive control's wrapper and candidate, and everything they need,
@@ -405,7 +452,14 @@ if [ "$FULL" = 1 ]; then
   fi
 fi
 
-echo "positive controls passed: $passed of ${#POS[@]}; negative controls refused as claimed: $refused of ${#NEG[@]}; instance controls as claimed: $instances of ${#INST[@]}; mutation controls: $mutations"
-[ "$passed" -eq "${#POS[@]}" ] && [ "$refused" -eq "${#NEG[@]}" ] && [ "$instances" -eq "${#INST[@]}" ] || fail=1
+if [ "$CONTROLS" = 1 ]; then
+  counts="positive controls passed: $passed of ${#POS[@]}; negative controls refused as claimed: $refused of ${#NEG[@]}; instance controls as claimed: $instances of ${#INST[@]}"
+  [ "$passed" -eq "${#POS[@]}" ] && [ "$refused" -eq "${#NEG[@]}" ] && [ "$instances" -eq "${#INST[@]}" ] || fail=1
+fi
+case "$PART" in
+  "") echo "$counts; mutation controls: $mutations" ;;
+  build+controls) echo "part $PART: $counts" ;;
+  *) echo "part $PART: mutation controls: $mutations" ;;
+esac
 [ "$fail" = 0 ] && echo "check.sh: all controls behave" || echo "check.sh: FAILED (work files kept in $WORK)"
 exit "$fail"

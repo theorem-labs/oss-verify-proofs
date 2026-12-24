@@ -7,10 +7,31 @@ releases fail on the AddressSanitizer builds.
     ./oft fetch zlib                                  # into projects/zlib/bin/, every file SHA-256 checked
     qemu-riscv64 projects/zlib/bin/checksum_fuzzer/checksum_fuzzer.plain input.bin
 
+## A whole program
+
+A whole program is a unit with no fuzz driver: a program of its own, such as
+the model gateway's binary ([facts.md](facts.md#a-whole-program)). It has one
+build, `plain`, whose file is the program's own name. `./oft fetch <project>`
+puts it in `projects/<project>/bin/<harness>/<file>` and checks its SHA-256,
+as it does for every binary. Run it as the program itself, with the arguments
+that it takes, under the same qemu-user:
+
+    qemu-riscv64 projects/<project>/bin/<harness>/<file> [<argument>...]
+
+It links no driver. So it reads no input file in the form below, and it takes
+no header and no allocation mask. The statuses that the driver gives (2, 77
+and 78 in the table below) do not have their meanings in a whole program: it
+exits with the statuses that its own code gives. Its statements are about its
+own runs ([statements.md](statements.md#a-whole-programs-statements)).
+[checking.md](checking.md#a-whole-program) says what `oft check` does for it,
+with the two files of its proof library that a person writes: the list of its
+top lemmas, `proofs/lib/top-lemmas.txt`, and its dependency file,
+`proofs/lib/dependencies.yaml`.
+
 ## The input file
 
-Every build is run as `<file> <input-file>`. A small driver linked into every
-build reads the input file whole and splits it as
+Every build of a fuzz target is run as `<file> <input-file>`. A small driver
+linked into every such build reads the input file whole and splits it as
 
     [u16 config word][config bytes][u32 allocation mask][payload]
 

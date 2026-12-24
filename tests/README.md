@@ -15,6 +15,18 @@ the candidate's with rocqchk, loading the installed toolchain by digest;
 the positive controls depend on, which for these controls includes
 linux-process-semantics' own test library: about 15 minutes and 2 GB of
 memory in the checker image.
+`./tests/check.sh --part build+controls` runs only the script's own tests
+and the positive, negative and instance controls.
+`./tests/check.sh --part mutate:K/M` (0 <= K < M) runs only the mutation
+controls (below) whose index is K modulo M, with `tests/test_mutate.py` in
+part 0, and needs no `dune build`.  Together, `build+controls` and
+`mutate:0/M` to `mutate:M-1/M` run each control once, so CI can run the parts
+side by side.  Each part's closing line names it and counts only what it ran.
+pr.yml runs all three parts in one hosted four-core controls job: `build+controls`, `mutate:0/1`
+and the scripted halts controls. Each has its own input-equivalent tree and no-network container;
+the scripted tree is read-only. Both pinned images pull beside setup. The job waits for every
+part, prints their complete outputs, and fails naming any failed or missing part
+(tools/oft/README.md, "controls").
 
 ## The toy binaries (`toy/`)
 
@@ -212,6 +224,10 @@ longer applies to its file, fails `check.sh`.  So what these controls catch is
 a change to `Shapes.v` or `ClassifierShapes.v` of these nineteen forms; a
 change that edits a control together with the shape, in the same pull
 request, is for review to catch.
+
+`tests/mutate.py --part K/M` builds the unmutated copy and only the mutations
+whose index in its list is K modulo M (`./tests/check.sh --part mutate:K/M`
+runs it); a part that holds none builds nothing.
 
 ## The axiom allowlist
 

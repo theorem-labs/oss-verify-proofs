@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.4 (2026-12-21)
+
+- No statement or proof changes its Rocq code. The binary pins stay the same.
+- In each fuzz target's `Statements.v`, the comments of the agreement statements about the ASan and ASan+UBSan builds no longer name the driver among the code that ASan instruments. [Statements](docs/statements.md) says the same for Python harnesses.
+- `oft` can check a whole program: a program with no fuzz driver, which may hold no statement. Its proof library lists its top lemmas in `proofs/lib/top-lemmas.txt`. The new part `lemmas` of `oft check` passes a listed lemma only when its proof ends in `Qed` or `Defined` and it assumes only allowed axioms. No public release holds a whole program yet. See [A whole program](docs/facts.md#a-whole-program).
+- This `oft` changes the check key of every fuzz target, so each proof of this release was checked again.
+
 ## 2026.12.3 (2026-12-19)
 
 - No statement changes. The binary pins stay the same.

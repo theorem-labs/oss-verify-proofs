@@ -458,15 +458,20 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           persist-credentials: false
-          # every file but the proof libraries, as pr.yml's plan job takes them: the runner's check below loads the
-          # facts (projects/, the findings, release.yaml), and neither image reads proofs/<p>/<h>/lib/ or
-          # projects/<p>/<h>/proofs/lib/
+          # every file but the proof libraries, of whose lib/ only top-lemmas.txt and dependencies.yaml stay (no dune
+          # and no Instances/, unlike pr.yml's lint set): the runner's check below loads the facts (projects/, the
+          # findings, release.yaml) and checks the rules of the whole tree, which read those two files of every
+          # library; neither image reads another file of proofs/<p>/<h>/lib/ or projects/<p>/<h>/proofs/lib/
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !/proofs/*/*/lib/
-            !/projects/*/*/proofs/lib/
+            !/proofs/*/*/lib/*
+            /proofs/*/*/lib/top-lemmas.txt
+            /proofs/*/*/lib/dependencies.yaml
+            !/projects/*/*/proofs/lib/*
+            /projects/*/*/proofs/lib/top-lemmas.txt
+            /projects/*/*/proofs/lib/dependencies.yaml
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -1622,17 +1627,19 @@ jobs:
   # 2.4 GB of pack for one commit.  In lint job 128798148514 (merge queue group of #2347, 2026-11-08) the step took
   # 524 s, of which the fetch ran from 16:57:53Z to 17:05:40Z (467 s) and writing the 287,199 files took the other
   # 55 s; the same fetch takes 467 s from this repository's own box, so it is GitHub's pack, not the runner's
-  # network.  Five jobs of pr.yml pay it without a store -- lint where it reads every file, whole_tree_lint, controls,
-  # check and made_from -- and lint pays it in every merge queue group, on the group's critical path.
+  # network.  The jobs of pr.yml that check out the whole tree would pay it without a store: WHOLE_TREE_JOBS of
+  # tools/oft/tests/test_check_job_isolation.py names them, and its STORE_RESTORES and STORE_PLANS say on which runs
+  # each restores.  Under the checkout guard (tools/publish/checkout_inputs.py) controls, check and made_from check out
+  # their sparse sets blobless and restore no store (Dispatch issue OSSV-1029).
   #
   # WHAT THESE JOBS DO.  git_objects fetches main one commit deep into a repository with no working tree and keeps
   # that .git in the Actions cache: in this repository once a day, under git-objects-v1-<date>, and in the public
-  # repository on each push to main, under git-objects-v1-<date>-<the pushed commit>.  Those five jobs of pr.yml
-  # (in the public repository lint, made_from and check only on a push to main and on the release App's release pull
-  # request; pr.yml's lint job says why) restore it into
-  # head/.git before their actions/checkout: the action keeps a repository whose origin is this one
+  # repository on each push to main, under git-objects-v1-<date>-<the pushed commit>.  Those jobs of pr.yml (in the
+  # public repository lint, made_from and check only on a push to main and on the release App's release pull
+  # request; pr.yml's lint job says why) restore it into head/.git before their whole-tree actions/checkout: the
+  # action keeps a repository whose origin is this one
   # (prepareExistingDirectory in actions/checkout 11bd7190), and its fetch then asks only for what the store lacks.
-  # Measured on ubuntu-24.04-4core, the runner a merge queue group's lint uses: restore 21-30 s and checkout 70-86 s,
+  # Measured on ubuntu-24.04-4core, one of the runners lint's runs-on chooses: restore 21-30 s and checkout 70-86 s,
   # against 524-532 s cold.
   #
   # WHY DAILY.  Main moves 250 files in a day (measured against main 24 h before) but 273,969 of its 287,199 in a
@@ -1799,13 +1806,13 @@ jobs:
           done < "$RUNNER_TEMP/stale.tsv"
           echo "$KEEP is $GITHUB_REF's only object store; $gone older one(s) deleted" | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # The guard on the save above, on the runner a merge queue group's lint uses: a store that no checkout can start
-  # from is worse than none, because every pr.yml job then pays the restore before the cold fetch.  It restores what
-  # the save kept and runs the lint job's own whole-tree checkout over it, then holds two things: the tree is the
-  # commit's (the case a broken store would break), and the store's own pack is still in head/.git, which says
-  # actions/checkout kept the repository rather than deleting it and cloning again (the case this exists to catch: a
-  # store shaped so that the action throws it away still passes a checkout, in 467 s).  The case it must not catch --
-  # no store at all -- is the cold path pr.yml's five jobs take on a cache miss.
+  # The guard on the save above, on ubuntu-24.04-4core, one of the runners lint's runs-on chooses: a store that no
+  # checkout can start from is worse than none, because every pr.yml job then pays the restore before the cold fetch.
+  # It restores what the save kept and runs the lint job's own whole-tree checkout over it, then holds two things: the
+  # tree is the commit's (the case a broken store would break), and the store's own pack is still in head/.git, which
+  # says actions/checkout kept the repository rather than deleting it and cloning again (the case this exists to
+  # catch: a store shaped so that the action throws it away still passes a checkout, in 467 s).  The case it must not
+  # catch -- no store at all -- is the cold path pr.yml's whole-tree jobs take on a cache miss.
   git_objects_used:
     needs: git_objects
     runs-on: ubuntu-24.04-4core
