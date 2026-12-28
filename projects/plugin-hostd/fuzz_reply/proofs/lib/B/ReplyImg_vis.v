@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply; row img-vis-B of
-   REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) line 59).
+   a working note, not in this delivery (sha256 a33a582e3ffd; internal record), a working note, not in this delivery (sha256 77b3f94c95d2; internal record) line 59).
    rule 24: no function proved (kind: image rows; closed computations at reply's image B, fuzz_reply.asan-ubsan).
 
    The cf layer states these three rows as Section hypotheses of YGcfInstSec.v over its own

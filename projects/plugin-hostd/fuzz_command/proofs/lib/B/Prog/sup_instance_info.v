@@ -11,6 +11,7 @@
    by the flag store answer_code.v's end, the post's block algebra a working branch
    (descriptors_panel_get_aux.v dpgb_post_of), the calls after record a working branch. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation Znumtheory.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -28,12 +29,12 @@ YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YG05 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts PaArt PaFx RecBLemmas.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSnText CmdRecAns.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecImg.
@@ -189,7 +190,7 @@ Hypothesis AFREE_LAW : astack_free_law SEGS B.
 Hypothesis ASNPRINTF : forall fx0 : YK11.FPState,
 @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) 0xa6bf8 0x604158.
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses of RULING-STMT.md section 1 (cgif's names) *)
+(* the walk hypotheses of a working note, not in this delivery, section 1 (cgif's names) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis TL : PALib B.
 Hypothesis TLF : PALibF B.
@@ -1099,7 +1100,7 @@ eapply SRr_bind.
       rewrite <- (Zmod_div_mod (2 ^ 32) (2 ^ 64) id); [reflexivity | lia | lia | exists (2 ^ 32); reflexivity].
     + exact (PAI.ai_text id).
     + unfold PAI.AI_PS. cbn. trivial.
-    + (* fr_lit_ok (a working branch, PASS4-REFIT.md E.0.4): "%d" at 0x21f40 in the image, no %s *)
+    + (* fr_lit_ok (a working branch, a working note, not in this delivery, E.0.4): "%d" at 0x21f40 in the image, no %s *)
       vm_compute. reflexivity.
   - clear - Hes. lia.
   - clear - HTL. lia.

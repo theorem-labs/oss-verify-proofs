@@ -1,15 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 4 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep MallocTree MallocFacts_B.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition fresh_above (st : mstate) (rid : N) (o : Z) : Prop :=
   forall q, fst q = rid -> o <= snd q -> (s_areas st) !! q = None /\ (s_metas st) !! q = None.
@@ -65,16 +74,17 @@ Local Notation AMpreR := (@AMpre_g _ resv).
 
 
 Lemma AMpre_set_tick st t : AMpreR st -> AMpreR (set_tick t st).
-Proof. intros H. destruct H. split; cbn; try assumption. destruct amp_links0; split; cbn; assumption. Qed.
+Proof using rc resv. ltac2:(PinC.pin_clear [@rc; @resv]). intros H. destruct H. split; cbn; try assumption. destruct
+  amp_links0; split; cbn; assumption. Qed.
 
 Lemma AMpre_step_seq st : AMpreR st -> AMpreR (step_seq st).
-Proof.
+Proof using rc resv. ltac2:(PinC.pin_clear [@rc; @resv]).
   intros H. unfold step_seq. destruct H as [A1 A2 A3 A4 A5 A6 A7 [L1 L2 L3 L4] A9 A10 A11 A12 A13 A14 A15 A16 [P1 P2]].
   destruct (c_seq (ctx st) =? 255); (split; cbn; try assumption; [split; cbn; assumption | split; [exact P1| exact P2]]).
 Qed.
 
 Lemma AMpre_new_region st k base len : AMpreR st -> 0 < len -> k <> RKBrk -> AMpreR (fst (new_region k base len st)).
-Proof.
+Proof using rc resv. ltac2:(PinC.pin_clear [@rc; @resv]).
   intros H LEN NB. destruct H as [A1 A2 A3 A4 A5 A6 A7 [L1 L2 L3 L4] A9 A10 A11 A12 A13 A14 A15 A16 [P1 P2] AT].
   destruct (P2 (s_next_rid st) ltac:(lia)) as [FRr FRs].
   unfold new_region. cbn [fst]. set (rid := s_next_rid st).
@@ -100,7 +110,8 @@ Proof.
 Qed.
 
 Lemma AMpre_big_call st t xa len : AMpreR st -> 0 < len -> AMpreR (step_seq (fst (new_region RKGroup xa len (set_tick t st)))).
-Proof. intros H LEN. apply AMpre_step_seq, AMpre_new_region; [apply AMpre_set_tick; exact H| exact LEN| discriminate]. Qed.
+Proof using rc resv. ltac2:(PinC.pin_clear [@rc; @resv]). intros H LEN. apply AMpre_step_seq, AMpre_new_region; [apply
+  AMpre_set_tick; exact H| exact LEN| discriminate]. Qed.
 End GENERIC.
 
 

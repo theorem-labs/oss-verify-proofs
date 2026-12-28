@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* RELOCATED B -> B' (h-pre-b3's #102 row, 2026-10-29): the walk (OLD
+(* RELOCATED B -> B' (a Theorem Labs lane's #102 row, 2026-10-29): the walk (OLD
    pin f8f98a95, unstripped twin 3b5e1a09) moved to the #102 pin B' (asan-ubsan d663f82d7f48, unstripped twin
    c90d4fa54d43, facts) by alreloc c4338d099cfb8025, on int102 with the kit.
    ex_string, ex_hex4 and ex_utf8 have equal instruction words on B and B' up to pc-relative fields,
@@ -34,7 +34,7 @@
        the slow block's blt is taken since (x & 7) < k), both from the token obligation `range_addressable (rd_of m)
        SHADOW_OFF (o + i) 1` (saddr_ok's two disjuncts) that the run of exu_i_<arm>_<zone> leaves and exu_ob
        discharges from the premise range_addressable o n.
-   REUSED (rule 24; proof-index v5 16:10Z / lemma index 16:30Z: ex_utf8 has no released proof; a census-1 cold/*
+   REUSED (rule 24; proof-index v5 16:10Z / lemma index 16:30Z: ex_utf8 has no released proof; a census-1 working-branch
    sweep found the earlier B walk lib/B/Prog/ExUtf8B.v + lib/A/Prog/ExUtf8W.v,
    which proves ex_utf8 under afn_pre_x with o inside a live block and an older engine (AR_laws_x without HL): its
    image-free helpers are PORTED below (exu_arm1..4, exu_low_byte_mod .. exu_garr8_cons, exu_srlw16_U, exu_c3, the entry
@@ -119,7 +119,7 @@ Ltac exu_lia :=
   unfold EXU_Z1, EXU_Z2, EXU_Z3, EXU_Z4, exu_zin, EXU_STK in *; cbn [fst snd] in *;
   unfold kLowShadowBeg, kHighMemBeg, SHADOW_OFF in *; lia.
 
-(* ---- image-free helpers, ported from ExUtf8W.v (there from h-verbs-1's put_utf8_xw.v) ---- *)
+(* ---- image-free helpers, ported from ExUtf8W.v (there from a Theorem Labs lane's put_utf8_xw.v) ---- *)
 Lemma exu_low_byte_mod : forall u n k, 0 <= u -> (k < n)%nat ->
   Z_to_bv 8 (Z.shiftr (u mod 2 ^ (8 * Z.of_nat n)) (8 * Z.of_nat k)) = Z_to_bv 8 (Z.shiftr u (8 * Z.of_nat k)).
 Proof.

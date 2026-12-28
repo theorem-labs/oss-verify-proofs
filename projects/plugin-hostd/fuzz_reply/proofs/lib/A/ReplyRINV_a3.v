@@ -43,7 +43,7 @@
    after the renaming RINV <-> fr_RINV, with the premises in the same order and no lf_base:
      RI_write_skip_holds  : RI_write_skip_obl  (ReplyRINV.v:318, top_x.v:226; _write.v:182)
      RI_write_push_holds  : RI_write_push_obl  (ReplyRINV.v:323, top_x.v:232; _write.v:188)
-     RI_event_step_holds  : RI_event_step_obl  (ReplyRINV.v:393, top_x.v:275; _event.v:1029 on event-c-omx-reader)
+     RI_event_step_holds  : RI_event_step_obl  (ReplyRINV.v:393, top_x.v:275; _event.v:1029 on a working branch)
      RI_drain_skip_holds  : RI_drain_skip_obl  (ReplyRINV.v:243, top_x.v:364; _drain.v:584)
      RI_pair_holds        : RI_pair_obl        (ReplyRINV.v:284, top_x.v:384; _drain.v:642)
    In four of the five rows every name resolves to the same constant in both texts (_cut.v, _write.v, _drain.v,

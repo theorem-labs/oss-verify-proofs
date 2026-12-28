@@ -217,8 +217,8 @@ Variable QB : astate -> Prop.
 Variable DRq : asyms -> astate -> list chunk -> list Z -> Prop.
 
 (* AGif1.iface_cgif (c5 AGif1.v:246-247), over the F1 form of hview.hv_v (16 * v + 2 ^ 16 <= 2 ^ 32; a Theorem Labs lane's
-   working branch, installs in c5 ~18:30Z), which holds at fs's EV_MAX 11776 (FS-INSTANCE.md 2.1).
-   Its fs proof also takes fs's local AGiy / AGjc off_facts / v_facts edit (FS-INSTANCE.md 1.1). *)
+   working branch, installs in c5 ~18:30Z), which holds at fs's EV_MAX 11776 (a working note, not in this delivery, 2.1).
+   Its fs proof also takes fs's local AGiy / AGjc off_facts / v_facts edit (a working note, not in this delivery, 1.1). *)
 Hypothesis H_if : forall B : asyms, TfibSyms B -> YFl0.tfib_depot_spec B ->
   AIface B (UA B) YG00.malloc (ARX_AR im_segs B TFIB_INST) (aowned B) FS_rpreA MALLOC_MAX LIVE_MAX qtight
     (dpostA B) mtagA stagA.
@@ -236,7 +236,7 @@ Hypothesis H_ifs : forall (B : asyms) (cf : Z), TfibSyms B -> YFl0.tfib_depot_sp
     (dpostA B) mtagA stagA.
 (* DGif1.diface_cgif (c5 DGif1.v:2287-2289) at L24, its drain-side premises discharged as DGtopcgifC.v:32-42; over the
    F2 form of DMiface.di_rview_t (the rg_alloc_user (reg X kBatchClass) <= 2 ^ 31 conjunct dropped).  Its
-   fs proof also takes fs's local DGif1 dgo_bgeom edit (FS-INSTANCE.md 1.1). *)
+   fs proof also takes fs's local DGif1 dgo_bgeom edit (a working note, not in this delivery, 1.1). *)
 Hypothesis H_dif : forall B : asyms, TfibSyms B -> YFl0.tfib_depot_spec B ->
   DIface B (UA B) YG00.free (ARX_AR im_segs B TFIB_INST) (ARX_AR im_segs B TFIB_INST) (aowned B) FS_rpreD qtight
     (fun _ _ _ _ _ _ => True) (dpostD B) dbody L24 QB (DRq B).

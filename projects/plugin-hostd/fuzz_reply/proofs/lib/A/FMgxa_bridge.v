@@ -9,7 +9,7 @@
    `SRr segs W (cfg_at segs pc regs mem md) POST` (lib/Reusable/YA0n.v:37).  This file is the
    generic half of the join, for the CJ tree.
 
-   Three facts make it one short file, the same three that FMbz_bridge.v (port-fm's RtScan)
+   Three facts make it one short file, the same three that FMbz_bridge.v (a Theorem Labs lane's RtScan)
    uses for the Bz tree:
    - the two trees name the same image: `@img_segs A_img = tfibsegs` by reflexivity, because
      RT_IImgA.v:96 builds A_img on tfibsegs;

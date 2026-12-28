@@ -24,7 +24,7 @@
      omx-clap-core/fuzz_state lib/A/Prog/snprintf_wrap.v snp_evt_fwd).
    - the segment list and the stack-protector / GLOBALS_TOP numerals at BOTH instances, and ssp_cells_vsn proved
      by rewriting to them. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

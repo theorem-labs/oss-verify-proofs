@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: Section h of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_cg.v (cgif_file_fuzzer lib/A/ACfn.v / lib/A/ACfj.v) for reac-repacer/fuzz_uci's image A: the slot is the relocated core's lib/A/ACfn.v tfib_lib_contract_x_all (so decode's own slot, Section a, is not copied) at the core's lib_shape checksum_shape, the core's sink names in place of Section Variables, and fuzz_uci's three callees; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_cg: the statement of the walk of fuzz_uci.asan's LLVMFuzzerTestOneInput (uci_text of
    lib/A/Prog/UciPAddr.v, AF_LLVMFuzzerTestOneInput = 0 of lib/A/Prog/UciPList.v; ACfn.A_LLVMF = 0x7f2e8), as a STATEMENT
    only (no proof): the callee contracts give the core's slot.
@@ -30,7 +32,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require rp_uci_int_cg che
 Import ListNotations.
 Open Scope Z_scope.
 Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YK11.
-Module YI16 := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI16.
+Module YI16 := OSSVerify.Common.Reusable.YI16.
 Module ZTS := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.ZTraceSpec.
 Module PR := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog.rp_uci_int_cg.
 Module PN := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog.check_no_overread_cg.

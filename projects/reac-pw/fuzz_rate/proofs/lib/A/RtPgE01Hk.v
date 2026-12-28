@@ -20,7 +20,7 @@
    proofs/reac-pw/fuzz_role/lib/A/RPgW3a.v (the input bytes as a region
    at the cursor's atom, the real frame's cells as a write window at s1's atom, reading the last state's registers
    and chunks: w3_reg_atom, w3_slot, w3_chunk8, w3_keep_run, w3_nz); the released libreac/fuzz_boxreg
-   lib/A/Prog/BoxLxEntry.v at origin/ossv/recipes (eb_arodata: the read-only view kept by a journal whose
+   lib/A/Prog/BoxLxEntry.v at a working branch (eb_arodata: the read-only view kept by a journal whose
    footprint is empty).
 
    THE SYMBOLIC STATE AT 0x808e4 (e01h_ss m nv s nf), over the environment Ereg regs (e01h_extra p pl):

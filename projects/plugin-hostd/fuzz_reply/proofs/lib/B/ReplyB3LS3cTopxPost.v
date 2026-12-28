@@ -19,7 +19,7 @@
    The plugs are stated at B top_x's own texts (lib/B/W_LLVMFuzzerTestOneInput_top_x.v; the B cutover's re-point,
    a Theorem Labs lane 10:58Z), which now include TX_LS_cnl_pre's sixth conjunct `AREC * capb (hs_held h'') (hs_expected h'') <
    2 ^ 32`; tx_LS_exit_end_d_plug keeps A's TX_LS_exit_end_d text written out (see its comment).
-   KF-COUNT B step 3 (a Theorem Labs lane 09:35Z / 10:31Z; s5-r1d's KF-METER-PATTERN): the plugs are generic in an implicit
+   A Theorem Labs lane B step 3 (a Theorem Labs lane 09:35Z / 10:31Z; s5-r1d's KF-METER-PATTERN): the plugs are generic in an implicit
    meter {MT : ameter_ops} (per-lemma binder; Section vac stays at ameter_triv).  tx_LS_event_step_plug,
    tx_LS_drain_step_plug and tx_LS_event_step_plug_o are generic under their own names (their texts have no meter
    conjunct).  Each plug whose text ends in a meter conjunct has a generic version without it, and keeps its name at
@@ -138,7 +138,7 @@ Variable ARX : alayout -> astate -> list Z -> world segs -> (word -> option byte
 Variable G : list (Z * Z).
 
 (* B top_x :576 LS_event_step; added (A's ReplyLS3cArms.v:92 fr_LS3c_event_step_p): binders ly1 ly2 q and the six
-   premises after top_x's five; last, KF-COUNT F5's `0 <= t < OPS_MAX` (the event arm's call passes it) *)
+   premises after top_x's five; last, a Theorem Labs lane F5's `0 <= t < OPS_MAX` (the event arm's call passes it) *)
 Definition TX_LS_event_step : Prop :=
   forall cx t m ly S (S1 S2 S3 : astate) (ly3 : alayout) e v out' (ly1 ly2 : alayout) q,
   LSx cx t m ly S -> W_LLVMFuzzerTestOneInput_arm_event.ev_evt cx m e ->
@@ -242,7 +242,7 @@ Definition TX_LS_exit_end : Prop :=
   fr_live_post (c_S cx) (stack_free_state 1 fpos S') k' /\ NP (stack_free_state 1 fpos S') /\
   fr_surv (c_ly cx) (c_S cx) (c_W cx) (c_mem cx) ly' (stack_free_state 1 fpos S') W' mem' /\
   mo_le MT (c_S cx) (stack_free_state 1 fpos S') (XN_LIB (c_n cx)).
-(* the same without top_x's NP conclusion (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d): the exit walk takes NP from the threaded room
+(* the same without top_x's NP conclusion (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d): the exit walk takes NP from the threaded room
    invariant), which is what LS_exit_end3_x concludes *)
 Definition TX_LS_exit_end_d : Prop :=
   forall cx t m ly3 S3 rest ly' S' (W' : world segs) mem' md' fpos k' C cap out,

@@ -31,6 +31,7 @@
    (a build-only input). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3b.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build and its proofs' unfolds of YImgTop.IMG_TOP (in 9 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -66,7 +67,7 @@ Local Open Scope Z_scope.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 Section kd.
-(* The layout step, as S3 states it (YD3c.v:99-103, amendment 8): the first Put's growth is the placeholder relation
+(* The layout step, as S3 states it (YD3c.v:100-104, amendment 8): the first Put's growth is the placeholder relation
    layout_grow_kd, swapped by name when the owner fixes the signature. Satisfiable: fun _ _ => True. *)
 Variable layout_grow_kd : alayout -> alayout -> Prop.
 
@@ -141,7 +142,7 @@ Definition alloc_post (W : world tfibsegs) (ly : alayout) (S : astate) (regs : b
    the stack band of 16 + BIC_STK bytes in high memory (kHighMemBeg <= ly_stk_lo ly: no layout_ok here, since lo_app
    fails while ly_SB ly = 0; it keeps the band, the idx cell and the store cells apart).
    Discharge at Put's call site (Store passes them on): F + cnt <= 2 ^ 20 (the run stays in block 0) is a Theorem Labs lane's
-   depot_alloc_one_block (lib/B/YD3i.v:289, a Theorem Labs lane's twin of lib/A/AD3i.v:281), from WireSyms B,
+   depot_alloc_one_block (lib/B/YD3i.v:327, a Theorem Labs lane's twin of lib/A/AD3i.v:319), from WireSyms B,
    Wf (as_universe B) S, In tr (as_universe B) and F <= 32 + depot_frames S, with cnt = length tr + 1;
    0 <= ly_SB ly < 2^64 is 0 while the store block is unmapped
    (a Theorem Labs lane's encoding) and, once mapped, knock-branch lo_app gives in_app (ly_SB ly) kStoreBlockSize, so

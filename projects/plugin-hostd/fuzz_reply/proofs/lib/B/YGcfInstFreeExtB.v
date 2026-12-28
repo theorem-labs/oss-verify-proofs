@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, AFREE_CF premise #11 at plugin-hostd/fuzz_reply image B, asan-ubsan): the B
    twin of lib/A/YGcfInstFreeExtA.v (a working branch): the cf layer's primed callee
    record YGcfInstFree.DIfaceExtRh (lib/B/YGcfInstFree.v:138, the A text with lib.A -> lib.B) at reply B,
@@ -14,8 +15,8 @@
    diface-ext-brief.md (sha256 c32797d0d4cf; internal record), R24CheckDIface2 18:22Z); the addresses are reply B's
    (fuzz_reply.asan-ubsan, sha256 10ffb5f9202a, its nm table), each function's instructions the same as at reply A
    (same count and opcodes; only pc-relative immediates differ):
-   - proves function __sanitizer::StackDepotPut (reuse search: main / ossv/recipes / ossv/candidates /
-     release/pau-projects-recipes by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply B
+   - proves function __sanitizer::StackDepotPut (reuse search: main / working branches
+     by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply B
      0x74364) - PORTED, not re-proved: reply B's contract B/YFem.tfib_depot_ok, through lane F1's
      YGcfInstDepot.di_depot_cf at image B (with YGcfInstDepotWreply.v, by path from a working branch);
      
@@ -27,7 +28,7 @@
      YGcfRefillTopreply.refill_spec_cf_reply_inst (:44-46) with its class-full premise closed by lib/B
      RepArmTcf.classfull_cf_of_hyps (:669) (a working branch);
    - proves function __sanitizer::Quarantine<__asan::QuarantineCallback, __asan::AsanChunk>::Drain (reuse search: same,
-     FOUND: cgif asan-ubsan 0x32f58, reply B 0x33844) - PORTED by citation: CfF2b's primed drain field at image B,
+     FOUND: cgif asan-ubsan 0x32f58, reply B 0x33844) - PORTED by citation: a Theorem Labs lane's primed drain field at image B,
      lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (a working branch);
    - proves function __asan::QuarantineCallback::Recycle (reuse search: same, FOUND: cgif asan-ubsan 0x3359c, reply B
      0x33e88) - PORTED: H4's Recycle twin at image B, lib/B DMrcCf.rchunk_ok_rh_cf_closed (a Theorem Labs lane's
@@ -74,8 +75,8 @@
      rc_reads_cf and rchunk_ok_rh_cf_closed, whose pieces YGcfInstRcPrim states at every NMAXD) in memnorm form
      DIfaceRh.de_rchunk_m_rh_t, its conjuncts past the view form dropped; the walk constants NMAXD + 1 and
      sec_map_size NMAXD, whose nmaxd_ok / lmaxd_ok / drq_sizes need kQuarantineMax <= NMAXD < 2 ^ 30; its drop bound
-     by CfF2b's lib/B YGcfInstDrainTopRh.rec_le_reply;
-   - [exr_drain_m_reply_B] (section 3)  CfF2b's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
+     by a Theorem Labs lane's lib/B YGcfInstDrainTopRh.rec_le_reply;
+   - [exr_drain_m_reply_B] (section 3)  a Theorem Labs lane's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
      DIfaceRh.de_drain_m_rh_t) at lane F2a's four layer fields at ARX (YGcfInstFreeQ.di_qview_cf / di_qowned_cf,
      YGcfInstFreeModel.di_stack_cf / di_frame_cf; their rows FV_TSD by YF0m.ts_tsd, FQ_CONST by
      ReplyImg_fqconst.FQ_CONST_B, QB_BYTES as QB_cf's first conjunct) and rec_le_reply, taken to the view form by
@@ -93,7 +94,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG ImgBaseDG DGif0reply AGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG A.ImgBaseDG B.DGif0reply B.AGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s YO0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YP0j.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v YI04.
@@ -102,9 +103,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf YF0p.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfBatch YGcfImgRows.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YD2l CfImgB.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstDrainR YGcfInstDrainX YGcfInstDrainQ.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot YGcfInstDepot YGcfInstDepotWreply YGcfInstF1Wreply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot B.YGcfInstDepot B.YGcfInstDepotWreply B.YGcfInstF1Wreply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstCdeallocB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_depkeep ReplyImg_depfp ReplyImg_dhash ReplyImg_sbconst.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_qapart ReplyImg_errbqapart ReplyImg_constapart.
@@ -414,7 +415,7 @@ Hypothesis HIOK : IOK_ok TfibB IOK.
 Local Notation AOX := (aowned TfibB).
 Local Notation DRq := (DRq_cf TfibB NMAXD).
 
-(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: CfF2b's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf at the
+(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: a Theorem Labs lane's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf at the
    image rows of reply B (TfibB_syms, ERRB_QAPART_B), lane F2a's four layer fields at ARX (as YGcfInstFree.diface_cf
    takes them) and the drop bound YGcfInstDrainTopRh.rec_le_reply at CfParams_reply. *)
 Lemma exr_drain_m_reply_B : forall Hp,
@@ -513,7 +514,7 @@ Qed.
    rchunk_ok_rh_cf / rchunk_ok_rh_cf_closed at DRq), in its memnorm form DIfaceRh.de_rchunk_m_rh_t, at the size premises
    above, the frame law di_frame_r_cf, the view x-form ([exr_rview_reply_B] and [rview_alloc_n], as
    YGcfInstDrainTop.drain_reads_cf states it) and H3's CacheDealloc contract DMcdF.cdealloc_g_of_reads at [cd_reads_n]
-   (as CfF2b's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
+   (as a Theorem Labs lane's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
    DIfaceRh.di_rchunk_rh_t. *)
 Lemma exr_rchunk_reply_B : forall Hp, DIfaceRh.di_rchunk_rh_t TfibB (ARXr_cf TfibB IOK Hp) AOX DRq.
 Proof.

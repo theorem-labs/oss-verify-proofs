@@ -65,7 +65,7 @@ Class CfImg := MkCfImg {
 (*     small for both units. cf_nob replaces cgif's NOB = 2 ^ 29            *)
 (*     (YF06.v:133, :171) where a unit needs a larger secondary.            *)
 (*     cf_place_limit is a Theorem Labs lane's counting limit for the LPS placement      *)
-(*     lemma at cf_nob (LPS-PLACEMENT-REUSE.md §5: 80,953 at 2 ^ 29;        *)
+(*     lemma at cf_nob (a working note, not in this delivery, §5: 80,953 at 2 ^ 29;        *)
 (*     37,264 at 2 ^ 30), supplied by the instance from a Theorem Labs lane's lemma.     *)
 (*     Instances: preset 2 ^ 29 - 2 ^ 20 / 2 ^ 29 / measured / [0; 1; 3];   *)
 (*     reply 2 ^ 30 - 2 ^ 20 / 2 ^ 30 / measured / [0; 1]. Reply's largest    *)
@@ -131,7 +131,7 @@ Definition shUserPoison : Z := 0xf7.
    ASAN_VM_LMIN = 2 ^ 39 (YG0n.v:284), VM_HEAD = 2 ^ 30 (:543), E_BASE = 2 ^ 30 (:285),
    so CF_MAX = 2 ^ 39 - 2 ^ 31 = 547,608,330,240.
    What it has to cover, after start-up, is exactly what abudget_cf counts (a Theorem Labs lane,
-   OPTS-REFUSAL-REUSE.md): prim_committed, at most 31 * (kFreeArrayOffset +
+   a working note, not in this delivery): prim_committed, at most 31 * (kFreeArrayOffset +
    kFreeArrayMax) = 1.33e11; the secondary reservations 8 * st_sec_reserved, at most
    8 * kMaxNumChunks = 8.4e6; and the live secondary bytes with their hulls. NO DEPOT
    TERM is needed: the depot lives in the nodes and store blocks, kNodesBlockSize =

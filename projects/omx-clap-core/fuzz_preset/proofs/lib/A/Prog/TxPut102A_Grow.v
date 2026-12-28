@@ -5,7 +5,7 @@
 (* fuzz_preset lib/A, the #102 re-walk of tx_put on image A' (ASan build): segment S_GROW,
    from the cut TP_PC_GROW (+172, A' 0x84d98) to the cut TP_PC_FIT (+248) on a granted
    realloc, or TP_PC_NULL (+392) on a refused one.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    PROVES tp_seg_GROW_holds : tp_seg_GROW_stmt B SK CTX0 (TxPut102A_Base.v): for the realloc wrapper's two callee
    texts at SIGMA AS___wrap_realloc (the primed keep row YGcfInstReallocKKeep.arealloc_realizes_cf_k_keep at every
    headroom k and YGcfReallocComposeKeep.arealloc_null_realizes_cf_keep, the statement's own binders) and every P with

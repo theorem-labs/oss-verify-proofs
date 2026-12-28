@@ -1,6 +1,6 @@
 (* libreac/fuzz_boxreg, build asan: boxreg's frozen strncmp contract (lib/A/Rt/StrncmpDef.v astrncmp_realizes)
    at the trampoline STRNCMP_ENTRY 0x413f8, from a Theorem Labs lane's proof relocated unchanged
-   (lib/A/FMstrncmp.v astrncmp_holds; SHARED-WALKS.md row "strncmp
+   (lib/A/FMstrncmp.v astrncmp_holds; a working note, not in this delivery, row "strncmp
    (interceptor + musl)").
    This is the one adapter (a Theorem Labs lane 04:46Z, option B). astrncmp_holds states fm's text, which lib/A/Rt/StrncmpFmh.v
    carries verbatim: fm's ecall_pre_k and cstr_ok write `alloc_ceiling`, while StrncmpDef's fm_ecall_pre_k and

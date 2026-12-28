@@ -2,10 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/PjStringCommon.v, with its module paths and module names changed; 334 of its 385 lines of code are new or changed and 285 lines of the source are left out. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): padded's
-   segment S4 (row PDB-S4 of the internal file FREE-PIECES-102.md), B' 0x830f0 -> 0x83118: the UBSan
+   segment S4 (row PDB-S4 of the internal working note, not in this delivery), B' 0x830f0 -> 0x83118: the UBSan
    check of b + size and the call __asan_memset (b + size, fill, 16), from the cut PD_SET to the cut PD_EPI, where S6
    (pd_s6_stmt, row PDB-S6) takes over: pd_s4_of_s6 : pd_seat_stmt -> pd_s6_stmt -> pd_s4_stmt.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists) - this file proves one
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists) - this file proves one
    segment lemma of it (kind: segment lemma).
    INPUTS: the frozen interface lib/B/Prog/Padded102B.v (Padded102B.v (sha256 f44e9f62a63a; internal record); its
    Section d's Context lines, local notations and the runtime row AI_set (:174) are copied below); the listing

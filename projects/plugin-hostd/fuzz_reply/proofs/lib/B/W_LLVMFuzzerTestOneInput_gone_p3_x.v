@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: HLS1 carries gn_cst (relay_instance_gone's cost at q = 0) *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: HLS1 carries gn_cst (relay_instance_gone's cost at q = 0) *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC twin of ARM_gone's phase p3 on image B (lib/B/W_LLVMFuzzerTestOneInput_gone_p3.v,
    a Theorem Labs lane's with our adaptation to the kit's CTX_AFREE rig_spec: the relay_instance_gone
@@ -121,7 +121,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 (* ---- what the other lanes owe (the texts the base fixes) ---- *)
 (* @@ RESOLVED Variable MMAX *)
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the room predicate the callees are taken at (RM := fun S _ => NP S at the
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the room predicate the callees are taken at (RM := fun S _ => NP S at the
    instance; RPNP below) *)
 Variable RP : roomp.
 (* relay_instance_gone, W6: lib/B/W_contract.v's rig_spec (Section s6 at CTX_AFREE := image B's K0 table
@@ -140,7 +140,7 @@ Hypothesis HPAIRS : GN_RI_pairs RINV.
 Hypothesis HFDS : GN_RI_fds RINV.
 (* @@ RESOLVED Hypothesis HLSRIG *)
 Hypothesis HLSRIG : GN_LS_rig MT LSx RINV MMAX.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)).  RP is the room record the callees are taken at: at the instance
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)).  RP is the room record the callees are taken at: at the instance
    RM := fun S _ => NP S (so RPNP holds by conversion) and the counts are ReplyCnt's.  gn_pk is the arm's peak
    (s5-r1d's pk_gone).  LSCNT is the arm's count row GN_LS_cnt_x (_gone_base_x.v: s5-r1d's fr_LS3cp_cnt_gone's guards,
    ReplyCnt.msz_ok among them).  CNTRIG is the arm's model count rule GN_CNT_rig (_gone_base.v) at relay_instance_gone's
@@ -1062,7 +1062,7 @@ Proof.
     exact (GdNe eq_refl). }
   (* _gone_p3.v:1515: the block relation from the LS state (ly3, S3) to the state after the call (ly4, S4): HP1
      is at the SAME rest0 as the entry's ablocks_sep (HPERM0); any rest of (ly3, S3) is a permutation of rest0.
-     KF-COUNT: the meter cost is relay_instance_gone's own (rig_post_x's HMO), at the pairing hs gdone carries *)
+     A Theorem Labs lane: the meter cost is relay_instance_gone's own (rig_post_x's HMO), at the pairing hs gdone carries *)
   assert (HLS1 : exists ly0 S0 cst, LSx cx t m ly0 S0 /\ mo_le MT S0 S4 cst /\ gn_cst MT cx m m1 0 cst /\
     gn_tie B cx m ly0 S0 m1 ly4 S4).
   { exists ly3, S3. eexists. split; [exact HLS|]. split; [exact HMO|].
@@ -1139,7 +1139,7 @@ Proof.
   rewrite HFFeq. exact HPFX'.
 Qed.
 (* @@ END gp3 *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
    W_LLVMFuzzerTestOneInput_gone_base_x.v (Section gR), as SRrG walks with the G runs.  Strict text above
    unchanged. ---- *)
 Section gp3R.
@@ -1877,7 +1877,7 @@ Proof.
     exact (GdNe eq_refl). }
   (* _gone_p3.v:1515: the block relation from the LS state (ly3, S3) to the state after the call (ly4, S4): HP1
      is at the SAME rest0 as the entry's ablocks_sep (HPERM0); any rest of (ly3, S3) is a permutation of rest0.
-     KF-COUNT: the meter cost is relay_instance_gone's own (rig_post_x's HMO), at the pairing hs gdone carries *)
+     A Theorem Labs lane: the meter cost is relay_instance_gone's own (rig_post_x's HMO), at the pairing hs gdone carries *)
   assert (HLS1 : exists ly0 S0 cst, LSx cx t m ly0 S0 /\ mo_le MT S0 S4 cst /\ gn_cst MT cx m m1 0 cst /\
     gn_tie B cx m ly0 S0 m1 ly4 S4).
   { exists ly3, S3. eexists. split; [exact HLS|]. split; [exact HMO|].

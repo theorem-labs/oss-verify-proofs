@@ -38,8 +38,8 @@
 
    Released proofs (rule 24): none of fuzz_close (link-a/index/SUMMARY.md (internal record, sha256 58ab2c29f038);
    `proof-index fuzz_close` 0 named, 0 by address, 0 released lemmas, only the delivered package templates and the
-   UNRELEASED working-branch contract files; the four-ref grep over origin/main, origin/ossv/recipes,
-   origin/ossv/candidates and origin/release/pau-projects-recipes found no released walk).
+   UNRELEASED working-branch contract files; the four-ref grep over origin/main,
+   working branches found no released walk).
    Proves function fuzz_close (image A, the asan build). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

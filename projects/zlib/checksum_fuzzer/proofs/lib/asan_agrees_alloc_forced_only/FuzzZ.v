@@ -1,20 +1,44 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads AS/CatSim.v in place of CatSim.v,
+   which is deleted; each AS/ file differs from the deleted file of the same name only in a comment and, for CatSim and
+   ExitSim, in loading the AS/ files of this group; lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); Proof using lines that clear unused section variables on 1 section lemma; its
+   top-level ::= of Zify.zify_convert_to_euclidean_division_equations_flag is #[export]. *)
+(* Modified by Theorem Labs, 2026-12: its #[export] redefinition of
+   Zify.zify_convert_to_euclidean_division_equations_flag made Local; 1 Local redefinition of a
+   tactic from Stdlib's Lia, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are
+   broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.CatExec. From
+    OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.CatSim. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only
+  Require WalkBasicsAndTraceLemmas_StepTac
+  Hoare WalkBasicsAndChecksumLemmas StoreOk WalkBasics TraceLemmas_Files.
+Import WalkBasicsAndTraceLemmas_SeqExec.SeqExec WalkBasicsAndTraceLemmas_StepTac.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Hoare WalkBasicsAndChecksumLemmas.WalkTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk WalkBasics.Frame
+  WalkBasics.RefMemcpyLib TraceLemmas_Files.AgentLib WalkBasicsAndChecksumLemmas.SumWalkTac.
+Local Ltac Lia.nia ::= nia_of_propexec.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Abbreviation two32 := 4294967296%Z.
 Abbreviation two64 := 18446744073709551616%Z.
 Definition ONES64 : Z := 18446744073709551615.
@@ -400,7 +424,7 @@ Section RT.
     (exists r1, msteps segs s0 (st1 r1) /\ P1 r1) ->
     (forall r1, P1 r1 -> exists r2 x, msteps segs (st1 r1) (st2 r2) /\ P2 r2 x) ->
     exists r2 x, msteps segs s0 (st2 r2) /\ P2 r2 x.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear []).
     intros A segs s0 st1 P1 st2 P2 (r1 & R1 & H1) K.
     destruct (K r1 H1) as (r2 & x & R2 & H2).
     exists r2, x. split; [eapply msteps_trans; eassumption | exact H2].
@@ -462,7 +486,7 @@ Ltac zfold :=
             | tryif check_closed_term e then (let v := eval cbv in e in change (Z_to_bv 64 e) with (Z_to_bv 64 v)) else idtac ]
   | _ => idtac
   end
- with is_Z_lit e := WalkTac.is_Z_lit e.
+ with is_Z_lit e := WalkBasicsAndChecksumLemmas.WalkTac.is_Z_lit e.
 
 Lemma bv_lit_zv : forall (x : word), x = Z_to_bv 64 (bv_unsigned x).
 Proof. exact word_zv. Qed.

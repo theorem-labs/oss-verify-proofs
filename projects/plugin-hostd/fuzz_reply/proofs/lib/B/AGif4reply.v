@@ -20,7 +20,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x YFl0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAGS.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseAGS.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGjm AGif0reply.
 Open Scope Z_scope.
 

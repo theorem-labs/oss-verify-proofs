@@ -1,18 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
-(** [Statements.ubsan_halts_any_exit], from a theorem of this proof library.  The library states that theorem over
-    its own names for the memory images; the alias texts in its World folder make each of them the
-    repository's image of the same build, which [world_*_is_images] below checks by computation. *)
-From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
-From OSSVerify.zlib.checksum_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_checksum_fuzzer_ubsan.
-Require OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.FO.Thm_halts_ubsan_fo.
-
-Lemma world_ubsan_is_images :
-  mkImage Tgt_checksum_fuzzer_ubsan.M.loaded_segments Tgt_checksum_fuzzer_ubsan.M.init_pc Tgt_checksum_fuzzer_ubsan.M.phdrs = Images.ubsan.
-Proof. reflexivity. Qed.
+(** [Statements.ubsan_halts_any_exit], from [ck/Inst]: the top of [ck/Tops] for this statement, applied to the walk
+    statements it reads. *)
+From OSSVerify.zlib.checksum_fuzzer Require Statements.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ck Require Inst.
 
 Theorem ubsan_halts_any_exit_holds : Statements.ubsan_halts_any_exit.
-Proof.
-  unfold Statements.ubsan_halts_any_exit. rewrite <- world_ubsan_is_images.
-  exact ((OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.FO.Thm_halts_ubsan_fo.halts_ubsan_forced_only)).
-Qed.
+Proof. exact OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ck.Inst.ubsan_halts_any_exit_holds. Qed.

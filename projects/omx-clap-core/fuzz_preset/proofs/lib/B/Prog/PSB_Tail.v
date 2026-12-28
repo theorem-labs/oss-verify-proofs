@@ -35,7 +35,7 @@
    8645fa6a514f, YC80x.v 14f84f225e8f, YC1fPx.v 7814b594066f, YCbqGcall.v c1fcd07d2537, YSRrMemnorm.v 5ffa8525936b
    (srr_inv_call); B listing c97cc46b3e13 / 15fab93fe702) and this row's shared text-across-a-call lemma
    lib/B/Prog/PSB_Src.v; earlier the lane's acceptance base (the kit-oldpin, engine s1b of
-   c-omx-alloc-preset-s1b). TEMPLATES (read, adapted, not required): WalkS4's image-A S4_PsRet.v and
+   a Theorem Labs lane). TEMPLATES (read, adapted, not required): WalkS4's image-A S4_PsRet.v and
    S4_PsFree.v (the gp form a working branch).
    THE CODE (the neutral listing parse_string.fuzz_preset.asan-ubsan.s (sha256 549ddc2d23bf; internal record); every offset is a
    DERIVED byte offset from parse_string's B entry):
@@ -175,7 +175,7 @@ Variable SK : YI16.sink_head.
 #[local] Notation ps_at_ret0PR :=
   (ps_at_ret0PR (RL := RL) (PI := PSB_PrhImg) (L := B_prog_listing) (PA := PSB_PAImg) B ARx SK).
 
-(* ---- the Section hypotheses (the internal file STRETCH-BRIEF.md) ---- *)
+(* ---- the Section hypotheses (the internal working note, not in this delivery) ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
@@ -876,7 +876,7 @@ Qed.
 End retok.
 
 Section free.
-(* the callee text this stretch calls (the internal file STRETCH-BRIEF.md): fuzz_free at image B's instances *)
+(* the callee text this stretch calls (the internal working note, not in this delivery): fuzz_free at image B's instances *)
 Hypothesis HFREE : tfuzz_free_specX B ARx SK.
 (* IMAGE FACTS of the shared text-across-a-call lemma lib/B/Prog/PSB_Src.v (a working branch,
    BParseString's agreement), verbatim: the image's zero-shadow ranges are granule-aligned; its shadow is present *)

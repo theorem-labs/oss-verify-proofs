@@ -12,14 +12,14 @@
      0x81668          li s11,4                             the fifth granule's byte value (4 of 8 in scope)
      0x8166c          sb s11,300(s3)                       the fifth shadow byte
      0x81670-0x81678  mv a0,s8 ; mv a1,s2 ; ld a2,56(s1)   Phi, n_b and the record [A + 56] = fr + 2368 (RXS)
-     0x8167c          jal 834b0 <reac_ctrl_parse>          PARSE@81624 (plan-asan 2 row R9, 4 PARSE)
+     0x8167c          jal 834b0 <reac_ctrl_parse>          PARSE@81624 (a working note, not in this delivery, 2 row R9, 4 PARSE)
 
    With s3 = S(fr) the five stores mark the frame variable p 36B (round_trip) at fr + 2368 usable in the frame
-   shadow (plan-asan FP.4, row "p 36B (round_trip) | 2368 | 36 | 296-300 | 00 00 00 00 04"), so the 36 bytes at
+   shadow (a working note, not in this delivery, FP.4, row "p 36B (round_trip) | 2368 | 36 | 296-300 | 00 00 00 00 04"), so the 36 bytes at
    fr + 2368 become addressable: that is the parse call's output-pointer premise.  The write set of the segment is
    the five frame-shadow bytes [S(fr) + 296, S(fr) + 301), the callee's stack window [sp - 8800, sp) and its
    shadow, the 36 bytes at fr + 2368, and the class-1 side-stack bytes fp_w [1] FS with their shadow (the frame
-   the callee's own __asan_stack_malloc_1 may take), as plan-asan 4 row R9 says.
+   the callee's own __asan_stack_malloc_1 may take), as a working note, not in this delivery, 4 row R9 says.
 
    The entry cut X81658 gives RF (s8 = Phi with Phi's bytes = rt_F of turn b, s2 = n_b, the turn-b records) and
    RXS (the spill [A + 56] = fr + 2368 among them); the exit cut X81680 adds a0 = rt_k of turn b (the parse

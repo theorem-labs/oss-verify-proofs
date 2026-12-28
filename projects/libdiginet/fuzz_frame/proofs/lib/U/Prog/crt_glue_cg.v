@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/U/Prog/CheckGlue_cg.v, with its module paths and module names changed; 9 of its 92 lines of code are new or changed and 9 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* the run lemmas from an Exec.evt segment to SRcf for the crash-free walk of check_round_trip in fuzz_frame.ubsan (the SRcf twins of crt_runA, crt_runQ and crt_runN of crt_glue.v). *)
 (* The form of libreac/fuzz_decode's lib/U/Prog/crt_glue_cg.v. The lemmas of U/Prog/crt_glue.v
    that do not mention SR (the kb_mid chain, the image and memory facts) serve the crash-free walk
@@ -9,13 +10,12 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract KindBGlue. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Cells Step.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import crt_glue LLVMFuzzerTestOneInput_cfb.
 Import ListNotations.
 Local Open Scope Z_scope.

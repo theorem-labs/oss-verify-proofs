@@ -7,7 +7,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import AllocSlots Contract FrameAPI ZAllocator AgreeFrame AgreeShape ZTraceSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require AllocRoom.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Prog Require CodecSlot LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require SlotAgree AgreeZlib Contract FrameAPI ZAllocator.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require AgreeZlib.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require FrameAPI ZAllocator.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Prog Require CodecSlotCF LLVMFuzzerTestOneInput_c.
 Import ListNotations.
 Open Scope Z_scope.

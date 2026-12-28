@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* reac_box_catalogue_match (0x84e40) of fuzz_ctrl's ASan+UBSan build (image B, libreac v1.9.0): stretches 2, 3, 4 and 6
    of C_reac_box_catalogue_matchLib.v, re-based on their own base memory mb as there, but each with ITS OWN write list
-   (brief LIBW-BRIEF.md (a working note, not in this delivery); rulings
+   (brief a working note, not in this delivery; rulings
    decisions.md item 28 (a working note, not in this delivery) and a Theorem Labs lane's re-base form).  rule 24:
    no function proved; this file re-states green scripts of this lane's own proof with a narrower write list.
 

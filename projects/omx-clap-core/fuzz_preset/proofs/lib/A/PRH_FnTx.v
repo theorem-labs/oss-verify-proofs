@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for the four tx texts
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.12-2.15 and sec. 5.1): each concludes SRr' segs RZ_cf with its post
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.12-2.15 and sec. 5.1): each concludes SRr' segs RZ_cf with its post
    fpostWbmR .. (wle' segs RZ_cf), and prhtx_refused_at is world-free.
    The unit owner's ruling C2 (2026-10-31 04:19Z) struck the scratch notice that stood here, by a
    comment-only edit that keeps the header at 5 lines, so every line after it keeps its number. *)
@@ -300,7 +300,7 @@ Definition prhtx_post (Lam : list (Z * Z)) (regs : bvmap 5 word) (dw : Z) (ly : 
 
 (* THE REFUSAL (#102): a realloc of the wrapper was REFUSED, with the allocator state S1 right after the refused call.
    It is the evidence of a REFUSED arm, which RETURNS NORMALLY: the harness no longer aborts there (new:394-399).
-   WORLD-FREE (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 5.1): the four conjuncts of the allocator-model owner's refusal
+   WORLD-FREE (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 5.1): the four conjuncts of the allocator-model owner's refusal
    leaf malloc_cf_null_post (YG0dcf.v) that a refusal changes, with NO world. Under the re-hiding move the refused arm's
    leaf is the PRIMED one, whose post re-hides a dead set, so the old world-bound witness (malloc_cf_null_post at a
    fixed W: wle W Wc and an unexcepted view frame) needs that set empty; this form does not read the set at all. It
@@ -310,7 +310,7 @@ Definition prhtx_refused_at (S1 : astate) : Prop :=
   exists S0 rq, blocks S1 = blocks S0 /\ st_chunks S1 = st_chunks S0 /\
     from_primary rq = true /\ YG00cf.exh_mem_cf S1 (chunk_class rq) = true.
 
-(* THE THREE OUTCOMES of a run of tx_put calls that would append `add` (the B' walker's arm draft, the internal file REWALK-102-PLAN.md T4,
+(* THE THREE OUTCOMES of a run of tx_put calls that would append `add` (the B' walker's arm draft, the internal working note, not in this delivery T4,
    for tx_put; the same three for its callers, whose bodies did not change):
    - DONE: failed was 0 and stays 0; all of add appended; capacity capf; g_own_ran_out kept.
    - FAILED AT ENTRY: failed was 1, so every tx_put returns at once (A0, new:390-391): nothing appended, the buffer
@@ -353,8 +353,8 @@ Proof.
   - rewrite IH, app_assoc.
     replace (len + a + TxModel.zsum ks) with (len + (a + TxModel.zsum ks)) by lia. reflexivity.
 Qed.
-(* THE GROW COUNT of one buffer (the internal file WILD-COUNT.md section 3.2, the tx k's: one realloc, so at most one wild trace, per
-   grow; the internal file TRACE-CARRIER.md section 9.1). The doubling is the model's, not a premise: a grow happens only when
+(* THE GROW COUNT of one buffer (the internal working note, not in this delivery, section 3.2, the tx k's: one realloc, so at most one wild trace, per
+   grow; the internal working note, not in this delivery, section 9.1). The doubling is the model's, not a premise: a grow happens only when
    need = len + k + 1 > cap and sets cap := 2 * need, so it at least doubles cap + 2; the last grow's need is at most
    len + zsum ks + 1 for pieces >= 0. The pieces must be >= 0 (every caller's ks is a TxModel.plen, so they are):
    with negative pieces the count has no bound at a fixed total (ks = [1; -1; 4; -4; 10; -10; ..], total 0, one
@@ -397,7 +397,7 @@ Proof.
   assert (E29 : 2 ^ 29 = 536870912) by reflexivity.
   lia.
 Qed.
-(* the k of a tx text that starts from an empty buffer, in the internal file WILD-COUNT.md's form *)
+(* the k of a tx text that starts from an empty buffer, in the internal working note's form, not in this delivery *)
 Lemma prhtx_evs_le_30 : forall ks : list Z,
   Forall (fun k => 0 <= k) ks -> TxModel.zsum ks + 1 <= 2 ^ 28 -> (length (prhtx_evs 0 0 ks) <= 30)%nat.
 Proof. intros ks Hks Hsum. pose proof (prhtx_evs_le_28 ks Hks Hsum) as H28. lia. Qed.
@@ -409,7 +409,7 @@ Proof. intros ks Hks Hsum. pose proof (prhtx_evs_le_28 ks Hks Hsum) as H28. lia.
    n := len0 + n, b[n] := 0. The source is prhtx_kept (R1) and overlaps neither the record nor the old buffer
    (tx_put_c.v:68-71; __asan_memcpy reports an overlap). Write set: the record's 28 bytes (in the caller window), the
    old buffer (written or freed), g_own_ran_out (PST); the new buffer is fresh. The four arms (A0 FAILED, A1 FIT,
-   A2 GROW-OK, A3 GROW-NULL) are the B' walker's (the internal file REWALK-102-PLAN.md T4); the REFUSED outcome here is A3 alone, so it is
+   A2 GROW-OK, A3 GROW-NULL) are the B' walker's (the internal working note, not in this delivery T4); the REFUSED outcome here is A3 alone, so it is
    stated exactly: nothing appended, the buffer unchanged, errno 12 (the wrapper), prhtx_refused_at S'. *)
 Definition ttx_put_specX (CTX0 : list (list Z)) : Prop :=
   forall (rp_sm : list Z -> Z * Z) (rp_x : list Z) (rp_os : list (option nat * option nat * option nat))
@@ -420,7 +420,7 @@ Definition ttx_put_specX (CTX0 : list (list Z)) : Prop :=
   (* THE RUN HAS AT MOST 4 CALLS: A17's prefix bound needs it for the grow's hull at the position
      (lib/A/PresetDrvHeadroomA.v and lib/AU/PresetDrvHeadroomB.v: drv_cf_headroom_at_call_A / _B at HRe, drv_cf_headroom_at_malloc_A / _B at HMal) *)
   (length rp_os <= 4)%nat ->
-  (* THE WILD BUDGET (the room count of P'', the S1 owner's internal file WILD-COUNT.md; PRH_Base's BUDGETED TWINS): this subtree
+  (* THE WILD BUDGET (the room count of P'', the S1 owner's internal working note, not in this delivery; PRH_Base's BUDGETED TWINS): this subtree
      stores a wild trace only at the GROW's raw realloc (prhtx_trace's site), one per grow, so k is the EXACT
      number of grows - the length of this call's own event list, which composes by prhtx_evs_app. Constant bound
      PRH_Base.prh_wk F_tx_put = 1.
@@ -449,7 +449,7 @@ Definition ttx_put_specX (CTX0 : list (list Z)) : Prop :=
   (f0 = 0 -> cap0 < len0 + n + 1 -> nth_error (PresetRun.hruns rp_sm rp_x rp_os) rp_i =
      Some (if cap0 =? 0 then PresetReqAt.HMal (2 * (len0 + n + 1)) else PresetReqAt.HRe cap0 (2 * (len0 + n + 1)))) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + n + 1) < cf_malloc_max ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.12): the grow's raw realloc frees the old
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.12): the grow's raw realloc frees the old
      buffer, so the run ends at wle' segs RZ_cf: SRr' and the post's journal at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_put) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 [n])))
@@ -691,7 +691,7 @@ Definition ttx_string_specX (CTX0 : list (list Z)) : Prop :=
   (f0 = 0 -> prh_run_at rp_sm rp_x rp_os rp_i (prhtx_evs len0 cap0 ks)) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + Z.of_nat (length add) + 1) < cf_malloc_max ->
   count_cid 0 (frames S) < fs_frames 0 ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.13): its puts cross the grow's realloc *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.13): its puts cross the grow's realloc *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_string) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 ks)))
       STK_tx_string dw (prhtx_fp t b0 cap0) regs ly S Hp W mem md
@@ -846,7 +846,7 @@ Definition ttx_line_specX (CTX0 : list (list Z)) : Prop :=
      failed it makes no event; see tx_put); see the post's note *)
   (f0 = 0 -> prh_run_at rp_sm rp_x rp_os rp_i (prhtx_evs len0 cap0 ks)) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + 1 + 2 * d + 1) < cf_malloc_max ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.14): its puts cross the grow's realloc *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.14): its puts cross the grow's realloc *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_line) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 ks)))
       STK_tx_line dw (prhtx_fp t b0 cap0) regs ly S Hp W mem md
@@ -1010,7 +1010,7 @@ Definition ttx_value_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
   (f0 = 0 -> prh_run_at rp_sm rp_x rp_os rp_i (prhtx_evs len0 cap0 ks)) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + Z.of_nat (length add) + 1) < cf_malloc_max ->
   count_cid 0 (frames S) < fs_frames 0 ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.15): its puts, strings and lines cross the
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.15): its puts, strings and lines cross the
      grow's realloc *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_value) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 ks)))

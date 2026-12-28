@@ -5,7 +5,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (memnorm_interp_eff0, fetch_failure_never_ok and memnorm_wrap_mem take the revision's vvar and vDSO-text cases of a memory read; imports YK0h); internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset, route R1 (h-hpreset-7): memnorm, the overlay normal form, as the start-up kit
+(* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane): memnorm, the overlay normal form, as the start-up kit
    carries it, with the step lemmas each start-up step uses.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
 

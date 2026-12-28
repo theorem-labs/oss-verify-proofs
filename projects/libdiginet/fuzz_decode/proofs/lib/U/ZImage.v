@@ -5,11 +5,11 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the LPS 08b1429 change of YP08 and ZImage); internal commit ids in comments replaced by public commits or removed; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
 (** Symbolic initial memory for the fixed checksum_fuzzer plain image. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/ZImage.v for libdiginet/fuzz_decode; 3 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 2 other modules in place of removed files with the same code; Reusable.YK11 and 2 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-  YK11 YP0m YP09 YP0l YP08 YP02.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YP0m YP09 YP0l YP08 YP02.
 From OSSVerify.libdiginet.fuzz_decode.images Require Ubsan.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

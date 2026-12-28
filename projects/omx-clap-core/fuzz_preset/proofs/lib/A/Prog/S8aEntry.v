@@ -11,7 +11,7 @@
     (a Theorem Labs lane's list, the internal file engine-blobs-s1b.txt plus the pair): journal lib/Reusable/YCbqG.v blob
    c3b5d0111037 (18-field AR_laws_x: field 17 alx_img, field 18 alx_layout_ok), YGcallcf.v a61c80afd3d4 (not in this
    file's closure), FCiface.v ac3796181712, YC80x ec48991942e4, YC1fPx 8549c953fad9, YCbqGcall 1baa92bd3c81, YGcallx
-   a4bb5c806d6d, YGcallSx 17d7d2cdbcd1. (First Qed on h-walk-ctrl's certified set, YCbqG 83da015952be:.)
+   a4bb5c806d6d, YGcallSx 17d7d2cdbcd1. (First Qed on a Theorem Labs lane's certified set, YCbqG 83da015952be:.)
    Old-pin program listing (history): v4 by path
     (PAImg_prog.v 0ece0b9f5a, Listing_prog.v cbba047f88, Img0.v
    84c90444e0), over image A (sha256 d83eb25dbf0df6d5). The record is touched through named projections only.
@@ -126,19 +126,19 @@ Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
 (* the kit's allocator laws at ARx, at the harness head length cf_head, as pieces 7 + 8 take them (S8aItemsTop.v) *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 (* the frame call's rule (YGcallSx.v aj_stack_malloc_at_x) reads errno's place and the low owned bytes: OWNER the image
-   instance (PALib's pal_env) and h-mani-a8 (the cf instance's owned-low law) *)
+   instance (PALib's pal_env) and a Theorem Labs lane (the cf instance's owned-low law) *)
 Hypothesis errno_low : api_env SEGS B.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
 
 (* ---- NAMED HYPOTHESES (each with its exact statement and the owner who supplies it) ---- *)
-(* OWNER h-hpreset-7's frame-class lane: the class-1 contract of __asan_stack_malloc_1 over ARx, in its xm form with the
+(* OWNER a Theorem Labs lane's frame-class lane: the class-1 contract of __asan_stack_malloc_1 over ARx, in its xm form with the
    memnorm keep as the last post conjunct (YGcallMxmn.v:207 astack_malloc_realizes_xm = FCiface.v's
    astack_malloc_realizes_x plus the keep). HYPOTHESIS CHANGE: ASM1 strengthened to the xm form (adds the memnorm keep,
    YGcallMxmn.v:207). DISCHARGE at image A: `FCm01xm.stack_malloc1_contract_xm B ARx I TB` (lib/A/FCm01xm.v:32, Qed),
    given I : fs_iface tfibsegs B ARx and TB : AF0m.TfibSyms B
    (tfibsegs = Img0.rsegs = pa_segs, by conversion). *)
 Hypothesis ASM1 : YGcallMxmn.astack_malloc_realizes_xm SEGS B ARx 1.
-(* OWNER h-mani-a8 (the cf instance): stack_malloc's model progress and post in ARx form (YGcallSx.v's SMX). *)
+(* OWNER a Theorem Labs lane (the cf instance): stack_malloc's model progress and post in ARx form (YGcallSx.v's SMX). *)
 Hypothesis SMX : forall ly S Hp W mem md cid, ARx ly S Hp W mem md -> 0 <= cid <= 10 ->
   count_cid cid (frames S) < fs_frames cid ->
   exists pos S', apath (stack_malloc cid S) [] (PFake cid pos, S') /\ (exists f, S' = set_fs f S) /\
@@ -160,7 +160,7 @@ Hypothesis UAR_CELL :
   (as_uar_cell B + 4 <= VAL (A_OBJ 0) \/ VAL (A_OBJ 0) + 8 <= as_uar_cell B) /\
   (as_uar_cell B + 4 <= VAL (A_OBJ 1) \/ VAL (A_OBJ 1) + 8 <= as_uar_cell B) /\
   (as_uar_cell B + 4 <= VAL (A_OBJ 12) \/ VAL (A_OBJ 12) + 8 <= as_uar_cell B).
-(* OWNER h-mani-a8 (the kit's one spelling, PRH_Base.v prh_head_wide; at the preset instance CfParamsPreset.v
+(* OWNER a Theorem Labs lane (the kit's one spelling, PRH_Base.v prh_head_wide; at the preset instance CfParamsPreset.v
    preset_head_wide): a ledger block's head word lies inside its allocator block. *)
 Hypothesis HW : prh_head_wide.
 
@@ -322,7 +322,7 @@ intros regs regs' z r H Hc Hz. pose proof (H z Hc) as HH.
 rewrite <- Hz, Z_to_bv_bv_unsigned in HH. exact HH.
 Qed.
 
-(* ---- byte transports (COPIED from h-walk-ctrl's S8aP7a.v p7a_vm / p7a_garr8 / p7a_wr_present / p7a_wr_av,:
+(* ---- byte transports (COPIED from a Theorem Labs lane's S8aP7a.v p7a_vm / p7a_garr8 / p7a_wr_present / p7a_wr_av,:
    153-206, restated at this file's names) ---- *)
 Lemma eve_vm : forall (m m' : word -> option byte) a n v,
   (forall z, a <= z < a + Z.of_nat n -> mbyte SEGS m' z = mbyte SEGS m z) ->
@@ -485,7 +485,7 @@ induction t as [| | | txt bits | s | items IH | members IH] using PjTree.jv_ind'
     split; [rewrite ED; apply in_or_app; right; exact Hin|]. split; [exact Hl|exact Hz].
 Qed.
 
-(* ---- shadow facts at a state of the walk (COPIED from h-walk-ctrl's S8aItems.v ev_hp_apart / ev_inblk_shadow_FIX /
+(* ---- shadow facts at a state of the walk (COPIED from a Theorem Labs lane's S8aItems.v ev_hp_apart / ev_inblk_shadow_FIX /
    ev_lam_shadow / ev_hull_sub / ev_lam_hull :1025-1116 and S8aP7a.v p7a_inblk_hull :439-452 and YGcallHull.v
    shadow_granule_64 / stack_hull_vis_x_rng :35-59; field 14 alx_hshadow at hl := cf_head) ---- *)
 Lemma eve_hull_sub : forall (rd : Z -> option Z) p mm d n, shadow_hull_vis rd p mm -> p <= d -> d + n <= p + mm ->
@@ -643,7 +643,7 @@ replace (shadow_addr (frame_addr ly cid pos) + (s - shadow_addr (frame_addr ly c
 exact (aview_some_of_apresent SEGS _ _ _ Hps).
 Qed.
 
-(* ---- alloc.c's statics (PST) and the class-1 frame entry, from TS, by computation (COPIED SHAPE: h-hpreset-7's
+(* ---- alloc.c's statics (PST) and the class-1 frame entry, from TS, by computation (COPIED SHAPE: a Theorem Labs lane's
    PwPstUnowned.v pu_off_b / pu_off_sound / pst_off_owned_A) ---- *)
 Definition eve_off_b (P O : list (Z * Z)) : bool :=
   forallb (fun r => forallb (fun o => (fst r + snd r <=? fst o) || (fst o + snd o <=? fst r)) O) P.

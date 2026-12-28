@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/MemnormLocG.v (file sha256 3e27aa9de74e) onto plugin-hostd/fuzz_reply's asan-ubsan image (unstripped fuzz_reply.asan-ubsan, sha256 3389287e1d61; pin 10ffb5f9202a) by alreloc ced0368250cb6538 (A -> B, direct map 541d2a13b9d2): 0 numerals moved; module paths lib.A -> lib.B and the image twins A<r> -> Y<r>. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, callee add-ons): the image-free part of the location lemmas for the memnorm
-   keeps (brief CALLEE-BRIEF.md (sha256 473ea00fb987; internal record)).  rule 24: no function proved (kind: generic lemmas).
+   keeps (brief a working note, not in this delivery (sha256 473ea00fb987; internal record)).  rule 24: no function proved (kind: generic lemmas).
 
    Over any segment list [segs] (an instance takes its own: cgif_file tfibsegs / im_segs, preset its own), no image
    constant:

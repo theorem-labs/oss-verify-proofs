@@ -65,7 +65,7 @@ Variable RP : roomp.
 Variable MMAX : Z.
 (* top_x.v:203-205 TL / TLF / MLAW, :207 FFL, :211 HRO, :304-305 ALOCK / AUNLOCK, :223 ARE_x (the realloc rule, here at any
    ceiling MMAX that admits the table, with the room record RP); MO_FR is the meter law wake's fake frame needs (a
-   set_fs costs nothing, KF-COUNT #4's text); ASM0 and AMEMSET_x are the two callee laws the top did not state *)
+   set_fs costs nothing, a Theorem Labs lane #4's text); ASM0 and AMEMSET_x are the two callee laws the top did not state *)
 Hypothesis TL : PALib TfibB.
 Hypothesis TLF : PALibF TfibB.
 Hypothesis MLAW : ameter_laws MT.

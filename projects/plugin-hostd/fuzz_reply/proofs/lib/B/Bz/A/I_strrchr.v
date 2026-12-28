@@ -1,11 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: new for plugin-hostd/fuzz_reply.asan (R2Cmp, port-reply): the body walk of the
+(* Modified by Theorem Labs, 2026-10: new for plugin-hostd/fuzz_reply.asan (R2Cmp, a Theorem Labs lane): the body walk of the
    strrchr interceptor, in the tree's own words (lib/A/Bz), composed from I_pck.v internal_strlen_spec, I_strlen.v
    istrlen_spec, R_small.v / I_ikit.v (the init gate) and I_consts.v rip_stmt. No other pinned binary has this code
    (EvBound), so it is written new, in the form of I_strlen.v / I_strlenw.v. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/Bz/A/I_strrchr.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (46 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The code (fuzz_reply.asan-ubsan, objdump of fuzz_reply.debug):
    - __interceptor_trampoline_strrchr 0x421fc: `j 0x438b0`;
    - ___interceptor_strrchr 0x438b0 (184 insns, frame 2032 + 112, ra and s0..s7 saved at sp-8 .. sp-72): AsanInited,
@@ -18,7 +19,7 @@
      through the strlen TRAMPOLINE 0x421e4 (so the strlen interceptor, I_strlen.v istrlen_spec) and memrchr 0x96e50
      as a tail call (a byte loop from the end, no frame).
    Stack: 2144 (interceptor) + max (80 (region_is_poisoned), 32 (musl strrchr) + ISTRLEN_DEPTH 2224) = 4400. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

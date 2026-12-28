@@ -9,7 +9,7 @@
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/R14.v -- GLUE for stage seg_R14 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v (at head lib/A/ACtl.v:692) (an earlier version, blob c4edf0be7fe, not in this delivery), a Theorem Labs lane's route (C) walk shell (from a working branch)).
-   Written by a Theorem Labs lane (claimed in FREE-PIECES.md (a working note, not in this delivery));
+   Written by a Theorem Labs lane (claimed in a working note, not in this delivery);
    single writer.
    rule 24: no function proved.  proves no function (kind: segment lemma).
    Pattern: glue-pattern.md sections 3, 4, 8 (a working note, not in this delivery), for a cgif-form callee,

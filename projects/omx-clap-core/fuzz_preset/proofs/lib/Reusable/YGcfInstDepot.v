@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstDepot.v (a working branch, file sha256 0050aecb0ef0), lane F1 of the cf instance layer on layer; module paths changed only: 54 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    The cf twin of cgif/cgif_file_fuzzer lib/CLdepotcgif.v (file sha256 12a504bff9a6; donor not released) (and of CLdepotcgifE.v's
    de_depot_cgif): StackDepotPut's contract at the walks' call sites, at the cf relation, from the unit's released
    depot contract.

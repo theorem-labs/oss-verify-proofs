@@ -1,18 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 18 section lemmas; its top-level ::= of
+   Zify.zify_convert_to_euclidean_division_equations_flag is #[export]. *)
+(* Modified by Theorem Labs, 2026-12: its #[export] redefinition of
+   Zify.zify_convert_to_euclidean_division_equations_flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec SeqExec FuzzZ FuzzCk FuzzMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec FuzzZ FuzzCk FuzzMem.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.SeqExec FuzzZ FuzzCk FuzzMem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel CkMathCrc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Lemma land_255_low32 : forall y, Z.land y 255 = Z.land (y mod two32) 255.
 Proof.
   intros y. rewrite land_mod32_l. symmetry. apply Z.mod_small.
@@ -268,32 +280,33 @@ Section ORACLE.
   Definition Wd (a : Z) : Z := wle (BA a) (BA (a + 1)) (BA (a + 2)) (BA (a + 3)).
 
   Lemma bl_S : forall a n, bl a (S n) = BA a :: bl (a + 1) n.
-  Proof. reflexivity. Qed.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]). reflexivity. Qed.
 
   Lemma bl_length : forall n a, length (bl a n) = n.
-  Proof. induction n; intros; cbn; [reflexivity | rewrite IHn; reflexivity]. Qed.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]). induction n; intros; cbn; [reflexivity | rewrite IHn; reflexivity]. Qed.
 
   Lemma bl_Zlen : forall n a, Zlen (bl a n) = Z.of_nat n.
-  Proof. intros. unfold Zlen. rewrite bl_length. reflexivity. Qed.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]). intros. unfold Zlen. rewrite bl_length. reflexivity. Qed.
 
   Lemma bl_app : forall n1 n2 a, bl a (n1 + n2) = bl a n1 ++ bl (a + Z.of_nat n1) n2.
-  Proof.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]).
     induction n1 as [|n1 IH]; intros n2 a.
     - cbn. rewrite Z.add_0_r. reflexivity.
     - cbn [bl Nat.add app]. rewrite IH. f_equal. f_equal. f_equal. lia.
   Qed.
 
   Lemma bl_bytes : forall n a, bytes (bl a n).
-  Proof. induction n; intros a; cbn; constructor; [apply BA_range | apply IHn]. Qed.
+  Proof using BA BA_range. ltac2:(PinC.pin_clear [@BA; @BA_range]). induction n; intros a; cbn; constructor; [apply
+    BA_range | apply IHn]. Qed.
 
   Lemma firstn_bl : forall k n a, (k <= n)%nat -> firstn k (bl a n) = bl a k.
-  Proof.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]).
     induction k as [|k IH]; intros n a Hk; [reflexivity|].
     destruct n as [|n]; [lia|]. cbn [bl firstn]. rewrite IH by lia. reflexivity.
   Qed.
 
   Lemma skipn_bl : forall k n a, (k <= n)%nat -> skipn k (bl a n) = bl (a + Z.of_nat k) (n - k).
-  Proof.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]).
     induction k as [|k IH]; intros n a Hk.
     - cbn. rewrite Z.add_0_r, Nat.sub_0_r. reflexivity.
     - destruct n as [|n]; [lia|]. cbn [bl skipn]. rewrite IH by lia.
@@ -301,13 +314,13 @@ Section ORACLE.
   Qed.
 
   Lemma Wd_range : forall a, 0 <= Wd a < two32.
-  Proof.
+  Proof using BA BA_range. ltac2:(PinC.pin_clear [@BA; @BA_range]).
     intros a. unfold Wd. pose proof (wle_range (BA a) (BA (a + 1)) (BA (a + 2)) (BA (a + 3))
       (BA_range _) (BA_range _) (BA_range _) (BA_range _)). change (2 ^ 32) with two32 in H. exact H.
   Qed.
 
   Lemma words_le_bl20 : forall a, words_le (bl a 20) = [Wd a; Wd (a + 4); Wd (a + 8); Wd (a + 12); Wd (a + 16)].
-  Proof.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]).
     intros a. cbn [bl words_le]. unfold Wd.
     repeat match goal with
            | |- (_ :: _) = (_ :: _) => apply (f_equal2 (@cons Z))
@@ -325,13 +338,13 @@ Section ORACLE.
     match k with O => x | S k' => mrun k' (a + 20) (mstep a x) end.
 
   Lemma mstep_ok : forall a x, braid_step (lmod x) (bl a 20) = lmod (mstep a x).
-  Proof.
+  Proof using BA BA_range. ltac2:(PinC.pin_clear [@BA; @BA_range]).
     intros a [[[[x0 x1] x2] x3] x4]. unfold braid_step. rewrite words_le_bl20. cbn [lmod mstep combine map fst snd].
     rewrite !mlane_mod32 by apply Wd_range. reflexivity.
   Qed.
 
   Lemma mrun_ok : forall k a x n, (20 * k <= n)%nat -> braid_state (lmod x) k (bl a n) = lmod (mrun k a x).
-  Proof.
+  Proof using BA BA_range. ltac2:(PinC.pin_clear [@BA; @BA_range]).
     induction k as [|k IH]; intros a x n Hn; [reflexivity|].
     rewrite braid_state_S_front. cbn [mrun].
     rewrite firstn_bl, skipn_bl by lia. rewrite mstep_ok.
@@ -339,13 +352,14 @@ Section ORACLE.
   Qed.
 
   Lemma mstep_rng : forall a x, lrng (mstep a x).
-  Proof. intros a [[[[x0 x1] x2] x3] x4]. cbn. repeat split; apply mlane_range. Qed.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]). intros a [[[[x0 x1] x2] x3] x4]. cbn. repeat split; apply mlane_range.
+    Qed.
 
   Lemma mrun_rng : forall k a x, lrng x -> lrng (mrun k a x).
-  Proof. induction k; intros a x Hx; cbn; [exact Hx | apply IHk, mstep_rng]. Qed.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]). induction k; intros a x Hx; cbn; [exact Hx | apply IHk, mstep_rng]. Qed.
 
   Lemma mrun_S_end : forall k a x, mrun (S k) a x = mstep (a + 20 * Z.of_nat k) (mrun k a x).
-  Proof.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]).
     induction k as [|k IH]; intros a x.
     - cbn. rewrite Z.add_0_r. reflexivity.
     - cbn [mrun] in *. rewrite IH. f_equal. lia.
@@ -368,21 +382,22 @@ Section ORACLE.
     (mlastx x aL, aL + 20, n1 - 20 * blks).
 
   Lemma crc_pre_range32 : forall c, 0 <= crc_pre c < two32.
-  Proof. intros c. pose proof (crc_pre_range c). change (2 ^ 32) with two32 in H. exact H. Qed.
+  Proof using . ltac2:(PinC.pin_clear []). intros c. pose proof (crc_pre_range c). change (2 ^ 32) with two32 in H.
+    exact H. Qed.
 
   Lemma mlastx_ok : forall x a, mlastx x a = braid_last (lmod x) (bl a 20).
-  Proof.
+  Proof using BA BA_range. ltac2:(PinC.pin_clear [@BA; @BA_range]).
     intros [[[[x0 x1] x2] x3] x4] a. cbn [mlastx lmod].
     apply mlast_ok; [apply Wd_range .. | apply words_le_bl20].
   Qed.
 
   Lemma mlastx_range : forall x a, 0 <= mlastx x a < two32.
-  Proof. intros [[[[x0 x1] x2] x3] x4] a. cbn [mlastx]. apply mlast_range. Qed.
+  Proof using BA. ltac2:(PinC.pin_clear [@BA]). intros [[[[x0 x1] x2] x3] x4] a. cbn [mlastx]. apply mlast_range. Qed.
 
   Theorem crc32_z_bridge : forall adr len c, 0 <= len ->
     crc32_z_model adr c (bl adr (Z.to_nat len)) =
     (let '(cT, aT, nT) := tail_entry adr len c in Z.lxor (crc_bytes cT (bl aT (Z.to_nat nT))) M32).
-  Proof.
+  Proof using BA BA_range. ltac2:(PinC.pin_clear [@BA; @BA_range]).
     intros adr len c Hlen. unfold crc32_z_model, tail_entry. rewrite bl_Zlen, Z2Nat.id by lia.
     destruct (Z.ltb_spec len 23) as [Hs|Hb]; [reflexivity|].
     unfold crc_braid_phase. cbv zeta.

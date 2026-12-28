@@ -13,7 +13,7 @@
    on the pinned asan-ubsan image (`rvdis-au.py 0x3f520 22`): 00160613, 04c93023, 00100513, ffb98613,
    00a68023, 00c51533, 00800613, 00e89893, 01361633, 00004737, 00a58533, 01160633, 00c50933, 00893c23, 00e90733,
    fed73c23, 00090513, 0a0000ef, 00090513, 00048593, 00000613, 670160ef - byte for byte the asan words, as
-   AU-TWIN.md's whole-function decode predicts (no pc-relative operand in this stretch except the two jals, whose
+   a working note's whole-function decode, not in this delivery, predicts (no pc-relative operand in this stretch except the two jals, whose
    pc-relative offsets 0xa0 and 0x16670 are unchanged and so land on this image's PC_MEM_TO_SHADOW 0x3f604 and
    PC_POISON_SHADOW 0x55be4).
 

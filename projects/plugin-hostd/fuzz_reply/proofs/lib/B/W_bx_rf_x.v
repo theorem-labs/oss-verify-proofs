@@ -143,7 +143,7 @@ Hypothesis XRF_Gcells : forall a,
 Hypothesis XRF_JTAB_ROM : forall a, fr_jtab <= a < fr_jtab + 36 -> in_rom segs a.
 Hypothesis XRF_END5 : forall (W : world segs) (mem : word -> option byte),
   rom_view segs W mem -> garr8 segs (arm W mem) (VAL A_lit_end5) (bzs END5).
-(* KF-COUNT F8 (A's exit_keys_nonempty, the same proof): every relay entry's key texts are non-empty -
+(* A Theorem Labs lane F8 (A's exit_keys_nonempty, the same proof): every relay entry's key texts are non-empty -
    amodel_at's arelay_at gives aentry_ok for each entry (W_rep.v), whose last conjunct puts every key text at 14 bytes
    or more *)
 Lemma exit_keys_nonempty : forall ly S (W : world segs) mem m, amodel_at B ly S W mem m ->
@@ -157,7 +157,7 @@ Proof.
   apply in_map_iff in Hx as (k & <- & Hk). destruct (K15 k Hk) as (_ & _ & _ & L & _).
   intros E. rewrite E in L. cbn [length] in L. lia.
 Qed.
-(* KF-COUNT F8: the exit block's LS_exit_budget takes lregs_X's t bound and the non-empty key texts, so the derived
+(* A Theorem Labs lane F8: the exit block's LS_exit_budget takes lregs_X's t bound and the non-empty key texts, so the derived
    budget does too *)
 Hypothesis LS_rf_mok : forall cx t m ly S,
   LS cx t m ly S -> 0 <= t <= OPS_MAX ->

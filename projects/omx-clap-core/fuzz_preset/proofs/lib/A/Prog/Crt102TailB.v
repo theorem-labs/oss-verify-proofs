@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1138 of its 1209 lines of code are new or changed and 707 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* On the Step-1 contract texts (the re-hiding move; the wle' contract, the internal file WLE-CONTRACT.md):
+(* On the Step-1 contract texts (the re-hiding move; the wle' contract, the internal working note, not in this delivery):
    every journal of this file is at RZW := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xR / ajournal_xwR; so ct_bd's
    journal too) and every stretch statement concludes YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf (crt102_tail_B, ct_J_call,
    ct_at_Z, ct_at_F). pj_free's text asks `v <> 0 -> hull_budget S []` at its call: ct_J_call takes
@@ -369,7 +369,7 @@ Proof. split; eexists; vm_compute; reflexivity. Qed.
 Section f.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
-(* the re-hiding move (the wle' contract, the internal file WLE-CONTRACT.md): the journals sit at the world relation
+(* the re-hiding move (the wle' contract, the internal working note, not in this delivery): the journals sit at the world relation
    RZW := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xR / ajournal_xwR), the relation of QF's journal *)
 #[local] Notation RZW := (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf).
 #[local] Notation AJ := (ajournal_xR (SK := SK) SEGS B PST ARx RZW).

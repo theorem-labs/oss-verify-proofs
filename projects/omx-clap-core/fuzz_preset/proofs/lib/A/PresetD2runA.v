@@ -7,7 +7,7 @@
    YD2g.v :233, YD22.v :46, YD1z.v :480, YD26.v :316 / :322. For fuzz_preset's asan image; lib/AU/PresetD2runB.v is
    the asan-ubsan twin (lane CwRunqB). STATEMENTS only: the proofs are lib/A/PresetD2runAPf.v. Nothing in this file
    is a proof of a function (rule 24: the composition / driver layer of a port).
-   Changes from the donor, the same in every item (closedwalk-plan.md 1e, 2b, 2f; h-pre-b1's design of 2026-10-28
+   Changes from the donor, the same in every item (closedwalk-plan.md 1e, 2b, 2f; a Theorem Labs lane's design of 2026-10-28
    22:44Z and its rulings of 23:2xZ):
    (1) cgif's AR is a8's ARcf at the ghost head set Hp = [] (lib/Reusable/YG0ncf.v); the switch from AR is at the
        allocator's initial state (ARcf_nil_init, YGcfNilInit.v), so these leaves convert nothing. The laws are a8's

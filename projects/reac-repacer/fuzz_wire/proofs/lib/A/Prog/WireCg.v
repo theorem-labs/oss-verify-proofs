@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs: the shared part of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v (dec_utrace, the read-only reads and their two instance facts, the value-0 shadow granule of a table, the leaf instances dec_leaf_at / dec_leaf_wr_at and the runtime cells as constant cells of the record) for reac-repacer/fuzz_uci's image A: module paths changed, the image is the core's tfibsegs (lib/A/AB1v.v), the read-only reads and the cells are fuzz_uci.asan's, measured on the pinned image. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCg.v, with its module paths changed; 80 of its 157 lines of code are new or changed and 63 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* WireCg: the definitions every program statement of fuzz_wire.asan (lib/A/Prog/*_cg.v) shares, in the form of
    fuzz_uci's lib/A/Prog/UciCg.v. STATEMENTS and decided facts only: nothing here is a walk.
    - wire_utrace: the trace the allocator records at a call; INT_MIN / INT_MAX, the bounds of a C int;
@@ -24,7 +26,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A Require Import AB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A Require AsanCells.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module WCells := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.AsanCells.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

@@ -67,7 +67,7 @@ Definition lf_span : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 (* the runs after frame_alloc_4 make no instrumented check, and the frame's shadow is a region of their state *)
 Definition lf_span0 : Z * Z := (0, 0).
 
-(* The shift-right of a 64-bit value by a literal (pcap's PcapHarnessPE.v pe_U_srl, origin/ossv/recipes). *)
+(* The shift-right of a 64-bit value by a literal (pcap's PcapHarnessPE.v pe_U_srl, a working branch). *)
 Lemma lf_U_srl : forall E x k, 0 <= k < 64 -> U E (SAlu ALU_SRL x (SLit k)) = U E x / 2 ^ k.
 Proof.
 intros E x k Hk. rewrite U_SAlu, U_SLit. cbn [zalu_raw].

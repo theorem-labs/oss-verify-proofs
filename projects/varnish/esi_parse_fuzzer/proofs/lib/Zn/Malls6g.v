@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -139,14 +141,14 @@ Proof.
     (first [ pose proof ((g_top _ _ _ _ _ _ GOt Htl)) as dR_7; dand6 dR_7 as S0 r Hr Kr ML GE | destruct (g_top _ _ _ _ _ _ GOt Htl) as (S0 & r & Hr & Kr & ML & GE) ]).
     rewrite <- Hf. exists r. split; [exact Hr|]. split; [exact Kr|]. split; [exact A0|].
     pose proof (sstart_mono _ _ _ IG _ _ (i + 1) (m_last_idx (MR st t) + 1) Ht ltac:(lia)) as SM. rewrite <- gend_eq in SM. lia.
-  - (first [ pose proof ((g_top _ _ _ _ _ _ GO NZ)) as dR_8; dand6 dR_8 as S0 r Hr Kr ML GE | destruct (g_top _ _ _ _ _ _ GO NZ) as (S0 & r & Hr & Kr & ML & GE) ]). exists r. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. lia.
+  - (first [ pose proof ((g_top _ _ _ _ _ _ GO NZ)) as dR_8; dand6 dR_8 as S0 r Hr Kr ML GE | destruct (g_top _ _ _ _ _ _ GO NZ) as (S0 & r & Hr & Kr & ML & GE) ]). exists r. OSSVerify.Common.Lib.AndN.rsplit; auto. lia.
 Qed.
 
 Lemma conc_group b m : hosts st b m -> exists r, s_regions st !! fst b = Some r /\ r_kind r = RKGroup /\
   conc st b = r_base r + snd b /\ r_base r <= conc st b /\ conc st b + 32 <= r_base r + round_up_pg (r_len r).
 Proof.
   intros Hm. (first [ pose proof ((group_in_region _ _ Hm)) as dR_9; dex1 dR_9 as r; dand4 dR_9 as Hr Kr A0 GE | pose proof ((group_in_region _ _ Hm)) as dR_9; dand5 dR_9 as r Hr Kr A0 GE | destruct (group_in_region _ _ Hm) as (r & Hr & Kr & A0 & GE) ]). pose proof (gend_ge _ _ _ IM IG _ _ Hm) as G32.
-  exists r. unfold conc, get_region. rewrite Hr. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia.
+  exists r. unfold conc, get_region. rewrite Hr. OSSVerify.Common.Lib.AndN.rsplit; auto; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -296,7 +298,7 @@ Proof.
   pose proof (bf_c _ _ _ _ _ _ _ _ _ _ _ BF) as Ec. pose proof (bf_i _ _ _ _ _ _ _ _ _ _ _ BF) as Hi.
   pose proof (bf_notH _ _ _ _ _ _ _ _ _ _ _ BF) as NH. pose proof (bf_off _ _ _ _ _ _ _ _ _ _ _ BF) as Ho.
   pose proof (bf_n _ _ _ _ _ _ _ _ _ _ _ BF) as Hn. pose proof (bf_fit _ _ _ _ _ _ _ _ _ _ _ BF) as Hf.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try lia.
+  OSSVerify.Common.Lib.AndN.rsplit; auto; try lia.
   rewrite C3, Ec. unfold conc, get_region. cbn [fst snd]. rewrite Hr. lia.
 Qed.
 
@@ -375,7 +377,7 @@ Proof.
   - exists m, i. rewrite C1. split; [exact (bf_slot _ _ _ _ _ _ _ _ _ _ _ BF)|]. fold (MR st m).
     split; [exact (bf_notA _ _ _ _ _ _ _ _ _ _ _ BF)|]. split; [exact (bf_notF _ _ _ _ _ _ _ _ _ _ _ BF)|].
     split; [exact (bf_i _ _ _ _ _ _ _ _ _ _ _ BF)|].
-    exists off. pose proof (bf_off _ _ _ _ _ _ _ _ _ _ _ BF). pose proof (bf_fit _ _ _ _ _ _ _ _ _ _ _ BF). rewrite C2, C3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    exists off. pose proof (bf_off _ _ _ _ _ _ _ _ _ _ _ BF). pose proof (bf_fit _ _ _ _ _ _ _ _ _ _ _ BF). rewrite C2, C3. OSSVerify.Common.Lib.AndN.rsplit; lia.
   - rewrite C1. (first [ pose proof ((ig_region _ _ _ IG _ _ Hh)) as dR_44; dex1 dR_44 as r; destruct dR_44 as [Hr Kr] | pose proof ((ig_region _ _ _ IG _ _ Hh)) as dR_44; dand3 dR_44 as r Hr Kr | destruct (ig_region _ _ _ IG _ _ Hh) as (r & Hr & Kr) ]). rewrite (bf_c _ _ _ _ _ _ _ _ _ _ _ BF). cbn [fst]. exists r. auto.
   - rewrite C2. exact (bf_n _ _ _ _ _ _ _ _ _ _ _ BF).
 Qed.

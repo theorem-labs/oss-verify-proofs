@@ -5,18 +5,22 @@
     [Run.sstep] steps.  The filtered relation [Run.sstep_cfg cfg] adds one premise to the syscall
     steps, the outcome not being a spurious refusal of [sys_input segs ms x8]; [RegsEquiv.sys_input_eqv]
     says that input is the same for equivalent states, so the same transfer holds, here for every
-    configuration.  Ends in [must_exit_in_at_cfg_init_ms], the filtered twin of
-    [HaltsEqv.must_exit_in_at_init_ms], and the behaviour transfer [init_behaviour_eqv_cfg]. *)
+    configuration.  Ends in [must_exit_in_at_cfg_init_ms], which moves a halting fact from the register
+    map of [init_ms] to the launch's own, and the behaviour transfer [init_behaviour_eqv_cfg]. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState RegsEquiv.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec RegsEquiv.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState RegsEquiv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section WithSegs.
 Variable segs : list Segment.
 Variable cfg : SpuriousCfg.
@@ -24,7 +28,7 @@ Variable cfg : SpuriousCfg.
 Lemma sstep_eqv_fo : forall ms ms' mo evs X, ms_eqv ms ms' ->
   sstep_cfg segs cfg (mkCfg ms mo) evs X ->
   exists X', sstep_cfg segs cfg (mkCfg ms' mo) evs X' /\ to_eqv X X'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros ms ms' mo evs X Heqv Hst.
   pose proof (mi_account_step_eqv segs ms ms' mo Heqv) as Hres.
   pose proof Heqv as (_ & _ & Hpc0 & Hsvc & _ & _ & _ & _).
@@ -41,14 +45,14 @@ Proof.
   - match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
     destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
     exists SError. split; [apply sstep_cfg_instr_unmodeled; auto; unfold ms_pc in *; congruence| exact I].
-  - (* the three vDSO arms of sstep_cfg (Run.v l.2248-2284), no filter premise *)
+  - (* the three vDSO arms of sstep_cfg (Run.v), no filter premise *)
     match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
     destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
     eexists. split.
     + apply (sstep_cfg_vdso_call segs cfg ms' mo fn n eff model' model'' evs);
         [assumption| congruence| exact E| unfold ms_pc in *; congruence| assumption
         | rewrite <- (Hsi ms ms' _ Heqv); assumption| assumption| assumption| assumption].
-    + split; [apply vd_post_eqv; exact Heqv| reflexivity].  (* this lineage's RegsEquiv names it vd_post_eqv *)
+    + split; [apply vd_post_eqv; exact Heqv| reflexivity].  (* Lib/RegsEquiv.v's vd_post_eqv *)
   - match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
     destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
     exists SError. split; [|exact I].
@@ -88,14 +92,14 @@ Qed.
 
 Lemma sstep_cfg_eqv_fo : forall c c' evs X, cfg_eqv c c' ->
   sstep_cfg segs cfg c evs X -> exists X', sstep_cfg segs cfg c' evs X' /\ to_eqv X X'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros [ms mo] [ms' mo'] evs X [Hms Hmo] Hst; simpl in Hms, Hmo; subst.
   apply (sstep_eqv_fo ms ms'); assumption.
 Qed.
 
 Lemma star_eqv_fo : forall c tr c1, star_cfg segs cfg c tr c1 ->
   forall c', cfg_eqv c c' -> exists c1', star_cfg segs cfg c' tr c1' /\ cfg_eqv c1 c1'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros c tr c1 H. induction H as [c | c evs c2 tr c3 Hst Hstar IH]; intros c' Heqv.
   - exists c'. split; [apply star_cfg_refl| exact Heqv].
   - destruct (sstep_cfg_eqv_fo c c' evs (SNext c2) Heqv Hst) as (X' & Hst' & HX).
@@ -106,7 +110,7 @@ Qed.
 
 Lemma obs_trace_eqv_fo : forall c c' tr, cfg_eqv c c' ->
   obs_trace_cfg segs cfg c tr -> obs_trace_cfg segs cfg c' tr.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros c c' tr Heqv (tr' & c1 & Hstar & Hp).
   destruct (star_eqv_fo c tr' c1 Hstar c' Heqv) as (c1' & Hstar' & _).
   exists tr', c1'. split; assumption.
@@ -114,7 +118,7 @@ Qed.
 
 Lemma reaches_error_eqv_fo : forall c c', cfg_eqv c c' ->
   reaches_error_cfg segs cfg c -> reaches_error_cfg segs cfg c'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros c c' Heqv (tr & c1 & evs & Hstar & Herr).
   destruct (star_eqv_fo c tr c1 Hstar c' Heqv) as (c1' & Hstar' & H1).
   destruct (sstep_cfg_eqv_fo c1 c1' evs SError H1 Herr) as (X' & Hst' & HX).
@@ -124,7 +128,7 @@ Qed.
 
 Lemma reaches_unmodeled_eqv_fo : forall c c', cfg_eqv c c' ->
   reaches_unmodeled_cfg segs cfg c -> reaches_unmodeled_cfg segs cfg c'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros c c' Heqv (tr & c1 & Hstar & Hu).
   destruct (star_eqv_fo c tr c1 Hstar c' Heqv) as (c1' & Hstar' & H1).
   exists tr, c1'. split; [exact Hstar'| exact (unmodeled_at_eqv segs c1 c1' H1 Hu)].
@@ -132,7 +136,7 @@ Qed.
 
 Lemma all_traces_error_eqv_fo : forall c, all_traces_error_cfg segs cfg c ->
   forall c', cfg_eqv c c' -> all_traces_error_cfg segs cfg c'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros c H. induction H as [c Hprog Hnext IH]; intros c' Heqv.
   constructor.
   - destruct Hprog as (evs & to & Hst).
@@ -148,7 +152,7 @@ Theorem behaviour_eqv_fo : forall ms ms' mo, ms_eqv ms ms' ->
   (reaches_error_cfg segs cfg (mkCfg ms mo) <-> reaches_error_cfg segs cfg (mkCfg ms' mo)) /\
   (all_traces_error_cfg segs cfg (mkCfg ms mo) <-> all_traces_error_cfg segs cfg (mkCfg ms' mo)) /\
   (reaches_unmodeled_cfg segs cfg (mkCfg ms mo) <-> reaches_unmodeled_cfg segs cfg (mkCfg ms' mo)).
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros ms ms' mo Heqv.
   assert (H1 : cfg_eqv (mkCfg ms mo) (mkCfg ms' mo)) by (split; [exact Heqv| reflexivity]).
   pose proof (cfg_eqv_sym _ _ H1) as H2.
@@ -171,11 +175,12 @@ Theorem init_behaviour_eqv_cfg : forall pc ph sp mbase draw inp mo,
   (reaches_error_cfg segs cfg c0 <-> reaches_error_cfg segs cfg c0') /\
   (all_traces_error_cfg segs cfg c0 <-> all_traces_error_cfg segs cfg c0') /\
   (reaches_unmodeled_cfg segs cfg c0 <-> reaches_unmodeled_cfg segs cfg c0').
-Proof. intros. apply behaviour_eqv_fo. apply init_machine_state_eqv. Qed.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]). intros. apply behaviour_eqv_fo. apply
+  init_machine_state_eqv. Qed.
 
 Lemma must_exit_in_at_cfg_eqv : forall S c, must_exit_in_at_cfg cfg segs S c ->
   forall c', cfg_eqv c c' -> must_exit_in_at_cfg cfg segs S c'.
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros S c H. induction H as [c code Hh Hin Hk | c Hh Hprog Hnoerr Hnext IH]; intros c' Heqv.
   - pose proof Heqv as [_ Hmo].
     apply (must_exit_in_at_cfg_halted cfg segs S c' code); [rewrite <- Hmo; exact Hh | exact Hin | rewrite <- Hmo; exact Hk].
@@ -196,7 +201,7 @@ Qed.
 Lemma must_exit_in_at_cfg_init_ms : forall S pc ph sp mbase draw inp mo,
   must_exit_in_at_cfg cfg segs S (mkCfg (init_ms segs pc ph sp mbase draw inp) mo) ->
   must_exit_in_at_cfg cfg segs S (mkCfg (init_machine_state segs pc ph sp mbase draw inp) mo).
-Proof.
+Proof using segs cfg. ltac2:(PinC.pin_clear [@segs; @cfg]).
   intros S pc ph sp mbase draw inp mo H.
   apply (must_exit_in_at_cfg_eqv S _ H). split; [| reflexivity].
   apply ms_eqv_sym. apply init_machine_state_eqv.

@@ -11,12 +11,13 @@
    HP0 and the frame twins' hypotheses of W_frame_x.v); pb_relay_finish_h keeps its statement, byte-identical,
    re-derived from pb_relay_finish_h_x at ARx := ARi0, PST := [] (W_contract_x.v rf_spec_x_AR0; Section cAR, which
    takes LX0 in place of LAWS). *)
-(* Modified by Theorem Labs, 2026-10: the room round (ROOM-TEXTS.md v3 (sha256 767baa12f13c; internal record)): the walk
+(* Modified by Theorem Labs, 2026-10: the room round (a working note, not in this delivery, v3 (sha256 767baa12f13c; internal record)): the walk
    takes RP and threads rf_spec_x's rp_RM budget (each round: the free's 1, then gestures_end's charge) and its
    cnt_ok_pk count premise to the free and to gestures_end; the fake frame's seat and release keep the room by roomp's
    law rp_RPF; the seat is W_frame_x.v's aj_stack_malloc_pres_at_raw_x, whose post states S2 = set_fs f Sc. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_relay_finish_h.v, with its module paths, module names and numbers changed; 305 of its 347 lines of code are new or changed and 6137 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_remove's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan,
    BASE + AF_sup_remove = 0x8b258), segment G4: answer's return 0x8b3a0 (SR_T) .. `ret` 0x8b430.
 
@@ -51,10 +52,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YG0s YI00.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaLibG PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCallRun PaCall PaCallPg PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibG A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaCallPg B.Prog.PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c arg_s_c answer_c sup_remove_c.

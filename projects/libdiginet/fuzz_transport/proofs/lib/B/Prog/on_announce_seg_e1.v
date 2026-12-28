@@ -12,8 +12,8 @@
    at the foreign cut ONANN_FN (+0x4e4, off < 0), which the onann_fn_at it is given closes, or, after maybe_online, at
    the release cut ONANN_NREL (+0x61c), which the onann_nrel_at it is given closes.
 
-   proves function on_announce (reuse search: git grep -nE '\bon_announce\b' on origin/main, origin/ossv/recipes,
-   origin/ossv/candidates, origin/release/pau-projects-recipes -- 'proofs/*' 'projects/*/*/proofs/*' / proof-index
+   proves function on_announce (reuse search: git grep -nE '\bon_announce\b' on origin/main,
+   working branches -- 'proofs/*' 'projects/*/*/proofs/*' / proof-index
    on_announce; no released proof of it, by name or by address; none: written new)
 
    What the code does. +0x4a0 `addi a0, s4, 136`, +0x4a4 `srli a1, a0, 3`, +0x4a8 `add a1, a1, s8`: a0 = s + 136

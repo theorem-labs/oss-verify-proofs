@@ -4,6 +4,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -11,12 +12,12 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Ox.F80_003.   (* [comment removed for export] *)
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.U.Ox.F80_003.   (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import U.Spec.StrFun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require TacDiet2.
@@ -31,7 +32,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import U.Spec.StrFun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require TacDiet2.

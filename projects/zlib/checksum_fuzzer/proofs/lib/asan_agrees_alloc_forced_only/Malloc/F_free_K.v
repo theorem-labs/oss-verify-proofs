@@ -1,28 +1,45 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 31 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk Arr ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk Arr ITree Nodes Decode.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk Arr ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free MallocTree MallocBlocks MallocFacts_B.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocKit_B MallocKit_B2 MallocModel_B MallocKit_B3 MallocFacts_Bpres.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma cell_read_wr8 st p v rid o :
   ticks_ok st -> 0 <= v < 256 ->
   cell_read (get_shadow (wr8 p v st) rid) o =
   if (N.eqb rid (fst p) && Z.eqb o (snd p))%bool then Known v else cell_read (get_shadow st rid) o.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@rid]).
   intros TK Hv. destruct (N.eqb_spec rid (fst p)) as [->|NE]; cbn [andb].
   - destruct (Z.eqb_spec o (snd p)) as [->|NEo]; [apply cell_read_wr8_same; assumption| apply cell_read_wr8_other; exact NEo].
   - rewrite get_shadow_wr8_other by exact NE. reflexivity.
@@ -32,7 +49,7 @@ Lemma wr8_tables st p v :
   s_regions (wr8 p v st) = s_regions st /\ s_areas (wr8 p v st) = s_areas st /\ s_groups (wr8 p v st) = s_groups st
   /\ s_slots (wr8 p v st) = s_slots st /\ s_reserved (wr8 p v st) = s_reserved st /\ s_ctx (wr8 p v st) = s_ctx st
   /\ s_tick (wr8 p v st) = s_tick st /\ (forall q, get_meta_rec (wr8 p v st) q = get_meta_rec st q).
-Proof. repeat split; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). repeat split; reflexivity. Qed.
 
 
 Definition PROT (st : mstate) (LB : list block) (rid : N) (o : Z) : Prop :=
@@ -53,22 +70,24 @@ Hypothesis TK' : ticks_ok st'.
 Hypothesis SHP : forall rid o, PROT st LB rid o -> cell_read (get_shadow st' rid) o = cell_read (get_shadow st rid) o.
 
 Lemma hosts_sh b q : hosts st' b q <-> hosts st b q.
-Proof. unfold hosts. rewrite EG. tauto. Qed.
+Proof using st st' EG. ltac2:(PinC.pin_clear [@st; @st'; @EG]). unfold hosts. rewrite EG. tauto. Qed.
 Lemma is_gm_sh q : is_gm st' q <-> is_gm st q.
-Proof. unfold is_gm. split; intros [b H]; exists b; apply hosts_sh; exact H. Qed.
+Proof using st st' EG. ltac2:(PinC.pin_clear [@st; @st'; @EG]). unfold is_gm. split; intros [b H]; exists b; apply
+  hosts_sh; exact H. Qed.
 Lemma conc_sh q : conc st' q = conc st q.
-Proof. unfold conc, get_region. rewrite ER. reflexivity. Qed.
+Proof using st st' ER. ltac2:(PinC.pin_clear [@st; @st'; @ER]). unfold conc, get_region. rewrite ER. reflexivity. Qed.
 
 Lemma hdr_known_sh p b1 i1 rid :
   fst p = rid -> (forall k, 1 <= k <= 3 -> PROT st LB rid (snd p - k)) ->
   hdr_known st p b1 i1 -> hdr_known st' p b1 i1.
-Proof.
+Proof using st st' LB SHP. ltac2:(PinC.pin_clear [@st; @st'; @LB; @SHP]).
   intros <- HP (v3 & lo & hi & H3 & I3 & H2 & H1 & E). exists v3, lo, hi.
   rewrite !SHP by (apply HP; lia). auto 10.
 Qed.
 
 Lemma KINV_shadow c : KINV st LB c -> KINV st' LB c.
-Proof.
+Proof using st st' LB ER EA EG ESL EC EM TK' SHP. ltac2:(PinC.pin_clear [@st; @st'; @LB; @ER; @EA; @EG; @ESL; @EC; @EM;
+  @TK'; @SHP; @rid]).
   intros K. pose proof (ki_gmetas _ _ _ K) as CG. pose proof (ki_slts _ _ _ K) as CS.
   assert (GMO : forall b g, hosts st b g -> gmeta_ok st' g b).
   { intros b g HB. pose proof (CG b g HB) as GO. constructor; rewrite ?EM, ?ER, ?ESL; try (destruct GO; assumption).
@@ -116,17 +135,17 @@ Lemma hdr_st_tables st pf :
   /\ s_slots (hdr_st st pf) = s_slots st /\ s_reserved (hdr_st st pf) = s_reserved st /\ s_ctx (hdr_st st pf) = s_ctx st
   /\ s_tick (hdr_st st pf) = s_tick st /\ (forall q, get_meta_rec (hdr_st st pf) q = get_meta_rec st q)
   /\ s_metas (hdr_st st pf) = s_metas st /\ s_next_rid (hdr_st st pf) = s_next_rid st.
-Proof. repeat split; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). repeat split; reflexivity. Qed.
 
 Lemma ticks_ok_hdr_st st pf : ticks_ok st -> ticks_ok (hdr_st st pf).
-Proof. intros TK. unfold hdr_st, wr16. repeat apply ticks_ok_wr8. exact TK. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros TK. unfold hdr_st, wr16. repeat apply ticks_ok_wr8. exact TK. Qed.
 
 Lemma hdr_st_cell_read st pf rid o : ticks_ok st ->
   cell_read (get_shadow (hdr_st st pf) rid) o =
     if (N.eqb rid (fst pf) && ((o =? snd pf - 1) || (o =? snd pf - 2) || (o =? snd pf - 3)))%bool
     then Known (if o =? snd pf - 3 then 255 else 0)
     else cell_read (get_shadow st rid) o.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@rid]).
   intros TK. unfold hdr_st, wr16. change (Z.shiftr 0 8) with 0.
   rewrite (cell_read_wr8 _ _ 0 rid o) by (first [repeat apply ticks_ok_wr8; exact TK | lia]).
   rewrite (cell_read_wr8 _ _ 0 rid o) by (first [repeat apply ticks_ok_wr8; exact TK | lia]).
@@ -141,7 +160,7 @@ Qed.
 Lemma hdr_st_cell_read_other st pf rid o : ticks_ok st ->
   (rid <> fst pf \/ o < snd pf - 3 \/ snd pf <= o) ->
   cell_read (get_shadow (hdr_st st pf) rid) o = cell_read (get_shadow st rid) o.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@rid]).
   intros TK H. rewrite hdr_st_cell_read by exact TK.
   destruct (N.eqb_spec rid (fst pf)); cbn [andb]; [| reflexivity].
   destruct (Z.eqb_spec o (snd pf - 1)); [lia|]. destruct (Z.eqb_spec o (snd pf - 2)); [lia|]. destruct (Z.eqb_spec o (snd pf - 3)); [lia|].
@@ -151,7 +170,7 @@ Qed.
 Lemma hdr_st_known_back st pf rid o v : ticks_ok st ->
   (forall k, 1 <= k <= 3 -> exists w, cell_read (get_shadow st (fst pf)) (snd pf - k) = Known w) ->
   cell_read (get_shadow (hdr_st st pf) rid) o = Known v -> exists w, cell_read (get_shadow st rid) o = Known w.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@rid]).
   intros TK HK H. rewrite hdr_st_cell_read in H by exact TK.
   destruct (N.eqb_spec rid (fst pf)); cbn [andb] in H; [| exists v; exact H].
   destruct (Z.eqb_spec o (snd pf - 1)); [subst; apply (HK 1); lia|].
@@ -163,7 +182,7 @@ Qed.
 Lemma free_fp_hdr_st st pf lo (sp sp' : Z) a : ticks_ok st ->
   (forall k, 1 <= k <= 3 -> exists w, cell_read (get_shadow st (fst pf)) (snd pf - k) = Known w) ->
   sp' <= sp -> free_fp (hdr_st st pf) lo sp' a -> free_fp st lo sp a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@rid; @st]).
   intros TK HK HS H. destruct H as [H|[H|H]].
   - left. destruct H as [H|[H|H]]; [left; lia| right; left; exact H| right; right; exact H].
   - right; left. exact H.
@@ -172,14 +191,14 @@ Proof.
 Qed.
 
 Lemma ZINV_hdr_st st pf Zs : ZINV st Zs -> ZINV (hdr_st st pf) Zs.
-Proof. apply ZINV_ext; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply ZINV_ext; reflexivity. Qed.
 
 Lemma KINV_hdr_st st LB LB' c (pf : aptr) (blk : block) r :
   CINV st LB -> In blk LB -> KINV st LB' c ->
   (forall b', In b' LB' -> In b' LB /\ blk_slot b' <> blk_slot blk) ->
   fst pf = fst (blk_slot blk) -> (s_regions st) !! (fst pf) = Some r -> r_base r + snd pf = blk_addr blk -> snd pf mod 16 = 0 ->
   KINV (hdr_st st pf) LB' c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @ER; @EA; @EG; @ESL; @EC; @EM; @rid]).
   intros C Hin K HLB Hfst Hr Hpo PM.
   pose proof (ci_ticks _ _ C) as TK.
   pose proof (proj1 (List.Forall_forall _ _) (ci_bclr _ _ C) blk Hin) as BC.
@@ -214,14 +233,14 @@ Qed.
 
 Lemma In_filter_iff {A} (P : A -> Prop) `{forall x, Decision (P x)} (l : list A) x :
   In x (filter P l) <-> In x l /\ P x.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   rewrite <- list_elem_of_In, list_elem_of_filter.
   pose proof (list_elem_of_In l x) as E. tauto.
 Qed.
 
 Lemma NoDup_list_filter {A} (P : A -> Prop) `{forall x, Decision (P x)} (l : list A) :
   List.NoDup l -> List.NoDup (filter P l).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction l as [|x l IH]; intros ND; [constructor|].
   rewrite filter_cons. inversion ND; subst. destruct (decide (P x)); [| apply IH; assumption].
   constructor; [| apply IH; assumption]. intros Hin. apply In_filter_iff in Hin. tauto.
@@ -229,13 +248,13 @@ Qed.
 
 Lemma map_filter_slot (f : aptr -> bool) (LB : list block) :
   map blk_slot (filter (fun b => f (blk_slot b)) LB) = filter f (map blk_slot LB).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@LB]).
   induction LB as [|b LB IH]; [reflexivity|]. cbn [map]. rewrite !filter_cons.
   destruct (decide (f (blk_slot b))); cbn [map]; rewrite IH; reflexivity.
 Qed.
 
 Lemma KINV_filter_slot st LB c (f : aptr -> bool) : KINV st LB c -> KINV st (filter (fun b => f (blk_slot b)) LB) c.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros K. pose proof (ki_blks _ _ _ K) as BL. pose proof (ki_nodup _ _ _ K) as ND. destruct K; constructor; auto.
   - apply List.Forall_forall. intros blk Hin. apply In_filter_iff in Hin. destruct Hin as [Hin _].
     exact (proj1 (List.Forall_forall _ _) BL blk Hin).
@@ -246,7 +265,7 @@ Lemma LPRE_intro st LB c g p i (blk : block) :
   ci_slots st -> hosts st p g -> (s_slots st) !! (blk_slot blk) = Some (g, i) ->
   ~ slot_free (get_meta_rec st g) i -> (s_groups st) !! (blk_slot blk) = None -> c <= m_sizeclass (get_meta_rec st g) ->
   LPRE st (filter (fun b => negb (aptr_eqb (blk_slot b) (blk_slot blk))) LB) c g p i.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros CS HB SL NF NG HC. destruct (CS _ _ _ SL) as (GM & E & I).
   constructor; auto.
   - rewrite <- E. exact NG.
@@ -260,34 +279,40 @@ Variables (st : mstate) (rid : N).
 Let st' := drop_region rid st.
 Hypothesis PTR : ptrs_in (fun x => x <> rid) st.
 
-Lemma drop_regions : s_regions st' = delete rid (s_regions st). Proof. reflexivity. Qed.
-Lemma drop_shadow : s_shadow st' = delete rid (s_shadow st). Proof. reflexivity. Qed.
+Lemma drop_regions : s_regions st' = delete rid (s_regions st). Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]).
+  reflexivity. Qed.
+Lemma drop_shadow : s_shadow st' = delete rid (s_shadow st). Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]).
+  reflexivity. Qed.
 Lemma conc_drop q : fst q <> rid -> conc st' q = conc st q.
-Proof. intros NE. unfold conc, get_region. cbn [st' drop_region s_regions set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @st']). intros NE. unfold conc, get_region. cbn [st' drop_region
+  s_regions set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
 Lemma pw_drop p : optr_in (fun x => x <> rid) p -> pw st' p = pw st p.
-Proof. destruct p as [q|]; cbn; intros H; [| reflexivity]. unfold pw. cbn [oconc]. rewrite conc_drop by exact H. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]). destruct p as [q|]; cbn; intros H; [| reflexivity]. unfold pw.
+  cbn [oconc]. rewrite conc_drop by exact H. reflexivity. Qed.
 Lemma get_shadow_drop rid' : rid' <> rid -> get_shadow st' rid' = get_shadow st rid'.
-Proof. intros NE. rewrite !get_shadow_unfold. cbn [st' drop_region s_shadow set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
-Lemma rec_drop q : get_meta_rec st' q = get_meta_rec st q. Proof. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @st']). intros NE. rewrite !get_shadow_unfold. cbn [st'
+  drop_region s_shadow set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
+Lemma rec_drop q : get_meta_rec st' q = get_meta_rec st q. Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]).
+  reflexivity. Qed.
 
 Lemma meta_cells_drop q : meta_cells st' (get_meta_rec st q) = meta_cells st (get_meta_rec st q).
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR]).
   destruct PTR as (_ & _ & _ & _ & _ & _ & _ & PM & _). destruct (PM q) as (P1 & P2 & P3).
   unfold meta_cells. rewrite !pw_drop by assumption. reflexivity.
 Qed.
 
 Lemma ctx_head_cells_drop : ctx_head_cells st' = ctx_head_cells st.
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR; @st']).
   destruct PTR as (P1 & P2 & P3 & P4 & P5 & _). unfold ctx_head_cells. change (ctx st') with (ctx st).
   rewrite !pw_drop by assumption. reflexivity.
 Qed.
 Lemma actives_drop : actives st' = actives st.
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR; @st']).
   destruct PTR as (_ & _ & _ & _ & _ & PA & _). unfold actives. apply map_ext. intros i.
   change (active st' (Z.of_nat i)) with (active st (Z.of_nat i)). apply pw_drop. apply PA.
 Qed.
 Lemma ctx_tail_cells_drop : ctx_tail_cells st' = ctx_tail_cells st.
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR; @st']).
   destruct PTR as (_ & _ & _ & _ & _ & _ & PB & _). unfold ctx_tail_cells, brk_word. change (ctx st') with (ctx st).
   destruct (c_brk (ctx st)) as [| |brid boff]; try reflexivity. rewrite (conc_drop (brid, boff)) by exact PB. reflexivity.
 Qed.
@@ -296,7 +321,7 @@ End DROP.
 
 Lemma ci_mptrs_frame st st2 : ci_mptrs st -> amc (ctx st2) = amc (ctx st) -> s_areas st2 = s_areas st -> s_regions st2 = s_regions st ->
   ci_mptrs st2.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@EC; @EA; @ER; @st]).
   intros (M1 & M2 & M3 & M4 & M5) EC EA ER.
   assert (NG : forall p, ng_ptr st p -> ng_ptr st2 p) by (intros [q|]; cbn; [rewrite ER|]; auto).
   unfold amc in EC. inversion EC.

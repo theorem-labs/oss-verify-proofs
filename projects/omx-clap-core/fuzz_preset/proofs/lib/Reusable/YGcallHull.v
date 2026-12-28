@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the shadow-hull visibility of a range homed on the
    REAL STACK, over YCbqG.v's generic allocator invariant ARx with LAWS : AR_laws_x. rule 24: proves no function (kind:
-   engine lemma). Consumer: h-walk-identity's S8a pieces 3, 4, 7 (prhex_tree's `shadow_hull_vis .. v 56` for a root on
+   engine lemma). Consumer: a Theorem Labs lane's S8a pieces 3, 4, 7 (prhex_tree's `shadow_hull_vis .. v 56` for a root on
    the real stack after a program call, lib/A/PRH_FnEx.v prhex_home's third disjunct).
    Source: AR_laws_x field 13 alone (alx_zshadow_byte, YCbqG.v ARx_zshadow_byte_law: the shadow byte of every address of
    [ly_stk_lo, ly_stk_hi) reads 0). shadow_hull_vis (YG0d.v) asks the shadow of [v, v + n) rounded OUT to 64 bytes (8

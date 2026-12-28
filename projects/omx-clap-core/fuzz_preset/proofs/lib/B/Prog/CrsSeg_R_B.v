@@ -26,7 +26,7 @@
    export is crs_seg_R_B : .. -> crs_from_R_B B ARx CTX0 C (lib/B/Prog/CrsKitBp.v).
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that
-   lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). DONOR (reuse): the A' segment file
    lib/A/Prog/CrsSeg_R.v blob af4097e508fc (a working branch), carried lemma for lemma with the kit's
@@ -488,7 +488,7 @@ intros C evs ran3 S3 c p HP H0. destruct (HP H0) as (h' & HRP). exists h'.
 exact (PresetRoomPosKeep.room_pos_stack_free _ _ _ _ _ _ _ _ _ HRP).
 Qed.
 
-(* ---- R (+688): THE SEGMENT. The premises, in h-w6u-rep's order: HX_asfx, HX_fflx, HX_sfx are YGcallSx.v's ASFX /
+(* ---- R (+688): THE SEGMENT. The premises, in a Theorem Labs lane's order: HX_asfx, HX_fflx, HX_sfx are YGcallSx.v's ASFX /
    FFLX / SFX (blob 17d7d2cdbcd1 :214-226) verbatim at segs := SEGS; HX_fflp is Crt102Tail.v's FFLP (blob
    2f7b18811820 :384-385) verbatim; HI_head8 is the instance fact 8 <= cf_head (CfParams_preset: 16). ---- *)
 Lemma crs_seg_R_B : forall CTX0 C

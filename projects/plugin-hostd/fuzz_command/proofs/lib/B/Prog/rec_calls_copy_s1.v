@@ -8,6 +8,7 @@
    recomputes each argument slot as a cursor plus the byte offset s7 = 8a, which the inner state names by three
    aliases (cursor + s7 = the source slot, s10 + s7 = s11 + s7 = the copy's slot); ~cursor in s0 and ~(dst[i].args)
    in s5 carry the facts that decide the two UBSan wrap checks. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,22 +18,22 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI00 YI04 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YG0p YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaDenot PaSB PaLibG PaLibH PaLibF PaCallRun PaCall PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaDenot A.Prog.PaSB B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-CmdBase CmdRep CmdObj CmdAddr CmdGlob xmalloc_c rec_calls_copy_c.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdAddr B.Prog.CmdGlob B.Prog.xmalloc_c B.Prog.rec_calls_copy_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 Import ListNotations.

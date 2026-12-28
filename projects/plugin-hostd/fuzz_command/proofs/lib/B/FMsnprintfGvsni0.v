@@ -9,6 +9,7 @@
    vsni_rodata_chk, RUNTO, RUN, AC, SAVED, epi_chunks, ss_epi, epi_e, r_epi, stk_chunks, st_ok_head, den_atom, bvu5,
    ra_xfer, hull_xfer, EOK_havoc_lt, ro_low, saved_range); it reaches no file that fixes fm's stack bands
    (FMsnprintfImg / Gk0 / Gt0 in place of I / GI / Gk / Gt, no FMH_Rt). FMsnprintfGvsni.v re-exports it. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fm's snprintf glue, the vsnprintf interceptor level, window-free part: the image cells the walk reads, the runner,
    the epilogue state and its run, and the general facts of FMsnprintfGvsni.v's walk. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
@@ -27,7 +28,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YI00 YI16 YK06.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YE20 YE2y.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison B.Rt.RtPFH.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMsnprintfImg FMsnprintfK.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMsnprintfGk0 FMsnprintfGt0.
 Import ListNotations.

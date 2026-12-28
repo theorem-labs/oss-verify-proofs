@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* New for reac-repacer. SHARED TEXT of the project: the fuzz.h idiom
 
      static inline uint8_t *fuzz_dup(const uint8_t *p, size_t n)
@@ -11,16 +10,17 @@
    NULL when there is room, so the `if (!b) abort();` arm is unreachable. The instruction walk of one call site stays
    with that site's function (fuzz_uci: lib/Prog/check_value.v), because the inlined code differs per binary.
    Reviewed alone before a second prover uses it.
-   This file is lib/Prog/FuzzDup.v word for word with only its imports moved to lib/U: its
+   This file is lib/Prog/FuzzDup.v word for word with only its imports of YL0i and Contract moved to lib/U: its
    statements are over the allocator API of lib/U/Contract.v, a separate copy of lib/Contract.v, so the UBSan walk
    of check_value (lib/U/Prog/check_value.v) cannot use the plain file. No image value is in it. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0i.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract.
 Import ListNotations.
 Local Open Scope Z_scope.

@@ -16,8 +16,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFShared RtPFCmd.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdImg CmdBase CmdRo CmdGlob.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFShared B.Rt.RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdRo B.Prog.CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecImgChk.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

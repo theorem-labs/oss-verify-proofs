@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/CfInstImgA.v, with its module paths and module names changed; 290 of its 326 lines of code are new or changed and 100 lines of the source are left out. *)
-(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator ReallocPrimary): reply's own twin, at
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; a Theorem Labs lane): reply's own twin, at
    image B, of lane F1's cgif instance file proofs/cgif/cgif_file_fuzzer/lib/YGcfInstEnqMisscgif.v (commit
    9e13a7a1004, field round 3 part 3, with the Enqueue seam): lane B2's Enqueue MISS-arm interface
    (EnqGmiss.EnqIfaceMiss) at the cf instance at reply B, and the
@@ -22,7 +23,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 (* The reply image instances first, as the cgif file takes cgif's. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG ImgBaseDG DGif0reply AGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG A.ImgBaseDG B.DGif0reply B.AGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s YO0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
@@ -38,7 +39,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFgp YFgq YFg
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0qcf YG0scf YG0dcf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstEnq YGcfInstEnqG YGcfInstRefill YGcfInstEnqTrreply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFf2cf YFfqcf YFg4cf YFg5cf YFg6cf YFf6 EnqGbase EnqGmiss CLenq MemnormT MnRefillLocreply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YFf2cf B.YFfqcf B.YFg4cf B.YFg5cf B.YFg6cf B.YFf6 B.EnqGbase B.EnqGmiss A.CLenq B.MemnormT B.MnRefillLocreply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require EnqGroom EnqGhit.
 From Stdlib Require Import List.
 Import ListNotations.

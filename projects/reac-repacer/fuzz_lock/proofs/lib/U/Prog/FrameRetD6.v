@@ -10,18 +10,13 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.reac_repacer.fuzz_lock Require Statements Images.
 From OSSVerify.reac_repacer.fuzz_lock.images Require Ubsan.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet FrameRetD1 FrameRetD2 FrameRetD3 FrameRetD5.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04
-  YH00 YH02 YI14 YI5b YI5c YL01 YL0g YL0i YL0s YL0j.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YP09 YI06 YI16 YL0k YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import
-  ZImage TraceHalting TraceHaltingB ZTraceSpec AllocSlots AllocRoom.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Prog Require Import FrameRetD1. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRetD2 FrameRetD3 FrameRetD5.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YI14. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL01 YL0g YL0i. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0s YL0j.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YP09 YI06 YI16. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import ZImage. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import TraceHalting TraceHaltingB ZTraceSpec AllocSlots AllocRoom.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import DriverSlots.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require RomStableK.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import
-  ZComplete ZAllocator SlotTopG Contract FrameAPI FrameSlotG Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import ZComplete ZAllocator SlotTopG. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import FrameAPI FrameSlotG Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

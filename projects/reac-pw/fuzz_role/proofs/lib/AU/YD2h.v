@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2h.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_identity's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/A/AD2h.v (donor image sha256 c954b804786c), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/A/AD2h.v (donor image sha256 c954b804786c), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD2h.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD2h.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -63,12 +63,12 @@ Lemma S_HDR_win_ok : forallb drv_win_ok (ss_mem S_HDR) = true. Proof. reflexivit
 Lemma S_H6_win_ok : forallb drv_win_ok (ss_mem S_H6) = true. Proof. reflexivity. Qed.
 Lemma img_sub_SHORT : submem IMG_REGIONS (ss_mem S_SHORT).
 Proof.
-(* Theorem Labs, 2026-10-29: `skipn 36` -> `skipn (3 + length IMG_REGIONS)` (h-rw-ide-7's B patch 09, same
+(* Theorem Labs, 2026-10-29: `skipn 36` -> `skipn (3 + length IMG_REGIONS)` (a Theorem Labs lane's B patch 09, same
    class on A). 36 = 3 + cgif's 33 IMG_REGIONS entries; identity's generated A/YD2j.v:297 lists **80**
    (R_A1a .. R_A9b), so the constant was false here and the `change` was not convertible. The length form is
    right for any region count, and holds as long as the hand-off state's memory really is
    3 ++ IMG_REGIONS ++ rest - which this proof's own `do 3 apply submem_drop` already assumes.
-   The count is forced to a NUMERAL before the induction (h-rw-ide-7, 11:47Z): a bare
+   The count is forced to a NUMERAL before the induction (a Theorem Labs lane, 11:47Z): a bare
    `skipn (3 + length IMG_REGIONS)` is also generalised by `induction IMG_REGIONS`, so IH comes out over
    `skipn (3 + length rs)` and no longer matches the goal. `eval vm_compute` fixes the number first. *)
 let k := eval vm_compute in (3 + length IMG_REGIONS)%nat in

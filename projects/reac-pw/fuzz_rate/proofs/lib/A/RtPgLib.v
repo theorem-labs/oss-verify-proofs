@@ -29,8 +29,8 @@
    - the links: cgif's link_ASM2 (class 2, A/AF0s.v stack_malloc2_contract) -> link_ASM1 (class 1, knock's
      A/AF0s.v stack_malloc1_contract at 0x3c064). knock's harness calls no allocator, so cgif's AMALLOC / AFREE have
      no counterpart. rt_H (S1 .. S7) takes the three callee contracts TKINIT / TKHEARD / TKSTEP; the closed form
-     discharges them with h-rec-s3's walks pb_knock_initX / pb_knock_heardX / pb_knock_stepX (A/APgInit.v, APgHeard.v,
-     APgStep.v) at PI_knock_asan, through h-rec-s3's bridge lib/A/APgImgLink.v (cgif's A/ACed.v shape: tfibX_lib :
+     discharges them with a Theorem Labs lane's walks pb_knock_initX / pb_knock_heardX / pb_knock_stepX (A/APgInit.v, APgHeard.v,
+     APgStep.v) at PI_knock_asan, through a Theorem Labs lane's bridge lib/A/APgImgLink.v (cgif's A/ACed.v shape: tfibX_lib :
      TfibLib TfibB, tfibX_LAWS, tfibX_PALib0, tfibX_AMEMSET, tfibX_init0 / heard0 / step0). AIL (cgif's ACfi.v Section e
      hypothesis) is discharged by the core's lib/A/AD1u.v tfib_AIL at TfibB (TfibB_syms, lib/A/AD2l.v), so
      the closed form's one hypothesis left is LEAF. *)

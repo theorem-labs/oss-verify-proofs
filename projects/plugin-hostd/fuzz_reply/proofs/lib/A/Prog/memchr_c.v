@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/R_memchr.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/U/Prog/memchr_c.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Port-from: proofs/omx-clap-core/fuzz_state/lib/A/Prog/memchr_c.v.
    Changes (R1Str, 2026-10-29): module path fuzz_state -> fuzz_reply; 1 fuzz_state.asan address numerals moved to fuzz_reply.asan, each paired by code (instruction by instruction, relocation fields masked) or, for a data cell, by the instruction that loads it (table: lib/A/RT_kit.v). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import Img0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import U.Spec.StrFun.
 Import ListNotations.
 Open Scope bv_scope.
 

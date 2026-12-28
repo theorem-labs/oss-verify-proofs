@@ -113,7 +113,7 @@ Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
 
 (* ---------------------------------------------------------------- ARM_add's own hypotheses, in _add.v's order *)
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2; image A's re-fit): the allocator rules' room record RP,
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2; image A's re-fit): the allocator rules' room record RP,
    whose room invariant is the cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -157,7 +157,7 @@ Hypothesis LS_add_open : forall cx t m i q pj ev ly S (ly' : alayout) (S' : asta
 Hypothesis LS_add_none : forall cx t m ly S,
   LSx cx t m ly S -> RINV cx t m -> ad_at_op cx m -> oa_first (ad_os (lm_hs m)) = None ->
   LSx cx (t + 1) (ad_none m) ly S.
-(* the room round's count row (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c); image A's text at ReplyLScnt.v
+(* the room round's count row (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c); image A's text at ReplyLScnt.v
    fr_LS3cp_cnt_add): at the cut, the live counts plus op_add's premise peak oa_peak stay under RP's
    bounds.  The guards are the walk's facts at the cut (the model's sizes come from amodel_at) *)
 Hypothesis LS_cnt : forall cx t m ly S (W : world segs) mem,
@@ -807,7 +807,7 @@ Proof. exact lf_arm_add_x. Qed.
 (* and cut_x's own composition of the arms, lf_arm_x (cut_x.v:425), takes it as its ARM_add argument *)
 Definition lf_arm_add_x_cut_x :=
   lf_arm_x B MT XM_LIB RLO RHI fr_live_pre LIBROOM NP G_fr fr_FP PST ARx LSx RINV lf_arm_add_x.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the add arm at a world relation R: lf_arm_add_x with ajournal_gx_x ->
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the add arm at a world relation R: lf_arm_add_x with ajournal_gx_x ->
    ajournal_gx_xR .. R, INV_*_x / lcut_x / LF_x / lf_jour_x -> their B cut_x Section wR twins, SRr segs -> SRrG
    segs R, the runs -> their SRrG forms (W_journal_x.v paj_run_to_x_xG), the op_add call -> its R contract OA_R
    (W_op_add.v oa_spec_g_xR: op_add can free, so its post journal is at R), op_add's keep lemmas -> their R twins

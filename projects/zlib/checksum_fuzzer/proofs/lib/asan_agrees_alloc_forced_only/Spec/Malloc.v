@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: psel, prun and follow moved here, from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/MallocCtrl.v (lines 13-16, 18-20, 30-32, 505-511: psel, prun with their section's context, follow), at theorem-labs/oss-verify-proofs@07c9dc0b0c67. *)
 
 From Stdlib Require Import ZArith NArith List Bool.
 From stdpp Require Import gmap.
@@ -1058,4 +1059,24 @@ Definition cfree (cs : mstate) (p : option cptr) : M mstate :=
     | None => SVis (EUndef UBadPtr) (fun _ => ret cs)
     | Some (g, idx) => '(st1) <-- free_tail dec_slots cs g idx ;; ret (strip st1)
     end
+  end.
+
+Section ORACLE.
+Context {O : Type}.
+Variable pans : O -> aptr -> Z -> Z -> Z.
+Variable pupd : O -> ev -> Z -> O.
+
+Definition psel (o : O) (e : ev) : option Z :=
+  match e with EPeek p c h => Some (pans o p c h) | _ => None end.
+Definition prun {R} (o : O) (t : M R) : M (O * R) := eruns psel pupd o t.
+End ORACLE.
+Arguments psel {O} pans o e.
+Arguments prun {O} pans pupd {R} o t.
+
+Fixpoint follow {R} (t : M R) (ans : list Z) : option R :=
+  match t, ans with
+  | SRet r, _ => Some r
+  | SVis (EUndef _) _, _ => None
+  | SVis _ k, a :: ans' => follow (k a) ans'
+  | SVis _ _, [] => None
   end.

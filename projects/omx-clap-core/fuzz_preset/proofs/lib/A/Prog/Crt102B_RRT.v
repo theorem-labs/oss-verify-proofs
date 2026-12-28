@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Loop_kitQ.v, with its module paths and module names changed; 1634 of its 1673 lines of code are new or changed and 157 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* On the Step-1 contract texts (the re-hiding move): this row runs at the world-relation
-   contract (the internal file WLE-CONTRACT.md): every journal is ajournal_xwR / ajournal_xR at R := YA0nH.wle' SEGS
+   contract (the internal working note, not in this delivery): every journal is ajournal_xwR / ajournal_xR at R := YA0nH.wle' SEGS
    YGcfRehidePost.RZ_cf (AJW / AJ below), every step statement is YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf, TAIL / REWR /
    crtb_rtt_call / crtb_at_T / _R2 / _R1 / _M / crtb_rrt conclude SRr', the call rule is YCbqGwild.aj_call_xbF_spR at R
    (round_trip_text's text posts fpostFbm, already at wle'), the branches paj_branchR at R, the live stack at the call

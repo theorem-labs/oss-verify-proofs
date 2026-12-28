@@ -2,7 +2,7 @@
    only the band and the destination's first byte, ecall_preU from ARU, and the shadow facts of a stack range or a prefix
    of the destination. New file. *)
 (* Modified by Theorem Labs, 2026-10: restated over the engine's generic ARx with the ghost list Hp fixed (route (a),
-   c-omx-hpreset 10:51Z), proofs/omx-clap-core/fuzz_manifest/lib/A/
+   a Theorem Labs lane 10:51Z), proofs/omx-clap-core/fuzz_manifest/lib/A/
    FMsnprintfGt.v; image-free (segs, B, ARx are Section variables; no image numeral). Only the two items the four roots'
    closure reaches are kept: writable_xfer (:52-61, unchanged but over segs) and g_ecall_preU (:273-289), which becomes
    g_ecall_pre_x: ecall_pre_x (FCiface.v:43-49) is ARx plus the register facts, with no unpoison, so the ESTACK window

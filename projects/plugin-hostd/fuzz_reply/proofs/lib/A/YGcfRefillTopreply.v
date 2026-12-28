@@ -1,4 +1,4 @@
-(* The cf layer's refill contract at reply A in the form CfF1's miss twin consumes (lib/A/YGcfInstEnqMissreply.v, premise
+(* The cf layer's refill contract at reply A in the form a Theorem Labs lane's miss twin consumes (lib/A/YGcfInstEnqMissreply.v, premise
    HIOK : IOK i -> i = as_inst B), at reply's image CfImgA.CfImg_A:
    - refill_spec_cf_reply_inst / refill_walk_cf_reply_inst: YGcfInstRefillSpecreply's refill_spec_cf_reply /
      refill_walk_cf_reply (instance row IOK i -> i = A_ALLOCATOR, and the class-full arm HCF as a premise, as at cgif)

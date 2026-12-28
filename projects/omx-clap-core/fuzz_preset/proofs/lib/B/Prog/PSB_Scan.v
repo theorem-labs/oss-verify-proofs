@@ -284,7 +284,7 @@ Variable SK : YI16.sink_head.
 #[local] Notation ps_rpos := (ps_rpos (L := B_prog_listing) (PA := PSB_PAImg)).
 #[local] Notation ps_rpos_mal := (ps_rpos_mal (L := B_prog_listing) (PA := PSB_PAImg)).
 
-(* ---- the Section hypotheses (the internal file STRETCH-BRIEF.md; ZSA / IMGV by BParseString's agreement, S4_PsSrc.v's text) ---- *)
+(* ---- the Section hypotheses (the internal working note, not in this delivery; ZSA / IMGV by BParseString's agreement, S4_PsSrc.v's text) ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).

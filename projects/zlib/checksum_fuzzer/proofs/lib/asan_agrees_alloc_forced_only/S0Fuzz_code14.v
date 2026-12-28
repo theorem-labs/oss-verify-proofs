@@ -1,7 +1,7 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. *)
-(* 1.4: code facts of crc32_combine_gen / crc32_combine_op / crc32_combine at the
-   1.4 plain image (decodes read by lps itself); N-prefixed names, so no clash
-   with the moved 1.3.1 facts of S0Fuzz_code.v. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(* Code facts of crc32_combine_gen / crc32_combine_op / crc32_combine at the plain image of zlib 1.4; N-prefixed names,
+   so no clash with the facts of S0Fuzz_code.v. *)
 From Stdlib Require Import ZArith.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.

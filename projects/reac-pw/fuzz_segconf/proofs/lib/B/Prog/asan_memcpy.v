@@ -70,7 +70,7 @@ Proof.
   - rewrite (proj2 (nth_error_None bs i) Hi), (proj2 (nth_error_None bs' i) ltac:(lia)). reflexivity.
 Qed.
 
-(* The plain copy routine at 0x9288c in the moved tree's words: c-libc's memcpy and memcpy_same proofs. *)
+(* The plain copy routine at 0x9288c in the moved tree's words: a Theorem Labs lane's memcpy and memcpy_same proofs. *)
 
 Lemma mc_post : forall ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (F : bvmap 5 word) fc (a0 a1 a2 : word) src m st,
   BzM.mem_inv BzI.asegs m -> bv_unsigned a0 + bv_unsigned a2 <= 2^47 ->

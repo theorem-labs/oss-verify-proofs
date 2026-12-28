@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN10.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 2 other modules in place of removed files with the same code; Reusable.YM05 and 6 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YN03 YN2b YN1d_cf YN1f_cf YN19_cf YN1a_cf YN0i_cf.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH03 YH02 YN1d_cf YN1f_cf YN19_cf
+  YN1a_cf YN0i_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0d YN03 YN2b YM05 YM06_cf YO0d_cf
+  YN2b_cf.
 Unset Lia Cache. Unset Nia Cache.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Theorem src0_alloc_slot_of : NEST_SUCC -> alloc_meta_hyp_cf src0_msyms -> alloc_slot_hyp_cf src0_msyms.

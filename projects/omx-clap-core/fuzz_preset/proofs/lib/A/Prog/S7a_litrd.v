@@ -36,7 +36,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 
-(* a read-only segment holds a (h-verbs-1's lit_inst_in_rom_b, lib/A/Prog/literal_inst.v) *)
+(* a read-only segment holds a (a Theorem Labs lane's lit_inst_in_rom_b, lib/A/Prog/literal_inst.v) *)
 Definition s7w_ro_b (segs : list Segment) (a : Z) : bool :=
   existsb (fun sg => negb (seg_writable sg) && (Z.of_N (seg_base sg) <=? a) &&
     (a <? Z.of_N (seg_base sg) + Z.of_N (seg_size sg))) segs.

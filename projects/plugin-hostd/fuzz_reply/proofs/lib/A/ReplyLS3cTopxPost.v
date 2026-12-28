@@ -137,7 +137,7 @@ Definition TX_LS_exit_end : Prop :=
   fr_live_post (c_S cx) (stack_free_state 1 fpos S') k' /\ NP (stack_free_state 1 fpos S') /\
   fr_surv (c_ly cx) (c_S cx) (c_W cx) (c_mem cx) ly' (stack_free_state 1 fpos S') W' mem' /\
   mo_le MT (c_S cx) (stack_free_state 1 fpos S') (XN_LIB (c_n cx)).
-(* the same without top_x's NP conclusion (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d): the exit walk takes NP from the threaded room
+(* the same without top_x's NP conclusion (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d): the exit walk takes NP from the threaded room
    invariant), which is what LS_exit_end3_x concludes *)
 Definition TX_LS_exit_end_d : Prop :=
   forall cx t m ly3 S3 rest ly' S' (W' : world segs) mem' md' fpos k' C cap out,

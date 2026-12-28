@@ -8,7 +8,7 @@
    RGcfSegs2a.memnorm_se (m4 changes only a stack window above the image and errno, which lies in the image's
    writable window). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the segment S4, Allocate's NULL
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the segment S4, Allocate's NULL
    return into Reallocate -> realloc's return with a0 = 0, errno := ENOMEM:
    YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf's field rwk_nret at segs := tfibsegs, ci := CfImg_A,
    (al, atp, acf) := (8, 1, 1), ARX := RGcfLaws.ARXqA B,

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -157,7 +159,7 @@ Lemma sb_facts : forall A, WF A ->
 Proof.
   intros A W. (first [ pose proof ((wfP A W)) as dR_1; dand5 dR_1 as Hb6 Hhi Hsb Hce _ | destruct (wfP A W) as (Hb6 & Hhi & Hsb & Hce & _) ]).
   pose proof (space_beg_aligned (a_b6 A) Hb6). pose proof (space_beg_range (a_b6 A) Hb6).
-  unfold a_sb, a_b6, p_sb in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  unfold a_sb, a_b6, p_sb in *. OSSVerify.Common.Lib.AndN.rsplit; try lia.
 Qed.
 
 Lemma region_piece_bounds : forall A c, WF A -> 1 <= c <= 30 ->
@@ -177,7 +179,7 @@ Proof.
   assert (M3 : rg_allocated_user (a_reg A c) mod 8 = 0).
   { apply (mod0_down _ (class_size c) 8); [|exact A4]. apply (Z.divide_trans _ 32); [exists 4; reflexivity|]. apply Z.mod_divide; [lia| exact CM]. }
   assert (M4 : rg_mapped_fa (a_reg A c) mod 8 = 0) by (apply (mod0_down _ (2^18) 8); [exists (2^15); reflexivity| exact A6]).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try nia; assumption.
+  OSSVerify.Common.Lib.AndN.rsplit; try lia; try nia; assumption.
 Qed.
 
 (* [comment removed for export] *)
@@ -306,7 +308,7 @@ Lemma sec_chunk_bounds : forall A s, WF A -> In s (sr_chunks (a_sec A)) ->
   needed_size2 (cs_n s) + kPageSize <= map_size (cs_n s).   (* [comment removed for export] *)
 Proof.
   intros A s W Hin. (first [ pose proof ((wfS A W)) as dR_8; dand5 dR_8 as _ _ _ WS _ | destruct (wfS A W) as (_ & _ & _ & WS & _) ]). (first [ pose proof ((WS s Hin)) as dR_9; dand4 dR_9 as B1 B2 B3 B4 | destruct (WS s Hin) as (B1 & B2 & B3 & B4) ]).
-  pose proof (map_size_room (cs_n s)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. exact B3.
+  pose proof (map_size_room (cs_n s)). OSSVerify.Common.Lib.AndN.rsplit; try lia. exact B3.
 Qed.
 
 (* [comment removed for export] *)
@@ -329,7 +331,7 @@ Lemma secondary_layout : forall mb n, kMaxPrimaryUser < n ->
   u + 8 <= mb + map_size n.
 Proof.
   intros mb n Hn. cbv zeta. pose proof (sec_user_end_fits mb n Hn) as [F1 F2]. (first [ pose proof ((user_size_pos n ltac:(unfold kMaxPrimaryUser in Hn; lia))) as dR_11; dand3 dR_11 as U1 U2 U3 | pose proof (user_size_pos n ltac:(unfold kMaxPrimaryUser in Hn; lia)) as (U1 & U2 & U3) ]).
-  unfold sec_alloc_beg, sec_user_beg, kSecondaryHeaderSize, kPageSize, kMaxPrimaryUser in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  unfold sec_alloc_beg, sec_user_beg, kSecondaryHeaderSize, kPageSize, kMaxPrimaryUser in *. OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -408,7 +410,7 @@ Proof.
   pose proof (round_down_le (sh alloc_ceiling) 8 ltac:(lia)) as D1. pose proof (round_down_gt (sh alloc_ceiling) 8 ltac:(lia)) as D2.
   pose proof (round_down_mod (sh alloc_ceiling) 8 ltac:(lia)) as D3. pose proof (Z_div_exact_full_2 _ 8 ltac:(lia) D3) as D4.
   assert (LO : 0x10006fef8000 <= sh alloc_ceiling < kHighMemBeg) by (unfold sh, kShadowOffset, kHighMemBeg; lia).
-  unfold kHighMemBeg in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  unfold kHighMemBeg in *. OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -426,7 +428,7 @@ Lemma bm_nth_fixed : forall A,
   nth_error (big_maps A) 10 = Some (a_m64k A, 0x10000) /\ nth_error (big_maps A) 11 = Some (p_gvec (a_pl A), 4096) /\
   nth_error (big_maps A) 12 = Some (p_dvec (a_pl A), 4096) /\ nth_error (big_maps A) 13 = Some (p_m11 (a_pl A), 4096) /\
   nth_error (big_maps A) 14 = Some (p_dtls (a_pl A), 4096).
-Proof. intros A. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. intros A. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma bm_nth_sec : forall A i s, nth_error (sr_chunks (a_sec A)) i = Some s ->
   nth_error (big_maps A) (15 + i) = Some (cs_map s, map_size (cs_n s)).
 Proof.
@@ -466,10 +468,10 @@ Proof.
     (first [ pose proof ((primary_layout (a_sb A) c k n CR ltac:(lia) Hc)) as dR_16; dand5 dR_16 as L1 L2 L3 L5 L4 | pose proof (primary_layout (a_sb A) c k n CR ltac:(lia) Hc) as (L1 & L2 & L3 & L5 & L4) ]).
     unfold carved_count. (first [ pose proof ((carved_chunk_bounds A c k W CR Hk)) as dR_17; dand4 dR_17 as B1 B2 B3 B4 | pose proof (carved_chunk_bounds A c k W CR Hk) as (B1 & B2 & B3 & B4) ]).
     pose proof (region_piece_bounds A c W CR) as RB. cbv zeta in RB.
-    rewrite U in Ha. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try assumption.
+    rewrite U in Ha. OSSVerify.Common.Lib.AndN.rsplit; try lia; try assumption.
     all: unfold kFreeArrayOffset, kRegionSize in *; lia.
   - (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). (first [ pose proof ((secondary_layout mb n N2)) as dR_19; dand7 dR_19 as S1 S2 S3 S4 S5 S6 S7 | pose proof (secondary_layout mb n N2) as (S1 & S2 & S3 & S4 & S5 & S6 & S7) ]).
-    cbn [user_of] in U. cbn [cs_map cs_n]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; lia.
+    cbn [user_of] in U. cbn [cs_map cs_n]. OSSVerify.Common.Lib.AndN.rsplit; try assumption; lia.
 Qed.
 
 Lemma live_user_zone : forall A a, WF A -> in_live_user A a ->
@@ -489,7 +491,7 @@ Proof.
   intros A ff f a W Hf Ha. (first [ pose proof ((wfF A W)) as dR_22; dand3 dR_22 as F1 _ _ | destruct (wfF A W) as (F1 & _ & _) ]). (first [ pose proof ((F1 ff f Hf)) as dR_23; dand3 dR_23 as K E AG | destruct (F1 ff f Hf) as (K & E & AG) ]). cbv zeta in *.
   unfold ff_addr_of_ in E. pose proof (ff_pos_range (a_fhint A (ff_class f)) (ff_class f) (ff_age f) K) as PR.
   (first [ pose proof ((fframe_addr_range (a_fs A) (ff_class f) _ K PR)) as dR_24; dand3 dR_24 as R1 R2 R3 | pose proof (fframe_addr_range (a_fs A) (ff_class f) _ K PR) as (R1 & R2 & R3) ]). unfold a_fs in *. rewrite <- E in *.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 Lemma live_frame_zone : forall A a, WF A -> in_live_frame A a -> a_fs A + kFakeFramesOffset <= a < a_fs A + kFakeStackBytes.
 Proof.

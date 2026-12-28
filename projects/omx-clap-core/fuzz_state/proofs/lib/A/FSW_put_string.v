@@ -28,11 +28,11 @@
      `SAlu ALU_ADD (SAlu ALU_SRL (SOff nF 0) (SLit 3)) (SOff 32 0)`); then put (a0 = o, a1 = PS_Q1 0x21240, a2 = 1).
    Rule 24 (proof-index v5 built 2026-10-28T21:58:24Z, exit 0, read from a file, not a pipe; re-checked by
    a Theorem Labs lane 2026-10-28T22:32Z): put_string has RELEASED proofs for fs's PLAIN and UBSAN builds only
-   (lib/Prog, lib/U/Prog, ossv/recipes, release/pau-projects-recipes), none for an ASan build.
+   (lib/Prog, lib/U/Prog, working branches), none for an ASan build.
    The generation-N plain proof (lib/A/Prog/put_string_blocks.v, put_string.v) is the template for the
    stage cuts and the case split, not a drop-in: it is over fs.plain's engine (evt / rw_cells), not this one.
-   `git grep -n -w` over origin/main, origin/ossv/recipes, origin/ossv/candidates and
-   origin/release/pau-projects-recipes (under proofs/) finds no hit for any `ps_*` name introduced here. *)
+   `git grep -n -w` over origin/main and working branches
+   (under proofs/) finds no hit for any `ps_*` name introduced here. *)
 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: the premise lists of CatSim's write lemmas restated for the system-call checks of write and openat over a larger read-only backing ([RomBase.sys_rob]). *)
 (* Modified by Theorem Labs, 2026-11: made from bzip2/bzip2_compress_target's Common/Cfg/RomWrite.v and Common/Cfg/RomWritev.v with this unit's module paths, as [RomBase.sys_rob] at every node [at_nodeA] admits, extended to every descriptor arm of write, writev and readv; taken from projects/bzip2/bzip2_compress_target/proofs/lib/Common/Cfg/RomWrite.v, lines 12-19, 27-34, 45-81, 91, 100, 110-117 and 127 and projects/bzip2/bzip2_compress_target/proofs/lib/Common/Cfg/RomWritev.v, lines 11, 14-30, 33-40, 43-51, 54-63, 77-123, 127-132 and 134-138, as in the LPS 727298f3 update. *)
+(* Modified by Theorem Labs, 2026-12: rob_gather, rob_readv, path_read_ok and rob_write carry proof text of writev_facts, readv_facts, open_facts and write_facts of projects/libpcap/fuzz_pcap/proofs/lib/E2/Lib/Nodes.v, for other statements; what this file adds is that each system call's check answers the same over a larger view of the memory ([RomBase.mem_ext], [RomBase.sys_rob]); this change keeps rw_count_clamp folded in the proof of check_eventfd_write_ext and gives lia the bound Z.le_min_l. *)
 (* Theorem Labs, 2026-11 (LPS 727298f3): [RomBase.sys_rob] at every node [at_nodeA] admits, the
    [nsA_rob] field of [ITreeA.node_soundA].  Adapted from bzip2/bzip2_compress_target's
    Common/Cfg/RomWrite.v and Common/Cfg/RomWritev.v (namespaces changed), extended to every
@@ -177,7 +178,9 @@ Proof.
   intros i mp' buf count bs Hx Hr fd ctx eff m.
   unfold check_eventfd_write. change (in_mem (with_mem i mp')) with mp'.
   destruct (Z.eqb (rw_count_clamp count) 8) eqn:E8; [|reflexivity].
-  apply Z.eqb_eq in E8. unfold rw_count_clamp, MAX_RW_COUNT in E8.
+  (* E8 stays folded: once rw_count_clamp and MAX_RW_COUNT are unfolded in it, the Qed takes over an hour. *)
+  apply Z.eqb_eq in E8.
+  assert (Hm : rw_count_clamp count <= bv_unsigned count) by apply Z.le_min_l.
   unfold copy_bytes_map.
   rewrite (read_bytes_map_ext_le _ _ _ _ _ (Z_to_bv 64 8) Hx Hr) by (rewrite unsigned_lit by lia; lia).
   reflexivity.

@@ -26,7 +26,7 @@
    a working branch): Section c proves pb_gm_found_x (gm_found_at's statement over a generic allocator relation
    ARx) with Section hypotheses LAWS HP0 TL HG MTL ABCMP LFIND LPUSH LDROP HLITG HLITB HLITE, the callees at their _x
    specs; Section r re-derives pb_gm_found, statement unchanged, at ARx := W_journal_x.ARi0. *)
-(* Modified by Theorem Labs, 2026-10-30: the meter at the KF-COUNT kit's gm_cost H ln (the trace's charge), lib/A's
+(* Modified by Theorem Labs, 2026-10-30: the meter at the Theorem Labs lane kit's gm_cost H ln (the trace's charge), lib/A's
    re-fit (git diff of lib/A/W_gm_found.v) at B's names: each arm proves its own case (the
    gf_cost_ lemmas), the room lemmas gm_rm_push / gm_rm_drop are those cases at MT_rk *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
@@ -1975,7 +1975,7 @@ psrr_branch_tok RUN BR HS SHOK Bspan.
          +++ exact HNM.
          +++ exact GBEG.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, R a Section variable with its laws R_refl /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, R a Section variable with its laws R_refl /
    R_trans / WLE_R; the image-B twin of lib/A/W_gm_found.v's Section wR.  Against the strict texts above:
    ajournal_gx_x SEGS B PST ARx -> ajournal_gx_xR SEGS B PST ARx R (AJG -> AJGR), SRr SEGS -> SRrG SEGS R, gm_post_x B
    PST ARx -> gm_post_xR B PST ARx R, the callees list_push / list_drop at their R contracts (LPUSH_R : lp_spec_xR,

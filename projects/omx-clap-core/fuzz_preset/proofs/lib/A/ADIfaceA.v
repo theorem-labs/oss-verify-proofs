@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
-(* Theorem Labs, 2026-10: the event-free allocator instance of c-asan's Deallocate interface DIface (Reusable/
+(* Theorem Labs, 2026-10: the event-free allocator instance of a Theorem Labs lane's Deallocate interface DIface (Reusable/
    YGcfDIface.v, image-free) AT IMAGE A, preset's ASan binary (suffix _A).
    - DImg_A: the Deallocate image class of a Theorem Labs lane's image-free interface files (ImgBaseDG.DImg, a copy of
      cgif/cgif_file_fuzzer lib/ImgBaseDG.v (file sha256 9ec73d89c58a; donor not released) in lib/Reusable, changed in its module prefix and in one abort label, 209280 -> 4 at :88, as its line 1 says) at image A, every field by lib/A's name: the zones of lib/A's relocated walk (A/AFgi.v

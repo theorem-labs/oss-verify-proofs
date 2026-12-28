@@ -87,7 +87,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
    whose only Section hypothesis is LAWS *)
 Lemma WS : ev_ws_loop_spec_FIX (fx := fx) (L := A_prog_listing) (PA := PA) B ARx SK.
 Proof. exact (S8aWs.ev_ws_loop B ARx SK LAWS). Qed.
-(* HSH is DERIVED (c-omx-hpreset 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
+(* HSH is DERIVED (a Theorem Labs lane 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
    83da015952be, YCbqG.v:164); S8aItems.v ev_hshadow_of_laws *)
 Lemma HSH : ev_hshadow_law (L := A_prog_listing) (PA := PA) B ARx.
 Proof. exact (ev_hshadow_of_laws B ARx LAWS). Qed.

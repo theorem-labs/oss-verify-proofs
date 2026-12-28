@@ -43,13 +43,12 @@ class SharedContracts(unittest.TestCase):
         self.assertEqual(check(self.root, self.out), (6, 1))
         self.assertIn(b"+From OSSVerify.Proofs.zlib.api_driver.lib.Contracts.Framework", self.out.getvalue())
 
-    def test_word_loads_share_the_checksum_proof(self):
+    def test_word_loads_share_the_sysfail_proof(self):
         path = Path("Framework/WordFrame.v")
-        other = self.contracts / path
-        self.library("checksum_fuzzer")
-        (self.contracts / path).write_text("Definition load := True.\n")
-        other.write_text("Definition load := False.\n")
-        self.assertEqual(check(self.root, self.out), (8, 1))
+        origin = self.root / "sysfail_fuzzer/proofs/lib/Contracts" / path
+        origin.write_text("Definition load := True.\n")
+        (self.contracts / path).write_text("Definition load := False.\n")
+        self.assertEqual(check(self.root, self.out), (6, 1))
         self.assertIn(b"+Definition load := True.", self.out.getvalue())
 
     def test_bound_callers_share_the_scalar_contract_and_event_rule(self):

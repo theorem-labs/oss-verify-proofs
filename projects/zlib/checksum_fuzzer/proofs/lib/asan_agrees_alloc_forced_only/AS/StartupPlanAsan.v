@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: addresses of this build written as names of its symbol module, Symbols.Asan, with
+   offsets. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanPlan.
@@ -27,7 +29,7 @@ Definition startup_plan_brkfail1 : plan :=
   (PX XIMemset []
   (PRun []
   (PX XIMemset []
-  (PRun [0x808f8]
+  (PRun [Symbols.Asan.s_asan_module_ctor_pc]
   (PBump 437
   (PHavoc [5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%nat
   (PFog 0 8192
@@ -82,7 +84,7 @@ Definition startup_plan_qc2 : plan :=
   (PHandoff 12 )))).
 
 Definition startup_plan_tail3 : plan :=
-  PRun [0x6c390]
+  PRun [Symbols.Asan.s__ZN11__sanitizer26GetThreadStackTopAndBottomEbPmS0__p90]
   (PFresh 10 12 (Some (e_pd))
   (PRun []
   (PX XMemset []
@@ -93,7 +95,7 @@ Definition startup_plan_tail3 : plan :=
   (PSpin )
   (PShDisj (escale 4096 (EVar 377)) (ELit 11571200) (ELit 65536) (ELit 6189056)
   (PShDisj (escale 4096 (EVar 377)) (ELit 11571200) (eaddz e_pd (-8388608)) (e_stkwlen)
-  (PRun [0x520c0]
+  (PRun [Symbols.Asan.s____interceptor_memcpy_p94]
   (PSplit e_atr8 17592186044384
   (startup_plan_qc2)
   (PSplit e_atr8 17592186044385
@@ -172,21 +174,21 @@ Definition startup_plan_place5 : plan :=
   (PHandoff 11 ))))))))))))))))))))))))))))))))))))).
 
 Definition startup_plan_segA : plan :=
-  PRun [0x65034]
+  PRun [Symbols.Asan.s__ZN11__sanitizer24GetMaxUserVirtualAddressEv_p34]
   (PX XMaxVA []
   (PRun []
   (PMmap
   (PSpin )
   (PShDisj (escale 4096 (EVar 207)) (ELit 3727360) (ELit 65536) (ELit 6189056)
   (PShDisj (escale 4096 (EVar 207)) (ELit 3727360) (eaddz e_pd (-8388608)) (e_stkwlen)
-  (PRun [0x59518]
-  (PDropRange (ELit 0x9f2f8) (ELit 0x12b0)
+  (PRun [Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p15c]
+  (PDropRange (ELit Symbols.Asan.s__ZL11ioctl_table) (ELit 0x12b0)
   (PRun []
   (PMmap
   (PSpin )
   (PShDisj (escale 4096 (EVar 208)) (ELit 137439023104) (ELit 65536) (ELit 6189056)
   (PShDisj (escale 4096 (EVar 208)) (ELit 137439023104) (eaddz e_pd (-8388608)) (e_stkwlen)
-  (PRun [0x6be5c]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer20ReservedAddressRange11InitAlignedEmmPKc_p58]
   (PFresh 9 12 None
   (PRun []
   (PMmapIn
@@ -241,7 +243,7 @@ Definition startup_plan_segC : plan :=
     (PX XIMemset []
     (PRun []
     (PX XIMemset []
-    (PRun [0x808f8]
+    (PRun [Symbols.Asan.s_asan_module_ctor_pc]
     (PBump 437
     (PHavoc [5; 6; 7; 10; 11; 12; 13; 14; 15; 16; 17; 28; 29; 30; 31]%nat
     (PFog 0 8192
@@ -308,9 +310,9 @@ Definition startup_plan : plan :=
   (PRun []
   (PSys YSetTid
   (PRun []
-  (PRun [0x88f78]
-  (PExt 1 [ELit 0x5f49d0; ELit 8]
-  (PRun [0x65034]
+  (PRun [Symbols.Asan.s___init_ssp_p48]
+  (PExt 1 [ELit Symbols.Asan.s___stack_chk_guard; ELit 8]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer24GetMaxUserVirtualAddressEv_p34]
   (PX XMaxVA []
   (PRun []
   (PMmap
@@ -321,12 +323,13 @@ Definition startup_plan : plan :=
   (PRun []
   (PMmap
   (PSpin )
-  (PRun [0x63e18]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer16internal_strncpyEPcPKcm]
   (PX XIStrncpy []
-  (PRun [0x63e18]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer16internal_strncpyEPcPKcm]
   (PX XIStrncpy []
-  (PRun [0x59450]
-  (PDropRange (ELit 0x1314c0) (ELit 0xfff) (PDropRange (ELit 0x1324c0) (ELit 0xfff)
+  (PRun [Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p94]
+  (PDropRange (ELit Symbols.Asan.s__ZN11__sanitizerL22process_name_cache_strE) (ELit 0xfff) (PDropRange (ELit
+    Symbols.Asan.s__ZN11__sanitizerL21binary_name_cache_strE) (ELit 0xfff)
   (PRun []
   (PMmap
   (PSpin )
@@ -338,20 +341,20 @@ Definition startup_plan : plan :=
   (PX XIMemcpy []
   (PRun []
   (PX XIMemcpy []
-  (PRun [0x3e29c]
-  (PRun [0x3e728]
-  (PRun [0x61cc8]
-  (PRun [0x62148]
-  (PRun [0x625c0]
-  (PRun [0x3e788]
-  (PRun [0x61cc8]
-  (PRun [0x62148]
-  (PRun [0x625c0]
-  (PRun [0x3e7d8]
-  (PRun [0x61cc8]
-  (PRun [0x62148]
-  (PRun [0x625c0]
-  (PRun [0x3e7e8]
+  (PRun [Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_p750]
+  (PRun [Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pbdc]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_p4f0]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_p970]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_pde8]
+  (PRun [Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pc3c]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_p4f0]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_p970]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_pde8]
+  (PRun [Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pc8c]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_p4f0]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_p970]
+  (PRun [Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE_pde8]
+  (PRun [Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pc9c]
   (PRun []
   (PX XIMemcpy []
   (PRun []
@@ -362,12 +365,605 @@ Definition startup_plan : plan :=
   (PX XIMemcpy []
   (PRun []
   (PX XIMemcpy []
-  (PRun [0x59454]
+  (PRun [Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p98]
   (PDropRange (escale 4096 (EVar 78)) (ELit 0x10000)
   (PHandoff 10 )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 
-Definition startup_plan_ranges : list (Z * nat) := [(0x31868, 20%nat); (0x319b8, 16%nat); (0x31b58, 84%nat); (0x33b68, 12%nat); (0x33bb8, 8%nat); (0x33c88, 12%nat); (0x33d98, 12%nat); (0x33dd8, 36%nat); (0x33f08, 48%nat); (0x34048, 12%nat); (0x34098, 24%nat); (0x34138, 24%nat); (0x34d78, 24%nat); (0x34e68, 12%nat); (0x38408, 12%nat); (0x384b8, 12%nat); (0x389c8, 28%nat); (0x38a88, 12%nat); (0x3d638, 28%nat); (0x3d6b8, 16%nat); (0x3db18, 888%nat); (0x3e948, 4%nat); (0x3e968, 8%nat); (0x3e9c8, 52%nat); (0x41aa8, 12%nat); (0x42788, 4%nat); (0x46fe8, 32%nat); (0x48008, 40%nat); (0x480c8, 36%nat); (0x48ef8, 6624%nat); (0x51bd8, 112%nat); (0x51dc8, 36%nat); (0x51ed8, 4%nat); (0x51f18, 12%nat); (0x52028, 100%nat); (0x52618, 8%nat); (0x52648, 12%nat); (0x52838, 24%nat); (0x52978, 12%nat); (0x52da8, 4%nat); (0x53828, 52%nat); (0x539a8, 8%nat); (0x53a78, 40%nat); (0x53bb8, 16%nat); (0x53d48, 32%nat); (0x541d8, 76%nat); (0x54338, 20%nat); (0x54938, 20%nat); (0x549b8, 8%nat); (0x549f8, 8%nat); (0x54ab8, 12%nat); (0x54b38, 8%nat); (0x54b68, 4%nat); (0x58758, 8%nat); (0x58ef8, 28%nat); (0x593b8, 44%nat); (0x59478, 104%nat); (0x59668, 16%nat); (0x598d8, 56%nat); (0x59b48, 4%nat); (0x59bd8, 8%nat); (0x59ea8, 8%nat); (0x59ef8, 108%nat); (0x5a0d8, 40%nat); (0x5a368, 12%nat); (0x5a3e8, 4%nat); (0x5b038, 16%nat); (0x5b318, 32%nat); (0x5b8c8, 8%nat); (0x5ba58, 40%nat); (0x5bb08, 8%nat); (0x5bb48, 40%nat); (0x5be68, 28%nat); (0x5bee8, 20%nat); (0x5bff8, 12%nat); (0x5c0d8, 12%nat); (0x5c128, 24%nat); (0x5c248, 32%nat); (0x5c308, 16%nat); (0x5c368, 20%nat); (0x5c3d8, 36%nat); (0x5c518, 20%nat); (0x5c618, 32%nat); (0x5c708, 36%nat); (0x5c7b8, 16%nat); (0x5c848, 48%nat); (0x5c958, 24%nat); (0x5da48, 44%nat); (0x5db58, 44%nat); (0x5dc18, 32%nat); (0x5e228, 72%nat); (0x5e388, 12%nat); (0x5e3c8, 8%nat); (0x5e408, 8%nat); (0x5fa28, 4%nat); (0x600c8, 8%nat); (0x600f8, 16%nat); (0x60388, 40%nat); (0x607d8, 4%nat); (0x60828, 4%nat); (0x60ae8, 12%nat); (0x60b28, 28%nat); (0x60cc8, 16%nat); (0x61328, 92%nat); (0x617d8, 1204%nat); (0x62f48, 28%nat); (0x62fe8, 24%nat); (0x630d8, 44%nat); (0x631a8, 20%nat); (0x63258, 20%nat); (0x63348, 12%nat); (0x633a8, 64%nat); (0x63628, 20%nat); (0x63688, 20%nat); (0x63968, 12%nat); (0x639e8, 28%nat); (0x63a98, 8%nat); (0x63ac8, 4%nat); (0x63b38, 28%nat); (0x63d98, 16%nat); (0x63e18, 28%nat); (0x63f18, 40%nat); (0x641c8, 16%nat); (0x644a8, 24%nat); (0x64ff8, 64%nat); (0x65118, 4%nat); (0x65428, 20%nat); (0x65488, 4%nat); (0x65658, 4%nat); (0x658a8, 64%nat); (0x65a38, 28%nat); (0x65ef8, 68%nat); (0x66598, 20%nat); (0x666e8, 12%nat); (0x66d58, 4%nat); (0x68958, 16%nat); (0x689a8, 12%nat); (0x68b88, 12%nat); (0x68be8, 36%nat); (0x68c98, 24%nat); (0x68e38, 20%nat); (0x694a8, 12%nat); (0x694f8, 12%nat); (0x69578, 60%nat); (0x69678, 12%nat); (0x69748, 36%nat); (0x69868, 20%nat); (0x698c8, 8%nat); (0x69b18, 88%nat); (0x69ce8, 4%nat); (0x69d28, 16%nat); (0x69d78, 44%nat); (0x69e48, 12%nat); (0x69e88, 44%nat); (0x69fd8, 12%nat); (0x6a8f8, 40%nat); (0x6aa28, 48%nat); (0x6ab08, 28%nat); (0x6ac28, 48%nat); (0x6b4d8, 8%nat); (0x6b508, 12%nat); (0x6b6e8, 4%nat); (0x6bdf8, 36%nat); (0x6c2f8, 44%nat); (0x6c408, 12%nat); (0x6c5e8, 32%nat); (0x6c858, 4%nat); (0x6c888, 8%nat); (0x6c8c8, 36%nat); (0x6c9d8, 36%nat); (0x6ca88, 12%nat); (0x6ce88, 4%nat); (0x6d158, 64%nat); (0x6d268, 48%nat); (0x6d6a8, 8%nat); (0x6d6f8, 8%nat); (0x6d798, 4%nat); (0x6d928, 40%nat); (0x6da28, 8%nat); (0x6e038, 12%nat); (0x6e088, 24%nat); (0x6e288, 4%nat); (0x6fa88, 20%nat); (0x79fb8, 264%nat); (0x7a698, 12%nat); (0x7a718, 8%nat); (0x7ce68, 8%nat); (0x7fdc8, 28%nat); (0x7fe48, 28%nat); (0x7fed8, 104%nat); (0x808e8, 8%nat); (0x88658, 28%nat); (0x886f8, 24%nat); (0x88858, 52%nat); (0x88938, 36%nat); (0x88a98, 20%nat); (0x88af8, 40%nat); (0x88c78, 96%nat); (0x88e20, 79%nat); (0x88f6c, 12%nat); (0x8918c, 24%nat); (0x891fc, 24%nat); (0x895fc, 4%nat); (0x8962c, 84%nat); (0x8979c, 16%nat); (0x89ecc, 4%nat); (0x8a58c, 48%nat); (0x8a67c, 116%nat); (0x8a85c, 16%nat); (0x8a8bc, 8%nat); (0x8a93c, 8%nat); (0x8aa5c, 16%nat); (0x8ab1c, 8%nat); (0x8ab5c, 56%nat); (0x8adac, 72%nat); (0x8aedc, 88%nat); (0x8b14c, 44%nat); (0x8b20c, 96%nat); (0x8b39c, 8%nat); (0x8b42c, 68%nat); (0x8b54c, 32%nat); (0x8d9fc, 80%nat); (0x92aac, 8%nat); (0x92bcc, 8%nat); (0x92c0c, 12%nat); (0x92e6c, 8%nat); (0x92ebc, 64%nat); (0x9337c, 8%nat); (0x9357c, 4%nat); (0x9360c, 4%nat); (0x936ac, 56%nat); (0x9475c, 8%nat); (0x94afc, 32%nat); (0x94b8c, 20%nat); (0x94e7c, 28%nat); (0x94f1c, 16%nat); (0x9501c, 20%nat); (0x9509c, 20%nat); (0x9571c, 8%nat); (0x9574c, 8%nat)]%Z.
-Definition startup_plan_ranges_0 : list (Z * nat) := [(0x31868, 20%nat); (0x38408, 12%nat); (0x384b8, 12%nat); (0x389c8, 28%nat); (0x38a88, 12%nat); (0x3db48, 876%nat); (0x3e948, 4%nat); (0x3e968, 8%nat); (0x3e9c8, 52%nat); (0x51d28, 20%nat); (0x51e08, 20%nat); (0x52028, 20%nat); (0x52158, 24%nat); (0x52658, 4%nat); (0x52838, 24%nat); (0x52978, 12%nat); (0x53828, 8%nat); (0x58758, 8%nat); (0x58ef8, 28%nat); (0x593b8, 16%nat); (0x59408, 24%nat); (0x59478, 20%nat); (0x598d8, 32%nat); (0x59ef8, 108%nat); (0x5a3e8, 4%nat); (0x5e228, 28%nat); (0x5e2a8, 40%nat); (0x5fa28, 4%nat); (0x600c8, 8%nat); (0x600f8, 16%nat); (0x60388, 40%nat); (0x607d8, 4%nat); (0x60828, 4%nat); (0x61338, 88%nat); (0x617d8, 1204%nat); (0x62f48, 28%nat); (0x62fe8, 24%nat); (0x630d8, 44%nat); (0x631a8, 20%nat); (0x63258, 20%nat); (0x63348, 12%nat); (0x633a8, 64%nat); (0x63628, 20%nat); (0x63688, 20%nat); (0x63968, 12%nat); (0x639e8, 28%nat); (0x63b58, 20%nat); (0x63d98, 16%nat); (0x63e18, 28%nat); (0x641c8, 12%nat); (0x644a8, 24%nat); (0x64ff8, 64%nat); (0x65118, 4%nat); (0x658a8, 64%nat); (0x66598, 20%nat); (0x666e8, 12%nat); (0x6d158, 4%nat); (0x79fb8, 264%nat); (0x7ce68, 8%nat); (0x7fef8, 96%nat); (0x808e8, 4%nat); (0x88658, 28%nat); (0x886f8, 24%nat); (0x88858, 52%nat); (0x88938, 36%nat); (0x88a98, 20%nat); (0x88af8, 40%nat); (0x88c78, 96%nat); (0x88e20, 79%nat); (0x88f6c, 12%nat); (0x950dc, 4%nat)]%Z.
-Definition startup_plan_ranges_A : list (Z * nat) := [(0x319b8, 16%nat); (0x31b58, 84%nat); (0x33b68, 12%nat); (0x33bb8, 8%nat); (0x33c88, 12%nat); (0x33d98, 12%nat); (0x33dd8, 36%nat); (0x33f08, 48%nat); (0x34048, 12%nat); (0x34098, 24%nat); (0x34138, 24%nat); (0x34d78, 24%nat); (0x34e68, 12%nat); (0x41aa8, 12%nat); (0x42788, 4%nat); (0x46fe8, 32%nat); (0x48008, 40%nat); (0x480c8, 36%nat); (0x48ef8, 6624%nat); (0x51bd8, 112%nat); (0x51dc8, 16%nat); (0x51ed8, 4%nat); (0x51f18, 12%nat); (0x52618, 8%nat); (0x52648, 12%nat); (0x52838, 24%nat); (0x52978, 12%nat); (0x52da8, 4%nat); (0x53828, 52%nat); (0x539a8, 8%nat); (0x53a78, 36%nat); (0x53bb8, 16%nat); (0x53d48, 32%nat); (0x541d8, 76%nat); (0x54338, 20%nat); (0x54938, 20%nat); (0x549b8, 8%nat); (0x549f8, 8%nat); (0x58ef8, 28%nat); (0x59448, 8%nat); (0x59478, 80%nat); (0x59668, 16%nat); (0x59968, 20%nat); (0x59b48, 4%nat); (0x5a0d8, 40%nat); (0x5a368, 12%nat); (0x5a3e8, 4%nat); (0x5b038, 16%nat); (0x5b8c8, 8%nat); (0x5ba58, 40%nat); (0x5bb08, 8%nat); (0x5bb48, 40%nat); (0x5be68, 12%nat); (0x5c308, 16%nat); (0x5c368, 12%nat); (0x5c708, 16%nat); (0x5c848, 24%nat); (0x5c958, 24%nat); (0x5da58, 40%nat); (0x5db58, 44%nat); (0x5dc18, 32%nat); (0x5e238, 60%nat); (0x5e338, 4%nat); (0x5e388, 12%nat); (0x5e3c8, 8%nat); (0x5e408, 8%nat); (0x600c8, 8%nat); (0x600f8, 16%nat); (0x607d8, 4%nat); (0x60828, 4%nat); (0x60ae8, 12%nat); (0x60b28, 28%nat); (0x60cc8, 16%nat); (0x61328, 8%nat); (0x63968, 12%nat); (0x63f18, 40%nat); (0x641c8, 16%nat); (0x64ff8, 64%nat); (0x65118, 4%nat); (0x65428, 20%nat); (0x65488, 4%nat); (0x65658, 4%nat); (0x658a8, 64%nat); (0x65a38, 28%nat); (0x65ef8, 68%nat); (0x66598, 20%nat); (0x666e8, 12%nat); (0x66d58, 4%nat); (0x694a8, 12%nat); (0x694f8, 12%nat); (0x69578, 60%nat); (0x69678, 12%nat); (0x69748, 36%nat); (0x69868, 20%nat); (0x69b18, 88%nat); (0x69ce8, 4%nat); (0x69d28, 16%nat); (0x69d78, 44%nat); (0x69e48, 12%nat); (0x69e88, 44%nat); (0x69fd8, 12%nat); (0x6ac28, 48%nat); (0x6b4d8, 8%nat); (0x6b508, 12%nat); (0x6b6e8, 4%nat); (0x6bdf8, 36%nat); (0x6c2f8, 40%nat); (0x6c5e8, 32%nat); (0x6c858, 4%nat); (0x6c888, 8%nat); (0x6c8c8, 36%nat); (0x6c9d8, 32%nat); (0x6ce88, 4%nat); (0x6d158, 64%nat); (0x6d268, 48%nat); (0x6d6a8, 8%nat); (0x6d6f8, 8%nat); (0x6d798, 4%nat); (0x6d928, 40%nat); (0x6da28, 8%nat); (0x6e038, 12%nat); (0x6e088, 24%nat); (0x6e288, 4%nat); (0x6fa88, 20%nat); (0x88658, 28%nat); (0x886f8, 24%nat); (0x88858, 8%nat); (0x8918c, 24%nat); (0x891fc, 24%nat); (0x8962c, 84%nat); (0x8979c, 16%nat); (0x92ebc, 64%nat); (0x9337c, 8%nat); (0x9357c, 4%nat); (0x9360c, 4%nat); (0x936ac, 12%nat); (0x9475c, 8%nat); (0x94afc, 32%nat); (0x94b8c, 20%nat); (0x94e7c, 28%nat); (0x94f1c, 16%nat); (0x9501c, 20%nat); (0x9509c, 16%nat)]%Z.
-Definition startup_plan_ranges_B : list (Z * nat) := [(0x3d638, 28%nat); (0x3d6b8, 16%nat); (0x3db18, 16%nat); (0x42788, 4%nat); (0x46fe8, 32%nat); (0x51d38, 4%nat); (0x52028, 80%nat); (0x53848, 12%nat); (0x53888, 28%nat); (0x539a8, 8%nat); (0x53a78, 40%nat); (0x53bb8, 16%nat); (0x549b8, 8%nat); (0x54ab8, 12%nat); (0x54b38, 8%nat); (0x54b68, 4%nat); (0x595b8, 8%nat); (0x59668, 16%nat); (0x59bd8, 8%nat); (0x59ea8, 8%nat); (0x5be68, 28%nat); (0x5bee8, 20%nat); (0x5bff8, 12%nat); (0x5c0d8, 12%nat); (0x5c128, 24%nat); (0x5c248, 32%nat); (0x5c388, 12%nat); (0x5c3d8, 36%nat); (0x5c518, 20%nat); (0x5c618, 32%nat); (0x5c748, 20%nat); (0x5c7b8, 16%nat); (0x5c898, 28%nat); (0x5da48, 4%nat); (0x600c8, 8%nat); (0x600f8, 16%nat); (0x641c8, 16%nat); (0x658b8, 60%nat); (0x65a68, 16%nat); (0x66598, 20%nat); (0x666e8, 12%nat); (0x69578, 40%nat); (0x69688, 8%nat); (0x69748, 24%nat); (0x698c8, 8%nat); (0x6a8f8, 40%nat); (0x6aa28, 48%nat); (0x6ab08, 28%nat); (0x6c2f8, 44%nat); (0x6c408, 12%nat); (0x6c908, 20%nat); (0x6ca18, 20%nat); (0x6ca88, 12%nat); (0x7a698, 12%nat); (0x7a718, 8%nat); (0x89ecc, 4%nat); (0x8a58c, 48%nat); (0x8a67c, 24%nat); (0x8a85c, 16%nat); (0x8a8bc, 8%nat); (0x8a93c, 8%nat); (0x8aa5c, 16%nat); (0x8ab1c, 8%nat); (0x8ab5c, 8%nat); (0x8abcc, 28%nat); (0x8adac, 12%nat); (0x92aac, 8%nat); (0x92bcc, 8%nat); (0x92c0c, 12%nat); (0x92e6c, 8%nat); (0x92ebc, 64%nat); (0x936ac, 28%nat); (0x9475c, 8%nat)]%Z.
-Definition startup_plan_ranges_C : list (Z * nat) := [(0x52128, 16%nat); (0x593e8, 8%nat); (0x595c8, 20%nat); (0x59948, 8%nat); (0x5b318, 32%nat); (0x607d8, 4%nat); (0x60828, 4%nat); (0x639e8, 12%nat); (0x63a48, 4%nat); (0x63a98, 8%nat); (0x63ac8, 4%nat); (0x63b38, 12%nat); (0x68958, 16%nat); (0x689a8, 12%nat); (0x68b88, 12%nat); (0x68be8, 36%nat); (0x68c98, 24%nat); (0x68e38, 20%nat); (0x7fdc8, 28%nat); (0x7fe48, 28%nat); (0x7fed8, 12%nat); (0x808f8, 4%nat); (0x895fc, 4%nat); (0x8962c, 4%nat); (0x8a58c, 20%nat); (0x8a60c, 16%nat); (0x8a67c, 116%nat); (0x8ab6c, 52%nat); (0x8adac, 72%nat); (0x8aedc, 88%nat); (0x8b14c, 44%nat); (0x8b20c, 96%nat); (0x8b39c, 8%nat); (0x8b42c, 68%nat); (0x8b54c, 32%nat); (0x8d9fc, 80%nat); (0x92aac, 8%nat); (0x92bcc, 8%nat); (0x92c0c, 12%nat); (0x92e6c, 8%nat); (0x9337c, 8%nat); (0x9357c, 4%nat); (0x9360c, 4%nat); (0x9370c, 32%nat); (0x9571c, 8%nat); (0x9574c, 8%nat)]%Z.
+Definition startup_plan_ranges : list (Z * nat) := [(Symbols.Asan.Sec.s_text_m4, 20%nat);
+  (Symbols.Asan.s__ZN6__asan16AllocatorOptions7SetFromEPKNS_5FlagsEPKN11__sanitizer11CommonFlagsE, 16%nat);
+  (Symbols.Asan.s__ZNK6__asan13AsanChunkView14GetFreeStackIdEv_p18, 84%nat);
+  (Symbols.Asan.s__ZN6__lsan12ForEachChunkEPFvmPvES0__p114, 12%nat);
+  (Symbols.Asan.s__ZN6__asan9Allocator18GetAsanChunkByAddrEm_p48, 8%nat);
+  (Symbols.Asan.s__ZN6__asan9Allocator18GetAsanChunkByAddrEm_p118, 12%nat);
+  (Symbols.Asan.s___sanitizer_get_allocated_size_pe4, 12%nat);
+  (Symbols.Asan.s___sanitizer_get_allocated_begin_p38, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE4InitEim_p10c,
+    48%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE4InitEim_p24c,
+    12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE20MapWithCallbackOrDieEmmPKc_p4c,
+    24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE20MapWithCallbackOrDieEmmPKc_pec,
+    24%nat);
+  (Symbols.Asan.s__ZNK6__asan18QuarantineCallback7RecycleEPNS_9AsanChunkE_p27c, 24%nat);
+  (Symbols.Asan.s__ZNK11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE13GetBlockBeginEPKv_pe8,
+    12%nat);
+  (Symbols.Asan.s__ZN6__asan14AsanDeactivateEv_pe0, 12%nat);
+  (Symbols.Asan.s__ZN6__asan12AsanActivateEv_pa8, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11FlagHandlerIbE5ParseEPKc, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11FlagHandlerIbE5ParseEPKc_pc0, 12%nat);
+  (Symbols.Asan.s__ZN6__asan9FakeStack17AddrIsInFakeStackEmPmS1__pd0, 28%nat);
+  (Symbols.Asan.s__ZN6__asan9FakeStack6CreateEm_p78, 16%nat);
+  (Symbols.Asan.s__ZN6__asan9FakeStack16ForEachFakeFrameEPFvmmPvES1__p124, 888%nat);
+  (Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pdfc, 4%nat);
+  (Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pe1c, 8%nat);
+  (Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pe7c, 52%nat);
+  (Symbols.Asan.s__ZN11__sanitizer8DenseMapImNS_13IntrusiveListIN6__asan14GlobalListNodeEEENS_12DenseMapInfoImEENS_6detail12DenseMapPairImS4_EEE15allocateBucketsEj_p208,
+    12%nat);
+  (Symbols.Asan.s___interceptor_trampoline___tls_get_addr, 4%nat);
+  (Symbols.Asan.s_real_pthread_attr_getstack_p8, 32%nat);
+  (Symbols.Asan.s__ZN11__sanitizer21internal_pthread_joinEPvPS0__p8, 40%nat);
+  (Symbols.Asan.s__ZN6__asan26InitializeAsanInterceptorsEv_pbc, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11AddrHashMapI25CommonInterceptorMetadataLm31051EE7releaseEPNS2_6HandleE_p384,
+    6624%nat);
+  (Symbols.Asan.s__ZN11__sanitizer4SortI10ioctl_desc18ioctl_desc_compareEEvPT_mT0_, 112%nat);
+  (Symbols.Asan.s____interceptor_memset_p8c, 36%nat);
+  (Symbols.Asan.s____interceptor_memset_p19c, 4%nat);
+  (Symbols.Asan.s____interceptor_memset_p1dc, 12%nat);
+  (Symbols.Asan.s____interceptor_memset_p2ec, 100%nat);
+  (Symbols.Asan.s____interceptor_memcpy_p5ec, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer34InitializeMemintrinsicInterceptorsEv_p2c, 12%nat);
+  (Symbols.Asan.Sec.s_text_p20fcc, 24%nat);
+  (Symbols.Asan.s__ZN6__asan23AsanCheckIncompatibleRTEv_p130, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14DlSymAllocatorI10DlsymAllocE8AllocateEmm_pc4, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer4SortIN6__asan14AllocationSiteEZNS1_11HeapProfile5PrintEmmEUlRKS2_S5_E_EEvPT_mT0__p1c8,
+    52%nat);
+  (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p154, 8%nat);
+  (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p224, 40%nat);
+  (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p364, 16%nat);
+  (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p4f4, 32%nat);
+  (Symbols.Asan.s___asan_address_is_poisoned_p2c, 76%nat);
+  (Symbols.Asan.s___asan_region_is_poisoned_p15c, 20%nat);
+  (Symbols.Asan.s__ZN6__asan22PlatformUnpoisonStacksEv_pe8, 20%nat);
+  (Symbols.Asan.s__ZN6__asan11AsanTSDInitEPFvPvE_p78, 8%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanTSDGetEv_p3c, 8%nat);
+  (Symbols.Asan.s__ZN6__asan15PlatformTSDDtorEPv_p7c, 12%nat);
+  (Symbols.Asan.s__ZN6__asanL10BeforeForkEv_p5c, 8%nat);
+  (Symbols.Asan.s__ZN6__asan23InstallAtExitCheckLeaksEv_p2c, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer24InternalMmapVectorNoCtorIcLb1EE7ReallocEm_pf4, 8%nat);
+  (Symbols.Asan.s__ZN6__asan20InitializeHighMemEndEv, 28%nat);
+  (Symbols.Asan.s__ZN6__asan15AsanInitFromRtlEv_p8c, 44%nat);
+  (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_pbc, 104%nat);
+  (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p2ac, 16%nat);
+  (Symbols.Asan.s___asan_set_death_callback, 56%nat);
+  (Symbols.Asan.s__ZN6__asanL11CheckUnwindEv_p88, 4%nat);
+  (Symbols.Asan.s__ZN6__asanL23force_interface_symbolsEv, 8%nat);
+  (Symbols.Asan.s__ZN6__asanL23force_interface_symbolsEv_p2d0, 8%nat);
+  (Symbols.Asan.s__ZN6__asanL23force_interface_symbolsEv_p320, 108%nat);
+  (Symbols.Asan.s__ZN6__asan19SealedReserveShadowEv_p1d8, 40%nat);
+  (Symbols.Asan.s__ZN6__asan22InitializeShadowMemoryEv_p288, 12%nat);
+  (Symbols.Asan.s__ZN6__asan20SetMallocContextSizeEj, 4%nat);
+  (Symbols.Asan.s__ZN6__asanL19GetAccumulatedStatsEPNS_9AsanStatsE_p460, 16%nat);
+  (Symbols.Asan.s__ZN6__asanL16MergeThreadStatsEPN11__sanitizer17ThreadContextBaseEPv_p30, 32%nat);
+  (Symbols.Asan.s__ZN6__asan22IsStackTraceSuppressedEPKN11__sanitizer10StackTraceE_p1a4, 8%nat);
+  (Symbols.Asan.s__ZN6__asan27GetThreadContextByTidLockedEj_pd4, 40%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread6CreateEPKvmjPN11__sanitizer10StackTraceEb_pa8, 8%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread6CreateEPKvmjPN11__sanitizer10StackTraceEb_pe8, 40%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread7DestroyEv_p210, 28%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread31ClearShadowForThreadStackAndTLSEv_p58, 20%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread31ClearShadowForThreadStackAndTLSEv_p168, 12%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread12stack_bottomEv_p4c, 12%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread32AsyncSignalSafeLazyInitFakeStackEv_p44, 24%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread32AsyncSignalSafeLazyInitFakeStackEv_p164, 32%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread32AsyncSignalSafeLazyInitFakeStackEv_p224, 16%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p54, 20%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_pc4, 36%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p204, 20%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p304, 32%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread20SetThreadStackAndTlsEPKNS0_11InitOptionsE, 36%nat);
+  (Symbols.Asan.s__ZN6__asan10AsanThread20SetThreadStackAndTlsEPKNS0_11InitOptionsE_pb0, 16%nat);
+  (Symbols.Asan.s__ZN6__asan16CreateMainThreadEv, 48%nat);
+  (Symbols.Asan.s__ZN6__asan16SetCurrentThreadEPNS_10AsanThreadE, 24%nat);
+  (Symbols.Asan.s_f_5da48, 44%nat);
+  (Symbols.Asan.s__ZN6__asanL20GetAsanThreadContextEj_p100, 44%nat);
+  (Symbols.Asan.s__ZN6__asanL20GetAsanThreadContextEj_p1c0, 32%nat);
+  (Symbols.Asan.s__ZN11__sanitizer12InternalFreeEPvPNS_30SizeClassAllocator32LocalCacheINS_20SizeClassAllocator32INS_4AP32EEEEE_pc0,
+    72%nat);
+  (Symbols.Asan.s__ZN11__sanitizer31SetLowLevelAllocateMinAlignmentEm, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer31SetLowLevelAllocateMinAlignmentEm_p40, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer22AllocatorMayReturnNullEv_p8, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18LargeMmapAllocatorINS_20NoOpMapUnmapCallbackENS_32LargeMmapAllocatorPtrArrayStaticENS_21LocalAddressSpaceViewEE10DeallocateEPNS_14AllocatorStatsEPv_p194,
+    4%nat);
+  (Symbols.Asan.s__ZNK11__sanitizer12LoadedModule15containsAddressEm_p24, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17IncreaseTotalMmapEm_p28, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17UpdateProcessNameEv_p84, 40%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14SleepForMillisEj_pc, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15WaitForDebuggerEjPKc_p48, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10ReportFile17ReopenIfNecessaryEv_p210, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10ReportFile13SetReportPathEPKc_p38, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10ReportFile13SetReportPathEPKc_p1d8, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16FindPathToBinaryEPKc_p228, 92%nat);
+  (Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE, 1204%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser21PrintFlagDescriptionsEv_p114, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p94, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p184, 44%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p254, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p304, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser18ParseStringFromEnvEPKc_pe4, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser11ParseStringEPKcS2_, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser9ParseFileEPKcb_p18c, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser15RegisterHandlerEPKcPNS_15FlagHandlerBaseES2__p58, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_memcmpEPKvS1_m_p30, 12%nat);
+  (Symbols.Asan.s___sanitizer_internal_memmove_p54, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16internal_strcspnEPKcS1__p4c, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_strchrEPKci_p28, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_strdupEPKc_p64, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16internal_strlcatEPcPKcm_p124, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16internal_strncpyEPcPKcm, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_strstrEPKcS1__p90, 40%nat);
+  (Symbols.Asan.s__ZN11__sanitizer19internal_sigfillsetEPNS_20__sanitizer_sigset_tE_p8, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer6GetTidEv, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer12ThreadLister10LoadStatusEy_p164, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11GetPageSizeEv, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14internal_cloneEPFiPvES0_iS0_PiS0_S3__p74, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer19GetHandleSignalModeEi_p54, 4%nat);
+  (Symbols.Asan.s_f_65658, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer9Semaphore4PostEj_p30, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer9MmapNamedEPvmiiPKc_p70, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14MmapFixedOrDieEmmPKc, 68%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi_p150, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer9VSNPrintfEPciPKcPv_p5b4, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContextC1EPPKci, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContextC1EPPKci_p50, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext13ParseFromFileEPKc_p1d4, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext13ParseFromFileEPKc_p234, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext5ParseEPKc_pa8, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext5ParseEPKc_p248, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer12DTLS_DestroyEv_p118, 12%nat);
+  (Symbols.Asan.s___sanitizer_get_dtls_size_p44, 12%nat);
+  (Symbols.Asan.s___sanitizer_get_dtls_size_pc4, 60%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_pf4, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p1c4, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p2e4, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p344, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer24InternalMmapVectorNoCtorImLb0EE7ReallocEm_pfc, 88%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p124, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p164, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p1b4, 44%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p284, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p2c4, 44%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p414, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12FinishThreadEj_p454, 40%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry11StartThreadEjyNS_10ThreadTypeEPv_p12c, 48%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry11StartThreadEjyNS_10ThreadTypeEPv_p20c, 28%nat);
+  (Symbols.Asan.s_f_6ac28, 48%nat);
+  (Symbols.Asan.s__ZN11__sanitizer12DenseMapBaseINS_8DenseMapImjNS_12DenseMapInfoImEENS_6detail12DenseMapPairImjEEEEmjS3_S6_E18moveFromOldBucketsEPS6_S9__p138,
+    8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14AddDieCallbackEPFvvE_p2c, 12%nat);
+  (Symbols.Asan.s_f_6b6e8, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer13WriteToSyslogEPKc_pf0, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18internal_sigactionEiPKvPv_pc, 44%nat);
+  (Symbols.Asan.s__ZN11__sanitizer26GetThreadStackTopAndBottomEbPmS0__p108, 12%nat);
+  (Symbols.Asan.s_f_6c5e8, 32%nat);
+  (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p26c, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p29c, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p2dc, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p3ec, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20GetThreadStackAndTlsEbPmS0_S0_S0__pac, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer6GetRSSEv_p188, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer29InitializePlatformCommonFlagsEPNS_11CommonFlagsE, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer24InternalMmapVectorNoCtorINS_12_GLOBAL__N_18TlsBlockELb0EE7ReallocEm, 48%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20DontDumpShadowMemoryEmm_p18, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer28DisableCoreDumperIfNecessaryEv_p48, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer5AbortEv_p48, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer27InstallDeadlySignalHandlersEPFviPvS0_E, 40%nat);
+  (Symbols.Asan.s__ZN11__sanitizerL21MaybeInstallSigactionEiPFviPvS0_E_p88, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer23MmapFixedSuperNoReserveEmmPKc_p5c, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20ReservedAddressRange4InitEmPKcm_p4c, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer20ReservedAddressRange8MapOrDieEmmPKc, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizerL25TracerThreadSignalHandlerEiPNS_19__sanitizer_siginfoEPv_p1e4, 20%nat);
+  (Symbols.Asan.s__ZN6__lsan5Flags11SetDefaultsEv, 264%nat);
+  (Symbols.Asan.s__ZN6__lsan22LeakSuppressionContext8SuppressEjmm_p1c4, 12%nat);
+  (Symbols.Asan.s__ZN6__lsan14InitCommonLsanEv_p7c, 8%nat);
+  (Symbols.Asan.s___lsan_unregister_root_region_p480, 8%nat);
+  (Symbols.Asan.s__ZN6__lsanL32LockStuffAndStopTheWorldCallbackEP12dl_phdr_infomPv_p38, 28%nat);
+  (Symbols.Asan.s__ZN7__ubsan22InitializeSuppressionsEv_p78, 28%nat);
+  (Symbols.Asan.s__ZN7__ubsan12InitAsPluginEv_p8c, 104%nat);
+  (Symbols.Asan.s_LLVMFuzzerTestOneInput_p3d4, 8%nat);
+  (0x88658, 28%nat);
+  (Symbols.Asan.s_sysconf_p9c, 24%nat);
+  (Symbols.Asan.s_sysconf_p1fc, 52%nat);
+  (Symbols.Asan.s___init_libc_pb0, 36%nat);
+  (Symbols.Asan.s___init_libc_p210, 20%nat);
+  (Symbols.Asan.s___libc_start_init_p44, 40%nat);
+  (Symbols.Asan.s___copy_tls_pd0, 96%nat);
+  (Symbols.Asan.s___init_tls_p1a0, 79%nat);
+  (Symbols.Asan.s___init_ssp_p3c, 12%nat);
+  (Symbols.Asan.s_atexit, 24%nat);
+  (Symbols.Asan.s_atexit_p70, 24%nat);
+  (Symbols.Asan.s___syscall_ret, 4%nat);
+  (Symbols.Asan.s___syscall_ret_p30, 84%nat);
+  (Symbols.Asan.s_dl_iterate_phdr_p168, 16%nat);
+  (Symbols.Asan.s___libc_calloc_p12c, 4%nat);
+  (Symbols.Asan.s_nontrivial_free_p3d4, 48%nat);
+  (Symbols.Asan.s___malloc_alloc_meta_pec, 116%nat);
+  (Symbols.Asan.s___malloc_alloc_meta_p2cc, 16%nat);
+  (Symbols.Asan.s___libc_malloc_impl_p54, 8%nat);
+  (Symbols.Asan.s___libc_malloc_impl_pd4, 8%nat);
+  (Symbols.Asan.s___libc_malloc_impl_p1f4, 16%nat);
+  (Symbols.Asan.s___libc_malloc_impl_p2b4, 8%nat);
+  (Symbols.Asan.s___libc_malloc_impl_p2f4, 56%nat);
+  (Symbols.Asan.s_alloc_slot_p1d4, 72%nat);
+  (Symbols.Asan.s_alloc_slot_p304, 88%nat);
+  (Symbols.Asan.s_alloc_slot_p574, 44%nat);
+  (Symbols.Asan.s_alloc_slot_p634, 96%nat);
+  (Symbols.Asan.s_alloc_slot_p7c4, 8%nat);
+  (Symbols.Asan.s_alloc_slot_p854, 68%nat);
+  (Symbols.Asan.s_enframe_pd0, 32%nat);
+  (Symbols.Asan.s___vsyslog_p310, 80%nat);
+  (Symbols.Asan.s_memcmp_p24, 8%nat);
+  (Symbols.Asan.s_memcpy_p114, 8%nat);
+  (Symbols.Asan.s_memcpy_p154, 12%nat);
+  (Symbols.Asan.s_memcpy_p3b4, 8%nat);
+  (Symbols.Asan.s_memset, 64%nat);
+  (Symbols.Asan.s_strnlen_p38, 8%nat);
+  (Symbols.Asan.s___lock_p1f4, 4%nat);
+  (Symbols.Asan.s___lock_p284, 4%nat);
+  (Symbols.Asan.s___tls_get_addr, 56%nat);
+  (Symbols.Asan.s_pthread_getattr_np_p174, 8%nat);
+  (Symbols.Asan.s___timedwait_pa8, 32%nat);
+  (Symbols.Asan.s___pthread_key_create_p84, 20%nat);
+  (Symbols.Asan.s___pthread_rwlock_tryrdlock_p50, 28%nat);
+  (Symbols.Asan.s___pthread_rwlock_unlock_p9c, 16%nat);
+  (Symbols.Asan.s___pthread_rwlock_timedwrlock_pf0, 20%nat);
+  (Symbols.Asan.s___pthread_setcancelstate_p24, 20%nat);
+  (Symbols.Asan.s___vm_wait, 8%nat);
+  (Symbols.Asan.s___vm_wait_p30, 8%nat)]%Z.
+Definition startup_plan_ranges_0 : list (Z * nat) := [(Symbols.Asan.Sec.s_text_m4, 20%nat);
+  (Symbols.Asan.s__ZN6__asan14AsanDeactivateEv_pe0, 12%nat);
+  (Symbols.Asan.s__ZN6__asan12AsanActivateEv_pa8, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11FlagHandlerIbE5ParseEPKc, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11FlagHandlerIbE5ParseEPKc_pc0, 12%nat);
+  (Symbols.Asan.s__ZN6__asan15SetTLSFakeStackEPNS_9FakeStackE_p2c, 876%nat);
+  (Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pdfc, 4%nat);
+  (Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pe1c, 8%nat);
+  (Symbols.Asan.s__ZN6__asan15InitializeFlagsEv_pe7c, 52%nat);
+  (Symbols.Asan.s__ZN11__sanitizer4SortI10ioctl_desc18ioctl_desc_compareEEvPT_mT0__p150, 20%nat);
+  (Symbols.Asan.s____interceptor_memset_pcc, 20%nat);
+  (Symbols.Asan.s____interceptor_memset_p2ec, 20%nat);
+  (Symbols.Asan.s____interceptor_memcpy_p12c, 24%nat);
+  (Symbols.Asan.s_f_52658, 4%nat);
+  (Symbols.Asan.Sec.s_text_p20fcc, 24%nat);
+  (Symbols.Asan.s__ZN6__asan23AsanCheckIncompatibleRTEv_p130, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer4SortIN6__asan14AllocationSiteEZNS1_11HeapProfile5PrintEmmEUlRKS2_S5_E_EEvPT_mT0__p1c8,
+    8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer24InternalMmapVectorNoCtorIcLb1EE7ReallocEm_pf4, 8%nat);
+  (Symbols.Asan.s__ZN6__asan20InitializeHighMemEndEv, 28%nat);
+  (Symbols.Asan.s__ZN6__asan15AsanInitFromRtlEv_p8c, 16%nat);
+  (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p4c, 24%nat);
+  (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_pbc, 20%nat);
+  (Symbols.Asan.s___asan_set_death_callback, 32%nat);
+  (Symbols.Asan.s__ZN6__asanL23force_interface_symbolsEv_p320, 108%nat);
+  (Symbols.Asan.s__ZN6__asan20SetMallocContextSizeEj, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer12InternalFreeEPvPNS_30SizeClassAllocator32LocalCacheINS_20SizeClassAllocator32INS_4AP32EEEEE_pc0,
+    28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17LowLevelAllocator8AllocateEm_p6c, 40%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18LargeMmapAllocatorINS_20NoOpMapUnmapCallbackENS_32LargeMmapAllocatorPtrArrayStaticENS_21LocalAddressSpaceViewEE10DeallocateEPNS_14AllocatorStatsEPv_p194,
+    4%nat);
+  (Symbols.Asan.s__ZNK11__sanitizer12LoadedModule15containsAddressEm_p24, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17IncreaseTotalMmapEm_p28, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17UpdateProcessNameEv_p84, 40%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14SleepForMillisEj_pc, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15WaitForDebuggerEjPKc_p48, 4%nat);
+  (Symbols.Asan.s___sanitizer_set_report_path_pc, 88%nat);
+  (Symbols.Asan.s__ZN11__sanitizer19RegisterCommonFlagsEPNS_10FlagParserEPNS_11CommonFlagsE, 1204%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser21PrintFlagDescriptionsEv_p114, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p94, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p184, 44%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p254, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser10parse_flagEPKc_p304, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser18ParseStringFromEnvEPKc_pe4, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser11ParseStringEPKcS2_, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser9ParseFileEPKcb_p18c, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer10FlagParser15RegisterHandlerEPKcPNS_15FlagHandlerBaseES2__p58, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_memcmpEPKvS1_m_p30, 12%nat);
+  (Symbols.Asan.s___sanitizer_internal_memmove_p54, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_strlenEPKc_p18, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16internal_strlcatEPcPKcm_p124, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16internal_strncpyEPcPKcm, 28%nat);
+  (Symbols.Asan.s__ZN11__sanitizer19internal_sigfillsetEPNS_20__sanitizer_sigset_tE_p8, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer6GetTidEv, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer12ThreadLister10LoadStatusEy_p164, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer11GetPageSizeEv, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer9Semaphore4PostEj_p30, 64%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi, 20%nat);
+  (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi_p150, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer29InitializePlatformCommonFlagsEPNS_11CommonFlagsE, 4%nat);
+  (Symbols.Asan.s__ZN6__lsan5Flags11SetDefaultsEv, 264%nat);
+  (Symbols.Asan.s___lsan_unregister_root_region_p480, 8%nat);
+  (Symbols.Asan.s__ZN7__ubsan12InitAsPluginEv_pac, 96%nat);
+  (Symbols.Asan.s_LLVMFuzzerTestOneInput_p3d4, 4%nat);
+  (0x88658, 28%nat);
+  (Symbols.Asan.s_sysconf_p9c, 24%nat);
+  (Symbols.Asan.s_sysconf_p1fc, 52%nat);
+  (Symbols.Asan.s___init_libc_pb0, 36%nat);
+  (Symbols.Asan.s___init_libc_p210, 20%nat);
+  (Symbols.Asan.s___libc_start_init_p44, 40%nat);
+  (Symbols.Asan.s___copy_tls_pd0, 96%nat);
+  (Symbols.Asan.s___init_tls_p1a0, 79%nat);
+  (Symbols.Asan.s___init_ssp_p3c, 12%nat);
+  (Symbols.Asan.s___testcancel, 4%nat)]%Z.
+Definition startup_plan_ranges_A : list (Z * nat) :=
+  [(Symbols.Asan.s__ZN6__asan16AllocatorOptions7SetFromEPKNS_5FlagsEPKN11__sanitizer11CommonFlagsE, 16%nat);
+    (Symbols.Asan.s__ZNK6__asan13AsanChunkView14GetFreeStackIdEv_p18, 84%nat);
+    (Symbols.Asan.s__ZN6__lsan12ForEachChunkEPFvmPvES0__p114, 12%nat);
+    (Symbols.Asan.s__ZN6__asan9Allocator18GetAsanChunkByAddrEm_p48, 8%nat);
+    (Symbols.Asan.s__ZN6__asan9Allocator18GetAsanChunkByAddrEm_p118, 12%nat);
+    (Symbols.Asan.s___sanitizer_get_allocated_size_pe4, 12%nat);
+    (Symbols.Asan.s___sanitizer_get_allocated_begin_p38, 36%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE4InitEim_p10c,
+      48%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE4InitEim_p24c,
+      12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE20MapWithCallbackOrDieEmmPKc_p4c,
+      24%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE20MapWithCallbackOrDieEmmPKc_pec,
+      24%nat);
+    (Symbols.Asan.s__ZNK6__asan18QuarantineCallback7RecycleEPNS_9AsanChunkE_p27c, 24%nat);
+    (Symbols.Asan.s__ZNK11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE13GetBlockBeginEPKv_pe8,
+      12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer8DenseMapImNS_13IntrusiveListIN6__asan14GlobalListNodeEEENS_12DenseMapInfoImEENS_6detail12DenseMapPairImS4_EEE15allocateBucketsEj_p208,
+      12%nat);
+    (Symbols.Asan.s___interceptor_trampoline___tls_get_addr, 4%nat);
+    (Symbols.Asan.s_real_pthread_attr_getstack_p8, 32%nat);
+    (Symbols.Asan.s__ZN11__sanitizer21internal_pthread_joinEPvPS0__p8, 40%nat);
+    (Symbols.Asan.s__ZN6__asan26InitializeAsanInterceptorsEv_pbc, 36%nat);
+    (Symbols.Asan.s__ZN11__sanitizer11AddrHashMapI25CommonInterceptorMetadataLm31051EE7releaseEPNS2_6HandleE_p384,
+      6624%nat);
+    (Symbols.Asan.s__ZN11__sanitizer4SortI10ioctl_desc18ioctl_desc_compareEEvPT_mT0_, 112%nat);
+    (Symbols.Asan.s____interceptor_memset_p8c, 16%nat);
+    (Symbols.Asan.s____interceptor_memset_p19c, 4%nat);
+    (Symbols.Asan.s____interceptor_memset_p1dc, 12%nat);
+    (Symbols.Asan.s____interceptor_memcpy_p5ec, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer34InitializeMemintrinsicInterceptorsEv_p2c, 12%nat);
+    (Symbols.Asan.Sec.s_text_p20fcc, 24%nat);
+    (Symbols.Asan.s__ZN6__asan23AsanCheckIncompatibleRTEv_p130, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14DlSymAllocatorI10DlsymAllocE8AllocateEmm_pc4, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer4SortIN6__asan14AllocationSiteEZNS1_11HeapProfile5PrintEmmEUlRKS2_S5_E_EEvPT_mT0__p1c8,
+      52%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p154, 8%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p224, 36%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p364, 16%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p4f4, 32%nat);
+    (Symbols.Asan.s___asan_address_is_poisoned_p2c, 76%nat);
+    (Symbols.Asan.s___asan_region_is_poisoned_p15c, 20%nat);
+    (Symbols.Asan.s__ZN6__asan22PlatformUnpoisonStacksEv_pe8, 20%nat);
+    (Symbols.Asan.s__ZN6__asan11AsanTSDInitEPFvPvE_p78, 8%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanTSDGetEv_p3c, 8%nat);
+    (Symbols.Asan.s__ZN6__asan20InitializeHighMemEndEv, 28%nat);
+    (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p8c, 8%nat);
+    (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_pbc, 80%nat);
+    (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p2ac, 16%nat);
+    (Symbols.Asan.s___asan_init_p8c, 20%nat);
+    (Symbols.Asan.s__ZN6__asanL11CheckUnwindEv_p88, 4%nat);
+    (Symbols.Asan.s__ZN6__asan19SealedReserveShadowEv_p1d8, 40%nat);
+    (Symbols.Asan.s__ZN6__asan22InitializeShadowMemoryEv_p288, 12%nat);
+    (Symbols.Asan.s__ZN6__asan20SetMallocContextSizeEj, 4%nat);
+    (Symbols.Asan.s__ZN6__asanL19GetAccumulatedStatsEPNS_9AsanStatsE_p460, 16%nat);
+    (Symbols.Asan.s__ZN6__asan22IsStackTraceSuppressedEPKN11__sanitizer10StackTraceE_p1a4, 8%nat);
+    (Symbols.Asan.s__ZN6__asan27GetThreadContextByTidLockedEj_pd4, 40%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread6CreateEPKvmjPN11__sanitizer10StackTraceEb_pa8, 8%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread6CreateEPKvmjPN11__sanitizer10StackTraceEb_pe8, 40%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread7DestroyEv_p210, 12%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread32AsyncSignalSafeLazyInitFakeStackEv_p224, 16%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p54, 12%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread20SetThreadStackAndTlsEPKNS0_11InitOptionsE, 16%nat);
+    (Symbols.Asan.s__ZN6__asan16CreateMainThreadEv, 24%nat);
+    (Symbols.Asan.s__ZN6__asan16SetCurrentThreadEPNS_10AsanThreadE, 24%nat);
+    (Symbols.Asan.s__ZN6__asanL20GetAsanThreadContextEj, 40%nat);
+    (Symbols.Asan.s__ZN6__asanL20GetAsanThreadContextEj_p100, 44%nat);
+    (Symbols.Asan.s__ZN6__asanL20GetAsanThreadContextEj_p1c0, 32%nat);
+    (Symbols.Asan.s__ZN11__sanitizer26GetGlobalLowLevelAllocatorEv_p8, 60%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17LowLevelAllocator8AllocateEm_pfc, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer31SetLowLevelAllocateMinAlignmentEm, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer31SetLowLevelAllocateMinAlignmentEm_p40, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer22AllocatorMayReturnNullEv_p8, 8%nat);
+    (Symbols.Asan.s__ZNK11__sanitizer12LoadedModule15containsAddressEm_p24, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17IncreaseTotalMmapEm_p28, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14SleepForMillisEj_pc, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer15WaitForDebuggerEjPKc_p48, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer10ReportFile17ReopenIfNecessaryEv_p210, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer10ReportFile13SetReportPathEPKc_p38, 28%nat);
+    (Symbols.Asan.s__ZN11__sanitizer10ReportFile13SetReportPathEPKc_p1d8, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer16FindPathToBinaryEPKc_p228, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer15internal_memcmpEPKvS1_m_p30, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer15internal_strstrEPKcS1__p90, 40%nat);
+    (Symbols.Asan.s__ZN11__sanitizer19internal_sigfillsetEPNS_20__sanitizer_sigset_tE_p8, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer12ThreadLister10LoadStatusEy_p164, 64%nat);
+    (Symbols.Asan.s__ZN11__sanitizer11GetPageSizeEv, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14internal_cloneEPFiPvES0_iS0_PiS0_S3__p74, 20%nat);
+    (Symbols.Asan.s__ZN11__sanitizer19GetHandleSignalModeEi_p54, 4%nat);
+    (Symbols.Asan.s_f_65658, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer9Semaphore4PostEj_p30, 64%nat);
+    (Symbols.Asan.s__ZN11__sanitizer9MmapNamedEPvmiiPKc_p70, 28%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14MmapFixedOrDieEmmPKc, 68%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi, 20%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi_p150, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer9VSNPrintfEPciPKcPv_p5b4, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer12DTLS_DestroyEv_p118, 12%nat);
+    (Symbols.Asan.s___sanitizer_get_dtls_size_p44, 12%nat);
+    (Symbols.Asan.s___sanitizer_get_dtls_size_pc4, 60%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_pf4, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p1c4, 36%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p2e4, 20%nat);
+    (Symbols.Asan.s__ZN11__sanitizer24InternalMmapVectorNoCtorImLb0EE7ReallocEm_pfc, 88%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p124, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p164, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p1b4, 44%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p284, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p2c4, 44%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12CreateThreadEmbjjPv_p414, 12%nat);
+    (Symbols.Asan.s_f_6ac28, 48%nat);
+    (Symbols.Asan.s__ZN11__sanitizer12DenseMapBaseINS_8DenseMapImjNS_12DenseMapInfoImEENS_6detail12DenseMapPairImjEEEEmjS3_S6_E18moveFromOldBucketsEPS6_S9__p138,
+      8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14AddDieCallbackEPFvvE_p2c, 12%nat);
+    (Symbols.Asan.s_f_6b6e8, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer13WriteToSyslogEPKc_pf0, 36%nat);
+    (Symbols.Asan.s__ZN11__sanitizer18internal_sigactionEiPKvPv_pc, 40%nat);
+    (Symbols.Asan.s_f_6c5e8, 32%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p26c, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p29c, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p2dc, 36%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p3ec, 32%nat);
+    (Symbols.Asan.s__ZN11__sanitizer6GetRSSEv_p188, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer29InitializePlatformCommonFlagsEPNS_11CommonFlagsE, 64%nat);
+    (Symbols.Asan.s__ZN11__sanitizer24InternalMmapVectorNoCtorINS_12_GLOBAL__N_18TlsBlockELb0EE7ReallocEm, 48%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DontDumpShadowMemoryEmm_p18, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer28DisableCoreDumperIfNecessaryEv_p48, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer5AbortEv_p48, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizer27InstallDeadlySignalHandlersEPFviPvS0_E, 40%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL21MaybeInstallSigactionEiPFviPvS0_E_p88, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer23MmapFixedSuperNoReserveEmmPKc_p5c, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20ReservedAddressRange4InitEmPKcm_p4c, 24%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20ReservedAddressRange8MapOrDieEmmPKc, 4%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL25TracerThreadSignalHandlerEiPNS_19__sanitizer_siginfoEPv_p1e4, 20%nat);
+    (0x88658, 28%nat);
+    (Symbols.Asan.s_sysconf_p9c, 24%nat);
+    (Symbols.Asan.s_sysconf_p1fc, 8%nat);
+    (Symbols.Asan.s_atexit, 24%nat);
+    (Symbols.Asan.s_atexit_p70, 24%nat);
+    (Symbols.Asan.s___syscall_ret_p30, 84%nat);
+    (Symbols.Asan.s_dl_iterate_phdr_p168, 16%nat);
+    (Symbols.Asan.s_memset, 64%nat);
+    (Symbols.Asan.s_strnlen_p38, 8%nat);
+    (Symbols.Asan.s___lock_p1f4, 4%nat);
+    (Symbols.Asan.s___lock_p284, 4%nat);
+    (Symbols.Asan.s___tls_get_addr, 12%nat);
+    (Symbols.Asan.s_pthread_getattr_np_p174, 8%nat);
+    (Symbols.Asan.s___timedwait_pa8, 32%nat);
+    (Symbols.Asan.s___pthread_key_create_p84, 20%nat);
+    (Symbols.Asan.s___pthread_rwlock_tryrdlock_p50, 28%nat);
+    (Symbols.Asan.s___pthread_rwlock_unlock_p9c, 16%nat);
+    (Symbols.Asan.s___pthread_rwlock_timedwrlock_pf0, 20%nat);
+    (Symbols.Asan.s___pthread_setcancelstate_p24, 16%nat)]%Z.
+Definition startup_plan_ranges_B : list (Z * nat) :=
+  [(Symbols.Asan.s__ZN6__asan9FakeStack17AddrIsInFakeStackEmPmS1__pd0, 28%nat);
+    (Symbols.Asan.s__ZN6__asan9FakeStack6CreateEm_p78, 16%nat);
+    (Symbols.Asan.s__ZN6__asan9FakeStack16ForEachFakeFrameEPFvmmPvES1__p124, 16%nat);
+    (Symbols.Asan.s___interceptor_trampoline___tls_get_addr, 4%nat);
+    (Symbols.Asan.s_real_pthread_attr_getstack_p8, 32%nat);
+    (Symbols.Asan.s___interceptor_trampoline_memcpy, 4%nat);
+    (Symbols.Asan.s____interceptor_memset_p2ec, 80%nat);
+    (Symbols.Asan.s__ZN6__asan15CanPoisonMemoryEv_p8, 12%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p34, 28%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p154, 8%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p224, 40%nat);
+    (Symbols.Asan.s__ZN6__asan12PoisonShadowEmmh_p364, 16%nat);
+    (Symbols.Asan.s__ZN6__asan11AsanTSDInitEPFvPvE_p78, 8%nat);
+    (Symbols.Asan.s__ZN6__asan15PlatformTSDDtorEPv_p7c, 12%nat);
+    (Symbols.Asan.s__ZN6__asanL10BeforeForkEv_p5c, 8%nat);
+    (Symbols.Asan.s__ZN6__asan23InstallAtExitCheckLeaksEv_p2c, 4%nat);
+    (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p1fc, 8%nat);
+    (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p2ac, 16%nat);
+    (Symbols.Asan.s__ZN6__asanL23force_interface_symbolsEv, 8%nat);
+    (Symbols.Asan.s__ZN6__asanL23force_interface_symbolsEv_p2d0, 8%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread7DestroyEv_p210, 28%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread31ClearShadowForThreadStackAndTLSEv_p58, 20%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread31ClearShadowForThreadStackAndTLSEv_p168, 12%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread12stack_bottomEv_p4c, 12%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread32AsyncSignalSafeLazyInitFakeStackEv_p44, 24%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread32AsyncSignalSafeLazyInitFakeStackEv_p164, 32%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p74, 12%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_pc4, 36%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p204, 20%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread4InitEPKNS0_11InitOptionsE_p304, 32%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread20SetThreadStackAndTlsEPKNS0_11InitOptionsE_p40, 20%nat);
+    (Symbols.Asan.s__ZN6__asan10AsanThread20SetThreadStackAndTlsEPKNS0_11InitOptionsE_pb0, 16%nat);
+    (Symbols.Asan.s__ZN6__asan16CreateMainThreadEv_p50, 28%nat);
+    (Symbols.Asan.s_f_5da48, 4%nat);
+    (Symbols.Asan.s__ZNK11__sanitizer12LoadedModule15containsAddressEm_p24, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17IncreaseTotalMmapEm_p28, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer19internal_sigfillsetEPNS_20__sanitizer_sigset_tE_p8, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer10ErrorIsOOMEi_p8, 60%nat);
+    (Symbols.Asan.s__ZN11__sanitizer10UnmapOrDieEPvmb_p2c, 16%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi, 20%nat);
+    (Symbols.Asan.s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi_p150, 12%nat);
+    (Symbols.Asan.s___sanitizer_get_dtls_size_pc4, 40%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p104, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p1c4, 24%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20DTLS_on_tls_get_addrEPvS0_mm_p344, 8%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry12FinishThreadEj_p454, 40%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry11StartThreadEjyNS_10ThreadTypeEPv_p12c, 48%nat);
+    (Symbols.Asan.s__ZN11__sanitizer14ThreadRegistry11StartThreadEjyNS_10ThreadTypeEPv_p20c, 28%nat);
+    (Symbols.Asan.s__ZN11__sanitizer18internal_sigactionEiPKvPv_pc, 44%nat);
+    (Symbols.Asan.s__ZN11__sanitizer26GetThreadStackTopAndBottomEbPmS0__p108, 12%nat);
+    (Symbols.Asan.s__ZN11__sanitizerL6GetTlsEPmS0__p31c, 20%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20GetThreadStackAndTlsEbPmS0_S0_S0__p3c, 20%nat);
+    (Symbols.Asan.s__ZN11__sanitizer20GetThreadStackAndTlsEbPmS0_S0_S0__pac, 12%nat);
+    (Symbols.Asan.s__ZN6__lsan22LeakSuppressionContext8SuppressEjmm_p1c4, 12%nat);
+    (Symbols.Asan.s__ZN6__lsan14InitCommonLsanEv_p7c, 8%nat);
+    (Symbols.Asan.s___libc_calloc_p12c, 4%nat);
+    (Symbols.Asan.s_nontrivial_free_p3d4, 48%nat);
+    (Symbols.Asan.s___malloc_alloc_meta_pec, 24%nat);
+    (Symbols.Asan.s___malloc_alloc_meta_p2cc, 16%nat);
+    (Symbols.Asan.s___libc_malloc_impl_p54, 8%nat);
+    (Symbols.Asan.s___libc_malloc_impl_pd4, 8%nat);
+    (Symbols.Asan.s___libc_malloc_impl_p1f4, 16%nat);
+    (Symbols.Asan.s___libc_malloc_impl_p2b4, 8%nat);
+    (Symbols.Asan.s___libc_malloc_impl_p2f4, 8%nat);
+    (Symbols.Asan.s___libc_malloc_impl_p364, 28%nat);
+    (Symbols.Asan.s_alloc_slot_p1d4, 12%nat);
+    (Symbols.Asan.s_memcmp_p24, 8%nat);
+    (Symbols.Asan.s_memcpy_p114, 8%nat);
+    (Symbols.Asan.s_memcpy_p154, 12%nat);
+    (Symbols.Asan.s_memcpy_p3b4, 8%nat);
+    (Symbols.Asan.s_memset, 64%nat);
+    (Symbols.Asan.s___tls_get_addr, 28%nat);
+    (Symbols.Asan.s_pthread_getattr_np_p174, 8%nat)]%Z.
+Definition startup_plan_ranges_C : list (Z * nat) := [(Symbols.Asan.s____interceptor_memcpy_pfc, 16%nat);
+  (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p2c, 8%nat);
+  (Symbols.Asan.s__ZN6__asanL16AsanInitInternalEv_p20c, 20%nat);
+  (Symbols.Asan.s___asan_init_p6c, 8%nat);
+  (Symbols.Asan.s__ZN6__asanL16MergeThreadStatsEPN11__sanitizer17ThreadContextBaseEPv_p30, 32%nat);
+  (Symbols.Asan.s__ZN11__sanitizer14SleepForMillisEj_pc, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15WaitForDebuggerEjPKc_p48, 4%nat);
+  (Symbols.Asan.s___sanitizer_internal_memmove_p54, 12%nat);
+  (Symbols.Asan.s___sanitizer_internal_memset_p5c, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer16internal_strcspnEPKcS1__p4c, 8%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_strchrEPKci_p28, 4%nat);
+  (Symbols.Asan.s__ZN11__sanitizer15internal_strdupEPKc_p64, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContextC1EPPKci, 16%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContextC1EPPKci_p50, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext13ParseFromFileEPKc_p1d4, 12%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext13ParseFromFileEPKc_p234, 36%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext5ParseEPKc_pa8, 24%nat);
+  (Symbols.Asan.s__ZN11__sanitizer18SuppressionContext5ParseEPKc_p248, 20%nat);
+  (Symbols.Asan.s__ZN6__lsanL32LockStuffAndStopTheWorldCallbackEP12dl_phdr_infomPv_p38, 28%nat);
+  (Symbols.Asan.s__ZN7__ubsan22InitializeSuppressionsEv_p78, 28%nat);
+  (Symbols.Asan.s__ZN7__ubsan12InitAsPluginEv_p8c, 12%nat);
+  (Symbols.Asan.s_asan_module_ctor_pc, 4%nat);
+  (Symbols.Asan.s___syscall_ret, 4%nat);
+  (Symbols.Asan.s___syscall_ret_p30, 4%nat);
+  (Symbols.Asan.s_nontrivial_free_p3d4, 20%nat);
+  (Symbols.Asan.s___malloc_alloc_meta_p7c, 16%nat);
+  (Symbols.Asan.s___malloc_alloc_meta_pec, 116%nat);
+  (Symbols.Asan.s___libc_malloc_impl_p304, 52%nat);
+  (Symbols.Asan.s_alloc_slot_p1d4, 72%nat);
+  (Symbols.Asan.s_alloc_slot_p304, 88%nat);
+  (Symbols.Asan.s_alloc_slot_p574, 44%nat);
+  (Symbols.Asan.s_alloc_slot_p634, 96%nat);
+  (Symbols.Asan.s_alloc_slot_p7c4, 8%nat);
+  (Symbols.Asan.s_alloc_slot_p854, 68%nat);
+  (Symbols.Asan.s_enframe_pd0, 32%nat);
+  (Symbols.Asan.s___vsyslog_p310, 80%nat);
+  (Symbols.Asan.s_memcmp_p24, 8%nat);
+  (Symbols.Asan.s_memcpy_p114, 8%nat);
+  (Symbols.Asan.s_memcpy_p154, 12%nat);
+  (Symbols.Asan.s_memcpy_p3b4, 8%nat);
+  (Symbols.Asan.s_strnlen_p38, 8%nat);
+  (Symbols.Asan.s___lock_p1f4, 4%nat);
+  (Symbols.Asan.s___lock_p284, 4%nat);
+  (Symbols.Asan.s_pthread_atfork_p24, 32%nat);
+  (Symbols.Asan.s___vm_wait, 8%nat);
+  (Symbols.Asan.s___vm_wait_p30, 8%nat)]%Z.

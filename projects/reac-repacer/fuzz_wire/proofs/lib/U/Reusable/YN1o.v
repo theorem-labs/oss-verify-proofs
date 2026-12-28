@@ -2,14 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1o.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0w and 5 other modules in place of removed files with the same code; Reusable.YK0h and 9 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK0w YK0v.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP02 YP09 YH00 YH03 YH02 YN32.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0a YO0c YN2e YN05 YN04.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK0w YK0v YP02
+  YP09 YN32 YO0a YO0c YN2e YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YH00 YH03 YH02 YN05 YN04.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

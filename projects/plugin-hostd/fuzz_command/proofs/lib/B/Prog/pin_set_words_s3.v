@@ -6,6 +6,7 @@
    (cw_un: the bytes the caller can see and the block list), every object the callee statements ask for at a cut
    before the recorder call (cw_caller) still holds. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words_j.v, with its module paths and module names changed; 151 of its 192 lines of code are new or changed and 196 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The structural facts the ASan+UBSan walk of pin_set_words (lib/B/Prog/pin_set_words_c.v) uses at its two
    recorder calls: each word of verbs_receive's token array (atoks_atA, lib/B/Prog/CmdRep.v), and its tail after the
    8-byte prefix "verdict=", is a string argument pins_set may take (astr_argA, CmdRep.v); the meter, live bytes and
@@ -28,7 +29,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c arg_s_c record_c hand_back_c answer_code_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import pins_set_c lv2_refusals_forget_c pin_set_words_c.
 Import ListNotations.

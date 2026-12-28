@@ -7,7 +7,7 @@
    The instance already proves everything about its own side: quar_bytes_ok_cf, quar_fifo_cf (the quarantine is a
    suffix of the free history), ck_n_acct_size and fifo_ok_acct_of_quar_fifo_cf (YGcfRoom.v). What is left is the
    ORDERING COUPLING: that the instance's accounted free history is, in order, H0 followed by the model's frees.
-   That is the walk's obligation (h-pre-b1), so it gets ONE named predicate here instead of a restated obligation.
+   That is the walk's obligation (a Theorem Labs lane), so it gets ONE named predicate here instead of a restated obligation.
    cf_frees_follow is stated over a plain list of sizes, NOT over PresetRun's hev: the instance must not depend on
    the harness model. A caller instantiates mf := hfrees_q (firstn i (hruns sm x os)) and gets P8's premise verbatim
    from fifo_ok_of_frees_follow. No address, no event count. *)

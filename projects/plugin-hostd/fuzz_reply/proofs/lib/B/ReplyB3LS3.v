@@ -22,7 +22,7 @@
      blocks_bytes S + CALL_ROOM_B <= LIVE_MAX + LS3_OVER, LS3_OVER = 66 * 2 ^ 26 + 90495 (v2's LS_OVER plus
      4 * (E_ENT + K0));
    - fr_LS3_pro_oa: ACfn_cf.fr_live_pre -> YCfn_cf.fr_live_pre_b (ReplyB3Base.fr_LS_pro_oa);
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> a Section Context
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> a Section Context
      {MT : ameter_ops}, implicit (read off the rules' lf_base / mo_le arguments); fr_LS3_pro_oa, atop_LS3_add_room and
      atop_LS3_write_room state only their room conjuncts (the rows' meter conjuncts are the B instance's, from its count
      clause), atop_LS3_add_open and atop_LS3_write_push_prop take their unread mo_le premise at MT;
@@ -94,7 +94,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* B's twin of A's ACfn_cf.CALL_ROOM, as ReplyLSB.fr_LS takes it (see the header) *)
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off lf_base's argument *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off lf_base's argument *)
 Context {MT : ameter_ops}.
 (* ------------------------------------------------------------------ the extra credit (A :81-119) *)
 Local Notation zsum l := (fold_right Z.add 0 l).
@@ -543,7 +543,7 @@ End sat3.
 Section fam3.
 Variable B : asyms.
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 Variable RIf : forall (fx : YK11.FPState) (rc : YM05.RunCeil), lfcx (rc := rc) -> Z -> lmod -> Prop.
 Local Notation LSf := (fun (fx : YK11.FPState) (rc : YM05.RunCeil) => fr_LS3 (rc := rc) B CALL_ROOM_B).

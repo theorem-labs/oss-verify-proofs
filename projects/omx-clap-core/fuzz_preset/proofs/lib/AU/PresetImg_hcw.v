@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_hcw.v (file sha256 365c556ed00b) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a prior worker, row img-hcw-B of a Theorem Labs lane's internal file REPLY-IMG-ROWS.md, for the cf layer at
+(* Theorem Labs, 2026-10-30 (a prior worker, row img-hcw-B of a Theorem Labs lane's internal working note, not in this delivery, for the cf layer at
    plugin-hostd/fuzz_reply). The B twin of a prior worker's lib/A/PresetImg_hcw.v hcw_A (row img-hcw-A):
    same stem, same form.
    rule 24: no function proved (kind: image row; the constant cells against the hit walk's thread cells, at reply's

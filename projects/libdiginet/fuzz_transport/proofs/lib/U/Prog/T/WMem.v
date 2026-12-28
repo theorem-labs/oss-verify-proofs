@@ -2,7 +2,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require String PrimString.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YO0d.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import memcpy_c memset_c.
@@ -34,8 +34,8 @@ Proof.
       unfold W_BASE_UBSAN, W_LEN in Ha. lia.
 Qed.
 
-(* Heap: every byte of every allocator block is outside the image (AllocExtra.ax_blocks_img, U/Reusable/YL01.v:26-27,
-   and malloc's fresh_block, U/Contract.v:74-75), so a block [p, p + n) misses the world. *)
+(* Heap: every byte of every allocator block is outside the image (AllocExtra.ax_blocks_img, U/Reusable/YL01.v:30-31,
+   and malloc's fresh_block, U/Contract.v:85-86), so a block [p, p + n) misses the world. *)
 Lemma wmem_off_heap : forall (Bm : YO0d.malloc_syms) p n, YO0d.ms_segs Bm = rsegs -> 0 < n ->
   (forall i, 0 <= i < n -> ~ YO0d.in_img Bm (p + i)) ->
   p + n <= W_BASE_UBSAN \/ W_BASE_UBSAN + W_LEN <= p.
@@ -48,9 +48,9 @@ Proof.
   apply wmem_in_img; [exact HS | unfold W_LEN in *; lia].
 Qed.
 
-(* Stack: errno_addr = ms_tp + ms_errno_off = 0x43420 - 164 (U/FrameAPI.v:41-42, Reusable/YO0d.v:48 via
-   U/Reusable/YO0d.v) and errno_addr + 4 <= alloc_ceiling (U/FrameAPI.v:38); lib_pre puts the slot's stack window
-   above the ceiling (alloc_ceiling + stk <= spZ regs, U/Reusable/YL0g.v:38). So a callee window [sp - K, sp)
+(* Stack: errno_addr = ms_tp + ms_errno_off = 0x43420 - 164 (U/FrameAPI.v:47-48, Reusable/YO0d.v:50)
+   and errno_addr + 4 <= alloc_ceiling (U/FrameAPI.v:44); lib_pre puts the slot's stack window
+   above the ceiling (alloc_ceiling + stk <= spZ regs, Reusable/YL0g.v:38). So a callee window [sp - K, sp)
    inside the slot's window lies above the world. *)
 Lemma wmem_below_ceiling : forall (Bm : YO0d.malloc_syms) ceil,
   YO0d.ms_tp Bm = 0x43420 -> YO0d.ms_errno_off Bm = -164 -> YO0d.errno_addr Bm + 4 <= ceil ->

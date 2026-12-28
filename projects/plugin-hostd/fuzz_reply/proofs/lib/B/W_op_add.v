@@ -13,7 +13,7 @@
    Image B against image A (both 0x40-byte frames, the same loop and the same tail up to relocated operands) differs
    only in the g_nfd block after source_reset returns (0x8522c-0x85244, 7 instructions where A has 4 plus a later
    addi): B computes ++g_nfd and 100 + g_nfd with addiw and checks each for int32 overflow, two UBSan trap edges
-   to `unimp` at 0x852d0 (TRAPS-ALL.md (sha256 c90982171c9b; internal record) rows 155-156):
+   to `unimp` at 0x852d0 (a working note, not in this delivery (sha256 c90982171c9b; internal record) rows 155-156):
    - 0x85238 `addiw a3,a1,1; blt a3,a1` (ADDW1);
    - 0x85244 `addiw a0,a1,100; blt a0,a1` (ADDWK).
    The runner decides both, so neither is a branch case and no trap lemma is cited: the seat after source_reset
@@ -211,13 +211,13 @@ rom_view SEGS W mem ->
 blocks_bytes S + APARTIAL + ATABLE <= LIVE_MAX ->
 mo_ok MT S oa_cost ->
 SRr SEGS W (cfg_at SEGS pc regs mem md) (oa_post regs ly S W mem md os n0 T es).
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): op_add's allocator calls counted by W_contract_x.MT_rk (source_reset
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): op_add's allocator calls counted by W_contract_x.MT_rk (source_reset
    on no slot, the slot's malloc, relay_add's realloc), and its peak net growth of live P-requests (the table, the
    slot's APARTIAL block) *)
 Definition oa_rk : nat := Z.to_nat (sr_cost MT_rk None + mo_malloc MT_rk APARTIAL + mo_malloc MT_rk ATABLE + mo_free MT_rk).
 Definition oa_peak : (Z -> bool) -> nat := fun P => ((if P ATABLE then 1 else 0) + (if P APARTIAL then 1 else 0))%nat.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): oa_post_x / oa_spec_x (Section x below) at a world relation R, image B's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): oa_post_x / oa_spec_x (Section x below) at a world relation R, image B's
    texts.  Each <name>_xR is <name> with the journal ajournal_gx_x -> ajournal_gx_xR .. R and SRr SEGS -> SRrG SEGS R;
    every other token is the strict text's.  R comes right after ARx (NAMES.md sha256 4a0eb3e6fe06; internal record), so these texts sit in
    their own Section before Section x: oa_spec_xR B MT G PST ARx R RP pc.  At R := wle they are the strict texts
@@ -353,7 +353,7 @@ Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Hypothesis HPST : forall a, in_img SEGS a -> ~ Exists (in_zr a) PST.
 Hypothesis TL : PALib B.
 Hypothesis MLAW : ameter_laws MT.
-(* the room round: the room's budget monotonicity (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) section 0.4, RMM; true at the instance,
+(* the room round: the room's budget monotonicity (a working note, not in this delivery (sha256 767baa12f13c; internal record) section 0.4, RMM; true at the instance,
    whose RM ignores the budget).  op_add's arm with no free slot and its arm with a table (T <> 0) spend less than
    oa_rk *)
 Hypothesis RMM : forall S k k', (k <= k')%nat -> rp_RM RP S k' -> rp_RM RP S k.
@@ -1935,7 +1935,7 @@ psrr_branch_tok RUN BR HS SHOK Bspan.
          intros [HA1 HB1]. apply Hno.
          unfold OA_STK, SR_STK, LF_STK, RA_STK, RA_FRAME, OA_FRAME, ASTACK in *. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): image B's op_add walk at a world relation R, the form of lib/A/W_op_add.v's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): image B's op_add walk at a world relation R, the form of lib/A/W_op_add.v's
    Section wR.  Each <name>_xR below is <name> above with the journal -> ajournal_gx_xR .. R, SRr -> SRrG SEGS R, the
    journal lemmas -> _xR, runs -> paj_run_x_xG / paj_run_to_x_xG with paj_run_tok_xR / paj_run_to_tok_xR, branch ->
    paj_branch_xR, binds -> SRrG_bind SEGS R R_trans, return -> SRr_SRrG (WLE_R), and the three calls -> their R forms:

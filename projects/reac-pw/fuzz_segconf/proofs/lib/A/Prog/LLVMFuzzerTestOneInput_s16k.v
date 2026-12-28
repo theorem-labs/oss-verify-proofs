@@ -10,7 +10,7 @@
    0x8523c <- 0x85330 with its two m_refuse calls, fuzz_segconf.c:296-310).
 
    rule 24: proves function LLVMFuzzerTestOneInput (reuse search: origin/main
-   origin/ossv/recipes origin/ossv/candidates origin/release/pau-projects-recipes
+   working branches
    / the stream's proof index LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new).
    This file holds the parts of the walk that do not run code; LLVMFuzzerTestOneInput_s16.v holds the runs.

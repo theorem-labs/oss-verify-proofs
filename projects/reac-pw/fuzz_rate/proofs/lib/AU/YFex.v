@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFex.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFex.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFex.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AFex.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AFex.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
@@ -938,7 +938,7 @@ rewrite Hu in HD. pose proof (KX 8 _ eq_refl ltac:(lia)) as DJ. unfold zdisjoint
 -
 rewrite (ts_zsh _ TB) in Hr. unfold Tfib_zero_shadow in Hr.
 assert (R8 : exists lo len, r = (lo, len) /\ lo mod 8 = 0 /\ TFIB_IMG_LO <= lo /\ lo + len <= TFIB_IMG_END).
-{ repeat (destruct Hr as [<-|Hr]; [eexists _, _; (split; [reflexivity|]); unfold TFIB_IMG_LO, TFIB_IMG_END; (split; [reflexivity|]); lia|]); destruct Hr. } (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): scene has 6 Tfib_zero_shadow pairs (YF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own YF0m has 37 Tfib_zero_shadow pairs. *)
+{ repeat (destruct Hr as [<-|Hr]; [eexists _, _; (split; [reflexivity|]); unfold TFIB_IMG_LO, TFIB_IMG_END; (split; [reflexivity|]); lia|]); destruct Hr. } (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): scene has 6 Tfib_zero_shadow pairs (YF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own YF0m has 37 Tfib_zero_shadow pairs. *)
 destruct R8 as (lo & len & -> & L8 & L1 & L2). cbn [fst snd] in Hi |- *. clear Hr.
 apply Z.mod_divide in L8 as [c Hc]; [|lia].
 assert (E8 : shadow_addr lo + i = shadow_addr (lo + 8 * i)).

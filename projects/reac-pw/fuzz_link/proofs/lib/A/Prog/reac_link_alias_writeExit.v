@@ -30,7 +30,7 @@
 
    The view transport and uniqueness lemmas are in lib/A/Prog/reac_link_alias_writeArmsA.v (aw_anlk_move,
    aw_aiftab_move, aw_acstr_range, aw_au64_det). The run tactics and the state construction follow libreac/fuzz_pcap's
-   lib/A/Prog/PcapSourceOpenB.v `opb_epi` and PcapFrame.v `paj_run_flag_sh` (origin/ossv/recipes).
+   lib/A/Prog/PcapSourceOpenB.v `opb_epi` and PcapFrame.v `paj_run_flag_sh` (a working branch).
 
    Proves no function (kind: segment lemma). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

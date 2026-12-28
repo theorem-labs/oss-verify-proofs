@@ -1,6 +1,6 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_Tbl.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 2 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/RT_pf_Tbl.table). *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_pf_Tbl.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
-(* The numerals of fuzz_manifest.asan's printf_common call (RT_pf_bz.v), one name each, in the form of port-reply's
+(* The numerals of fuzz_manifest.asan's printf_common call (RT_pf_bz.v), one name each, in the form of a Theorem Labs lane's
    lib/A/RT_pf_Tbl.v restricted to printf_common.
    MEASURED from fm.asan's unstripped twin (a lane record (fuzz_manifest.asan),
    symbol table and disassembly), keyed on the symbol, never on a bare address of another image:
@@ -8,7 +8,7 @@
      printf_common = _ZL13printf_commonPvPKcS_ at 0x4534c (size 2760). It is the same code as fuzz_reply.asan's
      printf_common at 0x45964 instruction for instruction: 690 instructions each, 0 differences in mnemonic, registers
      or size, 30 differing only in the immediate of an auipc consumer (pc-relative addressing); its callees map by
-     symbol (analyses/pcommon-wip/cmpfn.py on cold/port-fm-pcom).
+     symbol (analyses/pcommon-wip/cmpfn.py on a working branch).
 
      Its own frame: `addi sp,sp,-0x7f0` at +0x0 and `addi sp,sp,-0xd0` at +0x3c, 2032 + 208 = 2240 bytes.
      The deepest window its success path charges below that frame, per callee (first instruction `addi sp,sp,-N`):

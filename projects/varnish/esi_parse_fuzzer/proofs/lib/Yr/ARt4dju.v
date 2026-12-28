@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -24,7 +26,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -42,8 +44,8 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stepobi.
@@ -72,8 +74,8 @@ Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8z6.dli
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require DietDL3.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents_hide.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sep_idents := OSSVerify.Common.Lib.DietDL3.DL.sep_idents_hide.
 (* [comment removed for export] *)
 
 Definition keep (P : Prop) : Prop := P.
@@ -258,9 +260,9 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
              rewrite PS1. cells_by GL.
           -- eapply (bchain_cut_step _ mj); [exact WF | exact JL | exact BCH | exact MU | exact WM | | rewrite <- Hbj; cells_by CJ | intros i Hi; lia].
              intros i Hi NE1 NE2. change ([?a; ?b; ?c; ?d]) with ([a; b; c] ++ [d]).
-             apply batch_disjoint; [exact Hi|]. intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             apply batch_disjoint; [exact Hi|]. intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply (munch_acc _ [(bj, bj + 8)] mj); [reflexivity | | exact MUA | exact MU].
-             intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply wmono_trans; [exact WMA | exact WM].
         * (* [comment removed for export] *)
           unfold keep in MUA, WMA. subst bj.
@@ -270,9 +272,9 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
           -- rewrite PS1. cells_by GL.
           -- eapply (bchain_cut_step _ mj); [exact WF | exact JL | exact BCH | exact MU | exact WM | | cells_by CJ | intros i Hi; lia].
              intros i Hi NE1 NE2. change ([?a; ?b; ?c; ?d]) with ([a; b; c] ++ [d]).
-             apply batch_disjoint; [exact Hi|]. intros iv [<-|[]]. exists 0%nat. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             apply batch_disjoint; [exact Hi|]. intros iv [<-|[]]. exists 0%nat. OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply (munch_acc _ [(baddr bs 0, baddr bs 0 + 8)] mj); [reflexivity | | exact MUA | exact MU].
-             intros iv [<-|[]]. exists 0%nat. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             intros iv [<-|[]]. exists 0%nat. OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply wmono_trans; [exact WMA | exact WM].
       + (* [comment removed for export] *)
         rewrite NX0 in *.
@@ -300,9 +302,9 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
              rewrite PS1, NX0. cells_by GL.
           -- eapply (bchain_cut_step _ mj); [exact WF | exact JL | exact BCH | exact MU | exact WM | | rewrite <- Hbj; cells_by CJ | intros i Hi; lia].
              intros i Hi NE1 NE2. change ([?a; ?b; ?c; ?d]) with ([a; b; c] ++ [d]).
-             apply batch_disjoint; [exact Hi|]. intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             apply batch_disjoint; [exact Hi|]. intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply (munch_acc _ [(bj, bj + 8)] mj); [reflexivity | | exact MUA | exact MU].
-             intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             intros iv [<-|[]]. exists 0%nat. rewrite <- Hbj. OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply wmono_trans; [exact WMA | exact WM].
         * (* [comment removed for export] *)
           exfalso. assert (EB : lsum bs = 0 + bsz bs 0) by (rewrite <- PS1, firstn_all2 by lia; reflexivity). lia.
@@ -347,10 +349,10 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
              rewrite PS1. cells_by GL.
           -- eapply (bchain_cut_step _ mj); [exact WF | exact JL | exact BCH | exact MU | exact WM | | rewrite <- Hbj; cells_by CJ | ].
              ++ intros i Hi NE1 NE2. change ([?a; ?b; ?c; ?d; ?e]) with ([a; b; c] ++ [d; e]).
-                apply batch_disjoint; [exact Hi|]. intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+                apply batch_disjoint; [exact Hi|]. intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Common.Lib.AndN.rsplit; lia.
              ++ intros i Hi. replace i with j' by lia. rewrite <- Hbp, <- Hbj. cells_by CP.
           -- eapply (munch_acc _ [(bj, bj + 8); (bp, bp + 8)] mj); [reflexivity | | exact MUA | exact MU].
-             intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply wmono_trans; [exact WMA | exact WM].
         * (* [comment removed for export] *)
           unfold keep in MUA, WMA. subst bj.
@@ -361,10 +363,10 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
           -- rewrite PS1. cells_by GL.
           -- eapply (bchain_cut_step _ mj); [exact WF | exact JL | exact BCH | exact MU | exact WM | | cells_by CJ | ].
              ++ intros i Hi NE1 NE2. change ([?a; ?b; ?c; ?d; ?e]) with ([a; b; c] ++ [d; e]).
-                apply batch_disjoint; [exact Hi|]. intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbp; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+                apply batch_disjoint; [exact Hi|]. intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbp; OSSVerify.Common.Lib.AndN.rsplit; lia.
              ++ intros i Hi. replace i with j' by lia. rewrite <- Hbp. cells_by CP.
           -- eapply (munch_acc _ [(baddr bs (S j'), baddr bs (S j') + 8); (bp, bp + 8)] mj); [reflexivity | | exact MUA | exact MU].
-             intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbp; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbp; OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply wmono_trans; [exact WMA | exact WM].
       + (* [comment removed for export] *)
         rewrite NX0 in *.
@@ -391,10 +393,10 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
              rewrite PS1, NX0. cells_by GL.
           -- eapply (bchain_cut_step _ mj); [exact WF | exact JL | exact BCH | exact MU | exact WM | | rewrite <- Hbj; cells_by CJ | ].
              ++ intros i Hi NE1 NE2. change ([?a; ?b; ?c; ?d; ?e]) with ([a; b; c] ++ [d; e]).
-                apply batch_disjoint; [exact Hi|]. intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+                apply batch_disjoint; [exact Hi|]. intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Common.Lib.AndN.rsplit; lia.
              ++ intros i Hi. replace i with j' by lia. rewrite <- Hbp, <- Hbj. cells_by CP.
           -- eapply (munch_acc _ [(bj, bj + 8); (bp, bp + 8)] mj); [reflexivity | | exact MUA | exact MU].
-             intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+             intros iv [<-|[<-|[]]]; [exists (S j') | exists j']; rewrite <- ?Hbj, <- ?Hbp; OSSVerify.Common.Lib.AndN.rsplit; lia.
           -- eapply wmono_trans; [exact WMA | exact WM].
         * exfalso. assert (EB : lsum bs = ps + bsz bs (S j')) by (rewrite <- PS1, firstn_all2 by lia; reflexivity). lia.
   Qed.

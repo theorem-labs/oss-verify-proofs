@@ -187,7 +187,7 @@ Print ps_esc_run.
 Print ps_tail_run.
 Unset Printing All.
 
-(* implicit-FPState check (the internal file REFIT-WRITER.md): the Prop definitions that read a float state, with every implicit shown:
+(* implicit-FPState check (the internal working note, not in this delivery): the Prop definitions that read a float state, with every implicit shown:
    ps_pre and ps_Qfin read only the ENTRY float state x_fx; ps_float the current one; the loop's continuations bind
    their own *)
 Set Printing Implicit. Unset Printing Notations.

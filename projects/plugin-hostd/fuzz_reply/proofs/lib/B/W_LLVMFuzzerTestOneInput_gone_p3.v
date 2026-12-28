@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: HLS1 carries gn_cst (relay_instance_gone's cost at q = 0) *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: HLS1 carries gn_cst (relay_instance_gone's cost at q = 0) *)
 (* Modified by Theorem Labs, 2026-10: ARM_gone of the ASan+UBSan walk of fuzz_reply's LLVMFuzzerTestOneInput on image B,
    PHASE 3: GRG 0x84b40 -> GC1 0 0x84b5c, the call relay_instance_gone(id) (fuzz_reply.c:642).  The image-B port of
    lib/A/W_LLVMFuzzerTestOneInput_gone_p3.v (a working branch), at B's addresses,
@@ -1516,7 +1516,7 @@ Proof.
     exact (GdNe eq_refl). }
   (* the block relation from the LS state (ly3, S3) to the state after the call (ly4, S4): rig_post's two
      Permutations over one rest give HP1 at the SAME rest0 as the entry's ablocks_sep (HPERM0); any rest of
-     (ly3, S3) is a permutation of rest0.  KF-COUNT: the meter cost is relay_instance_gone's own (rig_post's HMO), at
+     (ly3, S3) is a permutation of rest0.  A Theorem Labs lane: the meter cost is relay_instance_gone's own (rig_post's HMO), at
      the pairing hs gdone carries (gn_cst at q = 0) *)
   assert (HLS1 : exists ly0 S0 cst, LS cx t m ly0 S0 /\ mo_le MT S0 S4 cst /\ gn_cst MT cx m m1 0 cst /\
     gn_tie B cx m ly0 S0 m1 ly4 S4).

@@ -1,4 +1,4 @@
-(* The snprintf contracts every Pau target shares (statements): h-rw-dis-5's lib/Rt/SnprintfDef.v and VsnprintfDef.v
+(* The snprintf contracts every Pau target shares (statements): a Theorem Labs lane's lib/Rt/SnprintfDef.v and VsnprintfDef.v
    restated over fm's library, with pieces, parser and renderer in
    FMsnprintfPf.v. Kept as there: the arguments (va_words: a3..a7 then the caller's stack slots at sp; words_at ap for
    the v* entries), the read-only constants a run reads (consts_view cr), the stack-protector cells gc -> gv -> cval,
@@ -6,27 +6,27 @@
    callee's window), 1 <= n < 2^31, a0 = |T| (the untruncated length).
    Changed:
    - the format family is a parameter FF rd rs f ws T: "the format at f, with the argument words ws, reads only bytes
-     disjoint from the regions rs and renders T". pf_family PK is h-rw-dis-5's family (fmt_at, pf_parse, pf_args_asan,
+     disjoint from the regions rs and renders T". pf_family PK is a Theorem Labs lane's family (fmt_at, pf_parse, pf_args_asan,
      pf_text) for the conversions PK covers, with every %.*s precision >= 1 (pf_prec_pos, true for a PK without Pps):
-     h-rw-dis-5: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
-   - the stack windows (h-rw-dis-5's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
+     a Theorem Labs lane: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
+   - the stack windows (a Theorem Labs lane's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
      of each contract (fm's chain needs 3 * ESTACK at the snprintf entry);
-   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, origin/ossv/recipes):
+   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, a working branch):
      sn_bytes N T = firstn N T ++ [0] at d, N = n - 1 (the cookie's count), nothing else written outside the window;
    - every destination premise (the disjointness lists, dest_ok, amem_range, the shadow) is over the written part
      w = sn_len (n - 1) T = min (|T|, n - 1) + 1 only (GXA's dn; ASan's WRITE_RANGE (str, min (size, res + 1)));
    - each contract is stated over Poison's user-poisoned ranges U (FMupoison.v: ecall_preU, ARU in the post; fm calls
-     snprintf inside a poison window); h-rw-dis-5's form (ecall_pre, AR) is its U = [] instance (sh_*_of_U).
+     snprintf inside a poison window); a Theorem Labs lane's form (ecall_pre, AR) is its U = [] instance (sh_*_of_U).
    The entries are separate contracts: snprintf, the vsnprintf interceptor, musl vsnprintf, the vfprintf interceptor
    on musl vsnprintf's FILE (musl vfprintf: the same interface), and ASan's printf_common (RtPrintf.Pcommon's text).
    ff_stable / ff_mono are what a family gives the format-generic chain. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's restatement for fuzz_preset (route (a), c-omx-hpreset 10:51Z) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfShared.v, over the engine's generic allocator relation ARx (Reusable/YCbqG.v) with the ghost head list Hp passed through unchanged, instead of Poison's user-poisoned ranges U (FMupoison.v is not ported): `ecall_preU segs B ly S U W regs mem md` -> `ecall_pre_x segs B ARx ly S Hp W regs mem md` (FCiface.v:43-49), `ARU segs B ly S U W mem' md'` -> `ARx ly S Hp W mem' md'`, U : list (Z * Z) -> Hp : list Z, and each contract's suffix U -> _x. Left out, as the chain's four roots reach none of them and the chain is generic in FF: the format-family constructors (str_end, pf_arg_asan, pf_args_asan, fmt_at, pf_fm_piece, pf_prec_pos, pf_family, pf_prec_pos_nopps, pf_disco_prec_pos, so no FMsnprintfPf import), and the AR forms with their sh_*_of_U bridges (the AR form is the ARx form at ARx := AR). No image numeral. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's destination slack (origin/cold/port-fm-rtprintf-param, the
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset (route (a), a Theorem Labs lane 10:51Z) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfShared.v, over the engine's generic allocator relation ARx (Reusable/YCbqG.v) with the ghost head list Hp passed through unchanged, instead of Poison's user-poisoned ranges U (FMupoison.v is not ported): `ecall_preU segs B ly S U W regs mem md` -> `ecall_pre_x segs B ARx ly S Hp W regs mem md` (FCiface.v:43-49), `ARU segs B ly S U W mem' md'` -> `ARx ly S Hp W mem' md'`, U : list (Z * Z) -> Hp : list Z, and each contract's suffix U -> _x. Left out, as the chain's four roots reach none of them and the chain is generic in FF: the format-family constructors (str_end, pf_arg_asan, pf_args_asan, fmt_at, pf_fm_piece, pf_prec_pos, pf_family, pf_prec_pos_nopps, pf_disco_prec_pos, so no FMsnprintfPf import), and the AR forms with their sh_*_of_U bridges (the AR form is the ARx form at ARx := AR). No image numeral. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
    final text): on sh_asnprintf_realizes_x only, 'amem_range d (sn_len (n - 1) T + 8)' replaces
    'amem_range d (sn_len (n - 1) T)' (GXA's pf_rng asks app_mem (D + i + 7) for every written byte). The '+ 8' is an
    address-range fact (amem_range, YG0d.v:317), not a presence form: dest_ok, range_addressable and shadow_hull_vis stay
    over the written extent. The v* contracts here are unchanged. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b)): the posts of sh_asnprintf_realizes_x, sh_avsnprintf_icpt_realizes_x, sh_avsnprintf_realizes_x, sh_avfprintf_icpt_realizes_x and sh_apcommon_realizes_x end in `(YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem')`, last, as the engine's YGcallSnp.asnprintf_realizes_xrom. *)
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b)): the posts of sh_asnprintf_realizes_x, sh_avsnprintf_icpt_realizes_x, sh_avsnprintf_realizes_x, sh_avfprintf_icpt_realizes_x and sh_apcommon_realizes_x end in `(YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem')`, last, as the engine's YGcallSnp.asnprintf_realizes_xrom. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -41,7 +41,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnorm.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* ---- as in h-rw-dis-5's SnprintfDef.v ---- *)
+(* ---- as in a Theorem Labs lane's SnprintfDef.v ---- *)
 Definition words_at (rd : reader) (p : Z) (ws : list Z) : Prop :=
 forall i, (i < length ws)%nat -> rdword rd (p + 8 * Z.of_nat i) = Some (nth i ws 0).
 Definition va_words (regs : bvmap 5 word) (rd : reader) (sp : Z) (xs ws : list Z) : Prop :=
@@ -50,7 +50,7 @@ Definition snp_out (K sp d n : Z) : list (Z * Z) := [(sp - K, K); (d, n)].
 Definition sn_file (snw bp cp : Z) : list Z :=
 [0; 0; 0; 0; 0; 0; 0; 0; 0; snw; 0; bp; 0; 0; 0; 0; 0; 0xffffffff00000000; 0xffffffff; cp;
 0; 0; 0; 0; 0; 0; 0; 0; 0].
-(* (h-rw-dis-5: (s0, n0 + 1); here the written part w) *)
+(* (a Theorem Labs lane: (s0, n0 + 1); here the written part w) *)
 Definition vfp_out (K sp s0 w fp cp : Z) : list (Z * Z) := [(sp - K, K); (s0, w); (fp, 232); (cp, 16)].
 
 (* ---- format families ---- *)

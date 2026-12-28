@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 2962 of its 3089 lines of code are new or changed and 884 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F36 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8289c-0x828d4 (plan-asan section 2 row F36,
+(* Segment F36 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8289c-0x828d4 (a working note, not in this delivery, section 2 row F36,
    call CATM@0x828d4 = reac_box_catalogue_match by its contract; ubsan twin C04).  rule 24: no function proved.
 
    The segment has six entries (each pc that code outside the segment jumps to, and the join 0x828cc) and four exits

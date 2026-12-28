@@ -2,17 +2,36 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS ; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* Lib/InitMem = the simdjson proofs' ported
-   Lib/InitMem.v word for word but its one import line (our Lib/Tac Requires the
-   per-binary Lib/Image). *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 46 section lemmas; one copy each of
+   put_frame (from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/F_afreeC_iface.v) and
+   FMT_USAGE_chars, FMT_D_chars and FMT_TOOBIG_chars (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/I_printf_formats.v) moved here; the
+   other copies are deleted. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 3 comments are reworded; 1 comment is removed. *)
+(* Lib/InitMem: the memory at a process's entry: cells of the loaded image, the block that the kernel writes on the
+   stack (argc, the argv and envp pointers, the auxiliary vector, the 16 random bytes, the strings), the canary and the
+   secret in the random bytes, and the bounds that a valid launch gives. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Bytes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells Exec MachineStepsAndNumberGoals Frame Arr Bytes.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells Exec
+  MachineStepsAndNumberGoals.Step OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame
+  Arr Bytes.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma extract_byte_eq : forall (v : word) (k : N),
   bv_extract k 8 v = Z_to_bv 8 (Z.shiftr (bv_unsigned v) (Z.of_N k)).
 Proof. intros v k. apply bv_eq. rewrite bv_extract_unsigned, Z_to_bv_unsigned. reflexivity. Qed.
@@ -46,7 +65,7 @@ Lemma rw_bytes_b_sound : forall bs A (m : word -> option byte),
   (0 <= A)%Z -> (A + Z.of_nat (length bs) <= 2^64)%Z ->
   forall i b, nth_error bs i = Some b ->
     mrd segs m (wa (A + Z.of_nat i)) = Some b /\ wview segs m (wa (A + Z.of_nat i)) <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]).
   induction bs as [|b0 bs IH]; intros A m Hb Hm HA Hl i b Hn; [destruct i; discriminate|].
   cbn [rw_bytes_b] in Hb.
   destruct (seg_rom segs (wa A)) as [b'|] eqn:Er; [|discriminate].
@@ -66,7 +85,7 @@ Lemma rw_cells_image0 : forall (m : word -> option byte) A bs,
   (forall a : word, (A <= bv_unsigned a < A + Z.of_nat (length bs))%Z -> m a = None) ->
   rw_bytes_b A bs = true -> (0 <= A)%Z -> (A + Z.of_nat (length bs) <= 2^64)%Z ->
   rw_cells segs m A [CB (length bs) bs].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]).
   intros m A bs Hm Hb HA Hl. pose proof (rw_bytes_b_sound bs A m Hb Hm HA Hl) as G.
   split; [split|].
   - cbn. split; [reflexivity| exact I].
@@ -80,25 +99,27 @@ Qed.
 Lemma rw_cells_recast : forall m A cs cs',
   rw_cells segs m A cs -> cells_wf cs' -> cells_bytes cs' = cells_bytes cs -> cells_size cs' = cells_size cs ->
   rw_cells segs m A cs'.
-Proof. intros m A cs cs' [[Hwf Hb] Hw] Hwf' Eb Es. split; [split; [exact Hwf'| rewrite Eb; exact Hb] | rewrite Es; exact Hw]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]). intros m A cs cs' [[Hwf Hb] Hw] Hwf' Eb Es. split; [split; [exact
+  Hwf'| rewrite Eb; exact Hb] | rewrite Es; exact Hw]. Qed.
 
 Lemma wr_at_sub : forall m a n a' n', wr_at segs m a n -> (a <= a')%Z -> (a' + n' <= a + n)%Z -> wr_at segs m a' n'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]).
   intros m a n a' n' (Ha & Hn & H) H1 H2. split; [lia|]. split; [lia|].
   intros i Hi. replace (a' + i)%Z with (a + (a' - a + i))%Z by lia. apply H. lia.
 Qed.
 
 Lemma rw_cells_of_parts : forall m A cs,
   cells_wf cs -> bytes_at segs m A (cells_bytes cs) -> wr_at segs m A (Z.of_nat (cells_size cs)) -> rw_cells segs m A cs.
-Proof. intros m A cs Hwf Hb Hw. split; [split; assumption| exact Hw]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]). intros m A cs Hwf Hb Hw. split; [split; assumption| exact Hw].
+  Qed.
 
 Lemma bytes_at_eqa : forall m a b bs, bytes_at segs m a bs -> a = b -> bytes_at segs m b bs.
-Proof. intros m a b bs H E. subst b. exact H. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]). intros m a b bs H E. subst b. exact H. Qed.
 
 Lemma bytes_at_slice : forall m a bs off k,
   bytes_at segs m a bs -> (off + k <= length bs)%nat ->
   bytes_at segs m (a + Z.of_nat off) (firstn k (skipn off bs)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @m]).
   intros m a bs off k H Hk.
   rewrite <- (firstn_skipn off bs) in H. apply bytes_at_app in H. destruct H as [_ H].
   rewrite firstn_length in H. replace (Nat.min off (length bs)) with off in H by lia.
@@ -112,7 +133,7 @@ Fixpoint segs_top (sg : list Segment) : Z :=
   end.
 
 Lemma find_segment_high : forall sg a n, (1 <= n)%Z -> (segs_top sg <= a)%Z -> find_segment sg a n = None.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction sg as [|s0 sg IH]; intros a n Hn Ha; [reflexivity|]. cbn [find_segment segs_top] in *.
   replace (Z.leb (a + n) (Z.of_N (seg_base s0) + Z.of_N (seg_size s0))) with false by (symmetry; apply Z.leb_gt; lia).
   rewrite andb_false_r. apply IH; lia.
@@ -132,7 +153,7 @@ Section Init.
              (if Z.ltb (bv_unsigned a - bv_unsigned sp) (Z.of_nat (length ent))
               then nth_error ent (Z.to_nat (bv_unsigned a - bv_unsigned sp)) else None)
            else if Z.leb wlo (bv_unsigned a) then Some (Z_to_bv 8 0) else None.
-  Proof.
+  Proof using inp mbase ph entry sp draw. ltac2:(PinC.pin_clear [@inp; @mbase; @ph; @entry; @sp; @draw]).
     intros a. unfold wrap_mem, stack_to_mem.
     destruct (Z.leb_spec0 (bv_unsigned sp) (bv_unsigned a)).
     - destruct (Z.ltb_spec0 (bv_unsigned a - bv_unsigned sp) (Z.of_nat (length ent))).
@@ -147,7 +168,7 @@ Section Init.
   Lemma init_at_block : forall a : word,
     (bv_unsigned sp <= bv_unsigned a < bv_unsigned sp + Z.of_nat (length ent))%Z ->
     m0 a = nth_error ent (Z.to_nat (bv_unsigned a - bv_unsigned sp)).
-  Proof.
+  Proof using inp mbase ph entry sp draw. ltac2:(PinC.pin_clear [@inp; @mbase; @ph; @entry; @sp; @draw]).
     intros a Ha. rewrite init_at.
     replace (Z.leb (bv_unsigned sp) (bv_unsigned a)) with true by (symmetry; apply Z.leb_le; lia).
     replace (Z.ltb (bv_unsigned a - bv_unsigned sp) (Z.of_nat (length ent))) with true by (symmetry; apply Z.ltb_lt; lia).
@@ -156,7 +177,7 @@ Section Init.
 
   Lemma init_none : forall a : word,
     (bv_unsigned a < bv_unsigned sp)%Z -> (bv_unsigned a < wlo)%Z -> m0 a = None.
-  Proof.
+  Proof using inp mbase ph entry sp draw. ltac2:(PinC.pin_clear [@inp; @mbase; @ph; @entry; @sp; @draw]).
     intros a H1 H2. rewrite init_at.
     replace (Z.leb (bv_unsigned sp) (bv_unsigned a)) with false by (symmetry; apply Z.leb_gt; lia).
     replace (Z.leb wlo (bv_unsigned a)) with false by (symmetry; apply Z.leb_gt; lia).
@@ -164,7 +185,7 @@ Section Init.
   Qed.
 
   Lemma init_none_above : forall a : word, (bv_unsigned sp + Z.of_nat (length ent) <= bv_unsigned a)%Z -> m0 a = None.
-  Proof.
+  Proof using inp mbase ph entry sp draw. ltac2:(PinC.pin_clear [@inp; @mbase; @ph; @entry; @sp; @draw]).
     intros a Ha. rewrite init_at.
     replace (Z.leb (bv_unsigned sp) (bv_unsigned a)) with true by (symmetry; apply Z.leb_le; lia).
     replace (Z.ltb (bv_unsigned a - bv_unsigned sp) (Z.of_nat (length ent))) with false by (symmetry; apply Z.ltb_ge; lia).
@@ -172,7 +193,7 @@ Section Init.
   Qed.
 
   Lemma init_stk : forall lo, (wlo <= lo)%Z -> (0 <= lo)%Z -> stk segs m0 lo (bv_unsigned sp).
-  Proof.
+  Proof using segs inp mbase ph entry sp draw. ltac2:(PinC.pin_clear [@segs; @inp; @mbase; @ph; @entry; @sp; @draw]).
     intros lo Hlo H0. pose proof (bv_unsigned_in_range 64 sp) as R. unfold bv_modulus in R. cbn in R.
     split; [lia|]. split; [lia|]. intros a Ha.
     assert (E : m0 (wa a) = Some (Z_to_bv 8 0)).
@@ -189,7 +210,8 @@ Section Init.
     Hypothesis LWLO : (L <= wlo)%Z.
 
     Lemma init_mem_inv : mem_inv segs m0.
-    Proof.
+    Proof using segs inp mbase ph entry sp draw L SEGS_LOW LSP LWLO. ltac2:(PinC.pin_clear [@segs; @inp; @mbase; @ph;
+      @entry; @sp; @draw; @L; @SEGS_LOW; @LSP; @LWLO]).
       intros a b H. unfold ro_addr.
       destruct (Z.lt_ge_cases (bv_unsigned a) L) as [Hl|Hh].
       - rewrite init_none in H by lia. discriminate.
@@ -200,7 +222,8 @@ Section Init.
   Hypothesis IMGHI : (bv_unsigned sp + Z.of_nat (length ent) <= 2^64)%Z.
 
   Lemma init_stack_bytes : bytes_at segs m0 (bv_unsigned sp) ent.
-  Proof.
+  Proof using segs inp mbase ph entry sp draw IMGHI. ltac2:(PinC.pin_clear [@segs; @inp; @mbase; @ph; @entry; @sp;
+    @draw; @IMGHI]).
     pose proof (bv_unsigned_in_range 64 sp) as R. unfold bv_modulus in R. cbn in R.
     split; [lia|]. split; [lia|]. intros i Hi. unfold mrd.
     assert (EA : bv_unsigned (wa (bv_unsigned sp + Z.of_nat i)) = (bv_unsigned sp + Z.of_nat i)%Z) by (apply wa_unsigned; lia).
@@ -210,7 +233,8 @@ Section Init.
   Qed.
 
   Lemma init_stack_wr : wr_at segs m0 (bv_unsigned sp) (Z.of_nat (length ent)).
-  Proof.
+  Proof using segs inp mbase ph entry sp draw IMGHI. ltac2:(PinC.pin_clear [@segs; @inp; @mbase; @ph; @entry; @sp;
+    @draw; @IMGHI]).
     pose proof (bv_unsigned_in_range 64 sp) as R. unfold bv_modulus in R. cbn in R.
     split; [lia|]. split; [lia|]. intros i Hi. unfold wview.
     assert (EA : bv_unsigned (wa (bv_unsigned sp + i)) = (bv_unsigned sp + i)%Z) by (apply wa_unsigned; lia).
@@ -224,7 +248,7 @@ Lemma init_mem_inv' : forall inp mbase ph entry sp draw L,
   (L <= bv_unsigned sp)%Z -> (L <= stack_window_lo (in_kernel inp) mbase draw)%Z ->
   (segs_top segs <= L)%Z ->
   mem_inv segs (wrap_mem inp mbase ph entry sp draw).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @inp; @mbase; @ph; @entry; @sp; @draw; @L]).
   intros inp mbase ph entry sp draw L H1 H2 H4. apply (init_mem_inv inp mbase ph entry sp draw L); try assumption.
   intros a Ha. apply find_segment_high; lia.
 Qed.
@@ -236,25 +260,26 @@ Fixpoint str_ptrs (base : Z) (strs : list (list byte)) : list Z :=
   end.
 
 Lemma str_ptrs_length : forall strs base, length (str_ptrs base strs) = length strs.
-Proof. induction strs; intros; cbn; [reflexivity|]. now rewrite IHstrs. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction strs; intros; cbn; [reflexivity|]. now rewrite IHstrs. Qed.
 
 Lemma total_arg_bytes_cons : forall s0 strs, total_arg_bytes (s0 :: strs) = (Z.of_nat (length s0) + 1 + total_arg_bytes strs)%Z.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 Lemma total_arg_bytes_nil : total_arg_bytes [] = 0%Z.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma total_arg_bytes_nonneg : forall strs, (0 <= total_arg_bytes strs)%Z.
-Proof. induction strs; [rewrite total_arg_bytes_nil | rewrite total_arg_bytes_cons]; lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction strs; [rewrite total_arg_bytes_nil | rewrite total_arg_bytes_cons];
+  lia. Qed.
 
 Lemma flatten_strings_length : forall strs, Z.of_nat (length (flatten_strings strs)) = total_arg_bytes strs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction strs as [|s0 strs IH]; [reflexivity|]. rewrite total_arg_bytes_cons. unfold flatten_strings in *. cbn [flat_map].
   rewrite app_length, app_length. cbn [length]. lia.
 Qed.
 
 Lemma string_addrs_eq : forall strs base,
   string_addrs (Z_to_bv 64 base) strs = (map (Z_to_bv 64) (str_ptrs base strs), Z_to_bv 64 (base + total_arg_bytes strs)%Z).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction strs as [|s0 strs IH]; intros base; cbn [string_addrs str_ptrs map].
   - rewrite total_arg_bytes_nil, Z.add_0_r. reflexivity.
   - unfold len_word. rewrite !lit_add_lit.
@@ -266,7 +291,7 @@ Lemma str_ptrs_nth : forall strs base i s, nth_error strs i = Some s ->
   exists off, nth_error (str_ptrs base strs) i = Some (base + off)%Z /\
     (0 <= off)%Z /\ (off + Z.of_nat (length s) + 1 <= total_arg_bytes strs)%Z /\
     firstn (length s + 1) (skipn (Z.to_nat off) (flatten_strings strs)) = s ++ [Z_to_bv 8 0].
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction strs as [|s0 strs IH]; intros base [|i] s Hn; cbn in Hn; try discriminate.
   - injection Hn as ->. exists 0%Z. cbn [str_ptrs nth_error]. rewrite Z.add_0_r. split; [reflexivity|].
     split; [lia|]. split. { rewrite total_arg_bytes_cons. pose proof (total_arg_bytes_nonneg strs). lia. }
@@ -283,7 +308,7 @@ Qed.
 
 Lemma str_ptrs_bounds : forall strs base i p, nth_error (str_ptrs base strs) i = Some p ->
   (base <= p /\ p < base + total_arg_bytes strs)%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction strs as [|s0 strs IH]; intros base [|i] p Hn; cbn in Hn; try discriminate.
   - injection Hn as <-. rewrite total_arg_bytes_cons. pose proof (total_arg_bytes_nonneg strs). lia.
   - apply IH in Hn. rewrite total_arg_bytes_cons. lia.
@@ -343,36 +368,36 @@ Definition launch_ok (la : LaunchAuxv) (sp top : word) (argv envp : list (list b
 
 Lemma lsb_eq : forall argv envp execfn,
   lsb argv envp execfn = (total_arg_bytes argv + total_arg_bytes envp + Z.of_nat (length execfn) + 1)%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@argv; @envp; @execfn]).
   intros argv envp execfn. pose proof (flatten_strings_length argv). pose proof (flatten_strings_length envp).
   unfold lsb, launch_string_bytes. lia.
 Qed.
 
 Lemma xfn_base_eq : forall top argv envp execfn,
   xfn_base top argv envp execfn = (bv_unsigned top - 9 - Z.of_nat (length execfn))%Z.
-Proof. intros. unfold xfn_base, env_base, str_base. rewrite lsb_eq. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold xfn_base, env_base, str_base. rewrite lsb_eq. lia. Qed.
 
 Lemma lit_sub_wrap : forall (a : word) (k : Z), a - Z_to_bv 64 k = Z_to_bv 64 (bv_unsigned a - k).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros a k. apply bv_eq. rewrite bv_sub_unsigned, !Z_to_bv_unsigned, !bv_wrap64_mod.
   apply Zminus_mod_idemp_r.
 Qed.
 
 Lemma string_base_addr_eq : forall top argv envp execfn,
   string_base_addr top argv envp execfn = Z_to_bv 64 (str_base top argv envp execfn).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold string_base_addr, nat_to_word. rewrite lit_sub_wrap. f_equal. unfold str_base, lsb. lia.
 Qed.
 
 Lemma at_execfn_ptr_eq : forall top argv envp execfn,
   at_execfn_ptr top execfn = Z_to_bv 64 (xfn_base top argv envp execfn).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold at_execfn_ptr, nat_to_word. rewrite lit_sub_wrap, xfn_base_eq. f_equal. lia.
 Qed.
 
 Lemma at_random_ptr_eq : forall (sp : word) rseq argv envp,
   at_random_ptr sp rseq argv envp = Z_to_bv 64 (rnd_addr rseq sp argv envp).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@argv; @envp; @sp]).
   intros. unfold at_random_ptr, rnd_addr, head_len, nat_to_word.
   assert (H16 : (16 <= block_head_size rseq argv envp)%nat) by (unfold block_head_size; cbv zeta; lia).
   rewrite <- (Z_to_bv_bv_unsigned sp) at 1. rewrite lit_add_lit. f_equal. lia.
@@ -381,7 +406,7 @@ Qed.
 Lemma u64s_flat_pairs : forall es : list (word * word),
   u64s (flat_map (fun e : word * word => [fst e; snd e]) es)
   = flat_map (fun e : word * word => word_le8 (fst e) ++ word_le8 (snd e)) es.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction es as [|e es IH]; [reflexivity|]. cbn [flat_map].
   rewrite u64s_app, IH. cbn [u64s]. rewrite ?app_nil_r.
   rewrite ?(word_le8_le8 (fst e)), ?(word_le8_le8 (snd e)).
@@ -396,7 +421,7 @@ Lemma build_stack_bytes_eq : forall la ph entry (sp top : word) argv envp execfn
   ++ repeat (Z_to_bv 8 0) (gap_len argv envp) ++ at_random_bytes (ed_random draw)
   ++ repeat (Z_to_bv 8 0) (block_pad_len (la_rseq la) sp top argv envp execfn)
   ++ flatten_strings argv ++ flatten_strings envp ++ execfn ++ [Z_to_bv 8 0] ++ repeat (Z_to_bv 8 0) 8.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@sp; @la; @argv; @envp; @top; @execfn]).
   intros. unfold build_stack_bytes. cbv zeta.
   rewrite string_base_addr_eq, string_addrs_eq. cbv beta iota.
   rewrite string_addrs_eq. cbv beta iota.
@@ -410,13 +435,13 @@ Lemma length_bsb : forall la ph entry (sp top : word) argv envp execfn (uid gid 
   Z.of_nat (length (build_stack_bytes la ph entry sp top argv envp execfn uid gid hw draw))
   = (head_len (la_rseq la) argv envp + Z.of_nat (block_pad_len (la_rseq la) sp top argv envp execfn)
      + lsb argv envp execfn + 8)%Z.
-Proof. intros. rewrite length_build_stack_bytes. unfold head_len, lsb. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. rewrite length_build_stack_bytes. unfold head_len, lsb. lia. Qed.
 
 Lemma pad_len_eq : forall rseq (sp top : word) argv envp execfn,
   geom_ok rseq sp top argv envp execfn ->
   Z.of_nat (block_pad_len rseq sp top argv envp execfn)
   = (bv_unsigned top - 8 - lsb argv envp execfn - bv_unsigned sp - head_len rseq argv envp)%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@sp; @top; @argv; @envp; @execfn]).
   intros rseq sp top argv envp execfn G. unfold geom_ok in G. unfold block_pad_len. unfold lsb, head_len in *.
   rewrite Z2Nat.id by lia. lia.
 Qed.
@@ -424,42 +449,46 @@ Qed.
 Lemma head_len_eq : forall rseq argv envp,
   head_len rseq argv envp
   = (8 * (argc argv + envc envp + 3) + 16 * Z.of_nat (auxv_count rseq) + Z.of_nat (gap_len argv envp) + 16)%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@argv; @envp]).
   intros. unfold head_len, block_head_size, gap_len, block_items, auxv_size, argc, envc. cbv zeta.
   remember ((length argv + length envp + 3) mod 2)%nat as q. lia.
 Qed.
 
 Lemma head_len_ge : forall rseq argv envp,
   (8 * (argc argv + envc envp + 3) + Z.of_nat (auxv_size rseq) + 16 <= head_len rseq argv envp)%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@argv; @envp]).
   intros. rewrite head_len_eq. unfold gap_len, auxv_size.
   pose proof (Nat.mod_upper_bound (block_items argv envp) 2 ltac:(lia)). lia.
 Qed.
 
 Lemma auxv_words_length : forall la ph entry sp top argv envp execfn uid gid hw,
   length (auxv_words la ph entry sp top argv envp execfn uid gid hw) = (2 * auxv_count (la_rseq la))%nat.
-Proof. intros. unfold auxv_words, auxv_entries. destruct (la_rseq la); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear [@la]). intros. unfold auxv_words, auxv_entries. destruct (la_rseq la); reflexivity.
+  Qed.
 
 Lemma argv_ptrs_length : forall top argv envp execfn, length (argv_ptrs top argv envp execfn) = length argv.
-Proof. intros. unfold argv_ptrs. rewrite map_length. apply str_ptrs_length. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold argv_ptrs. rewrite map_length. apply str_ptrs_length. Qed.
 Lemma envp_ptrs_length : forall top argv envp execfn, length (envp_ptrs top argv envp execfn) = length envp.
-Proof. intros. unfold envp_ptrs. rewrite map_length. apply str_ptrs_length. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold envp_ptrs. rewrite map_length. apply str_ptrs_length. Qed.
 
 Lemma img_length : forall la ph entry (sp top : word) argv envp execfn (uid gid hw : word) draw,
   geom_ok (la_rseq la) sp top argv envp execfn ->
   Z.of_nat (length (build_stack_bytes la ph entry sp top argv envp execfn uid gid hw draw))
   = (bv_unsigned top - bv_unsigned sp)%Z.
-Proof. intros la ph entry sp top argv envp execfn uid gid hw draw G. rewrite length_bsb, (pad_len_eq _ _ _ _ _ _ G). lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@la; @ph; @entry; @sp; @top; @argv; @envp; @execfn; @uid; @gid; @hw; @draw]).
+  intros la ph entry sp top argv envp execfn uid gid hw draw G. rewrite length_bsb, (pad_len_eq _ _ _ _ _ _ G). lia.
+  Qed.
 
 Lemma str_base_ge : forall rseq (sp top : word) argv envp execfn,
   geom_ok rseq sp top argv envp execfn ->
   (bv_unsigned sp + head_len rseq argv envp <= str_base top argv envp execfn)%Z.
-Proof. intros rseq sp top argv envp execfn G. unfold geom_ok in G. unfold str_base. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear [@sp; @top; @argv; @envp; @execfn]). intros rseq sp top argv envp execfn G. unfold
+  geom_ok in G. unfold str_base. lia. Qed.
 
 Lemma envp_ptrs_nz : forall rseq (sp top : word) argv envp execfn,
   geom_ok rseq sp top argv envp execfn ->
   Forall (fun w : word => bv_unsigned w <> 0%Z) (envp_ptrs top argv envp execfn).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@sp; @top; @argv; @envp; @execfn]).
   intros rseq sp top argv envp execfn G.
   apply Forall_forall. intros w Hw. apply In_nth_error in Hw. destruct Hw as [i Hi].
   unfold envp_ptrs in Hi. rewrite nth_error_map in Hi.
@@ -495,7 +524,8 @@ Section Pieces.
     bytes_at segs m (str_base top argv envp execfn) (flatten_strings argv) /\
     bytes_at segs m (env_base top argv envp execfn) (flatten_strings envp) /\
     bytes_at segs m (xfn_base top argv envp execfn) (execfn ++ [Z_to_bv 8 0] ++ repeat (Z_to_bv 8 0) 8).
-  Proof.
+  Proof using segs la ph entry sp top argv envp execfn uid gid hw draw m IMG GEOM. ltac2:(PinC.pin_clear [@segs; @la;
+    @ph; @entry; @sp; @top; @argv; @envp; @execfn; @uid; @gid; @hw; @draw; @m; @IMG; @GEOM]).
     pose proof IMG as B. rewrite build_stack_bytes_eq in B.
     pose proof (flatten_strings_length argv) as L1. pose proof (flatten_strings_length envp) as L2.
     pose proof (pad_len_eq _ _ _ _ _ _ GEOM) as PL.
@@ -531,7 +561,8 @@ Section Pieces.
   Lemma img_argv_string : forall i s, nth_error argv i = Some s ->
     exists p, nth_error AP i = Some (Z_to_bv 64 p) /\ (str_base top argv envp execfn <= p)%Z /\
       (p + Z.of_nat (length s) + 1 <= env_base top argv envp execfn)%Z /\ bytes_at segs m p (s ++ [Z_to_bv 8 0]).
-  Proof.
+  Proof using segs la ph entry sp top argv envp execfn uid gid hw draw m IMG GEOM. ltac2:(PinC.pin_clear [@segs; @la;
+    @ph; @entry; @sp; @top; @argv; @envp; @execfn; @uid; @gid; @hw; @draw; @m; @IMG; @GEOM]).
     intros i s Hn. destruct (str_ptrs_nth argv (str_base top argv envp execfn) i s Hn) as (off & Hp & Ho & Ht & Hf).
     exists (str_base top argv envp execfn + off)%Z. split. { unfold argv_ptrs. rewrite nth_error_map, Hp. reflexivity. }
     split; [lia|]. split. { unfold env_base. lia. }
@@ -550,7 +581,8 @@ Section Pieces.
       (p + Z.of_nat (length s) + 1 + Z.of_nat (length slack) <= usp + Z.of_nat (length img))%Z /\
       bytes_at segs m p (s ++ Z_to_bv 8 0 :: slack) /\
       ((- (p + Z.of_nat (length s) + 1)) mod 8 <= Z.of_nat (length slack))%Z.
-  Proof.
+  Proof using segs la ph entry sp top argv envp execfn uid gid hw draw m IMG GEOM. ltac2:(PinC.pin_clear [@segs; @la;
+    @ph; @entry; @sp; @top; @argv; @envp; @execfn; @uid; @gid; @hw; @draw; @m; @IMG; @GEOM]).
     intros i s Hn. destruct (str_ptrs_nth argv (str_base top argv envp execfn) i s Hn) as (off & Hp & Ho & Ht & Hf).
     pose proof (img_length la ph entry sp top argv envp execfn uid gid hw draw GEOM) as BL. pose proof (flatten_strings_length argv) as L1.
     pose proof (lsb_eq argv envp execfn) as LE.
@@ -636,9 +668,8 @@ Definition entry_canary (en : ExecEntry) : Z := draw_canary (en_draw en).
 
 (* ------------------------------------------------------------------------- *)
 (* The launch conjunct, read as arithmetic.  [launch_sp_le_top] ...          *)
-(* [stack_window_lo_valid] are the model's own lemmas (Common/StepTac.v and   *)
-(* Common/StoreOk.v), copied here because this library does not   *)
-(* vendor those two files.                                                   *)
+(* [stack_window_lo_valid] stand in module StepTac and StoreOk.v too, not    *)
+(* loaded by Lib/ ([page_round_up_Z_fixed] as [page_round_up_Z_aligned]).    *)
 (* ------------------------------------------------------------------------- *)
 
 Lemma geom_of_launch : forall v inp (sp brk mbase : word) draw,
@@ -834,3 +865,14 @@ Proof.
   destruct (kb_aslr (in_kernel inp)); cbv beta iota in Hg, Hlo;
     apply Z.max_lub; lia.
 Qed.
+
+Definition put_frame (cbc cbs s6 s5 s4 s3 s2 s1 s0 ra : word) : list cell :=
+  [C8 cbc; C8 cbs; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra].
+
+Definition FMT_USAGE_chars : list Z := [117; 115; 97; 103; 101; 58; 32; 37; 115; 32; 73; 78; 80; 85; 84; 10]%Z.
+
+Definition FMT_D_chars : list Z := [37; 100; 10]%Z.
+
+Definition FMT_TOOBIG_chars : list Z :=
+  [99; 108; 105; 58; 32; 105; 110; 112; 117; 116; 32; 62; 61; 32; 37; 117; 32; 98; 121; 116; 101; 115; 44; 32; 114; 101;
+    102; 117; 115; 101; 100; 10]%Z.

@@ -12,8 +12,8 @@
      PresetReqAtNoMiss.tblk t, D in pj_nodeR's order) has an F whose requests are PresetReqAt.fo t, in order
      (pj_free_fo).
    proves no function (kind: pure lemmas). No machine state, no image constant, no address.
-   MOVED, statements and proofs unchanged, from h-rw-man-5's image-B lane (h-rw-man-5's YES 2026-10-29, relayed by
-   h-rw-pre-5): lib/B/Prog/pj_free_pure.v blob b54814f20036, lines
+   MOVED, statements and proofs unchanged, from a Theorem Labs lane's image-B lane (a Theorem Labs lane's YES 2026-10-29, relayed by
+   a Theorem Labs lane): lib/B/Prog/pj_free_pure.v blob b54814f20036, lines
    1-338 (Sections reach and shape up to pf_oitemsR_frame), byte-identical except this header paragraph and the one Require line: `lib.B.Prog Require Import
    pj_free_defs` is now `lib.A.Prog Require Import PjFreeCommon`, which holds
    pj_free_defs.v :76-190 unchanged (PjFreeCommon.v blob 58ecccbd017b).

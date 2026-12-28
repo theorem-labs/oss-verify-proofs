@@ -117,7 +117,7 @@ Definition fsw_put_SH : list shent := [mkSHE 10 0 32].
    match, empty hit file) on part (1)'s four released refs and on nine part (2) working branches.
    NOT searched: five other working branches
    (the sweep hit its 3000 s cap),
-   the SHARED-WALKS.md registry, part (3)'s working-branch heads with the stem `state` or a hand
+   the working note, not in this delivery registry, part (3)'s working-branch heads with the stem `state` or a hand
    prefix, and part (4)'s blob scan (waits on a Theorem Labs lane's lift). So: no donor found in the
    thirteen refs searched, NOT `no donor`. *)
 Lemma fsw_put_writable_eq : forall (m m' : word -> option byte) a,

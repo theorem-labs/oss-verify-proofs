@@ -5,6 +5,7 @@
    symbolic executor over the position-abstract listing (CmdPaLib.v, PaLibF.v, PaCallRun.v) and the malloc call
    through amalloc04_sub (PaCall.v). It is the malloc call and the null edge of the A side's xstrdup walk
    (lib/A/Prog/xstrdup.v), which A inlines and B keeps as its own function. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The walk proves txmalloc_spec (xmalloc_c.v) from the statement's own hypothesis AMALLOC4 (fx-generic, applied at
    this section's fx) and TL (the malloc trampoline is the malloc rule's entry, CmdPaLib.v pal_malloc). The code
    (0x899b4..0x899e0): the 16-byte frame (ra at sp + 8), n ? n : 1 (`seqz a1,a0; add a0,a0,a1`), the malloc wrapper
@@ -23,9 +24,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YG0q YC5d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep xmalloc_c.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.xmalloc_c.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

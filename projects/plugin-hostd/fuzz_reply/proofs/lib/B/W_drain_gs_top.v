@@ -203,7 +203,7 @@ Hypothesis HCTX_fr2 : In [BASE + AF_fr_drain + 0xa58] CTX_F.
 Hypothesis HCTX_sd : In [BASE + AF_fr_drain + 0x994] CTX_S.
 
 
-(* ==== route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the R twins of this section's journal-carrying blocks.  Each X_xR
+(* ==== route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the R twins of this section's journal-carrying blocks.  Each X_xR
    is X_x with the carriers and engine texts replaced by their R twins (R after the carrier's section
    variables), ajournal_gx_x -> ajournal_gx_xR .. R, ajournal_x -> ajournal_xR .. R and SRr SEGS -> SRrG SEGS R;
    the strict text is untouched.  Blocks that name no journal, no step relation and no carrier have no twin. ==== *)
@@ -235,7 +235,7 @@ Qed.
 End wR.
 
 (* ---- The GS stage of drain's walk over ARx: the search, then whichever of the two updates it chose.  Since part 3c it
-   is pb_dr_gs_xR at R := wle (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0), with the strict instance RO := True, HA := True and the strict
+   is pb_dr_gs_xR at R := wle (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0), with the strict instance RO := True, HA := True and the strict
    allocator rules lifted to wle (W_journal_x.v arealloc_cf_rule_c_xR_of_x / afree_cf_rule_c_xR_of_x; the strndup rule
    is its R twin at wle by conversion, astrndup_cf_rule_c_x_wle). ---- *)
 Local Ltac wle_inst := first [ eassumption | intros ? ? H; exact H | intros ?; apply wle_refl

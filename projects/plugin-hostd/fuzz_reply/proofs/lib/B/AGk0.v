@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0.v (c5 + memnorm; file sha256 5165b80b5ea7) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 10 image addresses moved by code-verified function pairs (10 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 1 code pcs the tool read as sizes, by funcpair.py); 1 data addresses the tool read as sizes, by the same value MAPS prediction; 2 hand maps (agreloc-resolve-R.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); 5 model labels (YG00 mcheck / spin tags) kept; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/AGk0.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (11 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The SECONDARY arms of the frame-generic Allocate walk (n >= 64513, LargeMmapAllocator::Allocate), over the
    interfaces AGif0n.AIface and AGif4.AIfaceS.
 
@@ -38,12 +39,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YF05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFi3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YA00.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGjy.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG AGif0reply AGif2 AGif4.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AllocG B.AGif0reply A.AGif2 B.AGif4.
 (* The image-free interface layer (C5 / image split) is used qualified: importing ImgBaseAGS would hide AGjm's
    geometry names behind its copies. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGif0n.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ImgBaseAGS.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.ImgBaseAGS.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 Import ListNotations.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the cut points of segment K of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86a04 .. the jal to check_round_trip at 0x86a38): the states after check_reply, check_arity, check_words and check_refusal, the statements of the five step lemmas between them (statement pass 4: the continuations at every FP state) and their composition, and the message facts the four calls share; the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_Kcut.v, in the form of lib/B/Prog/LLVMFuzzerTestOneInput_defs.v (LT_K_stmt, LT_RT_stmt, the LTA forms) and proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v (the local statements CL_RC_stmtX, CL_PF_stmtX, CL_FC_stmtX between two program calls, and their composition cl_BX_of_FR0). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,12 +14,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep
-  CmdObj CmdRo CmdGlob.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep
+  B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import rec_clear_c send_message_c check_reply_c
   check_arity_c check_words_c check_refusal_c check_round_trip_c verbs_receive_c LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_defs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_reply_code_c HarnessPropsA.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.sup_reply_code_c A.Prog.HarnessPropsA.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require HarnessPropsAProof.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require SlotSpec HarnessProps SlotRec.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import joined_c.

@@ -19,7 +19,7 @@
    RT_IImgA_ok.v closes their contracts (fr_pop_arg_contract, fr_pop_arg_x_contract).
 
    The image facts are carried by instance resolution, and the call contracts by name.  Do not
-   close these with `unshelve eapply ...; all: first [<long exact list>]`: measured on port-reply's
+   close these with `unshelve eapply ...; all: first [<long exact list>]`: measured on a Theorem Labs lane's
    b4, that backtracks over the guarded theorem's evars and ran 45 minutes without finishing. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_gxa_inst.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_gxa_inst.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_gxa_inst.v keeps its donor's comment text) is kept as lib/A/RT_gxa_inst.v writes it. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

@@ -103,7 +103,7 @@ afobj SEGS B ly S W mem p 6 -> length M = 6%nat ->
   aview SEGS (w_H W) mem (p + i) = Some (bv_unsigned (nth (Z.to_nat i) M (Z_to_bv 8 0)))) ->
 SRr SEGS W (cfg_at SEGS A_reac_boxreg_findP regs mem md) (treac_boxreg_find_post regs ly S W mem md r p bs M).
 (* ---- The walk (a Theorem Labs lane, rule 24: a re-walk; the old walk is internal:lib/A/Prog/reac_boxreg_find.v). ----
-   Stops of the code (WALK-PLANS.md section 2): the six iterations of the inlined mac_is_zero (0x816dc .. 0x81718),
+   Stops of the code (a working note, not in this delivery, section 2): the six iterations of the inlined mac_is_zero (0x816dc .. 0x81718),
    each with the shadow check of its MAC byte (the harness's 0x06 shadow byte: the slow path 0x8170c .. 0x81710
    returns to the load; the engine's shadow tokens take it from fnd_SH); then the check of n's shadow at r + 280
    (0 for the whole block) and the scan 0x81740 .. 0x81764, one bcmp call per box i < n. The walk runs the code

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). Addresses of this build written as names of its symbol module, Symbols.Plain. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -9,12 +11,15 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Wor
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import
   Tgt_checksum_fuzzer_asan Tgt_checksum_fuzzer_both.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanAcct.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Notation Src_0_loaded_segments := Src_zlib_checksum_fuzzer_repro_loaded_segments.
-Definition Src_0_top : Z := 0x51000%Z.
+Definition Src_0_top : Z := Symbols.Plain.Seg.top.
 Lemma Src_0_wx_nowrap : wx_segs_nowrap Src_0_loaded_segments.
 Proof. apply wx_segs_nowrap_of_b. vm_compute. reflexivity. Qed.
 Lemma Src_0_segs_below : segs_below_b Src_0_loaded_segments Src_0_top = true.

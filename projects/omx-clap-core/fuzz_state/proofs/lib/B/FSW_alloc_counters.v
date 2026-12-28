@@ -2,7 +2,7 @@
    tfibsegs = lib/B/YB1v.v's AsanUbsan.M.loaded_segments), proving lib/B/FSH_Fn_alloc.v's fuzz_alloc_live_spec,
    fuzz_alloc_peak_spec, fuzz_alloc_peak_reset_spec and fuzz_alloc_fail_spec. None has a frame, a call or an event;
    U, the blocks and the frames pass through.
-   rule 24: proves function fuzz_alloc_live (B 0x82eec), fuzz_alloc_peak (B 0x82ef8), fuzz_alloc_peak_reset (B 0x82f04), fuzz_alloc_fail (B 0x82f18) (reuse search: proof-index on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes + lemma index over 11131 working branches + live working heads; by address on the four release refs / `proof-index fuzz_strdup fuzz_alloc_live fuzz_alloc_peak fuzz_alloc_peak_reset fuzz_alloc_fail own`, `git grep -l -i -e <addr> <ref> -- proofs/omx-clap-core/fuzz_state`). Result: none; written new for image B, porting ALLOC's A proofs.
+   rule 24: proves function fuzz_alloc_live (B 0x82eec), fuzz_alloc_peak (B 0x82ef8), fuzz_alloc_peak_reset (B 0x82f04), fuzz_alloc_fail (B 0x82f18) (reuse search: proof-index on main / working branches + lemma index over 11131 working branches + live working heads; by address on the four release refs / `proof-index fuzz_strdup fuzz_alloc_live fuzz_alloc_peak fuzz_alloc_peak_reset fuzz_alloc_fail own`, `git grep -l -i -e <addr> <ref> -- proofs/omx-clap-core/fuzz_state`). Result: none; written new for image B, porting ALLOC's A proofs.
    Measured code (capstone 5.0.7 on the pinned fuzz_state.asan-ubsan, sha256 5ac5ce09...; 20 words, no RVC; each word is
    re-fetched from tfibsegs by vm_compute below, the F_<addr> lemmas), the same instructions as build A with B's displacements:
    - fuzz_alloc_live (0x82eec) / fuzz_alloc_peak (0x82ef8): `auipc a0, 0x558; ld a0, lo(a0); ret`, lo = -0x42c

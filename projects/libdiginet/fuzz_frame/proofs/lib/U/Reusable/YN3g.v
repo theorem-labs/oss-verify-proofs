@@ -4,7 +4,8 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3g.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN3g.v for libdiginet/fuzz_frame; 4 image values moved to fuzz_frame's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments lift (RomStableK, sys_rob in node_ok); the empty-writev repair); internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -13,12 +14,10 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN3v YH00 YN3f.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN3v. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH00 YN3f.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import RomBase.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -182,8 +181,8 @@ rewrite Hch. cbn [negb].
    where this script wrote the literal [(getr regs 11, 16%nat)]. It reads the length word at
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
-   pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275) --
-   read_u64_ms then word_add_BV (YP0n.v:1016). iovec_entry_accesses has read_iovec_entry's
+   pair read_iovec_entry_of's own proof uses on the same two reads --
+   read_u64_ms then word_add_BV. iovec_entry_accesses has read_iovec_entry's
    shape, outer match on a+8 and inner on a, so the ledger reduces to the literal. *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }

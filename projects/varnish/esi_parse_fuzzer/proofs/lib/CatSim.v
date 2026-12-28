@@ -1,5 +1,7 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the three vDSO step arms, the start state built from the launch input ProcInput and mmap base, the m_channel_reader premise of the fd 1 and channel writes with the SIGPIPE kill when the channel has no reader, and the access_ok range of each write). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -56,7 +58,7 @@ Proof.
   intros i m Hno. apply (proj2 (syscall_spec_exit i m _ Hno)).
   unfold exit_spec, set_halted, ret_only, modify, bind, pure. cbn.
   eexists tt, (with_halted (bv_and (in_arg i 0) (Z_to_bv 64 255)) m),
-    [], []. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    [], []. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -69,7 +71,7 @@ Proof.
   intros i m eff m' evs Hno Hspec.
   apply (proj1 (syscall_spec_exit i m _ Hno)) in Hspec.
   unfold exit_spec, set_halted, ret_only, modify, bind, pure in Hspec. cbn in Hspec.
-  sys_destruct. rewrite app_nil_l in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence.
+  sys_destruct. rewrite app_nil_l in *. OSSVerify.Common.Lib.AndN.rsplit; congruence.
 Qed.
 
 (* [comment removed for export] *)

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the CONFIG_RSEQ flag in the plan statements; the bound on the plan's first fresh variable is 13 (was 11); the start-up invariant's reserved ledger is the image's reservations plus the launch's vDSO pair (a bounded list of extra intervals, the pair's membership, and every tracked mapping apart from the whole ledger); the stdout reader. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -1511,7 +1513,7 @@ Ltac sc_auto extra :=
   first [ lia
         | sc_store
         | extra
-        | match goal with |- _ /\ _ => OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [lia | sc_store | extra] end
+        | match goal with |- _ /\ _ => OSSVerify.Common.Lib.AndN.rsplit; first [lia | sc_store | extra] end
         | idtac ].
 
 (* [comment removed for export] *)
@@ -3647,7 +3649,7 @@ Lemma fresh_ok_parts : forall cs, fresh_ok nx0 cs = true ->
 Proof.
   intros cs H. unfold fresh_ok in H.
   repeat match type of H with (_ && _)%bool = true => apply andb_prop in H as [H ?X] end.
-  apply Nat.leb_le in X. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption.
+  apply Nat.leb_le in X. OSSVerify.Common.Lib.AndN.rsplit; try assumption.
   unfold pairs_vars_lt in *. rewrite forallb_app. apply andb_true_intro. split; assumption.
 Qed.
 
@@ -3719,7 +3721,7 @@ Proof.
   cbn [fd_vars_lt] in Hv. apply andb_prop in Hv as [Hl Ho].
   destruct H as [p [c (H1 & H2 & H3 & H4 & H5)]]. exists p, c.
   unfold uE in *. rewrite <- (edenot_agree' b E E' _ Hag Hl), <- (edenot_agree' b E E' _ Hag Ho).
-  destruct Hag as [_ Heb]. rewrite <- Heb. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  destruct Hag as [_ Heb]. rewrite <- Heb. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 
 (* [comment removed for export] *)
@@ -4857,7 +4859,7 @@ Proof.
   repeat match type of Hc with (_ && _)%bool = true => apply andb_prop in Hc as [Hc ?X] end.
   apply Nat.leb_le in X12. apply Nat.ltb_lt in X11.
   destruct (s_log (a_ss inv)); [|discriminate]. apply Nat.eqb_eq in X7.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; reflexivity.
+  OSSVerify.Common.Lib.AndN.rsplit; try assumption; reflexivity.
 Qed.
 
 Lemma pc_inst : forall inv J e, pc (inst inv J e) = pc inv.
@@ -5601,7 +5603,7 @@ Section RenameCS.
     intros E f model Hv H. destruct f as [|k len off|]; try exact H.
     apply andb_prop in Hv as [Hl Ho]. cbn [frename].
     destruct H as [p [c (H1 & H2 & H3 & H4 & H5)]]. exists p, c.
-    rewrite !(uE_rename E) by assumption. rewrite !(ER E) by assumption. rewrite eb_ren. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    rewrite !(uE_rename E) by assumption. rewrite !(ER E) by assumption. rewrite eb_ren. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   #[using="ER Hm Hgb gb Hbw Hfw m SINV_agree argH_agree NX0_spb' nx0"] Lemma cs_ok_rename : forall E cs R FULL model nx,

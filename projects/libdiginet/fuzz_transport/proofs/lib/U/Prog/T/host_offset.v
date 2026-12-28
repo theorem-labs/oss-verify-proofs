@@ -6,7 +6,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec 
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TWorldLemmas TWorldMem TImg TSess0 TCb.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import bcmp_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract host_offset_c.
 Import ListNotations.

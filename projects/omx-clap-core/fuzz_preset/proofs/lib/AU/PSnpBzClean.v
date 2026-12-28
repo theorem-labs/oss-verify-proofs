@@ -16,7 +16,7 @@
    The step-level proof follows lib/Reusable/YK04.v (step_accesses_restrict for the lazy-page hidden set), with the
    read side by value agreement (`ragree`) instead of avoidance.  Entry point: srr_of_clean_bz; post side:
    clean_window; premise side: mem_inv_clean, bytes_at_clean, ro_cells_clean, stk_clean, chk_ok_clean. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset image A (route (a) P2, ASan's printf_common over ARx; parent c-libc-stdio 13:0xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_clean.v: module paths fuzz_manifest -> fuzz_preset, lib/A/Bz -> lib/A/PSnpBz (the Bz files relocated to image A by c-asan's alreloc), FM glue modules -> their PSnp twins; rom_eq_of_views and the four items over FMH_Base's rom_viewN / rom_viewO (mrd_clean_views, srr_of_clean_bz, bz_run_clean, lib_run_clean) are replaced by rom_eq_of_consts over PSnpShared.consts_view; Section w (rt_post_ro_win_clean over AR_laws) is left out, unreached by the printf_common contract. No numeral changes. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (route (a) P2, ASan's printf_common over ARx; parent a Theorem Labs lane 13:0xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_clean.v: module paths fuzz_manifest -> fuzz_preset, lib/A/Bz -> lib/A/PSnpBz (the Bz files relocated to image A by a Theorem Labs lane's alreloc), FM glue modules -> their PSnp twins; rom_eq_of_views and the four items over FMH_Base's rom_viewN / rom_viewO (mrd_clean_views, srr_of_clean_bz, bz_run_clean, lib_run_clean) are replaced by rom_eq_of_consts over PSnpShared.consts_view; Section w (rt_post_ro_win_clean over AR_laws) is left out, unreached by the printf_common contract. No numeral changes. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpBzClean.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): module paths lib/A/PSnpBz -> lib/AU/PSnpBz (alreloc's image-B relocation), the image-A core A<x> -> image B's Y<x> (lib/Reusable), lib/A/Img0 -> lib/B/Img0, the PSnp glue lib/A -> lib/AU. Sentences above that name image A describe the A twin. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
@@ -497,7 +497,7 @@ Proof.
 Qed.
 
 (* the read-only image as the image, from the contracts' consts_view (PSnpShared.v) over ranges that cover every
-   read-only byte (in place of port-fm's rom_eq_of_views over FMH_Base's rom_viewN / rom_viewO, not restated here) *)
+   read-only byte (in place of a Theorem Labs lane's rom_eq_of_views over FMH_Base's rom_viewN / rom_viewO, not restated here) *)
 Lemma rom_eq_of_consts : forall (W : world tfibsegs) mem (cr : list (Z * Z)),
   PSnpShared.consts_view tfibsegs W mem cr -> (forall a, in_rom tfibsegs a -> Exists (in_zr a) cr) ->
   rom_eq (mrestrict (w_H W) mem).

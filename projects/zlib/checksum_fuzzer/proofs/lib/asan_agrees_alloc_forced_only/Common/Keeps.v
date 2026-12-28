@@ -1,15 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 22 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree Nodes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Exec ITree Nodes.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio Driver PState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Fixpoint tall {R} (P : R -> Prop) (t : itree node (exc R)) : Prop :=
   match t with
   | Ret Unr => True
@@ -49,31 +58,32 @@ Section Keeps.
   Definition keeps {A} (c : M A) : Prop := forall s : St, tall (fun p => f (snd p) = f s) (c s).
 
   Lemma keeps_ret : forall {A} (a : A), keeps (mret a).
-  Proof. intros A a s. reflexivity. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros A a s. reflexivity. Qed.
   Lemma keeps_unr : forall {A}, keeps (munr (A:=A)).
-  Proof. intros A s. exact I. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros A s. exact I. Qed.
   Lemma keeps_get : keeps mget.
-  Proof. intros s. reflexivity. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros s. reflexivity. Qed.
   Lemma keeps_upd : forall g, (forall s, f (g s) = f s) -> keeps (mupd g).
-  Proof. intros g Hg s. cbn. apply Hg. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros g Hg s. cbn. apply Hg. Qed.
   Lemma keeps_sys : forall {A} n (dec : resp -> option A), keeps (msys n dec).
-  Proof. intros A n dec s. cbn. intros rsp. destruct (dec rsp); cbn; [reflexivity| exact I]. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros A n dec s. cbn. intros rsp. destruct (dec rsp); cbn;
+    [reflexivity| exact I]. Qed.
   Lemma keeps_bind : forall {A C} (m : M A) (k : A -> M C), keeps m -> (forall a, keeps (k a)) -> keeps (mbind m k).
-  Proof.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]).
     intros A C m k Hm Hk s. unfold mbind. eapply tall_ebind; [apply Hm|]. cbn. intros [a s1] E. cbn in E.
     eapply tall_mono; [apply Hk|]. cbn. intros [c s2] E2. cbn in E2 |- *. congruence.
   Qed.
   Lemma keeps_getk : forall {C} (k : St -> M C), (forall s0, keeps (k s0)) -> keeps (mbind mget k).
-  Proof. intros C k Hk s. unfold mbind, mget. cbn. apply Hk. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros C k Hk s. unfold mbind, mget. cbn. apply Hk. Qed.
   Lemma keeps_loop : forall {X R} fuel (body : X -> M (X + R)), (forall x, keeps (body x)) -> forall x, keeps (mloop fuel body x).
-  Proof.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]).
     induction fuel as [|fuel IH]; intros body HB x; cbn; [apply keeps_unr|].
     apply keeps_bind; [apply HB|]. intros [x'|r]; [apply IH; exact HB| apply keeps_ret].
   Qed.
   Lemma keeps_if : forall {A} (b : bool) (m1 m2 : M A), keeps m1 -> keeps m2 -> keeps (if b then m1 else m2).
-  Proof. intros A [|] m1 m2 H1 H2; assumption. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros A [|] m1 m2 H1 H2; assumption. Qed.
   Lemma keeps_when : forall (b : bool) (m1 : M unit), keeps m1 -> keeps (mwhen b m1).
-  Proof. intros [|] m1 H1; [exact H1| apply keeps_ret]. Qed.
+  Proof using St B f. ltac2:(PinC.pin_clear [@St; @B; @f]). intros [|] m1 H1; [exact H1| apply keeps_ret]. Qed.
 End Keeps.
 Arguments keeps {St B} f {A} c.
 
@@ -104,29 +114,37 @@ Section StdoutKeeps.
   Hypothesis FSO : forall v s, f (set_so_ps v s) = f s.
 
   Lemma upd_so_k : forall g, keeps f (upd_so ps_so set_so_ps g).
-  Proof. intros g. unfold upd_so. apply keeps_upd. intros s. apply FSO. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). intros g. unfold upd_so. apply keeps_upd. intros s. apply
+    FSO. Qed.
   Lemma rd_so_k : keeps f (rd_so (St:=PState) ps_so).
-  Proof. unfold rd_so. keeps_tac. Qed.
+  Proof using B f. ltac2:(PinC.pin_clear [@B; @f]). unfold rd_so. keeps_tac. Qed.
   Lemma stdio_write_loop_k : forall fuel fd iov, keeps f (stdio_write_loop (St:=PState) fuel fd iov).
-  Proof. induction fuel as [|fuel IH]; intros fd iov; cbn; keeps_tac. Qed.
+  Proof using B f. ltac2:(PinC.pin_clear [@B; @f]). induction fuel as [|fuel IH]; intros fd iov; cbn; keeps_tac. Qed.
   Lemma stdio_write_k : forall fd buf s, keeps f (stdio_write (St:=PState) fd buf s).
-  Proof. intros fd buf s. unfold stdio_write. pose proof stdio_write_loop_k. keeps_tac. Qed.
+  Proof using B f. ltac2:(PinC.pin_clear [@B; @f]). intros fd buf s. unfold stdio_write. pose proof stdio_write_loop_k.
+    keeps_tac. Qed.
   Lemma stdout_stdio_write_k : forall s, keeps f (stdout_stdio_write ps_so set_so_ps s).
-  Proof. intros s. unfold stdout_stdio_write. pose proof rd_so_k. pose proof upd_so_k. pose proof stdio_write_k. keeps_tac. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). intros s. unfold stdout_stdio_write. pose proof rd_so_k.
+    pose proof upd_so_k. pose proof stdio_write_k. keeps_tac. Qed.
   Lemma stdout_writefn_k : forall s, keeps f (stdout_writefn ps_so set_so_ps s).
-  Proof. intros s. unfold stdout_writefn. pose proof rd_so_k. pose proof upd_so_k. pose proof stdout_stdio_write_k. keeps_tac. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). intros s. unfold stdout_writefn. pose proof rd_so_k. pose
+    proof upd_so_k. pose proof stdout_stdio_write_k. keeps_tac. Qed.
   Lemma stdout_towrite_k : keeps f (stdout_towrite ps_so set_so_ps).
-  Proof. unfold stdout_towrite. apply upd_so_k. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). unfold stdout_towrite. apply upd_so_k. Qed.
   Lemma stdout_fwritex_k : forall s, keeps f (stdout_fwritex ps_so set_so_ps s).
-  Proof. intros s. unfold stdout_fwritex. pose proof rd_so_k. pose proof upd_so_k. pose proof stdout_writefn_k. pose proof stdout_towrite_k. keeps_tac. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). intros s. unfold stdout_fwritex. pose proof rd_so_k. pose
+    proof upd_so_k. pose proof stdout_writefn_k. pose proof stdout_towrite_k. keeps_tac. Qed.
   Lemma out_pieces_k : forall ps, keeps f (out_pieces ps_so set_so_ps ps).
-  Proof. induction ps as [|p ps IH]; cbn; [apply keeps_ret|]. pose proof stdout_fwritex_k. keeps_tac. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). induction ps as [|p ps IH]; cbn; [apply keeps_ret|]. pose
+    proof stdout_fwritex_k. keeps_tac. Qed.
   Lemma stdout_vprintf_k : forall ps, keeps f (stdout_vprintf ps_so set_so_ps ps).
-  Proof. intros ps. unfold stdout_vprintf. pose proof stdout_towrite_k. pose proof out_pieces_k. keeps_tac. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). intros ps. unfold stdout_vprintf. pose proof
+    stdout_towrite_k. pose proof out_pieces_k. keeps_tac. Qed.
   Lemma s_emit_k : forall v, keeps f (s_emit ps_so set_so_ps v).
-  Proof. intros v. unfold s_emit. apply stdout_vprintf_k. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). intros v. unfold s_emit. apply stdout_vprintf_k. Qed.
   Lemma stdout_exit_flush_k : keeps f (stdout_exit_flush ps_so set_so_ps).
-  Proof. unfold stdout_exit_flush. pose proof rd_so_k. pose proof stdout_writefn_k. keeps_tac. Qed.
+  Proof using B f FSO. ltac2:(PinC.pin_clear [@B; @f; @FSO]). unfold stdout_exit_flush. pose proof rd_so_k. pose proof
+    stdout_writefn_k. keeps_tac. Qed.
 End StdoutKeeps.
 
 Lemma s_emit_heap : forall v, keeps ps_heap (s_emit ps_so set_so_ps v).

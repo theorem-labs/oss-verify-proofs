@@ -59,7 +59,7 @@
    lib/U/Prog/CF/tx_value_c.v, none a walk; proof-index tx_value (index v6 built 10:50:20Z, cold-heads index
    12:04:23Z): 0 released lemmas at image A', its released hits the plain / UBSan walks of other images, its unreleased
    hits image files, the B' walk lib/B/Prog/BTxValue.v and ttx_value_specX texts / premises, none a walk of tx_value at
-   A' 1be0f53d96cb; git grep -F -l over origin/ossv/recipes and origin/main, scoped to fuzz_preset's proofs: 0 files
+   A' 1be0f53d96cb; git grep -F -l over a working branch and origin/main, scoped to fuzz_preset's proofs: 0 files
    for tx_value_A_holds and ATxValue). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

@@ -8,10 +8,10 @@
    of check_reject_clean (merged fuzz_preset.c:538-555, signature unchanged) against the tcheck_reject_clean_specX
    (lib/A/PRH_FnCheck.v:537, blob 9ecd8eb167c6 = the kit of record; the text block is byte-identical
    to's PRH_FnCheck.v:479, blob 4cb899514e6c, which this walk was first proved against).
-   rule 24: proves function check_reject_clean (ported: h-hpreset-7's Wcheck_reject_clean.v,
+   rule 24: proves function check_reject_clean (ported: a Theorem Labs lane's Wcheck_reject_clean.v,
     old pin 0x82060; no #102 copy exists).
    The #102 body (A' 0x82110 = Crc102Syms.A102_check_reject_clean, 20 instructions, frame 16; listing
-   h-hreply-s5-rf's check_reject_clean.fuzz_preset.asan102.s) is the donor's
+   a Theorem Labs lane's check_reject_clean.fuzz_preset.asan102.s) is the donor's
    instruction for instruction, moved by +0xb0; only the pc-relative fields differ. Its arms; every abort arm is the
    shared tail at pi_abort F_check_reject_clean = 0x82158 (`jal __asan_handle_no_return`, then `jal abort`):
      0x8211c `beqz a0`              the 64-bit a0 (rc, an int, sign-extended) is 0                 -> abort
@@ -127,16 +127,16 @@ Context {RL : PrhRoomLive}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world pa_segs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
-(* the allocator's laws (YCbqG.v AR_laws_x; at ARcf /\ xs_placed_cf, YGcallcf.v AR_laws_x_xs of h-mani-a8's
+(* the allocator's laws (YCbqG.v AR_laws_x; at ARcf /\ xs_placed_cf, YGcallcf.v AR_laws_x_xs of a Theorem Labs lane's
    YG0lawscf.v AR_laws_ok_cf) *)
 Hypothesis LAWS : AR_laws_x pa_segs B ARx cf_head.
 (* the image facts (Crc102Kit.v; PROVED at PI_prog_A by Crc102InstA.v c102_img_A) *)
 Hypothesis IMG : c102_img PA.
 (* CALLEE: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:265 abcmp_realizes_xm) at the listing's
-   __wrap_bcmp; owner: the bcmp realizer's lane, c-libc-stdio (its po_memcmp_cf row with the nested bcmp row,
+   __wrap_bcmp; owner: the bcmp realizer's lane, a Theorem Labs lane (its po_memcmp_cf row with the nested bcmp row,
    Reusable/YGcallCmp.v:3-6) *)
 Hypothesis BCMP : YGcallMxmn.abcmp_realizes_xm pa_segs B ARx (pa_sigma AS___wrap_bcmp).
-(* CALLEE: K0's text of fuzz_alloc_live (PRH_FnAlloc.v:71; its A' walk is h-w6rep-2's relocation) *)
+(* CALLEE: K0's text of fuzz_alloc_live (PRH_FnAlloc.v:71; its A' walk is a Theorem Labs lane's relocation) *)
 Hypothesis LIVE : tfuzz_alloc_live_specX (PI := prh_img_A) B ARx SK.
 (* `static const struct pj empty` (A' 0x20fc0, 56 bytes; the Check part's C-RO): asyms facts of the image, each PROVED at
    image A's asyms TfibB in Crc102InstA.v (over the generated AF0m.v tables): one whole range of as_zero_shadow, no

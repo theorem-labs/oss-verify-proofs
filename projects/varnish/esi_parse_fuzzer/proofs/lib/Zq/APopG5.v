@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -57,7 +59,7 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -65,7 +67,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@G; @Ha; @LKS; @UMS; @FAM; @Hi__; @Ha'; @D; @U1; @F1'; @SG; @Hi; @Gt; @BX; @BZ; @LK; @RB'; @HR; @Hc'; @Pthr; @H; @B; @THF; @CR; @RB; @G15; @G18; @T6; @Pctx; @Hc; @HCR; @Hx; @I6; @NC; @H1; @NEc; @CSR; @H0; @CE'; @CE; @S; @B1; @Gt'; @B2; @L; @LEN; @LT; @GE; @NZ; @Hk; @Eau; @N2; @RSB; @G7; @G8; @Erb; @OK; @T1; @SN; @H2; @BB; @He1; @Hj; @Hd; @Eks; @Et; @HB6; @A5; @A1; @N1; @F1; @SPR; @G9; @G11; @G3; @G4; @B3; @S1; @S2; @HB; @Hz; @E1; @E2; @NT; @RES; @B5; @NS2; @RG; @Hcz; @E0; @He3; @He2; @PthrC; @PctxC; @Hc''; @Hn; @Emu; @Ecs; @Ens; @Et2])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Ltac hot_lia_full := OSSVerify.Common.Lib.LiaSec.lia_sec.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 
@@ -149,7 +151,7 @@ Context {Clg : Ceiling}.
     assert (U8 : ums mod 8 = 0) by (apply (mod0_down _ kUserMapSize 8); [exists 32768; reflexivity| exact U2]).
     assert (F8 : fam mod 8 = 0) by (apply (mod0_down _ kFreeArrayMapSize 8); [exists 32768; reflexivity| exact F2']).
     unfold region_beg in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; try lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption; try lia.
     all: clear - U3 AUC CSR; Zify.zify; xlia zchecker.   (* [comment removed for export] *)
   Qed.
   #[using="AI md m"] Lemma GEOP : aobj thr 4096 /\ aobj n0 kDepotNodesBlock /\ aobj f0 kStackStoreBlockBytes.
@@ -184,7 +186,7 @@ Context {Clg : Ceiling}.
     { rewrite Erb at 1. replace (8 * (rb / 8) + 3758096384) with (8 * (rb / 8 + 469762048) + 0) by lia. rewrite DA. change (0 / 8) with 0. lia. }
     rewrite E1, E2, E3, E4, E5.
     (* [comment removed for export] *)
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [ assumption | clear - Erb G3 G4 G7 G8 CE; lia | lia ].
+    OSSVerify.Common.Lib.AndN.and_splits; first [ assumption | clear - Erb G3 G4 G7 G8 CE; lia | lia ].
   Qed.
 
   (* [comment removed for export] *)
@@ -201,7 +203,7 @@ Context {Clg : Ceiling}.
     outside W a.
   Proof.
     intros a X1 X2 X3 X4 X5 X6 X7 X7b X8 X9 X10 X11 X12. unfold pop_W. cbn [app outside].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
   (* [comment removed for export] *)
   Ltac wsolve Ha G SG Gt := apply W_shape;
@@ -814,8 +816,8 @@ From Stdlib Require Import FunctionalExtensionality Classical_Prop.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Lia.lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Stdlib.omega.PreOmega.Z.euclidean_division_equations_cleanup; xlia Stdlib.micromega.Lia.zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Lia.lia ::= first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Stdlib.omega.PreOmega.Z.euclidean_division_equations_cleanup; xlia Stdlib.micromega.Lia.zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -921,7 +923,7 @@ Context {Clg : Ceiling}.
   Lemma frame_grow_refill : frame_ok LPA O O' hi win nowhere NB v v'.
   Proof.
     destruct RF as (F1 & F2 & F3 & F4 & F5 & F6 & F7). unfold frame_ok.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - intros a Ha NO NO' NW NE NV NN. destruct (classic (Og a)) as [Hg|Ng].
       + destruct (G_new a Ha Hg NO) as [VN _]. destruct (F6 a Ha Hg NO') as [X|X]; [exfalso; exact (NN X)|]. rewrite X, VN. reflexivity.
       + rewrite (F1 a Ha Ng NO' NW NE NV NN). exact (G_agree a Ha Ng NW).
@@ -961,10 +963,10 @@ End APopG4.
 
    (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -973,7 +975,7 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -1048,7 +1050,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((wfR A W)) as dR_1; dand3 dR_1 as WR _ _ | destruct (wfR A W) as (WR & _ & _) ]). (first [ pose proof ((WR c CR)) as dR_2; dand7 dR_2 as A1 A2 A3 A4 A5 A6 _ | destruct (WR c CR) as (A1 & A2 & A3 & A4 & A5 & A6 & _) ]).
     pose proof (region_piece_bounds A c W CR) as RB. cbv zeta in RB. destruct RB as (_ & _ & _ & _ & _ & _ & _ & _ & R9 & _).
     assert (RB64 : rb mod 64 = 0) by (apply (mod0_down _ 0x10000 64); [exists 1024; reflexivity| exact R9]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit.
+    OSSVerify.Common.Lib.AndN.rsplit.
     - exact RB64.
     - rewrite Zplus_mod, RB64. replace (kFreeArrayOffset mod 64) with 0 by reflexivity. reflexivity.
     - apply (mod0_down _ kUserMapSize 64); [exists 4096; reflexivity| exact A3].
@@ -1071,10 +1073,10 @@ Context {Clg : Ceiling}.
     assert (M3' : (mu + ums) mod 64 = 0) by (rewrite Zplus_mod, M3, M5; reflexivity).
     assert (M4' : (mfa + fam) mod 64 = 0) by (rewrite Zplus_mod, M4, M6; reflexivity).
     destruct Hin as [[E NZ]|[[E NZ]|[[E NZ]|[E NZ]]]].
-    - injection E as -> ->. left. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact NZ| lia].
-    - rewrite (shadow_region_aligned _ _ M1 M3' ltac:(lia)) in E. injection E as -> ->. right; left. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact NZ| lia].
-    - injection E as -> ->. right; right; left. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact NZ| lia].
-    - unfold free_array_beg in E |- *. rewrite (shadow_region_aligned _ _ M2 M4' ltac:(lia)) in E. injection E as -> ->. right; right; right. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact NZ| lia].
+    - injection E as -> ->. left. OSSVerify.Common.Lib.AndN.rsplit; first [exact NZ| lia].
+    - rewrite (shadow_region_aligned _ _ M1 M3' ltac:(lia)) in E. injection E as -> ->. right; left. OSSVerify.Common.Lib.AndN.rsplit; first [exact NZ| lia].
+    - injection E as -> ->. right; right; left. OSSVerify.Common.Lib.AndN.rsplit; first [exact NZ| lia].
+    - unfold free_array_beg in E |- *. rewrite (shadow_region_aligned _ _ M2 M4' ltac:(lia)) in E. injection E as -> ->. right; right; right. OSSVerify.Common.Lib.AndN.rsplit; first [exact NZ| lia].
   Qed.
   (* [comment removed for export] *)
   #[using="FAM UMS CR W fam ums"] Lemma old_has : (mu <> 0 -> In (rb, rb + mu) (pa_hull A) /\ In (sh rb, sh rb + mu / 8) (pa_hull A)) /\
@@ -1349,7 +1351,7 @@ Context {Clg : Ceiling}.
     outside (pop_W slo shi thr E R fa nf nc rb mu ums mfa fam (a_cache_inited A)) a.
   Proof.
     intros slo shi a NW NO. unfold pop_W. cbn [outside app]. pose proof (proj1 NC) as N0.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; try exact NW; intros X; apply NO.
+    OSSVerify.Common.Lib.AndN.and_splits; try exact I; try exact NW; intros X; apply NO.
     - apply Rpage_owned. clear - X. lia.
     - apply Rpage_owned. clear - X. lia.
     - apply Rpage_owned. clear - X. lia.

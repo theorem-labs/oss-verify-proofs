@@ -12,7 +12,7 @@
    (kind: bridge lemma between existing contract forms).
    ASTRNDUP_x_kf_rh is CfRStrndup.v's ASTRNDUP_x_kf (W_journal_x.v astrndup_cf_rule_c_x at top_x's instance and the
    strndup pc of the listing) lifted to R := wle' segs RZ_cf by CfRBridgeRulesRhB.astrndup_cf_rule_c_xR_lift_xs over
-   YGcallcf's ARxs (strndup crosses no re-hide; top_x's ARX lies in ARxs, CfRBridgeRulesRhTopB.ARX_in_xs_rh). At CfF1's A
+   YGcallcf's ARxs (strndup crosses no re-hide; top_x's ARX lies in ARxs, CfRBridgeRulesRhTopB.ARX_in_xs_rh). At a Theorem Labs lane's A
    rule fit (fu2-mp): Section TOPK_rh is CfRBridgeRulesB.v Section TOPK's header verbatim (top_x's ARX
    with arodata_ok_cf on the memory, MT_ok, HRS, HER), as CfRBridgeRulesRhTopB.v's.
    Stated against the names of CfRStrndup.v and CfRBridgeRulesRhTopB.v (through it, CfRBridgeRulesB.v). Numeral 0x42810

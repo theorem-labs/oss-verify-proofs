@@ -39,7 +39,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YF0m CfImgB YD1ycf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFgi YD20 YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YF0x DGbase ImgBaseDG DGgm DGgi DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YF0x B.DGbase A.ImgBaseDG B.DGgm B.DGgi B.DGif0.
 Open Scope Z_scope.
 
 (* Image B's CfImg for the texts below, as B/CfRBridgeRulesB.v:582 takes it. *)

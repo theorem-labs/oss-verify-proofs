@@ -5,7 +5,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec 
   Bytes Arr ZBridge Image.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec DgnLib.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TWorldLemmas TImg TWorldMem TSess0 TCb TSess.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import bcmp_c diginet_frame_parse_c
   diginet_mac_is_digidesign_c.

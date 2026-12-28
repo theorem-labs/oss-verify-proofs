@@ -1,7 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; Proof using lines that clear unused section variables on 3 section lemmas;
+   aexit_prefix_spec proved by one exact of the ASan top aexit_top of exit's walks (zshared/P5w.v) over this build's
+   names; addresses that Symbols.v names written as those names; in aexit_spec, the range side goal of ret_pc_even, with
+   no variable and no evar, closed by a boolean computation over its numerals, not by lia. *)
+(* Modified by Theorem Labs, 2026-12: 16 Local redefinitions of tactics from Stdlib's Zify and from
+   asan_agrees_alloc_forced_only's Lib/Step.v, Lib/ZBridge.v, Lib/ZifyLit.v and LibA/StepF.v, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: a qualified name of a module of another merged file starts with that file's name;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -13,6 +22,25 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Asa
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AF_atexit.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StrwF SysStepF.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared Require CodeAt P5w.
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac R.
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= mem_after_store_opt_of_tac.
+Local Ltac solve_load ::= solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::= step_core_of_stepfast segs R F pc fc rv
+  m ro.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_of_tac segs m a bs.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= zstep_of_stepfast.
+Local Ltac zs_idioms ::= SFModel.zs_idioms_sf.
+Local Ltac zs_wrap e ::= zs_wrap_land e.
+Local Ltac zify_pre_extra ::= atop_facts.
+Local Ltac StepF.step_core segs RNG R F pc fc rv m ro ::= step_core_of_stepf segs RNG R F pc fc rv m ro.
+Local Ltac StepF.zstep ::= zstep_of_stepf.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,13 +48,18 @@ Open Scope Z_scope.
 Import ITree.Exc.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Notation mem := (word -> option byte).
 
 Section CANSEC1. Context {rc : runConstT}.
-Definition RSTDIN : Z := 0x9df18.
+Definition RSTDIN : Z := Symbols.Asan.Sec.s_data_p2a98.
 Definition stdin_cells : list cell :=
-  [C4 (Z_to_bv 64 9); C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 0x8e668); C8 z64; C8 z64; C8 z64; C8 z64;
-   C8 (Z_to_bv 64 0x8e694); C8 z64; C8 (Z_to_bv 64 0x8e7ac); C8 (Z_to_bv 64 0x5f54a8); C8 (Z_to_bv 64 1024); C8 z64; C8 z64;
+  [C4 (Z_to_bv 64 9); C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 Symbols.Asan.s___stdio_close); C8 z64; C8 z64;
+   C8 z64; C8 z64; C8 (Z_to_bv 64 Symbols.Asan.s___stdio_read); C8 z64;
+   C8 (Z_to_bv 64 Symbols.Asan.s___stdio_seek); C8 (Z_to_bv 64 0x5f54a8); C8 (Z_to_bv 64 1024); C8 z64; C8 z64;
    C4 z64; C4 z64; C8 z64; C4 z64; C4 (Z_to_bv 64 0xffffffff)].
 
 Section StdioExitStatement2.
@@ -36,12 +69,12 @@ Section StdioExitStatement2.
            (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (lo : Z) (s : St) (guard : word)
            (cdt thr sec : byte) (tm1 : word),
       stk asegs m lo (bv_unsigned sp) ->
-      rw_cells asegs m 0x5f4c20 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
-      rw_cells asegs m 0x5f5088 [C8 z64] ->
-      rw_cells asegs m 0x9e000 [C8 (Z_to_bv 64 RSTDIN)] ->
+      rw_cells asegs m Symbols.Asan.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
+      rw_cells asegs m Symbols.Asan.Sec.s_bss_p556d48 [C8 z64] ->
+      rw_cells asegs m Symbols.Asan.s___stdin_used [C8 (Z_to_bv 64 RSTDIN)] ->
       rw_cells asegs m RSTDIN stdin_cells ->
-      rw_cells asegs m 0x9df10 [C8 (Z_to_bv 64 RSTDOUT)] ->
-      rw_cells asegs m 0x9de20 [C8 (Z_to_bv 64 RSTDERR)] ->
+      rw_cells asegs m Symbols.Asan.s___stdout_used [C8 (Z_to_bv 64 RSTDOUT)] ->
+      rw_cells asegs m Symbols.Asan.s___stderr_used [C8 (Z_to_bv 64 RSTDERR)] ->
       stdout_file m (get_so s) -> stderr_file m ->
       rw_cells asegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] -> rw_cells asegs m ssp_guard [C8 guard] ->
       mem_inv asegs m ->
@@ -52,7 +85,7 @@ Section StdioExitStatement2.
       implAM RNG (stdout_exit_flush get_so set_so) s
             (stdio_exit_post set_so ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo guard m s)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x8ed94) fc None m (seg_rom asegs)).
+                F (Z_to_bv 64 Symbols.Asan.s___stdio_exit) fc None m (seg_rom asegs)).
 End StdioExitStatement2.
 
 End CANSEC1.
@@ -83,8 +116,8 @@ Lemma a_Exit_specM : forall {St : Type} RNG (s : St) (code : Z) (Q : Empty_set -
   a0 = Z_to_bv 64 code ->
   implAM RNG (msys (NExit code) dec_exit) s Q
        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0x89074) fc None m (seg_rom asegs)).
-Proof.
+           F (Z_to_bv 64 Symbols.Asan.s__Exit) fc None m (seg_rom asegs)).
+Proof using . ltac2:(PinC.pin_clear []).
   intros until m. intros MI ->.
   apply implAM_sys; [exact I|]. do 2 zstep. step_ecall.
   split; [ at_nodeA_solve | intros rsp a H; cbn in H; discriminate H ].
@@ -92,14 +125,17 @@ Qed.
 
 Definition MDTOR_DEPTH : Z := 1024.
 Definition MDTOR_W : list (Z * Z) :=
-  [(0x9e340, 0x9e348); (0x9f2b0, 0x9f2b8); (0x7fffc1a0, 0x7fffc204); (0x7fffc20c, 0x7fffc540); (0x8000bc06, 0x8000bc66)]%Z.
+  [(Symbols.Asan.s____asan_globals_registered, 0x9e348); (Symbols.Asan.Sec.s_bss_pf70, 0x9f2b8);
+   (0x7fffc1a0, 0x7fffc204); (0x7fffc20c, 0x7fffc540); (0x8000bc06, 0x8000bc66)]%Z.
 
 Definition module_dtor_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (lo : Z) (m : mem) : machine_state -> Prop :=
   fun ms' => exists (t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (m' : mem),
     ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
              F (ret_pc ra) fc None m' (seg_rom asegs)
-    /\ munch [(bv_unsigned sp - 1024, bv_unsigned sp); (0x9e340, 0x9e348); (0x9f2b0, 0x9f2b8); (0x7fffc1a0, 0x7fffc204); (0x7fffc20c, 0x7fffc540); (0x8000bc06, 0x8000bc66)]%Z m m'
+    /\ munch [(bv_unsigned sp - 1024, bv_unsigned sp); (Symbols.Asan.s____asan_globals_registered, 0x9e348);
+              (Symbols.Asan.Sec.s_bss_pf70, 0x9f2b8); (0x7fffc1a0, 0x7fffc204); (0x7fffc20c, 0x7fffc540);
+              (0x8000bc06, 0x8000bc66)]%Z m m'
     /\ wmono asegs m m' /\ mem_inv asegs m'
     /\ stk asegs m' lo (bv_unsigned sp).
 
@@ -112,10 +148,11 @@ Definition module_dtor_stmt (PRE : mem -> Prop) : Prop :=
     rng RNG lo (bv_unsigned sp - lo) -> rng_aimg RNG -> Forall (fun iv => rng RNG (fst iv) (snd iv - fst iv)) MDTOR_W ->
     evtF asegs RNG (module_dtor_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo m)
          (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (Z_to_bv 64 0x80924) fc None m (seg_rom asegs)).
+             F (Z_to_bv 64 Symbols.Asan.s_asan_module_dtor) fc None m (seg_rom asegs)).
 
 Definition AEXIT_W1 (sp : Z) : list (Z * Z) :=
-  [(sp - 48 - MDTOR_DEPTH, sp); (0x5f4c00, 0x5f4c04); (0x5f49e0, 0x5f49f8); (0x9e390, 0x9e391)]%Z.
+  [(sp - 48 - MDTOR_DEPTH, sp); (Symbols.Asan.s_exit_exit_lock, 0x5f4c04); (Symbols.Asan.s_finished_atexit, 0x5f49f8);
+   (Symbols.Asan.s___do_fini___finalized, 0x9e391)]%Z.
 Definition AEXIT_W (sp : Z) : list (Z * Z) := AEXIT_W1 sp ++ MDTOR_W.
 
 Definition aexit_prefix_post (sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -123,15 +160,17 @@ Definition aexit_prefix_post (sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word
   fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
     ms' = MS (mkR (Z_to_bv 64 0x89310) (Z_to_bv 64 (bv_unsigned sp + -16)) gp (Z_to_bv 64 RTP) t0 t1 t2 (Z_to_bv 64 code) s1
                  a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (Z_to_bv 64 0x8ed94) fc None m' (seg_rom asegs)
-    /\ munch [(bv_unsigned sp - 48 - 1024, bv_unsigned sp); (0x5f4c00, 0x5f4c04); (0x5f49e0, 0x5f49f8); (0x9e390, 0x9e391);
-              (0x9e340, 0x9e348); (0x9f2b0, 0x9f2b8); (0x7fffc1a0, 0x7fffc204); (0x7fffc20c, 0x7fffc540); (0x8000bc06, 0x8000bc66)]%Z m m'
+             F (Z_to_bv 64 Symbols.Asan.s___stdio_exit) fc None m' (seg_rom asegs)
+    /\ munch [(bv_unsigned sp - 48 - 1024, bv_unsigned sp); (Symbols.Asan.s_exit_exit_lock, 0x5f4c04);
+              (Symbols.Asan.s_finished_atexit, 0x5f49f8); (Symbols.Asan.s___do_fini___finalized, 0x9e391);
+              (Symbols.Asan.s____asan_globals_registered, 0x9e348); (Symbols.Asan.Sec.s_bss_pf70, 0x9f2b8);
+              (0x7fffc1a0, 0x7fffc204); (0x7fffc20c, 0x7fffc540); (0x8000bc06, 0x8000bc66)]%Z m m'
     /\ wmono asegs m m' /\ mem_inv asegs m'
     /\ stk asegs m' lo (bv_unsigned sp + -16)
     /\ rw_cells asegs m' (bv_unsigned sp + -16) [C8 s0; C8 ra]
     /\ rw_cells asegs m' 0x5d48e8 [C4 (Z_to_bv 64 t)]
-    /\ rw_cells asegs m' 0x5f4c00 [C4 (Z_to_bv 64 t)]
-    /\ rw_cells asegs m' 0x9e390 [C1 (Z_to_bv 8 1)].
+    /\ rw_cells asegs m' Symbols.Asan.s_exit_exit_lock [C4 (Z_to_bv 64 t)]
+    /\ rw_cells asegs m' Symbols.Asan.s___do_fini___finalized [C1 (Z_to_bv 8 1)].
 
 Section Prefix.
   Variable PRE : mem -> Prop.
@@ -145,71 +184,43 @@ Section Prefix.
     PRE m ->
     stk asegs m lo (bv_unsigned sp) ->
     rw_cells asegs m 0x5d48e8 [C4 (Z_to_bv 64 t)] ->
-    rw_cells asegs m 0x5f4c00 [C4 z64] ->
-    rw_cells asegs m 0x5f4c20 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
+    rw_cells asegs m Symbols.Asan.s_exit_exit_lock [C4 z64] ->
+    rw_cells asegs m Symbols.Asan.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
     atx_exit m ->
-    rw_cells asegs m 0x1338a0 [C1 (Z_to_bv 8 0)] ->
-    rw_cells asegs m 0x9a440 [C8 (Z_to_bv 64 0x99220); C8 (Z_to_bv 64 0x99210)] ->
-    rw_cells asegs m 0x99210 [C8 (Z_to_bv 64 0x80924); C8 (Z_to_bv 64 0x31928)] ->
-    rw_cells asegs m 0x9e390 [C1 (Z_to_bv 8 0)] ->
-    rw_cells asegs m 0x99758 [C8 (Z_to_bv 64 0x89188); C8 z64] ->
-    rw_cells asegs m 0x9b480 [C8 dso] ->
+    rw_cells asegs m Symbols.Asan.s__ZN8__sancov12_GLOBAL__N_119pc_guard_controllerE [C1 (Z_to_bv 8 0)] ->
+    rw_cells asegs m 0x9a440 [C8 (Z_to_bv 64 0x99220); C8 (Z_to_bv 64 Symbols.Asan.Sec.s_fini_array)] ->
+    rw_cells asegs m Symbols.Asan.Sec.s_fini_array
+      [C8 (Z_to_bv 64 Symbols.Asan.s_asan_module_dtor); C8 (Z_to_bv 64 Symbols.Asan.s___do_fini)] ->
+    rw_cells asegs m Symbols.Asan.s___do_fini___finalized [C1 (Z_to_bv 8 0)] ->
+    rw_cells asegs m 0x99758 [C8 (Z_to_bv 64 Symbols.Asan.s___cxa_finalize); C8 z64] ->
+    rw_cells asegs m Symbols.Asan.s___dso_handle [C8 dso] ->
     mem_inv asegs m ->
     tp = Z_to_bv 64 RTP -> a0 = Z_to_bv 64 code ->
     (0 < t < 4194304)%Z -> (lo <= bv_unsigned sp - 48 - MDTOR_DEPTH)%Z -> (KHIGH <= lo)%Z ->
     rng RNG lo (bv_unsigned sp - lo) -> rng_aimg RNG -> Forall (fun iv => rng RNG (fst iv) (snd iv - fst iv)) MDTOR_W ->
     evtF asegs RNG (aexit_prefix_post sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo code t ra m)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-            F (Z_to_bv 64 0x892a4) fc None m (seg_rom asegs)).
-  Proof.
-    intros until dso. intros HPRE ST TID EXL LIBC ATX COV GF FA FINZ GCX DSO MI -> -> Ht LO KH RSTK RIMG RW.
-    assert (EATX : AATX = 0x5f49e0) by reflexivity.
-    destruct ATX as [AX|AX]; [pose proof (atx_exit_of_cells1 m AX) as ATX | pose proof (atx_exit_of_cellsR m AX) as ATX];
-      unfold atx_cellsR, atx_cells2, atx_cells1, AATX, AATX_CALL, ACOV_HOOK, AAEF_GUARD, AAEF_INCB in AX;
-      repeat match type of AX with context [(6244832 + ?b)%Z] => let v := eval vm_compute in (6244832 + b)%Z in change (6244832 + b)%Z with v in AX end;
-      [ destruct AX as (AX1 & AX2 & AX3 & AX4 & AX5 & AX6 & AX7) | destruct AX as ((AX1 & AX2 & AX3 & AX4 & AX5 & AX6 & AX7 & AX8 & AX9) & AX10) ]; clear ATX;
-    (
-    pose proof (bv_unsigned_in_range 64 sp) as RSP; unfold bv_modulus in RSP; cbn in RSP; unfold MDTOR_DEPTH in LO; unfold KHIGH in KH;
-    pose proof (munch_refl (AEXIT_W1 (bv_unsigned sp)) m) as MU; unfold AEXIT_W1, MDTOR_DEPTH in MU;
-    pose proof (wmono_refl asegs m) as WM;
-    carve_frame 16%nat ST;
-    do 6 hstep;
-    replace (sx32 (Z_to_bv 64 t)) with (Z_to_bv 64 t)
-      by (unfold sx32; f_equal; rewrite unsigned_lit by lia; symmetry; apply swrap32_small; lia);
-    hstep; hstep;
-    sort_lits; amo_step; replace (sx32 z64) with z64 by (vm_compute; reflexivity);
-    astep; sort_lits; amo_step; astep;
-    hstep; change (bv_swrap 32 (0 + 0)) with 0%Z;
-    hstep; if_cases K; zify_cond K; [exfalso; lia|]; clear K; astep;
-    hstep; hstep;
-    call_sp (FOE RNG);
-      try first [ eassumption
-                | left; repeat (split; [eassumption|]); eassumption
-                | right; split; [repeat (split; [eassumption|]); eassumption | eassumption]
-                | lia
-                | eapply rng_sub'; [exact RSTK | lia]
-                | exact RIMG ];
-    match goal with H : stk _ _ lo _ |- _ => try rename H into ST end;
-    hstep; carve_frame 32%nat ST;
-    steps_to 0x31928%Z;
-    carve_frame 16%nat ST;
-    hstep; hstep; hstep; hstep; hstep; hstep; hstep; hstep; change (Z.land (bv_unsigned (zxb (Z_to_bv 8 0))) 1) with 0%Z; astep;
-    steps_to 0x89188%Z; hstep;
-    steps_to 0x319b4%Z; release_frame FR1 ST (bv_unsigned sp + -48)%Z; hstep;
-    astep; astep; hstep; hstep; hstep;
-    match goal with |- evtF _ _ _ (MS _ _ ?pc _ _ ?mc _) =>
-      pose proof (PRE_frame (bv_unsigned sp) m mc HPRE ltac:(unfold MDTOR_DEPTH, KHIGH; lia) MU WM) as HPRE1;
-      assert (MU2 : munch (AEXIT_W (bv_unsigned sp)) m mc)
-        by (eapply munch_weaken; [| exact MU]; unfold AEXIT_W, AEXIT_W1, MDTOR_W, MDTOR_DEPTH, sub_fp; cbn [outside app]; intros; lia);
-      clear MU; unfold AEXIT_W, AEXIT_W1, MDTOR_W, MDTOR_DEPTH in MU2; cbn [app] in MU2
-    end;
-    call_sp (MDTOR RNG); try first [ exact HPRE1 | eassumption | unfold MDTOR_DEPTH; lia | unfold KHIGH; lia | exact RW ];
-      [ eapply rng_sub'; [exact RSTK | lia] | ];
-    astep; astep; hstep; hstep; hstep; hstep;
-    match goal with H : rw_cells _ _ (bv_unsigned sp + -48)%Z _, S : stk _ _ lo _ |- _ => release_frame H S (bv_unsigned sp + -16)%Z end;
-    hstep; hstep;
-    hstep;
-    unfold aexit_prefix_post; sys_finish ).
+            F (Z_to_bv 64 Symbols.Asan.s_exit) fc None m (seg_rom asegs)).
+  Proof using PRE MDTOR PRE_frame FOE.
+    (* k1 to k6: the bounds of MDTOR_W's last three windows. *)
+    exact (P5w.aexit_top asegs Symbols.Asan.s_exit Symbols.Asan.s____environ Symbols.Asan.s_exit_exit_lock
+      Symbols.Asan.s___funcs_on_exit Symbols.Asan.s___libc_exit_fini Symbols.Asan.s___stdio_exit Symbols.Asan.s__Exit
+      Symbols.Asan.s___libc Symbols.Asan.s__ZN8__sancov12_GLOBAL__N_119pc_guard_controllerE
+      Symbols.Asan.s_finished_atexit Symbols.Asan.s_oft_in_callback (Symbols.Asan.Sec.s_got + 0xd18)
+      Symbols.Asan.s__ZL7preinit Symbols.Asan.Sec.s_fini_array Symbols.Asan.s_asan_module_dtor Symbols.Asan.s___do_fini
+      Symbols.Asan.s___do_fini___finalized (Symbols.Asan.Sec.s_got + 0x30) Symbols.Asan.s___cxa_finalize
+      Symbols.Asan.s___dso_handle Symbols.Asan.s____asan_globals_registered Symbols.Asan.s___do_init___initialized
+      Symbols.Asan.s_allow_after_dynamic_init (fst (nth 2 MDTOR_W (0, 0))) (snd (nth 2 MDTOR_W (0, 0)))
+      (fst (nth 3 MDTOR_W (0, 0))) (snd (nth 3 MDTOR_W (0, 0))) (fst (nth 4 MDTOR_W (0, 0)))
+      (snd (nth 4 MDTOR_W (0, 0))) (Symbols.Asan.Sec.s_got + 0xd20) (Symbols.Asan.s_call + 4)
+      (Symbols.Asan.Sec.s_got + 0x38) (Symbols.Asan.Sec.s_rodata + 0x16050) AATX_N atx_addr atx_exit funcs_on_exitA_post
+      funcs_on_exit_specA_stmt eq_refl atx_exit_munch eq_refl eq_refl
+      ltac:(apply CodeAt.code_okb_sound; vm_compute; reflexivity)
+      ltac:(apply CodeAt.code_okb_sound; vm_compute; reflexivity)
+      ltac:(apply CodeAt.code_okb_sound; vm_compute; reflexivity)
+      ltac:(apply CodeAt.code_okb_sound; vm_compute; reflexivity)
+      ltac:(apply CodeAt.code_okb_sound; vm_compute; reflexivity) ltac:(vm_compute; reflexivity) PRE MDTOR PRE_frame
+      FOE).
   Qed.
 End Prefix.
 
@@ -227,17 +238,21 @@ Section ExitProof.
     PRE m ->
     stk asegs m lo (bv_unsigned sp) ->
     rw_cells asegs m 0x5d48e8 [C4 (Z_to_bv 64 t)] ->
-    rw_cells asegs m 0x5f4c00 [C4 z64] ->
-    rw_cells asegs m 0x5f4c20 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
+    rw_cells asegs m Symbols.Asan.s_exit_exit_lock [C4 z64] ->
+    rw_cells asegs m Symbols.Asan.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
     atx_exit m ->
-    rw_cells asegs m 0x1338a0 [C1 (Z_to_bv 8 0)] ->
-    rw_cells asegs m 0x9a440 [C8 (Z_to_bv 64 0x99220); C8 (Z_to_bv 64 0x99210)] ->
-    rw_cells asegs m 0x99210 [C8 (Z_to_bv 64 0x80924); C8 (Z_to_bv 64 0x31928)] ->
-    rw_cells asegs m 0x9e390 [C1 (Z_to_bv 8 0)] ->
-    rw_cells asegs m 0x99758 [C8 (Z_to_bv 64 0x89188); C8 z64] ->
-    rw_cells asegs m 0x9b480 [C8 dso] ->
-    rw_cells asegs m 0x5f5088 [C8 z64] -> rw_cells asegs m 0x9e000 [C8 (Z_to_bv 64 RSTDIN)] -> rw_cells asegs m RSTDIN stdin_cells ->
-    rw_cells asegs m 0x9df10 [C8 (Z_to_bv 64 RSTDOUT)] -> rw_cells asegs m 0x9de20 [C8 (Z_to_bv 64 RSTDERR)] ->
+    rw_cells asegs m Symbols.Asan.s__ZN8__sancov12_GLOBAL__N_119pc_guard_controllerE [C1 (Z_to_bv 8 0)] ->
+    rw_cells asegs m 0x9a440 [C8 (Z_to_bv 64 0x99220); C8 (Z_to_bv 64 Symbols.Asan.Sec.s_fini_array)] ->
+    rw_cells asegs m Symbols.Asan.Sec.s_fini_array
+      [C8 (Z_to_bv 64 Symbols.Asan.s_asan_module_dtor); C8 (Z_to_bv 64 Symbols.Asan.s___do_fini)] ->
+    rw_cells asegs m Symbols.Asan.s___do_fini___finalized [C1 (Z_to_bv 8 0)] ->
+    rw_cells asegs m 0x99758 [C8 (Z_to_bv 64 Symbols.Asan.s___cxa_finalize); C8 z64] ->
+    rw_cells asegs m Symbols.Asan.s___dso_handle [C8 dso] ->
+    rw_cells asegs m Symbols.Asan.Sec.s_bss_p556d48 [C8 z64] ->
+    rw_cells asegs m Symbols.Asan.s___stdin_used [C8 (Z_to_bv 64 RSTDIN)] ->
+    rw_cells asegs m RSTDIN stdin_cells ->
+    rw_cells asegs m Symbols.Asan.s___stdout_used [C8 (Z_to_bv 64 RSTDOUT)] ->
+    rw_cells asegs m Symbols.Asan.s___stderr_used [C8 (Z_to_bv 64 RSTDERR)] ->
     stdout_file m (get_so s) -> stderr_file m ->
     rw_cells asegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] -> rw_cells asegs m ssp_guard [C8 guard] ->
     mem_inv asegs m ->
@@ -247,8 +262,9 @@ Section ExitProof.
     (bv_unsigned sp < 2^47)%Z ->
     implAM RNG (Driver.exit_model (io_S get_so set_so) code) s Q
          (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-             F (Z_to_bv 64 0x892a4) fc None m (seg_rom asegs)).
-  Proof.
+             F (Z_to_bv 64 Symbols.Asan.s_exit) fc None m (seg_rom asegs)).
+  Proof using St get_so set_so PRE MDTOR PRE_frame FOE stdio_exit_spec. ltac2:(PinC.pin_clear [@St; @get_so; @set_so;
+    @PRE; @MDTOR; @PRE_frame; @FOE; @stdio_exit_spec]).
     intros until guard. intros HPRE ST TID EXL LIBC ATX COV GF FA FINZ GCX DSO OFL SIN SINF SOU SEU SOF SEF GG GU MI -> -> Ht LO KH RSTK RIMG RW RG0 SP47.
     pose proof KH as KH'. unfold KHIGH in KH'. unfold MDTOR_DEPTH in LO.
     pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP. cbn in RSP.
@@ -274,7 +290,8 @@ Section ExitProof.
            | |- forall _, _ =>
                intros [] s' ms' PO; cbn [fst snd] in PO; unfold stdio_exit_post in PO;
                destruct_exs PO; destruct PO as (E & PO); subst ms'; cbn [fst snd];
-               replace (ret_pc (Z_to_bv 64 0x89310)) with (Z_to_bv 64 0x89310) by (symmetry; apply ret_pc_even; [lia|reflexivity]);
+               replace (ret_pc (Z_to_bv 64 0x89310)) with (Z_to_bv 64 0x89310) by (symmetry; apply ret_pc_even;
+                 [split; [apply (proj1 (Z.leb_le _ _)) | apply (proj1 (Z.ltb_lt _ _))]; reflexivity | reflexivity]);
                do 30 eexists; split; [cbv delta [mkR]; reflexivity | destruct PO as (_ & _ & MIq & _); exact MIq]
            | |- stdout_file _ _ => exists flg, mode, tail, bufb; exact (conj SOF1 (conj SOF2 (conj SOF3 (conj SOF4 (conj SOF5 SOF6)))))
            | |- stderr_file _ => exists flg', mode', ee, wend', tail'; exact SEF1

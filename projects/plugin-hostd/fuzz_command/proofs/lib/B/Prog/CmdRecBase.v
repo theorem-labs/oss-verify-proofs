@@ -10,6 +10,7 @@
    sup_pool_config_s2.v (spc_model) and sup_pool_config_s3.v (spc_final_blocks, here over an owned-block list given
    by membership, since B's callees return their lists in their own order). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/sup_pool_config_aux.v, with its module paths and module names changed; 343 of its 419 lines of code are new or changed and 465 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The definitions and the shadow lemmas the per-binary facts of fuzz_command.asan-ubsan share (the B twin of
    lib/A/Prog/CmdRecBase.v; lib/B/Prog/CmdRecFacts.v re-exports this file and the groups that use it: CmdRecCells,
    CmdRecRo, CmdRecImg, CmdRecCover, CmdRecRest).
@@ -36,8 +37,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdAddr CmdPa CmdImg.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdObj CmdBase CmdRo CmdGlob CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdImg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib B.Prog.CmdObj A.Prog.CmdBase B.Prog.CmdRo B.Prog.CmdGlob B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Export CmdChk.

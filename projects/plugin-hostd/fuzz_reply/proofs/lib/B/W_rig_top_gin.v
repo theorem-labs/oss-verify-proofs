@@ -62,7 +62,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -97,7 +97,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).

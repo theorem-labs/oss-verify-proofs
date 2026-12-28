@@ -29,8 +29,9 @@
    Touched stack bytes: [sp - 104, sp) (MmapOrDie's 48: sw 0(sp), sw 4(sp), the five saves; GetNamedMappingFd's 56:
    its seven saves); the rest of GetNamedMappingFd's 272-byte frame is never read or written on this path.
    ReportMmapFailureAndDie 0x5f37c (the refused arm) spins after main (the self-loop j 0 at 0x5f3ac, in AB12.v:20's stops_more); the premises make every
-   refusal spurious at the ecall (anon_node, YF05.v:151; srz_mmap_rw_ok, YA09.v:726; line 87 below), so the contract has no refused arm. *)
+   refusal spurious at the ecall (anon_node, YF05.v:151; srz_mmap_rw_ok, YA09.v:726; line 89 below), so the contract has no refused arm. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AD3h.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -62,7 +63,7 @@ Definition MOD_STK : Z := 104.
 (* The cells MmapOrDie and its callees read: the cached page size through the GOT slot 0x987c8 (0x65224), and
    common_flags through the GOT slot 0x987d8 (GetNamedMappingFd 0x65f10, IncreaseTotalMmap 0x5fa18):
    decorate_proc_maps (common_flags + 0x104) has its low bit clear, mmap_limit_mb (common_flags + 0x90) is 0.
-   The same text as a Theorem Labs lane's mnr_cells (lib/A/AD3d.v:121-129), with MNR_ / mnr_ renamed MOD_ / mod_. *)
+   The same text as a Theorem Labs lane's mnr_cells (lib/A/AD3d.v:127-135), with MNR_ / mnr_ renamed MOD_ / mod_. *)
 Definition MOD_PSC_GOT : Z := 0x987c8.
 Definition MOD_PSC : Z := 0x130220.
 Definition MOD_CF_GOT : Z := 0x987d8.

@@ -55,7 +55,7 @@ Definition kz_chk (ch : acs) : bool :=
    identity's fake-stack shadow count and 1442240 = 11537920/8 is cgif's. A/AD1f.v:193 already states
    identity's pair (11571200 / 1446400), which is why AD1f failed against this file's kz_facts - the defect
    was here, not there. The difference 11571200 - 11537920 = 33280 = 8 * 0x1040 is the musl data-section
-   delta again, applied to a SIZE. Found by h-rw-ide-3's build; r-ctrl reported the same value 1446400 for
+   delta again, applied to a SIZE. Found by a Theorem Labs lane's build; r-ctrl reported the same value 1446400 for
    fuzz_ctrl's AD1d/AD1e/AD1f twins. *)
 && kn_zero ch (EMd M_MUL (ELit 512) (EVar 430)) 2147450880 1446400)%bool.
 Lemma tfib_holes_chkB : forallb (fun ch => avis_chk ch && kz_chk ch)%bool HS_tfib_list_all = true.

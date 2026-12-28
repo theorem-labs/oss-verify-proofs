@@ -17,7 +17,7 @@
 
    Rule 24 (proof-index v5 built 2026-10-28T21:58:24Z, exit 0, read from a file, not a pipe; re-checked by
    a Theorem Labs lane 2026-10-28T22:32Z): pj_write has RELEASED proofs for fs's PLAIN and UBSAN builds only
-   (lib/Prog, lib/U/Prog, ossv/recipes, release/pau-projects-recipes), none for an ASan
+   (lib/Prog, lib/U/Prog, working branches), none for an ASan
    build. Those plain contracts / proofs are templates here, not drop-ins. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

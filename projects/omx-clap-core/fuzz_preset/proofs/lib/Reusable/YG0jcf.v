@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger); internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the cf twin of cgif's ledger lemma YG0j.v anon_grant_facts, over WfP_cf / ALedger_cf, for
-   the event-free allocator instance (generic: no image, no unit numeral). Text taken by path from port-reply's,
+   the event-free allocator instance (generic: no image, no unit numeral). Text taken by path from a Theorem Labs lane's,
    proofs/plugin-hostd/fuzz_reply/lib/A/AFiacf.v:83-159 (XcfFinish), module
    paths fuzz_reply -> fuzz_preset; no other change. The proof is YG0j.v:299-367 with three changes: ALedger_cf's
    fields, the secondary sizes from YG08cf.sec_extents_sizes64P_cf, and the hole case (a cf class may carry ONE hole,

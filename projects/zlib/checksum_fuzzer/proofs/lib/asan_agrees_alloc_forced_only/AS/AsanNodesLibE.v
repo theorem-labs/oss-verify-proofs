@@ -1,7 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanNodesLibE = our text + 's own edits to theories/Common/AsanNodesLibE.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 38 section lemmas; the Requires of AgentNodes and FileSim removed, as other Requires of this file already load
+   them (the Imports of AgentNodes and FileSim kept). *)
+(* Modified by Theorem Labs, 2026-12: 1 Local redefinition of a tactic from Stdlib's Zify, so its
+   proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name that could also mean another module has more of its path in front; comments that gave a merged
+   file's path give its new place; lines that got too long are broken; 2 comments are reworded. *)
+(* AS/AsanNodesLibE: this library's text, with the edits that linux-process-semantics made to
+   theories/Common/AsanNodesLibE.v *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,24 +22,52 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  SimInv ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim AllocSim FileSim
-  ShapeAlg SpinAlg Nodes StoreOk AgentLib AgentNodes RefNodes
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra NodesFO.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.SimInv AsanTraceLemmas_Writes.ExitSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec StreamExec AsanTraceLemmas_MmapAndAllocation ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame AsanTraceLemmasAndStartupSteps StoreOk AgentLib AsanAcct
+  AsanSymbolicStepsAndStartupPlan BackingAlgebra.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec
+  AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StreamExec
+  AsanTraceLemmas_MmapAndAllocation.MmapSim
+  AsanTraceLemmas_MmapAndAllocation.AllocSim
+  AsanTraceLemmasAndStartupSteps.FileSim
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg
+  AsanTraceLemmasAndStartupSteps.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AgentLib
+  AsanTraceLemmasAndStartupSteps.AgentNodes
+  AsanTraceLemmasAndStartupSteps.RefNodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanAcct
+  AsanSymbolicStepsAndStartupPlan.AsanAcctShape
+  AsanSymbolicStepsAndStartupPlan.AsanPlacement
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.BackingAlgebra
+  AsanTraceLemmasAndStartupSteps.NodesFO.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3 AxSymExec3Sound
+  AsanPlanCore AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlanCore AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Section Noacc.
 Variable segs : list Segment.
 
 
 
-(* The lazy-syscall node over the filtered step (AS.NodesFO.node_chk_fo): the successors must not be spurious
-   refusals ([Hns]); the converse needs no filter here since it covers every checked outcome. *)
+(* The lazy-syscall node over the filtered step (AS.AsanTraceLemmasAndStartupSteps.NodesFO.node_chk_fo): the successors
+   must not be spurious refusals ([Hns]); the converse needs no filter here since it covers every checked outcome. *)
 Lemma node_chk_ev_noacc : forall ms model x8 (I : Type)
     (effs : I -> SyscallEffect) (ms' : I -> Model) (evs : I -> list event),
   m_halted model = None -> ms_svc_pending ms = Some x8 ->
@@ -41,7 +80,7 @@ Lemma node_chk_ev_noacc : forall ms model x8 (I : Type)
   (forall i, syscall_effect_accesses (effs i) = []) ->
   node_ok segs (mkCfg ms model) I evs
           (fun i => mkCfg (advance_past_svc (apply_effect ms (effs i))) (ms' i)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 I effs ms' evs Hh Hsvc Hok Hns Hinv Hnu Hh' Hacc.
   apply (node_chk_fo segs ms model x8 I effs ms' evs Hh Hsvc Hok Hns).
   - intros eff m' ev Hc _. exact (Hinv eff m' ev Hc).
@@ -61,7 +100,7 @@ Lemma node_chk_noacc : forall ms model x8 (I : Type) (effs : I -> SyscallEffect)
   (forall i, syscall_effect_accesses (effs i) = []) ->
   node_ok segs (mkCfg ms model) I (fun _ => [])
           (fun i => mkCfg (advance_past_svc (apply_effect ms (effs i))) (ms' i)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 I effs ms' Hh Hsvc Hok Hns Hinv Hnu Hh' Hacc.
   apply (node_chk_ev_noacc ms model x8 I effs ms' (fun _ => []) Hh Hsvc Hok Hns); auto.
 Qed.
@@ -78,7 +117,7 @@ Lemma node_det_noacc : forall ms model x8 eff0 m0 evs0,
   syscall_effect_accesses eff0 = [] ->
   node_ok segs (mkCfg ms model) unit (fun _ => evs0)
           (fun _ => mkCfg (advance_past_svc (apply_effect ms eff0)) m0).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 eff0 m0 evs0 Hns0 Hh Hsvc Hchk Hnu Hh0 Hacc.
   apply (node_chk_ev_noacc ms model x8 unit (fun _ => eff0) (fun _ => m0) (fun _ => evs0) Hh Hsvc).
   - intros []. apply (proj2 (Hchk eff0 m0 evs0)). auto.
@@ -101,7 +140,7 @@ Lemma rz_det_noacc : forall ms model x8 eff0 m0 T,
   syscall_effect_accesses eff0 = [] ->
   realizes segs (mkCfg (advance_past_svc (apply_effect ms eff0)) m0) T ->
   realizes segs (mkCfg ms model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 eff0 m0 T Hns0 Hh Hsvc Hchk Hnu Hh0 Hacc Hc.
   eapply rz_silent1; [eapply node_det_noacc; eassumption | exact Hc].
 Qed.
@@ -119,7 +158,7 @@ Lemma srz_det_noacc : forall ms model x8 eff0 m0 T,
   syscall_effect_accesses eff0 = [] ->
   srealizes segs (mkCfg (advance_past_svc (apply_effect ms eff0)) m0) T ->
   srealizes segs (mkCfg ms model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 eff0 m0 T Hns0 Hh Hsvc Hchk Hnu Hh0 Hacc Hc.
   eapply srz_silent1; [eapply node_det_noacc; eassumption | exact Hc].
 Qed.
@@ -128,7 +167,7 @@ Lemma srz_cases : forall c (I : Type) (nx : I -> config) (T : I -> TSet) (i0 : I
   node_ok segs c I (fun _ => []) nx ->
   (forall i, srealizes segs (nx i) (T i)) ->
   srealizes segs c (t_alt T).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c I nx T i0 Hnode Hc.
   apply (srz_conseq segs c (t_alt (fun i => t_emit [] (T i)))).
   - apply (srz_node segs c I (fun _ => []) nx T i0 Hnode Hc).
@@ -140,35 +179,37 @@ Proof.
 Qed.
 
 Lemma with_vm_backing_halted : forall l p m, m_halted (with_vm_backing l p m) = m_halted m.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma vm_add_lazy_halted : forall a n m, m_halted (vm_add_lazy a n m) = m_halted m.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma with_mmap_backing_halted : forall flags a n m,
   m_halted (with_mmap_backing flags a n m) = m_halted m.
-Proof. intros. unfold with_mmap_backing. destruct (mmap_noreserve_b flags); reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold with_mmap_backing. destruct (mmap_noreserve_b flags);
+  reflexivity. Qed.
 
 Lemma with_mmap_replacement_halted : forall flags a n m,
   m_halted (with_mmap_replacement flags a n m) = m_halted m.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold with_mmap_replacement. rewrite with_mmap_backing_halted.
   apply vm_forget_range_halted.
 Qed.
 
 Lemma with_mmap_destroyed_halted : forall a n h m,
   m_halted (with_mmap_destroyed a n h m) = m_halted m.
-Proof. intros. unfold with_mmap_destroyed. rewrite vm_forget_range_halted. apply with_vmmaps_halted. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold with_mmap_destroyed. rewrite vm_forget_range_halted. apply
+  with_vmmaps_halted. Qed.
 
 Lemma forget_vm_ranges_halted : forall ranges m,
   m_halted (forget_vm_ranges ranges m) = m_halted m.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction ranges as [|[a n] r IH]; intros m; [reflexivity|].
   cbn [forget_vm_ranges]. rewrite IH. apply vm_forget_range_halted.
 Qed.
 
 Lemma brk_model_halted : forall req r m, m_halted (brk_model req r m) = m_halted m.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold brk_model, with_brk_next. cbv zeta.
   rewrite forget_vm_ranges_halted. apply with_vmmaps_halted.
 Qed.
@@ -179,7 +220,7 @@ Lemma stepacc_ecall_epend : forall regs pc mem rom w,
   fetch_word segs pc = Some w -> is_ecall w = true ->
   RiscvSemantics.step_accesses segs (mkst regs pc mem rom)
   = MachineOk (@mkAccessReport machine_state (epend regs pc mem rom (getr regs 17)) []).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom w Hfetch Hecall.
   unfold RiscvSemantics.step_accesses. cbn [ms_pc ms_pc_val mkst].
   rewrite Hfetch. cbv beta iota.
@@ -192,7 +233,7 @@ Lemma node_instr_noacc : forall ms model ms',
   ms_svc_pending ms = None ->
   RiscvSemantics.step_accesses segs ms = MachineOk (@mkAccessReport machine_state ms' []) ->
   node_ok segs (mkCfg ms model) unit (fun _ => []) (fun _ => mkCfg ms' model).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model ms' Hh Hsvc Hstep.
   assert (Hacc : mi_account_step segs ms model = MachineOk (ms', model)).
   { unfold mi_account_step. rewrite Hstep. cbn [accessed_ranges access_value].
@@ -212,7 +253,7 @@ Lemma rz_sys_lazy : forall regs pc mem rom model w T,
   fetch_word segs pc = Some w -> is_ecall w = true ->
   realizes segs (mkCfg (epend regs pc mem rom (getr regs 17)) model) T ->
   realizes segs (mkCfg (mkst regs pc mem rom) model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w T Hh HF HE Hc.
   eapply rz_silent1; [| exact Hc].
   apply node_instr_noacc; [exact Hh | reflexivity | eapply stepacc_ecall_epend; eassumption].
@@ -222,7 +263,7 @@ Lemma epend_len : forall regs pc mem rom (len : Z),
   getr regs 11 = Z_to_bv 64 len -> (0 < len < 2 ^ 64)%Z ->
   bv_unsigned (ms_gpr (epend regs pc mem rom (getr regs 17)) 1) = len
   /\ ms_gpr (epend regs pc mem rom (getr regs 17)) 1 <> Z_to_bv 64 0.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros regs pc mem rom len H11 Hlen. rewrite ms_gpr_epend1, H11. split.
   - apply u64_lit. lia.
   - intro Hc. apply (f_equal bv_unsigned) in Hc. rewrite u64_lit in Hc by lia.
@@ -235,7 +276,7 @@ Lemma srz_sys_lazy : forall regs pc mem rom model w T,
   fetch_word segs pc = Some w -> is_ecall w = true ->
   srealizes segs (mkCfg (epend regs pc mem rom (getr regs 17)) model) T ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w T Hh HF HE Hc.
   eapply srz_silent1; [| exact Hc].
   apply node_instr_noacc; [exact Hh | reflexivity | eapply stepacc_ecall_epend; eassumption].
@@ -253,7 +294,7 @@ Lemma srz_munmap_lazy : forall regs (pc : word) mem rom model w (a : word) (len 
                              (unfill a (Z_to_bv 64 (page_round_up_Z len)) mem) rom)
                       (munmap_model a (Z_to_bv 64 (page_round_up_Z len)) model)) K ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) K.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w a len K HF HE Hh H17 H10 Hal H11 Hlen Hnw Hhas Hc.
   assert (Hlen' : (len < two_pow_64)%Z).
   { pose proof (page_round_up_Z_bounds len ltac:(lia)). pose proof (u64_range a). unfold TASK_SIZE, two_pow_64 in *. lia. }
@@ -330,7 +371,7 @@ Lemma brk_single_not_spurious : forall ms model x8 b eff,
   (forall r, brk_resolution_ok model (ms_gpr ms 0) r -> r = b) ->
   eff_ret eff = b ->
   ~ spurious_refusal_cfg alloc_forced_cfg (sys_input segs ms x8) model eff.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 b eff Hno Hone Hr (_ & Href & (eff' & m' & evs' & Hs' & Hn')).
   apply (brk_ok_iff segs ms x8 model eff' m' evs' Hno) in Hs' as (_ & _ & Hok' & _).
   rewrite (Hone _ Hok'), <- Hr in Hn'. congruence.
@@ -347,7 +388,7 @@ Lemma node_brk_lazy : forall ms model x8,
                           (brk_zeros (ms_gpr ms 0) (proj1_sig i) (vm_brk (m_vmmaps model)))
                           (brk_unmaps (proj1_sig i) (vm_brk (m_vmmaps model))) [] [])))
                     (brk_model (ms_gpr ms 0) (proj1_sig i) model)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 Hh Hsvc Hno.
   apply (node_chk_fo segs ms model x8 {r : word | brk_ok_ns ms model x8 r}
            (fun i => mkEffectU (proj1_sig i) []
@@ -376,14 +417,14 @@ Lemma srz_brk_query_lazy : forall regs (pc : word) mem rom model w K,
   getr regs 10 = Z_to_bv 64 0 ->
   srealizes segs (mkCfg (mkst (regupd regs 10 (vm_brk (m_vmmaps model))) (v_addi pc 4) mem rom) model) K ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) K.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w K HF HE Hh H17 H10 Hc.
   eapply srz_sys_lazy; [exact Hh | exact HF | exact HE |].
   set (ms := epend regs pc mem rom (getr regs 17)).
   assert (Hno : bv_unsigned (getr regs 17) = 214%Z) by (rewrite H17; apply u64_lit; lia).
   assert (H0 : ms_gpr ms 0 = Z_to_bv 64 0) by (unfold ms; rewrite ms_gpr_epend0; exact H10).
   assert (Hcases : forall r, brk_resolution_ok model (ms_gpr ms 0) r <-> r = vm_brk (m_vmmaps model)).
-  { intros r. rewrite H0. unfold brk_resolution_ok, Mmap.brk_r_ok. cbv zeta.
+  { intros r. rewrite H0. unfold brk_resolution_ok, LinuxProcessSem.Sys.Mm.Mmap.brk_r_ok. cbv zeta.
     unfold w_is0. rewrite bv_eqb_refl. cbn [orb]. apply bv_eqb_eq. }
   assert (Hq : brk_ok_ns ms model (getr regs 17) (vm_brk (m_vmmaps model))).
   { split; [apply Hcases; reflexivity |].
@@ -409,14 +450,15 @@ Lemma srz_brk_grow_lazy : forall regs (pc : word) mem rom model w (d : Z) KB,
   (0 < bv_unsigned b)%Z -> (bv_unsigned b + d < 2 ^ 64)%Z ->
   (bv_unsigned (vm_start_brk h) <= bv_unsigned b + d)%Z ->
   getr regs 10 = Z_to_bv 64 (bv_unsigned b + d) ->
-  Mmap.brk_grow_ok model (Z_to_bv 64 (bv_unsigned b + d)) (Z_to_bv 64 (bv_unsigned b + d)) = true ->
+  LinuxProcessSem.Sys.Mm.Mmap.brk_grow_ok model (Z_to_bv 64 (bv_unsigned b + d)) (Z_to_bv 64 (bv_unsigned b + d)) = true
+    ->
   srealizes segs (mkCfg (mkst (regupd regs 10 (Z_to_bv 64 (bv_unsigned b + d))) (v_addi pc 4)
                              (zfill b (Z_to_bv 64 d) mem) rom)
                        (with_vmmaps (mkVmMapsFull (vm_reserved h) ((b, Z_to_bv 64 d) :: vm_maps h)
                                       (vm_noaccess h) (vm_start_brk h)
                                       (Z_to_bv 64 (bv_unsigned b + d)) (vm_limit h) (vm_mmap_base h) (vm_init_sp h)) model)) KB ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) KB.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w d KB HF HE Hh H17 h b Hbal Hdal Hd Hb0 Hnw Hs H10 Hadm HB.
   pose proof (u64_range b) as Hbr.
   set (req := Z_to_bv 64 (bv_unsigned b + d)) in *.
@@ -425,7 +467,8 @@ Proof.
   set (ms := epend regs pc mem rom (getr regs 17)).
   assert (Hno : bv_unsigned (getr regs 17) = 214%Z) by (rewrite H17; apply u64_lit; lia).
   assert (H0 : ms_gpr ms 0 = req) by (unfold ms; rewrite ms_gpr_epend0; exact H10).
-  assert (Hcases : forall r, brk_resolution_ok model (ms_gpr ms 0) r <-> (r = b \/ (r = req /\ Mmap.brk_grow_ok model req req = true))).
+  assert (Hcases : forall r, brk_resolution_ok model (ms_gpr ms 0) r <-> (r = b \/ (r = req /\
+    LinuxProcessSem.Sys.Mm.Mmap.brk_grow_ok model req req = true))).
   { intros r. rewrite H0. apply brk_r_ok_grow_cases; fold h; fold b; rewrite ?Hureq; lia. }
   assert (Hgrow : brk_resolution_ok model (ms_gpr ms 0) req) by (apply Hcases; right; split; [reflexivity | exact Hadm]).
   assert (Hneq : req <> b).
@@ -473,7 +516,8 @@ Lemma srz_brk_grow_lazy_same : forall regs (pc : word) mem rom model w (d : Z) K
   (0 < bv_unsigned b)%Z -> (bv_unsigned b + d < 2 ^ 64)%Z ->
   (bv_unsigned (vm_start_brk h) <= bv_unsigned b + d)%Z ->
   getr regs 10 = Z_to_bv 64 (bv_unsigned b + d) ->
-  Mmap.brk_grow_ok model (Z_to_bv 64 (bv_unsigned b + d)) (Z_to_bv 64 (bv_unsigned b + d)) = true ->
+  LinuxProcessSem.Sys.Mm.Mmap.brk_grow_ok model (Z_to_bv 64 (bv_unsigned b + d)) (Z_to_bv 64 (bv_unsigned b + d)) = true
+    ->
   srealizes segs (mkCfg (mkst (regupd regs 10 b) (v_addi pc 4) mem rom) model) K ->
   srealizes segs (mkCfg (mkst (regupd regs 10 (Z_to_bv 64 (bv_unsigned b + d))) (v_addi pc 4)
                              (zfill b (Z_to_bv 64 d) mem) rom)
@@ -481,7 +525,7 @@ Lemma srz_brk_grow_lazy_same : forall regs (pc : word) mem rom model w (d : Z) K
                                       (vm_noaccess h) (vm_start_brk h)
                                       (Z_to_bv 64 (bv_unsigned b + d)) (vm_limit h) (vm_mmap_base h) (vm_init_sp h)) model)) K ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) K.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w d K HF HE Hh H17 h b Hbal Hdal Hd Hb0 Hnw Hs H10 Hadm HA HB.
   exact (srz_brk_grow_lazy regs pc mem rom model w d K HF HE Hh H17 Hbal Hdal Hd Hb0 Hnw Hs H10 Hadm HB).
 Qed.
@@ -496,10 +540,10 @@ Lemma srz_brk_grow_blocked_lazy : forall regs (pc : word) mem rom model w (req :
   (0 < bv_unsigned req)%Z ->
   (bv_unsigned (vm_start_brk h) <= bv_unsigned req)%Z ->
   (bv_unsigned b <= bv_unsigned req)%Z ->
-  Mmap.brk_grow_ok model req req = false ->
+  LinuxProcessSem.Sys.Mm.Mmap.brk_grow_ok model req req = false ->
   srealizes segs (mkCfg (mkst (regupd regs 10 b) (v_addi pc 4) mem rom) model) KA ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) KA.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w req KA HF HE Hh H17 h b H10 Hpos Hs Hb Hblk HA.
   eapply srz_sys_lazy; [exact Hh | exact HF | exact HE |].
   set (ms := epend regs pc mem rom (getr regs 17)).
@@ -528,7 +572,7 @@ Lemma node_set_tid_lazy : forall ms model x8,
   node_ok segs (mkCfg ms model) tid_I (fun _ => [])
     (fun i => mkCfg (advance_past_svc (apply_effect ms (mkEffectU (proj1_sig i) [] [] [] [] [])))
                     (with_tid (proj1_sig i) model)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 Hh Hsvc Hno Htid.
   assert (Hchk : forall eff, check_syscall (sys_input segs ms x8) eff model =
      match eff with
@@ -565,7 +609,7 @@ Lemma srz_set_tid_lazy : forall regs (pc : word) mem rom model K w,
   (forall tid, (0 < bv_unsigned tid < PID_MAX_ENVELOPE)%Z ->
      srealizes segs (mkCfg (mkst (regupd regs 10 tid) (v_addi pc 4) mem rom) (with_tid tid model)) K) ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) K.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model K w HF HE Hh H17 Htid Hk.
   eapply srz_sys_lazy; [exact Hh | exact HF | exact HE |].
   apply (srz_conseq segs _ (t_alt (fun _ : tid_I => K)));
@@ -584,7 +628,7 @@ Lemma srz_exit_at_lazy : forall regs (pc : word) mem rom model w code,
   getr regs 10 = code ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model)
            (t_exit (bv_and code (Z_to_bv 64 255)) (m_fs model)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w code HF HE Hh H17 H10.
   eapply srz_sys_lazy; [exact Hh | exact HF | exact HE |].
   rewrite <- H10, <- (ms_gpr_epend0 regs pc mem rom (getr regs 17)).
@@ -600,7 +644,7 @@ Lemma mmap_gates_core50 : forall flags prot,
   /\ mmap_fixed_noaccess_b (Z_to_bv 64 0) flags (Z_to_bv 64 0) = true
   /\ mmap_fixed_noaccess_b (Z_to_bv 64 3) flags (Z_to_bv 64 0) = false
   /\ mmap_fixed_rw_b (Z_to_bv 64 3) flags (Z_to_bv 64 0) = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros flags prot Hc. unfold mmap_modeled_b, mmap_noaccess_b, mmap_fixed_noaccess_b, mmap_fixed_rw_b.
   rewrite Hc. repeat split; try (vm_compute; reflexivity).
   all: destruct (bv_unsigned prot =? _)%Z; vm_compute; reflexivity.
@@ -610,7 +654,7 @@ Lemma srz_alt3 : forall c (nx : three -> config) (A B C : TSet),
   node_ok segs c three (fun _ => []) nx ->
   srealizes segs (nx T1) A -> srealizes segs (nx T2) B -> srealizes segs (nx T3) C ->
   srealizes segs c (t_alt3 A B C).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A]).
   intros c nx A B C Hnode HA HB HC.
   apply (srz_conseq segs c (t_alt (fun i => match i with T1 => A | T2 => B | T3 => C end))).
   - apply (srz_cases c three nx _ T1 Hnode). intros [| |]; assumption.
@@ -642,21 +686,21 @@ Definition fixedin_ok_eff (prot : Z) (addr n : word) : SyscallEffect :=
 
 Lemma with_mmap_replacement_halted' : forall flags a n m,
   m_halted (with_mmap_replacement flags a n m) = m_halted m.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold with_mmap_replacement, with_mmap_backing, vm_forget_range.
   destruct (mmap_noreserve_b flags); reflexivity.
 Qed.
 Lemma with_mmap_destroyed_halted' : forall a n h m,
   m_halted (with_mmap_destroyed a n h m) = m_halted m.
-Proof. intros. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. reflexivity. Qed.
 
 (* Case on every boolean test left in the goal (never on a constructor), reducing after each. *)
 Local Ltac split_ifs :=
   repeat (match goal with |- context [if ?b then _ else _] =>
             lazymatch b with true => fail | false => fail | _ => destruct b eqn:? end end; cbn [eff_ret]).
 
-(* The fixed-in mmap check at the release spec: beside the grant it offers the errnos, with the range
-   preserved or destroyed. *)
+(* The fixed-in mmap check: beside the grant it offers the errnos, with the range preserved or
+   destroyed. *)
 Lemma mmap_fixedin_check : forall ms x8 model eff (prot : Z) (flags addr : word) (len : Z),
   bv_unsigned x8 = 222%Z ->
   (prot = 0 \/ prot = 3)%Z ->
@@ -708,7 +752,7 @@ Lemma mmap_fixedin_check : forall ms x8 model eff (prot : Z) (flags addr : word)
                end
       | _ => CheckReject
       end.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms x8 model eff prot flags addr len Hno Hprot Hcore H0 Hal Hpos H1 Hlen H2 H3 H4 H5 Htop n Hrf Hmc.
   pose proof (alloc_top_lt (m_vmmaps model)) as Hcv. unfold two_pow_64 in Hcv.
   assert (Hlen' : (len < 2 ^ 64)%Z).
@@ -752,7 +796,7 @@ Lemma mmap_fixedin_cases : forall ms x8 model eff (prot : Z) (flags addr : word)
   check_syscall (sys_input segs ms x8) eff model = CheckOk m' evs ->
   (errno_ret_in mmap_errnos (eff_ret eff) = true /\ m_halted m' = m_halted model)
   \/ (eff = fixedin_ok_eff prot addr n /\ m' = fixedin_ok_model prot flags addr n model /\ evs = []).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms x8 model eff prot flags addr len m' evs Hno Hprot Hcore H0 Hal Hpos H1 Hlen H2 H3 H4 H5 Htop n Hrf Hmc.
   rewrite (mmap_fixedin_check ms x8 model eff prot flags addr len Hno Hprot Hcore H0 Hal Hpos H1 Hlen H2 H3 H4 H5 Htop Hrf Hmc).
   fold n. destruct eff as [r ws zs us cs ci]. cbn [eff_ret].
@@ -789,7 +833,7 @@ Lemma srz_mmap_fixedin_lazy : forall regs (pc : word) mem rom model w (prot : Z)
                              (if Z.eqb prot 0 then unfill addr n mem else zfill addr n mem) rom)
                        (fixedin_ok_model prot flags addr n model)) KB ->
   srealizes segs (mkCfg (mkst regs pc mem rom) model) KB.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros regs pc mem rom model w prot flags addr len KB HF HE Hh H17 Hprot Hcore H10 Hal Hpos H11 Hlen Htop H12 H13 H14 H15 n Hrf Hmc Hbud HB.
   pose proof (alloc_top_lt (m_vmmaps model)) as Hcv. unfold two_pow_64 in Hcv. pose proof (u64_range addr) as Har.
   eapply srz_sys_lazy; [exact Hh | exact HF | exact HE |].
@@ -887,7 +931,7 @@ Variable FS0 : Fs.Fs.
 Lemma cs_ok_refuse : forall E cs R FULL model,
   cs_ok E cs R FULL model ->
   cs_ok E (refuse cs) (regupd R 10 (Z_to_bv 64 ENOMEM_RET)) FULL model.
-Proof.
+Proof using SEGS A LIMIT SINV argH FS0. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @FS0]).
   intros E cs R FULL model HC.
   assert (HMr : Mr A argH E (refuse cs) model FULL = Mr A argH E cs model FULL) by reflexivity.
   assert (HA : allowA A E (refuse cs) = allowA A E cs) by reflexivity.
@@ -898,7 +942,7 @@ Proof.
 Qed.
 
 Lemma pc_refuse : forall cs, pc (refuse cs) = pc cs + 4.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 Lemma nxt_refuse : forall cs, nxt (refuse cs) = nxt cs.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 End CsOk.

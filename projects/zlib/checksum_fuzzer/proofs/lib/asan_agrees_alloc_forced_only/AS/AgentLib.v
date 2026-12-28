@@ -1,18 +1,32 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are
+   broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StreamExec ShapeAlg StoreOk.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StreamExec ShapeAlg StoreOk.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StreamExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma t_emit_app : forall (a b : list event) (T : TSet),
   t_eq (t_emit (a ++ b) T) (t_emit a (t_emit b T)).
 Proof.
@@ -175,7 +189,7 @@ Proof. intros segs m a b n r -> H. exact H. Qed.
 Ltac rdn_at b :=
   apply (rdn_addr_eq _ _ _ b);
   [ first [ f_equal; lia
-          | lazymatch goal with |- ?g => StepTac.check_closed_term g end;
+          | lazymatch goal with |- ?g => AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac.check_closed_term g end;
             apply bv_eq; vm_compute; reflexivity ]
   | ].
 

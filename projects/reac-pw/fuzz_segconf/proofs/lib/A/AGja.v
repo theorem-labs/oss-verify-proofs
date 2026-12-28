@@ -10,7 +10,7 @@
    satisfies AGi4.MK_1 at Allocate's entry, where the machine registers [regsU] are REGS_G over regs0.  Ported from
    the released YFja.SEEDM_ok (the miss seed at malloc's entry) and TkIface's AGj0.SEED_ok (the generic seed form);
    no allocator model: the cells are read from the miss view's facts (mv_*, the fields of the proposed
-   AGif0n.mview, h-decbox-a2 23:3xZ), stated here as separate premises until AGif0n carries the record. *)
+   AGif0n.mview, a Theorem Labs lane 23:3xZ), stated here as separate premises until AGif0n carries the record. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

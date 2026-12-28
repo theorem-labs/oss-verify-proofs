@@ -239,7 +239,7 @@ Proof. exact OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_ra
 Lemma lu_alloc_most : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_most_c.fuzz_alloc_most_contract.
 Proof. exact OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_most.fuzz_alloc_most_holds. Qed.
 
-(* read_members is out of line since #102 (h-verbs-1, read_members.v 99ac2afa0a11) *)
+(* read_members is out of line since #102 (a Theorem Labs lane, read_members.v 99ac2afa0a11) *)
 Lemma lu_read_members : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.read_members_c.read_members_contract.
 Proof. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.read_members.read_members_holds lu_pj_get lu_pj_get_str). Qed.
 

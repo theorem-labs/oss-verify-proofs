@@ -13,7 +13,7 @@
    shadow_addr frame; the twelve shadow bytes f1 f1 f1 f1 f8 f2 f2 f2 f8 f3 f3 f3 at s10 + 0 .. 11; `mv a0, s3`;
    `jal ex_ws`. The run stops at the call with ra = B_prog_sigma AS_ex_value + 284 (the C1 cut).
    Engine: YC1fPx's paj_run_x over YCbqG's ajournal_x at L := B_prog_listing, PL := PL_prog_B, PI := PI_prog_B
-   (template: lib/A/Prog/S8aEntry.v, origin/cold/h-hpreset-7-walk-S8a, the same stretch on image A).
+   (template: lib/A/Prog/S8aEntry.v, a working branch, the same stretch on image A).
    Every write is awr_byte's: 176(s1) is in the caller window [sp0 - STK, sp0) (first disjunct); the header and the
    shadow bytes are the class-1 frame (1, pos) of own and its shadow (in_frames, fourth disjunct).
    No released plain or UBSan file is Required and no lemma of one is cited.

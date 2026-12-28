@@ -347,7 +347,7 @@ Proof. intros cx pos text want. reflexivity. Qed.
    and every register fact is B's (the memory / block / budget facts are A's: B's frame offsets, objects and calls are
    the same). Each is the document / buffer state the program holds at that
    pc - the ASan twin of the released plain proof's St_k (lib/Prog/check_round_trip_stdefs.v St0..St7 on
-   origin/ossv/recipes). The text of each is the PROVING group's, sent to a Theorem Labs lane and taken verbatim (A history, A pcs;
+   a working branch). The text of each is the PROVING group's, sent to a Theorem Labs lane and taken verbatim (A history, A pcs;
    the B registers are this file's, re-measured):
      0x82068 (A -> B) and 0x821ac (B -> C): a Theorem Labs lane, 00:41Z.
      0x82268 (C -> D): a Theorem Labs lane, 23:5xZ (its register list, with s9 = back and s8 = same corrected from the

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the closing corollary of sup_quarantine_clear's ASan+UBSan walk
-   (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan), in the pattern of a Theorem Labs lane's PASS4-REFIT.md section F
+   (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan), in the pattern of a Theorem Labs lane's working note, not in this delivery, section F
    (lib/A/Prog/SupRemoveAllRefitClosed.v; a Theorem Labs lane's RecBClosed.v): the walk's theorem
    (lib/B/Prog/sup_quarantine_clear.v, tsup_quarantine_clear_holds) at the pinned image (lib/B/Prog/CmdImg.v's
    instance PB_cmd, whose segments are B's tfibsegs, and B's sink head YE2k.tfib_sink_head), with the facts a Theorem Labs lane
@@ -34,7 +34,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Existing Instance CmdImg.PB_cmd | 0.
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem tsup_quarantine_clear_closed

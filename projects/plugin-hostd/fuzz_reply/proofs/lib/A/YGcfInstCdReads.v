@@ -7,10 +7,10 @@
    rule 24: no function proved (kind: relational facts of the cf cut relation ARXr_cf for the CacheDealloc walk).
 
    PROVED here: ALL fifteen fields of DMcdR.cd_reads ([cd_reads_cf]): rd_geo, rd_thread, rd_rinfo, rd_fa, rd_cache,
-   rd_region, rd_img, rd_inst, rd_own, rd_len, rd_user, rd_grow (the budget is rd_grow's own premise; CfF2b's
+   rd_region, rd_img, rd_inst, rd_own, rd_len, rd_user, rd_grow (the budget is rd_grow's own premise; a Theorem Labs lane's
    YGcfInstDrainCg.cgp_rd_grow gives the rest), rd_budget_x ([cr_budget_x], from AbudgetRestate's room of record at
    the drain cut, YGcfRoomCf.room_rec_cf_of_cut, with the admission cf_hull_ok from DRq_cf), rd_growT ([cr_growT],
-   CfF2b's YGcfInstDrainCn.cn_grant_ARcfR at the grown state, then YGcfInstDrainCm.cd_step_cf there) and rd_step
+   a Theorem Labs lane's YGcfInstDrainCn.cn_grant_ARcfR at the grown state, then YGcfInstDrainCm.cd_step_cf there) and rd_step
    ([cr_step], cd_step_cf at the entry state).
    The image premise (Main 2026-10-30, option (b)): [CONST_CD_APART], stated over ImgBase.AImg generically (each unit
    discharges it as a closed image row) and PROVED at reply A ([CONST_CD_APART_reply], from AFg7.Tfib_const_locr).
@@ -315,7 +315,7 @@ intros a Ha. apply G6. unfold AFkn.SHR, AFk5.SHBv in Ha. unfold shadow_addr, SHA
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* [F12] rd_step: CfF2b's YGcfInstDrainCm.cd_step_cf at DMcdR's field type.  The walk's frame (AFgk.MEQ, presence on
+(* [F12] rd_step: a Theorem Labs lane's YGcfInstDrainCm.cd_step_cf at DMcdR's field type.  The walk's frame (AFgk.MEQ, presence on
    AFgk.WIN, the written words) is Cm's over the same window ([win_cdwin]).  The image's constant cells after the call
    follow from the cells before it (amr_const) and their footprint (amr_const_owned): the owned statics (in the image),
    the core extents and the owned statics' shadow are apart from the window except the thread object's per-class part
@@ -438,7 +438,7 @@ apply Z.leb_le. reflexivity.
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* [F11] rd_growT: ARXr after the GROWTH arm.  The grant (EnsureFreeArraySpace's leaf) is CfF2b's
+(* [F11] rd_growT: ARXr after the GROWTH arm.  The grant (EnsureFreeArraySpace's leaf) is a Theorem Labs lane's
    YGcfInstDrainCn.cn_grant_ARcfR (ARcfR at the grown state cgX at the intermediate memory mem1); the tail into the
    grown region is YGcfInstDrainCm.cd_step_cf at cgX (the full-cache window WINT is Cm's cdwin there).  The image's
    constant cells at mem1 and at mem' come from amr_const / amr_const_owned with CONST_CD_APART_reply, as in
@@ -602,7 +602,7 @@ assert (HCOV : forall x, ~ (fa_base ly c + rg_mapped_fa (reg X c) <= x < fa_base
 (* the grant: ARcfR at cgX *)
 pose proof (YGcfInstDrainCn.cn_grant_ARcfR (IM := AImg_reply) B ly X c (bv_unsigned (getr regs 2)) W W3 mem mem1 md _ Hp
   MR Hc Hgrow Hsp _ Hstk MEQ1c PRES1c HWH VRG24 VMAPc VSHc Hlenr HWFG CONST1 HWA HVM HVR HVL HVT HVNA HCOV HEAG HAMWF) as MR2.
-(* the tail: CfF2b's no-growth step at cgX *)
+(* the tail: a Theorem Labs lane's no-growth step at cgX *)
 pose proof (YGcfInstDrainCg.cg_reg_c X c Hc Hlenr) as RGC.
 assert (Hci2 : st_cache_inited (YGcfInstDrainCg.cgX X c) = true) by exact Hci.
 assert (Hpm2 : pc_max (cache (YGcfInstDrainCg.cgX X c) c) = max_cached c) by exact Hpm.

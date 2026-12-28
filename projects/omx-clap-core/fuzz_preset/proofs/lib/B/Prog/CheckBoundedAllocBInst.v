@@ -4,8 +4,8 @@
 (* Theorem Labs, 2026-10-29: omx-clap-core/fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin
    c90d4fa54d43): THE B' INSTANCE of CheckBoundedAllocB.v's check_bounded_alloc_holds_B (the f97c text
    tcheck_bounded_alloc_specX, lib/A/PRH_FnCheck.v:523-532 blob 9ecd8eb167c6, proved verbatim with the ONE premise
-   LAWS : AR_laws_x SEGS B ARx HL). Lane CbaBp of h-rw-pre-5.
-   check_bounded_alloc_holds_B_inst: B := YD2l.TfibB (lib/Reusable/YD2l.v 95803a8b9493), ARx := h-mani-a8's allocator
+   LAWS : AR_laws_x SEGS B ARx HL). Lane CbaBp of a Theorem Labs lane.
+   check_bounded_alloc_holds_B_inst: B := YD2l.TfibB (lib/Reusable/YD2l.v 95803a8b9493), ARx := a Theorem Labs lane's allocator
    ARcf over image B's segments at CfParams_preset (PALibB.v's ARI), LAWS := PALibB.exvi_eh_laws (lib/B/PALibB.v
    5baa19c890f7). No other static image premise exists: the walk closes its image facts (the entry pa_sigma, the
    frame size, prh_pst's cells at prh_img_B) by vm_compute inside its own proof.
@@ -13,7 +13,7 @@
    image's lib/Img0.v, so the short name `Img0.rsegs` may resolve to the plain image (the Locate lines at the end print
    what each short name resolves to here). cba_segs_B checks by reflexivity that the walk's segments (pa_segs
    PI_prog_B, PAImg_prog.v:405 `pa_segs := rsegs`) ARE image B's.
-   check_bounded_alloc_holds_B_inst_xs (h-pre-b1's request through h-rw-pre-5, 19:5xZ, so that its driver composes over
+   check_bounded_alloc_holds_B_inst_xs (a Theorem Labs lane's request through a Theorem Labs lane, 19:5xZ, so that its driver composes over
    ONE relation): the same walk at the relation of CrcBInstLive.v's check_reject_clean_holds_B_inst_live
    (lib/B/Prog/CrcBInstLive.v e49be3adb151), word for word:
    RL := prh_room_live_a8 at CfParams_preset, ARx := ARcf /\ xs_placed_cf over PI_prog_B's segments (its ARcfx), LAWS

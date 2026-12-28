@@ -1593,7 +1593,7 @@ rewrite Z.div_mul in NS by zlia. replace (q * 8 / 8) with q by (symmetry; apply 
 pose proof (proj1 (Forall_forall _ _) (aso_zshadow _ (am_syms _ _ _ _ MA)) r Hr) as (Z1 & Z2 & Z3 & Z4 & Z5).
 assert (RI : 0x10000 <= fst r /\ fst r + snd r <= 0x5fa000).
 { rewrite (ts_zsh B TS) in Hr. unfold Tfib_zero_shadow in Hr. cbn [In] in Hr. clear - Hr MZ.
-repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd]; zlia. } (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): scene has 6 Tfib_zero_shadow pairs (AF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own AF0m has 37 Tfib_zero_shadow pairs. *)
+repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd]; zlia. } (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): scene has 6 Tfib_zero_shadow pairs (AF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own AF0m has 37 Tfib_zero_shadow pairs. *)
 apply Z_lowsh. unfold shadow_addr. unfold kLowMemEnd in Z5.
 pose proof (Z.div_mod (fst r) 8 ltac:(zlia)) as D1. pose proof (Z.div_mod (snd r) 8 ltac:(zlia)) as D2. pose proof (Z.mod_pos_bound (fst r) 8 ltac:(zlia)) as B1.
 clear - Hi Z1 Z2 Z3 Z4 Z5 RI D1 D2 B1 MZ. unfold SHADOW_OFF. zlia.

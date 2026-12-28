@@ -5,7 +5,7 @@
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): SEGMENT
    CB1 Poison of the re-walk of check_no_overread (cno, entry B' 0x819f0 = slot 201 of the whole-program listing),
    0x81a94 (offset 164, the cut CNB_FRAME) -> 0x81b80 (offset 400, the cut CNB_COPY). Row R7-4 of
-   the internal file FREE-PIECES-102.md (a Theorem Labs lane, the internal file PLAN-cno-caw-102.md sections 5.0 / 5.2 row "CB1 Poison").
+   the internal working note, not in this delivery (a Theorem Labs lane, the internal file PLAN-cno-caw-102.md sections 5.0 / 5.2 row "CB1 Poison").
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    INPUTS (by path, blobs at this file's commit; the branch's base, the
    the kit CUT a working branch, the post-implication position form):

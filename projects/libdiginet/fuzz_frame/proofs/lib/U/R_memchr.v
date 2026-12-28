@@ -8,14 +8,15 @@
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memchr.v for libdiginet/fuzz_frame; 14 image values moved to fuzz_frame's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Require OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Ox.F80_003.   (* [comment removed for export] *)
+Require OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Ox.F80_003.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require TacDiet2.
@@ -30,7 +31,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require TacDiet2.

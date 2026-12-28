@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: new file for plugin-hostd/fuzz_reply's ASan image (a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record) row
+(* Modified by Theorem Labs, 2026-10: new file for plugin-hostd/fuzz_reply's ASan image (a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record) row
    img-vis-A): the three visibility facts the cf layer takes as Section hypotheses, YGcfInstSec.v:359-360 COMB_VIS,
    :736-737 ERRNO_VIS and :380-382 DEP_UNHID (cgif_file_fuzzer), proved as closed lemmas over the reply
    image's symbol table, in the pattern of cgif's discharge (rw_view, YB1h.tfib_rw_window; YFff.rw_unhidden). *)

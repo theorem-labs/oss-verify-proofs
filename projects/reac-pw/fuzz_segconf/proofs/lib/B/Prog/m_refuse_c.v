@@ -31,7 +31,7 @@
      (c + SEG_M_SIZE - 1), the plain blk_slack (c is 16-aligned, so it names exactly the 4 bytes
      [c + 9236, c + 9240)); the format literal: sa_lit (string with slack, addressable, 0 < address, an image
      object) through the parameter lit, M_REFUSE_LITS below.
-   - where the block lies: sa_heap (calloc(1, 0x2414) at LLVMFuzzerTestOneInput 0x84f94, PREMISES-A.md section
+   - where the block lies: sa_heap (calloc(1, 0x2414) at LLVMFuzzerTestOneInput 0x84f94, a working note, not in this delivery, section
      2.3), in place of the plain blk_noimg / wr_at, never by an address bound against the image's end; sa_heap and
      sa_addr give sa_dst's heap arm for every byte it writes. The real stack window [sp - STK, sp) is apart from a
      heap block, so the plain apart premise is not restated.

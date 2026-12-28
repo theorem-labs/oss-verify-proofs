@@ -8,7 +8,7 @@
    errno_in_img_cgif by the unit's errno_in_img_cgif (ErrnoApartcgif.v:48); no other step changed.
    rule 24: no function proved (kind: image facts: errno's secondary-path image facts at reply image B).
 
-   Row img-errnoimgs-B of a Theorem Labs lane's internal file REPLY-IMG-ROWS.md (the internal file CF-UNIT-HYPS.md line 37): ErrnoImgSCf's three image facts
+   Row img-errnoimgs-B of a Theorem Labs lane's internal working note, not in this delivery (the internal working note, not in this delivery, line 37): ErrnoImgSCf's three image facts
    at reply image B.  The reply tree does not carry ErrnoApartS.v (cgif: ErrnoApartS.v:52-59, sha256
    877cb362bcc5) nor the cf record YGcfInstErrnoS.ErrnoImgSCf (YGcfInstErrnoS.v:29-34), so each lemma
    below states the UNFOLDED text of the Prop it discharges, at the reply instances:

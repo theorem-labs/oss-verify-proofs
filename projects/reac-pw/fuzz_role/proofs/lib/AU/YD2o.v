@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the image-B twin of lib/A/AD2o.v of this library (whose Modified-by lines trace it
    to proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v), in the form of libreac/fuzz_knock's lib/AU/YD2o.v at
-   origin/ossv/recipes: module names A.Axyz -> AU.Yxyz, the program contract lib/AU/RPgLibX.v role_lib_x_all (closed,
+   a working branch: module names A.Axyz -> AU.Yxyz, the program contract lib/AU/RPgLibX.v role_lib_x_all (closed,
    so image A's role_lib_x_all_closed step has no twin), the allocator parts lib/AU/YRoleAllocClose.v, RoleClose's
    Section asan_ubsan in place of Section asan, names role_* -> role_*_U / role_asan_ubsan_*. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up hand-off states computed in the build per CONFIG_RSEQ flag). *)

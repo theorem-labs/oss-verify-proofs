@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 176 of its 201 lines of code are new or changed and 493 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_KROLE (KDISP 0x86684 -> KMODEL 0x867b8 or KDONE
-   0x86cd0; the G2 walk owner's guide/MF-CUTS-A.md section 4, 130 instructions): the inner points of the segment and the
+   0x86cd0; the G2 walk owner's working note, not in this delivery, section 4, 130 instructions): the inner points of the segment and the
    model facts its pieces use. Statement text and Gallina proofs; no instruction is executed here. The KROLE segment lane
    of the G2 walk owner's G2.
 

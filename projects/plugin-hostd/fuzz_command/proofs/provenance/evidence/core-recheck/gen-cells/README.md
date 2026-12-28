@@ -83,7 +83,7 @@ The tables are not written again here, because two of the five inputs of the com
 - the first triage's `RA.gen.tsv` and `RB.gen.tsv`: no tracked path of either name, and the same search found
   neither.
 
-The gate folder port_addr_check 3d2eee813cce is on the branch cold/fleet-tools, read-only, and the unit's lib/ and
+The gate folder port_addr_check 3d2eee813cce is on a working branch, read-only, and the unit's lib/ and
 the donor's lib/ are in this tree. The one `triage-rows.tsv` the command writes is split by image for the file cap
 (core-recheck/MANIFEST.md:94-95), by no recorded command. No cell of a table is written by hand.
 

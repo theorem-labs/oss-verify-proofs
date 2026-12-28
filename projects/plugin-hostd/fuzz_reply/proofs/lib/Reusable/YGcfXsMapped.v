@@ -21,7 +21,7 @@
      apart from every sec extent (xs_sec_apart, from xs_placed_cf's zdisjoint), from the shadow band
      (xs_shadow_apart, from in_app), and from a fresh grant (errb_fresh_apart, from region_free).
    - Section 3, one lemma per step: map growth (KMapUser / KMapFreeArray / KMapPtrArray, populate_cf / map_more_user /
-     ensure_free_array), the secondary grant (sec_alloc's KMmapSec, and the whole sec_md chain of c-asan's AIfaceS
+     ensure_free_array), the secondary grant (sec_alloc's KMmapSec, and the whole sec_md chain of a Theorem Labs lane's AIfaceS
      post), the shadow remap (KShadowRemap), the secondary unmap (sec_dealloc's KMunmapSec), the class-full errbuf
      map / remap (errb_map_cf, with the munmap of the old buffer).
    - Section 4, the compositions over free_cf / malloc_cf / realloc_tree_with, in the apath form of
@@ -124,7 +124,7 @@ rewrite E in Hq. apply in_app_iff in Hq as [Hq|[Hq|Hq]]; apply in_app_iff; [left
 exfalso. apply Hz. rewrite <- Hq. reflexivity.
 Qed.
 
-(* The chain of c-asan's secondary-grant post model (AGif4.v's sec_md, whose flags are 50): the backing steps, the
+(* The chain of a Theorem Labs lane's secondary-grant post model (AGif4.v's sec_md, whose flags are 50): the backing steps, the
    map of the secondary, and on a pointer-array grow the fixed map inside the reserved Q window. *)
 Lemma mkeep_sec_chain : forall D (grow : bool) md0 mat matV mat' mb msz qs flags,
 mkeep D md0
@@ -293,7 +293,7 @@ intros ly S md ly' S' md' sm LE Es Hn Hk Hm. apply (xs_mapped_cf_grow ly S md ly
 rewrite (xs_cf_app_noncap ly' S S' sm Es Hn). exact (xs_cf_layout ly ly' S LE).
 Qed.
 
-(* The same at c-asan's AIfaceS post model (AGif4.v's sec_md, unfolded). *)
+(* The same at a Theorem Labs lane's AIfaceS post model (AGif4.v's sec_md, unfolded). *)
 Lemma xs_mapped_cf_sec_grant_chain : forall ly S md0 ly' S' sm (grow : bool) mat matV mat' mb msz qs flags,
 layout_le (length (st_secs S)) ly ly' -> st_secs S' = st_secs S ++ [sm] -> is_errb_cap sm = false ->
 xs_mapped_cf ly S md0 ->

@@ -29,7 +29,7 @@
      PAU pau-preset-102.
    - rule 24: no function proved (proof-index check_round_trip, exit 0,
      an internal record of that lookup, run by the unit owner): written new. METHOD: the index
-     snapshot of 04:58Z only, no cold/* sweep with a positive control, so [UNMEASURED as a cross-branch sweep]; the walk's owner
+     snapshot of 04:58Z only, no working-branch sweep with a positive control, so [UNMEASURED as a cross-branch sweep]; the walk's owner
     (15:54Z) names an old-framework donor for check_round_trip, commit 8fdc81e94c63 (old framework per
      that message; not read by this slice).
    - source: src-102/new/fuzz_preset.c (sha256 c7b4007bba7bab3e).
@@ -99,7 +99,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import S10Env
    P .. M runs the R runner paj_run_x_invR and the memset rule YGcallMxmn.aj_intrin_at_xmR at R (lifted by
    YA0nH.SRr_SRr' under YSRrG.SRr'_bind). The frame call's rule YGcallMxmn.aj_stack_malloc_at_xm has no R form, so
    E1 .. the frame call run at wle (plain SRr, the plain entry journal) inside YSRrG.SRr'_bind, and the journal at P
-   is lifted to R by YCbqG.ajournal_xwR_mono at YA0nH.wle_wle'. Contract note: the internal file WLE-CONTRACT.md. *)
+   is lifted to R by YCbqG.ajournal_xwR_mono at YA0nH.wle_wle'. Contract note: the internal working note, not in this delivery. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YA0nH YSRrG YGcfRehidePost.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

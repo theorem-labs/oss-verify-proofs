@@ -5,14 +5,22 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit HaltsAl
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.libdiginet.fuzz_codec Require Images.
 From OSSVerify.libdiginet.fuzz_codec.images Require Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04
-  YH00 YH02 YI14 YI5b YI5c YL01 YL0g YL0i YL0s YL0j YO0d_mf YO06_mf YL0j_mf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05
+  YO09 YO06 YO04.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL01 YL0g YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0s YL0j.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0d_mf YO06_mf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0j_mf.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require RomStableK.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import
-  ZImage TraceHalting TraceHaltingB TraceHaltingMF ZTraceSpec ZTraceSpecMF AllocSlots AllocRoom ZComplete.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZImage.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import TraceHalting TraceHaltingB TraceHaltingMF ZTraceSpec
+  ZTraceSpecMF AllocSlots AllocRoom.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZComplete.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import DriverSlots.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require RomStableK.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

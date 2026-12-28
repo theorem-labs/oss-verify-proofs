@@ -2,10 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Copyright 2026 Theorem Labs, PBC *)
-(* Row img-su-syslog-A of a Theorem Labs lane's REPLY-IMG-ROWS.md:66 (sha256 a33a582e3ffd; internal record)
-   (CF-UNIT-HYPS.md:155 (sha256 77b3f94c95d2; internal record), Table 4, a START-UP fact): common_flags + 0x40 (log_to_syslog) = 0 in reply image A's state
+(* Row img-su-syslog-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record)
+   (a working note, not in this delivery (sha256 77b3f94c95d2; internal record), Table 4, a START-UP fact): common_flags + 0x40 (log_to_syslog) = 0 in reply image A's state
    after AsanInitInternal. Twin of img-su-syslog-B (a Theorem Labs lane, lib/B/ReplyImg_su_syslog.v, same two shapes).
-   cgif's pattern (STARTUP-FACTS-CHECK.md:49-51 sha256 e2dc89b75692; internal record): KWord a_off := 1277416 (common_flags 0x137da8 + 0x40) 8 (ELit 0)
+   cgif's pattern (a working note, not in this delivery, sha256 e2dc89b75692; internal record): KWord a_off := 1277416 (common_flags 0x137da8 + 0x40) 8 (ELit 0)
    in YB01.v:14 HS_tfib_0_kn and YB03.v:12 JS_tfib_band.
    At reply A: common_flags = 0x137be8 (AB1w.v:591 tfib_D_common_flags_dont_use_CommonFlags_struct_common; the pinned
    fuzz_reply.asan 42c58610 nm: _ZN11__sanitizer21common_flags_dont_useE 0x137be8 size 0x120), so log_to_syslog is the
@@ -40,7 +40,7 @@ Proof.
   repeat first [apply in_eq | apply in_cons].
 Qed.
 
-(* the consumer form (REPLY-IMG-ROWS.md:15 (sha256 a33a582e3ffd; internal record) NAMING: stem su_syslog in both twins, over @im_syms AImg_reply B; the B twin
+(* the consumer form (a working note, not in this delivery (sha256 a33a582e3ffd; internal record) NAMING: stem su_syslog in both twins, over @im_syms AImg_reply B; the B twin
    is a Theorem Labs lane's su_syslog_B), stated over the image class's const cells (as SB_CONST states `In (...) (im_const ly)`) *)
 Lemma su_syslog_A : forall (B : asyms) (ly : alayout), @im_syms AImg_reply B ->
   In (z8 (ANum replya_log_to_syslog_addr) 0) (@im_const AImg_reply ly).

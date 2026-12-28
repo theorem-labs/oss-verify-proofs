@@ -8,7 +8,7 @@
      `ret_pc ra = __wrap_vsnprintf` - exactly what the statement's last premise excludes.
    The goal is CJ's evt and the step lemma is Bz's; the two cross with RT_gxa_calls.v bz_cj_evt and RT_pf_kit.v
    cj_bz_evt.  Everything here is at ONE instance, A_img: no fact crosses to A_img_vsn. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

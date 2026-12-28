@@ -63,7 +63,7 @@ Qed.
 Section e.
 Variable B : asyms.
 Variable NP : astate -> Prop.
-(* KF-COUNT #7: the run count (B/YD1vcf.v NS), passed from post_P to run_Q unchanged (no allocator call) *)
+(* A Theorem Labs lane #7: the run count (B/YD1vcf.v NS), passed from post_P to run_Q unchanged (no allocator call) *)
 Variable NS : astate -> Z.
 Hypothesis HB : TfibSyms B.
 Hypothesis ARL : AR_laws_cf tfibsegs B.

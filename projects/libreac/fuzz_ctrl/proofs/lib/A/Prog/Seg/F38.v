@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F38 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x82940-0x82960, the frame-loop LATCH
-   (plan-asan section 2 row F38; no call, no store; ubsan twin C06).
+   (a working note, not in this delivery, section 2 row F38; no call, no store; ubsan twin C06).
    rule 24: no function proved.
    v1.9 STATUS (2026-10-28): UNVERIFIED.  No build without probes has checked this file on v1.9.0.  It closed only
    in an ITERATION-ONLY build on the v1.9 bytes (FACTS) with lib/A/Tk/AW/SmLeaf.v's walks admitted.

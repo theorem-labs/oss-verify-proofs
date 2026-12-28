@@ -14,8 +14,8 @@
    PORTED FROM (by path, image-free): lib/B/Prog/EntS7FlagB.v of a working branch (the
    lane's own flag rule at the old pins), here replaced by the engine's aj_flag_store_x.
    Generic: no image class instance, no address, no ledger, no ARcf; the Section hypotheses are YGcallSx.v's.
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + the internal lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / working branches
+   + the internal lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
    the lane's index output, the internal file idx-llvm-newpin.txt; checker R24CheckLLVMF CONFIRM; NEW walk on the #102 pins).
    This file: the support rule only (no function proved here).
    LISTING / STATEMENT / THE KIT TEXTS: none read here (the lane file names lib/A/Listing_prog.v 7ed1529926bd,

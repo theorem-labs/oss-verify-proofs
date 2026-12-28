@@ -219,7 +219,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -481,7 +481,7 @@ Definition rr_all_stmt : Prop :=
 rr_pro_stmt -> rr_scan_stmt -> rr_scans_stmt -> rr_match_stmt -> rr_tail_stmt ->
 rr_spec_x B PST ARx MT RP MMAX RG CTX_AFREE A_rr_entryP.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the segment interface at a world relation R, over the same generic ARx.  The
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the segment interface at a world relation R, over the same generic ARx.  The
    record rcx, RBASE, RCTX and the frame / register predicates carry no journal and no step relation, so they are
    shared.  The journal predicates and the statements take ajournal_gx_x -> ajournal_gx_xR R and SRr SEGS ->
    YA0nH.SRrG SEGS R; the post is W_contract_xR_relay.rr_post_xR (a Theorem Labs lane's) and the walk's conclusion is

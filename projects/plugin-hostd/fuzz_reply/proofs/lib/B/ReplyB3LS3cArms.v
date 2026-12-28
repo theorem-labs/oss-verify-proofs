@@ -56,7 +56,7 @@
    - fr_LS3c B -> fr_LS3c B CALL_ROOM_B: the Section takes the Variable CALL_ROOM_B after B, as ReplyB3LS3c.v and
      ReplyB3LS3Arms.v Section arms3 do; fr_CNT reads no room (fr_CNT_same_rest B);
    - rm_rr_cost m h -> rm_rr_cost MT m h (lib/B/ReplyLSBArms.v's copy takes the meter first);
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> Section c3arms's Context
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> Section c3arms's Context
      {MT : ameter_ops}, implicit (read off the rules' mo_le arguments, which no proof reads); rm_cnl_cost /
      rm_cshe_cost are lib/B/W_LLVMFuzzerTestOneInput_remove.v's (pinned below), which take the meter first;
    - A's ev3_model_blks is lib/B/ReplyLSBArms.v bt_model_blks (bt_pfx for ev3_pfx);
@@ -130,7 +130,7 @@ Section c3arms.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 
 (* A :61 *)

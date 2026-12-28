@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Adapted by Theorem Labs, 2026-10-28 (h-hreply-k2), for plugin-hostd/fuzz_reply. Donor text, all
+(* Adapted by Theorem Labs, 2026-10-28 (a Theorem Labs lane), for plugin-hostd/fuzz_reply. Donor text, all
     (Apache-2.0 OR MIT; the three lines above are the donors' header):
    proofs/cgif/cgif_file_fuzzer/lib/YG01.v:140-142 (universe_ok: name, signature and its last two clauses) and :337
    (wf_depot: name and the NoDup /\ incl form); YFem.v:33-36 (depot_len_bound: name and the NoDup_incl_length step);

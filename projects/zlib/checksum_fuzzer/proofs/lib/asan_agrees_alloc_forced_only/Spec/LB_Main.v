@@ -1,20 +1,38 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode Image InitMem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad MSafe Stdio Malloc Adapter Driver PState Prog KInv KStep StepB EquivK_iface EquivK_needs
-  MI_Inv MI_Cnt LB_Tables LB_Inv LB_Sum LB_Logic LB_StmtA LB_Raw LB_Init LB_Alloc LB_PCaps LB_Hist LB_Proph LB_PStdio LB_PTarget Gap.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim Monad MSafe Stdio
+  Malloc ProgramModel Driver PState Prog KInv KStep StepB EquivK_iface EquivK_needs MI_Inv MI_Cnt LB_Tables LB_Inv
+  LB_Sum LB_Logic HeapBoundAndBoundSteps_QM HeapBoundAndBoundSteps_Raw LB_PStdio Gap.
+Import Prelim OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Monad MSafe Stdio Malloc
+  ProgramModel.Adapter Driver PState Prog KInv KStep StepB EquivK_iface EquivK_needs MI_Inv MI_Cnt LB_Tables LB_Inv
+  LB_Sum LB_Logic HeapBoundAndBoundSteps_QM.LB_StmtA HeapBoundAndBoundSteps_Raw.LB_Raw
+  HeapBoundAndBoundSteps_Raw.LB_Init HeapBoundAndBoundSteps_Raw.LB_Alloc HeapBoundAndBoundSteps_Raw.LB_PCaps
+  HeapBoundAndBoundSteps_Raw.LB_Hist HeapBoundAndBoundSteps_Raw.LB_Proph LB_PStdio
+  HeapBoundAndBoundSteps_Raw.LB_PTarget Gap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PlainU0 Require Import UImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ImgFacts.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma OK_firstQ : malokA [] 65536.
 Proof. refine (malokA_amb0 65536 [] AMBZ_nil ltac:(cbn; lia) _). lia. Qed.
 
@@ -60,7 +78,7 @@ Theorem live_bound_nf : forall segs rs pc ph lim en inp,
 Proof.
   intros segs rs pc ph lim [sp brk0 mbase dr] inp Hpos Hceil Hfloor Hresv Hlim Hve Hvi Hlow.
   (* the launch facts LB_Init QI_init takes: the channel reader (valid_input_either's
-     13th conjunct, Run.v l.4704) and mmap_base_min <= mbase (valid_mmap_base, valid_entry's third conjunct). *)
+     13th conjunct, Run.v) and mmap_base_min <= mbase (valid_mmap_base, valid_entry's third conjunct). *)
   assert (Hrd : in_channel_reader inp = true)
     by (destruct Hvi as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hr & _); exact Hr).
   rewrite (valid_entry_either _ _ _ _ _ _ _ _ Hvi) in Hve. destruct Hve as ((HspL & HspH & _) & Hbrk & (Hmb & _) & _).

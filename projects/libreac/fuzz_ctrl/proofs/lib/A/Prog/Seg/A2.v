@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 358 of its 400 lines of code are new or changed and 354 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment A2 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x80f54-0x80f84 (plan-asan FP.2), from the cut
+(* Segment A2 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x80f54-0x80f84 (a working note, not in this delivery, FP.2), from the cut
    Inv_A80f54 (after the class-6 frame request, a0 = r) to the cut Inv_A80f88. 0x80f54 s5 = a0, 0x80f58 j, 0x80f60
    s6 = s5, 0x80f64 bnez s5,0x80f88.
    - Side-stack arm (a0 <> 0): to 0x80f88 with fr = s6 = s5 = r, sp = A, memory unchanged; the frame-location facts

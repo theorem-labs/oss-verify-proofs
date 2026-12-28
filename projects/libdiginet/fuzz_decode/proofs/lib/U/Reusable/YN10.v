@@ -4,12 +4,14 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN10.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN10.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 1 other module in place of removed files with the same code; Reusable.YM05 and 4 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN03 YN2b YN1d YN1f YN19 YN1a YN0i.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0i YO0f YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN1d YN1f YN19 YN1a YN0i.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05.
 Unset Lia Cache. Unset Nia Cache.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Theorem src0_alloc_slot_of : NEST_SUCC -> alloc_meta_hyp src0_msyms -> alloc_slot_hyp src0_msyms.

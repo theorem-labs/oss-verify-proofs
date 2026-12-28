@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator
-   ReallocPrimary): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg5.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's HIT
+(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer;
+   a Theorem Labs lane): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg5.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's HIT
    arm: a new batch from a non-empty class-24 cache), ported from cgif's AR / enq_pre to the cf instance's ARX_cf /
    enq_pre_cf, as YFg4cf.v ported YFg4.v.  Kept, with these changes only: the Section's call premise is
    YGcfInstEnq.enq_pre_cf at YGcfInstBase.ARX_cf B IOK Hp; Hci reads Wf_cf (wrc_cache); HI / NBG read YFf2cf.HIGH /
@@ -16,9 +16,10 @@
    IMAGE-SPECIFIC (cgif_file's image, TfibSyms): each unit relocates this file to its own image (preset A' / B':
    A11; reply A / B: lane W), as A/AFf0cf.v was.
    rule 24: no function proved (kind: relational transport of the allocator relation over Enqueue's hit arm). *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFg5cf.v (CfF1 round-3 re-fit; file sha256 7b433b3baae0) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 2 image addresses moved by function pairs the comparison kit cmpkit 4bbd3a74be89 calls the same code (strictcmp2 16982e3ef42b, by funcpair_reply 5313c28e09c6 on the cgif twin ce511d541cda; 2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair); 1 data addresses the tool read as sizes, each a pc-relative target of both paired functions; 2 hand maps (resolve-all.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFg5cf.v (a Theorem Labs lane round-3 re-fit; file sha256 7b433b3baae0) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 2 image addresses moved by function pairs the comparison kit cmpkit 4bbd3a74be89 calls the same code (strictcmp2 16982e3ef42b, by funcpair_reply 5313c28e09c6 on the cgif twin ce511d541cda; 2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair); 1 data addresses the tool read as sizes, each a pc-relative target of both paired functions; 2 hand maps (resolve-all.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YFg5cf.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (4 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -26,7 +27,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 (* The cgif image instances first, as DGif1.v. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG ImgBaseDG DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG A.ImgBaseDG B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s YO0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YP0j.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v YI04.
@@ -40,7 +41,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFgq YFh4 YFf
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0qcf YG0scf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstEnq YGcfInstEnqG YGcfInstF1Wreply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFf2cf EnqGbase CLenq.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YFf2cf B.EnqGbase A.CLenq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFfqcf.
 From Stdlib Require Import List.
 Import ListNotations.

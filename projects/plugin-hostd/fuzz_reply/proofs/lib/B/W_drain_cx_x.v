@@ -310,7 +310,7 @@ cnt_ok_pk RP (fun P => (Z.to_nat (tr_peakP P tl) + 2)%nat) (ablocks B ly1 S1).
 
 
 
-(* ==== route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0; wave-2 commit (1) form): the R twins of this section's carrier.  Each
+(* ==== route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0; wave-2 commit (1) form): the R twins of this section's carrier.  Each
    X_xR is X_x with ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, dr_post_x -> dr_post_xR .. R,
    dr_spec_x -> dr_spec_xR .. R and each twinned carrier name -> its R twin; the strict text is untouched.
    DBASE_x and dbud_x name no journal and no step relation, so they have no twin (the twins use them). ==== *)

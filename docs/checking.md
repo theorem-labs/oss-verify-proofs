@@ -42,7 +42,21 @@ For each harness that it checks, `oft check`:
 3. builds the harness's proof library,
    `projects/<project>/<harness>/proofs/lib/`, if it has one (once), with dune
    from the `lib/dune` file that `oft generate` writes, and refuses a library
-   with any other build file. Then dune builds the harness's proof
+   with any other build file. When the harness's proofs folder holds the file
+   `uses-common`, its proofs and its library depend on the shared proof
+   library `common/` (`OSSVerify.Common`), whose files dune builds as a proof
+   requires them; `oft check` refuses that file unless a `.v` file of the
+   proofs folder requires a module of `OSSVerify.Common` as
+   `From OSSVerify.Common Require ...` or `Require OSSVerify.Common.<module>`
+   does, refuses such a file without it (`oft lint` refuses both too), and
+   refuses `common/` unless it holds a `.v` file, `common/dune` is exactly
+   what `oft generate` writes (it writes that file, and the library's package
+   in `dune-project`, only while `common/` holds a `.v` file), `common/` holds
+   no other build file and no symbolic link, and each
+   `.v` file of it passes the scan that lint's `proofs` rule makes of a proof
+   (`tools/oft/proofrule.py`: no plugin, no `Load`, no `Redirect`, no
+   `Extraction` to a file, and the rest of that scan). Then dune
+   builds the harness's proof
    directories, once, with an empty dune cache of their own, so every check
    compiles each proof from its `.v` files; a `rocq compile` that dune ran
    with a flag that `oft generate`'s dune file does not give refuses them.
@@ -303,7 +317,7 @@ which it compiles with `rocq compile` and not through `oft check`
 | workflow | when | what |
 |---|---|---|
 | [release-check](../.github/workflows/release-check.yml) | each push to `main`, and on request | what the push changes. `oft plan` checks each part of each harness (its statements and proofs, its counterexamples, its findings) whose content key ([tools/oft/keys.py](../tools/oft/keys.py)), the hash of what that part's check reads, differs from its key at the commit before the push; every part when the push changes what no key holds (`toolchain/`, the checker (every file of `tools/` but those `keys.NOT_THE_CHECKER` names), `tools/oft/keys.py`, `.github/actions/`, a `.gitattributes`, or a path git quotes), or when the checker's id cannot be computed; no part when pr.yml's merge queue already checked every commit of the push with the tools it has. Every committed proof and finding on request. In the internal repository a planned unit of the plan's `cluster` (`pack.cluster_units`, as for `pr` below) gets no check job, since GitHub would cancel the job before the unit's check ends: the `release-check` job takes, unit by unit, the marker that a `--commit <sha>` run of the stream's queue check posts on the commit, by each part's key and the commit's own `keys.checker` (`plan.vm_evidence_units`), with no rule on the paths the push changes. Without that marker it fails, naming the unit and the commands that give it one: the queue check with `--commit <sha>`, then `gh run rerun <run id> --failed`, which runs the `release-check` job alone again. That command checks only a commit whose `tools/` tree a commit of `main` has held, since it runs the commit's own tools, so for any other commit (a run on request on a branch that changes `tools/`) the line names the route that remains: the merge group of the open pull request whose head the commit is, for one into `main`, and for one into another base the build-cluster run its tester submits, which is the verdict there. A commit that touches `release.yaml`, `toolchain/`, `theories/` or `tools/oft/model.yaml`, or a project's or a harness's `semantics` or `images` ([its own model](#a-project-or-a-harness-at-its-own-model)), also passes the LPS pin check (the `lps_pin` job, pr.yml's step for step): the status of main says what the status of a pull request says, since a commit reaches main without a pull request run too. `oft check`, in the checker image; the badge on the README shows its result |
-| [pr](../.github/workflows/pr.yml) | each pull request, each merge queue group, and each push to `main` | `oft lint`, `oft generate --check`, and `oft check` on each part of each harness that the change affects. The tests of `tools/oft`, the controls in `tests/` and the job `made_from` are slow jobs. A pull request of the internal repository, into any base, starts the tests of `tools/` whatever it changes, and each other slow job by its path rule. Controls use one input rule for both that pull request and its merge group; the group compares its head with `merge_group.base_sha`, the entry ahead in the queue. Other slow jobs run whole in a merge group. A push to `main` that no merge queue run checked, and a pull request of theorem-labs/oss-verify-proofs run each slow job whole, controls included. A change that touches `release.yaml`, `toolchain/`, `theories/` or `tools/oft/model.yaml`, or a project's or a harness's `semantics` or `images` ([its own model](#a-project-or-a-harness-at-its-own-model)), also passes the LPS pin check (the `lps_pin` job), which holds the model's two pins to one hash — `release.yaml`'s `semantics.commit`, cut to `toolchain/lps-core.paths` and hashed as the image build hashes it, is `toolchain/checker.Dockerfile`'s `LPS_TREE_SHA256` —, verifies that the checker and runner images `images.checker` and `images.runner` name carry the attestation images.yml made on `main`, holds an image the change repins to the change's own build definition (below), and, when `theories/` changes or the checker image moves, compiles the change's `theories/` in that image; it waits for the plan alone, so a draft runs it too, and `required` fails such a change when the job did not pass. The job `made_from` checks the made-from records (the made-from check under "Licences" in [adding-a-proof.md](adding-a-proof.md#requirements)). With base tools that have content keys, a part is checked when its key differs from its key at the base; the key holds the statements the run checks, the change's proofs, counterexamples and findings (each harness's `proofs/`, `counterexamples/` and `findings/` folders), the change's `dev/gateway-model/theories/` for a whole program that names the model ([The model as a dependency](#the-model-as-a-dependency)), and the base's tools, which the check jobs run, so a change to the tools or the workflows checks no part here. A pull request that is not a release is checked on the base's facts and tools with its harnesses' `proofs/` and `counterexamples/` folders, whose generated files, `dune-project` among them, the base's tools render again. The check job also copies the change's `dev/gateway-model/theories/` into that tree, so a whole program that names the model is checked on the change's model, which its key holds. So does the route job `check_route` of Theorem Labs' internal repository, whose `.github/scripts/pr/check-work.sh` holds the lines of the check job's step `work`, and its build-cluster Job takes that folder from the tree. Each refuses a symbolic link at `dev/` or at `dev/gateway-model/`. A merge queue group runs no check job when five things hold: every path of its diff from the group's base is a file of a unit's own `proofs/` folder in either layout, which only that unit's build reads and whose id that unit's build key holds, a file of `dev/gateway-model/` (the model gateway's formal model), which no check opens but the build of a whole program that names the model in `proofs/lib/dependencies.yaml`, whose build key holds the model's `theories/`, `CHANGELOG.md`, a file of `tools/` that `keys.not_the_checker` names, a file of `dev/enroll/` (the enrollment scripts), of `dev/licence/` (the shared licence-record generator), of `dev/evals/` (the tools that run the evals) or of `dev/stream/` (the stream's operational tools), or the gateway model's workflow `.github/workflows/gateway-model.yml` or the paired run's workflow `.github/workflows/paired-run.yml`, which no check opens, or the shared Rocq build service's release-test workflow `.github/workflows/rocq-release.yml`, which `oft check` does not open, or a fuzz target's or a project's generated `README.md`, which no key holds; the `keys.checker` of the tree the group checks is its base's, since a change is not judged by its own checker, and a change that moves it keeps the route of a deferred check in `tools/oft/migration-pin.yaml`; every pull request of the group carries the `<!-- vm-evidence head=<its head> mode=... -->` comment of OSS Verify's queue check for its own head now, edited by nobody but the app; every part the plan marks for checking is of a kind an evidence line can record (`plan.HANDLED_PARTS`: a unit's `build` and its `counterexamples`) and its content key here, by the base's tools, equals the key that comment recorded for that part at its check of record (`<!-- vm-evidence-key unit=<name> key=<64 hex> -->`, the name being the unit alone for its build and `<unit>:<part>` for any other part, `plan.evidence_unit`), so nothing that part's check reads — its proofs folder included — moved between the two trees; and every comment names the checker its check of record ran under on its own line (`<!-- vm-evidence-checker id=<64 hex> -->`), the `keys.checker` of the tree this run checks, since a key says nothing about the tools that computed it. The equal keys, not the paths, are what makes the skip safe. Then `required` passes naming each comment. A planned part of a kind no evidence line records, `findings` today, leaves the group its checks, and so does a planned part with no line of its own, and a comment with no checker line, with more than one, or with another checker's id. A key that differs from the one the group's last entry recorded leaves it nothing: the plan job fails, naming that pull request, the unit and the two keys, so the queue takes that entry out instead of holding every entry behind it for a check of a tree its owner never measured, and its owner measures it again at its new head and queues it again. A failing group takes out the entry its branch names and no other, so an earlier entry's key that differs leaves this group its checks and is taken out by the group that entry's own branch names. A pull request's own run that is not a draft runs no check job by the same five rules, with the pull request as the one entry: its own comments for the head its merge commit merges, and the plan's keys over that merge commit; a key that differs there leaves it its checks, and the run does not fail, since no queue entry is there to take out. When the markers do not stand, the run checks every planned unit, except a unit no hosted job can check in the time it may run, which the plan names in its `cluster` (`pack.cluster_units`): one whose check in the hosted sweep took more than `pack.HOSTED_CAP`, 240 minutes, finished or cut, and one with no finished hosted reading whose longest build-cluster check on 16 CPUs or more in `tools/oft/templates/cluster-times.tsv`, projected to the runner's 16, took more. A merge queue group whose plan holds such a unit then fails in minutes, before any check job starts, naming the unit, why the markers do not stand and the unit's route: the command that checks it on the build cluster, the stream's queue check of pull request `<n>`, and then a new enqueue, or, for a change no marker can cover (one that changes a path a check reads, or that moves `keys.checker`), a deferred check in `tools/oft/migration-pin.yaml`. The run of a pull request into a `main` that merges through a merge queue leaves such a unit to the group, with the label `check` or without it, and `required` names it, with that route, on a line of its own: `checks skipped: <unit> is checked on the build cluster before the merge queue (<route>)`. The queue check checks such units on the build cluster and posts the marker as the app, through the secrets broker. A merger runs it from its issue pod, under the merger's rules in `.legion/roles/merger.md`, which the line of such a unit names. Into a base other than `main`, and on theorem-labs/oss-verify-proofs, no merge queue checks the change after the run, so every unit stays with the run's check jobs |
+| [pr](../.github/workflows/pr.yml) | each pull request, each merge queue group, and each push to `main` | `oft lint`, `oft generate --check`, and `oft check` on each part of each harness that the change affects. The tests of `tools/oft`, the controls in `tests/` and the job `made_from` are slow jobs. A pull request of the internal repository, into any base, starts the tests of `tools/` whatever it changes, and each other slow job by its path rule. Controls use one input rule for both that pull request and its merge group; the group compares its head with `merge_group.base_sha`, the entry ahead in the queue. Other slow jobs run whole in a merge group. A push to `main` that no merge queue run checked, and a pull request of theorem-labs/oss-verify-proofs run each slow job whole, controls included. A change that touches `release.yaml`, `toolchain/`, `theories/` or `tools/oft/model.yaml`, or a project's or a harness's `semantics` or `images` ([its own model](#a-project-or-a-harness-at-its-own-model)), also passes the LPS pin check (the `lps_pin` job), which holds the model's two pins to one hash — `release.yaml`'s `semantics.commit`, cut to `toolchain/lps-core.paths` and hashed as the image build hashes it, is `toolchain/checker.Dockerfile`'s `LPS_TREE_SHA256` —, verifies that the checker and runner images `images.checker` and `images.runner` name carry the attestation images.yml made on `main`, holds an image the change repins to the change's own build definition (below), and, when `theories/` changes or the checker image moves, compiles the change's `theories/` in that image; it waits for the plan alone, so a draft runs it too, and `required` fails such a change when the job did not pass. The job `made_from` checks the made-from records (the made-from check under "Licences" in [adding-a-proof.md](adding-a-proof.md#requirements)). With base tools that have content keys, a part is checked when its key differs from its key at the base; the key holds the statements the run checks, the change's proofs, counterexamples and findings (each harness's `proofs/`, `counterexamples/` and `findings/` folders), the change's shared proof library `common/` for a harness whose proofs use it, the change's `dev/gateway-model/theories/` for a whole program that names the model ([The model as a dependency](#the-model-as-a-dependency)), and the base's tools, which the check jobs run, so a change to the tools or the workflows checks no part here. A pull request that is not a release is checked on the base's facts and tools with its harnesses' `proofs/` and `counterexamples/` folders, whose generated files, `dune-project` among them, the base's tools render again. The check job also copies the change's `common/` into that tree, for the harnesses whose proofs use it, and its `dev/gateway-model/theories/`, so a whole program that names the model is checked on the change's model, which its key holds. So does the route job `check_route` of Theorem Labs' internal repository, whose `.github/scripts/pr/check-work.sh` holds the lines of the check job's step `work`, and its build-cluster Job takes that folder from the tree. Each refuses a symbolic link at `dev/` or at `dev/gateway-model/`. A merge queue group runs no check job when five things hold: every path of its diff from the group's base is a file of a unit's own `proofs/` folder in either layout, which only that unit's build reads and whose id that unit's build key holds, a file of `dev/gateway-model/` (the model gateway's formal model), which no check opens but the build of a whole program that names the model in `proofs/lib/dependencies.yaml`, whose build key holds the model's `theories/`, `CHANGELOG.md`, a file of `tools/` that `keys.not_the_checker` names, a file of `dev/enroll/` (the enrollment scripts), of `dev/licence/` (the shared licence-record generator), of `dev/evals/` (the tools that run the evals) or of `dev/stream/` (the stream's operational tools), or the gateway model's workflow `.github/workflows/gateway-model.yml` or the paired run's workflow `.github/workflows/paired-run.yml`, which no check opens, or the shared Rocq build service's release-test workflow `.github/workflows/rocq-release.yml`, which `oft check` does not open, or a fuzz target's or a project's generated `README.md`, which no key holds; the `keys.checker` of the tree the group checks is its base's, since a change is not judged by its own checker, and a change that moves it keeps the route of a deferred check in `tools/oft/migration-pin.yaml`; every pull request of the group carries the `<!-- vm-evidence head=<its head> mode=... -->` comment of OSS Verify's queue check for its own head now, edited by nobody but the app; every part the plan marks for checking is of a kind an evidence line can record (`plan.HANDLED_PARTS`: a unit's `build` and its `counterexamples`) and its content key here, by the base's tools, equals the key that comment recorded for that part at its check of record (`<!-- vm-evidence-key unit=<name> key=<64 hex> -->`, the name being the unit alone for its build and `<unit>:<part>` for any other part, `plan.evidence_unit`), so nothing that part's check reads — its proofs folder included — moved between the two trees; and every comment names the checker its check of record ran under on its own line (`<!-- vm-evidence-checker id=<64 hex> -->`), the `keys.checker` of the tree this run checks, since a key says nothing about the tools that computed it. The equal keys, not the paths, are what makes the skip safe. Then `required` passes naming each comment. A planned part of a kind no evidence line records, `findings` today, leaves the group its checks, and so does a planned part with no line of its own, and a comment with no checker line, with more than one, or with another checker's id. A key that differs from the one the group's last entry recorded leaves it nothing: the plan job fails, naming that pull request, the unit and the two keys, so the queue takes that entry out instead of holding every entry behind it for a check of a tree its owner never measured, and its owner measures it again at its new head and queues it again. A failing group takes out the entry its branch names and no other, so an earlier entry's key that differs leaves this group its checks and is taken out by the group that entry's own branch names. A pull request's own run that is not a draft runs no check job by the same five rules, with the pull request as the one entry: its own comments for the head its merge commit merges, and the plan's keys over that merge commit; a key that differs there leaves it its checks, and the run does not fail, since no queue entry is there to take out. When the markers do not stand, the run checks every planned unit, except a unit no hosted job can check in the time it may run, which the plan names in its `cluster` (`pack.cluster_units`): one whose check in the hosted sweep took more than `pack.HOSTED_CAP`, 240 minutes, finished or cut, and one with no finished hosted reading whose longest build-cluster check on 16 CPUs or more in `tools/oft/templates/cluster-times.tsv`, projected to the runner's 16, took more. A merge queue group whose plan holds such a unit then fails in minutes, before any check job starts, naming the unit, why the markers do not stand and the unit's route: the command that checks it on the build cluster, the stream's queue check of pull request `<n>`, and then a new enqueue, or, for a change no marker can cover (one that changes a path a check reads, or that moves `keys.checker`), a deferred check in `tools/oft/migration-pin.yaml`. The run of a pull request into a `main` that merges through a merge queue leaves such a unit to the group, with the label `check` or without it, and `required` names it, with that route, on a line of its own: `checks skipped: <unit> is checked on the build cluster before the merge queue (<route>)`. The queue check checks such units on the build cluster and posts the marker as the app, through the secrets broker. A merger runs it from its issue pod, under the merger's rules in `.legion/roles/merger.md`, which the line of such a unit names. Into a base other than `main`, and on theorem-labs/oss-verify-proofs, no merge queue checks the change after the run, so every unit stays with the run's check jobs |
 | [weekly](../.github/workflows/weekly.yml) | every Monday at 03:17 UTC, after a release that attaches files, and on request | A scheduled run, or a run on request with no unit list, checks every statement and every proof, with no cache. After a release, the release workflow runs it on the fuzz targets of the projects whose files that release attached. Every run compares ELF snapshots made on two kinds of machine, and downloads and hashes every release asset that the facts pin by SHA-256. |
 
 Every `oft check` first loads the facts of the whole tree and checks the rules
@@ -364,9 +378,8 @@ In Theorem Labs' internal repository pr.yml's route job `check_route` does the
 same for each build part. Each route entry holds the job's `proof_units` and
 `lemma_units` cut to the units of its checker (`lemma_units` only when that
 names a unit), and its build-cluster Job checks a unit with the n6 parts
-`statements`, then `proofs` and `lemmas` by the same two lists
-(`dev/stream/docs/verdicts.md`). Its work tree, made by
-`.github/scripts/pr/check-work.sh`, holds the change's
+`statements`, then `proofs` and `lemmas` by the same two lists. Its work tree,
+made by `.github/scripts/pr/check-work.sh`, holds the change's
 `dev/gateway-model/theories/` as the check job's does, and the Job gives that
 folder to the build of a whole program that names the model.
 
@@ -454,6 +467,63 @@ So once a change to `toolchain/checker.Dockerfile` or to the model's cut lands
 on `main`, a change to the record or to `rocq.version` that keeps the digest is
 refused until the pinned image is one built from the new definition.
 
+images.yml builds a third image, OSS Verify's test image, in which the Buck2
+test actions of the Python tools run on the shared build service, and the
+shared pool's golden, dune, exception and image-token checks, which run its
+CPython as `/usr/local/bin/python3` (a link to `/usr/bin/python3`). The image
+holds a C toolchain (gcc, binutils and libc6-dev) pinned by each package's
+version, as the Rocq actions' static launcher builds in it if the person
+declines the mirror, from stage 1's main pull request until the checker pull
+request moves it onto `checker`, and if the launcher cannot move onto
+`checker`, from the move of `shared` on, for good; otherwise only
+`ExceptionList`'s `cc -static` uses it. It is built from
+[buck2/python/image/Dockerfile](../buck2/python/image/Dockerfile),
+with that folder as its build context, and pushed to the private package
+`ghcr.io/theorem-labs/oss-verify-tests`, linked to this repository, with its
+attestation, as the other two are pushed to their public ones; a reader signs
+in to ghcr.io with its job's token first.
+Its Dockerfile's last step is the image's own check, which runs as each user id
+of a runner: among its checks, `python3` finds no module, package or `.pth` file
+of a third party (`third-party.py` in the build context, which the apt step
+also uses to remove such packages); each toolchain package is at the version
+the Dockerfile records, and the check prints each package of the base that the
+toolchain's install removed; and, with no `PATH` as the shared pool runs an
+action, `cc -static -O2 -Wall -Werror` builds `static.c` of the build context
+into a program with no dynamic section, which runs, and `/usr/local/bin/python3` is
+CPython 3.12 with `/usr` as its prefix. The image holds no file of this
+repository. Its one pin is `tests_image` in the `[ossv_platforms]` section of
+the tree's local Buck2 configuration, the file `.buckconfig` with the suffix
+`.local`: the image by digest, after Buck2's scheme `docker` and two slashes. No
+release carries that file. images.yml builds the image on a push to `main` that
+changes `buck2/python/image/`, and by hand with `-f image=tests`, and its
+verify-pins job verifies the pin's attestation. pr.yml's reach step,
+release-check.yml's `lps_pin` step and verify-pins read the pin with
+`tools/oft/ci/project-models/tests-image.py`, whose docstring says how it reads
+the file and what it refuses. A change to the
+local Buck2 configuration or under `buck2/python/image/` runs `lps_pin`, which
+verifies the attestation of the pin where it names the test image's package. A
+change that moves the pin passes `lps_pin` only where it names that package by
+digest and images.yml attested the digest on `main` at a commit whose
+`buck2/python/image/` is the change's own, by git tree id. A change under
+`buck2/python/image/` that leaves the pin is no repin, as a change to
+`toolchain/` is none: images.yml builds on `main` alone, so an image of the new
+folder can be pinned only once that change has landed. An action runs in the
+image only where the build service's router admits it: the router must admit
+`ghcr.io/theorem-labs/oss-verify-tests` by digest on the `rocq` instances, the
+instance the local Buck2 configuration names, as it admits the checker's
+package. That admission is the build service's own, and it changes there. The
+package is private and the router holds no credential for it, so the router
+reads a test image only from a copy in the private Artifact Registry repository
+`us-west1-docker.pkg.dev/theorem-agent-infra/ossv-test-images`, under the same
+digest, once the build service points its read there (the build service's own
+change too). images.yml's push job copies each test image it pushes there after
+its attestation, verify-pins reads the copy of the pinned digest, and a run by
+hand with `-f copy_digest` copies one attested digest again, building nothing
+(`tools/oft/ci/project-models/tests-image-copy.sh`). A digest whose copy is
+missing is pinned in vain: the router refuses it until such a run copies it. The
+router admits an image of 4 GiB at most, and images.yml's step "the test image
+is at most 4 GiB" fails a test image over that bound, unpacked.
+
 `release.yaml` takes three optional fields for a pin of the fork's checker
 image. `images.checker_build` is the record of that image's build, as
 images.yml's step "the record of the fork build" writes it: the fork's
@@ -504,11 +574,25 @@ afresh: each proof by dune, with an empty cache of its own, and its wrapper by
 renders (it writes that file itself; in CI, check-units.sh writes it with the
 same tools before the view is made, since the view's copy of the library is
 read-only), and refuses a library that holds a symbolic link or any other build
-file, or a build file in a directory above it. For a whole program that names
-the model, `oft check` also writes the untracked dune file of the model,
-`dev/gateway-model/theories/dune`, before it builds the unit, and in CI
-check-units.sh writes it with the same tools before the views are made
-([The model as a dependency](#the-model-as-a-dependency)).
+file, or a build file in a directory above it. For a harness whose proofs
+folder holds `uses-common`, it holds the shared proof library `common/` to the
+rules that step 3 of [What `oft check` does](#what-oft-check-does) gives. It scans the `.v`
+files of `common/` itself, since no gate's proof split runs lint on `common/`.
+One part of lint's `proofs` rule is not in that scan: that no file sets the
+option of Theorem's fork of Rocq that skips the kernel's check of a proof at
+`Qed`. `oft lint` alone refuses that option in `common/`. Only such a
+harness's build key and view hold `common/`, so a change to `common/` checks
+again only the harnesses that use it. The library's package stanza in
+`dune-project` is in the build key of a project's harnesses only when that
+project's proofs package depends on it (a harness of the project holds
+`uses-common`). So the library's first files, which bring `common/dune` and
+that stanza, check again only the harnesses that use it and the other harnesses
+of their projects.
+
+For a whole program that names the model, `oft check` also writes the
+untracked dune file of the model, `dev/gateway-model/theories/dune`, before it
+builds the unit, and in CI check-units.sh writes it with the same tools before
+the views are made ([The model as a dependency](#the-model-as-a-dependency)).
 
 Every counterexample and its control input are run again in the runner image,
 and a counterexample that stops reproducing fails CI.
@@ -563,9 +647,9 @@ word for word without its `# ` marks, so that the file stays under the
 490,000 bytes that `workflow-size` allows. A `# why:` line there names this
 section.
 
-A change to release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model
-against the
-models and the checker and runner images this repository pins, and nothing else.  Every proof is checked in the
+A change to release.yaml, toolchain/, theories/, tools/oft/model.yaml, the tree's local Buck2 configuration (the file
+.buckconfig with the suffix .local), buck2/python/image/ or a project's or a harness's own model, against the
+models and the checker, runner and test images this repository pins, and nothing else.  Every proof is checked in the
 image release.yaml's images.checker names, or in its project's or harness's own (docs/checking.md, "A project or a
 harness at its own
 model"), and toolchain/checker.Dockerfile is that image's build definition: it pins the base image by digest,
@@ -592,10 +676,16 @@ requires, written against that model.  This job holds:
     (its step says how): a passing counterexample counts as a proof does (tools/oft/ci/check-units.sh takes the
     container's exit status as the verdict), so without this a change could repin images.runner to an image in
     which a fake counterexample passes, and only images.yml's daily verify-pins, after the merge, would refuse
-    it.  A change that moves images.runner changes release.yaml, so this job runs on every one.
+    it.  A change that moves images.runner changes release.yaml, so this job runs on every one;
+  - the test image tests_image in [ossv_platforms] of the local Buck2 configuration pins, where it names
+    ghcr.io/theorem-labs/oss-verify-tests, to images.yml's build attestation, made on main; on a move of that pin (the
+    plan's tests_repin: tests_image is not the base's), the pin to that image by digest, and the commit the
+    attestation names to this change's buck2/python/image/, every input of the image.  Before the first pin,
+    tests_image names another image, or there is none, and a change that moves no pin has nothing to hold.
 
 An image whose pin is unchanged is not compared with this change's definition: it was compared when pinned, and
-toolchain/ lands on main before an image built from it can be pinned (images.yml builds on main alone), so that
+toolchain/, or buck2/python/image/ for the test image, lands on main before an image built from it can be pinned
+(images.yml builds on main alone), so that
 comparison would fail every change, and every push to main (release-check.yml runs this job too), until the
 repin lands.  A theories/ change after a change of the model fails until its repin lands: the image's model
 files must hash to this change's LPS_TREE_SHA256.
@@ -803,8 +893,15 @@ changed character.
 The job runs the numeral-table ratchet of `dev/stream/bin/` and its baseline
 test (R6 of Dispatch issue OSSV-299). A change fails when it adds, to a fuzz
 target that it touches, a numeral table that no reader names and that the
-fuzz target's baseline does not hold. A fuzz target with a `.v` file under its
-`proofs/` and no baseline fails too. The ratchet was first a step of the check
+fuzz target's baseline does not hold. In a file with two or more top-level
+modules, each module counts as a file of its own, so a table is not read only
+because its file was merged with others. The main exception: what an `Import` or a
+`Require Import` above the modules brings is in scope in all of them, and a
+module that defines the table's name itself then counts as its reader. The
+header of the tool gives the others. A fuzz
+target with a `.v` file under its `proofs/` and no baseline fails too, and so
+does one with a file whose `Module`, `Section` and `End` sentences do not pair
+up, because the job cannot judge it. The ratchet was first a step of the check
 job. That step was removed before it merged, since the check job is skipped
 for a merge queue group whose checks are of record elsewhere, the path by
 which proof changes merge: pull request #2484 merged that way and added two
@@ -1501,10 +1598,9 @@ What each reader does with a unit at its own model, a fuzz target whose
 
 `lps_pin` runs when a change moves the `semantics` or `images` of a
 `project.yaml` or a `harness.yaml`, those of a new file among them, or changes
-`tools/oft/model.yaml`, which is code-owned. Neither `project.yaml` nor
-`harness.yaml` has a code owner, so a change of `semantics` alone is held too:
-the checker of the file must hold the files of the new model, or the change
-is refused. A checker image that a change moves, release.yaml's or one that
+`tools/oft/model.yaml`. The checker of a file whose `semantics` changes must
+hold the files of the new model, or the change is refused. A checker image
+that a change moves, release.yaml's or one that
 a `project.yaml` or a `harness.yaml` names, is held to the change's own build
 definition ([above](#what-ci-runs)), which the workflows call the rollback
 rule: so no change rolls a checker back to an image of an older reviewed
@@ -1544,6 +1640,9 @@ such unit; a unit at release.yaml's model builds, keys and views all of
 `theories/`. A unit at its own model that needs the premise lemmas keeps its
 own copy, at its model, in its proof library, and the lint rule
 `model-import` refuses a `Require` of a file that is checked at another model.
+The shared proof library `common/` compiles at every model, since a unit at
+any model may require it: `model-import` refuses a `Require` in it of a file of
+`theories/` other than those four.
 
 To name a model for a project or for one fuzz target:
 
@@ -1551,7 +1650,7 @@ To name a model for a project or for one fuzz target:
    its place by age (the lines run newest first), with its commit, its git
    tree, the `sha256` of its cut, and `cut: toolchain/lps-core.paths`, or the
    cut's pathspecs under `paths:` when its cut is not the one that file lists.
-   The file is code-owned, so one of its code owners reviews this change.
+   The pull request's checks and review judge the change.
 2. When that change is on `main`, run images.yml on `main` with the `model`
    input set to the commit:
 

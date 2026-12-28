@@ -8,7 +8,7 @@
 
    aj_free_at_x_ct_rh is the route-R twin of lib/Reusable/YGcallx.v aj_free_at_x_ctR (:715-821) at
    R := wle' segs RZ_cf, for the RE-HIDING cf free (the shape agreed in
-   CROSSING-SHAPE-PROPOSAL.md (sha256 25c63e2cb70b; internal record) section 2). It is stated in Section n at the shape of
+   a working note, not in this delivery (sha256 25c63e2cb70b; internal record) section 2). It is stated in Section n at the shape of
    lib/B/CfRBridgeAjFreeNB.v: ARx := ARxs (Reusable/YGcallcf.v:253, ARcf /\ xs_placed_cf), QMm := QMm_cf segs B,
    ft := free_cf, code := as_code B, with the Section r laws of YGcallx.v from YGcallcf.v (LAWS := AR_laws_x_xs L,
    OWNLOW := ARx_owned_low_law_xs L, WFL := ARx_wf_law_xs, the model laws := alloc_model_laws_x_cf HU). Against

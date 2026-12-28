@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 1114 of its 1252 lines of code are new or changed and 873 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F34 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8286c-0x82884, the row_of_block loop head
-   (W00) and the call of declaration_of (plan-asan section 2 row F34; ubsan twin W02).
+   (W00) and the call of declaration_of (a working note, not in this delivery, section 2 row F34; ubsan twin W02).
    rule 24: no function proved.
    v1.9.0: moved onto a Theorem Labs lane's v1.9 cut bundle (a working branch, 2026-10-28); the commit messages name the
    builds that check it and the FACTS sha of each.

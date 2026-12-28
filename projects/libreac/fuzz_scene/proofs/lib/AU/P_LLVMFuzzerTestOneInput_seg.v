@@ -603,7 +603,7 @@ forall cx, sc_base segs B MT WK cx ->
 sc_from_C6 segs B MT WK IM cx (sc_ret segs B MT WK cx).
 
 (* The top composition: S0 ; S1 ; S2 ; S4[S3] ; S5 ; S6 = the entry contract.  HLIBK is the shape's leaf equation;
-   for scene_shape it is LIBK pl fs K = K (LL 0 fs []), because this harness does no I/O (HAND1-PLAN.md section
+   for scene_shape it is LIBK pl fs K = K (LL 0 fs []), because this harness does no I/O (a working note, not in this delivery, section
    4.2).  No other premise is needed: the composition applies S0 at POST := sc_ret, and turns sc_ret into the
    contract's K through the contract's own third premise, as the donor's A/ACfj.v:180-207 lx_leaf_fail and
    A/ACfj.v:242-257 do. *)
@@ -627,7 +627,7 @@ End d.
 (* =================================================================================================================
    THE ASAN-UBSAN TABLE.  Every number is MEASURED on fuzz_scene.asan-ubsan (a Theorem Labs lane's dis-LLVMF.asan-ubsan.txt,
    636 insns); the register numbers are the RISC-V numbers of the registers the listing uses at that pc.  The
-   evidence per row is SEG-REVIEW-1.md (sha256 69b1349ab2ef; internal record) section 8.
+   evidence per row is a working note, not in this delivery (sha256 69b1349ab2ef; internal record) section 8.
    ================================================================================================================= *)
 Definition RV_s0 : bv 5 := 8%bv.
 Definition RV_s1 : bv 5 := 9%bv.

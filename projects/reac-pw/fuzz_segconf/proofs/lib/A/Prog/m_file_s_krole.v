@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 30 of its 66 lines of code are new or changed and 417 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): segment S_MF_KROLE of its walk (KDISP 0x86684 -> KMODEL 0x867b8 or
-   KDONE 0x86cd0; the G2 walk owner's guide/MF-CUTS-A.md section 4, 130 instructions): ieq(k, kl, "role") (0x86694); a miss
+   KDONE 0x86cd0; the G2 walk owner's working note, not in this delivery, section 4, 130 instructions): ieq(k, kl, "role") (0x86694); a miss
    to KMODEL; a hit: the fold of the value into low.i (cap 64, a counted-down loop), the five-words loop over
    m_key.words (strlen 0x86760, bcmp 0x86774), a match stores g->role = m_key.role[i], g->role_set = 1 and
    snprintf(g->role_file, 96, "%s", c->reading) (0x86934), no match m_refuse(c, line + 1) (0x867a8); both to KDONE.

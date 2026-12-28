@@ -9,8 +9,8 @@
    the strrchr wrapper (S22_VR, 0x85930) to the continue join (S22_JOIN, 0x859c4) or to the head of the digit loop
    (S22_VD, 0x85974), the statement s22_p2_stmt of LLVMFuzzerTestOneInput_s22k.v.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s43.v:

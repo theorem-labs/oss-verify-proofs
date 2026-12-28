@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 688 of its 728 lines of code are new or changed and 356 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F7 (0x81f64-0x81f78, plan-asan 2 row F7, call KN@0x81f78): the frame-loop check of the parse result
+(* Segment F7 (0x81f64-0x81f78, a working note, not in this delivery, 2 row F7, call KN@0x81f78): the frame-loop check of the parse result
    and the first reac_ctrl_kind_name call.
      0x81f64 bne a0,s8,fail     a0 = s8 = v (carried): not taken
      0x81f68 ld  a0,248(s1)     a0 = [A+248] = fr+176 (the parse record)
@@ -287,7 +287,7 @@ Context {SH : sink_head} {SK : sink_syms}.
 Variables ra empty : Z.
 Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 
-(* The callee contract (plan-asan section 4 KN), a Section Hypothesis as the brief prescribes. *)
+(* The callee contract (a working note, not in this delivery, section 4 KN), a Section Hypothesis as the brief prescribes. *)
 Hypothesis HKN : reac_ctrl_kind_name_contract.
 
 (* a_laws_store, taken apart once in this file (a Theorem Labs lane's rule for generated laws until N+1): the law is split by

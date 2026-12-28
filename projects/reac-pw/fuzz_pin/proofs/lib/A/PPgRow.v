@@ -11,7 +11,7 @@
 (* reac-pw/fuzz_pin, image A (fuzz_pin.asan, sha256 3e4859aed23f...): the walk of fuzz_catalogue_row
    (0x80eb4, 200 bytes; catalogue.c:29-35) against lib/A/PPgCSpec.v's tpin_row_specX at the table
    fuzz_catalogue (0x97ee0), and the two call-site lemmas pin_strlen_site_row (0x80f14) and pin_bcmp_site
-   (0x80f28) of the walk plan (provenance/P4-WALKPLAN.md sections 3 and 6).
+   (0x80f28) of the walk plan (a working note, not in this delivery, sections 3 and 6).
    rule 24 (reuse): no released ASan proof of fuzz_catalogue_row exists; this walk is written new, on the
    CONCRETE engine of the image (aj_run_to_tok / srr_branch_tok / SRr_ret_at over tfibsegs / tfibtbl_lib).
 
@@ -537,7 +537,7 @@ pose proof (rw_hull_low x len s Hx Hl Hxl Hs). lia.
 Qed.
 
 (* ------------------------------------------------------------------------------------------------
-   The call-site lemmas (P4-WALKPLAN.md section 6) *)
+   The call-site lemmas (a working note, not in this delivery, section 6) *)
 (* 0x80f14, the strlen wrapper on row i's token: every premise of astrlen_realizes the journal-form call
    lemma asks, at a state whose memory memT keeps the call's bytes outside the window (rw_keep), whose stack
    window is present, and whose sp is the entry sp - 64. *)

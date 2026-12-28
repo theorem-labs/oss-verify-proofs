@@ -751,7 +751,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -1570,7 +1570,7 @@ psrr_branch_tok RUN BR HS SHOK rrd_Bspan.
   exact (conj HFD0 (conj Hi Hfd)).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the DRAIN hop at a world relation R, stated as W_rr_match_cx.v hop_drain_stmt_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the DRAIN hop at a world relation R, stated as W_rr_match_cx.v hop_drain_stmt_xR
    (RRM_xR / RRG_xR over RLIVE_xR's journal ajournal_gx_xR .. R; the step relation YA0nH.SRrG SEGS R).  Drain is called
    at its contract at R (DRAIN_R, W_contract_xR.v dr_spec_xR) through W_gestures_end.v gse_callS_xR; its journal (at
    G_DR in dr_post_xR) is lifted to G_RR by W_relay_remove_cx.v rr_lift_DR_xR and composed into the caller's by

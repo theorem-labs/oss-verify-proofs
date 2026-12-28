@@ -104,7 +104,7 @@ Variable B : asyms.
 Definition absn_rom_kept (W : world segs) (mem : word -> option byte) : Prop :=
 forall a, in_rom segs a -> ~ Exists (in_zr a) (as_owned_static B) -> ~ (as_errno B <= a < as_errno B + 4) ->
 aview segs (w_H W) mem a = option_map (fun b : byte => bv_unsigned b) (seg_rom segs (Z_to_bv 64 a)).
-(* Discharge route: as lib/A/Rt/SnprintfDef.v (GXA-FIT.md): GXA instantiated at an RImg for fuzz_boxreg.asan-ubsan
+(* Discharge route: as lib/A/Rt/SnprintfDef.v (a working note, not in this delivery): GXA instantiated at an RImg for fuzz_boxreg.asan-ubsan
    (byte-equal to the asan build's printf code modulo relocation: same rodata addresses, text base + 0x424, ssp GOT word
    0x99f60); trampoline 0x41490 -> __interceptor_snprintf 0x45320 -> __interceptor_vsnprintf 0x44f30 (REAL(vsnprintf)
    cell 0x9b048) -> musl vsnprintf 0x91f10 -> vfprintf 0x8ede4 (cell 0x9b040). Truncation is covered by GXA's post;

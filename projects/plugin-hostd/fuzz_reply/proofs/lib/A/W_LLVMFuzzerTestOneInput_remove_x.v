@@ -27,7 +27,7 @@
      and the image bytes outside the allocator's owned statics, lie outside PST: W_journal_x's image clause and
      ajournal_gx_rom_view_x keep only bytes outside PST; at the cf instance PST = []), and HSTR2S, the OWED kit _x twin
      of W_shadow_pin_fr.ashp_str2_1_fr.
-   - ROUTE R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0; a Theorem Labs lane's top_x at R): the arm at a world relation R, lf_arm_remove_xR, whose
+   - ROUTE R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0; a Theorem Labs lane's top_x at R): the arm at a world relation R, lf_arm_remove_xR, whose
      statement is cut_x's ARM_remove_R (lib/A/W_LLVMFuzzerTestOneInput_cut_x.v Section wR).  relay_remove, check_no_loss, check_shape_ends and
      source_reset free (re-hide the dead shadow), so they are taken at R by their R texts rr_spec_xR
      (W_contract_xR_relay.v), cnl_spec_xR / cshe_spec_xR (W_contract_xR_g6.v) and sr_spec_g_xR (W_contract_srlf_xR.v);
@@ -135,7 +135,7 @@ Hypothesis HP0 : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem md ->
 Hypothesis HG : gx_ok segs B G_fr.
 Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
    cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -321,7 +321,7 @@ Local Notation AR0 ly S W mem md := (ARx ly S [] W mem md).
 Local Notation afn_pre0 STK ly S W regs mem md ch := (afn_pre_x segs B ARx STK ly S [] W regs mem md ch).
 Local Notation lf_base0 cx := (lf_base_x B MT XM_LIB RLO RHI fr_live_pre LIBROOM NP G_fr ARx cx []).
 
-(* ------------------------------------------------------------------ ROUTE R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0)
+(* ------------------------------------------------------------------ ROUTE R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0)
    The arm's journal is ajournal_gx_xR R from the entry (the cut journal of cut_x's Section wR), so every lemma that
    reads it is stated here, once, over R; lf_arm_remove_x after this Section is lf_arm_remove_xR at R := wle.  The
    freeing callees are taken at R by their R texts, in the order of the strict hypotheses RR, CNL, CSHE, SR. *)

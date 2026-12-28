@@ -9,7 +9,7 @@
    (the errno cell is tp - 0xa4, see below; owner ruling a Theorem Labs lane 2026-10-29: the composition supplies TfibSyms B).
 
    Rule 24 (released-proof lookup): a Theorem Labs lane (internal path; ossv proof
-   index v5, ossv/recipes) answered CONFIRM: no released ASan-image proof of any fuzz_state function.
+   index v5, a working branch) answered CONFIRM: no released ASan-image proof of any fuzz_state function.
    Ported from the released donor walk of the same machine code, cgif_rgb_fuzzer's NULL-return arm
    proofs/cgif/cgif_rgb_fuzzer/lib/YF68.v:104 (c_null; composed at YF78.v:553), in the form a Theorem Labs lane's fuzz_reply port
    gives it on the cgif_file core that fuzz_state shares (worktree (internal path)): committed

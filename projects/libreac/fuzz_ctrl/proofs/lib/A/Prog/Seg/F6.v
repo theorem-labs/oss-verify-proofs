@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 2560 of its 2603 lines of code are new or changed and 353 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F6 (0x81ec0-0x81f60 plus the out-of-line stubs 0x82a38-0x82a40, 0x82ab0-0x82ab8, 0x82c90, 0x82cfc,
-   0x82d2c; plan-asan 2 row F6, call PARSE@0x81f60): the 32-byte record sum of the long frame and the second
+   0x82d2c; a working note, not in this delivery, 2 row F6, call PARSE@0x81f60): the 32-byte record sum of the long frame and the second
    reac_ctrl_parse call, stated with the official cuts of SlotInv.v (no local cut text).
      0x81ec0-0x81ee4  the byte-sum loop over [s7+18, s7+50): per byte the instrumented check (a load of the shadow
                       byte at (a >> 3) + s10 and a compare; slow path 0x81eec-0x81ef4, error path 0x82c90 shown
@@ -1245,7 +1245,7 @@ Context {SH : sink_head} {SK : sink_syms}.
 Variables ra empty : Z.
 Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 
-(* The callee contract (plan-asan section 4 PARSE), a Section Hypothesis as the brief prescribes. *)
+(* The callee contract (a working note, not in this delivery, section 4 PARSE), a Section Hypothesis as the brief prescribes. *)
 Hypothesis HPARSE : reac_ctrl_parse_contract.
 
 (* ---------------- frame_facts and the generated laws, each taken apart once ----------------

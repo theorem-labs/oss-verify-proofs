@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for the two crossing texts
-   tfuzz_free_specX and tfuzz_realloc_specX (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.1, 2.2, 5.1): SRr' segs RZ_cf, the post
+   tfuzz_free_specX and tfuzz_realloc_specX (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.1, 2.2, 5.1): SRr' segs RZ_cf, the post
    at wle' segs RZ_cf, and tfuzz_realloc_specX's refusal evidence world-free. The unit owner's ruling
    C2 (2026-10-31 04:19Z) struck the scratch notice that stood here, by a comment-only edit that keeps the header at
    5 lines, so every line after it keeps its number. *)
@@ -364,7 +364,7 @@ Definition tfuzz_free_specX : Prop :=
   admits (as_universe B) (call_trace ly (pc_free_ra0 (as_code B)) regs ch) S ->
   getr regs 10 = w64 p -> (p = 0 \/ In (p, n) Lam) ->
   prh_ledger B ly S Hp W mem Lam peak cnt fail ran most own ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.1): a non-NULL free can recycle a secondary,
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.1): a non-NULL free can recycle a secondary,
      so the run ends at wle' segs RZ_cf. The post fpostbm is AFTER-FREE-ONLY and already at wle' (PRH_Base.v) *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_fuzz_free) regs mem md)
     (* THE POST IS BUDGETED AT THIS CALL'S OWN TRACE (the wild-budget walk's finding on the admits premise above, the unit owner's
@@ -411,7 +411,7 @@ Definition tfuzz_free_specX : Prop :=
           that cannot break it. *)
        (YGcfRoomLive.ccnt24 S <= PresetLiveBounds.L24 + PresetLiveBounds.DRV ->
         YGcfRoomLive.ccnt24 S' <= PresetLiveBounds.L24 + PresetLiveBounds.DRV) /\
-       (* AND EXACTLY (the S1 owner's measurement, `CCNT24-FREE.md (sha256 1bcb7d8e0845; internal record)`; the kit owner's ruling): ccnt24 counts only
+       (* AND EXACTLY (the S1 owner's measurement, `a working note, not in this delivery (sha256 1bcb7d8e0845; internal record)`; the kit owner's ruling): ccnt24 counts only
           ALLOCATED chunks whose request is class 24 (YGcfRoomLive.ccnt24; quarantined chunks and batches are n24's).
           A NULL free never calls free_cf, so the state is unchanged; a non-NULL free removes exactly its own block,
           whose request is n + cf_head, and no free_cf step adds an allocated chunk (the quarantine batch grows the
@@ -586,7 +586,7 @@ Qed.
 
 Local Unset Implicit Arguments.
 
-(* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 4.1; route (i) of the unit owner's
+(* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 4.1; route (i) of the unit owner's
    18:51Z item (2)): fuzz_free (NULL) (:122-123, `if (!p) return;`), THE NULL-ONLY TEXT, UNPRIMED ON PURPOSE. The walk
    is the frame, beqz a0 taken, the epilogue, ret: NO CALL IS MADE, so free is never reached, no allocator row is a
    premise, nothing is freed or recycled, no shadow is re-hidden, and the post holds at plain wle (SRr, fpostm) under
@@ -645,7 +645,7 @@ Definition tfuzz_realloc_specX : Prop :=
      arm once the callers' LIVE premise moved to the per-event form, because neither an event nor the live-bytes owner's
      blocks_bytes_bound_preset can cover a call that does not happen. *)
   (cnt <> fail -> blocks_bytes S + (n + cf_head) <= LIVE_MAX) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.2): a realloc of a live block frees the old
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.2): a realloc of a live block frees the old
      block, so the run ends at wle' segs RZ_cf. fpostm is SHARED, so the post is its R form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_fuzz_realloc) regs mem md)
     (fpostmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) STK_fuzz_realloc
@@ -702,7 +702,7 @@ Definition tfuzz_realloc_specX : Prop :=
         \/
         (p <> 0 /\ cnt <> fail /\ res = 0 /\ Permutation Hp' Hp /\ ablocks B ly' S' = ablocks B ly S /\
          bytes_at W' mem' p old /\
-         (* WORLD-FREE (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 5.1): the four conjuncts of
+         (* WORLD-FREE (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 5.1): the four conjuncts of
             malloc_cf_null_post that a refusal changes, with NO world (the old witness was malloc_cf_null_post at
             the entry world W, which the primed row gives only where its dead set is empty). Weaker than the old
             witness; the allocator-model owner's realloc_cf_refused_state gives it from the primed row (lib/Reusable/YGcfRealloc.v:136) *)

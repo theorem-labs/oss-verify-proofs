@@ -10,7 +10,7 @@
    of the G2 walk owner's G2. proves no function (kind: segment lemma of m_file's walk: the call step of ieq).
 
    mf_ieq_call: a call of ieq (0x87904; m_file's sites 0x864b0 S_segment, 0x86694 S_role, 0x867c8 S_model, 0x8694c
-   S_ignore, 0x86964 S_yes, 0x86980 S_true, 0x869c0 S_no, 0x869d8 S_false, 0x86b30 S_knock; MF-CUTS-A.md section 4),
+   S_ignore, 0x86964 S_yes, 0x86980 S_true, 0x869c0 S_no, 0x869d8 S_false, 0x86b30 S_knock; a working note, not in this delivery, section 4),
    from the state at ieq's entry (the `jal` executed: pc = BASE + AF_ieq, ra = BASE + ret, a0 = s the n bytes l of
    the text left, a1 = n, a2 = the literal seg_litA_fz x, sp = s1): ieq_contract (lib/A/Prog/ieq_c.v, at
    SegInstA.STK_ieq) taken through PaCall.cl_callS; ieq's post is apost_base, so the walk goes on at BASE + ret at the

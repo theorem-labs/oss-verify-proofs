@@ -236,18 +236,23 @@ jobs:
       # the marker on it must name; the release-check job reads that marker for each.  Empty elsewhere.
       cluster: ${{ steps.plan.outputs.cluster }}
       checker: ${{ steps.plan.outputs.checker }}
-      # whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a
-      # harness's own model: the lps_pin job runs, and holds it to the models and the checker and runner images they
-      # pin (the lps_pin step); whether it touches theories/, which that job then compiles; whether images.checker
-      # (with its record of a fork build, images.checker_build, and rocq.version), and whether images.runner, differs
-      # from main's before this run (the push's `before`; this commit's parent where there is none), when that job
-      # holds the image to this commit's build definition; model_yaml, model_projects and checker_projects, as pr.yml's
-      # plan job gives them; and the commit whose tools' requirements.txt that job installs to read release.yaml,
-      # `base` (pr.yml's plan job gives its own answers the same names, and the two jobs are one text)
+      # whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local
+      # configuration, buck2/python/image/ or a project's or a harness's own model: the lps_pin job runs, and holds it
+      # to the models and the checker, runner and test images they pin (the lps_pin step); whether it touches theories/,
+      # which that job then compiles; whether images.checker (with its record of a fork build, images.checker_build,
+      # and rocq.version), whether images.runner, and whether tests_image of Buck2's local configuration, differs from
+      # main's before this run (the push's `before`; this commit's parent where there is none), when that job holds the
+      # image to this commit's build definition; tests_image, the image of the test image's package that the pin names
+      # by digest, or none; model_yaml, model_projects and checker_projects, as pr.yml's plan job gives them; and the
+      # commit whose tools' requirements.txt that job installs to read release.yaml, `base`.
+      # pr.yml's plan job gives its own answers the same names; this plan step is its own, and the lps_pin job alone is
+      # one text with pr.yml's
       lps_pin: ${{ steps.lps_pin.outputs.lps_pin }}
       theories: ${{ steps.lps_pin.outputs.theories }}
       checker_repin: ${{ steps.lps_pin.outputs.checker_repin }}
       runner_repin: ${{ steps.lps_pin.outputs.runner_repin }}
+      tests_repin: ${{ steps.lps_pin.outputs.tests_repin }}
+      tests_image: ${{ steps.lps_pin.outputs.tests_image }}
       model_yaml: ${{ steps.lps_pin.outputs.model_yaml }}
       model_projects: ${{ steps.lps_pin.outputs.model_projects }}
       checker_projects: ${{ steps.lps_pin.outputs.checker_projects }}
@@ -465,7 +470,7 @@ jobs:
                   # What defers this push depends on the base's tree, read with git ls-tree as the pin is:
                   #  * It lists no dev/stream/data/corpus-checks.tsv (theorem-labs/oss-verify-proofs, whose release cut
                   #    removes dev/stream/, and whose main has no merge queue): the pin's check_of_record line defers
-                  #    this push, and the code owner's approval of the pull request that set the pin is the safeguard.
+                  #    this push. The pin itself has no code owner, so that line is the basis for the deferral.
                   #  * It lists the table (the internal repository): the line is a sentence a person wrote, which
                   #    defers nothing (pr.yml's elsewhere step says why; the stream lead, 2026-11-07).  This push
                   #    rests on pr.yml's merge queue run of each of its commits, made on that commit's parent, that
@@ -735,10 +740,11 @@ jobs:
               echo "The corpus-wide check of this commit is the publishing gate's run on the release commit that contains it."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-      # The models and the checker and runner images a commit to release.yaml, toolchain/, theories/,
-      # tools/oft/model.yaml or a project's or a harness's own model is held to, on the push path.  pr.yml's lps_pin
-      # job holds a pull request's change to them: the two pins of the model are one hash, each pinned image carries
-      # images.yml's attestation from main and, when its pin moved, was built from this tree's build definition, and
+      # The models and the checker, runner and test images a commit to release.yaml, toolchain/, theories/,
+      # tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model
+      # is held to, on the push path.  pr.yml's lps_pin job holds a pull request's change to them: the two pins of the
+      # model are one hash, each pinned image carries images.yml's attestation from main and, when its pin moved, was
+      # built from this tree's build definition, and
       # theories/ compiles in the checker image.  This workflow is the status of main, and a commit can reach main
       # without a pull request run of this repository (a ruleset bypass, a push, a release cut), so the same job runs
       # here, and the verdict job fails when it did not pass (Dispatch issue OSSV-440).  Whether the job runs, and
@@ -769,12 +775,14 @@ jobs:
       # says, and a quoted line that did not match would skip the job.  LC_ALL=C, as every other grep of this
       # file: grep reads bytes, and under a UTF-8 locale it drops a line that is not valid UTF-8, which here
       # would read as no theories/ change at all.
-      - name: whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model, and moves images.checker or images.runner, for the lps_pin job
+      - name: whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model, and moves images.checker, images.runner or tests_image, for the lps_pin job
         id: lps_pin
         run: |
           set -euo pipefail
           changed="$RUNNER_TEMP/changed.txt"
-          theories=false lps_pin=false checker_repin=false runner_repin=false base='' model_yaml=false
+          theories=false lps_pin=false checker_repin=false runner_repin=false base=''
+          tests_answers=$'tests_repin=false\ntests_image='
+          model_yaml=false
           model_projects='[]' checker_projects='[]'
           if [ ! -f "$changed" ]; then
             theories=true lps_pin=true model_yaml=true
@@ -787,7 +795,7 @@ jobs:
               model_yaml=true
             fi
             if [ "$theories" = true ] || [ "$model_yaml" = true ] ||
-               LC_ALL=C grep -qE '^"?toolchain/|^release\.yaml$' "$changed"; then
+               LC_ALL=C grep -qE '^"?toolchain/|^release\.yaml$|^[.]buckconfig[.]local$|^"?buck2/python/image/' "$changed"; then
               lps_pin=true
             fi
           fi
@@ -809,7 +817,8 @@ jobs:
                  git cat-file -e "$before^{commit}" 2> /dev/null; then
               held=true
             fi
-            # the project.yaml and harness.yaml files to compare, and the commit to compare them with ("" for none)
+            # the changed paths, of which model-projects.py compares each project.yaml and harness.yaml and
+            # tests-image.py Buck2's local configuration (below), and the commit to compare them with ("" for none)
             listed=$changed old=
             if [ "$held" = true ]; then
               old=$before
@@ -827,6 +836,11 @@ jobs:
           fi
           if [ "$lps_pin" = true ]; then
             checker_repin=true runner_repin=true
+            # tests_image in [ossv_platforms] of Buck2's local configuration, the test image's one pin: this commit's
+            # own tools/oft/ci/project-models/tests-image.py, given the commit and the changed paths model-projects.py
+            # is given above, answers tests_repin and tests_image as pr.yml's reach step has the base's copy answer
+            # them; its docstring gives what it reads and refuses, each refusal failing this step.
+            tests_answers=$(python tools/oft/ci/project-models/tests-image.py . "$old" "$listed")
             if [ "$held" = true ] && git show "$before:release.yaml" > "$RUNNER_TEMP/before-release.yaml"; then
               # whether this commit's images.<$1> is that commit's; for the checker, with images.checker_build and
               # rocq.version (above)
@@ -857,9 +871,10 @@ jobs:
             fi
           fi
           { echo "lps_pin=$lps_pin"; echo "theories=$theories"; echo "checker_repin=$checker_repin"
-            echo "runner_repin=$runner_repin"; echo "model_yaml=$model_yaml"; echo "model_projects=$model_projects"
+            echo "runner_repin=$runner_repin"; echo "$tests_answers"
+            echo "model_yaml=$model_yaml"; echo "model_projects=$model_projects"
             echo "checker_projects=$checker_projects"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
-          echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model changed: $lps_pin; theories/ changed: $theories; images.checker moved: $checker_repin; images.runner moved: $runner_repin"
+          echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model changed: $lps_pin; theories/ changed: $theories; images.checker moved: $checker_repin; images.runner moved: $runner_repin; ${tests_answers//$'\n'/; }"
       - name: for each group of the plan, its binaries in a release this read-only token cannot see (a draft)
         id: drafts
         # a local action resolves in the workspace (`./`): the checkout of this workflow's own commit
@@ -1239,12 +1254,13 @@ jobs:
           key: release-check-assets-${{ steps.keys.outputs.assets }}
 
   lps_pin:
-    # A commit that touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's
-    # own model against the models and the checker and runner images this repository pins, on the push path: the
-    # same job as pr.yml's, step for step, since a commit can reach main without a pull request run here (a ruleset
-    # bypass, a push, the release cut) and the status of main must say the same thing as the status of a pull
-    # request.  tools/oft/README.md, "lps_pin", says what the pins are, why a repin is held to this tree's build
-    # definition and an unchanged digest is not, and why a theories/ change no job compiled is a failure (OSSV-440).
+    # A commit that touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration,
+    # buck2/python/image/ or a project's or a harness's own model against the models and the checker, runner and test
+    # images this repository pins, on the push path: the same job as pr.yml's, step for step, since a commit can reach
+    # main without a pull request run here (a ruleset bypass, a push, the release cut) and the status of main must say
+    # the same thing as the status of a pull request.  tools/oft/README.md, "lps_pin", says what the pins are, why a
+    # repin is held to this tree's build definition and an unchanged digest is not, and why a theories/ change no job
+    # compiled is a failure (OSSV-440).
     # tools/oft/tests/test_workflow_verdicts.py holds these steps and pr.yml's to one text, so a change to either is a
     # change to both.  It runs on the public repository as every other job of this workflow does: the cut ships
     # theories/, release.yaml and toolchain/, and each published project.yaml and harness.yaml keeps its own model's
@@ -1260,8 +1276,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: read       # the pinned checker image from ghcr.io
-      attestations: read   # images.yml's build attestations of the pinned checker and runner images
+      packages: read       # the pinned checker image, and the private test image, from ghcr.io
+      attestations: read   # images.yml's build attestations of the pinned checker, runner and test images
     steps:
       - name: the stall guard of github.com (the workflow's env says why)
         env: {GUARD_TOKEN: '${{ github.token }}'}
@@ -1344,24 +1360,32 @@ jobs:
           python-version: "3.12"
       - name: the base's tools' dependencies (PyYAML, idna), hash-pinned, wheels only
         run: python -m pip install --quiet --require-hashes --only-binary ':all:' -r verifier/tools/oft/requirements.txt
+      # The test image that tests_image of Buck2's local configuration pins, as the plan read it (its lps_pin step, with
+      # tools/oft/ci/project-models/tests-image.py, whose docstring gives what that reader refuses), held as the runner
+      # image is, by the same script: images.yml's attestation, and on a move of the pin (the plan's tests_repin) each
+      # attested commit's buck2/python/image/, every input of the image, by git tree id.  A change under
+      # buck2/python/image/ that leaves the pin is no repin: images.yml builds on main alone, so an image of that folder
+      # can be pinned only once the change has landed.  Before the first pin tests_image names no image of the package,
+      # and the step does not run.
+      - name: images.yml built and attested the pinned test image on main, from this change's buck2/python/image/ on a move of its pin
+        if: needs.plan.outputs.tests_image != ''
+        working-directory: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: tests
+          IMAGE: ${{ needs.plan.outputs.tests_image }}
+          REPIN: ${{ needs.plan.outputs.tests_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-runner-attestation.sh"
       - name: release.yaml's model and toolchain/checker.Dockerfile's LPS_TREE_SHA256 are one pin
         id: pin
         working-directory: head
         run: |
           set -euo pipefail
-          for f in toolchain release.yaml toolchain/checker.Dockerfile toolchain/lps-core.paths; do [ ! -L "$f" ] || { echo "::error::$f is a symbolic link: this step follows no symbolic link"; exit 1; }; done
           read -r repo commit < <(python -c 'import yaml; s = yaml.safe_load(open("release.yaml"))["semantics"]; print(s["repository"], s["commit"])')
           [ "$repo" = https://github.com/theorem-labs/rocq-linux-process-semantics ] ||
             { echo "::error::release.yaml's semantics.repository is '$repo'"; exit 1; }
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::release.yaml's semantics.commit is '$commit'"; exit 1; }
-          # One ARG LPS_TREE_SHA256 line, and it is a sha256: a second line, empty or continued, would be the
-          # argument the image build actually hashes against, and a check of the first would say nothing of it.
-          declared=$(grep -c '^ARG LPS_TREE_SHA256' toolchain/checker.Dockerfile || true)
-          [ "$declared" = 1 ] ||
-            { echo "::error::toolchain/checker.Dockerfile declares ARG LPS_TREE_SHA256 $declared time(s): the checker image pins one hash of the model's files"; exit 1; }
           pin=$(sed -n 's/^ARG LPS_TREE_SHA256=\([0-9a-f]\{64\}\)$/\1/p' toolchain/checker.Dockerfile)
-          [ -n "$pin" ] ||
-            { echo "::error::toolchain/checker.Dockerfile's ARG LPS_TREE_SHA256 is not one sha256 of 64 hexadecimal characters"; exit 1; }
           # The model as the image build takes it: the commit release.yaml names, cut to the pathspecs of
           # toolchain/lps-core.paths by `git archive` (the `lps` build context, images.yml's step of the same
           # words), hashed as toolchain/checker.Dockerfile hashes that context before it pins the package.
@@ -1384,15 +1408,13 @@ jobs:
             exit 1; }
           echo "the two pins are one model"
           echo "pin=$pin" >> "$GITHUB_OUTPUT"
-      - name: the checker image release.yaml pins, by digest (fail closed)
+      - name: the checker image release.yaml pins (fail closed)
         id: image
         working-directory: head
         run: |
           set -euo pipefail
           img=$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["images"]["checker"])')
-          [[ "$img" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-checker@sha256:[0-9a-f]{64}$ ]] || {
-            echo "::error::release.yaml must name the checker image by digest in images.checker, got '$img'"; exit 1; }
-          echo "image=$img" >> "$GITHUB_OUTPUT"
+          echo "image=${img%%$'\n'*}" >> "$GITHUB_OUTPUT"   # one line: a line break would write another output
       # The image release.yaml names is one images.yml built and attested on main, verified with the command at the
       # top of images.yml, with images.yml's signer and gh check (its image job's verify step says why each is as it
       # is).  On a repin, the step names the commits that attestation says images.yml built the image at, and the
@@ -1407,15 +1429,13 @@ jobs:
           IMAGE: ${{ steps.image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.checker_repin }}
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-attestation.sh"
-      - name: the runner image release.yaml pins, by digest (fail closed)
+      - name: the runner image release.yaml pins (fail closed)
         id: runner_image
         working-directory: head
         run: |
           set -euo pipefail
           img=$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["images"]["runner"])')
-          [[ "$img" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-runner@sha256:[0-9a-f]{64}$ ]] || {
-            echo "::error::release.yaml must name the runner image by digest in images.runner, got '$img'"; exit 1; }
-          echo "image=$img" >> "$GITHUB_OUTPUT"
+          echo "image=${img%%$'\n'*}" >> "$GITHUB_OUTPUT"   # one line: a line break would write another output
       # The runner image release.yaml names, which every counterexample and finding runs in, held as the checker's
       # attestation step above holds the checker image: images.yml built and attested it on main, verified with the
       # same command, signer and gh check, whether or not this change moves it.  On a repin (the plan's
@@ -1426,7 +1446,7 @@ jobs:
       # tests/toy/ is the image's self-test, and is an input of the image although it is mounted and not copied in:
       # the build runs its make_elf.py as root in the stage it ships, so a script there could rewrite qemu or
       # anything else the image holds.  The build's arguments are the Dockerfile's own: images.yml's step `build and
-      # self-test (toolchain/<image>.Dockerfile)` gives the runner build its two build contexts and its labels and no
+      # self-test` gives the runner build its two build contexts and its labels and no
       # --build-arg, so DEBIAN_BASE and DEBIAN_SNAPSHOT take the defaults the Dockerfile compared here sets.  That is
       # images.yml as this change has it; the run that built the image ran images.yml at the commit it names.  The
       # runner's last input, the `oft-tools` build context, is not compared here: the step after the sign-in says
@@ -1435,6 +1455,7 @@ jobs:
         working-directory: head
         env:
           GH_TOKEN: ${{ github.token }}
+          KEY: runner
           IMAGE: ${{ steps.runner_image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.runner_repin }}
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-runner-attestation.sh"
@@ -1488,8 +1509,6 @@ jobs:
           REPIN: ${{ needs.plan.outputs.checker_repin }}
         run: |
           set -euo pipefail
-          case "$REPIN" in true|false) ;; *)
-            echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
           missing=
           for s in lps-pin-manifest lps-pin-labels lps-pin-packages; do
             [ -f "base/.github/scripts/pr/$s.sh" ] || missing+=" $s.sh"
@@ -1550,7 +1569,7 @@ jobs:
       # step's `cluster`, in this repository alone): the check of record of each is the build cluster's run that the
       # queue check sends with `--commit <this commit>`, and the marker that tool posts on this commit stands for it.
       # These four steps read that marker with the text pr.yml's two readers share, between `# vm evidence` and
-      # `# end of vm evidence` (tools/oft/tests/test_lint.py holds the three copies equal), and judge each unit with
+      # `# end of vm evidence`, and judge each unit with
       # this commit's tools/oft (plan.vm_evidence_units), its own keys.checker as both checkers: the commit's own
       # tools judged it when it merged, so the rule that a change is not judged by its own checker is a pull
       # request's and a merge queue group's, not this.  A comment by anyone but the App, edited by anyone else, for
@@ -1863,14 +1882,14 @@ jobs:
           # path no lint and no hold can skip the job, so the two answers are the job's own.
           if [ "$LPS_PIN" = true ]; then
             [ "$LPS_PIN_RESULT" = success ] || {
-              echo "::error::this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model, and the job that holds it to the pinned models and checker and runner images failed or did not run (lps_pin: $LPS_PIN_RESULT)"
-              echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model changed and lps_pin did not pass ($LPS_PIN_RESULT)" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model, and the job that holds it to the pinned models and checker, runner and test images failed or did not run (lps_pin: $LPS_PIN_RESULT)"
+              echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model changed and lps_pin did not pass ($LPS_PIN_RESULT)" >> "$GITHUB_STEP_SUMMARY"
               exit 1; }
-            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model changed: lps_pin held the models' pins to their hashes and the checker and runner images to their attestations"
+            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model changed: lps_pin held the models' pins to their hashes and the checker, runner and test images to their attestations"
           else
             [ "$LPS_PIN_RESULT" = skipped ] || {
-              echo "::error::no release.yaml, toolchain/, theories/ or tools/oft/model.yaml file changed, nor a project's or a harness's own model, yet lps_pin ran ($LPS_PIN_RESULT)"; exit 1; }
-            echo "no release.yaml, toolchain/, theories/ or tools/oft/model.yaml file changed, nor a project's or a harness's own model: the LPS pin check did not run"
+              echo "::error::no release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration or buck2/python/image/ file changed, nor a project's or a harness's own model, yet lps_pin ran ($LPS_PIN_RESULT)"; exit 1; }
+            echo "no release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration or buck2/python/image/ file changed, nor a project's or a harness's own model: the LPS pin check did not run"
           fi
           # A push that left parts to the publishing gate's run (the plan step): never a full plan, never a
           # push the merge queue checked

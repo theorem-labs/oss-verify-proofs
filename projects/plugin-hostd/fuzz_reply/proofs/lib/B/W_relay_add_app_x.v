@@ -138,7 +138,7 @@ intros Hin. rewrite Forall_forall in Hf. specialize (Hf (fst b, req_size (snd b)
 unfold zdisjoint in Hf. cbn [fst snd] in Hf. lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this segment at a world relation R, over the cut interface's R forms
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this segment at a world relation R, over the cut interface's R forms
    (W_relay_add_cut_x.v Section cR): its runs and branches at their G twins and its memset call by its R call step
    (aj_gx_entry_at_xR).  At the cf instance R := wle' SEGS RZ_cf. *)
 Section cR.

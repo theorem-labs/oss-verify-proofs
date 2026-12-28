@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfRmodel.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the model obligations of
-   c-asan's realloc composition.
+   a Theorem Labs lane's realloc composition.
    The obligations are a Theorem Labs lane's RGtop.rmodel_ok itself (RGtop.v:219, the c5 form; RGtop.v is a by-path copy of
    cgif lib/RGtop.v). Its section closes over the variables its body uses, in their declaration order: U mt ft AOX rpre
    nmax lmax rU rpreA rpreD. gflag is YG0d.gflag, as in RGtop.

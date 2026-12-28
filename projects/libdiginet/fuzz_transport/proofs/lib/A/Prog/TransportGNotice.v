@@ -1,7 +1,7 @@
 (* TransportGNotice: the notice-call kit of the G-form caller-journal walks of image A (lib/A/W_journalG.v ajournal_gx
    over lib/A/TransportG.v G_HARNESS) that take a side-stack frame of their own and call notice (notice_cg.v) from it.
-   It holds the one copy of the generic lemmas of AW59's MonNtcKit.v (h-hreply-s5-p7) and of AW54's
-   SlostNtcKit.v (h-rw-man-11). Where the two overlapped, AW59's lemma is the one kept: SlostNtcKit.v's
+   It holds the one copy of the generic lemmas of AW59's MonNtcKit.v (a Theorem Labs lane) and of AW54's
+   SlostNtcKit.v (a Theorem Labs lane). Where the two overlapped, AW59's lemma is the one kept: SlostNtcKit.v's
    sn_ra_zero was frame_ra_zero, sn_hull_in frame_hull_vis (with the empty range too) and sn_tframe a case of
    trans_tframe_at_kept_gx. MonNtcKit.v's dk_kept_nfz_gw is TransportGFrame.v's, Required here. Nothing here names the
    function that calls notice, a register of a particular function or an image address.

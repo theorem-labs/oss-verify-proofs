@@ -12,6 +12,7 @@
    the call targets), after the A walk lib/A/Prog/sup_reset.v (a working branch:
    srs_seed_entry, srs_verb_argA), re-derived on B's code, which differs from A's (below). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* sup_reset on B (recorder.c:403-409; entry BASE + AF_sup_reset = 0x8bd58, 22 instructions, 88 bytes; measured with
    capstone 5.0.7 on the .symtab entry of fuzz_command.asan-ubsan, sha256 658cefbe806b535ba1fbe5a37c8efe02099fc39c...;
@@ -47,10 +48,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -272,7 +273,7 @@ Qed.
 
 Section e.
 Variable B : asyms.
-(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (RECB-NAMED-HYPS.md) *)
+(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (a working note, not in this delivery) *)
 Hypothesis HB : CmdBSyms B.
 
 (* --- rec_shape_of's verb premise (rec_shape_of_c.v:92-95) at the literal, call at 0x8bd8c ------------------ *)

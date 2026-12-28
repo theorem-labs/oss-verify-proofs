@@ -327,7 +327,7 @@ Hypothesis HSM : 0x10000 <= rg_send_max RG /\ rg_send_max RG + 8 <= IMG_TOP.
 Let RUNTO := paj_run_to_x_x B PST ARx LAWS (G_DR B RG) HG 0 [].
 Let JOIN := dr_memchr_join_x B PST ARx MT RP MMAX RG LAWS HP0 HG HGO AMEMCHR HCROM HRGD HGSB HMMAX HSD HSM.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): NEXT at a world relation R.  dr_next_stmt_x -> W_drain_cx_x.v's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): NEXT at a world relation R.  dr_next_stmt_x -> W_drain_cx_x.v's
    dr_next_stmt_xR .. R (R after RG), DLN_x / DLC_x / LCORE_x / DMEM_x -> their R twins, the run -> W_journal_x.v
    paj_run_to_x_xG, dnk_DMEM_call_x -> dnk_DMEM_call_xR, the join -> W_drain_join.v dr_memchr_join_xR.  dr_next_x
    below is it at R := wle. ---- *)

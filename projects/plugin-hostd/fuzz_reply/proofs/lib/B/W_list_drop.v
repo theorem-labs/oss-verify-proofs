@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk (image B, fuzz_reply.asan-ubsan) of fuzz_reply's list_drop,
    a NEW walk over lib/B/W_listing.v (B's body is not A's up to relocation: VERDICT.md (sha256 810ca1df9ca9; internal record),
-   MEASURE-W1.md (sha256 bc8377b9603f; internal record)), after lib/A/W_list_drop.v and lib/A/W_list_drop_top.v, in the
+   a working note, not in this delivery (sha256 bc8377b9603f; internal record)), after lib/A/W_list_drop.v and lib/A/W_list_drop_top.v, in the
    form of the cgif walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (free sites) and lib/A/ACbk.v (entry and
    return). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
@@ -16,7 +16,7 @@
    pb_list_drop_c / pb_list_drop_at_c / pb_list_drop_ro_c (a Theorem Labs lane's statements) and the AR walks pb_list_drop,
    pb_list_drop_at and pb_list_drop_ro.  The representation step, from the list before to the list after, is the
    stand-alone lemma alist_at_drop (image-independent; lib/A's text).
-   B's UBSan checks (trap mode: every check branches to `unimp` at 0x85cd4; 14 of them, TRAPS-CENSUS.md (sha256 b33c2b52103e; internal record)
+   B's UBSan checks (trap mode: every check branches to `unimp` at 0x85cd4; 14 of them, a working note, not in this delivery (sha256 b33c2b52103e; internal record)
    rows 14-27) are refuted from the contract's premises.  With the atom facts below (LA, v, &l->v[i] 8-aligned,
    i, n, cap < 2^30 (alist_at's hl_cap < 2^30), n >= 1 in the body) the runner decides nine of them itself; the five
    it stops at (MEASURED, vm_compute) are refuted by lib/B/W_traps.v's shape lemmas:
@@ -582,7 +582,7 @@ Context {hl : Z}.
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, the free rule's two new premises *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, the free rule's two new premises *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
 Hypothesis HG : gx_ok SEGS B G.
@@ -979,7 +979,7 @@ let a := fresh "a" in let Ha := fresh "Ha" in intros a Ha; apply HLG; clear - Ha
    the epilogue and the return; then the list at LA is ldrop_list l i (alist_at_drop). *)
 (* the kit's spec at list_drop's B address, in MERGE.md (sha256 0694aca87ccd; internal record) step 2's form (A_list_dropP is BASE + AF_fr_list_drop) *)
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twin of each relation-dependent lemma above.  Each
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twin of each relation-dependent lemma above.  Each
    twin is its strict text with the journal and the step relation at R: ajournal_gx_x -> ajournal_gx_xR .. R,
    SRr SEGS -> SRrG SEGS R, the runs and the branch are their SRrG forms (W_journal_x.v paj_run_x_xG /
    paj_run_to_x_xG, W_kit.v paj_branch_xR), each carrier X_x -> its twin X_xR (R last), the journal lemmas their _xR
@@ -1998,7 +1998,7 @@ Hypothesis AFREE : afree_cf_rule_c_x SEGS B PST ARx MT RP CTX.
 Hypothesis HCTX_ld_free : In [BASE + AF_fr_list_drop + 0x9c] CTX.
 Hypothesis AMOVE : amemmove_realizes_x B ARx (SIGMA WS_asan_memmove).
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twin of each relation-dependent lemma above.  Each
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twin of each relation-dependent lemma above.  Each
    twin is its strict text with the journal and the step relation at R: ajournal_gx_x -> ajournal_gx_xR .. R,
    SRr SEGS -> SRrG SEGS R, the runs and the branch are their SRrG forms (W_journal_x.v paj_run_x_xG /
    paj_run_to_x_xG, W_kit.v paj_branch_xR), each carrier X_x -> its twin X_xR (R last), the journal lemmas their _xR

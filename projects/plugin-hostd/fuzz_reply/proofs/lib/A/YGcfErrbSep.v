@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    ERRB_SEP_t, the ONE image row that places the error-message-buffer object (YGcfInstBase.errb_cells_cf's 56 bytes
    at cf_errbuf_obj) apart from what the Allocate walks write: the instance object, the out-of-memory byte, errno and
    the two interfaces' depot write zones (AImgS's ims_dzone for the secondary walk, AGImg's ag_dzone for the hit walk).

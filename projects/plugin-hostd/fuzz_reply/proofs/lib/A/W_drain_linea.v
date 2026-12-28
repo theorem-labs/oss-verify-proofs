@@ -9,7 +9,7 @@
    W_drain_cx.v's dr_linea_stmt; the second half (gesture_seen's classification tests, 0x83748 .. 0x837c4)
    is W_drain_lineb_cx.v's dr_lineb_stmt, taken here as the Section hypothesis LINEB.
 
-   THE WALK (drain.s (sha256 fee9ca707eed; internal record), DRAIN-MAP.md (sha256 b4a6c615b22f; internal record) line 47-51).  From DLL (0x836bc) the registers are s8 = s->buf + p
+   THE WALK (drain.s (sha256 fee9ca707eed; internal record), a working note, not in this delivery (sha256 b4a6c615b22f; internal record) line 47-51).  From DLL (0x836bc) the registers are s8 = s->buf + p
    (the line's first byte), s7 = s->buf + q (its NUL), s5 = SHADOW_OFF, and the frame holds 192(sp) =
    (&s->skip) >> 3, 208(sp) = &s->skip, 184(sp) = 6001.
      0x836bc ld a0,192(sp); add a0,a0,s5; lb a1,0(a0); bnez a1,839bc   shadow of s->skip (0: not taken)

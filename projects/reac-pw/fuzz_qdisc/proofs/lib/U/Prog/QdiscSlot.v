@@ -7,18 +7,18 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/CF/SRCF.v, with its module paths changed; 8 of its 32 lines of code are new or changed and 169 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/KindBGlueCf.v, with its module paths and module names changed; 184 of its 207 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_qdisc/lib/U/Prog/QdiscSlotCF.v, with its module names changed; 61 of its 225 lines of code are new or changed and 43 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14 YI04.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL01 YL00. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YL0g. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YI06. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YI16. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YI14 YI04.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM05. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import Contract KindBGlue.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import FrameAPI.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Lib Require MState Mem Frame Exec.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Prog Require reac_qdisc_etf_catchup_slots_c reac_qdisc_etf_catchup_slots check_slots_c

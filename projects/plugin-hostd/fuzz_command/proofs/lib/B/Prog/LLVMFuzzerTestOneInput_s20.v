@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: segment LH of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86654 .. the call of send_message at 0x8675c, or the second rec_clear at 0x86af0 when no byte is left), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s20.v, composed of the exit with r = 0 (LLVMFuzzerTestOneInput_s25.v), the head (LLVMFuzzerTestOneInput_s23.v, 0x86654 .. 0x866bc) and the rest (LLVMFuzzerTestOneInput_s24.v, 0x866bc .. 0x8675c) through the point LH_M1_stmt (LLVMFuzzerTestOneInput_s22.v), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (segment statements chained into one). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,8 +12,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase
-  CmdObj CmdGlob CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase
+  B.Prog.CmdObj B.Prog.CmdGlob B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_s22 LLVMFuzzerTestOneInput_s23 LLVMFuzzerTestOneInput_s24
   LLVMFuzzerTestOneInput_s25.
@@ -27,7 +28,7 @@ Context {PI : PAImg cmd_listing}.
 Section e.
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the walk's hypotheses, with the names of a Theorem Labs lane's RULING-STMT.md section 1 *)
+(* the walk's hypotheses, with the names of a Theorem Labs lane's working note, not in this delivery, section 1 *)
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis HB : CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.

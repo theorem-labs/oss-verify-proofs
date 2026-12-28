@@ -337,7 +337,7 @@ Proof.
 Qed.
 
 (* ---- the contract ---- *)
-(* for any piece predicate PK whose pieces have their pcx arm (RT_pf_sh.v pcom_pcx_arm; port-fm R1 W0-pcom) *)
+(* for any piece predicate PK whose pieces have their pcx arm (RT_pf_sh.v pcom_pcx_arm; a Theorem Labs lane R1 W0-pcom) *)
 Section PcomKU.
 Variable PK : pf_piece -> Prop.
 Hypothesis ARM_pcx : forall p, PK p -> RTS.pcom_pcx_arm p.

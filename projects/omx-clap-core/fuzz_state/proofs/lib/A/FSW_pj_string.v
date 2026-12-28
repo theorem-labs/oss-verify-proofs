@@ -8,7 +8,7 @@
 
    Rule 24: the function's released plain proof exists (lib/Prog/pj_string.v, pj_string_c.v); no ASan-image
    proof of pj_string exists. Second-agent check: (internal path)
-   (a Theorem Labs lane, `ossv proof index v5, built 2026-10-28T21:58:24Z`, ossv/recipes): "pj_string: CONFIRM
+   (a Theorem Labs lane, `ossv proof index v5, built 2026-10-28T21:58:24Z`, a working branch): "pj_string: CONFIRM
    (exit=0, 14 named files: (a) 8 fuzz_state plain/ubsan (lib/Prog 4+lib/U/Prog 4); (b) 6 other-unit
    (omx-clap-core/fuzz_preset); (c) 0; fuzz_state address rows: plain/ubsan only)".
 

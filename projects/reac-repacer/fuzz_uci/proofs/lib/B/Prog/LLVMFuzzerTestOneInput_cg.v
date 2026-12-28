@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/LLVMFuzzerTestOneInput_cg.v (itself Section h of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_cg.v at recipes) for reac-repacer/fuzz_uci's image B: the slot is the B core's lib/B/YCfn.v tfib_lib_contract_x_all, the sink names the B core's lib/B/YE2k.v, the journal and sink files lib/B/YCbq.v / YC5d.v / YE01.v, the listing modules lib/B/Prog's; the three return addresses and every address in the comments measured on fuzz_uci.asan-ubsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_cg: the statement of the walk of fuzz_uci.asan-ubsan's LLVMFuzzerTestOneInput (uci_text of
    lib/B/Prog/UciPAddr.v, AF_LLVMFuzzerTestOneInput = 0 of lib/B/Prog/UciPList.v; YCfn.A_LLVMF = 0x7f2e8), as a
    STATEMENT only (no proof): the callee contracts give the core's slot.
@@ -37,7 +39,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_uci_int_cg che
 Import ListNotations.
 Open Scope Z_scope.
 Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YK11.
-Module YI16 := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI16.
+Module YI16 := OSSVerify.Common.Reusable.YI16.
 Module ZTS := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.ZTraceSpec.
 Module PR := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.rp_uci_int_cg.
 Module PN := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.check_no_overread_cg.

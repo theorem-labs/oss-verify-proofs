@@ -1,4 +1,4 @@
-(* KF-COUNT (a Theorem Labs lane's row; a Theorem Labs lane's 09:2xZ decision): the allocator meter MT_sec that counts SECONDARY allocations.
+(* A Theorem Labs lane (a Theorem Labs lane's row; a Theorem Labs lane's 09:2xZ decision): the allocator meter MT_sec that counts SECONDARY allocations.
    proves no function (kind: model lemma).
    Every allocating or freeing `_x` callee spec already has `mo_ok MT S (cost)` in its pre and `mo_le MT S S' (cost)` in
    its post, the cost being its request trace's tr_cost (lib/A/W_contract.v:945-952), and the arms and top_x take MT as

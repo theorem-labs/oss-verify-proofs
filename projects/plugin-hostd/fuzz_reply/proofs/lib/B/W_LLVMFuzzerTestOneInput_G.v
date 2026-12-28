@@ -16,7 +16,7 @@
 
    G_fr_c = the program's 20 objects [addr, addr + plain size) ++ errno's 4 bytes (send_line stores errno, and its
    G_SL names it, lib/B/W_contract.v G_SL).  The 20 B addresses are the symbol table of the pinned
-   fuzz_reply.asan-ubsan (sha256 10ffb5f9202ae2bd...) and OBJMAP-W4.md (sha256 1f0edf2c6e59; internal record); the plain sizes are the C
+   fuzz_reply.asan-ubsan (sha256 10ffb5f9202ae2bd...) and a working note, not in this delivery (sha256 1f0edf2c6e59; internal record); the plain sizes are the C
    source's, the same as image A's (nm's sizes are ASan's padded ones: 0x20 for a scalar, 0x60 for g_lock,
    0x1e0 for g_s).  509 bytes + errno's 4 = 513, as on A.
 
@@ -268,7 +268,7 @@ Proof. rewrite HEV. vm_compute. discriminate. Qed.
 
 (* ---- the image objects the drain arm reads are apart from g_s: HAP.
    On image B the shadow GOT slot is A_OBJ 0 (0x9df50) and __asan_shadow_memory_dynamic_address is A_OBJ 30
-   (0xa6638); on image A they are A_OBJ 0 and A_OBJ 32 (OBJMAP-W4.md sha256 1f0edf2c6e59; internal record). ---- *)
+   (0xa6638); on image A they are A_OBJ 0 and A_OBJ 32 (a working note, not in this delivery, sha256 1f0edf2c6e59; internal record). ---- *)
 #[local] Notation VAL := (@pa_val _ fr_prog_listing PB_fr).
 Lemma c_HAP : (rg_s fr_RG + 4 * ASRC <= VAL (A_OBJ 0) \/ VAL (A_OBJ 0) + 8 <= rg_s fr_RG) /\
               (rg_s fr_RG + 4 * ASRC <= VAL (A_OBJ 30) \/ VAL (A_OBJ 30) + 8 <= rg_s fr_RG).

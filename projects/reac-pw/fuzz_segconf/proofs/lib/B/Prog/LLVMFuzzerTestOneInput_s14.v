@@ -23,7 +23,7 @@
    lib/B/Prog/LLVMFuzzerTestOneInput_s23.v for the header bytes (a seed with the cursor's bytes as a region and the
    cursor's range as a fact, so the instrumented checks vanish by the region's shadow entry and UBSan's p + k tests
    are decided in the run), its _s24.v:574-579 for a trap branch the run cannot decide (psrr_branch_tok, the trap
-   side refuted by exfalso and the arithmetic fact, B-DELTA.md section 2.2 (c)), its _s41.v aw_strnlen_loc for the
+   side refuted by exfalso and the arithmetic fact, a working note, not in this delivery, section 2.2 (c)), its _s41.v aw_strnlen_loc for the
    runtime call; image A's S01 / S02 walk (LLVMFuzzerTestOneInput_s12.v, image A's S01 / S02)
    for the allocator call and the cut's premises from the run's registers (prreg) and the call's post. The walk is cut
    at three inner points, each stated as "from this point to the return, under the entry's context" in the shape

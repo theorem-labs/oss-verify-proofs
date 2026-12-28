@@ -22,7 +22,7 @@
      0x80f54 mv s5,a0   0x80f58 j   0x80f60 mv s6,s5   0x80f64 bnez s5   (taken: the side-stack arm, a0 <> 0).
 
    RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28 20:16:23Z,
-   ossv/recipes), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
+   a working branch), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
    donor is cgif/cgif_file_fuzzer; its walk lifts no outside-proved run, so this
    glue has no donor counterpart.  Its pieces are the donor's SRr (YA0n) and ajournal_exec (YCbq), a Theorem Labs lane's
    kit and bridge (Reusable/YA0nR.v SRr_xregs_eqv / SRr_fevt; A/ProgBridge.v fevt_of_evtF, tfibsegs_rsegs,

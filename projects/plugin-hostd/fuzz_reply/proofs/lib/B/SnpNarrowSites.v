@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the narrowing of image B's snprintf site contract (W_sites.v asnprintf_realizes,
-   W_sites_x.v asnprintf_realizes_x: the format, M1, M3 and M2 premises, the ruling, SNP-ROUTE.md (sha256 5a5fabe9f628; internal record)
+   W_sites_x.v asnprintf_realizes_x: the format, M1, M3 and M2 premises, the ruling, a working note, not in this delivery (sha256 5a5fabe9f628; internal record)
    section 7.5) is SATISFIED at its three walked applications, each premise from the facts the application itself
    holds there.
    - W_LLVMFuzzerTestOneInput_gone_p1.v (AR at PB_fr) and W_LLVMFuzzerTestOneInput_gone_p1_x.v (ARx at PB_fr):

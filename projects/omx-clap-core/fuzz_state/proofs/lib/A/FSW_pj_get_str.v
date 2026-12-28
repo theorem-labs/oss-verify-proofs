@@ -3,7 +3,7 @@
    form of the released donor cgif_file_fuzzer as ported by a Theorem Labs lane.
    rule 24: pj_get_str is CONFIRMED to have no released ASan-image proof
    (internal path, ossv proof index v5 built
-   2026-10-28T21:58:24Z, ossv/recipes): this file proves the function's NEW ASan contract; its released
+   2026-10-28T21:58:24Z, a working branch): this file proves the function's NEW ASan contract; its released
    plain proof is lib/Prog/pj_get_str.v, the template for the functional part.
    The code (MEASURED, (internal path) fuzz_state.objdump.txt): `addi sp,sp,-16; sd ra,8(sp); sd s0,0(sp)`, the shadow base
    into s0 through the GOT (0x9f6f0 -> 0xa7f38 -> SHADOW_OFF), `jal pj_get` (0x83880 -> 0x83884), `beqz a0, 0x838c4`;

@@ -6,13 +6,13 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_identity/lib/A/Rt/Strlen.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_identity/lib/A/Rt/Strlen.v (donor image sha256 c954b804786c); module paths changed and addresses moved to reac-pw/fuzz_role's ASan build (fuzz_role.asan sha256 614cffc0864c) by port_core.py 1e42da8952ec, cross-checked numeral by numeral with alreloc a5c53bb2bed4 (ledger provenance/reloc/A-Rt-Strlen.tsv). *)
 (* libreac/fuzz_identity, build asan: the strlen wrapper's contract, lib/A/Rt/StrlenDef.v astrlen_realizes at
-   STRLEN_ENTRY = 0x4218c, from the shared strlen walk lib/A/FMstrlen.v strlen_icpt_srr: port-fm's walk
+   STRLEN_ENTRY = 0x4218c, from the shared strlen walk lib/A/FMstrlen.v strlen_icpt_srr: a Theorem Labs lane's walk
    (cgif_file_fuzzer coordinates, SL_ENTRY 0x418f0) relocated to
    fuzz_identity.asan (SL_ENTRY 0x4218c). The walk asks the contract's premises plus mconsts_view (the two musl
    constants at 0x10350 and 0x10368), which lib/A/Rt/WrapRoM.v derives from the contract's aro_unowned; the
    post-conditions are the same text. The proof names only the binders of the contract and finds each premise
    by its type, so it does not depend on the order of the premises. *)
-(* Modified by Theorem Labs, 2026-10-29: for r-identity's acceptance (cold/h-rw-ide-6-wrapacc), the record class is TfibSyms, not IdentTfibSyms (DECISIONS-LIVE 05:31Z: TfibSyms in both A and B, no --rename), and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
+(* Modified by Theorem Labs, 2026-10-29: the record class is TfibSyms, not IdentTfibSyms, and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.

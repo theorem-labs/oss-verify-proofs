@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormT.v (a working branch, c5 + memnorm; file sha256 5e3ba9244793) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: memnorm-keeping twins of the frozen Allocate / Deallocate contracts (task MEMNORM, a Theorem Labs lane;
-   integrator ReallocPrimary), image-free.  rule 24: no function proved (kind: top-level corollaries).
+   a Theorem Labs lane), image-free.  rule 24: no function proved (kind: top-level corollaries).
 
    WHAT: a leaf twin carries `memnorm segs mem -> memnorm segs mem'` (YAkMemnorm.memnorm, the overlay normal form) as a
    conjunct inside the leaf's own existential, next to errno:

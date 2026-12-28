@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* IMAGE B TWIN (row G-BCF of FREE-PIECES.md (sha256 0f44f6fd1403; internal record)): lib/A/CfRBridgeRules.v, now at its QMm memory
+(* IMAGE B TWIN (row G-BCF of a working note, not in this delivery (sha256 0f44f6fd1403; internal record)): lib/A/CfRBridgeRules.v, now at its QMm memory
    discharge (sha256 488bd1d76e8f; internal record), with the SAME lemma names, so the A
    and B tops cite one set of names (RP_cf, cnt_ok_cb_cf, AMA_x_kf, AFREE_x_kf, AFREEN_x_kf, ARE_x_kf, the room rules
    AMA_x_room_of_cf / AFREE_x_room_of_cf / AFREEN_x_room_of_cf / ARE_x_room_of_cf, and Section AK's
@@ -25,7 +25,7 @@
    :908-933 in the landed text: the count premise right after the RM line, a charge of 1 for a
    block and for NULL) and proved through YGcallx.aj_free_at_x_ct
    and CfRBridgeAjFreeN.aj_free_null_at_x_ct (the free(NULL) twin).  The malloc rule's text:
-   The rule is stated here in the ruled text (ROOM-TEXTS.md v3 (sha256 767baa12f13c; internal record)
+   The rule is stated here in the ruled text (a working note, not in this delivery, v3 (sha256 767baa12f13c; internal record)
    sections 0.1-0.3, (a), and (h) for the stack line): W_journal_x.v amalloc_cf_rule_c_x (:749-769) at top_x's instance
    (A/W_LLVMFuzzerTestOneInput_top_x.v:88-89 ARX, PST := [], MMAX := fr_MMAX, CTX := CTX_AMALLOC) with
    - the binder (kr : nat) after ch;
@@ -37,11 +37,11 @@
      PARAMETER RM with HRM : RM = fun S _ => room_live_cf S (R1); the count premise is ONE premise `CNT (ablocks ..)`
      over a parameter CNT with HCNT : CNT l -> cb_cf l, so the bridges apply at RM := rp_RM RPi,
      CNT := cnt_ok RPi (W_journal_x.v Record roomp, :626-633, rules :855-964);
-   - the meter MT generic (KF-COUNT); its instance is MT_sec (Section TOPK).
+   - the meter MT generic (a Theorem Labs lane); its instance is MT_sec (Section TOPK).
    When that text lands in W_journal_x.v, the rule at top_x's instance is this statement by conversion,
    provided top_x's LPRIM is ReplyCnt.LPRIM (Z.to_nat (ReplyCnt.RL_PRIM c); the class bound PresetRoom.room_ok is
    checked against it by rl_prim_room).  The stack line is a premise the proofs do
-   not use (it weakens the rule); a call site gets it from the strengthened astk_ok (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (h)).
+   not use (it weakens the rule); a call site gets it from the strengthened astk_ok (a working note, not in this delivery (sha256 767baa12f13c; internal record) (h)).
    The proof: YGcallx.aj_malloc_at_x_ct at ARxs (YGcallcf.v's ARcf /\ xs_placed_cf; top_x's ARX implies it by
    xs_placed_of_ARcf, and the post's ghost list is the call's, []), with QMm_cf from room_live_cf, the hull admission
    and ARX's arodata conjunct (room_live_room, QMm_cf_of_room), the trace from CfRBridgeCtx.cfr_ctx_amalloc, the NULL arm excluded by
@@ -140,7 +140,7 @@ Hypothesis L : AR_laws_cf segs TfibB.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env segs TfibB.
 
-(* The count block of the cf instance (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3 at top_x's fields): what the rules' count premise
+(* The count block of the cf instance (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3 at top_x's fields): what the rules' count premise
    gives at RP's field values (cnt_ok RPi l is this, by conversion, when RPi carries top_x's fields). *)
 Definition cb_cf (l : list (Z * Z)) : Prop :=
   (acnt rl_sec_req l <= 1024)%nat /\ (acnt (PresetRoom.in_cls kBatchClass) l <= 2 ^ 15)%nat /\
@@ -152,7 +152,7 @@ Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
 Hypothesis HCNT : forall l, CNT l -> cb_cf l.
-(* The meter (KF-COUNT, step 1, row 3): MT is generic; the rules' mo_le post follows from the cf model's
+(* The meter (a Theorem Labs lane, step 1, row 3): MT is generic; the rules' mo_le post follows from the cf model's
    count of granted secondary entries nsec_cf (YGcfNsec.v, stated here as Section hypotheses with its
    exact names and texts) through three arithmetic facts of MT (MO_LE_M / MO_LE_F / MO_LE_R).  At MT_sec they
    follow from its defining equations (Section TOPK). *)
@@ -592,7 +592,7 @@ Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
 Hypothesis HCNT : forall l, CNT l -> cb_cf l.
-(* The meter (KF-COUNT, step 1, row 3): MT is generic; the rules' mo_le post follows from the cf model's
+(* The meter (a Theorem Labs lane, step 1, row 3): MT is generic; the rules' mo_le post follows from the cf model's
    count of granted secondary entries nsec_cf (YGcfNsec.v, stated here as Section hypotheses with its
    exact names and texts) through three arithmetic facts of MT (MO_LE_M / MO_LE_F / MO_LE_R).  At MT_sec they
    follow from its defining equations (Section TOPK). *)
@@ -884,7 +884,7 @@ Qed.
 End TOP.
 
 (* ---------------------------------------------------------------------------- *)
-(* 9. KF-COUNT: the same four rules at a meter MT given by MT_sec's defining equations (ReplyKfMeter.v;            *)
+(* 9. A Theorem Labs lane: the same four rules at a meter MT given by MT_sec's defining equations (ReplyKfMeter.v;            *)
 (*    the count nsec_cf and its two step facts are YGcfNsec.v's, as Section hypotheses with its exact              *)
 (*    names).  When both land, ONE lemma instantiates MT := MT_sec and nsec_cf := YGcfNsec's.                          *)
 Section TOPK. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.

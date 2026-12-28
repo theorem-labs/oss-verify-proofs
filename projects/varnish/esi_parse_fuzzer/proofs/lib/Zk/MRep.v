@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -639,7 +641,7 @@ Lemma area_conc : forall st a ar, regions_wf st -> (s_areas st) !! a = Some ar -
 Proof.
   (intros st a ar; (first [ intro dR_65; dand5 dR_65 as _ WR _ WA _ | intros (_ & WR & _ & WA & _) ]); intros Ha). (first [ pose proof ((WA a ar Ha)) as dR_16; dex1 dR_16 as r; dand6 dR_16 as Hr A0 A1 AL NK _ | pose proof ((WA a ar Ha)) as dR_16; dand7 dR_16 as r Hr A0 A1 AL NK _ | destruct (WA a ar Ha) as (r & Hr & A0 & A1 & AL & NK & _) ]).
   (first [ pose proof ((WR _ r Hr)) as dR_17; dand5 dR_17 as B0 BAL _ BC _ | destruct (WR _ r Hr) as (B0 & BAL & _ & BC & _) ]).
-  exists r. rewrite (conc_region' st a r Hr). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+  exists r. rewrite (conc_region' st a r Hr). OSSVerify.Common.Lib.AndN.rsplit; auto.
 Qed.
 
 Lemma group_conc : forall st b gh, regions_wf st -> (s_groups st) !! b = Some gh ->
@@ -649,7 +651,7 @@ Lemma group_conc : forall st b gh, regions_wf st -> (s_groups st) !! b = Some gh
 Proof.
   (intros st b gh; (first [ intro dR_66; dand5 dR_66 as _ WR _ _ WG | intros (_ & WR & _ & _ & WG) ]); intros Hb). (first [ pose proof ((WG b gh Hb)) as dR_18; dex1 dR_18 as r; dand5 dR_18 as Hr K B0 B1 AL | pose proof ((WG b gh Hb)) as dR_18; dand6 dR_18 as r Hr K B0 B1 AL | destruct (WG b gh Hb) as (r & Hr & K & B0 & B1 & AL) ]).
   (first [ pose proof ((WR _ r Hr)) as dR_19; dand5 dR_19 as R0 _ _ RC _ | destruct (WR _ r Hr) as (R0 & _ & _ & RC & _) ]).
-  exists r. rewrite (conc_region' st b r Hr). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+  exists r. rewrite (conc_region' st b r Hr). OSSVerify.Common.Lib.AndN.rsplit; auto.
 Qed.
 
 (* [comment removed for export] *)
@@ -704,7 +706,7 @@ Proof.
   intros st m p v r MR TK Hr Hk Ho Hgrp Hv.
   (first [ pose proof (MR) as dR_20; dand6 dR_20 as WF CX GL AR GR SH | pose proof MR as (WF & CX & GL & AR & GR & SH) ]). pose proof (lr_lo_group r Hk) as LRr.
   assert (WI : wr_in st (fst p) (r_base r + snd p) (Z.of_nat (length [b8 v]))).
-  { exists r. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia. }
+  { exists r. cbn. OSSVerify.Common.Lib.AndN.rsplit; auto; lia. }
   (first [ pose proof ((wr_in_image st _ _ _ WF WI)) as dR_21; dand3 dR_21 as D A0 A1 | destruct (wr_in_image st _ _ _ WF WI) as (D & A0 & A1) ]). cbn [length Z.of_nat Pos.of_succ_nat Pos.to_nat] in D, A1.
   assert (Hconc : forall q, conc (wr8 p v st) q = conc st q) by (intros; reflexivity).
   split; [|split; [|split; [|split; [|split]]]].

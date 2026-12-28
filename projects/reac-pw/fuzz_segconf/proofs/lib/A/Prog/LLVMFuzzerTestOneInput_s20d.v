@@ -6,8 +6,8 @@
    the segment lemmas s20_L2 (A i -> Z i: strlen, m_find, check_absent on a miss) and s20_L4 (N -> NZ: m_find and
    check_absent of "nosuch0") of LLVMFuzzerTestOneInput_s20.v, proved against their statements as written.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new) *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.

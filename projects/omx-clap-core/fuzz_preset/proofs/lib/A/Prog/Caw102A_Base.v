@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -40,7 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 635 of its 689 lines of code are new or changed and 472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): the SHARED BASE of the segment
-   lemmas (lane CawA102, h-rw-pre-5). States only: the entry record, the text's premises, the cut predicates and the
+   lemmas (lane CawA102, a Theorem Labs lane). States only: the entry record, the text's premises, the cut predicates and the
    segment statements; the segment files Caw102A_WA*.v prove them.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    THE IMAGE: A' = asan pin sha256 1be0f53d96cb9d6c (twin bff8519bbe3ea0e4, code equal over the function range).
@@ -89,7 +89,7 @@
      +276  CAW_PC_CHK: (rc == 0) == (want < 0) -> abort (+336, REFUTED); s1 = 0; rc != 0 -> +300;
            want != 0 -> abort (REFUTED)                                    [WA5]
      +300  CAW_PC_END: a0 = s1; restore ra, s0, s1, s2; sp += 80; ret (+324)   [WA6]
-   THE FORM (rulings 12:18Z-12:31Z, h-rw-pre-5 lane-102 brief): GENERIC P, abstract in every proof:
+   THE FORM (rulings 12:18Z-12:31Z, a Theorem Labs lane's lane-102 brief): GENERIC P, abstract in every proof:
    `forall P, srr_inv_laws segs P -> [srr_inv_call segs P ->] [srr_inv_mn segs P ->] caw_seg_* P`, each caw_seg_*
    ending in SRr segs W c (fun W' c' => Q W' c' /\ P (ms_mem (cfg_ms c'))), its R form caw_seg_*R in YA0nH.SRrG segs R. CONTINUATION
    FORM (agreed with CawB102, the B' twin): every segment but the last takes, for each cut it reaches, the continuation at that cut
@@ -228,7 +228,7 @@ Record caw_img : Prop := {
      row (SOff (A_HI 11) 1304, SOff (A_OBJ 13) 0) of Listing_prog.v 7ed1529926bd :7283, i.e. the byte g_own_ran_out;
      at the instance by PAImg_prog.v 505a51ff7d08 A_alias_hints_ok (a Theorem Labs lane's WA1 wa1i_hi11, the cno base's cni_hi9) *)
   cwi_hi11 : VAL (A_HI 11) + 1304 = VAL (A_OBJ 13);
-  (* a program static is a byte its segment holds, so with cwi_pst_rw it is writable_at for every memory (h-rw-sta-6's
+  (* a program static is a byte its segment holds, so with cwi_pst_rw it is writable_at for every memory (a Theorem Labs lane's
      WA1 wa1i_pst_seg, the cno base's cni_pst_seg, S1ImgA.v pst_wv_A's fact); at the instance by computation *)
   cwi_pst_seg : forall a, Exists (in_zr a) prh_pst -> YK11.seg_rom segs (Z_to_bv 64 a) <> None;
   (* the mixed-write runner's PST_ok (YCbqG.v :755): a store to a program static is a store to an image byte the

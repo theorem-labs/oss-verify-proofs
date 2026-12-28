@@ -123,7 +123,7 @@ Hypothesis HSHD : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n)
 (* STAND-IN: the ex_string walk (the kit's text tex_string_specX, PRH_FnEx.v; owner the unit owner's S8b lane), at every float
    state (ex_string reaches no float instruction; the unit owner ruled the forall fx1 form) *)
 Hypothesis STRX : forall fx1, tex_string_specX (fx := fx1) (PI := PIA) (L := A_prog_listing) (PA := PA) B ARx SK.
-(* STAND-IN, owner c-libc-stdio: the strcmp row at __wrap_strcmp (`jal wrapper_strcmp` at 0x83528), at every float
+(* STAND-IN, owner a Theorem Labs lane: the strcmp row at __wrap_strcmp (`jal wrapper_strcmp` at 0x83528), at every float
    state, in its xrom form YGcallMxmn.astrcmp_realizes_xrom: its read-only premise is arodata_okP over the call's view
    (supplied from ev_pre by S8aWord.ev_rod) and its post keeps memnorm. The text pieces 7 + 8 take (S8aItemsTop.v SCMP).
    Supplier on #102: ps_strcmp_xrom_A / ps_strcmp_xrom_xs_A (lib/A/PSstrRo.v blob 4de202368a14, on int102 and on this

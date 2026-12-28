@@ -62,10 +62,10 @@ Hypothesis NPI : iface_room_np_init NP.
 Hypothesis NPS : iface_room_np_step NP.
 Hypothesis NPT : iface_room_np_tail NP.
 (* the meter and its per-call budgets, with the meter's room at each call (A/AD1mcf.v MT_PRE); generic here, and
-   KF-COUNT's ReplyKfMeter.MT_sec at the composition (ReplyDriverCf.v reply_tfib_of_top_x_sec) *)
+   a Theorem Labs lane's ReplyKfMeter.MT_sec at the composition (ReplyDriverCf.v reply_tfib_of_top_x_sec) *)
 Variable MT : ameter_ops.
 Variables XM_LIB XN_LIB : Z -> Z.
-(* the run count (at MT_sec: a Theorem Labs lane's nsec_cf), its run bound and its per-call step bound (A/AD1mcf.v; KF-COUNT #7) *)
+(* the run count (at MT_sec: a Theorem Labs lane's nsec_cf), its run bound and its per-call step bound (A/AD1mcf.v; a Theorem Labs lane #7) *)
 Variables (NS : astate -> Z) (NRUN XNMAX : Z).
 Hypothesis MT_PRE : forall S n, Wf_cf (as_universe TfibB) S -> qtight S -> blocks_bytes S <= DRV_LIVE -> NP S -> NS S + XNMAX <= NRUN ->
   0 <= n < 2 ^ 26 -> mo_ok MT S (XM_LIB n).

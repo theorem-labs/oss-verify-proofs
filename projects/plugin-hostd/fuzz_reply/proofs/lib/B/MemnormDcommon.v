@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormDcommon.v (c5 + memnorm; file sha256 95731bec3ae1) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); 2 model labels (YG00 mcheck / spin tags) kept; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/MemnormDcommon.v (file sha256 675e684f98de) (comment numerals that the A text still had at cgif_file's values are stated at image B here) onto plugin-hostd/fuzz_reply's asan-ubsan image (unstripped fuzz_reply.asan-ubsan, sha256 3389287e1d61; pin 10ffb5f9202a) by alreloc ced0368250cb6538 (A -> B, direct map 541d2a13b9d2): 4 numerals moved; module paths lib.A -> lib.B and the image twins A<r> -> Y<r>. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (task MEMNORM): the common Deallocate arm of DGfy.v (the last batch has room) with memnorm
    kept.  [dealloc_common_em] is DGfy.dealloc_common_e with MemnormDleaf.dealloc_leaf_raw_eem
    (DGleafE.dealloc_leaf_raw_ee plus `memnorm mem -> memnorm mem'`) in place of DGleafE.dealloc_leaf_raw_ee.
@@ -36,7 +37,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YB1
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YE3d YFeq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif0n AGif0reply DeallocG DGbase DGgi DGfv DGgc DGge DGif0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseDG DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseDG B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG DGleafE.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DGfy.

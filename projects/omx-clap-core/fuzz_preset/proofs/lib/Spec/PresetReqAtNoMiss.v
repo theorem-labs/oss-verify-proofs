@@ -1,11 +1,11 @@
 (* omx-clap-core/fuzz_preset: NO MISS -- every removal of hrun finds its block live.
 
-   S2 (lib/A/Prog/PresetSiteHeap.v, h-pre-b1) needs `hits_from [] (hrun sm x)`: an HRe, an HFr or a pj_free of
+   S2 (lib/A/Prog/PresetSiteHeap.v, a Theorem Labs lane) needs `hits_from [] (hrun sm x)`: an HRe, an HFr or a pj_free of
    the harness run removes only requests that are live at that point. With it, req_x is a real multiset
    difference and the heap below the slot (the driver's blocks H0) comes out unchanged
    (hlive_from_app_hits / hlive_frame).
 
-   The definitions rm_hits, hev_hits and hits_from are h-pre-b1's, with the same text; rm_hits L s is
+   The definitions rm_hits, hev_hits and hits_from are a Theorem Labs lane's, with the same text; rm_hits L s is
    PresetReqAt.subm L s (rm_hits_subm), so the two readings of a pj_free agree.
 
    The reader's own calls are closed by PresetReqAt.rd_okf. What this file adds is the block structure of a
@@ -310,7 +310,7 @@ Qed.
 
 End Frees.
 
-(* ================================================================ h-pre-b1's reading of a removal *)
+(* ================================================================ a Theorem Labs lane's reading of a removal *)
 
 (* The removals of F, one block at a time, each find its request live. *)
 Fixpoint rm_hits (F s : list Z) : Prop :=

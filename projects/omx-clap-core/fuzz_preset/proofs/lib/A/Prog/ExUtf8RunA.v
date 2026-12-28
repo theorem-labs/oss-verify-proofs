@@ -121,7 +121,7 @@ Ltac exu_lia :=
   unfold EXU_Z1, EXU_Z2, EXU_Z3, EXU_Z4, exu_zin, EXU_STK in *; cbn [fst snd] in *;
   unfold kLowShadowBeg, kHighMemBeg, SHADOW_OFF in *; lia.
 
-(* ---- image-free helpers, ported from ExUtf8W.v (there from h-verbs-1's put_utf8_xw.v) ---- *)
+(* ---- image-free helpers, ported from ExUtf8W.v (there from a Theorem Labs lane's put_utf8_xw.v) ---- *)
 Lemma exu_low_byte_mod : forall u n k, 0 <= u -> (k < n)%nat ->
   Z_to_bv 8 (Z.shiftr (u mod 2 ^ (8 * Z.of_nat n)) (8 * Z.of_nat k)) = Z_to_bv 8 (Z.shiftr u (8 * Z.of_nat k)).
 Proof.

@@ -6,8 +6,8 @@
    Changes: the module prefix OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib ->
    OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib (17 occurrences), and the two licence lines removed.
    The body is otherwise unchanged. *)
-(* Theorem Labs, 2026-10: fuzz_preset, the WORLD-LAYER STEP half of retiring aj_memnorm (h-hpreset-7's journal
-   obligation, given to h-rw-man-8 05:26Z). aj_memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m
+(* Theorem Labs, 2026-10: fuzz_preset, the WORLD-LAYER STEP half of retiring aj_memnorm (a Theorem Labs lane's journal
+   obligation, given to a Theorem Labs lane 05:26Z). aj_memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m
    (lib/Reusable/YStrtodRowX.v:344); the lemmas here are stated over
    that conjunction directly (memnorm below is the same body), so they apply to it by conversion.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
@@ -28,7 +28,7 @@
    harness function and no allocator state appears, so the bound fix's re-pin changes nothing in this file.
 
    Reuse search (2026-10-29 ~05:35Z): `git grep -n -E '(Lemma|Theorem) [a-z_]*task_mem[a-z_]*'` over the release
-   proofs/ and origin/cold/{h-verbs-1-preset-strtodB,h-mani-a8-preset-alloc,h-pre-b1-cwd2}: hits are
+   proofs/ and working branches: hits are
    task_mem_same_cj, task_mem_norm, task_mem_back, task_mem_rel, task_mem_munch (fuzz_disco); none for a store, none
    for the conjunction. mem_inv_store exists (lib/Lib/Mem.v:306) and is reused. Control: the same grep finds
    MemNorm.v:950 task_mem_same_cj. *)

@@ -182,7 +182,7 @@ Lemma ff_entry_pc : SIGMA AS_fuzz_free = BASE + FF_PC.
 Proof. vm_compute. reflexivity. Qed.
 (* entry: its own 32-byte frame below the entry sp (atom 2), the GOT slot of the shadow-offset cell and the cell
    (cgif's PALib convention), the shadow offset as atom 32, g_live's object fact (A_OBJ 9 of the whole-program
-   listing) and h-verbs-1's alias rows (one of them is fuzz_free's g_live store) *)
+   listing) and a Theorem Labs lane's alias rows (one of them is fuzz_free's g_live store) *)
 Definition FF_Bx : sv := SOff 32 0.
 Definition FF_Bspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 Definition ff_regions : smem := [ stack_region 32; got_regionP; bcell_regionP 32 ].
@@ -329,13 +329,13 @@ Hypothesis PAL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 (* STAND-IN for the unit's image binding of B (TfibSyms analogue; owner a Theorem Labs lane), proved once by the final instance *)
 Hypothesis pal_pst_ok : forall a, Exists (in_zr a) prh_pst ->
   ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
-(* STAND-IN for the unit's image binding of B (CfImg for image B; owner h-mani-a8), proved once by the final instance *)
+(* STAND-IN for the unit's image binding of B (CfImg for image B; owner a Theorem Labs lane), proved once by the final instance *)
 Hypothesis pal_unpoison : SIGMA AS___asan_unpoison_memory_region = cf_pc_unpoison.
 (* STAND-IN for the unit's TFIB symbol binding of B (image binding, no state; the instance's TfibB_syms): errno's
    place, apart from the read-only ranges of the call memory's arodata_ok_cf (CfAroPresetB.errno_relro_preset_AU) *)
 Hypothesis TS : YF0m.TfibSyms B.
 
-(* the allocator's laws: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), at YGcallcf's bridge *)
+(* the allocator's laws: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), at YGcallcf's bridge *)
 Let LAWS_cf : AR_laws_cf SEGS B := AR_laws_ok_cf SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx cf_head := AR_laws_x_xs SEGS B LAWS_cf.
 Let OWNLOW := ARx_owned_low_law_xs SEGS B LAWS_cf.
@@ -357,7 +357,7 @@ intros a Ha Hx. apply (pst_not_ro_B a Hx). destruct Ha as [Ha | Ha].
   destruct (RONW r Hr) as (_ & sg & Hin & NW & L & R). exists sg. split; [exact Hin|]. split; [exact NW | lia].
 Qed.
 Let RUN := @paj_run_x_m fx rc SK B_prog_listing PL_prog_B PA B prh_pst ARcfx _ LAWS ff_pst_ok.
-(* the same runner carrying the memnorm keep from a fixed memory m0 (h-hpreset-7's carrier, YSRrMemnorm.v:40) *)
+(* the same runner carrying the memnorm keep from a fixed memory m0 (a Theorem Labs lane's carrier, YSRrMemnorm.v:40) *)
 Let RUNM (m0 : word -> option byte) := @paj_run_x_m_inv fx rc SK B_prog_listing PL_prog_B PA B prh_pst ARcfx _ LAWS
   ff_pst_ok (fun m => YAkMemnorm.memnorm SEGS m0 -> YAkMemnorm.memnorm SEGS m)
   (YSRrMemnorm.srr_inv_laws_imp SEGS (YAkMemnorm.memnorm SEGS) m0 (YSRrMemnorm.srr_inv_laws_memnorm_k SEGS)).
@@ -890,12 +890,12 @@ split; [reflexivity|].
 split; [exists b1, b2; split; [exact Eab | exact Eab4]|].
 assert (Hqn : q <> PNull) by (intros ->; unfold sptr_addr in Hq; cbn in Hq; lia).
 split.
-{ (* the run position, HFr: h-pre-b1's room_pos_keep_free at the tail call *)
+{ (* the run position, HFr: a Theorem Labs lane's room_pos_keep_free at the tail call *)
   intros sm x os i H0 hist Hpos He. eexists.
   exact (PresetRoomPosKeep.room_pos_keep_free SEGS B ly S _ W _ _ _ ch sm x os i H0 hist q (n + 16) _ trc S4
     (acall_pre_x_xs_cf SEGS B ly S _ W _ _ _ ch HPREc) HTRT Hqin Hqn Hpath Hpos He). }
 split.
-{ (* the run position, HBulk: h-pre-b1's room_pos_keep_bulk_free at the tail call *)
+{ (* the run position, HBulk: a Theorem Labs lane's room_pos_keep_bulk_free at the tail call *)
   intros sm x os i L k H0 hb He Hk Hpos. eexists.
   exact (PresetRoomPosKeep.room_pos_keep_bulk_free SEGS B ly S _ W _ _ _ ch sm x os i L k H0 hb q (n + 16) _ trc S4
     (acall_pre_x_xs_cf SEGS B ly S _ W _ _ _ ch HPREc) HTRT Hqin Hqn Hpath He Hk Hpos). }

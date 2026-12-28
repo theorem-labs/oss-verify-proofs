@@ -19,8 +19,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import FMupoison.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import FMsnprintfPf FMsnprintfShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.FMupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.FMsnprintfPf A.FMsnprintfShared.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import FMgxaSeamDef.
 Import ListNotations.
 Local Open Scope Z_scope.

@@ -10,7 +10,7 @@
                     crs_from_F_B .. -> crs_from_Z_B .. -> crs_from_X2_B ..
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that lookup;
-   CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its released rows
+   CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its released rows
    were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). This file is one SEGMENT of that walk (kind: segment lemma); it is new.
    DONOR (rule 24, reuse): this lane's A' file lib/A/Prog/CrsSeg_X2.v (a working branch, blob
@@ -241,7 +241,7 @@ Lemma crs_rod_kv_B : forall (W3 : world SEGS) mem3 (W4 : world SEGS) mem4,
   arodata_okP SEGS RLO RHI B (aview SEGS (w_H W4) mem4).
 Proof. intros W3 mem3 W4 mem4 H Hkv a Hro Ho He. rewrite (Hkv a Hro Ho He). exact (H a Hro Ho He). Qed.
 
-(* bytes agreeing in the view give the same garr8 (S10Env.v ts_garr_av, h-hpreset-7 walk-S10) *)
+(* bytes agreeing in the view give the same garr8 (S10Env.v ts_garr_av, a Theorem Labs lane walk-S10) *)
 Lemma cxb_garr_av : forall (H H' : word -> bool) m m' a l,
   (forall j, (j < length l)%nat -> aview SEGS H' m' (a + Z.of_nat j) = aview SEGS H m (a + Z.of_nat j)) ->
   garr8 SEGS (mrestrict H m) a l -> garr8 SEGS (mrestrict H' m') a l.
@@ -725,7 +725,7 @@ unfold w64. rewrite m_remu by (rewrite unsigned_lit_small; lia). apply bv_eq.
 rewrite v_remu_small by (rewrite unsigned_lit_small; lia). rewrite !unsigned_lit_small by lia. reflexivity.
 Qed.
 
-(* callee-saved registers across a call (S10Env.v ts_ap, h-hpreset-7 walk-S10) *)
+(* callee-saved registers across a call (S10Env.v ts_ap, a Theorem Labs lane walk-S10) *)
 Lemma cxb_ap : forall rg rg' (r : bv 5), aregs_preserved rg rg' -> acallee_saved (bv_unsigned r) -> getr rg' r = getr rg r.
 Proof. intros rg rg' r HP Hr. pose proof (HP _ Hr) as Hq. rewrite Z_to_bv_bv_unsigned in Hq. exact Hq. Qed.
 Lemma cxb_ap3 : forall rg rg', aregs_preserved rg rg' -> getr rg' 3 = getr rg 3.
@@ -803,7 +803,7 @@ intros C sp2 rg q H Hq. unfold crs_rs_B, crs_regsat_B in *. apply Forall_app in 
 rewrite app_assoc. apply Forall_app. split; [apply Forall_app; split; assumption | constructor; [exact Hq | constructor]].
 Qed.
 
-(* an atom's value (S10Env.v ts_U0, h-hpreset-7 walk-S10) *)
+(* an atom's value (S10Env.v ts_U0, a Theorem Labs lane walk-S10) *)
 Lemma cxb_U0 : forall E n, U E (SOff n 0) = bv_unsigned (ew E n).
 Proof.
 intros E n. rewrite U_SOff, Z.add_0_r. apply YP0m.zcanon_small.

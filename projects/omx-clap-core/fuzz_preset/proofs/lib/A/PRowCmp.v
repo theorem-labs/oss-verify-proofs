@@ -1,12 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: fuzz_preset's rows po_memcmp_cf and po_bcmp_cf (c-libc-stdio, lane RowsCmp), image A
+(* Modified by Theorem Labs, 2026-10: fuzz_preset's rows po_memcmp_cf and po_bcmp_cf (a Theorem Labs lane, lane RowsCmp), image A
    (ASan build, #102 A' pin 1be0f53d96cb, unstripped twin bff8519bbe3e; donor pin d83eb25d): the memcmp interceptor (trampoline __wrap_memcmp 0x42d28 -> ___interceptor_memcmp 0x4437c) and the
    bcmp interceptor (__wrap_bcmp 0x42d2c -> ___interceptor_bcmp 0x44438, whose REAL, musl bcmp 0x9b1b4, is one jump to
    __wrap_memcmp: the bcmp walk contains the memcmp walk) over the engine's generic ARx (YCbqG.v) with the ghost list
-   hps fixed, plus the memnorm keep. The texts: c-omx-alloc's YGcallCmp.amemcmp_realizes_xm (lib/Reusable/YGcallCmp.v,
+   hps fixed, plus the memnorm keep. The texts: a Theorem Labs lane's YGcallCmp.amemcmp_realizes_xm (lib/Reusable/YGcallCmp.v,
    taken by path, blob 0a6009776f2c) and YGcallMxmn.abcmp_realizes_xm.
-   The kind of restatement as c-libc-stdio's snprintf chain (route (a)): preset's own Qed walks in the old AR form are
+   The kind of restatement as a Theorem Labs lane's snprintf chain (route (a)): preset's own Qed walks in the old AR form are
    the donors, A/AE2z.v (memcmp, Sections f / g and mc_icpt_realizes, :157-710) and A/AE2s.v (bcmp, :152-710); their
    symbolic runs (Section d outside f / g) are reused by Import, unchanged. The two shadow checks they call are
    A/PRowCmpChkX.v / A/PRowCmpChkY.v (A/AE6z.v / A/AE70.v over ARx). Each copied Section is the donor's verbatim except:
@@ -35,7 +35,7 @@
    rule 24: proves function memcmp / bcmp interceptors (fuzz_preset, image A) po_memcmp_cf / po_bcmp_cf (kind:
    restatement over ARx + memnorm keep of preset's AE2z / AE2s walk; CONFIRM the internal file bcmpcpy-CONFIRM.md).
    Image numerals: the donors', and the two entries 0x42d28 / 0x42d2c (AF0l.v Tfib_code).
-   #102 A' (c-libc-stdio rows102-cmp): this file is a commit's lib/A/PRowCmp.v
+   #102 A' (a Theorem Labs lane rows102-cmp): this file is a commit's lib/A/PRowCmp.v
    (blob 77c98832a230), relocated A (asan d83eb25d, twin f0d2e8d4) -> A' (asan 1be0f53d96cb, twin bff8519bbe3e) by the
    frozen alreloc c4338d099cfb8025, --assume-source: 28 numerals moved by symbol +
    offset, each the same symbol + offset on both twins: __wrap_memcmp 0x42c94 -> 0x42d28 (also its decimal 273556 ->
@@ -89,7 +89,7 @@ Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(fa
 Module McA.
 Import AE3b AE6z AE70 AE2z.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-(* memcmp's result as YGcallCmp.amemcmp_res (c-omx-alloc's text): the musl leaf's value memcmp_spec l r (A/AE3b.v) is
+(* memcmp's result as YGcallCmp.amemcmp_res (a Theorem Labs lane's text): the musl leaf's value memcmp_spec l r (A/AE3b.v) is
    the difference of the two bytes at the first index where the lists differ, or 0 when they are equal *)
 Lemma memcmp_spec_first : forall (l r : list byte), length l = length r ->
 l = r \/ exists k, (k < length l)%nat /\ (forall j, (j < k)%nat -> nth j l 0%bv = nth j r 0%bv) /\

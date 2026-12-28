@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YF06.v, with its module paths changed; 224 of its 270 lines of code are new or changed and 135 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/SecGrantP.v (cold/c-asan-realloc-primary), with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/SecGrantP.v (a working branch), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
 (* Omitted for preset: the YFia import, sec_grant_exists_AR_regression_stmt with its Check, and sec_grant_exists_AR_regression (cgif lines 132-137, 348-359). They state cgif's image (tfibsegs, through YF0x, top 0x5fb000), which is false for preset's image (segment 003 ends at 0x600000). *)
 (* The LPS placement lemma of a secondary mmap, with the object bound and the live-count limit as parameters.

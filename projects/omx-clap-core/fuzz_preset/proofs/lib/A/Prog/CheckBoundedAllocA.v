@@ -5,7 +5,7 @@
    of fuzz_preset.c's check_bounded_alloc (:511-517) against the text tcheck_bounded_alloc_specX, proved VERBATIM at
    the WHOLE-PROGRAM listing instance PI_prog_A (row N10-CBAA; lead a Theorem Labs session, pool a Theorem Labs pool).
    Statement: lib/A/PRH_FnCheck.v:465, blob 4cb899514e6c - the text of RECORD, the kit
-    that h-rw-pre-4 bound int102 to at 18:09Z (base head; checked by git hash-object).
+    that a Theorem Labs lane bound int102 to at 18:09Z (base head; checked by git hash-object).
    THE CODE (A' slots 619-629 of lib/A/Listing_prog.v, entry A_prog_sigma AS_check_bounded_alloc = 0x81f8c, 9 words
    and a 2-word abort tail; no address is typed here - the entry is computed from the generated instance):
      0x81f8c addi sp,sp,-16   0x81f90 sd ra,8(sp)   0x81f94 slli a1,a1,0x8   0x81f98 lui a2,0x5
@@ -103,7 +103,7 @@ Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {cp : CfParams} {RL :
 Definition CBA_EI (regs : bvmap 5 word) : env :=
   Eimg (L := A_prog_listing) (PI := PI_prog_A) (Ereg regs (map (Z_to_bv 64) [SHADOW_OFF])).
 
-(* c-omx-alloc OwnB.v ob_aview_frame: a run's frame keeps the reader's view off its write windows *)
+(* A Theorem Labs lane OwnB.v ob_aview_frame: a run's frame keeps the reader's view off its write windows *)
 Lemma cba_aview_frame : forall E rs (H : word -> bool) (m m' : word -> option byte) a,
   frame_of E rs (mrestrict H m) (mrestrict H m') -> 0 <= a < 2 ^ 64 -> ~ in_wrange E rs a ->
   aview SEGS H m' a = aview SEGS H m a.
@@ -252,7 +252,7 @@ psrr_branch_tok RUN BR HS SHOK CBA_Bspan.
     split; [reflexivity|]. split; [intros Hr; exact Hr|]. exact HLn. }
   (* the memory stays normal: this walk's only writes are its own 16-byte frame, which lies in the stack
      (2 ^ 46 <= sp <= 2 ^ 47), where no image segment lies - pa_segs_low puts every segment below kLowMemEnd.
-     The engine's lib/Reusable/YAkMemnormFr.v memnorm_frame_two (c-omx-alloc s1b; this row's lemma,
+     The engine's lib/Reusable/YAkMemnormFr.v memnorm_frame_two (a Theorem Labs lane s1b; this row's lemma,
      lifted) composes the two runs' FULL-overlay frames. *)
   intros Hmn.
   refine (YAkMemnormFr.memnorm_frame_two SEGS _ _ _ mem _ mF (spZ regs - 16) (spZ regs) HF1 HF2 _ _ _ Hmn).

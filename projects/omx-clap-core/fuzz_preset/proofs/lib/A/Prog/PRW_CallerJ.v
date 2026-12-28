@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the per-function frame of proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (:210-216, :335-342, :349-371, :384-393, :419-458, :480-671, :724-791, :1809-1825) and lib/YC20.v:90-96, with three changes: the allocator invariant is a parameter ARx, and the YG0d.v:423-495 / YG0p.v:20-27 laws the lemmas use are the record AR_laws_x over it (AR_laws_x_of_AR below instantiates it at cgif's AR); Hp (the ghost poisoned-head set of YGcfNames.v:178-183) threaded as YGcfNames.v:319-329 orders it, with cgif's relative event count k kept as YGcfNames.v:311-315 decides; the image clause exempts the program's own written statics PST (port-fm's FM_PSTAT form). No address literal. *)
+(* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the per-function frame of proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (:210-216, :335-342, :349-371, :384-393, :419-458, :480-671, :724-791, :1809-1825) and lib/YC20.v:90-96, with three changes: the allocator invariant is a parameter ARx, and the YG0d.v:423-495 / YG0p.v:20-27 laws the lemmas use are the record AR_laws_x over it (AR_laws_x_of_AR below instantiates it at cgif's AR); Hp (the ghost poisoned-head set of YGcfNames.v:178-183) threaded as YGcfNames.v:319-329 orders it, with cgif's relative event count k kept as YGcfNames.v:311-315 decides; the image clause exempts the program's own written statics PST (a Theorem Labs lane's FM_PSTAT form). No address literal. *)
 (* Modified by Theorem Labs, 2026-10: the journal carries the run's wild-trace count (ajournal_xw, last conjunct;
    ajournal_x is its form at an empty budget, so every statement that names ajournal_x keeps its text but ajournal_x_after_write, which gains `st_depot S' = st_depot Sc` (:1091)) and is read
    through the named projections ajx_*; AR_laws_x gains fields 19-24 (frames' class range, band presence, the
@@ -39,7 +39,7 @@
    walkkit :274-294), ONE copy for every lane (slice S4, sole writer). Statements and their proofs; no walk.
    What a walk of a function in the caller-window form needs that fpostW itself does not give:
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state, from afn_pre_x and fwin.
-   - CALL of a callee in caller-window form: aj_call_xW (aj_call_x of c-omx-alloc's YCbqGcall.v with the callee's
+   - CALL of a callee in caller-window form: aj_call_xW (aj_call_x of a Theorem Labs lane's YCbqGcall.v with the callee's
      post in fpostW form). It closes the gap G8 (PRH_FnReader.v:48-50): ajournal_x_sub (YCbqG.v:500-505) asks the
      callee's FP inside the caller's FP-and-live-blocks or its new blocks, and fpostW's FP holds STACK cells.
      ajournal_x_sub_W widens that side condition by the caller's own window, and PROVES the widening sound (the
@@ -53,8 +53,8 @@
    parameters: PRH_Base.fpostW B ARx SK STK d FP ... unfolds to fpostW_x segs B prh_pst ARx STK d FP ... (by
    reflexivity), so a walk closes the text with `exact` after unfolding.
    Donor of cj_kept: cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and lib/YC8n.v:272-287 tlzw_kept_of_journal
-   (origin/release/pau-projects-recipes), generalised to ajournal_x's keep clauses; of ajournal_x_sub_W and aj_call_xW:
-   YCbqG.v:500-584 ajournal_x_sub / afn_pre_x_at and c-omx-alloc YCbqGcall.v aj_call_x.
+   (a working branch), generalised to ajournal_x's keep clauses; of ajournal_x_sub_W and aj_call_xW:
+   YCbqG.v:500-584 ajournal_x_sub / afn_pre_x_at and a Theorem Labs lane YCbqGcall.v aj_call_x.
    No address literal; numerals are LENGTH (16, 4096, 2 ^ 64). No image constant.
    The journal ajournal_x is read through a Theorem Labs lane's projections ajx_* and built through its constructor ajx_intro
    (YCbqG.v, Section ajx), never as a tuple, so a conjunct added to the record (P'' set: the wild budget
@@ -562,7 +562,7 @@ split; [| split; [exact HJ1 | split; [exact HX | split; [exact HP | exact HK]]]]
 change own with ([] ++ own). eapply ajournal_x_sub_W; [exact HJ | exact HJ1 | zlia | zlia | exact HF].
 Qed.
 (* the window AND float twin (check_as_written calling ex_value): the callee's text gives fpostWF_x; the continuation
-   runs at the callee's float state fx' (frm back to 0, fs0-fs11 kept), as c-omx-alloc's aj_call_xF (YCbqGcall.v:107);
+   runs at the callee's float state fx' (frm back to 0, fs0-fs11 kept), as a Theorem Labs lane's aj_call_xF (YCbqGcall.v:107);
    a walk moves its st_ok there with YCbqGcall's st_ok_restrict_xfx. *)
 Lemma aj_call_xWF : forall W (regsc : bvmap 5 word) memc (pc : Z) STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k
   STK1 e1 FP1 (o : Z) raw ch1

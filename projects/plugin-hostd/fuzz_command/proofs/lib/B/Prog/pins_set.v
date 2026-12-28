@@ -38,6 +38,7 @@
    lib/B/Prog/CmdRecCells.v PROG_WRITABLE, for the store of g_rec.state at 0x8c9d4). Every other per-binary fact is
    a Theorem Labs lane's lemma over them, by exact. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -55,11 +56,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 xmalloc_c rec_calls_free_c record_c arg_s_c mix_call_c hand_back_c answer_code_c pins_set_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -396,7 +397,7 @@ assert (Hkeep1 : forall a, 0 <= a < alloc_ceiling -> rdW W (ms_mem ms1) a = rdW 
   repeat (destruct Hr' as [Hr' | Hr']; [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hw; rewrite ?Usp in Hw; lia|]).
   destruct Hr'. }
 pose proof (psb_rep_low B ly S W mem md (rdW W mem) (rdW W (ms_mem ms1)) R O HAR HREP Hkeep1) as HREP1.
-(* the frame chain at the call of record: s0 is the entry s0 (class A of PASS4-REFIT.md section B): afn_pre's
+(* the frame chain at the call of record: s0 is the entry s0 (class A of a working note, not in this delivery, section B): afn_pre's
    chain, kept above the entry sp by the run (it wrote only the frame below sp), at the call's sp *)
 assert (Hkeep1h : forall a, spZ regs <= a < 2 ^ 64 -> rdW W (ms_mem ms1) a = rdW W mem a).
 { intros a Ha. apply (recb_run_keeps_m E _ (w_H W) mem (ms_mem ms1) a HFr1); [lia|].

@@ -33,7 +33,7 @@
    .rodata address the code forms is read out of the generated listing itself (wv_addhi_off below reads the addend of
    the PAddHi at a named slot), so a re-pin is a regeneration, not a rewrite.
    #102 RE-FIT (2026-10-29; the kit texts by path: PRH_FnWriter
-   2b497bc72172, PRH_Base fdb45545469b; the internal file REFIT-WRITER.md A-D, F, H and its float-threading design): the ledger's #102
+   2b497bc72172, PRH_Base fdb45545469b; the internal working note, not in this delivery A-D, F, H and its float-threading design): the ledger's #102
    cells most / own after the rp_* binders (each lemma that states a ledger binds them implicitly); put's refused arm
    `f' = 1`; fpre's FRM0-ENTRY conjunct; the float posts of put_string / write_value (fpostWFm). FLOAT THREADING:
    the walk's lemmas are proved in Sections with `Context {fx}` that are CLOSED before a later lemma uses them at
@@ -283,7 +283,7 @@ Hypothesis Hobj : forall i, 0 <= i < 8 -> in_img SEGS (VAL (A_OBJ 0) + i) /\ in_
 (* the memory invariant the m-form posts keep (the kit's fQmn over YAkMemnorm, PRH_Base.v blob ef7c8ca98529 at the cut): each walk
    lemma instantiates the runner's invariant ONCE as `fun m => memnorm mem0 -> memnorm m` (srr_inv_laws_imp at
    srr_inv_laws_memnorm_k); each callee keep comes from that callee's own m-form post. *)
-(* ---- THE FLOAT STATE (the internal file REFIT-WRITER.md's float-threading design, the #102 kit's float posts): fregs_kept_x is
+(* ---- THE FLOAT STATE (the internal working note's float-threading design, not in this delivery, the #102 kit's float posts): fregs_kept_x is
    reflexive and transitive (YCbqG.v:26 defines it pointwise; no copy of these two in the kit); fpre's one float
    conjunct (FRM0-ENTRY) moves to any float state whose rounding mode is 0; a caller-window post that keeps the
    float state is the float form at an earlier state when the rounding mode is 0 and fs0-fs11 are kept ---- *)
@@ -1901,7 +1901,7 @@ End h2.
 
 Section cl.
 Variable CTX0 : list (list Z).
-(* the callee texts, each QUANTIFIED OVER THE FLOAT STATE (the internal file REFIT-WRITER.md, the float-threading design, point 4):
+(* the callee texts, each QUANTIFIED OVER THE FLOAT STATE (the internal working note, not in this delivery, the float-threading design, point 4):
    a call made after a float-changing call (put_string, the self call) runs at that call's fx'.
    THE RUN HAS AT MOST 4 CALLS: each callee text, and write_value's own, takes `(length rp_os <= 4)%nat`. write_value
    makes no allocator call of its own (its fuzz_realloc calls are put's), and every call it makes passes its entry
@@ -3808,7 +3808,7 @@ Definition twrite_value_specI (n : nat) : Prop :=
 End tx.
 
 (* the container's entry data: the kit's arguments, named; y_fx the ENTRY float state (the final post is the text's float
-   form at it, the internal file REFIT-WRITER.md's float-threading design point 1), y_most / y_own the ledger's #102 cells *)
+   form at it, the internal working note's float-threading design point 1, not in this delivery), y_most / y_own the ledger's #102 cells *)
 Record wvx := mkWVX {
   y_d : Z; y_STK : Z; y_ly : alayout; y_S : astate; y_Hp : list Z; y_W : world SEGS; y_regs : bvmap 5 word;
   y_mem : word -> option byte; y_md : Model; y_o : Z; y_v : Z; y_pretty : Z; y_dep : Z; y_buf : Z;
@@ -7519,7 +7519,7 @@ End s153.
 
 (* ---- THE ITEM LOOP: from the head at item i, at ANY current float state fxc (the head's wv_common carries its
    frm_zero and fs0-fs11 relation to the entry's), to the container's final post, by induction on the items left
-   (the internal file REFIT-WRITER.md's float-threading design point 6) ---- *)
+   (the internal working note's float-threading design point 6, not in this delivery) ---- *)
 Lemma wv_loop : forall (n' : nat) (X : wvx) ch, (forall fx0 : YK11.FPState, twrite_value_specI (fx := fx0) n') ->
   STK_write_value (S n') <= y_STK X ->
   (PjTree.depth (y_t X) <= S n')%nat -> wv_pre (fx := y_fx X) X ch ->

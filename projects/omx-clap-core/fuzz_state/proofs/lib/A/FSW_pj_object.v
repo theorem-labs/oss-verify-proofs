@@ -8,7 +8,7 @@
    READER lane's pj_object_spec (lib/A/FSH_Fn_reader.v:629, Section c, statement unchanged).
    rule 24: no released ASan-image proof of pj_object exists (second-agent check a Theorem Labs lane,
    (internal path) `pj_object: CONFIRM`, over the ossv proof
-   index v5 built 2026-10-28T21:58:24Z, ossv/recipes); the released plain proof is lib/Prog/pj_object.v,
+   index v5 built 2026-10-28T21:58:24Z, a working branch); the released plain proof is lib/Prog/pj_object.v,
    whose control flow this walk follows.
 
    The code: `addi sp,sp,-32; sd ra,24(sp); sd s0,16(sp); sd s1,8(sp); auipc a1; ld a1,-1468(a1); ld s1,0(a1)` (s1 :=

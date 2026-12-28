@@ -1,56 +1,72 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 50 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Plain, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Export MallocRep.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Export PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
-Definition RCTX : Z := 0x4fe08.
-Definition RMLOCK : Z := 0x4fe00.
-Definition RLIBC : Z := 0x4fd90.
-Definition RNEED_LOCKS : Z := 0x4fd93.
-Definition RSIZE_CLASSES : Z := 0x11aac.
-Definition RDEBRUIJN : Z := 0x11a8c.
-Definition RSMALL_CNT : Z := 0x11b0c.
-Definition RMED_CNT : Z := 0x11b27.
+Definition RCTX : Z := Symbols.Plain.s___malloc_context.
+Definition RMLOCK : Z := Symbols.Plain.s___malloc_lock.
+Definition RLIBC : Z := Symbols.Plain.s___libc.
+Definition RNEED_LOCKS : Z := Symbols.Plain.s___libc_p3.
+Definition RSIZE_CLASSES : Z := Symbols.Plain.s___malloc_size_classes.
+Definition RDEBRUIJN : Z := Symbols.Plain.Sec.s_rodata_p17f4.
+Definition RSMALL_CNT : Z := Symbols.Plain.s_small_cnt_tab.
+Definition RMED_CNT : Z := Symbols.Plain.s_med_cnt_tab.
 Definition RGOT_SSP : Z := 0x1e780.
-Definition RSSP_GUARD : Z := 0x4fd70.
-Definition RATP : Z := 0x2fb00.
-Definition RERRNO : Z := 0x2fa5c.
+Definition RSSP_GUARD : Z := Symbols.Plain.s___stack_chk_guard.
+Definition RATP : Z := Symbols.Plain.Sec.s_bss_p10150.
+Definition RERRNO : Z := Symbols.Plain.Sec.s_bss_p100ac.
 
-Definition rget_meta_entry : Z := 0x16098.
-Definition rmalloc_entry : Z := 0x16858.
-Definition rfree_entry : Z := 0x15ecc.
-Definition ralloc_meta_entry : Z := 0x16580.
-Definition ralloc_slot_entry : Z := 0x16bc8.
-Definition renframe_entry : Z := 0x1746c.
-Definition rnontrivial_free_entry : Z := 0x161a8.
-Definition rlock_entry : Z := 0x1d310.
-Definition runlock_entry : Z := 0x1d598.
+Definition rget_meta_entry : Z := Symbols.Plain.s_get_meta.
+Definition rmalloc_entry : Z := Symbols.Plain.s___libc_malloc_impl.
+Definition rfree_entry : Z := Symbols.Plain.s___libc_free.
+Definition ralloc_meta_entry : Z := Symbols.Plain.s___malloc_alloc_meta.
+Definition ralloc_slot_entry : Z := Symbols.Plain.s_alloc_slot.
+Definition renframe_entry : Z := Symbols.Plain.s_enframe.
+Definition rnontrivial_free_entry : Z := Symbols.Plain.s_nontrivial_free.
+Definition rlock_entry : Z := Symbols.Plain.s___lock.
+Definition runlock_entry : Z := Symbols.Plain.s___unlock.
 
 Definition ref_reserved : list (Z * Z) := [(0x10000, 0x3000); (0x13000, 0xb000); (0x1e000, 0x1000); (0x1f000, 0x32000)].
 
 Lemma ref_reserved_plain : ref_reserved = plain_reserved.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma reservedZ_ref : reservedZ psegs = ref_reserved.
-Proof. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). vm_compute. reflexivity. Qed.
 
 
 
@@ -67,7 +83,7 @@ Definition rctx_head_cells : list cell :=
    C8 (wz (c_avail_meta_count c)); C8 (wz (c_avail_meta_area_count c)); C8 (wz (c_meta_alloc_shift c));
    C8 (pw st (c_meta_area_head c)); C8 (pw st (c_meta_area_tail c)); C8 (pw st (c_avail_meta_areas c))].
 Lemma rctx_head_cells_tl : tl rctx_head_cells = tl (ctx_head_cells st).
-Proof. reflexivity. Qed.
+Proof using rc st. ltac2:(PinC.pin_clear [@rc; @st]). reflexivity. Qed.
 
 
 Definition rmrep_ctx : Prop :=
@@ -112,9 +128,12 @@ Definition rmrep_shadow : Prop :=
 Definition rstatics : Prop :=
   s_reserved st = ref_reserved /\ s_atop st = ATOP /\ s_secret st = 0.
 
-Lemma rstatics_reserved : rstatics -> s_reserved st = ref_reserved. Proof. intros (H & _ & _); exact H. Qed.
-Lemma rstatics_atop : rstatics -> s_atop st = ATOP. Proof. intros (_ & H & _); exact H. Qed.
-Lemma rstatics_secret : rstatics -> s_secret st = 0. Proof. intros (_ & _ & H); exact H. Qed.
+Lemma rstatics_reserved : rstatics -> s_reserved st = ref_reserved. Proof using rc st. ltac2:(PinC.pin_clear [@rc;
+  @st]). intros (H & _ & _); exact H. Qed.
+Lemma rstatics_atop : rstatics -> s_atop st = ATOP. Proof using rc st. ltac2:(PinC.pin_clear [@rc; @st]). intros (_ & H
+  & _); exact H. Qed.
+Lemma rstatics_secret : rstatics -> s_secret st = 0. Proof using rc st. ltac2:(PinC.pin_clear [@rc; @st]). intros (_ & _
+  & H); exact H. Qed.
 
 Definition rregions_wf : Prop :=
   rstatics
@@ -137,17 +156,18 @@ End MREP.
 
 Lemma rstatics_same : forall st st', s_reserved st' = s_reserved st -> s_atop st' = s_atop st -> s_secret st' = s_secret st ->
   rstatics st -> rstatics st'.
-Proof. intros st st' E1 E2 E3 (H1 & H2 & H3). unfold rstatics. rewrite E1, E2, E3. auto. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]). intros st st' E1 E2 E3 (H1 & H2 & H3). unfold rstatics. rewrite E1,
+  E2, E3. auto. Qed.
 Lemma rregions_wf_reserved : forall st, rregions_wf st -> s_reserved st = ref_reserved.
-Proof. intros st ((H & _) & _). exact H. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]). intros st ((H & _) & _). exact H. Qed.
 Lemma rregions_wf_atop : forall st, rregions_wf st -> s_atop st = ATOP.
-Proof. intros st ((_ & H & _) & _). exact H. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]). intros st ((_ & H & _) & _). exact H. Qed.
 
 Definition s_statics (st : mstate) : Z * Z * list (Z * Z) := (s_atop st, s_secret st, s_reserved st).
 Lemma rregions_wf_restatics : forall st st',
   s_regions st' = s_regions st -> s_areas st' = s_areas st -> s_groups st' = s_groups st -> s_statics st' = s_statics st ->
   rregions_wf st -> rregions_wf st'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st st' ER EA EG EST (RS & WR & DJ & WA & WG). unfold rregions_wf. rewrite ER, EA, EG.
   split; [|split; [exact WR|split; [exact DJ|split; [exact WA|exact WG]]]].
   unfold s_statics in EST. destruct RS as (R1 & R2 & R3). unfold rstatics.
@@ -163,7 +183,7 @@ Lemma rmrep_shadow_read : forall st m rid r o v,
   0 <= o < round_up_pg (r_len r) ->
   cell_read (get_shadow st rid) o = Known v ->
   ov_read_bytes psegs m (wa (r_base r + o)) 1 = Some [b8 v] /\ 0 <= v < 256.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m rid r o v (WF & _ & _ & _ & _ & SH) Hr Hk Ho Hc.
   destruct (SH rid r Hr Hk) as [HW HB]. destruct (HB o v Ho Hc) as [Hm Hv]. split; [|exact Hv].
   rewrite <- (Z.add_0_r (r_base r + o)). apply (bytes_at_read psegs m _ [b8 v] 0 1 Hm); [lia|cbn; lia].
@@ -175,7 +195,7 @@ Lemma rmrep_shadow_read2 : forall st m rid r o v0 v1,
   cell_read (get_shadow st rid) o = Known v0 ->
   cell_read (get_shadow st rid) (o + 1) = Known v1 ->
   ov_read_bytes psegs m (wa (r_base r + o)) 2 = Some [b8 v0; b8 v1] /\ 0 <= v0 < 256 /\ 0 <= v1 < 256.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m rid r o v0 v1 MR Hr Hk Ho Ho2 H0 H1.
   pose proof MR as (WF & _ & _ & _ & _ & SH).
   destruct (SH rid r Hr Hk) as [HW HB].
@@ -192,11 +212,12 @@ Definition rsize_classes_bytes : list byte :=
   Eval vm_compute in (match image_bytes psegs RSIZE_CLASSES 96 with Some bs => bs | None => [] end).
 
 Lemma rsize_classes_ro : forall m, mem_inv psegs m -> ro_cells psegs m RSIZE_CLASSES [CB 96 rsize_classes_bytes].
-Proof. intros m MI. apply (ro_cells_image psegs m); [exact MI | vm_compute; reflexivity | unfold RSIZE_CLASSES; lia | unfold RSIZE_CLASSES; cbn; lia]. Qed.
+Proof using . ltac2:(PinC.pin_clear [@m]). intros m MI. apply (ro_cells_image psegs m); [exact MI | vm_compute;
+  reflexivity | unfold RSIZE_CLASSES; lia | unfold RSIZE_CLASSES; cbn; lia]. Qed.
 
 Lemma rsize_classes_read : forall m sc, mem_inv psegs m -> 0 <= sc < 48 ->
   ov_read_bytes psegs m (wa (RSIZE_CLASSES + 2 * sc)) 2 = Some (le2 (wz (size_class sc))).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m]).
   intros m sc MI Hsc.
   destruct (rsize_classes_ro m MI) as [_ B]. cbn [cells_bytes cbytes] in B. rewrite app_nil_r in B.
   rewrite (bytes_at_read psegs m RSIZE_CLASSES rsize_classes_bytes (2 * sc) 2 B) by (cbn; lia).
@@ -211,7 +232,7 @@ Qed.
 Lemma rmrep_meta_chunk : forall st m g,
   rmrep st m -> meta_slot st g ->
   rw_cells psegs m (conc st g) (meta_cells st (get_meta_rec st g)).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m g MR (a & ar & k & Ha & Hk & ->).
   pose proof MR as (WF & _ & _ & AR & _ & _).
   destruct (AR a ar Ha) as (_ & SL & _).
@@ -224,7 +245,7 @@ Lemma rmrep_group_read : forall st m b gh,
   rmrep st m -> (s_groups st) !! b = Some gh ->
   ov_read_bytes psegs m (wa (conc st b)) 8 = Some (le8 (pw st (g_meta gh)))
   /\ exists w8 : byte, ov_read_bytes psegs m (wa (conc st b + 8)) 1 = Some [w8] /\ Z.land (bv_unsigned w8) 31 = g_active_idx gh.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m b gh MR Hb. pose proof MR as (_ & _ & _ & _ & GR & _).
   destruct (GR b gh Hb) as (w8 & RW & Hw8). split.
   - rewrite <- (Z.add_0_r (conc st b)). apply (rw_cells_read_at psegs m _ _ 0 (C8 (pw st (g_meta gh))) 8 _ RW); reflexivity.
@@ -235,7 +256,7 @@ Qed.
 Lemma rmrep_area_check_read : forall st m a ar,
   rmrep st m -> (s_areas st) !! a = Some ar ->
   ov_read_bytes psegs m (wa (conc st a)) 8 = Some (le8 (wz SECRET)).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m a ar MR Ha. pose proof MR as (_ & _ & _ & AR & _ & _).
   destruct (AR a ar Ha) as (HD & _ & _).
   rewrite <- (Z.add_0_r (conc st a)). apply (rw_cells_read_at psegs m _ _ 0 (C8 (wz SECRET)) 8 _ HD); reflexivity.
@@ -243,30 +264,31 @@ Qed.
 
 Lemma rmrep_ctx_secret_read : forall st m,
   rmrep st m -> ov_read_bytes psegs m (wa RCTX) 8 = Some (le8 (rsecw st)).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m (_ & (HD & _) & _).
   rewrite <- (Z.add_0_r RCTX). apply (rw_cells_read_at psegs m _ _ 0 (C8 (rsecw st)) 8 _ HD); reflexivity.
 Qed.
 
 Lemma rsecw_init : forall st, c_init_done (ctx st) = 1 -> rsecw st = wz SECRET.
-Proof. intros st H. unfold rsecw. rewrite H, Z.mul_1_r. reflexivity. Qed.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]). intros st H. unfold rsecw. rewrite H, Z.mul_1_r. reflexivity. Qed.
 
 Lemma rreserved_disjoint : forall b n, ranges_free ref_reserved b n = true ->
   (b + n <= 0x10000 \/ 0x13000 <= b) /\ ((b + n <= 0x13000 \/ 0x1e000 <= b)
-  /\ (b + n <= 0x1e000 \/ 0x1f000 <= b) /\ (b + n <= 0x1f000 \/ 0x51000 <= b)).
-Proof.
+  /\ (b + n <= 0x1e000 \/ 0x1f000 <= b) /\ (b + n <= 0x1f000 \/ Symbols.Plain.Seg.top <= b)).
+Proof using . ltac2:(PinC.pin_clear []).
   intros b n H. unfold ranges_free, ref_reserved in H. cbn [forallb fst snd] in H.
   unfold iv_disjoint in H. rewrite !Bool.andb_true_iff, !Bool.orb_true_iff, !Z.leb_le in H. lia.
 Qed.
 
 Lemma rreserved_disjoint1 : forall b n, ranges_free ref_reserved b n = true -> 0 < n ->
-  b + n <= 0x10000 \/ 0x51000 <= b.
-Proof. intros b n H Hn. pose proof (rreserved_disjoint b n H). lia. Qed.
+  b + n <= 0x10000 \/ Symbols.Plain.Seg.top <= b.
+Proof using . ltac2:(PinC.pin_clear []). intros b n H Hn. pose proof (rreserved_disjoint b n H). lia. Qed.
 
 Lemma rwr_in_image : forall st rid a len,
   rregions_wf st -> wr_in st rid a len ->
-  ((a + len <= 0x1e000 \/ 0x1f000 <= a) /\ (a + len <= 0x1f000 \/ 0x51000 <= a)) /\ 0 <= a /\ a + len <= 2^64.
-Proof.
+  ((a + len <= 0x1e000 \/ 0x1f000 <= a) /\ (a + len <= 0x1f000 \/ Symbols.Plain.Seg.top <= a)) /\ 0 <= a /\ a + len <=
+    2^64.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st rid a len (_ & WR & _) (r & Hr & H1 & H2 & H3).
   destruct (WR rid r Hr) as (B0 & _ & L0 & BC & RF). atop_facts.
   destruct (rreserved_disjoint _ _ RF) as [_ D2]. pose proof (round_up_pg_ge (r_len r)). pose proof (lr_lo_ge r). lia.
@@ -275,14 +297,14 @@ Qed.
 Lemma rwr_in_other : forall st rid a len rid' r',
   rregions_wf st -> wr_in st rid a len -> (s_regions st) !! rid' = Some r' -> rid' <> rid ->
   a + len <= lr_lo r' \/ r_base r' + round_up_pg (r_len r') <= a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st rid a len rid' r' (_ & _ & DJ & _) (r & Hr & H1 & H2 & H3) Hr' Hne.
   destruct (DJ rid r rid' r' Hr Hr' ltac:(congruence)); lia.
 Qed.
 
 Lemma rarea_lr_lo : forall st a ar r, rregions_wf st -> (s_areas st) !! a = Some ar -> (s_regions st) !! (fst a) = Some r ->
   lr_lo r <= r_base r + snd a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st a ar r (_ & _ & _ & WA & _) Ha Hr. destruct (WA a ar Ha) as (r0 & Hr0 & _ & _ & _ & _ & LO).
   rewrite Hr in Hr0. inversion Hr0; subst. exact LO.
 Qed.
@@ -291,7 +313,7 @@ Lemma rregions_disjoint_full : forall st rid1 r1 rid2 r2,
   rregions_wf st -> (s_regions st) !! rid1 = Some r1 -> (s_regions st) !! rid2 = Some r2 -> rid1 <> rid2 ->
   r_kind r1 <> RKBrk -> r_kind r2 <> RKBrk ->
   r_base r1 + round_up_pg (r_len r1) <= r_base r2 \/ r_base r2 + round_up_pg (r_len r2) <= r_base r1.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st rid1 r1 rid2 r2 (_ & _ & DJ & _) H1 H2 NE K1 K2.
   pose proof (DJ rid1 r1 rid2 r2 H1 H2 NE) as X. rewrite (lr_lo_nbrk r1 K1), (lr_lo_nbrk r2 K2) in X. exact X.
 Qed.
@@ -300,14 +322,14 @@ Lemma rregions_disjoint_grp : forall st rid1 r1 rid2 r2,
   rregions_wf st -> (s_regions st) !! rid1 = Some r1 -> (s_regions st) !! rid2 = Some r2 -> rid1 <> rid2 ->
   r_kind r1 = RKGroup ->
   r_base r1 + round_up_pg (r_len r1) <= lr_lo r2 \/ r_base r2 + round_up_pg (r_len r2) <= r_base r1.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st rid1 r1 rid2 r2 (_ & _ & DJ & _) H1 H2 NE K1.
   pose proof (DJ rid1 r1 rid2 r2 H1 H2 NE) as X. rewrite (lr_lo_group r1 K1) in X. exact X.
 Qed.
 
 Lemma rmrep_ctx_ext : forall st st' m,
   ctx st' = ctx st -> (forall p, conc st' p = conc st p) -> rmrep_ctx st m -> rmrep_ctx st' m.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st st' m Hc Hconc H.
   assert (Hpw : forall p, pw st' p = pw st p). { intros [p|]; unfold pw, oconc; [rewrite Hconc|]; reflexivity. }
   assert (E1 : rctx_head_cells st' = rctx_head_cells st) by (unfold rctx_head_cells, rsecw; rewrite Hc, !Hpw; reflexivity).
@@ -323,7 +345,7 @@ Lemma rarea_rep_ext : forall st st' m a ar,
   (forall p, conc st' p = conc st p) ->
   (forall k, 0 <= k < NSLOTS -> get_meta_rec st' (aadd a (AREA_HDR + META_SIZE * k)) = get_meta_rec st (aadd a (AREA_HDR + META_SIZE * k))) ->
   rarea_rep st m a ar -> rarea_rep st' m a ar.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st st' m a ar Hconc Hm (H1 & H2 & H3).
   assert (Hpw : forall p, pw st' p = pw st p). { intros [p|]; unfold pw, oconc; [rewrite Hconc|]; reflexivity. }
   assert (Hmc : forall mr, meta_cells st' mr = meta_cells st mr) by (intros; unfold meta_cells; rewrite !Hpw; reflexivity).
@@ -333,7 +355,7 @@ Qed.
 
 Lemma rgroup_rep_ext : forall st st' m b gh,
   (forall p, conc st' p = conc st p) -> rgroup_rep st m b gh -> rgroup_rep st' m b gh.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @m]).
   intros st st' m b gh Hconc (w8 & H1 & H2).
   assert (Hpw : forall p, pw st' p = pw st p). { intros [p|]; unfold pw, oconc; [rewrite Hconc|]; reflexivity. }
   exists w8. rewrite Hconc, Hpw. auto.
@@ -341,12 +363,13 @@ Qed.
 
 Lemma rshadow_rep_ext : forall st st' m rid r,
   get_shadow st' rid = get_shadow st rid -> rshadow_rep st m rid r -> rshadow_rep st' m rid r.
-Proof. intros st st' m rid r Hs [H1 H2]. split; [exact H1|]. intros o v Ho Hc. rewrite Hs in Hc. eauto. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st; @m]). intros st st' m rid r Hs [H1 H2]. split; [exact H1|]. intros o v Ho Hc.
+  rewrite Hs in Hc. eauto. Qed.
 
 Lemma rmrep_ctx_frame : forall st m a bs rid,
   rregions_wf st -> wr_in st rid a (Z.of_nat (length bs)) -> rmrep_ctx st m ->
   rmrep_ctx st (write_to_mem m (wa a) bs).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m a bs rid WF WI (H1 & H2 & H3 & H4 & H5 & H6).
   destruct (rwr_in_image st rid a _ WF WI) as (D & A0 & A1).
   assert (L1 : length (actives st) = 48%nat) by (unfold actives; rewrite map_length, seq_length; reflexivity).
@@ -365,7 +388,7 @@ Qed.
 Lemma rmrep_globals_frame : forall st m a bs rid,
   rregions_wf st -> wr_in st rid a (Z.of_nat (length bs)) -> rmrep_globals m ->
   rmrep_globals (write_to_mem m (wa a) bs).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m a bs rid WF WI (H1 & H2 & H3 & H4 & H5).
   destruct (rwr_in_image st rid a _ WF WI) as (D & A0 & A1).
   unfold rmrep_globals. unfold RMLOCK, RNEED_LOCKS, RPAGE_SIZE, RGOT_SSP, RSSP_GUARD in *. split; [|split; [|split; [|split]]].
@@ -381,7 +404,7 @@ Lemma rarea_rep_frame : forall st m a bs ar0 ar,
   0 <= a -> a + Z.of_nat (length bs) <= 2^64 ->
   (conc st ar0 + 4096 <= a \/ a + Z.of_nat (length bs) <= conc st ar0) ->
   rarea_rep st m ar0 ar -> rarea_rep st (write_to_mem m (wa a) bs) ar0 ar.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m a bs ar0 ar WF Har A0 A1 D (H1 & H2 & H3).
   unfold rarea_rep. split; [|split].
   - apply rw_cells_frame; [exact H1|lia|lia|cbn; lia].
@@ -393,7 +416,7 @@ Lemma rgroup_rep_frame : forall st m a bs b gh,
   0 <= a -> a + Z.of_nat (length bs) <= 2^64 ->
   (conc st b + 9 <= a \/ a + Z.of_nat (length bs) <= conc st b) ->
   rgroup_rep st m b gh -> rgroup_rep st (write_to_mem m (wa a) bs) b gh.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @m]).
   intros st m a bs b gh A0 A1 D (w8 & H1 & H2). exists w8. split; [|exact H2].
   apply rw_cells_frame; [exact H1|lia|lia|cbn; lia].
 Qed.
@@ -402,7 +425,7 @@ Lemma rshadow_rep_frame : forall st m a bs rid r,
   0 <= a -> a + Z.of_nat (length bs) <= 2^64 ->
   (r_base r + round_up_pg (r_len r) <= a \/ a + Z.of_nat (length bs) <= r_base r) ->
   rshadow_rep st m rid r -> rshadow_rep st (write_to_mem m (wa a) bs) rid r.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @m]).
   intros st m a bs rid r A0 A1 D [HW HB]. split; [apply wr_at_write; exact HW|].
   intros o v Ho Hc. destruct (HB o v Ho Hc) as [Hb Hv]. split; [|exact Hv].
   apply bytes_at_write_other; [exact Hb|lia|lia|cbn; lia].
@@ -412,7 +435,7 @@ Lemma rarea_conc : forall st a ar, rregions_wf st -> (s_areas st) !! a = Some ar
   exists r, (s_regions st) !! (fst a) = Some r /\ conc st a = r_base r + snd a
             /\ 0 <= snd a /\ snd a + 4096 <= round_up_pg (r_len r) /\ snd a mod 4096 = 0 /\ r_kind r <> RKGroup
             /\ 0 < r_base r /\ r_base r mod 4096 = 0 /\ r_base r + round_up_pg (r_len r) <= ATOP.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st a ar (_ & WR & _ & WA & _) Ha. destruct (WA a ar Ha) as (r & Hr & A0 & A1 & AL & NK & _).
   destruct (WR _ r Hr) as (B0 & BAL & _ & BC & _).
   exists r. rewrite (conc_region' st a r Hr). repeat split; auto.
@@ -422,7 +445,7 @@ Lemma rgroup_conc : forall st b gh, rregions_wf st -> (s_groups st) !! b = Some 
   exists r, (s_regions st) !! (fst b) = Some r /\ conc st b = r_base r + snd b
             /\ r_kind r = RKGroup /\ 0 <= snd b /\ snd b + 16 <= round_up_pg (r_len r) /\ snd b mod 16 = 0
             /\ 0 < r_base r /\ r_base r + round_up_pg (r_len r) <= ATOP.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros st b gh (_ & WR & _ & _ & WG) Hb. destruct (WG b gh Hb) as (r & Hr & K & B0 & B1 & AL).
   destruct (WR _ r Hr) as (R0 & _ & _ & RC & _).
   exists r. rewrite (conc_region' st b r Hr). repeat split; auto.
@@ -434,7 +457,7 @@ Lemma rmrep_wr8 : forall st m p v r,
   (forall b gh, (s_groups st) !! b = Some gh -> fst b = fst p -> ~ (snd b <= snd p < snd b + 9)) ->
   0 <= v < 256 ->
   rmrep (wr8 p v st) (write_to_mem m (wa (r_base r + snd p)) [b8 v]).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m p v r MR TK Hr Hk Ho Hgrp Hv.
   pose proof MR as (WF & CX & GL & AR & GR & SH). pose proof (lr_lo_group r Hk) as LRr.
   assert (WI : wr_in st (fst p) (r_base r + snd p) (Z.of_nat (length [b8 v]))).
@@ -481,7 +504,7 @@ Lemma rmrep_wr16 : forall st m p v r,
   (forall b gh, (s_groups st) !! b = Some gh -> fst b = fst p -> snd p + 2 <= snd b \/ snd b + 9 <= snd p) ->
   0 <= v < 65536 ->
   rmrep (wr16 p v st) (write_to_mem m (wa (r_base r + snd p)) (le2 (wz v))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m p v r MR TK Hr Hk Ho Ho2 Hg Hv.
   rewrite le2_split by lia.
   change (write_to_mem m (wa (r_base r + snd p)) [b8 (v mod 256); b8 (v / 256)])
@@ -509,7 +532,7 @@ Lemma rmrep_meta_store4 : forall st m g (f : meta -> meta) (off : nat) v,
   (forall mr, cell_upd (meta_cells st mr) off (C4 (wz v)) = meta_cells st (f mr)) ->
   (off = 24%nat \/ off = 28%nat) ->
   rmrep (upd_meta g f st) (write_to_mem m (wa (conc st g + Z.of_nat off)) (le4 (wz v))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m g f off v MR (a & ar & k & Ha & Hk & Eg) Hv Hat Hupd Hoff.
   pose proof MR as (WF & CX & GL & AR & GR & SH).
   destruct (rarea_conc st a ar WF Ha) as (ra & Hra & Ca & Sa0 & Sa1 & SaL & NK & RB0 & RBAL & RBC). atop_facts.
@@ -578,7 +601,7 @@ Qed.
 Lemma rmrep_meta_set_avail : forall st m g v,
   rmrep st m -> meta_slot st g -> 0 <= v < 2^32 ->
   rmrep (upd_meta g (m_set_avail v) st) (write_to_mem m (wa (conc st g + 24)) (le4 (wz v))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros. change 24 with (Z.of_nat 24).
   apply (rmrep_meta_store4 st m g (m_set_avail v) 24%nat v); auto; intros; reflexivity.
 Qed.
@@ -586,7 +609,7 @@ Qed.
 Lemma rmrep_meta_set_freed : forall st m g v,
   rmrep st m -> meta_slot st g -> 0 <= v < 2^32 ->
   rmrep (upd_meta g (m_set_freed v) st) (write_to_mem m (wa (conc st g + 28)) (le4 (wz v))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros. change 28 with (Z.of_nat 28).
   apply (rmrep_meta_store4 st m g (m_set_freed v) 28%nat v); auto; intros; reflexivity.
 Qed.
@@ -595,7 +618,7 @@ Qed.
 Lemma rmrep_set_active : forall st m sc v,
   rmrep st m -> 0 <= sc < 48 ->
   rmrep (set_active sc v st) (write_to_mem m (wa (RCTX + 80 + 8 * sc)) (le8 (pw st v))).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m sc v MR Hsc. pose proof MR as (WF & (C1 & C2 & C3 & C4 & C5 & C6) & (G1 & G2 & G3 & G4 & G5) & AR & GR & SH).
   assert (Hconc : forall q, conc (set_active sc v st) q = conc st q) by (intros; reflexivity).
   assert (Hpw : forall q, pw (set_active sc v st) q = pw st q) by (intros [q|]; reflexivity).
@@ -617,7 +640,8 @@ Proof.
     assert (L4 : length (bouncess st) = 32%nat) by (unfold bouncess; rewrite map_length, seq_length; reflexivity).
     split; [|split; [|split; [|split; [|split]]]].
     + apply rw_cells_frame; [exact C1|lia|rewrite L8; lia|rewrite L8; cbn; lia].
-    + replace (327176 + 80 + 8 * sc) with ((327176 + 80) + 8 * sc) by lia. apply u64arr_write; [exact C2| rewrite L1; lia].
+    + replace (Symbols.Plain.s___malloc_context + 80 + 8 * sc) with ((Symbols.Plain.s___malloc_context + 80) + 8 * sc)
+      by lia. apply u64arr_write; [exact C2| rewrite L1; lia].
     + apply u64arr_frame; [exact C3|lia|rewrite L8; lia|rewrite L8, L2; lia].
     + apply u8arr_frame; [exact C4|lia|rewrite L8; lia|rewrite L8, L3; lia].
     + apply u8arr_frame; [exact C5|lia|rewrite L8; lia|rewrite L8, L4; lia].
@@ -645,13 +669,14 @@ Qed.
 
 Lemma rshadow_rep_le : forall st st' m rid r,
   shadow_le (get_shadow st rid) (get_shadow st' rid) -> rshadow_rep st m rid r -> rshadow_rep st' m rid r.
-Proof. intros st st' m rid r [_ HL] [HW HB]. split; [exact HW|]. intros o v Ho Hc. apply HB; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear [@st; @m]). intros st st' m rid r [_ HL] [HW HB]. split; [exact HW|]. intros o v Ho
+  Hc. apply HB; auto. Qed.
 
 Lemma rmrep_upd_shadow : forall st m rid f,
   rmrep st m -> ticks_ok st ->
   (shadow_le (get_shadow st rid) (f (get_shadow st rid)) /\ sh_ticks (f (get_shadow st rid)) (s_tick st)) ->
   rmrep (upd_shadow rid f st) m /\ ticks_ok (upd_shadow rid f st).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m rid f MR TK [HL HT]. pose proof MR as (WF & CX & GL & AR & GR & SH).
   assert (Hconc : forall q, conc (upd_shadow rid f st) q = conc st q) by (intros; reflexivity).
   assert (GS : forall rid', get_shadow (upd_shadow rid f st) rid' = if N.eqb rid' rid then f (get_shadow st rid) else get_shadow st rid').
@@ -675,7 +700,7 @@ Proof.
 Qed.
 
 Lemma rmrep_havoc : forall st m p n, rmrep st m -> ticks_ok st -> rmrep (havoc p n st) m /\ ticks_ok (havoc p n st).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m p n MR TK. unfold havoc. destruct (n <=? 0); [auto|].
   apply rmrep_upd_shadow; [exact MR|exact TK|].
   pose proof (sh_ticks_of_ticks_ok st (fst p) TK) as T0.
@@ -696,7 +721,7 @@ Proof.
 Qed.
 
 Lemma rmrep_hdr_havoc : forall st m b, rmrep st m -> ticks_ok st -> rmrep (hdr_havoc b st) m /\ ticks_ok (hdr_havoc b st).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m b MR TK. unfold hdr_havoc.
   apply rmrep_upd_shadow; [exact MR|exact TK|].
   pose proof (sh_ticks_of_ticks_ok st (fst b) TK) as T0.
@@ -708,7 +733,7 @@ Qed.
 
 Lemma rmrep_transport_high : forall st m m' W,
   rmrep st m -> munch W m m' -> wmono psegs m m' -> W_high W -> rmrep st m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m m' W (WF & CX & GL & AR & GR & SH) MU WM HW.
   pose proof WF as (Hres & WR & DJ & WA & WG).
   assert (D : forall a n, a + n <= ATOP -> disjoint_from W a n) by (intros; apply W_high_disjoint; assumption).
@@ -749,7 +774,7 @@ Qed.
 
 
 Lemma rmrep_set_tick : forall st m t, rmrep st m -> rmrep (set_tick t st) m.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st; @m]).
   intros st m t (WF & CX & GL & AR & GR & SH).
   split; [exact WF|]. split; [|split; [exact GL|split; [|split]]].
   - eapply rmrep_ctx_ext; [reflexivity | intros; reflexivity | exact CX].
@@ -760,9 +785,9 @@ Qed.
 
 
 Lemma rwr_at_bytes_exist : forall m a n,
-  wr_at psegs m a n -> 0 <= n -> (a + n <= 0x10000 \/ 0x51000 <= a) ->
+  wr_at psegs m a n -> 0 <= n -> (a + n <= 0x10000 \/ Symbols.Plain.Seg.top <= a) ->
   exists bs, length bs = Z.to_nat n /\ bytes_at psegs m a bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@m]).
   intros m a n (A0 & An & W) Hn Himg.
   assert (G : forall i, 0 <= i < n -> exists b, mrd psegs m (wa (a + i)) = Some b).
   { intros i Hi. specialize (W i Hi). rewrite ref_wview_overlay in W by (rewrite wa_unsigned by lia; lia).

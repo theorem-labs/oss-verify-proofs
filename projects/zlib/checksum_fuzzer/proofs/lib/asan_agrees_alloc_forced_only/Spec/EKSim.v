@@ -1,20 +1,36 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 7 section lemmas; a duplicate tactic
+   deleted (one copy is kept in asan_agrees_alloc_forced_only/Spec/KStep.v). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   comments that gave a merged file's path give its new place; lines that got too long are broken; 1 comment is
+   reworded; 4 comments are removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad MSafe Sim MPaths STree Malloc KInv KStep PState KLink KEv JLedger Relim StepB EquivK_iface EKPlace.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
-Ltac splits := repeat (lazymatch goal with |- _ /\ _ => split | |- _ => fail end).
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Local Notation MP := (Monad.M PState).
 
 
@@ -65,7 +81,7 @@ Context {stp : node -> Model -> resp -> Model -> list event -> Prop}.
 Context (atop : Z).
 
 Lemma ev_step_no_exit : forall e s mo tr, ~ texit stp nexit (ev_step atop e s) mo tr.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros e s mo tr Hx. destruct e; cbn -[msys mbind mret mupd mget munr Z.eqb] in Hx.
   - destruct (addr =? 0).
     + apply texit_mbind in Hx as [Hx|(? & ? & ? & ? & ? & _ & Hx & _)]; [eapply texit_msys_nonexit; [| exact Hx]; exact I|].
@@ -84,7 +100,7 @@ Qed.
 Lemma path_brk0 : forall s mo tr z s' mo',
   tpath stp (ev_step atop (EBrk 0) s) mo tr (Ok (z, s')) mo' <->
   exists rsp, stp (NBrk 0) mo rsp mo' tr /\ dec_brk0 rsp = Some z /\ s' = set_brk_ps z s.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros s mo tr z s' mo'. unfold ev_step. cbn [Z.eqb]. rewrite tpath_mbind_ok. split.
   - intros (tr1 & a & s1 & mo1 & tr2 & H1 & H2 & ->). apply tpath_msys_ok in H1 as (rsp & Hst & Hd & ->).
     apply tpath_mbind_ok in H2 as (tr3 & u & s2 & mo2 & tr4 & H3 & H4 & ->). apply tpath_mupd in H3 as (E & -> & ->). inversion E; subst; clear E.
@@ -97,7 +113,7 @@ Lemma path_brk_grow : forall req s mo tr z s' mo', req <> 0 ->
   tpath stp (ev_step atop (EBrk req) s) mo tr (Ok (z, s')) mo' <->
   exists rsp a, stp (NBrk req) mo rsp mo' tr /\ dec_brk (ps_brk s) req rsp = Some a /\
     match a with BrkGrown => z = req /\ s' = set_brk_ps req s | BrkSame => z = ps_brk s /\ s' = s end.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros req s mo tr z s' mo' Hne. unfold ev_step. rewrite (proj2 (Z.eqb_neq req 0) Hne).
   rewrite tpath_mbind_ok. split.
   - intros (tr1 & s0 & s1 & mo1 & tr2 & H1 & H2 & ->). apply (tpath_mget (st:=stp)) in H1 as (E & -> & ->). inversion E; subst; clear E.
@@ -120,7 +136,7 @@ Lemma path_mmap_anon : forall addr len prot flags s mo tr z s',
   tpath stp (ev_step atop (EMmap addr len prot flags) s) mo tr (Ok (z, s')) mo' <->
   exists rsp a, stp (NMmap addr len prot flags) mo rsp mo' tr
     /\ (if prot =? 0 then dec_mmap_none atop len [] rsp else dec_mmap atop len [] rsp) = Some a /\ z = mval a /\ s' = s.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros addr len prot flags s mo tr z s' mo' Hf. unfold ev_step. rewrite Hf. cbn [negb].
   destruct (prot =? 0); rewrite tpath_mbind_ok; split.
   - intros (tr1 & a & s1 & mo1 & tr2 & H1 & H2 & ->). apply tpath_msys_ok in H1 as (rsp & Hst & Hd & ->).
@@ -137,7 +153,7 @@ Lemma path_mmap_fixed : forall addr len prot flags s mo tr z s' mo',
   Z.land flags MAP_FIXED_Z =? 0 = false ->
   tpath stp (ev_step atop (EMmap addr len prot flags) s) mo tr (Ok (z, s')) mo' <->
   exists rsp x, stp (NMmap addr len prot flags) mo rsp mo' tr /\ dec_mmap_fixed addr len rsp = Some x /\ z = fval addr x /\ s' = s.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros addr len prot flags s mo tr z s' mo' Hf. unfold ev_step. rewrite Hf. cbn [negb]. rewrite tpath_mbind_ok. split.
   - intros (tr1 & a & s1 & mo1 & tr2 & H1 & H2 & ->). apply tpath_msys_ok in H1 as (rsp & Hst & Hd & ->).
     apply (tpath_mret (st:=stp)) in H2 as (E & -> & ->). inversion E; subst; clear E. exists rsp, a. rewrite app_nil_r. auto.
@@ -149,7 +165,7 @@ Definition rval (x : range_ans) : Z := match x with RgErr e => neg_errno e | RgD
 Lemma path_munmap : forall addr len s mo tr z s' mo',
   tpath stp (ev_step atop (EMunmap addr len) s) mo tr (Ok (z, s')) mo' <->
   exists rsp x, stp (NMunmap addr len) mo rsp mo' tr /\ dec_munmap addr len rsp = Some x /\ z = rval x /\ s' = s.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros addr len s mo tr z s' mo'. unfold ev_step. rewrite tpath_mbind_ok. split.
   - intros (tr1 & a & s1 & mo1 & tr2 & H1 & H2 & ->). apply tpath_msys_ok in H1 as (rsp & Hst & Hd & ->).
     apply (tpath_mret (st:=stp)) in H2 as (E & -> & ->). inversion E; subst; clear E. exists rsp, a. rewrite app_nil_r. auto.
@@ -159,7 +175,7 @@ Qed.
 Lemma path_mprotect : forall addr len prot s mo tr z s' mo',
   tpath stp (ev_step atop (EMprotect addr len prot) s) mo tr (Ok (z, s')) mo' <->
   exists rsp x, stp (NMprotect addr len prot) mo rsp mo' tr /\ dec_mprotect_rw addr len rsp = Some x /\ z = rval x /\ s' = s.
-Proof.
+Proof using stp atop. ltac2:(PinC.pin_clear [@stp; @atop]).
   intros addr len prot s mo tr z s' mo'. unfold ev_step. rewrite tpath_mbind_ok. split.
   - intros (tr1 & a & s1 & mo1 & tr2 & H1 & H2 & ->). apply tpath_msys_ok in H1 as (rsp & Hst & Hd & ->).
     apply (tpath_mret (st:=stp)) in H2 as (E & -> & ->). inversion E; subst; clear E. exists rsp, a. rewrite app_nil_r. auto.
@@ -396,7 +412,6 @@ Proof.
   - right. apply XRE. exact He.
 Qed.
 
-(* sim_mmap_anon left out: unused; its C step picks a canonical arena slot, and at an anonymous NULL-hint grant is Linux placement only (linux_place_is), so it cannot hold *)
 
 
 Lemma fixed_gate : forall L cur pbrk mo,
@@ -417,8 +432,9 @@ Proof.
   assert (Un : bv_unsigned (Z_to_bv 64 PGSZ) = PGSZ) by (apply unsigned_lit; unfold PGSZ; lia).
   splits; auto; try lia.
   - rewrite Ha, Ecur. exact S2.
-  - (* kl_resv_top is two-sided at (the vDSO pair sits 4 pages or more above
-       start_brk), so the guard page misses every reserved entry, as in Spec/KEv and Spec/LB_KCount. *)
+  - (* kl_resv_top is two-sided (the vDSO pair sits 4 pages or more above
+       start_brk), so the guard page misses every reserved entry, as in Spec/KEv and
+       Spec/HeapBoundAndBoundSteps_QM.LB_KCount. *)
     apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
     destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia].
   - unfold map_contains. apply existsb_exists. exists e0. split; [exact He0|]. rewrite Ua, Un. unfold elo, ehi in He0l, He0h.
@@ -490,7 +506,6 @@ Proof.
 Qed.
 
 
-(* nstep_munmap_inv_has left out: unused; check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the source proofs' apartness premise (sim_munmap rests on it) *)
 
 Lemma group_facts : forall L pbrk mo a l, KL L pbrk mo -> In (a, l) (ld_groups L) ->
   let n := mmap_len l in
@@ -500,7 +515,6 @@ Proof.
   pose proof (mmap_len_pos_pg l ltac:(lia)). unfold PGSZ in G3. splits; auto; lia.
 Qed.
 
-(* sim_munmap left out: unused; check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the source proofs' apartness premise (sim_munmap rests on it) *)
 
 
 Lemma meta_facts : forall L pbrk mo b l k, KL L pbrk mo -> In (b, l, k) (ld_metas L) -> (2 + k) * PGSZ <= round_up_pg l ->
@@ -540,7 +554,6 @@ Proof.
     + unfold edisj in D. rewrite !elo_went, !ehi_went in D by lia. unfold PGSZ in *. nia.
 Qed.
 
-(* sim_mprotect left out: unused; at nstep_mprotect_ok_intro takes the vDSO region-free premise (Spec/EKPlace Section Mprotect, Hvd), which this simulation does not carry; supplying it is new proof work *)
 
 
 Definition embed_post {R1 R2} (J : jled) (tG : stree ev Z R1) (tC : stree ev Z R2) (Post : jled -> R1 -> R2 -> Prop)

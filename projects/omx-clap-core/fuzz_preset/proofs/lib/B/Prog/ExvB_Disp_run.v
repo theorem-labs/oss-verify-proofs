@@ -6,7 +6,7 @@
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value, segment C1 DISP (lane ExvDisp): THE DISPATCH RUN, from CUT_C1 (exv_pc 0x11c = B 0x83648, after ex_ws
    returned) to the segment's exits, over B's whole-range listing with the paj engine (YC1fPx.v over YCbqG's
-   ajournal_x), as WalkS8a's image-A dispatch lib/A/Prog/S8aDisp.v (cold/h-hpreset-7-walk-S8a) does.
+   ajournal_x), as WalkS8a's image-A dispatch lib/A/Prog/S8aDisp.v (a working branch) does.
    - B 0x83648-0x83680: the UBSan check `bnez (q & 7)` (q mod 8 = 0: the fact on atom 19), the two ASan checks of q
      and q + 8 (shadow entry of [q, q + 16), zero: q on the real stack), p = in->p, e = in->end, s5 = -1, the test
      p >= e: taken only at the end of the text (exvd_c1_end, to CUT_CX with r = -1: exv_V E = None by exvd_V_end).

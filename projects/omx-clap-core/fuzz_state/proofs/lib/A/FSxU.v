@@ -3,7 +3,7 @@
    proved bridge lib/A/FSifaceU.v (ARU with the poisoned-head argument ignored is an fs_iface instance, and the pre of
    astack_malloc_realizes_x at ARU_nohp U is FSupoison.ecall_preU conjunct for conjunct, its post FSupoisonU's post
    verbatim).  Each theorem is FSupoisonU.astack_malloc_realizesU's statement unchanged, so FSH_Rt's three stack_malloc
-   fields can later be discharged through this x route (see FSRT-SWITCH.md).  This file proves no function of its own: it
+   fields can later be discharged through this x route (see a working note, not in this delivery).  This file proves no function of its own: it
    composes FCm<k>s.stack_malloc<k>_contract_x (instantiated at ARx := FSifaceU.ARU_nohp U with FSifaceU.fs_iface_ARU)
    with FSifaceU.astack_malloc_realizesU_of_x.  No Axiom, no Admitted. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

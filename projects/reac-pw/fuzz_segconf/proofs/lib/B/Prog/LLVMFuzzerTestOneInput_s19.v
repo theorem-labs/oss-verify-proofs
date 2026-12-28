@@ -17,7 +17,7 @@
    200 i) and 0x857d0 (~(m + 0x200c) <u 112 i), jal check_address (refusal[i], kept[i]); the traps 0x857e8 (s11 =
    112 i - 896 = 0) and 0x857f0 (~(m + 0x238c) <u 4 i), check 22 (kept_knock[i]'s shadow), jal check_knock_refused
    (refusal[i], kept_knock[i]); check 23 (n_kept's shadow), i += 1, blt i, n_kept to the next turn or out to K85868.
-   Each UBSan trap branch is refuted by the values of the blocks (B-DELTA.md section 0: AR_blocks_law's bounds,
+   Each UBSan trap branch is refuted by the values of the blocks (a working note, not in this delivery, section 0: AR_blocks_law's bounds,
    c, m >= 4096 and below the allocation ceiling) and of i < n_kept <= 8. Every ASan check passes by the shadow of
    the live blocks c and m (the seeds' shadow entries). No runtime entry is reached but the three program calls.
    Adopted from image A's twin (image A's S10, lib/A/Prog/LLVMFuzzerTestOneInput_s19.v):

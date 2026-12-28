@@ -36,8 +36,8 @@
    Template: the image-A proof lib/A/FSW_indent.v (a working branch), every address replaced by
    B's own (lib/B/FSH_Base.v, lib/B/FSPstat.v, lib/B/YB1w.v, the disassembly above).
    Rule 24 (record (internal path): proof-index indent, 14 named / 15
-   by address / 4 related / 28 lemma(s), an earlier delivery 6 named; git grep by name and by B entry 0x86368 over main, ossv/recipes,
-   ossv/candidates, release/pau-projects-recipes and the named cold refs, 2026-10-29T04:18:29Z; CONFIRM by a Theorem Labs lane
+   by address / 4 related / 28 lemma(s), an earlier delivery 6 named; git grep by name and by B entry 0x86368 over main,
+   working branches and the named cold refs, 2026-10-29T04:18:29Z; CONFIRM by a Theorem Labs lane
    2026-10-29T04:39:15Z): no proof of indent against S0's lib/B spec on any searched ref;
    lib/B/Prog/indent*.v and a working branch lib/B/Prog/indent.v are templates only; written over S0 and
    the lib/B walk kit FSW_K / FSW_K3 / FSW_ret / FSW_rd (U form; a working branch). *)

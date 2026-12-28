@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30: row img-depfp-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record) (CF-UNIT-HYPS.md:41 sha256 77b3f94c95d2; internal record): the cf layer's image
+(* Theorem Labs, 2026-10-30: row img-depfp-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record) (a working note, not in this delivery, sha256 77b3f94c95d2; internal record): the cf layer's image
    premise dep_fp_img B DZ (YGcfInstDepot.v:166-168, "what StackDepotPut may write lies in the zone DZ the caller frames
    out") at plugin-hostd/fuzz_reply's image A (asan, pin 42c58610e125), for both zones the layer uses:
    DZ := ag_dzone (AGImg_reply's, = AGis.DZONE) and DZ := dg_dzone (DImg_reply's, = DGgi.DZONE).

@@ -12,7 +12,7 @@
    (SHADOW_OFF by alx_const); `mv s3, a0`; `beqz a2` NOT taken (the flag's chunk is the literal 1, the run decides
    it); `li a0, 96`; `jal frame_alloc_1`. frame_alloc_1 lies below the listing, so the run stops there with ra set.
    Engine: YC1fPx's paj_run_x over YCbqG's ajournal_x at L := B_prog_listing, PL := PL_prog_B, PI := PI_prog_B
-   (template: lib/A/Prog/S8aEntry.v, origin/cold/h-hpreset-7-walk-S8a, the same stretch on image A).
+   (template: lib/A/Prog/S8aEntry.v, a working branch, the same stretch on image A).
    No released plain or UBSan file is Required and no lemma of one is cited.
    NUMERALS:
    - LENGTH: 288 (the prologue's `addi sp, sp, -288`), 32 / -32 (the `andi sp, sp, -32` realignment), 320 (the

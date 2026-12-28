@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -40,7 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 218 of its 254 lines of code are new or changed and 490 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): segment WA6 (lane CawA102,
-   h-rw-pre-5), the epilogue and the return, from the cut CAW_PC_END (+300) to the text's float-form post.
+   a Theorem Labs lane), the epilogue and the return, from the cut CAW_PC_END (+300) to the text's float-form post.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    INT102-READY on the kit's cut (prepared on the batch kit's tip).
    PROVES caw_wa6_holds : caw_seg_WA6 (fx := fx) B SK CTX0 P for an ABSTRACT P with PLAW : srr_inv_laws segs P only
@@ -145,7 +145,7 @@ Context {PA : PAImg A_prog_listing}.
 Variable B : asyms.
 Variable SK : YI16.sink_head.
 Variable CTX0 : list (list Z).
-(* the allocator's laws: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), at YGcallcf's bridge (as FuzzFree.v) *)
+(* the allocator's laws: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), at YGcallcf's bridge (as FuzzFree.v) *)
 Let LAWS : AR_laws_x segs B (ARcfx B) cf_head := AR_laws_x_xs segs B (AR_laws_ok_cf segs B).
 (* the generic invariant: a call-free segment takes srr_inv_laws only *)
 Variable P : (word -> option byte) -> Prop.

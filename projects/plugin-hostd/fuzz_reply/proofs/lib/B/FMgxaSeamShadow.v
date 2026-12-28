@@ -27,7 +27,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
 YK11 YK04 YK0i YK0s YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YG0q YA0n YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YF0m FMupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.YB1v B.YF0m A.FMupoison.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib Require Mem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA Require AsanFacts.

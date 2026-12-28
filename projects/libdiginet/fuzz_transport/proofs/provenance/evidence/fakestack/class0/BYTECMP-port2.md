@@ -31,7 +31,7 @@ reac-pw/fuzz_pin A and AU. Not candidates: omx-clap-core/fuzz_{state,preset} FCm
 `astack_malloc_realizes_x ... ARx 0` over fs_iface (another statement); fuzz_ctrl B Prog/asan_stack_malloc_0F.v is a
 footprint contract. The libdiginet frame trunk is not released (no projects/libdiginet/*/proofs/lib/{A,B}).
 
-Every file is read, the last origin/ossv/recipes commit with proofs/<P/H>/lib (the next first-parent
+Every file is read, the last working branch commit with proofs/<P/H>/lib (the next first-parent
 commit, moves proofs to projects/<P/H>/proofs/lib; alreloc reads only the old layout); each file read
 there has the same blob at the tip (column `layout move` of rule24-0.tsv). fuzz_pin was released after the move: read
 at the tip (compared only; alreloc a5c53bb2bed4 could not read it).

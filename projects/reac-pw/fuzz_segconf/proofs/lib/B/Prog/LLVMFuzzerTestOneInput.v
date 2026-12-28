@@ -47,7 +47,7 @@
    S03, S16 .. S20, S09 and S06 walks). Two segment premises are not hypotheses here: the S09 walk's
    `LAWS : AR_laws SEGS B` is the kit's theorem YG0q.AR_laws_ok, and the S03 walk's callee contract at the call target
    `pa_sigma SS_reac_segconf_init` follows from HINIT (at the listing entry BASE + AF_reac_segconf_init) by SIGP's
-   equation. The walk's hypothesis note WALK-HYPOTHESES.md lists each hypothesis with the segments that
+   equation. The walk's hypothesis working note, not in this delivery lists each hypothesis with the segments that
    use it, its image-A twin and how the close discharges it. `Proof using All` keeps every one of them in the
    theorem's type, so the close's argument list is the Section's. Every segment is a lemma: no segment statement is
    a hypothesis. *)

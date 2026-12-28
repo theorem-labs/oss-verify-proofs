@@ -3,18 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0l.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0l_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader fact; as reac-repacer/fuzz_egress's port). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.DriverSlots and 7 other modules in place of removed files with the same code; Reusable.YK0h and 33 other modules in place of removed files that only loaded them; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 2 comments. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a YL0b YL00 YL0c YL09 YL0k YL0o YL0m.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YM0b YO03 YO04 YL0l DriverSlots.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0d_cf YO04_cfw YK15_cfw YP03_cfw YP0n2_cfw YN34b_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0k_cfw YL0b_cfw YL0o_cfw YL0d2_cfw SymTac_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06
+  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06
+  YN03 YL0e YL0f YM05 YM0b YO03 YO04 DriverSlots YO0d_cf YO04_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK0p YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YH03 YH02 YN3e YN35 YN3f YN3g YN34 YL07 YL01 YL08 YL0d YL02 YL0a YL0b YL00 YL0c YL09 YL0k YL0o YL0m YL0l YK15_cfw
+  YP03_cfw YP0n2_cfw YN34b_cfw YL0k_cfw YL0b_cfw YL0o_cfw YL0d2_cfw SymTac_cfw.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -685,7 +684,7 @@ apply (loop_rd_cf (S (Z.to_nat (2 ^ 28))) READ_FUEL CAP0 bufp 0 A Lc J g msx md 
 ltac:(unfold CAP0; lia) ltac:(lia) Hub HW HB Hid HDI HRES0 HS' HMR) end.
 + subst md. unfold YL0l.md_loop, MD_file, fdchan. autorewrite with model. rewrite MD0_fds, MD0_fs.
 rewrite fd_lookup_insert_eq, !fd_lookup_insert_neq by (intros H'; apply (f_equal bv_unsigned) in H'; discriminate).
-(* `fdchan` is three conjuncts under the revision; closed as YL0j.v:122 closes the same leaf. *)
+(* `fdchan` is three conjuncts under the revision; closed as YL0j.v:124 closes the same leaf. *)
 repeat split;
 first [ apply fd_insert_std3
       | reflexivity

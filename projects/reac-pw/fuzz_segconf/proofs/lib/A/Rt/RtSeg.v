@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the contracts of the string entries that plugin-hostd/fuzz_command calls and cgif_file_fuzzer does not (strlen, strcmp, strncmp, strspn, strcspn, strcat and musl's strtok_r), in the form cgif_file_fuzzer's lib/YG0d.v states its memcmp, bcmp, memchr and strnlen contracts; the value each one returns is the one fuzz_command's own plain proof states for the same entry. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtString.v, with its module paths, module names and numbers changed; 88 of its 151 lines of code are new or changed and 118 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Modified by Theorem Labs, 2026-11: the header comment says the addresses its comments name are image A's without citing PREMISES-A.md, a file this unit does not have; its line references point at the lines they name. *)
+(* Modified by Theorem Labs, 2026-11: the header comment says the addresses its comments name are image A's without citing a working note, not in this delivery, a file this unit does not have; its line references point at the lines they name. *)
 (* The NEW interceptor contracts of reac-pw/fuzz_segconf's ASan image A (rows 3 and 6-12 of
    proofs/reac-pw/fuzz_segconf/provenance/evidence/interceptors/INTERFACE-A-interceptors.md), in the form
    fuzz_command states its string and number entries (lib/A/Rt/RtString.v, lib/A/Rt/RtNumber.v):

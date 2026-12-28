@@ -6,18 +6,19 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/U/Reusable/YN35.v; 29 of its 69 lines of code are new or changed and 62 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN35_cfw.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK15_cfw and 10 other modules in place of removed files with the same code; Reusable.YK0h and 10 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0d YH02 YN35 YK15_cfw YP03_cfw YP0n_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH02 YN35.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK15_cfw YP03_cfw YP0n_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

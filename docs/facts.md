@@ -26,7 +26,7 @@ key.
 | `patches` | public build patches: each entry gives its text's `file`, a file name in the project's patches folder (`projects/<project>/patches/`, or `patches/<project>/` in the old layout), its summary and upstream state. What the entries must agree with is under "Public patches" below |
 | `withheld` | what the project holds back, by reason only: `source_bundle` (GPL or LGPL builds waiting for their source bundle), `unpublished` (builds or statements not in this release yet) |
 | `release` | `private` when no public release carries the project: `oft release-tree` writes the held form of a project OSS-Fuzz has (status `held`) and removes a project OSS-Fuzz does not have whole, with the statements, proofs and binaries of either. Absent for every project a release publishes |
-| `semantics` | in any project, public or `release: private`, with `images`: the model that its units are checked at, in place of release.yaml's, but for a fuzz target whose `harness.yaml` names its own; in the form of release.yaml's `semantics` (`name`, which is release.yaml's, `version`, `repository`, `commit`, and `published` when the model is public). Its `version` is the one that the fingerprints of those units' statements hash. Its `commit` has a line in [tools/oft/model.yaml](../tools/oft/model.yaml), a code-owned file ([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)). The lint rule `model-field` refuses one block without the other. A release keeps the two blocks of each `project.yaml` that it publishes, while their model commit is public ([checking.md](checking.md#a-release-with-units-at-several-models)). Absent for most projects |
+| `semantics` | in any project, public or `release: private`, with `images`: the model that its units are checked at, in place of release.yaml's, but for a fuzz target whose `harness.yaml` names its own; in the form of release.yaml's `semantics` (`name`, which is release.yaml's, `version`, `repository`, `commit`, and `published` when the model is public). Its `version` is the one that the fingerprints of those units' statements hash. Its `commit` has a line in [tools/oft/model.yaml](../tools/oft/model.yaml) ([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)). The lint rule `model-field` refuses one block without the other. A release keeps the two blocks of each `project.yaml` that it publishes, while their model commit is public ([checking.md](checking.md#a-release-with-units-at-several-models)). Absent for most projects |
 | `images` | with `semantics`: `checker`, the checker image of that model by digest (`ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>`), in place of release.yaml's `images.checker`. It holds no other image: the runner image stays release.yaml's |
 | `enrolled` | `true` when the project's maintainers take part. An `open` finding of an enrolled project holds back only the statements it breaks, with each held agreement's bound, decidability and classifier statements and each twin of a held statement. A held counting twin also holds its first statement and that statement's other twins. Any other unpublished finding, and an `open` one of a project that is not enrolled, holds the whole project (`facts.hold`). So does an `open` one whose hold would leave a harness with no statement, or a harness that publishes a build with only withheld statements, or of a project with a proof library (`projects/<p>/<h>/proofs/lib/`, which ships unchecked), or of a project that publishes a binary `projects/<p>/unpatched.yaml` does not pin as the one its findings run on, since that build may carry the fix. A private project is held whole either way. Absent for a seeded project, and `false` is never written: absence is the negative. The enrollment writes the field, from one file: the maintainers' own `project.yaml` in each build record's copy of the port (`projects/<p>/<h>/proofs/provenance/port/<path>/projects/<p>/project.yaml`), where a `primary_contact` that is a person, and not `n/a`, makes the project enrolled. `oft lint` reads that copy again on every run and refuses a field that disagrees with it. This field is not the enrollment list: the list is `projects/` in theorem-labs/oss-verify, and a project of it is here only once its facts are written |
 | `harnesses` | every fuzz target OSS-Fuzz runs and every one OSS Verify builds (the API drivers among them: every DSL fuzz target, whatever its name), included or not, with the reason for each one that is not, and the held `api-driver` placeholder where the project has one. For a project OSS-Fuzz does not have, the project's own fuzz targets are `upstream` entries. An `oss-verify` entry is a fuzz target the port built, so it takes no reason that says it was not built (`not-attempted`, `build-system`, `harness-framework`, `dependency`) |
@@ -133,8 +133,8 @@ looks for no other form.
 
 ### A whole program
 
-A whole program is a unit that is a program of its own, such as the model
-gateway's binary. No fuzz driver reads its input, and nothing calls into it.
+A whole program is a unit that is a program of its own. No fuzz driver reads
+its input, and nothing calls into it.
 `whole_program: true` in its `harness.yaml` marks it. Each rule that only a
 fuzz target needs reads this mark, so no rule of a fuzz target changes. This
 table gives what each field is to a fuzz target and to a whole program
@@ -168,8 +168,7 @@ A whole program is private. Lint (its rule `whole-program-private`) refuses
 `release: private`, because no public release takes a whole program yet:
 
 - `oft lint --release` wants all four builds of a public unit.
-- `tools/publish/release_pins.py` wants the file of each build named
-  `<harness>.<build>`.
+- A release takes the file of each build only as `<name>.<build>`.
 - The release cut removes `dev/gateway-model/`, so a public unit that reads
   the model cannot compile in a release.
 
@@ -548,31 +547,12 @@ stop, or in a callee where it calls, makes a system call, loads, stores or
 moves sp, a callee with a trap or a call facts.py cannot resolve, and a shared
 `__assert_fail` call whose line no one instruction sets.
 
-A check that the base's facts give `true` or `code` and a new enrollment's do
-not give `true` is listed, with why, in that enrollment's facts pull request; so
-is one of which no check of the new enrollment's is surely the same. facts.py
-matches the two lists one to one, by place (the same `where`, then the most
-lines in common, then the same `what`) and by wording; where the base's copy of
-the source file is the new one byte for byte nothing moved, so only a new check
-whose lines cover the base check's or lie inside them may be it. It never picks
-between two checks that match equally well, and lists no base check it matches
-to a live new check.
-
 The facts' review (review.md) cannot read a binary, so it takes `live` as
 facts.py gives it. For the review, a `live: true` has no text to find where its
 `where` lines do not hold the check's message and its stop, and where the
 harness's sources, `build.sh` or the Dockerfile show a case that this section
 calls a gap: facts.py does not see such a case, so the text it found may not
-be the check's. The facts pull request's reviewer, not this review, weighs the
-**Checks no longer live** list of its description, since only a check that is
-`true` or `code` may bind a halts statement. Each item gives the base's value,
-`true` or `code`, so the reviewer tells a `code` loss from a `true` one without
-opening the base's `harness.yaml`, and says for each check whether the loss
-comes from the build (it compiles the check out, or the check's code changed),
-from facts.py's rule failing closed (the code above that reads `unknown`, or a
-literal it cannot read), or from facts.py never writing `code`: a check that
-was `code` is on the list each time its fuzz target is judged again, and its
-next release pull request records `code` again.
+be the check's.
 
 The evidence for `live: code` has two parts. A check that fails either part is
 not `live: code`: it stays `unknown`.

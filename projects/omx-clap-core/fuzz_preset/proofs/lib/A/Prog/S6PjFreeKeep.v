@@ -5,7 +5,7 @@
 (* fuzz_preset image A, slice S6 (WalkS6): WHAT A CALL KEEPS in pj_free's walk (lib/A/Prog/S6PjFree.v), the facts the
    loop and tail segments carry across a callee (the recursive pj_free, fuzz_free, the memset row) from the callee's
    journal (YCbqG.v ajournal_x, own = []) and the allocator laws at the return state. Image A's twins of image B's
-   lib/B/Prog/pj_free_keep.v (h-rw-man-5, blob ddbee7f36fee), over A's
+   lib/B/Prog/pj_free_keep.v (a Theorem Labs lane, blob ddbee7f36fee), over A's
    cuts: A's frame has no spill slots and no gap below the saves (the callee window starts at sp0 - 96), carries s11
    and the memory invariant Pm, and v's place has three cases (v < alloc_ceiling <= the caller window).
    - pfk_vnode: v's node facts (pf_vnode) at the return state;

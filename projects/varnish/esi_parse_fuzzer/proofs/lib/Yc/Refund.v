@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (RomBase.sys_rob at the madvise (233) node, and the munmap refund and cuts_covered lemmas over maps_subtract with a positive unmapped length). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -72,7 +74,7 @@ Proof.
   split.
   - destruct o as [x m' evs|]; intros H; inv_sys; rewrite Hok in *; inv_sys. reflexivity.
   - intros ->. eexists _, _, _, _. split; [reflexivity|]. rewrite Hok.
-    split; [|reflexivity]. eexists _, _, _, _. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    split; [|reflexivity]. eexists _, _, _, _. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 (* [comment removed for export] *)

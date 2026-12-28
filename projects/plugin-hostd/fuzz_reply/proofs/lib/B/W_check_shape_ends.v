@@ -218,7 +218,7 @@ cbv beta. intros W1 c1 _ [HO | [HL2 | HL3]].
 Qed.
 (* the closure, printed into every build log *)
 Print Assumptions pb_check_shape_ends_x.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): pb_check_shape_ends_x at a world relation R, cshe_spec_xR (W_contract_xR_g6.v).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): pb_check_shape_ends_x at a world relation R, cshe_spec_xR (W_contract_xR_g6.v).
    list_drop is the one callee at its R contract (LDROP_R : ldrop_spec_xR, W_contract_xR_g3.v; it calls free); has_prefix,
    next_line, bcmp and list_find stay at their strict contracts.  The head (W_cshe_hd.v cshe_hd_B) calls only strict
    leaves, so its strict fact lifts by SRr_SRrG (WLE_R) and its interface facts by W_cshe_epi.v cshe_*_xR_of; the loops

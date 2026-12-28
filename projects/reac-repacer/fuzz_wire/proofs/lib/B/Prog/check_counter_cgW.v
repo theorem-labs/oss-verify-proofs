@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 1106 of its 1229 lines of code are new or changed and 398 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/B/Prog/check_value_cgW.v, with its module paths, module names and numbers changed; 396 of its 628 lines of code are new or changed and 997 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_counter_cgW: wire_check_counter_cg (wire_sigma WS_check_counter) at image B (fuzz_wire.asan-ubsan, check_counter
    at 0x804c0; objdump of record sha256 440b9550f4f5) from the callee contract the statement names, proving the frozen
    statement lib/B/Prog/check_counter_cg.v wire_check_counter_holds_stmt. In the walk style of reac-repacer/fuzz_uci's
@@ -45,7 +47,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require rp_counter_cg rp
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_counter_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.LeafCgKit.
 Module BC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.AsanCells.
 Module BImg := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Img0.

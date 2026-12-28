@@ -1,15 +1,26 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lor_disjoint_add, land_even_mask, land_1 and land_W64 moved to
+   lib/asan_agrees_alloc_forced_only/Common/SoftFloat.v; lia's entry points first run ZArithSel's hypothesis selection
+   (Local redefinitions after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: its 6 redefinitions of zs_wrap, zs_wrap_in, zs_idioms and
+   zs_idioms_in made Local; 3 Local redefinitions of tactics from Stdlib's Zify and PreOmega, so its
+   proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export Walk.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Export SoftFloat.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma b2z_Zb2z : b2z = Z.b2z. Proof. reflexivity. Qed.
 
 Ltac zb_masks_in H :=
@@ -24,10 +35,10 @@ Ltac zb_masks_in H :=
         by (symmetry; change m with (2^k - 1)%Z; change p with (2^k)%Z; apply zb_land_mask; lia)
   end.
 
-Ltac zs_wrap e ::= zs_wrap_land e.
-Ltac zs_wrap_in e H ::= zs_wrap_land_in e H.
-Ltac zs_idioms ::= zs_idioms_land.
-Ltac zs_idioms_in H ::= zs_idioms_land_in H.
+Local Ltac zs_wrap e ::= zs_wrap_land e.
+Local Ltac zs_wrap_in e H ::= zs_wrap_land_in e H.
+Local Ltac zs_idioms ::= zs_idioms_land.
+Local Ltac zs_idioms_in H ::= zs_idioms_land_in H.
 
 Ltac unfold_sf_in H :=
   cbv beta delta [add64 sub64 mul64 shl64 not64 ltu64 eqz64 nez64 zext32 sext32 srliw mulhu
@@ -82,22 +93,6 @@ Qed.
 Lemma mk128_regs : forall hi lo, (0 <= lo < 2^64)%Z -> (0 <= hi < 2^64)%Z ->
   Z_to_bv 64 (lo64 (mk128 hi lo)) = Z_to_bv 64 lo /\ Z_to_bv 64 (hi64 (mk128 hi lo)) = Z_to_bv 64 hi.
 Proof. intros. rewrite lo64_mk128, hi64_mk128 by lia. split; reflexivity. Qed.
-
-Lemma lor_disjoint_add : forall a b, Z.land a b = 0%Z -> Z.lor a b = (a + b)%Z.
-Proof. intros a b H. rewrite <- Z.lxor_lor by exact H. symmetry. apply Z.add_nocarry_lxor. exact H. Qed.
-
-Lemma land_even_mask : forall y, Z.land y 18446744073709551614 = (Z.land y 18446744073709551615 - Z.land y 1)%Z.
-Proof.
-  intros y. change 18446744073709551615%Z with (Z.lor 18446744073709551614 1).
-  rewrite Z.land_lor_distr_r, lor_disjoint_add; [lia|].
-  rewrite (Z.land_comm (Z.land y _) (Z.land y 1)), Z.land_assoc, (Z.land_comm (Z.land y 1) y), Z.land_assoc, Z.land_diag.
-  rewrite <- Z.land_assoc. change (Z.land 1 18446744073709551614) with 0%Z. apply Z.land_0_r.
-Qed.
-
-Lemma land_1 : forall y, Z.land y 1 = (y mod 2)%Z.
-Proof. intros. change 1%Z with (Z.ones 1) at 1. rewrite Z.land_ones by lia. reflexivity. Qed.
-Lemma land_W64 : forall y, Z.land y 18446744073709551615 = (y mod 2^64)%Z.
-Proof. intros. change 18446744073709551615%Z with (Z.ones 64). apply Z.land_ones. lia. Qed.
 
 Lemma round_even_idiom : forall x, (0 <= x)%Z ->
   Z_to_bv 64 (Z.land (x + 1) 18446744073709551614) = Z_to_bv 64 (x + Z.land x 1).
@@ -169,5 +164,5 @@ Ltac zs_idioms_sf_in H :=
       rewrite (zb_shl_shr_land x k) in H by (first [lia | zrange_nonneg])
   | context [(?y mod 64)%Z] => rewrite (mod64_land63 y), ?land63_idem in H
   end.
-Ltac zs_idioms ::= zs_idioms_sf.
-Ltac zs_idioms_in H ::= zs_idioms_sf_in H.
+Local Ltac zs_idioms ::= zs_idioms_sf.
+Local Ltac zs_idioms_in H ::= zs_idioms_sf_in H.

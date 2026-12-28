@@ -67,7 +67,7 @@ apply (PRO cx HB).
 - intros W2 c2 HU. exact (TAIL cx W2 c2 HB HU).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): rig_all at a world relation R, the composition of the segments' R statements
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): rig_all at a world relation R, the composition of the segments' R statements
    (W_relay_instance_gone_cx.v Section wR) into a Theorem Labs lane's B rig_spec_xR (W_contract_xR_relayB.v).  The proof is
    rig_all's text with each name -> its R twin and SRr SEGS -> SRrG SEGS R; it reads no law of R.  Image A's twin:
    lib/A/W_rig_all.v Section wR. ---- *)

@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs: the count of secondary requests of a plain-model trace (nsec_tr) and its bridge from the
    allocator meter's tr_cost. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfNsec.v, with its module paths changed; 1 line of the source is left out. *)
-(* KF-COUNT: the one definition of the secondary count of a request trace, shared by the per-trace count files
+(* A Theorem Labs lane: the one definition of the secondary count of a request trace, shared by the per-trace count files
    (ReplyKfTr.v, ReplyKfTrRr.v, ReplyKfTrRig.v, ReplyKfTrSm.v).  proves no function (kind: segment lemma).
    - nsec_tr tr: the number of RMalloc n and RRealloc _ n _ events of tr with 64512 < n (a secondary request: ReplyCnt.v
      Psec, n >= 64,513).  Frees count 0.

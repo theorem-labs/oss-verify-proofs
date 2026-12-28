@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0o in place of a removed file with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them; comments name the kept files. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* New for reac-repacer/fuzz_uci: the instruction walk of check_value (fuzz_uci.c) on the
    UBSan image, 0x12e48 (133 instructions, 48-byte frame), against lib/U/Prog/check_value_c.v: check_value_holds.
    The UBSan twin of lib/Prog/check_value.v at this image's values (r in s4, n in s3, c in s1, got in s2, cur in s0),
@@ -27,13 +29,12 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YL0i YL00 YL01 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0i YL00 YL01.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract KindBGlue Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac
-  Bytes ZBridge.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes
+  ZBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import CheckGlue FuzzDup memcpy_c rp_uci_int_c
   check_no_overread_c check_value_c.
@@ -1041,7 +1042,7 @@ Lemma cv_not_out2 : forall a1 b1 a2 b2 x,
   ~ Frame.outside [(a1, b1); (a2, b2)] x -> (a1 <= x < b1) \/ (a2 <= x < b2).
 Proof. intros a1 b1 a2 b2 x H. cbn [Frame.outside] in H. lia. Qed.
 
-(* From here on the names are the contract's: the allocator's ceiling (lib/U/Reusable/YM05.v), and YK11's getr /
+(* From here on the names are the contract's: the allocator's ceiling (lib/Reusable/YM05.v), and YK11's getr /
    mkst, which the Lib imports above shadow *)
 Local Abbreviation alloc_ceiling := YM05.alloc_ceiling (only parsing).
 Local Abbreviation getr := YK11.getr (only parsing).

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstRcPrim.v (round-3 cf layer, field round 3; reply-rccf; file sha256 8d5974deaca8) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstRcPrim.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b (second hand of the lane): the PRIMARY arm of
    __asan::QuarantineCallback::Recycle's read fields over the drain's cut
    relation, the cf twin of YFf3.rc_fin_ARm (YFf3.v:679).
@@ -36,7 +37,7 @@
    is the value DMwalkIF.v:303-307 names for cf: a cf class's mapped user part reaches kFreeArrayOffset, so no
    smaller RMAXD can bound rg_alloc_user there.
    rc_prim_fh_t (the cut-read seed, cgif's YFfr.FH_ok over YFgs.REG0's image literals) is NOT here: its discharge is
-   B1 H4's at the unit's image (ReallocPrimary, 2026-10-30).
+   B1 H4's at the unit's image (a Theorem Labs lane, 2026-10-30).
    Memory premise (H4's revision 01:59Z, reviewer RevRcReads): the walk's own frame, plus [CONST'], the constant
    cells of the image hold after the call (the cf twin of YFf3's CONST' hypothesis, YFf3.v:48; the walk discharges
    it from the image's const table, so NO image fact enters this file).
@@ -53,7 +54,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfTok YG03cf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstDrainR YGcfInstDrainRL.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstBase YGcfInstDrainX.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfImgRows.
@@ -714,7 +715,7 @@ pose proof (RL.chunks_disjoint_cf B ly X Hp _ y kq rM Hy Hk Hne) as DJ0. unfold 
 unfold ck_n in Hn. rewrite Y4 in Ep. subst p. lia.
 Qed.
 
-(* The weak shadow (CfF2b): a granule's shadow keeps its value, or the granule is a pending chunk's user
+(* The weak shadow (a Theorem Labs lane): a granule's shadow keeps its value, or the granule is a pending chunk's user
    granule and its shadow is present.  At X1 a pending chunk other than kq is still pending; kq's own user granules
    are the window part DHk, which the call writes (NEW_sh). *)
 Lemma FIN : forall g v,
@@ -1081,7 +1082,7 @@ End M.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The cut-read interface of the primary seed (lane B1 H4's measured text, adopted VERBATIM
-   by ReallocPrimary 2026-10-30 02:0xZ): what YFgs.free_hyps reads of the cut relation and the recycle invariant at a
+   by a Theorem Labs lane 2026-10-30 02:0xZ): what YFgs.free_hyps reads of the cut relation and the recycle invariant at a
    primary chunk.  H4 discharges rc_prim_fh_t from it at the unit's image; [rc_fh_cut_facts_cf] below proves it at the
    cf instance, so no unit assumes it. *)
 Section fh.
@@ -1122,7 +1123,7 @@ Section F.
 Variable B : asyms.
 Variable IOK : Z -> Prop.
 Variable Hp : list Z.
-(* DRq_cf's size bound (CfF2b): a parameter, so the small arm (kQuarantineMax) and the big arm
+(* DRq_cf's size bound (a Theorem Labs lane): a parameter, so the small arm (kQuarantineMax) and the big arm
    (NMAXD_big_cf) both instantiate these fields. *)
 Variable NMAXD : Z.
 

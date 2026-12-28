@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 3124 of its 3235 lines of code are new or changed and 900 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F4.v, with its module names, addresses and numbers changed; 1179 of its 1302 lines of code are new or changed and 3112 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F11 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A), plan-asan 2 row F11: 0x8206c-0x820f4, which
+(* Segment F11 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A), a working note, not in this delivery, 2 row F11: 0x8206c-0x820f4, which
    ends in `jal reac_identity_ingest@0x820f4`, with the out-of-line slow paths 0x82098-0x820a0 (error call
    0x82c94), 0x829b4-0x829bc (error call 0x82cc8) and 0x829c0-0x829c8 (error call 0x82ccc), none of them reached.
 

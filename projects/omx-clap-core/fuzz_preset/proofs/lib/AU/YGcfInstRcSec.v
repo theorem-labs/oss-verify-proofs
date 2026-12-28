@@ -12,7 +12,7 @@
    Lane B1's slice H4 states the secondary fields (proofs/cgif/cgif_file_fuzzer/lib/
    DMrcSecReads.v: rc_sec_cut_t, rc_sec_mapr_t, rc_sec_step_t) over `world tfibsegs` and over its own machine
    predicates (DMrcSecGv.at_RET / WIN3, DMrcSecMun.LINKD / WPRE, DMrcSecFc.sec_cut, the literal TFIB_TSD), so that
-   text cannot be stated at the cf instance, which is generic in ImgBase.AImg.  CfF2b (2026-10-30 02:4xZ) approved
+   text cannot be stated at the cf instance, which is generic in ImgBase.AImg.  A Theorem Labs lane (2026-10-30 02:4xZ) approved
    the F12 shape instead, which is what this file proves: the window and the memory premise are stated HERE, in the
    image-free form, and H4 writes the one bridge from at_RET / LINKD to these premises, as F12's walk does for
    CacheDealloc.
@@ -1243,7 +1243,7 @@ destruct (find_chunk_at B ly l1 g) as [y|] eqn:F1.
       destruct fa_poison' as (FP1 & FP2 & EF & EF2). rewrite EF. rewrite EF2 in R'. rewrite in_rangesb_remove by lia. rewrite R'. exact HS'.
 Qed.
 
-(* The weak shadow (CfF2b): a pending chunk other than the dead one is still pending at rsX2; the dead
+(* The weak shadow (a Theorem Labs lane): a pending chunk other than the dead one is still pending at rsX2; the dead
    chunk's user granules lie in its map, which ashadow_X2 excludes. *)
 Lemma shadow' : shadow_ok_weak_cf B ly Hp rd' rsX2.
 Proof.

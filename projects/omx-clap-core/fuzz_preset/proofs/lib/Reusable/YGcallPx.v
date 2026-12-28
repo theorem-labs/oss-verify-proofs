@@ -12,16 +12,16 @@
    segs B PST ARx) and a head length hd (preset instantiates hd := cf_head, which is 16 at CfParams_preset).
    No allocator instance, no image class, no address and no ledger is named here.
 
-   1. THE TEXTS (Section px): apoison_realizes_x / aunpoison_realizes_x are h-rw-man-5's cf contracts
-      apoison_realizes_cf / aunpoison_realizes_cf (YGcfHp.v:128-154, h-mani-a8) word for word with
+   1. THE TEXTS (Section px): apoison_realizes_x / aunpoison_realizes_x are a Theorem Labs lane's cf contracts
+      apoison_realizes_cf / aunpoison_realizes_cf (YGcfHp.v:128-154, a Theorem Labs lane) word for word with
       ARcf segs B -> ARx, cf_head -> hd, cf_pc_poison / cf_pc_unpoison -> the parameter pc, ecall_pre_cf ->
       ecall_pre_x (FCiface.v, the x twin of YG0d.v:278-284), and ONE difference: the size premise is
       `hd <= req_size n`, where YGcfHp.v:132 / :146 has `cf_head < req_size n`, so that a harness block of user
-      size 0 (one head of 16 bytes and nothing after it) is covered; PresetS1 asked h-rw-man-5 to relax the cf
+      size 0 (one head of 16 bytes and nothing after it) is covered; PresetS1 asked a Theorem Labs lane to relax the cf
       texts to `<=`. Until that lands the walks take these texts as STAND-INs for the relaxed cf texts;
       YGcallPcf.v proves each generic text implies its cf text (the cf text is the generic one with the size
       premise narrowed), and becomes the equation by reflexivity once the cf texts read `<=`. Their shape is
-      port-fm's (FMupoison.v:
+      a Theorem Labs lane's (FMupoison.v:
       ARU_poison_step :263, ARU_unpoison_step :333): a poison of
       [p, p + hd) for p the base of a live block of more than hd bytes returns with ARx at p :: Hp and the head's
       hd / 8 shadow bytes 0xf7 (YGcfNames.shUserPoison); an unpoison of p in Hp returns with ARx at

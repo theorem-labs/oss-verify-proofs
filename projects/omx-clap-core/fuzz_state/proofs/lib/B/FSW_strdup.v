@@ -42,15 +42,15 @@
    src/resume/brief-B-walks.md), verbatim:
      proves function fuzz_malloc (B 0x82a58), own (B 0x82acc), fuzz_strdup (B 0x82d60), fuzz_alloc_live (B 0x82eec),
      fuzz_alloc_peak (B 0x82ef8), fuzz_alloc_peak_reset (B 0x82f04), fuzz_alloc_fail (B 0x82f18) (reuse search:
-     proof-index on main / ossv/recipes / ossv/candidates /
-     release/pau-projects-recipes + lemma index over 11131 working branches + live working heads; by
+     proof-index on main / working branches
+     + lemma index over 11131 working branches + live working heads; by
      address on the four release refs / `proof-index fuzz_strdup fuzz_alloc_live fuzz_alloc_peak
      fuzz_alloc_peak_reset fuzz_alloc_fail own`, `git grep -l -i -e <addr> <ref> -- proofs/omx-clap-core/fuzz_state`).
      fuzz_malloc B's own search: brief-AllocMallocFree.md (B 0x82a58 included, 0 hits).
    Result: none: written new (B image), porting ALLOC's A proof (the template above).
    CONFIRM (a Theorem Labs lane, 2026-10-29T07:41Z, before the walk was pushed): `proof-index fuzz_strdup` (index v5 built
-   2026-10-29T07:26:27Z, main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes) lists for fs only the released plain 0x1416c / ubsan 0x14320 proofs
+   2026-10-29T07:26:27Z, main / working branches)
+   lists for fs only the released plain 0x1416c / ubsan 0x14320 proofs
    (lib/Prog, lib/U/Prog); `git grep -l -i -e 0x82d60 <ref> -- proofs/omx-clap-core/fuzz_state` on those four refs:
    0 files each. One UNRELEASED B text, a working branch lib/B/Prog/fuzz_strdup.v, proves a
    different statement in a different model (fuzz_strdup_contract over SR and aledger, not

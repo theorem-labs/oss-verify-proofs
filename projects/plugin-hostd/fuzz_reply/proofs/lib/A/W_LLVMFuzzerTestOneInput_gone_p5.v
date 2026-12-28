@@ -1163,7 +1163,7 @@ Qed.
    Every state of the loop carries p5st: the arm's state gst at the current model mc, what relay_instance_gone
    fixed (gdone), the allocator meter from the operation's LS state, the loop's relation gn_run over the model
    (entry i of the table, slot k of g_s, `at` = A), reads[] still writable, `at` = A, and the prefix.
-   KF-COUNT: the meter conjunct also carries the cost q of the loop's calls so far (the base's gn_runc, the same run
+   A Theorem Labs lane: the meter conjunct also carries the cost q of the loop's calls so far (the base's gn_runc, the same run
    as gn_run) and the bound gn_cst on the meter cost cst (relay_instance_gone's tr_cost plus q), the two premises
    GN_RI_step / GN_RI_end take. *)
 Definition p5st (cx : lfcx) (t : Z) (m m1 mc : lmod) (A : Z) (i k : nat) (fpos : Z) (ly : alayout) (S : astate)
@@ -1225,7 +1225,7 @@ Proof.
   intros cx t m m1 mc A i k fpos ly S W mem md kk md' (((_ & R1) & R2 & R3) & R4) HJ.
   split; [|exact R4]. split; [split; [exact HJ | exact R1]|]. split; [exact R2 | exact R3].
 Qed.
-(* KF-COUNT: p5st across a skip of slot k and across the latch to entry i + 1 (no call: q and cst unchanged) *)
+(* A Theorem Labs lane: p5st across a skip of slot k and across the latch to entry i + 1 (no call: q and cst unchanged) *)
 Lemma gp5_st_skip : forall cx t m m1 mc A i k fpos ly S3 W mem md kk,
   p5st cx t m m1 mc A i k fpos ly S3 W mem md kk -> (k < 4)%nat ->
   (nth k (lm_hs mc) None = None \/
@@ -1969,7 +1969,7 @@ Proof.
   intros cx t m m1 W c HB (regs & mem & md & ly & S3 & kk & fpos & -> & HGS & HDN & HLS0 & HKR & HAW & HAT & HPF).
   assert (HST : p5st cx t m m1 m1 0 0 0 fpos ly S3 W mem md kk).
   { split; [exact HGS|]. split; [exact HDN|].
-    (* KF-COUNT: GT0's bound at q = 0 is the loop's at its start (gn_runc0) *)
+    (* A Theorem Labs lane: GT0's bound at q = 0 is the loop's at its start (gn_runc0) *)
     split; [destruct HLS0 as (ly0 & S0 & cst & L1 & L2 & L3 & L4); exists ly0, S0, cst, 0;
             split; [exact L1|]; split; [exact L2|]; split; [apply gn_runc0|]; split; [exact L3 | exact L4]|].
     split; [apply gn_run0|].
@@ -2319,7 +2319,7 @@ Definition P5M (cx : lfcx) (t : Z) (m m1 : lmod) (i k : nat) : world segs -> con
     gst B G_fr fr_FP cx (gn_kq cx m) (gn_set mc k h1) fake_shadow_open fpos ly S3 W mem md kk /\
     gdone RINV cx t m m1 /\ LS cx t m ly0 S0 /\ mo_le MT S0 S3 cst0 /\ gn_tie B cx m ly0 S0 (gn_set mc k h1) ly S3 /\
     gn_run (gn_pre cx m) m1 mc A i k /\
-    (* KF-COUNT: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
+    (* A Theorem Labs lane: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
        check_no_loss's cnl_cost *)
     gn_runc MT (gn_pre cx m) m1 mc A i k q /\ gn_cst MT cx m m1 (q + cnl_cost MT (hs_expected h) (hs_held h)) cst0 /\
     0 <= A /\ (k < 4)%nat /\ (i < length (lm_es m1))%nat /\
@@ -2842,7 +2842,7 @@ Proof.
   { rewrite N1. unfold cfg_at. change (w64 (fr_B0 + AF_gn_skip)) with (Z_to_bv 64 (BASE + 9728)). reflexivity. }
   split.
   { split; [exact HGS1|]. split; [exact HDN|].
-    (* KF-COUNT: this call's two costs join q (gn_runc_call) and cst (cnl_cost in P5M, cshe_cost now) *)
+    (* A Theorem Labs lane: this call's two costs join q (gn_runc_call) and cst (cnl_cost in P5M, cshe_cost now) *)
     split; [exists ly0, S0, (cst0 + hl_n (hs_held h1) * mo_free MT),
               (qc + cnl_cost MT (hs_expected h) (hs_held h) + cshe_cost MT (hs_held h1));
             split; [exact HLS|]; split; [exact (mo_le_trans MT ML _ _ _ _ _ Hmle HMLE2)|];

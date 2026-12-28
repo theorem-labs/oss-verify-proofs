@@ -54,8 +54,8 @@
    THE KIT TEXTS: lib/A/PRH_FnAlloc.v blob edb8665a8078 (tfuzz_alloc_peak / _count / _ran_out_specX),
    lib/A/PRH_FnCheck.v blob de94d3f3a7f1 (tcheck_bounded_alloc_specX; tcheck_as_written_specX, read through (C)),
    lib/A/PRH_Base.v (prh_ledger and its named projections prh_ledger_most / _own / _bounds, prh_run_at).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L3 (reuse search: main / ossv/recipes / ossv/candidates /
-   release/* + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, seg_L3_A / seg_L3_stmt / the
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L3 (reuse search: main / working branches
+   + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, seg_L3_A / seg_L3_stmt / the
    segment addresses: no proof anywhere, the lane's internal file rule24-LL3.txt; the lane's index output, the internal file idx-llvm-newpin.txt
    exit=0: NEW walk). The re-fit to the free move: proof-index seg_L3_A LLVMFuzzerTestOneInput 0x81844, index
    v5: seg_L3_A only on this lane's own cold branches.

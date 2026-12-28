@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE2j.v, with its module paths changed, TfibSyms renamed PcapSyms, its addresses moved to libreac/fuzz_pcap's v1.9.0 ASan build, and its literal instances replaced by pcap's two (musl fmemopen 0x96a4c / 0x96a60). *)
 (* Modified by Theorem Labs, 2026-10: the proof that uses the value of TFIB_IMG_END (now PcapImgEnd.pcap_img_end = YImgTop.IMG_TOP, A/AF0x.v) also unfolds pcap_img_end and YImgTop.IMG_TOP, so the file requires PcapImgEnd and YImgTop; no statement changed. *)
-(* Modified by Theorem Labs, 2026-10: deviation from the donor (cgif A/AE2j.v takes ro_img, all of the read-only image): strchr_inst and tfib_strchr_lit take, in place of ro_img, facts for only the image bytes the walk reads -- rwa_img (the one byte of musl's "rwa\0" the walk loads, 0x20026) and A/AE39.v's mconsts_view (__strchrnul's constants, [0x10350, 0x10370)) -- narrowed by porter h-rw-pca-4 (00:10Z / 00:13Z) so musl fmemopen's walk can supply them; strchr_lit_ro_of_img gives both from ro_img. *)
+(* Modified by Theorem Labs, 2026-10: deviation from the donor (cgif A/AE2j.v takes ro_img, all of the read-only image): strchr_inst and tfib_strchr_lit take, in place of ro_img, facts for only the image bytes the walk reads -- rwa_img (the one byte of musl's "rwa\0" the walk loads, 0x20026) and A/AE39.v's mconsts_view (__strchrnul's constants, [0x10350, 0x10370)) -- narrowed by porter a Theorem Labs lane (00:10Z / 00:13Z) so musl fmemopen's walk can supply them; strchr_lit_ro_of_img gives both from ro_img. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-pw/fuzz_link/lib/A/Rt/LinkFoStrchr.v, with its module paths changed. *)
 (* reac-pw/fuzz_link, image A (fuzz_link.asan, pin sha256 059dae63e07ca2d80ae9227fa125d40586a02172c96d2b6884f8617ab912061d;
    names from its unstripped twin 66cd0f159895f119b29a44eb3760cfda78506402a019729057dba69562af9d9f): the two strchr
@@ -11,9 +11,9 @@
    0x44268 (W1 of the fmemopen walks). The theorem fo_strchr_lit proves lib/A/Rt/LinkFoStrchrDef.v afm_strchr_lit for
    every B with PcapSyms B; its only premises are afm_strchr_lit's. The runtime cells the walk reads come from AR,
    PcapSyms and the mode-word premise (fsc_cells), the two "rwa" bytes from the garr8 premise (fsc_rwa_img).
-   proves function ___interceptor_strchr (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index ___interceptor_strchr __interceptor_trampoline_strchr __wrap_strchr __interceptor_strchr`)
-   proves function strchr (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index strchr`)
-   proves function __strchrnul (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes / `proof-index __strchrnul`) *)
+   proves function ___interceptor_strchr (reuse search: origin/main, working branches / `proof-index ___interceptor_strchr __interceptor_trampoline_strchr __wrap_strchr __interceptor_strchr`)
+   proves function strchr (reuse search: origin/main, working branches / `proof-index strchr`)
+   proves function __strchrnul (reuse search: origin/main, working branches / `proof-index __strchrnul`) *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

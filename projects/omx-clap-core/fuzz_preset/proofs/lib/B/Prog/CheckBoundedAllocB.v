@@ -9,16 +9,16 @@
    (raZ ceiling, frm_zero), the m-form post fpostm), proved VERBATIM. Generic in the allocator relation ARx (its laws
    LAWS : AR_laws_x .. ARx HL, the ONE premise), in CfParams / PrhRoomLive; at the program listing PL_prog_B / PI_prog_B
    and the generated image record prh_img_B. The B' instance is CheckBoundedAllocBInst.v check_bounded_alloc_holds_B_inst:
-   B := YD2l.TfibB, h-mani-a8's allocator ARcf at CfParams_preset, LAWS discharged by PALibB.exvi_eh_laws (5baa19c890f7).
+   B := YD2l.TfibB, a Theorem Labs lane's allocator ARcf at CfParams_preset, LAWS discharged by PALibB.exvi_eh_laws (5baa19c890f7).
    RELOCATED from the old-pin walk (image B, pin f8f98a95, twin 3b5e1a09; donor,
-   blob a6849836adbf) by lane CbaBp of h-rw-pre-5: relocation only (48 bytes in both images;
+   blob a6849836adbf) by lane CbaBp of a Theorem Labs lane: relocation only (48 bytes in both images;
    the instruction words are equal on both images, every pc-relative target the same symbol + offset); alreloc c4338d099cfb8025
    moved no numeral (the file holds no address literal).
    The code (12 words, neutral listing): the 16-byte frame and the ra spill; a1 := (size << 8) + (5 << 12);
    `bltu a1, a0` to the abort tail (__asan_handle_no_return; abort; unimp). The premises held <= PJ_ALLOC_BOUND size and
    size <= 2 ^ 40 (no wrap in the shift) REFUTE the branch: its taken arm is closed by contradiction, so the walk has
    no abort arm and no refusal exit (check_bounded_alloc holds no harness NULL site, the internal file tfib-walk-plan.md:125). The
-   not-taken arm reloads ra, frees the frame and returns. No UBSan check branch (the internal file B-U-TRAPS.md:100), no call, no store
+   not-taken arm reloads ra, frees the frame and returns. No UBSan check branch (the internal working note, not in this delivery), no call, no store
    outside the frame: the ledger is kept (S1Ledger's prh_ledger_kept_aview), the state does not change. The m-form post:
    the memory stays normal because the run's two frames (frame_of) change only the 16-byte stack frame, where no image
    segment lies (YAkMemnorm.memnorm_frame_off_segs with pa_segs_low). fpre's frm_zero (FRM0-ENTRY) and its raZ
@@ -27,8 +27,8 @@
    lib/A/Prog/CheckBoundedAllocA.v blob 146cd9e79c09 (in int102);
    this file differs from it only in the image names (B_prog_* / PI_prog_B / prh_img_B) and this header.
    REUSED (rule 24): the runner paj_run_x (YC1fPx), paj_branch / paj_ret_at / pa_entry_st_ok_full (YC1fP),
-   ajournal_x_init / ajournal_x_materialize (YCbqG), prh_ledger_kept_aview (S1Ledger, c-omx-alloc),
-   memnorm_frame_off_segs (YAkMemnorm). cba_aview_frame below is c-omx-alloc's OwnB.v ob_aview_frame,
+   ajournal_x_init / ajournal_x_materialize (YCbqG), prh_ledger_kept_aview (S1Ledger, a Theorem Labs lane),
+   memnorm_frame_off_segs (YAkMemnorm). cba_aview_frame below is a Theorem Labs lane's OwnB.v ob_aview_frame,
    restated (OwnB.v is not importable without its poison kit). The old image-A stand-in twin
    lib/A/Prog/Wcheck_bounded_alloc.v:54 binds image A's old addresses.
    NUMERALS: 16 (the frame; the block alignment of YCbqG's ARx_blocks_law) LENGTH; 4096 (that law's lower bound,
@@ -103,7 +103,7 @@ Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {cp : CfParams} {RL :
 Definition CBA_EI (regs : bvmap 5 word) : env :=
   Eimg (L := B_prog_listing) (PI := PI_prog_B) (Ereg regs (map (Z_to_bv 64) [SHADOW_OFF])).
 
-(* c-omx-alloc OwnB.v ob_aview_frame: a run's frame keeps the reader's view off its write windows *)
+(* A Theorem Labs lane OwnB.v ob_aview_frame: a run's frame keeps the reader's view off its write windows *)
 Lemma cba_aview_frame : forall E rs (H : word -> bool) (m m' : word -> option byte) a,
   frame_of E rs (mrestrict H m) (mrestrict H m') -> 0 <= a < 2 ^ 64 -> ~ in_wrange E rs a ->
   aview SEGS H m' a = aview SEGS H m a.

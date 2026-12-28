@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 19 section lemmas. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes.
@@ -10,6 +12,8 @@ Import ListNotations.
 Import ITree.Exc.
 Open Scope mspec_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section Sim.
 Context {StG StC : Type}.
 Variable debtG : StG -> list event.
@@ -33,7 +37,7 @@ Lemma fsim_conseq {A B} (R R' : rel) (mG : M StG A) (mC : M StC B) (Q Q' : A -> 
   (forall sG moG sC moC, R' sG moG sC moC -> R sG moG sC moC) ->
   (forall a b sG moG sC moC, Q a b sG moG sC moC -> Q' a b sG moG sC moC) ->
   fsim R' mG mC Q'.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros H HR HQ sG moG sC moC HR'. destruct (H sG moG sC moC (HR _ _ _ _ HR')) as [HP HE]. split; [|exact HE].
   intros trG a sG' moG' Hp. destruct (HP trG a sG' moG' Hp) as (trC & b & sC' & moC' & v & HpC & E1 & E2 & HQ1).
   exists trC, b, sC', moC', v. repeat split; auto.
@@ -41,15 +45,17 @@ Qed.
 
 Lemma fsim_pre {A B} (R R' : rel) (mG : M StG A) (mC : M StC B) (Q : A -> B -> rel) :
   fsim R mG mC Q -> (forall sG moG sC moC, R' sG moG sC moC -> R sG moG sC moC) -> fsim R' mG mC Q.
-Proof. intros H HR. eapply fsim_conseq; eauto. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H HR. eapply
+  fsim_conseq; eauto. Qed.
 
 Lemma fsim_post {A B} (R : rel) (mG : M StG A) (mC : M StC B) (Q Q' : A -> B -> rel) :
   fsim R mG mC Q -> (forall a b sG moG sC moC, Q a b sG moG sC moC -> Q' a b sG moG sC moC) -> fsim R mG mC Q'.
-Proof. intros H HQ. eapply fsim_conseq; eauto. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H HQ. eapply
+  fsim_conseq; eauto. Qed.
 
 Lemma fsim_ret {A B} (R : rel) (a : A) (b : B) (Q : A -> B -> rel) :
   (forall sG moG sC moC, R sG moG sC moC -> Q a b sG moG sC moC) -> fsim R (mret a) (mret b) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros H sG moG sC moC HR. split.
   - intros trG a' sG' moG' Hp. cbn in Hp. destruct Hp as (E & -> & ->). injection E as <- <-.
     exists [], b, sC, moC, []. split; [cbn; repeat split; reflexivity|]. rewrite !app_nil_r. repeat split; auto.
@@ -60,7 +66,7 @@ Lemma fsim_bind {A B A' B'} (R : rel) (mG : M StG A) (mC : M StC B) (Q1 : A -> B
       (kG : A -> M StG A') (kC : B -> M StC B') (Q : A' -> B' -> rel) :
   fsim R mG mC Q1 -> (forall a b, fsim (Q1 a b) (kG a) (kC b) Q) ->
   fsim R (mbind mG kG) (mbind mC kC) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros H1 H2 sG moG sC moC HR. destruct (H1 sG moG sC moC HR) as [HP1 HE1]. split.
   - intros trG a' sG'' moG'' Hp. unfold mbind in Hp. apply tpath_ebind in Hp.
     destruct Hp as [[_ E]|(tr1 & [a sG'] & mo1 & tr2 & Hp1 & Hp2 & ->)]; [discriminate|]. cbn [fst snd] in Hp2.
@@ -87,26 +93,29 @@ Lemma fsim_seq {A B A' B'} (R R1 : rel) (mG : M StG A) (mC : M StC B)
       (kG : A -> M StG A') (kC : B -> M StC B') (Q : A' -> B' -> rel) :
   fsim R mG mC (fun _ _ => R1) -> (forall a b, fsim R1 (kG a) (kC b) Q) ->
   fsim R (mbind mG kG) (mbind mC kC) Q.
-Proof. intros H1 H2. eapply fsim_bind; [exact H1|]. intros a b. apply H2. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H1 H2. eapply
+  fsim_bind; [exact H1|]. intros a b. apply H2. Qed.
 
 Lemma fsim_bind_eq {A A' B'} (R : rel) (mG : M StG A) (mC : M StC A) (R1 : A -> rel)
       (kG : A -> M StG A') (kC : A -> M StC B') (Q : A' -> B' -> rel) :
   fsim R mG mC (fun a b sG moG sC moC => a = b /\ R1 a sG moG sC moC) ->
   (forall a, fsim (R1 a) (kG a) (kC a) Q) ->
   fsim R (mbind mG kG) (mbind mC kC) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros H1 H2. eapply fsim_bind; [exact H1|]. intros a b sG moG sC moC [<- HR]. apply (H2 a). exact HR.
 Qed.
 
 Lemma fsim_munr {A B} (R : rel) (mC : M StC B) (Q : A -> B -> rel) : fsim R (munr (A:=A)) mC Q.
-Proof. intros sG moG sC moC HR. split; [intros trG a sG' moG' Hp; cbn in Hp; destruct Hp as (E & _); discriminate| intros trG []]. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros sG moG sC moC
+  HR. split; [intros trG a sG' moG' Hp; cbn in Hp; destruct Hp as (E & _); discriminate| intros trG []]. Qed.
 
 Lemma fsim_false {A B} (mG : M StG A) (mC : M StC B) (Q : A -> B -> rel) : fsim (fun _ _ _ _ => False) mG mC Q.
-Proof. intros sG moG sC moC []. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros sG moG sC moC
+  []. Qed.
 
 Lemma fsim_get (R : rel) :
   fsim R mget mget (fun a b sG moG sC moC => a = sG /\ b = sC /\ R sG moG sC moC).
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros sG moG sC moC HR. split; [|intros trG []].
   intros trG a sG' moG' Hp. cbn in Hp. destruct Hp as (E & -> & ->). injection E as <- <-.
   exists [], sC, sC, moC, []. split; [cbn; repeat split; reflexivity|]. rewrite !app_nil_r. repeat split; auto.
@@ -116,7 +125,7 @@ Lemma fsim_upd (R : rel) (Q : unit -> unit -> rel) (fG : StG -> StG) (fC : StC -
   (forall sG moG sC moC, R sG moG sC moC ->
      debtG (fG sG) = debtG sG /\ debtC (fC sC) = debtC sC /\ Q tt tt (fG sG) moG (fC sC) moC) ->
   fsim R (mupd fG) (mupd fC) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros H sG moG sC moC HR. destruct (H _ _ _ _ HR) as (E1 & E2 & HQ). split; [|intros trG []].
   intros trG a sG' moG' Hp. cbn in Hp. destruct Hp as (E & -> & ->). injection E as <- <-.
   exists [], tt, (fC sC), moC, []. split; [cbn; repeat split; reflexivity|]. rewrite !app_nil_r, E1, E2. repeat split; auto.
@@ -126,7 +135,7 @@ Lemma fsim_upd_l {B} (R : rel) (Q : unit -> B -> rel) (fG : StG -> StG) (mC : M 
   (forall sG, debtG (fG sG) = debtG sG) ->
   fsim (fun sG moG sC moC => exists s0, sG = fG s0 /\ R s0 moG sC moC) (mret tt) mC Q ->
   fsim R (mupd fG) mC Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros Hd H sG moG sC moC HR. destruct (H (fG sG) moG sC moC) as [HP HE]; [exists sG; auto|]. split.
   - intros trG a sG' moG' Hp. cbn in Hp. destruct Hp as (E & -> & ->). injection E as <- <-.
     destruct (HP [] tt (fG sG) moG) as (trC & b & sC' & moC' & v & HpC & E1 & E2 & HQ); [cbn; repeat split; reflexivity|].
@@ -138,7 +147,7 @@ Lemma fsim_upd_r {A} (R : rel) (Q : A -> unit -> rel) (mG : M StG A) (fC : StC -
   (forall sC, debtC (fC sC) = debtC sC) ->
   fsim (fun sG moG sC moC => exists s0, sC = fC s0 /\ R sG moG s0 moC) mG (mret tt) Q ->
   fsim R mG (mupd fC) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros Hd H sG moG sC moC HR. destruct (H sG moG (fC sC) moC) as [HP HE]; [exists sC; auto|]. split.
   - intros trG a sG' moG' Hp.
     destruct (HP trG a sG' moG' Hp) as (trC & b & sC' & moC' & v & HpC & E1 & E2 & HQ).
@@ -149,22 +158,26 @@ Qed.
 
 Lemma fsim_pure {A B} (R : rel) (phi : Prop) (mG : M StG A) (mC : M StC B) Q :
   (phi -> fsim R mG mC Q) -> fsim (fun sG moG sC moC => phi /\ R sG moG sC moC) mG mC Q.
-Proof. intros H sG moG sC moC [Hphi HR]. exact (H Hphi sG moG sC moC HR). Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H sG moG sC
+  moC [Hphi HR]. exact (H Hphi sG moG sC moC HR). Qed.
 
 Lemma fsim_exI {A B X} (R : X -> rel) (mG : M StG A) (mC : M StC B) Q :
   (forall x, fsim (R x) mG mC Q) -> fsim (fun sG moG sC moC => exists x, R x sG moG sC moC) mG mC Q.
-Proof. intros H sG moG sC moC [x HR]. exact (H x sG moG sC moC HR). Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H sG moG sC
+  moC [x HR]. exact (H x sG moG sC moC HR). Qed.
 
 Lemma fsim_pointwise {A B} (R : rel) (mG : M StG A) (mC : M StC B) Q :
   (forall sG moG sC moC, R sG moG sC moC ->
      fsim (fun sG' moG' sC' moC' => sG' = sG /\ moG' = moG /\ sC' = sC /\ moC' = moC) mG mC Q) ->
   fsim R mG mC Q.
-Proof. intros H sG moG sC moC HR. apply (H sG moG sC moC HR). repeat split; reflexivity. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H sG moG sC
+  moC HR. apply (H sG moG sC moC HR). repeat split; reflexivity. Qed.
 
 Lemma fsim_if {A B} (b : bool) (R : rel) (m1G m2G : M StG A) (m1C m2C : M StC B) Q :
   (b = true -> fsim R m1G m1C Q) -> (b = false -> fsim R m2G m2C Q) ->
   fsim R (if b then m1G else m2G) (if b then m1C else m2C) Q.
-Proof. intros H1 H2. destruct b; auto. Qed.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]). intros H1 H2.
+  destruct b; auto. Qed.
 
 Lemma fsim_loop {X Y A B} (I : X -> Y -> rel) (Q : A -> B -> rel)
       (bodyG : X -> M StG (X + A)) (bodyC : Y -> M StC (Y + B)) :
@@ -175,7 +188,7 @@ Lemma fsim_loop {X Y A B} (I : X -> Y -> rel) (Q : A -> B -> rel)
                                 | _, _ => False
                                 end)) ->
   forall fuel x y, fsim (I x y) (mloop fuel bodyG x) (mloop fuel bodyC y) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros Hb fuel. induction fuel as [|fuel IH]; intros x y; cbn [mloop].
   - apply fsim_munr.
   - eapply fsim_bind; [apply Hb|]. intros [x'|a] [y'|b]; cbn beta.
@@ -193,7 +206,7 @@ Lemma fsim_sys {A B} (nG nC : node) (decG : resp -> option A) (decC : resp -> op
      /\ (forall code moG', nexit nG moG code moG' ->
         debtG sG = [] /\ debtC sC = [] /\ exists moC', nexit nC moC code moC' /\ m_fs moC' = m_fs moG')) ->
   fsim R (msys nG decG) (msys nC decC) Q.
-Proof.
+Proof using StG StC debtG debtC stepG. ltac2:(PinC.pin_clear [@StG; @StC; @debtG; @debtC; @stepG]).
   intros H sG moG sC moC HR. destruct (H _ _ _ _ HR) as [HS HX]. split.
   - intros trG a sG' moG' Hp. unfold msys in Hp. apply tpath_enode in Hp. destruct Hp as (rsp & Hst & E).
     destruct (decG rsp) as [a0|] eqn:Ed; [|discriminate]. injection E as -> ->.

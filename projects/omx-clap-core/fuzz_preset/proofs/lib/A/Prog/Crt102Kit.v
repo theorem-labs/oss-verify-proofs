@@ -9,7 +9,7 @@
    wle'_refl / wle'_trans) over YCbqGwild.ajournal_xw_rebaseR / unbase0R; the call rules run YCbqGwild.aj_call_xbFR
    at R under YSRrG.SRr'_bind / SRr'_mono and take the callee's text at R (apost_base_xFR / apost_base_xbFR at wle',
    i.e. PRH_Base's fpostF / fpostFb); crt102rw_lift_xF / crt102rw_lift_x lift a plain (wle) callee text to that form.
-   Names and binder lists unchanged. Contract note: the internal file WLE-CONTRACT.md. *)
+   Names and binder lists unchanged. Contract note: the internal working note, not in this delivery. *)
 (* base: (post-landing line). kb round (brief
    the internal file wild-budget-kb-reshape.md): crt_live carries its budget kb and its journal
    at a budget WS with wbudget [] kb WS; the kit's live-state lemmas take and give that journal (the caller's at any

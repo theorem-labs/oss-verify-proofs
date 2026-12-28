@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/check_words_chain_s2h.v for fuzz_command.asan-ubsan:
    module paths; the shadow address of w + 16 (the A loop's s7) is gone, the B loop computes the metadata byte of
    each word itself. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The facts stage 2 of check_words_chain's walk hands to the loop and the tail stages about the strings and the
    word array the statement names at the entry: the statement gives them over the entry's memory
    (cwc_sblk, in_blockA, aval_mem); the stages take them over the memory where they start
@@ -35,9 +36,9 @@ YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep CmdObj CmdRo.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaArt PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaArt A.Prog.PaDenot.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_words_chain_c check_words_chain_s0 check_words_chain_iv.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

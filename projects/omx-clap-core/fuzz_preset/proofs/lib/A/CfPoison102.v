@@ -9,7 +9,7 @@
    and the named premise APOISON / AUNPOISON of the S1 program walks.
    PORT of proofs/omx-clap-core/fuzz_manifest/lib/A/FMpoisonW.v: the
    same walk over cgif's AR with a list of user-poisoned ranges (ARU, A/FMupoison.v) instead of ARcf with the
-   ghost set Hp. The donor's ARU_poison_step / ARU_unpoison_step are h-rw-man-5's ahead_poison_law /
+   ghost set Hp. The donor's ARU_poison_step / ARU_unpoison_step are a Theorem Labs lane's ahead_poison_law /
    ahead_unpoison_law, already proved in Reusable/YGcfHp.v (ahead_poison_law_proof, ahead_unpoison_law_proof),
    so this file only has to produce their premises from the run. The `unpoison U mem` layer of the donor is
    gone: ARcf reads the memory directly.
@@ -26,7 +26,7 @@
    CfApiPreset.poison_next_vis_cf tfibsegs B .. (:213); it is generic in the implicit image class ci (Section PV's
    Context, through ARcf), inferred there with rc. This file has no stand-in.
    Where p is (head_zone) comes from the block law in every case.
-   The memnorm keep (the texts' last conjunct since h-mani-a8's leaves2, s1b) is paid by the frame:
+   The memnorm keep (the texts' last conjunct since a Theorem Labs lane's leaves2, s1b) is paid by the frame:
    memnorm_frame2 below, from the walk's raw-memory frame MEQ (the walk writes only the 64-byte frame below sp and
    the two head shadow bytes, both outside the image and below TASK_SIZE). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -139,7 +139,7 @@ intros E rs a HW Hin. destruct (in_wrange_windows E rs a Hin) as (b & lo & hi' &
 repeat (destruct Ht as [Hq | Ht]; [injection Hq as <- <- <-; cbn [base_val] in Hw; unfold PO_WIN; first [left; lia | right; lia | exfalso; lia] |]). destruct Ht.
 Qed.
 
-(* The memnorm keep (YGcfHp's last conjunct, h-mani-a8's leaves2): memnorm (YAkMemnorm.v:41) is pointwise, so a memory
+(* The memnorm keep (YGcfHp's last conjunct, a Theorem Labs lane's leaves2): memnorm (YAkMemnorm.v:41) is pointwise, so a memory
    that differs from a memnorm memory only on windows outside the image and below TASK_SIZE is memnorm. The walk writes
    only the 64-byte frame below sp and the two head shadow bytes. *)
 Lemma win_dec : forall lo hi z : Z, {lo <= z < hi} + {~ (lo <= z < hi)}.

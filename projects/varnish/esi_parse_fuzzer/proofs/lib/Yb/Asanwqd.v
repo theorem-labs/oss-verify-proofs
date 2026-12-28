@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the mmap grant nodes read Linux's placement for the call's hint and take the place_declined_b premise, munmap joins the alloc family, mprotect's vDSO gate and the ROM certificate premise reach the syscall node lemmas, the brk growth is page-rounded, and the start-up invariant's new fields (the vDSO pair in the ledger, the stdout reader, every mapping apart from the reserved ledger) and the launch's extra reserved intervals are carried through the ledger helpers, the free-gap count and the grant and slice nodes. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -1693,7 +1695,7 @@ Proof.
   { unfold page_round_up. rewrite Hu1. reflexivity. }
   assert (H0 : ms_gpr ms 0 = a) by (unfold ms; rewrite ms_gpr_epend0; exact H10).
   assert (Hargs : munmap_args_ok ms model).
-  { unfold munmap_args_ok. rewrite H0, Hu1, Hpr. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption.
+  { unfold munmap_args_ok. rewrite H0, Hu1, Hpr. OSSVerify.Common.Lib.AndN.rsplit; try assumption.
     intro Hz. apply (f_equal bv_unsigned) in Hz. rewrite Hu1 in Hz.
     change (bv_unsigned (Z_to_bv 64 0)) with 0%Z in Hz. lia. }
   pose proof (fun eff => eq_trans (munmap_check segs ms (getr regs 17) model eff Hno) (munmap_check_modeled ms model eff Hargs)) as Hchk.
@@ -1735,7 +1737,7 @@ Proof.
       destruct (w_is0 r) eqn:E0; [|discriminate].
       destruct (listNN_eqb us [(a, Z_to_bv 64 (page_round_up_Z len))]) eqn:Hl; [|discriminate].
       apply listNN_eqb_eq in Hl. subst us. cbn [andb] in Hck. injection Hck as <- <-.
-      unfold w_is0 in E0. apply bv_eqb_eq in E0. subst r. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      unfold w_is0 in E0. apply bv_eqb_eq in E0. subst r. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + ((first [ intro dR_6; dand3 dR_6 as -> -> -> | intros (-> & -> & ->) ])). apply HG. unfold GM. unfold w_is0. rewrite bv_eqb_refl.
       rewrite (proj2 (listNN_eqb_eq _ _) eq_refl). reflexivity.
   - intros eff Hck. rewrite Hchk in Hck. destruct eff as [r ws zs us cs ci].
@@ -1818,7 +1820,7 @@ Proof.
   - intros [r Hr]. cbn [proj1_sig]. apply (brk_acfg_iff ms x8 model _ _ _ Hh Hno). cbn [eff_ret]. auto.
   - intros eff m' evs Hc.
     apply (brk_acfg_iff ms x8 model eff m' evs Hh Hno) in Hc as (Heff & -> & Hok & ->).
-    exists (exist _ (eff_ret eff) Hok). cbn [proj1_sig]. rewrite <- Heff. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    exists (exist _ (eff_ret eff) Hok). cbn [proj1_sig]. rewrite <- Heff. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - intros eff Hc. apply (brk_no_unmodeled segs ms x8 model Hno).
     exact (proj1 (check_syscall_err_iff _ _ _) Hc).
   - intros [r Hr]. cbn [proj1_sig]. rewrite brk_model_halted. exact Hh.
@@ -2004,7 +2006,7 @@ Proof.
     destruct cs; [|discriminate]. destruct ci; [|discriminate].
     destruct ((0 <? bv_unsigned ret)%Z && (bv_unsigned ret <? PID_MAX_ENVELOPE)%Z)%bool eqn:Eb; [|discriminate].
     apply andb_true_iff in Eb as [E1 E2]. apply Z.ltb_lt in E1. apply Z.ltb_lt in E2.
-    injection Hc as <- <-. exists (exist _ ret (conj E1 E2)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    injection Hc as <- <-. exists (exist _ ret (conj E1 E2)). OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - intros [ret ws zs us cs ci] Hc. rewrite Hchk in Hc.
     destruct ws; [|discriminate]. destruct zs; [|discriminate]. destruct us; [|discriminate].
     destruct cs; [|discriminate]. destruct ci; [|discriminate].
@@ -2065,7 +2067,7 @@ Lemma mmap_gates_core50 : forall flags prot,
   /\ mmap_fixed_rw_b (Z_to_bv 64 3) flags (Z_to_bv 64 0) = true.
 Proof.
   intros flags prot Hc. unfold mmap_modeled_b, mmap_noaccess_b, mmap_fixed_noaccess_b, mmap_fixed_rw_b.
-  rewrite Hc. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (vm_compute; reflexivity).
+  rewrite Hc. OSSVerify.Common.Lib.AndN.rsplit; try (vm_compute; reflexivity).
   all: destruct (bv_unsigned prot =? _)%Z; vm_compute; reflexivity.
 Qed.
 
@@ -2327,12 +2329,12 @@ Proof.
         destruct (bv_eqb r addr) eqn:Eb; [|discriminate].
         destruct (listNN_eqb us [(addr, n)]) eqn:Hl; [|discriminate].
         apply bv_eqb_eq in Eb. apply listNN_eqb_eq in Hl. subst. injection Hc as <- <-.
-        exists tt. unfold fixedin_ok_eff. rewrite Ep. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+        exists tt. unfold fixedin_ok_eff. rewrite Ep. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
       * destruct us; [|discriminate].
         destruct (bv_eqb r addr) eqn:Eb; [|discriminate].
         destruct (listNN_eqb zs [(addr, n)]) eqn:Hl; [|discriminate].
         apply bv_eqb_eq in Eb. apply listNN_eqb_eq in Hl. subst. injection Hc as <- <-.
-        exists tt. unfold fixedin_ok_eff. rewrite Ep. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+        exists tt. unfold fixedin_ok_eff. rewrite Ep. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros [r [|? ?] [|? ?] [|? ?] [|? ?] [|? ?]] Hc; rewrite Hrel in Hc; cbv beta iota in Hc;
         acfg_if_split Hc; discriminate Hc.
     + intros []. unfold fixedin_ok_model; rewrite with_mmap_replacement_halted', with_vmmaps_halted; exact Hh.
@@ -2361,7 +2363,7 @@ Proof.
   apply andb_prop in H as [H Hf]. apply andb_prop in H as [H0 H4].
   apply Z.leb_le in H0. apply Z.ltb_lt in H4.
   destruct (fetch_word SEGS (Z_to_bv 64 (pc cs))) as [w|] eqn:Hw; [|discriminate].
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. exists w. auto.
+  OSSVerify.Common.Lib.AndN.rsplit; try assumption. exists w. auto.
 Qed.
 
 Lemma bv_and_255 : forall c0, 0 <= c0 < two64 ->
@@ -2939,7 +2941,7 @@ Lemma mmap_gates_core34 : forall flags,
   /\ mmap_noaccess_b (Z_to_bv 64 0) flags (Z_to_bv 64 0) = true.
 Proof.
   intros flags Hc. unfold mmap_modeled_b, mmap_noaccess_b. rewrite Hc.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; vm_compute; reflexivity.
+  OSSVerify.Common.Lib.AndN.rsplit; vm_compute; reflexivity.
 Qed.
 
 Lemma mmap_gates_core50 : forall flags prot,
@@ -2951,7 +2953,7 @@ Lemma mmap_gates_core50 : forall flags prot,
   /\ mmap_fixed_rw_b (Z_to_bv 64 3) flags (Z_to_bv 64 0) = true.
 Proof.
   intros flags prot Hc. unfold mmap_modeled_b, mmap_noaccess_b, mmap_fixed_noaccess_b, mmap_fixed_rw_b.
-  rewrite Hc. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (vm_compute; reflexivity).
+  rewrite Hc. OSSVerify.Common.Lib.AndN.rsplit; try (vm_compute; reflexivity).
   all: destruct (bv_unsigned prot =? _)%Z; vm_compute; reflexivity.
 Qed.
 
@@ -2970,7 +2972,7 @@ Lemma mmap_gates_core100022 : forall flags prot,
 Proof.
   intros flags prot Hc. unfold mmap_modeled_b, mmap_noaccess_b, mmap_fixed_noaccess_b, mmap_fixed_rw_b,
     mmap_noreplace_noaccess_b, mmap_noreplace_rw_b, mmap_noreplace_flags_b.
-  rewrite Hc. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (vm_compute; reflexivity).
+  rewrite Hc. OSSVerify.Common.Lib.AndN.rsplit; try (vm_compute; reflexivity).
   all: destruct (bv_unsigned prot =? _)%Z; vm_compute; reflexivity.
 Qed.
 
@@ -3327,7 +3329,7 @@ Proof.
       cbn [andb] in Hc.
       destruct (listNN_eqb zs [(r, n)]) eqn:Hl; [|discriminate].
       apply listNN_eqb_eq in Hl. subst zs. injection Hc as <- <-.
-      exists (exist _ r Hg). unfold EFF, MS. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      exists (exist _ r Hg). unfold EFF, MS. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros [r [|? ?] [|? ?] [|? ?] [|? ?] [|? ?]] Hc; rewrite Hrel in Hc; cbv beta iota in Hc;
         acfg_if_split Hc; discriminate Hc.
     + intros [a Ha]. unfold MS. cbv beta iota. rewrite with_mmap_backing_halted; unfold mmap_model; rewrite with_vmmaps_halted; exact Hh.
@@ -3479,7 +3481,7 @@ Proof.
       destruct (grant_ok_na_pin (getr regs 10) model r nZ) eqn:Hg; [|discriminate].
       destruct (listNN_eqb us [(r, n)]) eqn:Hl; [|discriminate].
       apply listNN_eqb_eq in Hl. subst us. injection Hc as <- <-.
-      exists (exist _ r Hg). unfold EFF, MS. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      exists (exist _ r Hg). unfold EFF, MS. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros [r [|? ?] [|? ?] [|? ?] [|? ?] [|? ?]] Hc; rewrite Hrel in Hc; cbv beta iota in Hc;
         acfg_if_split Hc; discriminate Hc.
     + intros [a Ha]. unfold MS. cbv beta iota. rewrite with_mmap_backing_halted; unfold noaccess_model; rewrite with_vmmaps_halted; exact Hh.
@@ -3507,7 +3509,7 @@ Lemma mmap_fixed_gate_open : forall (h : VmMaps) (addr : word) (len : Z),
 Proof.
   intros h addr len Hal Hpos Hlen Hce Hisp. pose proof alloc_ceiling_val.
   pose proof (page_round_up_Z_bounds len ltac:(lia)). pose proof (u64_range addr).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit.
+  OSSVerify.Common.Lib.AndN.rsplit.
   - apply Z.leb_gt. unfold two_pow_64. lia.
   - rewrite (proj2 (Z.leb_le _ _) (alloc_top_ge_of_ceiling _ _ Hisp Hce)). reflexivity.
   - rewrite (proj2 (Z.eqb_eq _ _) Hal). reflexivity.
@@ -3664,7 +3666,7 @@ Proof.
       destruct (bv_eqb r addr) eqn:Eb; [|discriminate].
       destruct (listNN_eqb zs [(addr, n)]) eqn:Hl; [|discriminate].
       apply bv_eqb_eq in Eb. apply listNN_eqb_eq in Hl. subst r zs. cbn [andb] in Hc. injection Hc as <- <-.
-      exists tt. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      exists tt. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros [r [|? ?] [|? ?] [|? ?] [|? ?] [|? ?]] Hc; rewrite Hrel in Hc; cbv beta iota in Hc;
         acfg_if_split Hc; discriminate Hc.
     + intros []. rewrite with_mmap_backing_halted; unfold mmap_model; rewrite with_vmmaps_halted; exact Hh.
@@ -3821,7 +3823,7 @@ Proof.
       destruct (bv_eqb r addr) eqn:Eb; [|discriminate].
       destruct (listNN_eqb us [(addr, n)]) eqn:Hl; [|discriminate].
       apply bv_eqb_eq in Eb. apply listNN_eqb_eq in Hl. subst r us. injection Hc as <- <-.
-      exists tt. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      exists tt. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros [r [|? ?] [|? ?] [|? ?] [|? ?] [|? ?]] Hc; rewrite Hrel in Hc; cbv beta iota in Hc;
         acfg_if_split Hc; discriminate Hc.
     + intros []. rewrite with_mmap_backing_halted; unfold noaccess_model; rewrite with_vmmaps_halted; exact Hh.
@@ -3880,7 +3882,7 @@ Proof.
       destruct (listNN_eqb zs [(addr, n)]) eqn:Hl; [|discriminate].
       apply listNN_eqb_eq in Hl. subst zs. injection Hc as <- <-.
       unfold w_is0 in E0. apply bv_eqb_eq in E0. subst r.
-      exists tt. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      exists tt. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros [r [|? ?] [|? ?] [|? ?] [|? ?] [|? ?]] Hc; rewrite Hrel in Hc; cbv beta iota in Hc;
         acfg_if_split Hc; discriminate Hc.
     + intros []. unfold mprotect_model; rewrite with_vmmaps_halted; exact Hh.
@@ -4443,7 +4445,7 @@ Proof.
   assert (Hh : in_hull A (bv_unsigned x) = false).
   { unfold in_hull. apply andb_false_iff. destruct Himg as [Himg|Himg]; [left; apply Z.leb_gt; lia | right; apply Z.ltb_ge; lia]. }
   assert (Hc : (alloc_top (m_vmmaps model) <=? bv_unsigned x) = false) by (apply Z.leb_gt; lia).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption.
+  OSSVerify.Common.Lib.AndN.rsplit; try assumption.
   - destruct (argH E x) eqn:Ea; [|reflexivity]. pose proof (cs_argH_top E cs R FULL model x HC Ea). lia.
   - unfold vis. rewrite Hh, Hc, M0. reflexivity.
 Qed.
@@ -4533,7 +4535,7 @@ Proof.
     rewrite region_free_app in Hrf. apply andb_prop in Hrf as [_ Hrf2].
     pose proof (RefNodes.region_free_In _ a n b s Hrf2 Hin). rewrite Un in *. lia.
   - (* [comment removed for export] *) exact Hwf'.
-  - (* [comment removed for export] *) rewrite (gp_maps _ _ _ _ _ GPo). apply Forall_cons; [|exact Xbounds]. cbn [fst snd]. rewrite Un. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  - (* [comment removed for export] *) rewrite (gp_maps _ _ _ _ _ GPo). apply Forall_cons; [|exact Xbounds]. cbn [fst snd]. rewrite Un. OSSVerify.Common.Lib.AndN.rsplit; lia.
   - (* [comment removed for export] *) rewrite (gp_lazy _ _ _ _ _ GPo). destruct (kind_lazy kd); [apply Forall_cons; [cbn [fst snd]; rewrite Un; lia|]|]; exact Xlazyb.
   - (* [comment removed for export] *) intros z Hz. rewrite (gp_maps _ _ _ _ _ GPo). rewrite in_ivs_cons. rewrite (gp_noacc _ _ _ _ _ GPo) in Hz.
     destruct (kind_none kd); [rewrite in_ivs_cons in Hz; apply orb_prop in Hz as [Hz|Hz]; [rewrite Hz; reflexivity|]|];
@@ -5097,7 +5099,7 @@ Proof.
   apply andb_prop in Hc as [Hc Htop]. apply andb_prop in Hc as [Hc Himg]. apply andb_prop in Hc as [Hpa Hpos].
   apply Z.ltb_lt in Hpos. apply Z.leb_le in Himg. apply Z.leb_le in Htop.
   pose proof (xlo_sound SEGS E _ (kn cs) _ alo HK Hxl). pose proof (xhi_sound SEGS E _ (kn cs) _ ahi HK Hxh).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  OSSVerify.Common.Lib.AndN.rsplit; try lia.
   - eapply page_aligned_sound; [exact HK | exact Hpa].
   - apply (reg_sound' E cs R FULL model); [exact HC | lia].
   - exact Hflat.
@@ -5125,7 +5127,7 @@ Proof.
   apply andb_prop in Hc as [Hc Htop]. apply andb_prop in Hc as [Hpa Hpos].
   apply Z.ltb_lt in Hpos. apply Z.ltb_lt in Htop.
   pose proof (xlo_sound SEGS E _ (kn cs) _ alo HK Hxl). pose proof (xhi_sound SEGS E _ (kn cs) _ ahi HK Hxh).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  OSSVerify.Common.Lib.AndN.rsplit; try lia.
   - eapply page_aligned_sound; [exact HK | exact Hpa].
   - apply (reg_sound' E cs R FULL model); [exact HC | lia].
   - exact Hflat.
@@ -5139,7 +5141,7 @@ Qed.
 Proof.
   intros E M k e b off n HK Hsp Hfl.
   (first [ pose proof ((APS.flat_x_sound SEGS E M k b off n HK Hfl)) as dR_35; dand3 dR_35 as F1 F2 F3 | destruct (APS.flat_x_sound SEGS E M k b off n HK Hfl) as (F1 & F2 & F3) ]).
-  pose proof (APS.u_of_split E e b off Hsp ltac:(lia)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  pose proof (APS.u_of_split E e b off Hsp ltac:(lia)). OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -5620,7 +5622,7 @@ Section Slice.
   #[using="Hin2 Hin1 Hal HnZal HnZpos Hnf Hm HC SH FULL' model' n m s FULL R cs E HULL_ok' RES_len' HULL_ok RES_len FS0 argH SINV LIMIT SEGS"] Lemma sl_lohi : (hi <= img_lo A \/ img_hi A <= lo) /\ hi <= alloc_top (m_vmmaps model) /\ lo < hi /\ hi <= 2 ^ 64 /\ lo mod 4096 = 0 /\ hi mod 4096 = 0.
   Proof.
     (first [ pose proof (sl_bounds) as dR_48; dand5 dR_48 as B1 B2 B3 B4 B5 | pose proof sl_bounds as (B1 & B2 & B3 & B4 & B5) ]). subst lo hi. pose proof (alloc_top_lt (m_vmmaps model)) as HT. unfold two_pow_64 in HT.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. rewrite Z.add_mod, Hal, HnZal by lia. reflexivity.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia. rewrite Z.add_mod, Hal, HnZal by lia. reflexivity.
   Qed.
   (* [comment removed for export] *)
   #[using="hi lo HC SH FULL' model' nZ n addr m s FULL R cs RES_len' RES_len FS0 argH SINV LIMIT A SEGS"] Lemma sl_top : alloc_top (m_vmmaps model) + 8388608 < 2 ^ 64 /\ alloc_top (m_vmmaps model) + 8388608 = uE E e_sp0.
@@ -6088,7 +6090,7 @@ Proof.
   apply andb_prop in Hb as [Hk Hins]. apply andb_prop in Hk as [Hnf Hk]. apply negb_true_iff in Hnf.
   apply existsb_exists in Hk as (k0 & Hk0 & Hkk). apply APS.mkind_eqb_eq in Hkk. subst k0.
   pose proof (APS.xinsideX_sound SEGS E M k b off ne (am_base m) 0 (am_len m) HK Hins) as [I1 I2].   (* [comment removed for export] *)
-  unfold estart in I1, I2 |- *. cbn [a_base a_off] in *. unfold elenZ in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; lia.
+  unfold estart in I1, I2 |- *. cbn [a_base a_off] in *. unfold elenZ in *. OSSVerify.Common.Lib.AndN.rsplit; try assumption; lia.
 Qed.
 
 (* [comment removed for export] *)

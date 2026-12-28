@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: group IMAGE of A top_x's hypotheses (TOPX-OWNERS.md (sha256 bb821fae800d; internal record);
+(* Theorem Labs, 2026-10: group IMAGE of A top_x's hypotheses (a working note, not in this delivery (sha256 bb821fae800d; internal record);
    W_LLVMFuzzerTestOneInput_top_x.v, line numbers at integ): six image facts, each stated as the top_x
    Section hypothesis at the instance ARX := ARcf (cp := CfParams_reply) segs TfibB /\ Hp = [] (lib/A/W_LLVMFuzzerTestOneInput_top_x.v Definition
    ARX, written here as the same relation, as W_shadow_pin_x.v's ashp_str2_1_fr_cf does), B := TfibB, CfParams_reply:

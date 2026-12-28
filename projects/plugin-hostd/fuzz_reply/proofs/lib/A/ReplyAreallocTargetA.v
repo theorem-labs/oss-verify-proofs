@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-31 (a Theorem Labs lane, for a Theorem Labs lane's reply-A realloc row and a Theorem Labs lane's reply top): reply's two
    realloc targets at image A,
-     ReplyAllocTargets.arealloc_target_reply      (lib/A/ReplyAllocTargets.v, CfF1's PRIMED text:
+     ReplyAllocTargets.arealloc_target_reply      (lib/A/ReplyAllocTargets.v, a Theorem Labs lane's PRIMED text:
        `forall fx rc k, YGcfInstReallocK.arealloc_realizes_cf_k tfibsegs TfibB [] (pa_sigma WS_realloc) k`)
      ReplyAllocTargets.arealloc_null_target_reply (`forall fx rc, YGcfRealloc.arealloc_null_realizes_cf tfibsegs TfibB []
        (pa_sigma WS_realloc)`),

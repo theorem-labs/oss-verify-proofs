@@ -1,7 +1,7 @@
 (* The image-B (asan-ubsan) twin of lib/A/ReplyKfCnl.v at a working branch (a Theorem Labs lane, 2026-10-30):
    the same text over lib/B, the same lemma names, all of it: B's W_contract.v gm_cost / gmc / cnl_go / gm_post /
    gm_spec (and W_contract_x.v's _x twins) are token-identical to A's from a Theorem Labs lane's kit on. *)
-(* KF-COUNT, the check_no_loss / check_shape part (CUT-k4.md (sha256 2ee9221a56b3; internal record)): how many SECONDARY requests
+(* A Theorem Labs lane, the check_no_loss / check_shape part (CUT-k4.md (sha256 2ee9221a56b3; internal record)): how many SECONDARY requests
    (Psec n, n >= 64,513 bytes: ReplyLSCntL.is_sec_iff) the plain model's request traces of check_shape_ends,
    source_reset, list free / drop, gesture_model and check_no_loss make, at a meter MT that charges 1 for a secondary
    malloc or realloc and 0 for anything else (KF_MAL, KF_FREE; the Section shape of ReplyKfCB.v, whose lemmas take them).

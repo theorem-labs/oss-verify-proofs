@@ -27,8 +27,8 @@
    region is the walk's own frame [sp - 0x130, sp) (Gvsn's spans the whole chain's band), so that the walk needs the
    caller's window only where the contract gives it. The callees' cells are carried in the kcall XW instead of in a
    band below sp. New file. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's FMsnprintfSvsn.v
-   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), c-omx-hpreset 10:51Z) and re-pinned
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's FMsnprintfSvsn.v
+   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), a Theorem Labs lane 10:51Z) and re-pinned
    at preset image A (fuzz_preset.asan, unstripped f0d2e8d4, pin d83eb25d). Restatement: ARU tfibsegs B .. U .. ->
    ARx .. Hp ..; the shared contracts -> their _x forms (PSnpSx); AMEMSET's aintrin_realizesU (FMsnprintfI) -> the
    engine's YGcallMx.aintrin_realizes_x (the same text over ecall_pre_x); the laws are Section hypotheses named after
@@ -66,16 +66,16 @@
      __stack_chk_guard (object)                       +0x0    0x5fd910 -> 0x5fe1d0  (YE2p.A_canary)
      .got slot of __stack_chk_guard                           0xa2758 -> 0xa2ff8  (YE2p.A_GOT_canary)
    TFIB_IMG_END is 0x600000 at A' and 0x601000 at B' (YF0x.v). *)
-(* Modified by Theorem Labs, 2026-10: port-fm's destination slack (origin/cold/port-fm-rtprintf-param, the
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
    final text) passed through: the _xa entry's 'amem_range d (sn_len (n - 1) T + 8)' is the Section
    hypothesis HD8, which is the vfprintf interceptor's GXA (5) at s0 = d, n0 = n - 1. The '+ 8' is an address-range fact. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b); c-libc-stdio KEEP-SPLIT G2):
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b); a Theorem Labs lane KEEP-SPLIT G2):
    AMEMSET is now the engine's YGcallMxmn.aintrin_realizes_xm at OSet (= PSnpLeaves.leaf_memset, whose post ends in
-   the keep; c-libc-stdio RowsSet's prow_memset_icpt_xm_B_lit at 0x523cc fills it). Each PSnpSk.sw_step takes the
+   the keep; a Theorem Labs lane RowsSet's prow_memset_icpt_xm_B_lit at 0x523cc fills it). Each PSnpSk.sw_step takes the
    step's keep `memnorm segs mem -> memnorm segs mem'`: after memset its post's last conjunct (carried through kcall's
    Q), after the vfprintf interceptor vf_post's last conjunct, at the store *d = 0 PSnpKeep.memnorm_of_subframe over the
    one writable byte d; sn_post's keep is sw_frame's sixth conjunct. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSvsn.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSvsn.v.reloc.tsv. Comment numerals are as written. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -296,7 +296,7 @@ Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option 
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow_byte : ARx_zshadow_byte_law tfibsegs ARx.
-(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, c-omx-alloc YCbqG.v:309,
+(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, a Theorem Labs lane YCbqG.v:309,
    which needs the whole AR_laws_x record): an instance passes `YCbqG.stk_bounds_x segs B ARx LAWS`; never proved here *)
 Hypothesis stk_bounds_x : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
   kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.

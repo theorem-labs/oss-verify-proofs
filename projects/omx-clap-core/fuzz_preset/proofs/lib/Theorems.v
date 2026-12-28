@@ -35,7 +35,7 @@ Qed.
 (* ubsan_agrees, from AgreePresetH.ubsan_agrees_of_halts_pg34 at LS := ZTraceSpec.checksum_shape (the fuzz_state route):
    the plain run from the proved plain HALTS slot (AgreePresetH.preset_plain_halts_slot) and the statement's plain
    budget; the ubsan run from the ubsan cut-free slot at the 2^34 law (U zlib_limit):
-   U.Prog.CF.SlotCgpg34.ubsan_slot_cgpg34 (h-hpreset-2's SlotCgpg at pack_ag34_form, rooms from PackRoomsAg34). *)
+   U.Prog.CF.SlotCgpg34.ubsan_slot_cgpg34 (a Theorem Labs lane's SlotCgpg at pack_ag34_form, rooms from PackRoomsAg34). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require AgreePresetH SlotTopG ZTraceSpec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require SlotGI Ledger LLVMFuzzerTestOneInput_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require SlotTopG.

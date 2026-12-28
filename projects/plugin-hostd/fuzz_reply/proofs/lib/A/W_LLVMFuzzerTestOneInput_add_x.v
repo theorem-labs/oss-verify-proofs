@@ -30,7 +30,7 @@
      RI_add_* / LS_add_* - _add.v's model rules, verbatim (_cut's LS is cut_x's LSx).
    The fake frame's bytes are off the image by YCbqG.frm_img_x (alx_client_img), not by W_frame_x's frm_off_imgP_x, so
    no IMGC hypothesis is taken.
-   ROUTE R (a Theorem Labs lane, 2026-10-31; RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the nested Section addR at the end states lf_arm_add_xR, the
+   ROUTE R (a Theorem Labs lane, 2026-10-31; a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the nested Section addR at the end states lf_arm_add_xR, the
    text of cut_x's Section wR hypothesis ARM_add_R (:456), over R R_refl R_trans WLE_R and op_add at R (OA_R :=
    oa_spec_g_xR, W_op_add.v) in place of OA; its proof is lf_arm_add_x's over the R journal (see the Section's
    comment).  ad_call_keep_frm_x / lt_afn_pre_at_x are their _xR twins (R implicit) at wle. *)
@@ -676,7 +676,7 @@ Hypothesis HP0 : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem md ->
 Hypothesis HG : gx_ok segs B G_fr.
 Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
    cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -759,7 +759,7 @@ Hypothesis LS_add_open : forall cx t m i q pj ev ly S (ly' : alayout) (S' : asta
 Hypothesis LS_add_none : forall cx t m ly S,
   LSx cx t m ly S -> RINV cx t m -> ad_at_op cx m -> oa_first (ad_os (lm_hs m)) = None ->
   LSx cx (t + 1) (ad_none m) ly S.
-(* the room round's count row (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c); lib/A/ReplyLScnt.v fr_LS3cp_cnt_add):
+(* the room round's count row (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c); lib/A/ReplyLScnt.v fr_LS3cp_cnt_add):
    at the cut, the live counts plus op_add's premise peak oa_peak stay under RP's bounds.  The
    guards are the walk's facts at the cut (the model's sizes come from amodel_at) *)
 Hypothesis LS_cnt : forall cx t m ly S (W : world segs) mem,
@@ -771,7 +771,7 @@ Lemma ad_pstr : forall a, in_rom segs a -> ~ Exists (in_zr a) PST.
 Proof. intros a (sg & Hin & _ & Hr). apply HPST. exists sg. split; [exact Hin | exact Hr]. Qed.
 
 (* _add.v:301 ad_call_keep_frm: what a callee taken at its own G' keeps of a frame of the caller's state: the journal's frame clause, read
-   through the overlay of ajournal_gx (an off-image byte is not one of G').  Route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): stated over
+   through the overlay of ajournal_gx (an off-image byte is not one of G').  Route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): stated over
    the journal at a world relation R (the proof reads only the frame clause); ad_call_keep_frm_x is it at wle. *)
 Lemma ad_call_keep_frm_xR {R : world segs -> world segs -> Prop} : forall G' STK sp0 FP ly0 S0 Hp0 (W0 : world segs) m0
     md0 ly1 S1 Hp1 (W1 : world segs) m1 md1 k cid pos a,
@@ -1577,7 +1577,7 @@ Proof. exact lf_arm_add_x. Qed.
 Definition lf_arm_add_x_cut_x :=
   lf_arm_x B MT XM_LIB RLO RHI fr_live_pre LIBROOM NP G_fr fr_FP PST ARx LSx RINV lf_arm_add_x.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the arm at a world relation R.  lf_arm_add_xR's statement is the text of the
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the arm at a world relation R.  lf_arm_add_xR's statement is the text of the
    Section wR hypothesis ARM_add_R of W_LLVMFuzzerTestOneInput_cut_x.v (:456), checked at the end (lf_arm_add_xR_check,
    and lf_arm_add_xR_cut_x, which feeds it to cut_x's own lf_arm_xR).  Against lf_arm_add_x: R and its laws, and op_add
    at R (OA_R := oa_spec_g_xR .. R .., W_op_add.v: relay_add's realloc may re-hide, so the call gives only R W W2) in

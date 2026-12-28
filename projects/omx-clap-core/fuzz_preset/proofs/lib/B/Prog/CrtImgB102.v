@@ -1,4 +1,4 @@
-(* fuzz_preset, #102 re-walk row T9 (the internal file FREE-PIECES-102.md Part 7a), file CrtImgB102: the B' IMAGE FACTS of
+(* fuzz_preset, #102 re-walk row T9 (the internal working note, not in this delivery, Part 7a), file CrtImgB102: the B' IMAGE FACTS of
    check_round_trip at the CONCRETE B instance PI_prog_B (lib/B/PAImg_prog.v:403). Crt102ImgB.v Section b proves them
    over any {PA : PAImg B_prog_listing} from five hypotheses (HB_base, HB_entry, HB_segs, HB_relro, HB_hi); here each
    hypothesis is a closed lemma at PI_prog_B, and each Section-b lemma is instantiated with them, so the cut pcs, the

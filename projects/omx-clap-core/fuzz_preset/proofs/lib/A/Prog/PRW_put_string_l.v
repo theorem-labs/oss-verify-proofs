@@ -30,7 +30,7 @@
    ajournal_x for FCiface's aset_shadow_realizes_x, taken from WalkH6's set-shadow-v2.patch
     unchanged but for its comment.
    Rule 24: no ajournal_x port of aj_stack_malloc_at or aj_flag_store existed on any branch read (WalkS8a confirmed,
-   2026-10-28 ~23:40Z; h-hpreset-7 stopped c-omx-alloc's lane for both); cgif's released YCbq.v is the source ported.
+   2026-10-28 ~23:40Z; a Theorem Labs lane stopped a Theorem Labs lane for both); cgif's released YCbq.v is the source ported.
    Numerals: 0, 10 (cgif's class range), 16 (stack alignment), 64 (the smallest frame), 4096 (= ESTACK, YG0d.v),
    2 ^ 40, 2 ^ 64: LENGTH / DERIVED. No ADDRESS. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSx.v, with its module names changed; 817 of its 892 lines of code are new or changed and 286 lines of the source are left out. *)
@@ -41,7 +41,7 @@
    shadow-checked load of the next byte (A 0x885b8 = AF_put_string + 588 .. 0x88604), to the escape join (AF + 428,
    the ESC premise), the next head (AF + 384) or the tail join (AF + 672, the TAIL premise), over PRW_put_string_base.v.
    Rule 24: not in released set (proof-index put_string, 2026-10-28T23:37Z, PS's lookup); segment lemmas only.
-   #102 re-fit (WalkS7bR.PutStringF.PsLoopF, the internal file PS102-CONTRACT.md (L)): the continuations quantify their float state; the
+   #102 re-fit (WalkS7bR.PutStringF.PsLoopF, the internal working note, not in this delivery, (L)): the continuations quantify their float state; the
    two steps run at the Section's fx; ps_loop is proved after that Section closes, with put's text at every fx.
    No address literal: entries, return sites and literals are by name (A_prog_slot, AF_put_string).
    The re-hiding move: the whole loop lies after the opening-quote put (put reallocs when it grows, a crossing call),
@@ -115,7 +115,7 @@ Hypothesis Hobj : forall i, 0 <= i < 8 ->
   in_img SEGS (VAL (A_OBJ 0) + i) /\ in_img SEGS (VAL (A_OBJ 12) + i) /\ in_img SEGS (VAL (A_OBJ 1) + i).
 Hypothesis HOBJ : ps_objs_disj.
 Hypothesis HUARC : ps_uar_ok B.
-(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner c-omx-alloc) *)
+(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner a Theorem Labs lane) *)
 Hypothesis segs_low : forall a, in_img SEGS a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env SEGS B.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
@@ -143,7 +143,7 @@ Hypothesis HFHULL : ARx_frame_hull_vis SEGS ARx.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the generic memory invariant (h-hpreset-7's 12:18Z ruling) and its laws; the walk crosses calls *)
+(* the generic memory invariant (a Theorem Labs lane's 12:18Z ruling) and its laws; the walk crosses calls *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.
@@ -217,7 +217,7 @@ Definition psl_EH (regs : bvmap 5 word) : env := Eimg (Ereg regs []).
 Definition psl_EN (regs : bvmap 5 word) (F SHS sv b : Z) : env :=
   Eimg (Ereg regs [Z_to_bv 64 F; Z_to_bv 64 SHS; Z_to_bv 64 sv; Z_to_bv 64 b]).
 
-(* ---- the continuations the loop takes and gives (the internal file PS102-CONTRACT.md (L)): FLOAT-FREE, each quantifies the float state
+(* ---- the continuations the loop takes and gives (the internal working note, not in this delivery, (L)): FLOAT-FREE, each quantifies the float state
    it runs at (frm = 0, the entry's callee-saved f registers), so the loop's induction carries them across escapes
    (PRW_put_string_a.v's KH / KT and PRW_put_string_e.v's ps_esc_run at fxc). Each runs after a put (a crossing call),
    so each concludes SRr' SEGS RZ_cf ---- *)
@@ -1252,7 +1252,7 @@ End h.
 End f.
 End d.
 
-(* ---- the loop (the internal file PS102-CONTRACT.md (L)): from any loop head, by induction on the bytes left. Each head step and each
+(* ---- the loop (the internal working note, not in this delivery, (L)): from any loop head, by induction on the bytes left. Each head step and each
    re-poison step runs at the float state of its join (the continuations quantify it), so this Section has no
    float-state Context; put's text, the one hypothesis of the steps that reads a float state, quantifies it. The other
    hypotheses are the step Section's, same texts and owners. ---- *)
@@ -1282,13 +1282,13 @@ Hypothesis HIMGSH : ARx_img_shadow_vis SEGS ARx.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the generic memory invariant (h-hpreset-7's 12:18Z ruling) and its laws; the walk crosses calls *)
+(* the generic memory invariant (a Theorem Labs lane's 12:18Z ruling) and its laws; the walk crosses calls *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.
 Variable CTX0 : list (list Z).
-(* put's text (the kit's tput_specX, WalkS7a's walk) at every float state: a head step runs at its join's (the internal file REFIT-WRITER.md's
-   float design, point 4) *)
+(* put's text (the kit's tput_specX, WalkS7a's walk) at every float state: a head step runs at its join's (the internal working note's
+   float design, not in this delivery, point 4) *)
 Hypothesis PUT : forall fx0 : YK11.FPState, tput_specX (fx := fx0) (PI := prh_img_A) (PA := PA) B ARx SK CTX0.
 Local Notation ps_pre := (ps_pre B ARx CTX0).
 Local Notation psl_HEADC := (psl_HEADC B ARx Pm).

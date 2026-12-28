@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
@@ -8,7 +10,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require Import STree Mallo
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.  (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
@@ -126,7 +128,7 @@ Proof.
   - intros m b Hm. rewrite ME in Hm. destruct (M2 m b Hm) as [H|H]; [left; apply HE; exact H| right; exact H].
   - intros b h Hb. rewrite HG in Hb. (first [ pose proof ((M3 b h Hb)) as dR_1; dex1 dR_1 as m; dand3 dR_1 as H1 H2 H3 | pose proof ((M3 b h Hb)) as dR_1; dand4 dR_1 as m H1 H2 H3 | destruct (M3 b h Hb) as (m & H1 & H2 & H3) ]). exists m. rewrite !ME. auto.
   - intros m Hm. rewrite HM. apply M4. exact Hm.
-  - intros z Hz. (first [ pose proof ((M5 z Hz)) as dR_2; dand6 dR_2 as H1 H2 H3 b H4 H5 | destruct (M5 z Hz) as (H1 & H2 & H3 & b & H4 & H5) ]). rewrite !ME, HG. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. exists b. auto.
+  - intros z Hz. (first [ pose proof ((M5 z Hz)) as dR_2; dand6 dR_2 as H1 H2 H3 b H4 H5 | destruct (M5 z Hz) as (H1 & H2 & H3 & b & H4 & H5) ]). rewrite !ME, HG. OSSVerify.Common.Lib.AndN.rsplit; auto. exists b. auto.
 Qed.
 
 #[using="HG HM HC CE"] Lemma inv_L_ctrl : inv_L st LS -> inv_L st' LS.
@@ -216,7 +218,7 @@ Proof.
     (first [ pose proof ((D6 k m i Hk Hs)) as dR_10; dand8 dR_10 as A1 A2 A3 A4 A5 A6 A7 A8 | destruct (D6 k m i Hk Hs) as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8) ]).
     split; [apply KE; exact A1|]. split; [apply KE; exact A2|]. split; [apply KE; exact A3|]. split; [apply KE; exact A4|].
     split; [exact A5|]. split.
-    + intros Hr. (first [ pose proof ((A6 Hr)) as dR_11; dand6 dR_11 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hr) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try apply KE; assumption.
+    + intros Hr. (first [ pose proof ((A6 Hr)) as dR_11; dand6 dR_11 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hr) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Common.Lib.AndN.rsplit; try apply KE; assumption.
     + split; [intros Hr; apply KE; apply A7; exact Hr|]. intros a Ha. apply UE. apply A8. exact Ha.
 Qed.
 

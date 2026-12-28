@@ -53,7 +53,7 @@ Context {PI : PAImg seg_listing}.
 Section c2.
 Variable B : asyms.
 
-(* the registers at 0x85ff4 (MF-CUTS-A.md section 3): s0 = sp0, sp = s1 = s1, s2 = the shadow base, s3 = s8 = FB,
+(* the registers at 0x85ff4 (a working note, not in this delivery, section 3): s0 = sp0, sp = s1 = s1, s2 = the shadow base, s3 = s8 = FB,
    s4 = the label, s5 = c, s6 = c + 0x2000, s7 = &c->reading, s10 = shadow(FB), s11 = the text (ra is the frame
    request's return address by now; the entry's ra is in memory, mf_saved) *)
 Definition ent_lbl_regs (v : mfv) (pos : Z) (regs1 : bvmap 5 word) : Prop :=

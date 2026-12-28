@@ -1,5 +1,5 @@
 (* m_file on fuzz_segconf.asan (image A): the inner cuts of segment S_MF_KIGNP (KIGN 0x8693c -> KKNOCK 0x86b20 or
-   KDONE 0x86cd0; the G2 walk owner's guide/MF-CUTS-A.md section 4, S_MF_KIGNP), in the form of lib/A/Prog/m_file_m.v's
+   KDONE 0x86cd0; the G2 walk owner's working note, not in this delivery, section 4, S_MF_KIGNP), in the form of lib/A/Prog/m_file_m.v's
    cut statements, and the chain that gives S_MF_KIGNP from the inner pieces. Statement text and logic only (no
    instruction is executed here). The KIGNP segment lane of the G2 walk owner's G2.
    proves no function (kind: segment lemma of m_file's walk: the inner statements of S_MF_KIGNP).

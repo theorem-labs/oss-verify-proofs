@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: the cf bridge of the generic realloc rule (YGcallRx.v), as YGcallcf.v is for malloc / free.
    The cf instance of the generic rules runs over the relation ARcf /\ xs_placed_cf (YGcallcf.v; xs_placed_cf is
-   YG0ncf.v's). h-mani-a8's realloc texts (YGcfRealloc.v) are ReallocP.v's P forms at the cf instance with the leaf
+   YG0ncf.v's). A Theorem Labs lane's realloc texts (YGcfRealloc.v) are ReallocP.v's P forms at the cf instance with the leaf
    realloc_leaf_cf, which already carries xs_placed_cf at the post layout; so:
    - realloc_leaf_cf_x / realloc_leaf_x_xs_cf: realloc_leaf_cf IS YGcallRx.v's realloc_leaf_x at ARcf /\ xs_placed_cf
      and XS := xs_cf (both directions; the ghost set realloc_hp_cf is Hp on PNull and remove on success, and the frame
@@ -14,7 +14,7 @@
      (PNull, S2)) gives malloc_cf_null_post, through a Theorem Labs lane's realloc_cf_null_post_of_leaf (the same from the NULL
      arm of the rules over R: realloc_x_null_post_cfR below).
    - realloc_model_law_x_cf: YGcallRx.v's realloc model law (the rule's RMX) at the cf instance, for every headroom k:
-     RQ := qtight s /\ ROOM_cf_k s (RK_realloc + k) (YGcfRoomKeep.v), WFx := Wf_cf, cited from h-mani-a8's
+     RQ := qtight s /\ ROOM_cf_k s (RK_realloc + k) (YGcfRoomKeep.v), WFx := Wf_cf, cited from a Theorem Labs lane's
      amx_realloc_cf (YGcfAmx2.v).
    Uses the shared cf instance classes CfImg / CfParams only; no preset name, no address, no ledger, no numeral. *)
 (* Modified by Theorem Labs, 2026-10-30 (the cf bridge of the realloc rules over R, YGcallRx.v section 3R): the cf
@@ -62,7 +62,7 @@ Variable B : asyms.
 Lemma realloc_hp_cf_nn : forall ly p q Hp, q <> PNull -> realloc_hp_cf B ly p q Hp = remove Z.eq_dec (sptr_addr B ly p) Hp.
 Proof. intros ly p q Hp Hq. destruct q; [exfalso; exact (Hq eq_refl) | reflexivity | reflexivity | reflexivity]. Qed.
 
-(* h-mani-a8's realloc leaf is the generic one at ARcf /\ xs_placed_cf, XS := xs_cf. *)
+(* A Theorem Labs lane's realloc leaf is the generic one at ARcf /\ xs_placed_cf, XS := xs_cf. *)
 Lemma realloc_leaf_cf_x : forall Hp ly S W regs mem md p n_old n r W' c',
 realloc_leaf_cf segs B ly S Hp W regs mem md p n_old n r W' c' ->
 realloc_leaf_x segs B (fun ly S Hp W mem md => ARcf segs B ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S) xs_cf
@@ -84,7 +84,7 @@ split; [|split; [|exact (conj HE HR)]].
   intros [[_ H] | [[_ H] | H]]; apply N4; [left; exact H | right; left; exact H | right; right; exact H].
 Qed.
 
-(* And back: the generic leaf at ARcf /\ xs_placed_cf is h-mani-a8's. *)
+(* And back: the generic leaf at ARcf /\ xs_placed_cf is a Theorem Labs lane's. *)
 Lemma realloc_leaf_x_xs_cf : forall Hp ly S W regs mem md p n_old n r W' c',
 realloc_leaf_x segs B (fun ly S Hp W mem md => ARcf segs B ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S) xs_cf
   Hp ly S W regs mem md p n_old n r W' c' ->
@@ -110,7 +110,7 @@ destruct (asptr_null_dec q) as [-> | Hq].
   split; [intros E; exfalso; exact (Hq E) | exact (conj HX (conj HE HR))].
 Qed.
 
-(* h-mani-a8's realloc text, for every ghost set, gives the generic text the rule takes. *)
+(* A Theorem Labs lane's realloc text, for every ghost set, gives the generic text the rule takes. *)
 Lemma arealloc_realizes_x_cf : forall pc, (forall Hp, arealloc_realizes_cf segs B Hp pc) ->
 arealloc_realizes_x segs B (fun ly S Hp W mem md => ARcf segs B ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S)
   (QMm_cf segs B) malloc_cf cf_malloc_max free_cf xs_cf pc cf_pc_realloc_ra0.

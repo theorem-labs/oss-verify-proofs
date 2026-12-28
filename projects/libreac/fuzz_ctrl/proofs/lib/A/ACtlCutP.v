@@ -14,10 +14,10 @@
    letters dropped from the name (they are the record's idx argument): row "A815cc_at b" is C_A815cc_at.
 
    RULE 24 (released proofs first).  proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28
-   20:16:23Z, ossv/recipes): 30 files named for it, 1290 uses of its address,
+   20:16:23Z, a working branch): 30 files named for it, 1290 uses of its address,
    105 related; released proofs for seven other units, as ASan for bluez/fuzz_hci and for the donor
    cgif/cgif_file_fuzzer.  Second-agent check a Theorem Labs lane, 21:10Z: CONFIRM -- cgif is the only released ASan
-   donor matching this unit on branch (ossv/recipes), LPS (2afba80c) and framework (afn_pre / ajournal); the
+   donor matching this unit on a working branch, LPS (2afba80c) and framework (afn_pre / ajournal); the
    donor's constants are A/ACfn.v:20-25.  This file restates ctrl's cut text against that donor's form.
 
    FIELD MAP (brief cutp-transcribe.md), applied to every body:

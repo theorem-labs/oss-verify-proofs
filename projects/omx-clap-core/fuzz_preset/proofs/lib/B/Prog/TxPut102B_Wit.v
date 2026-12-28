@@ -1,19 +1,19 @@
 (* fuzz_preset lib/B, the #102 re-walk of tx_put on image B' (asan-ubsan pin d663f82d7f488d30): INSTANCE WITNESSES
-   of TxPut102B_Base.v's tp_img fields that are facts of the IMAGE BINDING of B (lane TxPutB102, h-rw-pre-7; owner
+   of TxPut102B_Base.v's tp_img fields that are facts of the IMAGE BINDING of B (lane TxPutB102, a Theorem Labs lane; owner
    ruling 16:45Z / 16:5xZ: reduce them to ONE `TB : TfibSyms B`, the unit's symbol binding, which the top supplies).
    TfibSyms is the B' YF0m of record for building, lib/Reusable/YF0m.v blob f82202ebccdf (
    generated from the B' pin d663f82d; owner ruling 16:44Z: of record for ACCEPTANCE only after
-   h-rw-ide-9's full B' gate). Mirror of the A' lane's TxPut102A_Wit.v route (TxPutA102, 16:5xZ).
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   a Theorem Labs lane's full B' gate). Mirror of the A' lane's TxPut102A_Wit.v route (TxPutA102, 16:5xZ).
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    - tpw_pst_owned / tpw_pst_errno (tpi_pst_owned / tpi_pst_errno): from ts_owned / ts_errno and a disjointness check
      of prh_pst's cells (prh_img_B) against Tfib_owned_static / TFIB_ERRNO, by vm_compute;
    - tp_shvis_of_tfib_B (tpi_img_shvis): YImgShadowCoverCf.img_shadow_vis_cf_of_cover at CfImg_B's own bounds
-     cf_img_lo / cf_img_top (h-mani-a8's per-instance rule, 18:56Z; no YImgTop bound), its cover check of YF0m's
+     cf_img_lo / cf_img_top (a Theorem Labs lane's per-instance rule, 18:56Z; no YImgTop bound), its cover check of YF0m's
      Tfib_zero_shadow / Tfib_const_shadow by vm_compute, the two inclusions from ts_zsh / ts_const.
    - tp_pal_of_tfib_B (tpi_pal, PALibCore at PI_prog_B): the shadow cell / GOT word as the UNIQUE 8-byte cells of
      Tfib_const holding SHADOW_OFF / that cell's address (asyms_ok's aso_const_law + ts_const), the wrapper entries and
      the two ra0 (below the text, and singletons of DRV_TRACES, in the universe by ts_universe_drv) by ts_code, errno
-     by ts_errno, each by vm_compute. ts_code's Tfib_code is h-mani-a4's #102 B' code record, lib/Reusable/YF0l.v
+     by ts_errno, each by vm_compute. ts_code's Tfib_code is a Theorem Labs lane's #102 B' code record, lib/Reusable/YF0l.v
      4a405a3dba65 over YImgCellsB.v f1cc7493a79d (of record per the
      owner 17:14Z), checked field by field against the listing's SIGMA (TxPutB102 17:2xZ table: all EQUAL, the planted
      pc_wrap_malloc + 4 control FAILS). A' twin: TxPut102A_Wit.v 85ddc58906d2 (route of tp_cells_of_tfib et al.).
@@ -69,7 +69,7 @@ apply (tpw_disj_check _ _ tpw_pst_errno_check a Ha). apply Exists_cons_hd. unfol
 Qed.
 
 (* ---- tpi_img_shvis: the image's shadow is present in every ARcf state, over CfImg_B's own image bounds
-   cf_img_lo / cf_img_top (h-mani-a8's per-instance rule, 18:56Z) ---- *)
+   cf_img_lo / cf_img_top (a Theorem Labs lane's per-instance rule, 18:56Z) ---- *)
 Lemma tpw_img_shadow_cover :
   img_shadow_cover Tfib_zero_shadow Tfib_const_shadow (@cf_img_lo CfImg_B) (@cf_img_top CfImg_B) = true.
 Proof. vm_compute. reflexivity. Qed.

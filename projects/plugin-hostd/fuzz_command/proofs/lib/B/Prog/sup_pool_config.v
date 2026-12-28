@@ -27,6 +27,7 @@
    fact), so the real-stack fallback 0x8bf50-0x8bf68 with its page probe and the real-stack release 0x8c074-0x8c090
    are not reached. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -40,12 +41,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG05 YG0q YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-CmdSyms CmdList CmdAddr CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB PaArt PaNoChain.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdChk CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaArt B.Prog.PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdChk B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtAPI RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtFormat B.Rt.RtAPI A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 rec_calls_free_c xmalloc_c record_c arg_s_c rec_shape_of_c mix_call_c hand_back_c answer_c sup_pool_config_c.
@@ -353,7 +354,7 @@ Hypothesis ASNPRINTF : forall fx0 : YK11.FPState,
   @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) 0xa6bf8 0x604158.
 Hypothesis VOBJS : cmd_val_objs.
 (* the walk's hypotheses (a Theorem Labs lane's naming rule: a fact a Theorem Labs lane states only at PI := PB_cmd is taken at this walk's
-   abstract PAImg under the lemma's name; RECB-NAMED-HYPS.md for the others): HB, the per-binary
+   abstract PAImg under the lemma's name; a working note, not in this delivery for the others): HB, the per-binary
    allocator record (lib/B/YF0m.v CmdBSyms); MTL and MTLF, the meter's laws and their side-stack form (YC5d.v);
    cmd_sig_prog_PB, the program functions' call targets; cmd_palib, the trampolines' pcs and the shadow cells;
    cmd_palibf, the side-stack entries' pcs and the use-after-return cells; cmd_frame_flag_law, a live side-stack
@@ -533,7 +534,7 @@ intros STK1 sp1 FP1 lyc Sc Wc memc mdc own ly2 S2 W2 mem2 md2 k1 b m i HJ H1 H2 
 pose proof HJ as (_ & _ & _ & _ & _ & _ & _ & _ & _ & F2 & _). exact (F2 b m i H1 H2 Hi Hn).
 Qed.
 
-(* the frame chain of s0 = the entry sp at a call of the walk (PASS4-REFIT.md section B, class B): afn_pre's chain
+(* the frame chain of s0 = the entry sp at a call of the walk (a working note, not in this delivery, section B, class B): afn_pre's chain
    at the entry sp with the prologue's ra and caller's s0 words on top (achain_push), moved to the call's layout *)
 Lemma spcb_chain : forall STK sp0 FP ly S (W : world SEGS) mem md own lyc Sc (Wc : world SEGS) memc mdc k v ch ra sp',
 ajournal SEGS B STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k ->

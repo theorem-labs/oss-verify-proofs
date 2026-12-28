@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: top_x group INTRIN (port-reply's TOPX-OWNERS.md, owner g-ph-verbs): the
+(* Modified by Theorem Labs, 2026-10: top_x group INTRIN (a Theorem Labs lane's working note, not in this delivery, owner a Theorem Labs lane): the
    intrinsic hypothesis of A's top_x (W_LLVMFuzzerTestOneInput_top_x.v at integ) PROVED at the instance
      AMEMCPY_x (top_x.v:194) : aintrin_realizes_x segs TfibB ARX OCpy (SIGMA WS_asan_memcpy)
    with ARX := TopX_RT.ARX_rt (top_x.v:125-126 verbatim), so the plug is `exact` up to unfolding ARX.
@@ -16,7 +16,7 @@
    rule 24: no function proved. rule 24: proves no function (kind: statement text). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/TopX_INTRIN.v, with its module paths changed; 33 of its 81 lines of code are new or changed and 14 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* top_x group INTRIN (TOPX-OWNERS.md (sha256 bb821fae800d; internal record)): the two
+(* top_x group INTRIN (a working note, not in this delivery (sha256 bb821fae800d; internal record)): the two
    intrinsic hypotheses of A's top_x (W_LLVMFuzzerTestOneInput_top_x.v at integ) PROVED at the instance
      AMEMCPY_x (lib/A/W_LLVMFuzzerTestOneInput_top_x.v:195) : aintrin_realizes_x segs TfibB ARX OCpy (SIGMA WS_asan_memcpy)
      AMEMSET_x (lib/A/W_LLVMFuzzerTestOneInput_top_x.v:203) : aintrin_realizes_x segs TfibB ARX OSet (SIGMA WS_asan_memset)

@@ -27,8 +27,8 @@
    (PRH_Base.v 3004a98fe2d9), errno kept), at preset's second allocator relation
    ARcfx = ARcf pa_segs B /\ xs_placed_cf (a Theorem Labs lane's YG0ncf.v; a Theorem Labs lane's YGcallcf.v) and cp := CfParams_preset,
    image B' numbers prh_img_B (lib/B/PRH_ImgB.v, generated on the unstripped twin c90d4fa5). Ported from S1's old-pin
-   walk lib/B/Prog/OwnB.v (s1b, blob 7e1d0878b2af; c-omx-alloc's): the same proof script, re-run on the
-   d42e listing (the internal file REWALK-102-PLAN.md section 2's "all 62 instructions equal" is a hint; the evidence is this walk).
+   walk lib/B/Prog/OwnB.v (s1b, blob 7e1d0878b2af; a Theorem Labs lane's): the same proof script, re-run on the
+   d42e listing (the internal working note, not in this delivery, section 2's "all 62 instructions equal" is a hint; the evidence is this walk).
    The runner YC80x / YC1fPx over YCbqG's ajournal_x in its memnorm-carrying form (YSRrMemnorm.srr_inv_laws_imp),
    the poison call by YGcallMxmn.aj_poison_x_m (Q5's memnorm call rule).
    The walk: the instrumented checks of the 8-byte head store at b (two shadow loads of b's granule, which is
@@ -234,7 +234,7 @@ Hypothesis pal_pst_ok : forall a, Exists (in_zr a) prh_pst ->
 (* STAND-IN for the unit's binding of the poison entry (pa_sigma of __asan_poison_memory_region = cf_pc_poison) (a Theorem Labs lane):
    swap by citation *)
 Hypothesis pal_poison : SIGMA AS___asan_poison_memory_region = cf_pc_poison.
-(* callee text: h-rw-man-5's poison contract over ARcf (YGcfHp.v), lifted to ARcfx by YGcallPcf.v *)
+(* callee text: a Theorem Labs lane's poison contract over ARcf (YGcfHp.v), lifted to ARcfx by YGcallPcf.v *)
 Hypothesis APOISON : apoison_realizes_cf SEGS B.
 Let APOISONx : apoison_realizes_x SEGS B ARcfx cf_head cf_pc_poison := apoison_realizes_cf_xs SEGS B APOISON.
 Let LAWS : AR_laws_x SEGS B ARcfx cf_head := AR_laws_x_xs SEGS B (AR_laws_ok_cf SEGS B).
@@ -258,7 +258,7 @@ Lemma ob_pst_ok : forall a, Exists (in_zr a) prh_pst -> in_img SEGS a /\ ~ Exist
 Proof. intros a H. split; [apply ob_img_in; right; right; exact H | exact (proj1 (pal_pst_ok a H))]. Qed.
 
 Let RUN := @paj_run_x_m fx rc SK B_prog_listing PL_prog_B PI_prog_B B prh_pst ARcfx _ LAWS ob_pst_ok.
-(* the same runner carrying the memnorm keep from a fixed memory m0 (h-hpreset-7's carrier, YSRrMemnorm.v:40) *)
+(* the same runner carrying the memnorm keep from a fixed memory m0 (a Theorem Labs lane's carrier, YSRrMemnorm.v:40) *)
 Let RUNM (m0 : word -> option byte) := @paj_run_x_m_inv fx rc SK B_prog_listing PL_prog_B PI_prog_B B prh_pst ARcfx _
   LAWS ob_pst_ok (fun m => YAkMemnorm.memnorm SEGS m0 -> YAkMemnorm.memnorm SEGS m)
   (YSRrMemnorm.srr_inv_laws_imp SEGS (YAkMemnorm.memnorm SEGS) m0 (YSRrMemnorm.srr_inv_laws_memnorm_k SEGS)).

@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables.
@@ -9,6 +12,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition M32  : Z := 4294967295.
 Definition POLY : Z := 3988292384.
 Definition X0   : Z := 2147483648.
@@ -54,8 +59,8 @@ Proof. intros f n k p Hn. cbn [x2n_loop]. destruct (Z.eqb_spec n 0); [lia|reflex
 
 
 (* zlib 1.4: crc32_combine_gen64 returns 0 for a negative
-   length; crc32_combine_op returns 0 for op = 0 and masks crc1 to 32 bits (multmodp now takes uLong); crc32_combine64
-   is crc32_combine_op at crc32_combine_gen64. 1.3.1's three bodies are the else branches. *)
+   length; crc32_combine_op returns 0 for op = 0 and masks crc1 to 32 bits (multmodp takes uLong); crc32_combine64 is
+   crc32_combine_op at crc32_combine_gen64. *)
 Definition crc32_combine_gen64 (len2 : Z) : Z := if len2 <? 0 then 0 else x2nmodp len2 3.
 Definition crc32_combine_gen (len2 : Z) : Z := crc32_combine_gen64 len2.
 Definition crc32_combine_op (crc1 crc2 op : Z) : Z :=

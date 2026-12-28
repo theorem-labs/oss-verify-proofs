@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* In the form of reac-repacer/fuzz_uci's lib/B/Prog/check_clamp_cg.v (recipes; the caller-journal form, its leaf callee taken through the kit's wrapper), for reac-repacer/fuzz_wire's check_counter in image B: the B core's names (lib/B/YB1v.v, lib/B/YE2k.v, lib/B/YCbq.v / YC5d.v), the kit lib/B/Prog/WirePSyms.v / WirePAddr.v / WireCg.v, and every address in the comments measured on fuzz_wire.asan-ubsan. The frame f is fuzz_dup's heap block (LLVMFuzzerTestOneInput's malloc call at 0x7fc7c), not a struct on the real stack, so check_clamp's premises on its struct (`spZ regs <= pin`, `pin + RP_HOT_SIZE < sp0`, range_addressable, shadow_hull_vis, the alignment premise) are replaced by the heap-block premise of reac-repacer/fuzz_uci's lib/B/Prog/check_value_cg.v (recipes) with its length and garr8 rows (the length row `0 <= n < 2 ^ 64`: check_value's REPLY_MAX bound serves its callee rp_uci_int, which has no twin here); check_counter calls neither __asan_stack_malloc_* nor __asan_memcpy and keeps no fake frame, so those contracts, the stack-malloc entry and the fake-stack laws go; its leaf callee rp_counter writes no byte outside its own frame, so it is taken through the non-writing wrapper wire_leaf_at. *)
 (* check_counter_cg: the ASan walk contract of check_counter (fuzz_wire.asan-ubsan 0x804c0 = wire_sigma WS_check_counter,
    lib/B/Prog/WirePAddr.v), as STATEMENTS only (no proof).
@@ -39,7 +42,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require rp_counter_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LRC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.rp_counter_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

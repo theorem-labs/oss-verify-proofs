@@ -4,7 +4,7 @@
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 asan 1be0f53d, twin bff8519b), ex_value piece 5 (ev_number,
    fuzz_preset.c fa3e896698eb :243-264 (#102 source) inlined): the piece's INTERNAL cut points, over WalkS8a's interface S8aIface.v
    (ev_act, ev_mid, ev_regs, ev_at_kind, ev_to_exit, ev_number_spec), and the strtod call's premises in the words of
-   the strtod ROW (lib/Reusable/YStrtodRowX.v astrtod_realizes_x, h-verbs-1; it closes gap EX-STRTOD-END of
+   the strtod ROW (lib/Reusable/YStrtodRowX.v astrtod_realizes_x, a Theorem Labs lane; it closes gap EX-STRTOD-END of
    PRH_FnEx.v). Statements only.
 
    Cuts (offset from ex_value's entry; LENGTH, measured from the internal file ex_value.fuzz_preset.asan.s):
@@ -26,8 +26,8 @@
    2 ^ 30, 2 ^ 62
    (LENGTH, plain strtod_c.v's bounds); register numbers (WORD). No ADDRESS.
 
-   MEMNORM (h-w6u-pre 13:0xZ, the SEG_N method of lib/B/Prog/PvB_NCut.v): YAkMemnorm.memnorm segs mem is a STATE fact,
-   not a law. It is ev_mid's LAST conjunct (S8aIface.v, h-walk-ctrl's text, 13:01Z), so every cut carries it through
+   MEMNORM (a Theorem Labs lane 13:0xZ, the SEG_N method of lib/B/Prog/PvB_NCut.v): YAkMemnorm.memnorm segs mem is a STATE fact,
+   not a law. It is ev_mid's LAST conjunct (S8aIface.v, a Theorem Labs lane's text, 13:01Z), so every cut carries it through
    MID: seeded at EV_NUM by ev_at_kind's MID, kept across runs and hand steps by lib/Reusable/YSRrMemnorm.v's *_inv
    twins, across calls by the keep conjuncts of the texts below (aintrin_realizes_xm, abcmp_realizes_xm,
    astrcmp_realizes_xrom: YGcallMxmn.v; astrtod_realizes_x: YStrtodRowX.v's post keep). The refuted universal law

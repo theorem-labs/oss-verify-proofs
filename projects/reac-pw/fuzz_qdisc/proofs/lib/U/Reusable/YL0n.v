@@ -3,17 +3,18 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the vvar/vDSO pair in the reserved ledger; the CONFIG_RSEQ-symbolic auxiliary vector). *)
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Uaccess.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK0p YP0n. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM06 YM02.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP06. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP08. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0a YL0k YL0p.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YN03. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL07 YL01 YL08 YL0d. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YL0e. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0a YL0k YL0p.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -28,9 +29,6 @@ Hypothesis Hbrk : valid_brk src0segs brk.
 Hypothesis Hlim : SRC_LIM_MIN <= lim.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
-(* [entry_stack_fits] no longer determines the stack image: REPLACED by the three premises
-   YN3e's Section f takes (YN3e.v:189-194).  [argv] and [envp] are no longer free either --
-   every layout fact is stated over [inp] now (YP08.v:494-496). *)
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
@@ -47,8 +45,8 @@ Proof using Hceil Hlau Hsp Hva Hve Hvl.
 intros G t HG. unfold stack_anchored. rewrite HG. unfold ANCH_MAIN.
 pose proof (YM05.ceil_le_top _ Hceil) as Hle. rewrite stack_max_size_val in Hle.
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L. unfold SP_LO, SP_HI in L.
-(* [AUXV_BYTES] takes the run's rseq flag now (YP08.v:67), so it is an opaque application
-   and [lia] needs its range; the gap term was always opaque the same way. *)
+(* [AUXV_BYTES] takes the run's rseq flag, so it is an opaque application
+   and [lia] needs its range; the gap term is opaque the same way. *)
 pose proof (YP08.auxv_bytes_range (kb_rseq (in_kernel inp))) as HAB.
 pose proof (YP08.yp_gap_range argv envp) as HGP.
 pose proof (proj1 Hva) as HA. pose proof (proj1 Hve) as HE.

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExUtf8RunB.v, with its module paths and module names changed; 116 of its 146 lines of code are new or changed and 664 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* fuzz_preset lib/B, the #102 re-walk of check_as_written on image B' (lane CawA102R for B', h-rw-pre-5): the
+(* fuzz_preset lib/B, the #102 re-walk of check_as_written on image B' (lane CawA102R for B', a Theorem Labs lane): the
    INSTANCE WITNESS of every static image premise of the walk (the 16:45Z witness rule: an image premise counts only
    beside a lemma closed by vm_compute at the real image record), and the walk's top AT THE INSTANCE.
    rule 24: no function proved. rule 24: proves no function (kind: start-up facts of check_as_written's B' walk).
@@ -14,10 +14,10 @@
      runtime record B := YD2l.TfibB (YD2l.v 95803a8b9493; its tables YF0l.v 4a405a3dba65 / YF0m.v f82202ebccdf):
      Hent (cawb_hent), Hpst (cawb_pst: cawb_owned + cawb_errno), Hpst_img / Hpst_rw / Hpst_wr (S1ImgB.v
      pst_in_img_B / pst_not_ro_B / pst_writable_B), Hret_free (cawb_ret_free), Hfree2 (cawb_free2), PAB (cawb_pab),
-     Hown_obj (cawb_own), Hmal (cawb_mal), Hown_hi (cawb_hi); PAL is h-rw-man-5's PALibB.v 5baa19c890f7 exvi_eh_palib;
+     Hown_obj (cawb_own), Hmal (cawb_mal), Hown_hi (cawb_hi); PAL is a Theorem Labs lane's PALibB.v 5baa19c890f7 exvi_eh_palib;
    - PAB is stated at IMG_LO_B (image B's own bound; the walk reads it as the base's lower bound, not as a box), and
      cawb_band_cf proves PI_prog_B's band [pa_lo, pa_hi) EQUAL to the generated per-instance class CfImgB.CfImg_B's
-     [cf_img_lo, cf_img_top) (h-mani-a8's rule), the twin of h-rw-dec-2's cnbw_band_cf (Cno102B_Wit.v c8cda7ca7340,;
+     [cf_img_lo, cf_img_top) (a Theorem Labs lane's rule), the twin of a Theorem Labs lane's cnbw_band_cf (Cno102B_Wit.v c8cda7ca7340,;
      not cited, because the tree of record does not carry
      Cno102B_Wit.v or its Cno102B_* Requires);
    - caw_B_top_inst: caw_B_top at PI_prog_B / TfibB, its premises the callee texts and runtime rows only.
@@ -178,7 +178,7 @@ Lemma cawb_segs_B : @pa_segs _ B_prog_listing PI_prog_B = RSEGS_B /\ @pa_val _ B
 Proof. repeat split; reflexivity. Qed.
 Lemma cawb_pab : @pa_lo _ _ PI_prog_B = IMG_LO_B.
 Proof. reflexivity. Qed.
-(* PI_prog_B's band IS the generated class CfImg_B's (h-mani-a8's per-instance cf_img_* form at B') *)
+(* PI_prog_B's band IS the generated class CfImg_B's (a Theorem Labs lane's per-instance cf_img_* form at B') *)
 Lemma cawb_band_cf :
   @pa_lo _ _ PI_prog_B = @cf_img_lo CfImgB.CfImg_B /\ @pa_hi _ _ PI_prog_B = @cf_img_top CfImgB.CfImg_B.
 Proof. split; reflexivity. Qed.

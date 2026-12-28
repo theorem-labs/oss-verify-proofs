@@ -23,7 +23,7 @@
    - ELF sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd
    - compare: fuzz_ctrl.objdump.txt (a working note, not in this delivery), ctrl_lay_block 0x855f4 .. 0x85988
      (this stretch: 0x85884 li a0,-8 .. 0x858e8 sb a0,11(s8), stopping before 0x858ec ld a0,120(s2))
-   - FACTS of record (origin/regen/libreac-v190-on-338), PAU (internal path)
+   - FACTS of record (a working branch), PAU (internal path)
    - the run is re-stepped from ctrl_lay_block.v at a working branch
 
    ROUTE (a) CONDITIONS (lead 22:15-22:18Z, a Theorem Labs lane 22:20Z, via a Theorem Labs lane):

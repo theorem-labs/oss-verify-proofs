@@ -1,17 +1,46 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanInit = our text + 's own edits to theories/Common/AsanInit.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/AsanInit = our text + 's own edits to theories/Common/AsanInit.v, 3-way merged (proposal md5 ); the old text is kept aside. t9: init_cs_ok proves co_rdr *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); the Require of ArgvEnv removed, as another
+   of its Requires already loads it (the Import of ArgvEnv kept). *)
+(* Modified by Theorem Labs, 2026-12: its redefinition of
+   zify_convert_to_euclidean_division_equations_flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the proofs of u_e_sp0, u_e_pd, u_sp8 and u_e_atr8 remove the innermost mod first,
+   with the new local tactic drop_mods, and u_e_atr8 first replaces the quotients by variables; 1 comment is new. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 6 comments are reworded. *)
+(* AS/AsanInit: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanInit.v *)
+(* init_cs_ok proves cs_ok's co_rdr, the channel reader, too *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk StreamSim StepTac ShapeAlg AgentLib StartupAux RefLayout ArgvEnv
-  AsanAcct AsanAcctShape AsanPlacement BackingAlgebra.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk StreamSim
+  AsanTraceLemmasAndSymbolicSteps_DrainSim ShapeAlg AgentLib StartupAux AsanTraceLemmas_EntryStackAndArgvEnv AsanAcct
+  AsanSymbolicStepsAndStartupPlan BackingAlgebra.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec
+  AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StreamSim
+  AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AgentLib
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StartupAux
+  AsanTraceLemmas_EntryStackAndArgvEnv.RefLayout
+  AsanTraceLemmas_EntryStackAndArgvEnv.ArgvEnv
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanAcct
+  AsanSymbolicStepsAndStartupPlan.AsanAcctShape
+  AsanSymbolicStepsAndStartupPlan.AsanPlacement
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.BackingAlgebra.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3 AxSymExec3Sound
+  AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanCeil.
 From Stdlib Require Import Zify.
 Unset Lia Cache.
@@ -22,7 +51,7 @@ Local Ltac Stdlib.micromega.Lia.lia ::=
   first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker
         | Zify.zify; xlia zchecker ].
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
 Definition LIMIT : Z := source_alloc_limit.
 
@@ -77,7 +106,7 @@ Section Init.
   Hypothesis Hhw : valid_hwcap hw.
   (* the launch input is general in every field valid_input leaves free (nofile, sigmask,
      abort declaration, urandom, kernel build, execfn, SIGPIPE default); the channel reader is true and SIGPIPE is
-     not terminal (valid_input pins both); the private /tmp is folded into fs by the caller, as before. *)
+     not terminal (valid_input pins both); the private /tmp is folded into fs by the caller. *)
   Variables nof sigm : word.
   Variable abt : bool.
   Variable urnd : InputStream.
@@ -114,10 +143,10 @@ Section Init.
   Proof. unfold RZ, rseq, rseq_z, auxv_count. destruct (kb_rseq kb); reflexivity. Qed.
 
   Let bsb := entry_stack_image inp mbase ph entryw sp rdraw.
-  (* at the whole image is bsb. *)
+  (* SIMG is bsb, the whole image of the entry stack. *)
   Let SIMG := bsb.
   Let usp := bv_unsigned sp.
-  (* CEIL is AsanPlanCore's constant (our stack-window design), not a run parameter. *)
+  (* CEIL is AsanPlanCore's constant, not a run parameter. *)
   Lemma ceil_le_sp : CEIL <= usp - stack_max_size.
   Proof.
     destruct Hsp as (Hlo & _ & _). unfold sp_window_lo in Hlo. unfold CEIL, stack_max_size, usp in *. lia.
@@ -342,19 +371,24 @@ Section Init.
   Lemma hw_range : 0 <= bv_unsigned hw <= 0x3FFFFF.
   Proof. destruct Hhw as [Hx | Hx]; rewrite Hx; split; vm_compute; intros Hc; discriminate Hc. Qed.
 
+  (* Removes [x mod n] where [x] holds no [mod] and is below [n], as often as it can, so from the inside out: no side
+     condition then holds a [mod], which lia would have to split.  A [mod] around one that cannot be removed stays. *)
+  Local Ltac drop_mods :=
+    repeat match goal with |- context [?x mod ?n] =>
+      lazymatch x with context [_ mod _] => fail | _ => rewrite (Z.mod_small x n) by lia end end.
   Lemma u_e_sp0 : uE E0 e_sp0 = usp.
   Proof.
     pose proof usp_lo. pose proof usp_hi. pose proof usp_al. destruct uE0 as (U1 & U2 & _). pose proof uE0_sp as U9.
     unfold e_sp0, eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia. rewrite U1, U2, U9.
-    rewrite !Z.mod_small by lia. lia.
+    drop_mods. lia.
   Qed.
   Lemma u_e_pd : uE E0 e_pd = usp - usp mod 4096.
   Proof.
     pose proof usp_lo. pose proof usp_hi. pose proof usp_al. destruct uE0 as (U1 & _). pose proof uE0_sp as U9.
     unfold e_pd, eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia. rewrite U1, U9.
-    rewrite !Z.mod_small by lia. lia.
+    drop_mods. lia.
   Qed.
 
   Lemma edenot_e_sp0 : edenot E0 e_sp0 = sp.
@@ -376,7 +410,7 @@ Section Init.
     pose proof usp_lo. pose proof usp_hi. pose proof usp_al. destruct uE0 as (U1 & U2 & _). pose proof uE0_sp as U9.
     unfold eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia. rewrite U1, U2, U9.
-    rewrite !Z.mod_small by lia. lia.
+    drop_mods. lia.
   Qed.
 
   Lemma u_e_envp : uE E0 e_envp = usp + 8 * argc + 16.
@@ -434,7 +468,16 @@ Section Init.
     unfold e_atr8, eadd, escale, uE in *. rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit.
     rewrite !u_add64, !u_mul64, !u64_lit by lia.
     rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit, !u_add64, !u_mul64, !u64_lit in U9 by lia.
-    rewrite U1, U2, U3, U4, U8, U10 in *. rewrite !Z.mod_small by lia. rewrite !Z.mod_small in U9 by lia. lia.
+    rewrite U1, U2, U3, U4, U8, U10 in *.
+    assert (Q1 : 0 <= usp / 32768 <= 2 ^ 32) by lia.
+    assert (Q2 : 0 <= usp mod 4096 / 16 < 256) by (pose proof (Z.mod_pos_bound usp 4096 ltac:(lia)); lia).
+    assert (Q3 : 0 <= usp mod 32768 / 4096 < 8) by (pose proof (Z.mod_pos_bound usp 32768 ltac:(lia)); lia).
+    revert Q1 Q2 Q3 U9. generalize (usp / 32768) (usp mod 4096 / 16) (usp mod 32768 / 4096) (usp / 8).
+    intros q1 q2 q3 q4 Q1 Q2 Q3 U9.
+    drop_mods.
+    repeat match type of U9 with context [?x mod ?n] =>
+      lazymatch x with context [_ mod _] => fail | _ => rewrite (Z.mod_small x n) in U9 by lia end end.
+    lia.
   Qed.
 
 
@@ -445,7 +488,7 @@ Section Init.
       (init_model (segments_reserved segs) brk0 mbase sp lim inp).
 
   Let cs0 := init_acs_of RZ A.
-  Let cs0z := init_acs_of_zero RZ A.   (* carried under the leave-out rule; no user *)
+  Let cs0z := init_acs_of_zero RZ A.   (* not used below *)
   Let hid0 := hid A argH0 E0 cs0 model0.
   Let Mr0 := Mr A argH0 E0 cs0 model0 FULL0.
 

@@ -3,8 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMmergeL.v (Quarantine::Drain walk set; file sha256 15bdb0d91019) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 15 image addresses moved by code-verified function pairs (15 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 1 code pcs the tool read as sizes, by funcpair.py), and 10 pcs named in comments; 1 hand maps (each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMmergeL.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (26 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B1 slice H1 of ReallocPrimary's Theorem Labs lane walk lanes, brief
-   a Theorem Labs lane's B-WALK-LANES.md (sha256 68c13c734927; internal record); interface DMwalkIF.v, FROZEN):
+(* Theorem Labs, 2026-10-30 (lane B1 slice H1 of a Theorem Labs lane's walk lanes, brief
+   a Theorem Labs lane's working note, not in this delivery (sha256 68c13c734927; internal record); interface DMwalkIF.v, FROZEN):
    QuarantineCache::MergeBatches (0x33bcc, fuzz_reply's asan-ubsan image B) against the shared model's
    merge_batches_cf (YG00cf.v:286-300).  This file proves the heads DMwalkIF.v states for H1:
    - [mb_model_facts] (pure, section 1 below);

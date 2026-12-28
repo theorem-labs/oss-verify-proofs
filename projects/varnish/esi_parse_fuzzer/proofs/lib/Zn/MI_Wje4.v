@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -50,7 +52,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -364,7 +366,7 @@ Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -372,7 +374,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@ND0; @NB0; @O4096; @B0; @RB0; @H; @Sa0; @Hi; @Ho; @Hkk; @Sa0'; @Ca'; @MLg; @ML0; @NEa; @H2; @H0; @H1; @BR1; @HG; @MLR; @NR1; @Sa1; @LRa'; @D; @ACV; @LO; @L0; @MLE; @L1; @Sa1'; @DD; @E; @Hoff; @Hx; @NEa'; @Hk0; @HN; @A0; @AC; @S2; @S3; @LQ; @Hk'; @NEk; @SC; @FITn; @LEN; @NE; @LRa; @NBC; @Hf; @NDX; @LE; @HA; @A4; @PG'; @NEo; @HI; @Q0; @Hft; @SCp; @Fb; @Hv; @e; @R; @ML; @F; @Hml; @NDT; @Hn; @HA1; @HN2; @l; @n0; @XA; @W0; @W1; @XA'; @E1; @E2; @LRr; @S1; @LO0; @S4; @S5; @QC; @H3; @H4; @NBA; @BAL; @Sb0; @Sb1; @BC; @LT])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Ltac hot_lia_full := OSSVerify.Common.Lib.Dieta54.dlia.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 
@@ -544,7 +546,7 @@ Proof. rewrite E_MR_g. cbn. apply land52. pose proof ML'_eq. lia. Qed.
 Lemma E_fields x : m_mem (MR stE x) = m_mem (MR st x) /\ m_prev (MR stE x) = m_prev (MR st x) /\ m_next (MR stE x) = m_next (MR st x)
   /\ m_avail (MR stE x) = m_avail (MR st x) /\ m_freed (MR stE x) = m_freed (MR st x) /\ m_last_idx (MR stE x) = m_last_idx (MR st x)
   /\ m_freeable (MR stE x) = m_freeable (MR st x) /\ m_sizeclass (MR stE x) = m_sizeclass (MR st x).
-Proof. rewrite E_MR. destruct (aptr_eqb_spec x g) as [->|NE]; cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. rewrite E_MR. destruct (aptr_eqb_spec x g) as [->|NE]; cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma E_mem x : m_mem (MR stE x) = m_mem (MR st x). Proof. apply E_fields. Qed.
 Lemma E_last x : m_last_idx (MR stE x) = m_last_idx (MR st x). Proof. apply E_fields. Qed.
 Lemma E_sc x : m_sizeclass (MR stE x) = m_sizeclass (MR st x). Proof. apply E_fields. Qed.
@@ -880,7 +882,7 @@ Proof.
     (first [ pose proof ((D6 k' m i Hk' Hs)) as dR_31; dand8 dR_31 as A1 A2 A3 A4 A5 A6 A7 A8 | destruct (D6 k' m i Hk' Hs) as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8) ]).
     split; [apply KEo; [exact F| exact A1]|]. split; [apply KEo; [exact F| exact A2]|]. split; [apply KEo; [exact F| exact A3]|]. split; [apply KEo; [exact F| exact A4]|].
     split; [exact A5|]. split.
-    + intros Hr5. (first [ pose proof ((A6 Hr5)) as dR_32; dand6 dR_32 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hr5) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (apply KEo; [exact F|]); assumption.
+    + intros Hr5. (first [ pose proof ((A6 Hr5)) as dR_32; dand6 dR_32 as B1 B2 B3 B4 B5 B6 | destruct (A6 Hr5) as (B1 & B2 & B3 & B4 & B5 & B6) ]). OSSVerify.Common.Lib.AndN.rsplit; try (apply KEo; [exact F|]); assumption.
     + split; [intros Hr0; apply KEo; [exact F| apply A7; exact Hr0]|]. intros a Ha. apply UEo; [exact F| apply A8; exact Ha].
 Qed.
 
@@ -1161,12 +1163,12 @@ Proof.
   assert (IMG : forall lo hi, 0x10000 <= lo -> hi <= 0x64000 -> lo <= hi -> stable lo hi).
   { intros lo hi H1 H2 H3. unfold stable. (let acv := fresh "ACV" in pose proof alloc_ceiling_val as acv).
     (first [ pose proof ((WR _ _ Hra)) as dR_53; dand5 dR_53 as _ _ _ _ RFa | destruct (WR _ _ Hra) as (_ & _ & _ & _ & RFa) ]). pose proof (round_up_pg_ge (r_len ra)).
-    pose proof (reserved_disjoint1 _ _ RFa ltac:(lia)) as A4. pose proof (lr_lo_ge ra). rewrite HG, Ca. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    pose proof (reserved_disjoint1 _ _ RFa ltac:(lia)) as A4. pose proof (lr_lo_ge ra). rewrite HG, Ca. OSSVerify.Common.Lib.AndN.rsplit; lia. }
   (* [comment removed for export] *)
   assert (REG : forall q rq lo hi, q <> rid -> s_regions st !! q = Some rq -> lr_lo rq <= lo -> hi <= r_base rq + round_up_pg (r_len rq) ->
             (hi <= Gc + 16 \/ Gc + 24 <= lo) -> (hi <= Gc + 32 \/ Gc + 40 <= lo) -> stable lo hi).
   { intros q rq lo hi NE Hq H1 H2 H3 H4. (first [ pose proof ((WR _ _ Hq)) as dR_54; dand5 dR_54 as _ _ _ QC _ | destruct (WR _ _ Hq) as (_ & _ & _ & QC & _) ]).
-    pose proof (DISJ' q rq NE Hq). pose proof (OLDJ q rq NE Hq). unfold stable. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    pose proof (DISJ' q rq NE Hq). pose proof (OLDJ q rq NE Hq). unfold stable. OSSVerify.Common.Lib.AndN.rsplit; lia. }
   (* [comment removed for export] *)
   assert (GREG : forall q rq lo hi, q <> rid -> s_regions st !! q = Some rq -> r_kind rq = RKGroup -> r_base rq <= lo -> hi <= r_base rq + round_up_pg (r_len rq) ->
             stable lo hi).
@@ -1179,7 +1181,7 @@ Proof.
   - (* [comment removed for export] *)
     split; [rewrite E_reserved; exact Hres|]. split; [|split; [|split]].
     + intros q rq Hq. destruct (E_some q rq Hq) as [[-> ->]|[NE Hq']]; [| exact (WR q rq Hq')].
-      cbn [r_base r_len r']. rewrite (round_up_pg_id ND NDA). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. exact NBRF.
+      cbn [r_base r_len r']. rewrite (round_up_pg_id ND NDA). OSSVerify.Common.Lib.AndN.rsplit; try lia. exact NBRF.
     + intros q1 r1 q2 r2 H1 H2 NE.
       destruct (E_some q1 r1 H1) as [[-> ->]|[NE1 H1']]; destruct (E_some q2 r2 H2) as [[-> ->]|[NE2 H2']]; [congruence| | | exact (DJ q1 r1 q2 r2 H1' H2' NE)].
       * cbn [r_base r_len r']. rewrite (round_up_pg_id ND NDA). unfold lr_lo at 2. cbn [r_kind r' r_base]. destruct (DISJ' q2 r2 NE2 H2'); lia.

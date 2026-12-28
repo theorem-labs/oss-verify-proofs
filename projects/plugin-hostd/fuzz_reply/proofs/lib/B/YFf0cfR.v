@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf0.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf0.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/AFf0.v (the allocator relation rebuilt after the free interceptor's NULL arm) and ported from cgif's ARm to the event-free instance's ARmcf / ARcf (Reusable/YG0ncf.v). The changes, and nothing else:
    the Context gains {ci : CfImg} {cp : CfParams}, which ARmcf needs; the Section takes the ghost set Hp and M : ARmcf B ly S Hp rd; cgif's Hev : aregime S is replaced by HII : st_internal_inited S = true (the cf invariant has no event bound, and WfP_cf_tick needs no premise);
    the stack window is generalized from ASTACK to Variables (STK sp) with 0 <= STK and ly_stk_lo ly + STK <= sp <= ly_stk_hi ly, DS a := sp - STK <= a < sp (the consumer, Deallocate, uses DFSTACK = 8192);

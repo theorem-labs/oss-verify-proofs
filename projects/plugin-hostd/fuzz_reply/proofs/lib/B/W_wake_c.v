@@ -70,7 +70,7 @@ awake_at RG W' mem' /\
    nor calls anything that sets it (the stack allocator's frame clause keeps it); found by BRrTail: rr_post's aout_at
    reads errno after the tail call *)
 (forall i, 0 <= i < 4 -> aview SEGS (w_H W') mem' (as_errno B + i) = aview SEGS (w_H W) mem (as_errno B + i)) /\
-(* the SEAT fact (KF-COUNT, image B only: B's relay_remove tail-calls wake, so its meter step across wake needs the
+(* the SEAT fact (a Theorem Labs lane, image B only: B's relay_remove tail-calls wake, so its meter step across wake needs the
    set_fs form the new MO_FR consumes; A inlines wake): wake's only allocator-state changes are its class-0 fake
    frame's stack_malloc (a set_fs, lib/B/W_frame.v aj_stack_malloc_pres_at_raw's last conjunct) and its release
    stack_free_state (a set_fs, Reusable/YG01.v stack_free_state); W_wake_c_x.v's wk_post_x states the same conjunct *)

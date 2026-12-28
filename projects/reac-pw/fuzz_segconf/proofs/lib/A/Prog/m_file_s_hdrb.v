@@ -38,7 +38,7 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 914 of its 958 lines of code are new or changed and 409 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* m_file on fuzz_segconf.asan (image A, 0x85ebc), the segment S_MF_HDRB (MF-CUTS-A.md section 4): the m_find call,
+(* m_file on fuzz_segconf.asan (image A, 0x85ebc), the segment S_MF_HDRB (a working note, not in this delivery, section 4): the m_find call,
    the not-found test, and THE SEGMENT, `s_mf_hdrb : S_MF_HDRB B`, chained from all its pieces. The HDRB segment lane of
    the G2 walk owner's G2 (pieces the HDRB top sub-lane and the chain). proves no function (kind: segment lemma of m_file's walk).
      hb_nfind  0x86b8c (MFH_NFIND) -> 0x86bfc (MFH_NEWE) or 0x86bd8 (MFH_RREF2): the instrumented check of the load of

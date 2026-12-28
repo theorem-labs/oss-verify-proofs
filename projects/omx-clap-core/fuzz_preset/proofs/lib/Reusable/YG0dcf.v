@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: acall_pre_cf's stack-bottom conjunct is A7d's `ly_bot ly + ACALL_PREFIX < spZ regs` (Reusable/YG0dcf.v:52), with the Notation ACALL_PREFIX taken from Reusable/YG0d.v:21; nothing else of that set is taken. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: acall_pre_cf's stack-bottom conjunct is A7d's `ly_bot ly + ACALL_PREFIX < spZ regs` (Reusable/YG0dcf.v:52), with the Notation ACALL_PREFIX taken from Reusable/YG0d.v:21; nothing else of that set is taken. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0dcf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0dcf.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/YG0dcf.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
@@ -21,7 +21,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf.
-(* YAkMemnorm (c-omx-alloc's engine file, override-free; its closure adds YAkMemnorm.v and YP00.v only: YM03's lia /
+(* YAkMemnorm (a Theorem Labs lane's engine file, override-free; its closure adds YAkMemnorm.v and YP00.v only: YM03's lia /
    nia / tauto override is already loaded here through YK11) states memnorm, the overlay normal form. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnorm.
 Import ListNotations.
@@ -32,7 +32,7 @@ Local Open Scope Z_scope.
 
 Section G. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* The two names AR_head_frame_law_cf needs, VERBATIM from h-rw-man-5's YGcfHp.v:47-52.
+(* The two names AR_head_frame_law_cf needs, VERBATIM from a Theorem Labs lane's YGcfHp.v:47-52.
    They live here, not in YGcfHp.v, because the law is
    a field of AR_laws_cf below and YGcfHp.v imports this file (a cycle otherwise).
    amc_hp_live's body (YG0ncf.v), named: p is the user base of a live block of at least
@@ -287,17 +287,17 @@ ly' (snd r) W' regs' mem' md' /\
 getr regs' 10 = w64 (sptr_addr B ly' (fst r)) /\
 qtight (snd r) /\
 (* the WRAPPER's own NULL-path writes, at its return: Allocate sets the out-of-memory byte
-   (val_mem oomb 1 on PNull, c-asan), then SetErrnoOnNull stores ENOMEM; both cells are per
+   (val_mem oomb 1 on PNull, a Theorem Labs lane), then SetErrnoOnNull stores ENOMEM; both cells are per
    image (as_errno B, as_oom_byte B). *)
 (fst r = PNull -> rd32 (aview segs (w_H W') mem') (as_errno B) 12 /\ aview segs (w_H W') mem' (as_oom_byte B) = Some 1) /\
 (* the errbuf slot stays placed (xs_placed_cf, YG0ncf.v): on a class-full remap the Allocate walk
    proves it once, from the granted KMmapSec answer ([grant_ok_na_pin] / the LPS placement facts);
    otherwise the slot is unchanged. *)
 xs_placed_cf ly' (snd r) /\
-(* errno's four bytes are kept on the SUCCESS arm (the raw form of c-asan's alloc_post_e, Allocate's grant leaf);
+(* errno's four bytes are kept on the SUCCESS arm (the raw form of a Theorem Labs lane's alloc_post_e, Allocate's grant leaf);
    the refusal arm stores ENOMEM, above. *)
 (fst r <> PNull -> forall i, 0 <= i < 4 -> mem' (w64 (as_errno B + i)) = mem (w64 (as_errno B + i))) /\
-(* the frame on the RAW memory (c-asan AllocG.alloc_post's raw clause, AllocG.v:100-102, at this leaf's exception
+(* the frame on the RAW memory (a Theorem Labs lane AllocG.alloc_post's raw clause, AllocG.v:100-102, at this leaf's exception
    set): aview falls back to seg_rom on a segment byte, so only the raw frame keeps presence on image bytes
    (YGcfPres.acall_post_cf_presence_raw). *)
 (forall x : word, ~ aowned B ly S (bv_unsigned x) -> ~ aowned B ly' (snd r) (bv_unsigned x) ->
@@ -437,9 +437,9 @@ c' = cfg_at segs (raZ regs) regs' mem' md' /\
 acall_post_cf ASTACK ly S Hp W regs mem md
 (fun a => p <> PNull /\ sptr_addr B ly p <= a < sptr_addr B ly p + req_size n) ly' (snd r) W' regs' mem' md' /\
 qtight (snd r) /\
-(* errno's four bytes are kept (the raw form of c-asan's dealloc_post_raw_e: every Deallocate leaf) *)
+(* errno's four bytes are kept (the raw form of a Theorem Labs lane's dealloc_post_raw_e: every Deallocate leaf) *)
 (forall i, 0 <= i < 4 -> mem' (w64 (as_errno B + i)) = mem (w64 (as_errno B + i))) /\
-(* the frame on the RAW memory (c-asan DeallocG.dealloc_post_raw's clause, at free's exception set) *)
+(* the frame on the RAW memory (a Theorem Labs lane DeallocG.dealloc_post_raw's clause, at free's exception set) *)
 (forall x : word, ~ aowned B ly S (bv_unsigned x) -> ~ aowned B ly' (snd r) (bv_unsigned x) ->
  ~ ascratch B ASTACK regs (bv_unsigned x) ->
  ~ (p <> PNull /\ sptr_addr B ly p <= bv_unsigned x < sptr_addr B ly p + req_size n) ->
@@ -548,7 +548,7 @@ amreal segs (malloc_cf (k + 1) (adup_trace_cf ly (pc_malloc_ra0 code) mid regs c
 (strndup_leaf_cf ly S Hp W regs mem md x k).
 
 (* ---------------------------------------------------------------------------- *)
-(* The frame-area (fake stack) forms, ADOPTED verbatim from h-asan-init-2's ArT   *)
+(* The frame-area (fake stack) forms, ADOPTED verbatim from a Theorem Labs lane's ArT   *)
 (* (YG0tcf.v:34-84), so there is ONE   *)
 (* definition; checked there by eq_refl against PresetFrameClasses' frozen        *)
 (* FCiface.v at ARx := ARcf segs B. They live here, not in YGcfNames.v, because    *)
@@ -679,7 +679,7 @@ forall ly S Hp W mem md a, ARcf segs B ly S Hp W mem md ->
 (exists cid pos, In (cid, pos) (frames S) /\ a = flag_addr ly cid pos)) ->
 ~ in_zr a (ly_img ly) /\ ~ in_img segs a.
 
-(* The law AR_laws_cf lacked, VERBATIM from h-rw-man-5's YGcfHp.v:64-77:
+(* The law AR_laws_cf lacked, VERBATIM from a Theorem Labs lane's YGcfHp.v:64-77:
    cgif's AR_frame_law (YG0d.v:445) with two changes: the owned bytes that may change are
    the hidden-head shadow bytes of Hp and Hp', and each such byte that shadow_ok_cf governs
    takes the value shadow_ok_cf at Hp' demands; the result is ARcf at Hp', given that every
@@ -712,8 +712,8 @@ alc_owned_low : AR_owned_low_law_cf;
 alc_owned_image : AR_owned_image_law_cf;
 alc_sep : AR_sep_law_cf;
 alc_client_img : AR_client_img_law_cf;
-(* the 15th law: the frame law with Hp moving, h-rw-man-5's statement (YGcfHp.v:63),
-   defined above in this file; proved in h-asan-init-2's YG0tcf.v. *)
+(* the 15th law: the frame law with Hp moving, a Theorem Labs lane's statement (YGcfHp.v:63),
+   defined above in this file; proved in a Theorem Labs lane's YG0tcf.v. *)
 alc_head_frame : AR_head_frame_law_cf
 }.
 

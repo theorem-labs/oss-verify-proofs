@@ -1,9 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
 
 From Stdlib Require Import ZArith List Lia Bool Btauto.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel CkXt CkMultmodp.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require CkTables CkModel
+  ChecksumModel.
+Import CkTables CkModel ChecksumModel.CkXt ChecksumModel.CkMultmodp.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -11,6 +17,8 @@ Local Open Scope Z_scope.
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition bytes (bs : list Z) : Prop := Forall (fun b => 0 <= b < 256) bs.
 
 Lemma bytes_firstn : forall n bs, bytes bs -> bytes (firstn n bs).
@@ -535,7 +543,7 @@ Theorem crc32_combine_op_spec : forall c bs,
 Proof.
   intros c bs Hbs Hc Hlen. unfold crc32_combine_op, crc32_combine_gen, crc32_combine_gen64.
   unfold Zlen in *.
-  (* 1.4: the length is not negative, and op = x^(8 len) is not 0, so neither new branch is taken *)
+  (* 1.4: the length is not negative, and op = x^(8 len) is not 0, so neither test holds *)
   rewrite (proj2 (Z.ltb_ge (Z.of_nat (length bs)) 0)) by lia.
   rewrite (proj2 (Z.eqb_neq (x2nmodp (Z.of_nat (length bs)) 3) 0))
     by (apply x2nmodp_nz; [lia | change (2 ^ (32 - 3)) with (2 ^ 29); lia]).

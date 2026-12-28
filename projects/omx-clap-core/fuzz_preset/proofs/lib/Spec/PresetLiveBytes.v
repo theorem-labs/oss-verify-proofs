@@ -1,5 +1,5 @@
-(* omx-clap-core/fuzz_preset, Spec: blocks_bytes_bound_preset, the live-byte bound U4 (c-omx-hpreset's ruling
-   13:23Z / 14:07Z, owner c-omx-alloc), and the lemmas it needs. Nothing here is a function's proof (rule 24);
+(* omx-clap-core/fuzz_preset, Spec: blocks_bytes_bound_preset, the live-byte bound U4 (a Theorem Labs lane's ruling
+   13:23Z / 14:07Z, owner a Theorem Labs lane), and the lemmas it needs. Nothing here is a function's proof (rule 24);
    kind: model bound lemma.
 
    WHAT IT SAYS. At every allocator call of the harness run (the i-th event e of PresetRun.hruns sm x os, the
@@ -8,7 +8,7 @@
    bounds every request, so no request-bound premise is needed. The sharper form blocks_bytes_bound_preset_peak
    concludes <= LIVE_PEAK_PRESET = 10 ^ 10.
 
-   HOW (the plan of a Theorem Labs lane's internal file LIVE-BYTES-PEAK.md section 5 / 6):
+   HOW (the plan of a Theorem Labs lane's internal working note, not in this delivery, section 5 / 6):
    - M1 blocks_bytes_room_pos: blocks_bytes S = the model's live bytes at position i + at most 3 driver blocks.
    - M2 blocks_req_lt_cf: every live request is below cf_malloc_max (Wf_cf's chunk_ok_cf), so the driver holds at
      most 3 * (cf_malloc_max - 1) <= DRV_BYTES.
@@ -1404,7 +1404,7 @@ Qed.
 
 (* The per-call peak (live bytes plus the next request) at |x| = n. 2560 n is the rewrite's pj_set grow: the doc
    tree (256 n), the copy (768 n) and its arrays' grow (2 x 768 n), every read-back tree bounded by reading the
-   compact text, |wdoc t false| <= 3 n. CALL_PEAK MAXB = 8,053,194,752; the tight figure of the internal file LIVE-BYTES-PEAK.md
+   compact text, |wdoc t false| <= 3 n. CALL_PEAK MAXB = 8,053,194,752; the tight figure of the internal working note, not in this delivery
    section 5 (M6) is 6,694,176,884. *)
 Definition CALL_PEAK (n : Z) : Z := 2560 * n + 131072.
 
@@ -1534,9 +1534,9 @@ Proof.
 Qed.
 
 (* the driver's blocks at preset's instance: 3 * (cf_malloc_max - 1) <= DRV_BYTES = 3 * (2 ^ 29 - 2 ^ 20 - 1), the
-   value at the cf_malloc_max (the internal file LIVE-BYTES-PEAK.md section 2, DRVc). int102 lowered cf_malloc_max to
+   value at the cf_malloc_max (the internal working note, not in this delivery, section 2, DRVc). int102 lowered cf_malloc_max to
    2 ^ 28 + 2 ^ 27 (CfParamsPreset.v:94, b60d0f63c926), so drv_bytes uses only cf_malloc_max <= 2 ^ 29 - 2 ^ 20 and
-   holds at either value (h-pre-b2, PEAK-BYTES-102: the proof's `= 535822336 by reflexivity` failed on int102). *)
+   holds at either value (a Theorem Labs lane, PEAK-BYTES-102: the proof's `= 535822336 by reflexivity` failed on int102). *)
 Definition DRV_BYTES : Z := 1607467005.
 
 Lemma zsum_le_len : forall d M, (forall z, In z d -> z <= M) -> zsum d <= Z.of_nat (length d) * M.
@@ -1560,7 +1560,7 @@ Qed.
 
 (* ================================================================ U4 *)
 
-(* LIVE_PEAK_PRESET: the measured uniform peak (the internal file LIVE-BYTES-PEAK.md section 3 "Results" and section 5 M6 / section 6
+(* LIVE_PEAK_PRESET: the measured uniform peak (the internal working note, not in this delivery, section 3 "Results" and section 5 M6 / section 6
    step 4: CALL_PEAK (MAXB) + DRVc = 6,694,176,884 + 1,607,467,005 = 8,301,643,889) rounded up with margin to
    10 ^ 10. What is proved here: CALL_PEAK MAXB + DRV_BYTES = 8,053,194,752 + 1,607,467,005 = 9,660,661,757
    <= 10 ^ 10 <= 2 ^ 34 = YG01.LIVE_MAX. *)
@@ -1584,7 +1584,7 @@ Proof.
   unfold CALL_PEAK, DRV_BYTES, LIVE_PEAK_PRESET, MAXB in *. lia.
 Qed.
 
-(* U4, the shape a Theorem Labs lane binds (the internal file LIVE-BYTES-PEAK.md section 6): at a keep site with He : nth_error .. i =
+(* U4, the shape a Theorem Labs lane binds (the internal working note, not in this delivery, section 6): at a keep site with He : nth_error .. i =
    Some (HMal r) or Some (HRe m r), the premise blocks_bytes S + r <= LIVE_MAX is this lemma at He. *)
 Theorem blocks_bytes_bound_preset :
   forall U (sm : list Z -> Z * Z) (x : list Z) (os : list (option nat * option nat * option nat))
@@ -1600,7 +1600,7 @@ Proof.
   assert (E : LIVE_MAX = 17179869184) by reflexivity. rewrite E. unfold LIVE_PEAK_PRESET in H. lia.
 Qed.
 
-(* ================================================================ ENTRY SUMS (row ENTRY-SUMS, h-pre-b2)
+(* ================================================================ ENTRY SUMS (row ENTRY-SUMS, a Theorem Labs lane)
    The texts take `blocks_bytes S + LIVE_<fn> args <= LIVE_MAX` at their ENTRY: the subtree's summed
    live room on top of what is live, not one request. This section turns the byte peak above into that form:
    - ev_req_nn: every event of the run asks a nonnegative request (PROVED from the model: chain_nn for the writer's

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    The cf twin of proofs/cgif/cgif_file_fuzzer/lib/CLdepotcgif.v at c5 (and of CLdepotcgifE.v's
    de_depot_cgif): StackDepotPut's contract at the walks' call sites, at the cf relation, from the unit's released
    depot contract.

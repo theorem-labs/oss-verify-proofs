@@ -4,9 +4,9 @@
    Each is the image walk generalised over a memory predicate (FCm0s.tfib_stack_malloc0_at_P,
    FCm1s.tfib_stack_malloc_at_x_P) at Pm := YAkMemnorm.memnorm tfibsegs. The walks' frame-step hypothesis is paid by
    YGcallMxmn.memnorm_frame_of at each of the four runner phases (fs_phase_to r_A, fs_phase C1 / C2 / C3); the probe
-   loop and the return keep the memory. The walks themselves do not Require YGcallMxmn (h-hpreset-7, 2026-10-29):
+   loop and the return keep the memory. The walks themselves do not Require YGcallMxmn (a Theorem Labs lane, 2026-10-29):
    only this leaf loads its closure, and this leaf calls no lia.
-   Arms (FrameMemnormPay's reading for h-hpreset-7, 2026-10-29 ~10:55Z): like FCiface's text, these contracts cover
+   Arms (FrameMemnormPay's reading for a Theorem Labs lane, 2026-10-29 ~10:55Z): like FCiface's text, these contracts cover
    only the fake-frame arm, under the premise apath (stack_malloc cid S) [] (PFake cid pos, S'). A caller learns that
    a0 is the frame address (so non-zero) only through YGcallSx.aj_stack_malloc_at_x or YGcallMxmn.aj_stack_malloc_at_xm,
    which discharge that premise from count_cid cid (frames S) < fs_frames cid at the caller's own entry state

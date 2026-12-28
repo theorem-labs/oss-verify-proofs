@@ -162,7 +162,7 @@ wfc_compl0 : Compl0 s;
    walk-dischargeable bound is live_sec(x) <= 3 * floor(N / 1026) + 9 + floor(Q / 64513), 13,367
    at N = 3 MiB and Q = 256 MiB (realizable worst case 8,771 with quarantine), so preset's
    instance takes cf_sec_live_max = 16,000: above 13,367 + 1 for the strict call premise, below
-   kPtrArrayEntriesPerCommit = 16,384 (cf_sec_live_commit), and below c-asan's placement limit
+   kPtrArrayEntriesPerCommit = 16,384 (cf_sec_live_commit), and below a Theorem Labs lane's placement limit
    80,953 at NOB = 2 ^ 29. Each other unit's instance records its own value against its own walk-provable
    count (an earlier note here quoted a figure for reply that was never an instance derivation).
    NOT maintained by the allocator alone: a secondary malloc appends an entry, so the
@@ -248,7 +248,7 @@ Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* The NAMED bounds. A walk discharges these by name; none is hidden inside the   *)
-(* record, which is what c-asan's placement lemma asked for.                      *)
+(* record, which is what a Theorem Labs lane's placement lemma asked for.                      *)
 Lemma mapped_bound_cf : forall U pp cc bb s c,
 WfP_cf U pp cc bb s -> 1 <= c <= 31 -> rg_mapped_user (reg s c) <= kFreeArrayOffset.
 Proof.

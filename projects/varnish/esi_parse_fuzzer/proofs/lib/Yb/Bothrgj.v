@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the conversions take the new AsanInit arguments, the main-entry facts read argv's strings and their slack at the top of the launch's block (with the launch premise), the 6144512-byte mapped stack below sp and the launch's argument layout, and the main-entry checks are stated of the main-entry states computed at each value of the run's CONFIG_RSEQ flag. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -44,9 +46,9 @@ Import ListNotations.
 Import AX2. Import AX2S. Import APC. Import AP. Import APS.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -191,7 +193,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd Require DA_Entry.
 Import ListNotations. Import AX2. Import APC. Import AP. Import APS.
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope Z_scope.
 
 (* [comment removed for export] *)
@@ -243,7 +245,7 @@ Import ListNotations.
 Import AX2. Import AX2S. Import APC. Import AP. Import APS.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -303,7 +305,7 @@ Section Entry.
   Lemma usp_facts : sp_window_lo <= usp /\ usp + entry_stack_span argv envp <= 2^47 /\ usp mod 16 = 0.
   Proof.
     pose proof Hsp as (H1 & H2 & H3). unfold entry_stack_fits, sp_window_hi in Hfit. unfold sp_window_lo in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia.
   Qed.
 
   Lemma argc_ge1 : (1 <= length argv)%nat.
@@ -471,7 +473,7 @@ Section Entry.
     - exact Ma0.
     - exact Ma1.
     - (* LPS 727298f3: sp to eight bytes past argv's strings, below the stack VMA's end *)
-      rewrite SN. unfold sp_window_lo. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      rewrite SN. unfold sp_window_lo. OSSVerify.Common.Lib.AndN.rsplit; lia.
     - rewrite PE, SN. unfold DA_Entry.e_L0. lia.
     - unfold DA_Entry.e_p1a, DA_Entry.e_argc. intros H2. rewrite PE, SN. unfold DA_Entry.e_L0, DA_Entry.e_L1.
       pose proof (tab_ge2 argv ltac:(lia)). lia.

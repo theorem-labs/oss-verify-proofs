@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -21,7 +23,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -40,8 +42,8 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stepobi.
@@ -78,7 +80,7 @@ Proof.
   assert (D2 : g_odr r = 2^64 - 1 \/ 6191744 <= g_odr r < 6191810).
   { destruct X as [X|X]; [left; apply Z.eqb_eq in X; exact X| right].
     apply andb_prop in X as [X9 X10]. apply Z.leb_le in X9. apply Z.ltb_lt in X10. lia. }
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  OSSVerify.Common.Lib.AndN.rsplit; try lia.
 Qed.
 
 Lemma g_has_odr_false : forall r, grec_ok r -> g_has_odr r = false -> g_odr r = 2^64 - 1.
@@ -237,10 +239,10 @@ Section Body2.
     azstep. if_cases K; zify_cond K.
     - apply evt_done. split; [| cbn [ms_mem]; assumption].
       unfold body2_post, next_pc. replace (k =? 1) with false by (symmetry; apply Z.eqb_neq; lia). unfold LOOP_HEAD.
-      hot_eexists_all. split; [reflexivity|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+      hot_eexists_all. split; [reflexivity|]. OSSVerify.Common.Lib.AndN.rsplit; assumption.
     - azstep. apply evt_done. split; [| cbn [ms_mem]; assumption].
       unfold body2_post, next_pc. replace (k =? 1) with true by (symmetry; apply Z.eqb_eq; lia). unfold LOOP_END.
-      hot_eexists_all. split; [reflexivity|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+      hot_eexists_all. split; [reflexivity|]. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 End Body2.
 
@@ -329,7 +331,7 @@ Lemma uconsts_transport : forall W m m', munch W m m' ->
   (forall A n, A + n <= 0x200000 -> disjoint_from W A n) -> uconsts m -> uconsts m'.
 Proof.
   (intros W m m' MU HD; (first [ intro dR_7; dand6 dR_7 as C1 C2 C3 C4 C5 C6 | intros (C1 & C2 & C3 & C4 & C5 & C6) ])). unfold uconsts.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; (eapply ro_cells_transport; [eassumption | exact MU | apply HD; cbn; lia]).
+  OSSVerify.Common.Lib.AndN.rsplit; (eapply ro_cells_transport; [eassumption | exact MU | apply HD; cbn; lia]).
 Qed.
 
 Lemma gshadows_transport : forall W m m' l bss, munch W m m' -> wmono rsegs m m' ->

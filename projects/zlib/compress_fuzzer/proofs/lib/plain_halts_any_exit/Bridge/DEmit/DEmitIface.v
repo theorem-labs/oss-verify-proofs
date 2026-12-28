@@ -6,7 +6,7 @@
     under the frozen statement (the tallies: [BrTally]; the flushes:
     [BrFlushBlock] on pair D22, [BrTrFlush.br_tr_flush_block]; all four are
     closed under the global context).  Frozen once published: a change goes
-    through the part C lead (PAIR-GROUPS.md).
+    through the part C lead (a working note, not in this delivery).
 
     Every statement has the shape of the proved pairs ([BrBits], [BrFlush]):
     the deflate relation [dst_rel] on entry plus named side conditions, then

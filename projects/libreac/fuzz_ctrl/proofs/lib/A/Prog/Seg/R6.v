@@ -1025,7 +1025,7 @@ Variable APIf : forall rc : RunCeil, ACw.AsanAllocAPI ACw.ASYMS AsanRTInv.RT.
 Context {SH : sink_head} {SK : sink_syms}.
 Variables ra empty : Z.
 Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
-(* The callee contract (plan-asan section 4 BAS), a Section Hypothesis as the brief prescribes. *)
+(* The callee contract (a working note, not in this delivery, section 4 BAS), a Section Hypothesis as the brief prescribes. *)
 Hypothesis BUILD : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_ctrl_build_as_c.reac_ctrl_build_as_contract.
 Local Notation API := (APIf rc).
 

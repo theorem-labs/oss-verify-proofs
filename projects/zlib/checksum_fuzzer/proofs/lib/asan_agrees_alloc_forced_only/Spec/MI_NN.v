@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 16 section lemmas. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc.
@@ -9,6 +11,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition okz (e : ev) (z : Z) : Prop :=
   match e with
   | EMmap _ _ _ flags => (Z.land flags MAP_FIXED =? 0) = false \/ is_err z = false
@@ -58,28 +62,29 @@ Section Walk.
 Context {R : Type} (P : R -> Prop).
 
 Lemma nn_queue h m st (k : mstate -> M R) bail : (forall st', nn P (k st')) -> nn P (queue h m st k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hk. unfold queue. apply nn_guard. apply nn_guard. destruct (get_head st h); apply Hk.
 Qed.
 
 Lemma nn_free_meta m st (k : mstate -> M R) bail : (forall st', nn P (k st')) -> nn P (free_meta m st k bail).
-Proof. intros Hk. unfold free_meta. apply nn_queue. exact Hk. Qed.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]). intros Hk. unfold free_meta. apply nn_queue. exact Hk. Qed.
 
 Lemma nn_activate_group m st (k : mstate -> Z -> M R) bail :
   (forall st' z, nn P (k st' z)) -> nn P (activate_group m st k bail).
-Proof. intros Hk. unfold activate_group. apply nn_guard. apply Hk. Qed.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]). intros Hk. unfold activate_group. apply nn_guard. apply Hk. Qed.
 
 Lemma nn_am_take st (k : mstate -> optr -> M R) bail :
   (forall st' m, nn P (k st' (Some m))) -> nn P (am_take st k bail).
-Proof. intros Hk. unfold am_take. destruct (c_avail_meta (ctx st)); [apply Hk| apply nn_undef]. Qed.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]). intros Hk. unfold am_take. destruct (c_avail_meta (ctx st)); [apply
+  Hk| apply nn_undef]. Qed.
 
 Lemma nn_am_carve st p (k : mstate -> optr -> M R) bail :
   (forall st' m, nn P (k st' (Some m))) -> nn P (am_carve st p k bail).
-Proof. intros Hk. unfold am_carve. apply nn_am_take. exact Hk. Qed.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]). intros Hk. unfold am_carve. apply nn_am_take. exact Hk. Qed.
 
 Lemma nn_am_finish st nu (k : mstate -> optr -> M R) bail :
   (forall st' m, nn P (k st' (Some m))) -> nn P (am_finish st nu k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hk. unfold am_finish. destruct (c_avail_meta_areas (ctx st)) as [p|]; [| apply nn_undef].
   match goal with |- nn P (if ?c then _ else _) => destruct c end; [| apply nn_am_carve; exact Hk].
   intros z Hz. cbn in Hz. subst z.
@@ -88,11 +93,11 @@ Proof.
 Qed.
 
 Lemma land_mapf : (Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0) = true.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma nn_am_after_brk st nu (k : mstate -> optr -> M R) bail :
   (forall st' m, nn P (k st' (Some m))) -> nn P (am_after_brk st nu k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hk. unfold am_after_brk. destruct (c_avail_meta_area_count (ctx st) =? 0); [| apply nn_am_finish; exact Hk].
   intros z Hz. cbn [okz] in Hz. rewrite land_mapf in Hz. destruct Hz as [Hz|Hz]; [discriminate|].
   destruct (negb _); [apply nn_bad_answer|]. rewrite Hz.
@@ -101,7 +106,7 @@ Qed.
 
 Lemma nn_alloc_meta st (k : mstate -> optr -> M R) bail :
   (forall st' m, nn P (k st' (Some m))) -> nn P (alloc_meta st k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hk. unfold alloc_meta.
   set (st0 := if c_init_done (ctx st) =? 0 then _ else _). clearbody st0.
   destruct (c_free_meta_head (ctx st0)); [apply Hk|].
@@ -122,11 +127,11 @@ Proof.
 Qed.
 
 Lemma nn_ta_fin st m mask (k : mstate -> Z -> M R) : (forall st' z, nn P (k st' z)) -> nn P (ta_fin st m mask k).
-Proof. intros Hk. unfold ta_fin. apply Hk. Qed.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]). intros Hk. unfold ta_fin. apply Hk. Qed.
 
 Lemma nn_try_avail sc st (k : mstate -> Z -> M R) bail :
   (forall st' z, nn P (k st' z)) -> nn P (try_avail sc st k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hk. unfold try_avail. destruct (active st sc) as [m|]; [| apply Hk].
   destruct (negb (m_avail (get_meta_rec st m) =? 0)); [apply nn_ta_fin; exact Hk|].
   match goal with |- nn P (match ?s with Some _ => _ | None => _ end) => destruct s as [[st1 m1]|] end.
@@ -138,12 +143,12 @@ Qed.
 
 Lemma nn_ag_tail lay st sc m p cnt ai (k : mstate -> optr -> M R) :
   (forall st', nn P (k st' (Some m))) -> nn P (ag_tail lay st sc m p cnt ai k).
-Proof. intros Hk. unfold ag_tail. apply Hk. Qed.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]). intros Hk. unfold ag_tail. apply Hk. Qed.
 
 Lemma nn_alloc_group lay (asr : mstate -> Z -> Z -> (mstate -> Z -> M R) -> M R -> M R) st sc req (k : mstate -> optr -> M R) bail :
   (forall st1 sc1 req1 (k1 : mstate -> Z -> M R) bail1, (forall st' idx, 0 <= idx -> nn P (k1 st' idx)) -> nn P (asr st1 sc1 req1 k1 bail1)) ->
   (forall st' m, nn P (k st' (Some m))) -> nn P (alloc_group R lay asr st sc req k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hasr Hk. unfold alloc_group. apply nn_alloc_meta. intros st1 m. cbv beta iota.
   match goal with |- nn P (if ?c then _ else _) => destruct c end.
   -
@@ -157,11 +162,11 @@ Proof.
 Qed.
 
 Lemma ctz32_nonneg first : 0 <= ctz32 first.
-Proof. unfold ctz32. apply Z.log2_nonneg. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold ctz32. apply Z.log2_nonneg. Qed.
 
 Lemma nn_alloc_slot lay fuel : forall st sc req (k : mstate -> Z -> M R) bail,
   (forall st' idx, 0 <= idx -> nn P (k st' idx)) -> nn P (alloc_slot lay fuel st sc req k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   induction fuel as [|f IH]; intros st sc req k bail Hk; cbn [alloc_slot]; [apply nn_undef|].
   apply nn_try_avail. intros st1 first. destruct (negb (first =? 0)); [apply Hk; apply ctz32_nonneg|].
   apply nn_alloc_group; [exact IH|]. intros st2 g. cbv beta iota. apply nn_queue. intros st4. apply Hk. lia.
@@ -169,7 +174,7 @@ Qed.
 
 Lemma nn_malloc_small_ctrl lay st n (k : mstate -> option (aptr * Z) -> M R) bail :
   (forall st' g idx, nn P (k st' (Some (g, idx)))) -> nn P (malloc_small_ctrl lay st n k bail).
-Proof.
+Proof using R P. ltac2:(PinC.pin_clear [@R; @P]).
   intros Hk. unfold malloc_small_ctrl.
   match goal with |- nn P (match ?g with Some _ => _ | None => _ end) => destruct g as [gp|] end.
   - destruct (negb _); [apply Hk|].

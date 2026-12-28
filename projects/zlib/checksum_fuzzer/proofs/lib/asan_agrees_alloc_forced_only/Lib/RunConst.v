@@ -1,12 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); the one copy of lk_ok (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ADepot.v) moved here; its other copies
+   are deleted. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Run StackLayout.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning InitMem.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Class runConstT : Type := RunConst {
   ATOP : Z;
   SECRET : Z;
@@ -55,3 +66,5 @@ Class runLaunchT : Type := RunLaunch {
 
 Definition run_launch_of (inp : ProcInput) (sp mbase : word) (draw : EntryDraw) : runLaunchT :=
   {| RL_la := launch_auxv inp sp mbase; RL_top := ed_top draw; RL_execfn := in_execfn inp; RL_gid := in_gid inp |}.
+
+Definition lk_ok (lk : Z -> Z) (N : Z) : Prop := forall i, 1 <= i <= N -> 0 <= lk i < i.

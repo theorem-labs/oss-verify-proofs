@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AB1l.v (donor image sha256 61768cf4739b), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB1l.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up nodes' CONFIG_RSEQ argument); internal commit ids in comments replaced by public commits or removed. *)
-(* Ported to libreac/fuzz_knock by c-libc-fmt (lane KnockA) from proofs/cgif/cgif_file_fuzzer/lib/A/AB1l.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; the donor states no image literal, so none is relocated (its image facts come from A/AB12, AB1h, AB1k and AB1p). *)
+(* Ported to libreac/fuzz_knock by a Theorem Labs lane (lane KnockA) from proofs/cgif/cgif_file_fuzzer/lib/A/AB1l.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; the donor states no image literal, so none is relocated (its image facts come from A/AB12, AB1h, AB1k and AB1p). *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.

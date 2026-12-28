@@ -1,19 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/MemSplit = our text + 's own edits to theories/Common/MemSplit.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 11 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
+(* AS/MemSplit: this library's text, with the edits that linux-process-semantics made to theories/Common/MemSplit.v *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec SeqExec StepTac StoreOk StreamSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmasAndSymbolicSteps_DrainSim StoreOk StreamSim.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StreamSim.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma wbytes_inside : forall bs m (a x : word),
   bv_unsigned a + Z.of_nat (length bs) <= 2^64 ->
   bv_unsigned a <= bv_unsigned x < bv_unsigned a + Z.of_nat (length bs) ->
@@ -194,14 +208,14 @@ Section CMem.
   Let csel := cmem sp0 mem0.
 
   Lemma stack_max_size_pos : 0 < stack_max_size.
-  Proof. rewrite stack_max_size_val. lia. Qed.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]). rewrite stack_max_size_val. lia. Qed.
 
 
   Lemma wbytes_cmem_win : forall J D (a : word) bs,
     win_lo sp0 <= bv_unsigned a ->
     bv_unsigned a + Z.of_nat (length bs) <= bv_unsigned sp0 ->
     wbytes (cmem sp0 mem0 J D) a bs = cmem sp0 mem0 (wbytes J a bs) D.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros J D a bs Hlo Hhi. unfold cmem.
     pose proof (u64_range sp0) as Hsp.
     rewrite (wbytes_select_r (fun x => bv_unsigned sp0 <=? bv_unsigned x) mem0
@@ -217,7 +231,7 @@ Section CMem.
   Lemma wbytes_cmem_data : forall J D (a : word) bs,
     bv_unsigned a + Z.of_nat (length bs) <= win_lo sp0 ->
     wbytes (cmem sp0 mem0 J D) a bs = cmem sp0 mem0 J (wbytes D a bs).
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros J D a bs Hhi. unfold cmem.
     pose proof (u64_range sp0) as Hsp. pose proof stack_max_size_pos.
     unfold win_lo in *.
@@ -236,7 +250,7 @@ Section CMem.
     bv_unsigned sp0 <= bv_unsigned a ->
     bv_unsigned a + Z.of_nat n <= 2^64 ->
     rdn segs (cmem sp0 mem0 J D) a n = rdn segs mem0 a n.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros segs J D a n Hlo Hnw. apply rdn_ext; [exact Hnw|].
     intros x Hx. unfold cmem. rewrite (proj2 (Z.leb_le _ _)) by lia. reflexivity.
   Qed.
@@ -245,7 +259,7 @@ Section CMem.
     win_lo sp0 <= bv_unsigned a ->
     bv_unsigned a + Z.of_nat n <= bv_unsigned sp0 ->
     rdn segs (cmem sp0 mem0 J D) a n = rdn segs J a n.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros segs J D a n Hlo Hhi. pose proof (u64_range sp0).
     apply rdn_ext; [lia|].
     intros x Hx. unfold cmem.
@@ -256,7 +270,7 @@ Section CMem.
   Lemma rdn_cmem_data : forall segs J D (a : word) n,
     bv_unsigned a + Z.of_nat n <= win_lo sp0 ->
     rdn segs (cmem sp0 mem0 J D) a n = rdn segs D a n.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros segs J D a n Hhi. pose proof (u64_range sp0). pose proof stack_max_size_pos.
     unfold win_lo in *.
     apply rdn_ext; [lia|].
@@ -267,18 +281,19 @@ Section CMem.
 
   Lemma cmem_at_above : forall J D (x : word),
     bv_unsigned sp0 <= bv_unsigned x -> cmem sp0 mem0 J D x = mem0 x.
-  Proof. intros. unfold cmem. rewrite (proj2 (Z.leb_le _ _)) by lia. reflexivity. Qed.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]). intros. unfold cmem. rewrite (proj2 (Z.leb_le _ _)) by
+    lia. reflexivity. Qed.
 
   Lemma cmem_at_win : forall J D (x : word),
     in_win sp0 x -> cmem sp0 mem0 J D x = J x.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros J D x [Hlo Hhi]. pose proof (win_lo_le_wok_lo sp0). unfold cmem.
     rewrite (proj2 (Z.leb_gt _ _)) by lia. rewrite (proj2 (Z.leb_le _ _)) by lia. reflexivity.
   Qed.
 
   Lemma cmem_at_data : forall J D (x : word),
     bv_unsigned x < win_lo sp0 -> cmem sp0 mem0 J D x = D x.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros J D x Hx. pose proof stack_max_size_pos. unfold cmem, win_lo in *.
     rewrite (proj2 (Z.leb_gt _ _)) by lia. rewrite (proj2 (Z.leb_gt _ _)) by lia. reflexivity.
   Qed.
@@ -289,7 +304,7 @@ Section CMem.
     wok_lo sp0 <= bv_unsigned a ->
     bv_unsigned a + Z.of_nat n <= bv_unsigned sp0 ->
     store_ok segs (cmem sp0 mem0 J D) a n = true.
-  Proof.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]).
     intros segs J D a n HJ Hlo Hhi. pose proof (u64_range sp0).
     pose proof (win_lo_le_wok_lo sp0).
     apply store_ok_of_all; [lia|].
@@ -302,7 +317,7 @@ Section CMem.
   Lemma store_ok_cmem_data : forall segs J D (a : word) n,
     wseg_ok segs a n = true ->
     store_ok segs (cmem sp0 mem0 J D) a n = true.
-  Proof. intros. apply store_ok_wseg. assumption. Qed.
+  Proof using sp0 mem0. ltac2:(PinC.pin_clear [@sp0; @mem0]). intros. apply store_ok_wseg. assumption. Qed.
 
 End CMem.
 

@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names and addresses changed; 1348 of its 1450 lines of code are new or changed and 1100 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment A1 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): the prologue 0x80edc-0x80f50 (plan-asan FP.1),
+(* Segment A1 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): the prologue 0x80edc-0x80f50 (a working note, not in this delivery, FP.1),
    from the slot pre Inv_ENTRY to the cut Inv_A80f54 (after the class-6 frame request at 0x80f50). The form's
    second exit Inv_A80f88 (the `beqz a2,0x80f5c` branch at 0x80f44, then the real-stack probe 0x80f68-0x80f84) is
    not reached: the switch word at UAR is 1 (RT's asan_cells).

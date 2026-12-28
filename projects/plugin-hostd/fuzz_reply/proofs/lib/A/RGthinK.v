@@ -1,4 +1,4 @@
-(* Modified by a Theorem Labs lane (ReallocPrimary.RealSegA), 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinK.v (sha256 84c6a42dadb9; internal record, reply A text, no relocation); no other change. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinK.v (sha256 84c6a42dadb9; internal record, reply A text, no relocation); no other change. *)
 (* fuzz_reply.asan (pinned sha256 42c58610e125e0b4...): the addresses of the realloc chain that the thin realloc
    segments run through, and the decode table of that code.
 
@@ -18,7 +18,7 @@
    pa_arm), YF78.v:553 composition, memcpy step YF67.v:156 c1_copy over YF63.v:33 tfx_memcpy, the NULL-return arm
    YF68.v:104 c_null, the call bridges YF6o / YF6p) relocated to fuzz_reply's image; template msgpack-c
    AsanW/ARealloc_x.v:205.  cgif_rgb's asan-ubsan bodies of the interceptor, asan_realloc and Reallocate are
-   instruction-for-instruction these, modulo pc-relative fields (cmpfunc, REALLOC-THIN-SEGMENTS.md (sha256 d8933f501ed8; internal record)). *)
+   instruction-for-instruction these, modulo pc-relative fields (cmpfunc, a working note, not in this delivery (sha256 d8933f501ed8; internal record)). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.

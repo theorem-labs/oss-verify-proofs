@@ -1,5 +1,5 @@
-(* omx-clap-core/fuzz_preset, Spec: P8's conclusion (h-hpreset-7's port of asan_halts / agrees, piece P8;
-   c-frame-alloc). No consumer allocation of the harness model returns NULL on a full class.
+(* omx-clap-core/fuzz_preset, Spec: P8's conclusion (a Theorem Labs lane's port of asan_halts / agrees, piece P8;
+   a Theorem Labs lane). No consumer allocation of the harness model returns NULL on a full class.
 
    preset_room: at every consumer allocation i of target_run's calls (PresetRun.hruns / hcons, any number of calls,
    any grants), an allocator state s whose live chunks are the model's live requests plus at most 3 of the driver's,

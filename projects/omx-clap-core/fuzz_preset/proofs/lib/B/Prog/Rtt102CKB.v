@@ -2098,7 +2098,7 @@ eapply (YSRrG.SRr'_bind SEGS YGcfRehidePost.RZ_cf).
         cidd posd HAR HLED Hfds ltac:(rewrite Fa; lia) ltac:(rewrite Fa; lia)
         ltac:(intros bk Hbk; exact (HincL _ (HDL _ Hbk))) (ri_doc D) ltac:(left; lia)) as Hz.
       lia. }
-    (* same's text is a PLAIN SRr (fpostm, its journal at wle): lifted into the R premise (the internal file WLE-CONTRACT.md recipe R5,
+    (* same's text is a PLAIN SRr (fpostm, its journal at wle): lifted into the R premise (the internal working note, not in this delivery recipe R5,
        YA0nH.SRr_SRr' and YCbqG.apost_base_x_R_lift at YA0nH.wle_wle') *)
     pose proof (TSAME fxc ly S Hp W regsT mem mdT ch1 (ri_doc D) back (ri_t D) (ri_t D) (ri_D D) Db Lamr peakr cntr
       SIZE_MAXZ (ri_ran D) (ri_most D) 0 HFP HSU T10 T11 HDT HBT ltac:(unfold DOC_D, PjGrammar.MAXD in *; lia) HF1 HF2

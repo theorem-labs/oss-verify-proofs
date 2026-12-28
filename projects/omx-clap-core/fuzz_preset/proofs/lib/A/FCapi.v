@@ -5,11 +5,11 @@
    instance's API record takes (YGcfNames.v: aa_stack_malloc_cf over `In cid cf_fs_classes`, preset's classes
    [0; 1; 3]; aa_set_shadow_f5_cf in cgif_rgb's YG0e.v:48 form at 0xf5). Stated over any ARx that satisfies
    fs_iface (FCiface.v); the instance instantiates ARx := ARcf segs B and proves fs_iface for it.
-   Classes and donors (the internal file RULE24-CONFIRM.md): class 0 = FCm0r/FCm0s (cgif_rgb YF9p/YF9q body, restated without
+   Classes and donors (the internal working note, not in this delivery): class 0 = FCm0r/FCm0s (cgif_rgb YF9p/YF9q body, restated without
    the size premise), class 1 = FCm1r/FCm1s (cgif_file AF0r/AF0s, identical body), class 3 = FCm3r/FCm3s
    (adapted from cgif_file AF0t/AF0u; bzip2's asan build has the identical body), release stub = FCf5 (cgif_rgb
    YF8u set_shadow_gen). Preset has no class 2. No image numeral appears in this file. *)
-(* Scope (c-asan, 2026-10-28 23:34Z): this is the fs_iface form, the statement of record for units whose allocator
+(* Scope (a Theorem Labs lane, 2026-10-28 23:34Z): this is the fs_iface form, the statement of record for units whose allocator
    invariant is NOT cgif's AR (preset's ARcf, fuzz_state's ARU) and for classes with no released cgif walk. A unit
    whose invariant IS cgif's AR should take the released AR-form walk (cgif_file A/AF0s.v, AF0u.v and their kin,
    relocated) and, if it needs this shape, obtain it through FCiface.fs_iface_AR plus

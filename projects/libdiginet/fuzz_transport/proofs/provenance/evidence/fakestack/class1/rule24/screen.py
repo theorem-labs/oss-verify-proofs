@@ -16,7 +16,7 @@ usage: HUB=<hub> AGENTS=<pipeline stores> LIBREAC_V190=<libreac v1.9.0 images> C
 import os, re, subprocess, sys, hashlib, yaml
 from elftools.elf.elffile import ELFFile
 HERE = os.path.dirname(os.path.abspath(__file__))
-# the released set the lookup read (ref.txt): origin/ossv/recipes at lookup time; every unit at projects/P/U/proofs/lib
+# the released set the lookup read (ref.txt): <branch> at lookup time; every unit at projects/P/U/proofs/lib
 E = os.environ
 HUB = E['HUB']; REF = open(os.path.join(HERE, 'ref.txt')).read().strip()[:12]
 CMP = os.path.join(HERE, '..', 'clscmp.py')

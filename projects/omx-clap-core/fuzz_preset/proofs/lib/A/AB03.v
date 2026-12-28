@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: generated for omx-clap-core/fuzz_preset's ASan image (ELF sha256 bff8519bbe3ea0e4, pinned bytes 1be0f53d96cb9d6c) by startup-a/tools/emit_states.py: the band join state is the meet of the two arms at PMerge 1, computed by the plan checker's own executor (collector probe ScProbe/SCP1, port-fm's SCC.v) on the generated plan A/AB05.v and printed. *)
+(* Modified by Theorem Labs, 2026-10: generated for omx-clap-core/fuzz_preset's ASan image (ELF sha256 bff8519bbe3ea0e4, pinned bytes 1be0f53d96cb9d6c) by startup-a/tools/emit_states.py: the band join state is the meet of the two arms at PMerge 1, computed by the plan checker's own executor (collector probe ScProbe/SCP1, a Theorem Labs lane's SCC.v) on the generated plan A/AB05.v and printed. *)
 (* Generator: tools/startup/emit_states.py sha256 5546d33a61b9d5558f815838b41c8ac5073d0d953a297f11bc5392ed3ce5236d; dump, the internal file jsdump.out sha256 e54b1fd3be2912e67b2b7b76a2ad1a1a7b002fdc43bb52520803e9fda66adf3e; image sha256 bff8519bbe3ea0e4d8edf35fa48015b5846960886633a77a5e9f86cb565bd590; probe ScProbe/SCP1.v sha256 7f695fadd95625850da589814e7a79593ad19d39ff6fdd7485deabc7ee121963; plan A/AB05.v sha256 ced2d7ae97dfd8fee74267aa377a504fb3d7d265321eeaa118e3d91bc536bc3c. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool.

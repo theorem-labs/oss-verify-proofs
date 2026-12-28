@@ -3,21 +3,21 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 425 of its 462 lines of code are new or changed and 499 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/AllocCut.v, with its module paths changed; 94 of its 156 lines of code are new or changed and 400 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 12 other modules in place of removed files with the same code; AllocBound and 48 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0s YK0i YM06 YM06_cf YP09 YM05 YK15 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO04.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO16 YL01 YK1j YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0d_cf YO03_cf YO0n_cf YH02 YN09 PlaceCap.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require YI04.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocSI AllocGS AllocFree AllocMalloc AllocRealloc.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocSlots.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocMallocPath AllocFreePath AllocBound.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocPack AllocPackRoom AllocPackFree AllocReallocOK.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocPackMalloc AllocPackCut.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract AllocCut AllocForm SlotAgree ZAllocator AllocCf.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocPackGSF AllocPackGSFm AllocPackMapB.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0s YK0i YM06 YM06_cf YP09 YM05 YK15
+  YM02 YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO04 YO16 YL01 YK1j YO10
+  YO0s YO0u YO15 YN03 YN2b YO0d_cf YO03_cf YO0n_cf PlaceCap.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YN33 YH02 YN09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YI04.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import AllocSI AllocGS AllocFree AllocMalloc AllocRealloc
+  AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocSlots AllocMallocPath AllocFreePath AllocBound AllocPack
+  AllocPackRoom AllocPackFree AllocReallocOK AllocPackMalloc Contract SlotAgree AllocPackGSF.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocPackCut AllocCut AllocForm ZAllocator AllocCf
+  AllocPackGSFm AllocPackMapB.
 Import ListNotations.
 Local Open Scope Z_scope.
 

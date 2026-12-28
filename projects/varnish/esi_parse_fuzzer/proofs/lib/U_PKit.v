@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -23,7 +25,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk.AllocSpec OSSVerify.Proo
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -59,7 +61,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     destruct WZ as [C WZ].
     destruct (Classical_Prop.classic (lo <= a < hi)) as [IN|NIN].
     - destruct C as [(p & n & L & NI & H1 & H2)|[[H1 H2]|[[H1 H2]|[H1 H2]]]].
-      + left. exists p, n. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia.
+      + left. exists p, n. OSSVerify.Common.Lib.AndN.rsplit; auto; lia.
       + right; left. lia.
       + right; right; left. lia.
       + right; right; right. lia.
@@ -298,7 +300,7 @@ Lemma vsb_apart3 : forall S x a b c, vsb_apart S x [a; b; c] ->
   S <> a /\ vb_buf x <> a /\ S <> b /\ vb_buf x <> b /\ S <> c /\ vb_buf x <> c.
 Proof.
   intros S x a b c H. destruct (H a ltac:(cbn; auto)) as [? ?]. destruct (H b ltac:(cbn; auto)) as [? ?].
-  destruct (H c ltac:(cbn; auto 8)) as [? ?]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  destruct (H c ltac:(cbn; auto 8)) as [? ?]. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 
 (* [comment removed for export] *)
@@ -333,7 +335,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     (first [ pose proof ((live_geom LayoutPU _ _ _ _ _ AINV LVB)) as dR_12; dand4 dR_12 as _ _ Blo _ | destruct (live_geom LayoutPU _ _ _ _ _ AINV LVB) as (_ & _ & Blo & _) ]).
     (first [ pose proof ((live_geom LayoutPU _ _ _ _ _ AINV WAL)) as dR_13; dand4 dR_13 as _ _ Wlo _ | destruct (live_geom LayoutPU _ _ _ _ _ AINV WAL) as (_ & _ & Wlo & _) ]).
     unfold oabuf, oibuf. cbn zeta.
-    split; [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; congruence|].
+    split; [OSSVerify.Common.Lib.AndN.rsplit; auto; congruence|].
     match goal with |- ?P /\ ?Q => cut (Q /\ P); [intros [X Y]; exact (conj Y X)|] end.
     destruct (x_va x) as [ya|]; destruct (x_vi x) as [yi|].
     - (first [ dand4 VA as ANZ AO _ AAP | destruct VA as (ANZ & AO & _ & AAP) ]). (first [ dand6 VI as INZ IO _ _ IAP IAP2 | destruct VI as (INZ & IO & _ & _ & IAP & IAP2) ]).
@@ -347,22 +349,22 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       destruct (IAP (pe_DATA E) ltac:(cbn; auto 6)) as [? ?]. destruct (IAP (pe_S E) ltac:(cbn; auto 8)) as [? ?].
       destruct (IAP (vb_buf (x_vv x)) ltac:(cbn; auto 10)) as [? ?].
       destruct (IAP2 (x_v x Fattr_vsb) ltac:(cbn; auto)) as [? ?]. destruct (IAP2 (vb_buf ya) ltac:(cbn; auto)) as [? ?].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try congruence; try lia.
+      OSSVerify.Common.Lib.AndN.rsplit; auto; try congruence; try lia.
     - (first [ dand4 VA as ANZ AO _ AAP | destruct VA as (ANZ & AO & _ & AAP) ]).
       (first [ pose proof (AO) as dR_19; dand6 dR_19 as _ _ LAS LAB ASB _ | pose proof AO as (_ & _ & LAS & LAB & ASB & _) ]).
       destruct (live_geom LayoutPU _ _ _ _ _ AINV LAS) as (_ & _ & ? & _). destruct (live_geom LayoutPU _ _ _ _ _ AINV LAB) as (_ & _ & ? & _).
       destruct (AAP (pe_VEP E) ltac:(cbn; auto)) as [? ?]. destruct (AAP (pe_wa E) ltac:(cbn; auto)) as [? ?].
       destruct (AAP (pe_DATA E) ltac:(cbn; auto 6)) as [? ?]. destruct (AAP (pe_S E) ltac:(cbn; auto 8)) as [? ?].
       destruct (AAP (vb_buf (x_vv x)) ltac:(cbn; auto 10)) as [? ?].
-      rewrite VI. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try congruence; try lia.
+      rewrite VI. OSSVerify.Common.Lib.AndN.rsplit; auto; try congruence; try lia.
     - (first [ dand6 VI as INZ IO _ _ IAP _ | destruct VI as (INZ & IO & _ & _ & IAP & _) ]).
       (first [ pose proof (IO) as dR_21; dand6 dR_21 as _ _ LIS LIB ISB _ | pose proof IO as (_ & _ & LIS & LIB & ISB & _) ]).
       destruct (live_geom LayoutPU _ _ _ _ _ AINV LIS) as (_ & _ & ? & _). destruct (live_geom LayoutPU _ _ _ _ _ AINV LIB) as (_ & _ & ? & _).
       destruct (IAP (pe_VEP E) ltac:(cbn; auto)) as [? ?]. destruct (IAP (pe_wa E) ltac:(cbn; auto)) as [? ?].
       destruct (IAP (pe_DATA E) ltac:(cbn; auto 6)) as [? ?]. destruct (IAP (pe_S E) ltac:(cbn; auto 8)) as [? ?].
       destruct (IAP (vb_buf (x_vv x)) ltac:(cbn; auto 10)) as [? ?].
-      rewrite VA. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try congruence; try lia.
-    - rewrite VA, VI. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; try congruence; try lia.
+      rewrite VA. OSSVerify.Common.Lib.AndN.rsplit; auto; try congruence; try lia.
+    - rewrite VA, VI. OSSVerify.Common.Lib.AndN.rsplit; auto; try congruence; try lia.
   Qed.
 End Seps.
 
@@ -609,7 +611,7 @@ Ltac pinv_close PE0 AINV MU WM WZ :=
   | |- _ Fstate = stU _ => match goal with S : _ Fstate = stU ?s, E : ?s = _ |- _ => rewrite S, E; reflexivity end
   | |- vep_obj _ _ _ _ _ _ _ => split; [assumption|]; split; [unfold vep_cells; psimp;
                                   try match goal with S : _ Fstate = stU _ |- _ => rewrite S end; assumption|]; split; assumption
-  | |- bool01 _ /\ _ => OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [assumption | left; reflexivity | right; reflexivity]
+  | |- bool01 _ /\ _ => OSSVerify.Common.Lib.AndN.rsplit; first [assumption | left; reflexivity | right; reflexivity]
   | |- (_ -> _ = 0) /\ (_ -> _) =>
       split; [ intros _; first [assumption | reflexivity | match goal with H : _ -> ?v = 0 |- ?v = 0 => apply H; discriminate end]
              | let X := fresh "X" in intros X; first [discriminate X | match goal with H : _ -> ?c |- ?c => apply H; reflexivity end] ]

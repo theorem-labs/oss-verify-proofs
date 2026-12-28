@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 206 of its 244 lines of code are new or changed and 415 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): segment S_MF_LONGP of its walk (LONG 0x86110 -> TAIL 0x86cf8;
-   the G2 walk owner's guide/MF-CUTS-A.md sections 2 and 4). The LONGP / KKNOCKP segment lane of the G2 walk owner's G2.
+   the G2 walk owner's working note, not in this delivery, sections 2 and 4). The LONGP / KKNOCKP segment lane of the G2 walk owner's G2.
    S_MF_LONGP is cut at LK_CALLP 0x861e4 (lib/A/Prog/m_file_s_long_d.v): lib/A/Prog/m_file_s_long_l.v proves LONG
    from LK_CALLPX (the blank skip 0x86110-0x86144 and its two exits, cur' = NULL when the first non-blank byte is
    '['); this file proves LK_CALLPX from TAIL and closes the segment:

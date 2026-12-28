@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module paths and module names changed; 584 of its 656 lines of code are new or changed and 856 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/CrsSeg_H1.v, with its numbers changed; 224 of its 709 lines of code are new or changed and 171 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* fuzz_preset, image A' (#102 pins): segment H3 of the walk of check_reject_clean_starved (row CR-H3, h-w6u-rep's
+(* fuzz_preset, image A' (#102 pins): segment H3 of the walk of check_reject_clean_starved (row CR-H3, a Theorem Labs lane's
    subagent CrsX3H3). Closing lemma crs_seg_H3 : the kit's crs_from_H3 (A' +1004 = 0x8254c .. +1092 = 0x825a4 = X3),
    from fuzz_alloc_count's text (HT_fuzz_alloc_count), the kit's transport record (HK : CrsKeep) and the continuation
    crs_from_X3. THE SEGMENT (the internal file crcs-Aprime.lst :252-273):
@@ -20,7 +20,7 @@
    (74-178, :191-381, :391-439), itself after lane CnoA102fA's
    lib/A/Prog/Cno102A_FA.v cfa_step and the cfa_hs_ steps.
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B,
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B,
    its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    INPUTS: pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml);
    listing lib/A/Listing_prog.v + lib/A/PAImg_prog.v (listings v3 of kit v2); the texts tfuzz_alloc_count_specX

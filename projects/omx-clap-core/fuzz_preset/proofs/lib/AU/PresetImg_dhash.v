@@ -8,7 +8,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YD2l.
 Open Scope Z_scope.
 
-(* dhash_img at reply B (the internal file REPLY-IMG-ROWS.md row img-dhash-B; the internal file CF-UNIT-HYPS.md:45). The cf layer takes the
+(* dhash_img at reply B (the internal working note, not in this delivery, row img-dhash-B; the internal working note, not in this delivery). The cf layer takes the
    depot hash field as the witness-only premise `forall t, as_dhash B t = <unit dhash> t` of depot_spec_a / depot_spec_d
    (cgif: YGcfInstF1Wcgif.v:131 / :135, with B := its instance). At reply B the instance is TfibB (lib/B/YD2l.v:15),
    whose field is `as_dhash := tfib_dhash` (lib/B/YD2l.v:33): the image-free hash of lib/Reusable/YF0p.v:14. So the

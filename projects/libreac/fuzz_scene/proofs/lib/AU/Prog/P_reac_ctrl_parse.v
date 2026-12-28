@@ -9,7 +9,7 @@
    The asan-ubsan twin of lib/A/Prog/P_reac_ctrl_parse.v. Ported from a Theorem Labs lane's
    proofs/libreac/fuzz_grant/lib/A/Prog/CtrlParseCut.v (lines 283-317): the listing
    modules are lib.AU.Prog's and their names changed; the core modules are lib.Reusable's except the image-specific
-   YCbq, which is lib.AU's (MERGE-GATES.md 6o); the text of A_ctrl_parseP, TPARSE_STK, tctrl_parse_post and
+   YCbq, which is lib.AU's (a working note, not in this delivery, 6o); the text of A_ctrl_parseP, TPARSE_STK, tctrl_parse_post and
    tctrl_parse_spec is the donor's. The UBSan checks need no premise the donor's statement does not have (below).
    Numbers: fuzz_scene.asan-ubsan, sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f
    (projects/libreac/fuzz_scene/harness.yaml); symbols and DWARF lines from

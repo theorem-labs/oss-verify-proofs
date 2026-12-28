@@ -426,7 +426,7 @@ End tick.
 
 (* Wf_cf with one user map of credit at Enqueue's call state: X = qx S0 k z tr is Deallocate's entry state S0 after
    its tick, the depot answer and the chunk's change (DGif0.v:73-79), none of which maps user memory, so the credit
-   WfP_cf_tick' gives at the ticked state is X's (the proof of CfF1's enq_tick_bounds_cf, as a WfP_cf field). *)
+   WfP_cf_tick' gives at the ticked state is X's (the proof of a Theorem Labs lane's enq_tick_bounds_cf, as a WfP_cf field). *)
 Lemma WfP_cf_qx : forall U S0 k z tr, Wf_cf U S0 -> Wf_cf U (DGif0.qx S0 k z tr) -> WfP_cf U 1 0 0 (DGif0.qx S0 k z tr).
 Proof.
 intros U S0 k z tr W0 WX. pose proof (WfP_cf_tick' U S0 W0) as WT.
@@ -766,7 +766,7 @@ Qed.
    hypotheses (cgif: AImg_cgif's im_tp := TFIB_TP, AGif2cgif.v:31, with TfibSyms' ts_tp, YF0m.v:294). *)
 Definition tp_img_t : Prop := as_tp B = im_tp.
 
-(* ---- WITNESS at Enqueue's miss arm inside Deallocate (cgif YFg6.v:272-279; the cf call state is CfF1):
+(* ---- WITNESS at Enqueue's miss arm inside Deallocate (cgif YFg6.v:272-279; the cf call state is a Theorem Labs lane):
    the hypotheses are exactly what enq_pre_cf (YGcfInstEnq.v:135-146) and its call
    segment give at the refill call, NO qtight among them (quar_n X = queued_n X + ck_n k there): ARX_cf (:136),
    batch_room_cf (:136), qloose (:145), X as Deallocate's ticked entry state qx S0 .. with Wf_cf S0 (:137), the miss

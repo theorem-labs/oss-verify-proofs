@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/FMsnprintfSvsni.v, with its numbers changed; 355 of its 467 lines of code are new or changed and 810 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The sprintf walk from the vsnprintf interceptor's return 0x49c44 to the sprintf interceptor's return: run C
    (RtFSprintfRun.v) to the check site 0x49c5c, the check site WRITE_RANGE (d, |T| + 1) (its interface spf_chk,
    proved in RtFSprintfChk*.v), and the two epilogues (run D over a fresh state). Generic in the FP state: the walk
@@ -23,7 +24,7 @@ YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YB1w YE20 YE2y.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI08.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtFSprintfTbl RtFSprintfRun RtFSprintfK RtFSprintfFF.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

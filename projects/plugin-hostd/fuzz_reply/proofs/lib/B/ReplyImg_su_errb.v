@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply). *)
-(* Pool row img-su-errb-B (REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), row img-su-errb-B; CF-UNIT-HYPS.md:156 (sha256 77b3f94c95d2; internal record)): the error-message-buffer object and
+(* Pool row img-su-errb-B (a working note, not in this delivery (sha256 a33a582e3ffd; internal record), row img-su-errb-B; a working note, not in this delivery (sha256 77b3f94c95d2; internal record)): the error-message-buffer object and
    the per-class exhausted bytes read 0 at the start, at plugin-hostd/fuzz_reply's asan-ubsan image (reply B).
    The B twin of row img-su-errb-A (a working branch, lib/A/ReplyImg_su_errb.v):
    the same statements over B's start-up certificate.  Proves no function (kind: start-up lemma).

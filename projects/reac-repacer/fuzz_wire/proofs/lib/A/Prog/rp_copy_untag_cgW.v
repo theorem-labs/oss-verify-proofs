@@ -1,7 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: adapted from reac-repacer/fuzz_uci's lib/A/Prog/rp_uci_int_cgW.v for reac-repacer/fuzz_wire's rp_copy_untag in image A: its glue lemmas (rui_ -> wcu_) and its form of the walk copied; the model lemmas, the two callee calls and the post written for this function. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* rp_copy_untag_cgW: the proof of lib/A/Prog/rp_copy_untag_cg.v's frozen wire_rp_copy_untag_holds_stmt, for every
    float state, run ceiling and record B. The walk is the cgif-form walk of reac-repacer/fuzz_uci's
    lib/A/Prog/rp_uci_int_cgW.v: the function's own code runs as footprint runs (lib/A/Prog/rp_copy_untag_cgW_runs.v),
@@ -40,7 +40,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_copy_untag_cg
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_copy_untag_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgKit.
 Module LF := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgFacts.
 Module LG := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgGlue.

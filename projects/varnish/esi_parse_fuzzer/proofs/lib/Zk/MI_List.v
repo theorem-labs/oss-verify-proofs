@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
@@ -236,7 +238,7 @@ Lemma data_of_eq r r' :
    /\ m_freeable r = m_freeable r' /\ m_sizeclass r = m_sizeclass r' /\ m_maplen r = m_maplen r').
 Proof.
   destruct r, r'; unfold data_of; cbn; split.
-  - intros H. inversion H. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - intros H. inversion H. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - intros (-> & -> & -> & -> & -> & -> & ->). reflexivity.
 Qed.
 
@@ -798,9 +800,9 @@ Proof.
         rewrite El1 in L0 |- *. rewrite <- app_assoc. cbn [app].
         apply (linked_app st' z l1 [g; a]). split; [exact L0|]. cbn.
         rewrite !QN', !QP, Pa.
-        repeat match goal with |- context [aptr_eqb ?u ?v] => destruct (aptr_eqb_spec u v) end; subst; try congruence; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence.
+        repeat match goal with |- context [aptr_eqb ?u ?v] => destruct (aptr_eqb_spec u v) end; subst; try congruence; OSSVerify.Common.Lib.AndN.rsplit; congruence.
       * rewrite fupd_ne by exact NE. apply EXT; [| apply (lo_dll _ _ LO)].
-        intros x Hx. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros ->.
+        intros x Hx. OSSVerify.Common.Lib.AndN.rsplit; intros ->.
         -- apply NE. eapply (lo_disj _ _ LO); [exact Hx| rewrite E; left; reflexivity].
         -- apply NE. eapply (lo_disj _ _ LO); [exact Hx| rewrite E; exact Zin].
         -- exact (Gn _ Hx).

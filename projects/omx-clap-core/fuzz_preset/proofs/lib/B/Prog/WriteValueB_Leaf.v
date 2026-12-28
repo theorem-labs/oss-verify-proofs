@@ -182,7 +182,7 @@ Hypothesis INDENT : tindent_specX (PI := prh_img_B) (PA := PA) B ARx SK CTX0.
    preset_head_wide, PALibB.exvi_eh_head): a high-memory user pointer is at least kHighMemBeg + 16, which
    YGcfStr.amem_range8 asks (cstr_ok) *)
 Hypothesis HW : prh_head_wide.
-(* callee text: the strlen wrapper (YGcallMxmn.astrlen_realizes_xrom, the engine's row, owner c-omx-alloc); its ONE
+(* callee text: the strlen wrapper (YGcallMxmn.astrlen_realizes_xrom, the engine's row, owner a Theorem Labs lane); its ONE
    use is aj_strlen_at_xrom in wv_leaf_num *)
 Hypothesis STRLEN : YGcallMxmn.astrlen_realizes_xrom SEGS B ARx pa_relro_lo pa_relro_hi (SIGMA AS___wrap_strlen).
 

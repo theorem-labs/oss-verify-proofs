@@ -53,7 +53,7 @@
      -> (internal path)
    - ELF sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd
    - compare: fuzz_ctrl.objdump.txt (a working note, not in this delivery), ctrl_lay_block 0x855f4 .. 0x85988
-   - FACTS of record (origin/regen/libreac-v190-on-338), PAU (internal path)
+   - FACTS of record (a working branch), PAU (internal path)
    - copied from ctrl_lay_block_F_5.v (not in this delivery) (a working branch) and ctrl_lay_block_F_6.v (not in this delivery)
      (a working branch), merged; the release from ctrl_lay_block.v ly_epi_side at
      a working branch. *)

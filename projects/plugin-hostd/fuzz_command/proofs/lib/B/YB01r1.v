@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made for LPS 727298f3 in place of the recorded hand-off states of AB01.v and the recorded join state of AB03.v: both computed in the build from the start-up run by check, per CONFIG_RSEQ flag, with Reusable/PlanRegen.v; the shape of A/AB01r.v; the computations of this unit's B/YB01r.v at CONFIG_RSEQ flag 1 (B/YB01r0.v holds flag 0), with the hand-off states collected arm by arm (B/YB01rb.v). *)
+(* Modified by Theorem Labs, 2026-12: CS_VIA_1, JS_1 and the first case split's arms moved to YB01r1s.v, and each arm's hand-off states to YB01r1a0.v to YB01r1a2.v; HSL_1 joins them in arm order, the value of HSL_arms 1 JS_1. *)
 (* The band join state and the hand-off states of the start-up run at CONFIG_RSEQ flag 1. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool.
@@ -15,6 +16,8 @@ Import ListNotations.
 Import AX2. Import APG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB01rb.
 Open Scope Z_scope.
-Definition CS_VIA_1 : acs := Eval vm_compute in cs_via 1.
-Definition JS_1 : acs := Eval vm_compute in js_of 1 CS_VIA_1.
-Definition HSL_1 : list (nat * acs) := Eval vm_compute in HSL_arms 1 JS_1.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Export YB01r1s.
+(* Each arm's states are a file of their own, so that the arms compile side by side. *)
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YB01r1a0 YB01r1a1 YB01r1a2.
+Definition HSL_1 : list (nat * acs) := Eval vm_compute in
+  YB01r1a0.HSL_1_0 ++ YB01r1a1.HSL_1_1 ++ YB01r1a2.HSL_1_2.

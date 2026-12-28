@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (a Theorem Labs lane's AFREE_CF at image B, the image rows of a Theorem Labs lane's ReplyDeallocPartsRh: rdr_FP_IZONE_ROM /
    rdr_FP_DSTAT / rdr_FP_DZONE_FP / rdr_FP_CONST): the four image premises of the generic cf layer's Deallocate post
    (lib/B/YGcfInstFreePost section 0) DISCHARGED at plugin-hostd / fuzz_reply's asan-ubsan image B: the image classes are
@@ -39,9 +40,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
 YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG03 YG0f YG0v YG0n YG0d YG0s YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YB13 DGgi AGif0reply CLdepot YFfl YFfy YD2l.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YB13 B.DGgi B.AGif0reply A.CLdepot B.YFfl B.YFfy B.YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstFreePost.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

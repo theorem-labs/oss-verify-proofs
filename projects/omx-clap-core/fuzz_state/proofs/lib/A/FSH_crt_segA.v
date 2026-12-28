@@ -34,14 +34,14 @@
      0x81b70 / 0x81b74 (magic 0x41b58abb, the description pointer 0x15880 - the self address a Theorem Labs lane's call graph
      records as the one non-jal edge - and the pc 0x81a9c), and the 60 shadow stores 0x81b80..0x81c74; then
      `jal preset_base64_encode` 0x81c80 with a0 = bd, a1 = |bs|.
-   Secondary patterns (shape only, no text copied): cgif origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/
+   Secondary patterns (shape only, no text copied): cgif a working branch proofs/cgif/cgif_file_fuzzer/lib/A/
    AChf.v:77 `pb_flushFrameX_A` and ACic.v:95 `pb_flushFrameX` for the grant and the backwards chain; a Theorem Labs lane's
    working branch lib/A/FSH_check_reject_clean_starved.v:305-406 (crcs_entry,
    crcs_seg0, crcs_sm_site) for the entry and segment-0 shape. A new file: no licence lines (internal).
    The function's rule-24 line (checker a Theorem Labs lane 04:26Z, crt-lane-head.md): proves function check_round_trip -
    PORTED from a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip.v:11
    (same fs.asan bytes; contract a_call_pre / a_call_post, not importable); reuse search origin/main
-   origin/ossv/recipes origin/ossv/candidates origin/release/pau-projects-recipes,
+   working branches,
    the delivered package and all 32,168 refs of ovpi (proof-index check_round_trip: 31 named, 92 by
    address, 86 related, 14 lemmas, none ASan; git grep -E '0x0*81a9c|0x0*81b9c' on the four refs = 0).
 

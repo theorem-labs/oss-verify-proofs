@@ -3,7 +3,7 @@
 (* Theorem Labs, 2026-10: the ARcf form of YImgShadowCover.v. ARmcf keeps cgif's zero-shadow field (amc_zshadow) and
    const field (amc_const) verbatim (YG0ncf.v:89-102), so the same reader lemma, shadow_vis_of_cover, gives the shadow
    map of an image range at ARcf from the cover check of the image's lists. img_shadow_vis_cf_of_cover is the
-   instance of h-mani-a8's Definition img_shadow_vis_cf (YGcfAmx2.v) for any image whose lists pass the check at
+   instance of a Theorem Labs lane's Definition img_shadow_vis_cf (YGcfAmx2.v) for any image whose lists pass the check at
    the image's own CfImg bounds cf_img_lo / cf_img_top. No address. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -32,7 +32,7 @@ intros segs B zs cs L H Hc Iz Ic ly S Hp W mem md a HAR Ha. destruct HAR as (M &
 exact (shadow_vis_of_cover B ly _ zs cs L H Hc Iz (Ic ly) (amc_zshadow _ _ _ _ _ M) (amc_const _ _ _ _ _ M) a Ha).
 Qed.
 
-(* h-mani-a8's statement (YGcfAmx2.v), at the image's own bounds cf_img_lo / cf_img_top. *)
+(* A Theorem Labs lane's statement (YGcfAmx2.v), at the image's own bounds cf_img_lo / cf_img_top. *)
 Theorem img_shadow_vis_cf_of_cover : forall segs B zs cs,
 img_shadow_cover zs cs cf_img_lo cf_img_top = true -> incl zs (as_zero_shadow B) -> (forall ly, incl cs (as_const B ly)) ->
 img_shadow_vis_cf segs B.

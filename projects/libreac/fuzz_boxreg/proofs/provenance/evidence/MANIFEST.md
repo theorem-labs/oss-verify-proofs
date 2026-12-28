@@ -14,7 +14,7 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | path | sha256 |
 |---|---|
 | `ab1w/AB1w.v` | `52e44e931fbe5e94170507678323db97c085cab3fea7fa66a8daa34b29f1a4cc` |
-| `ab1w/NOTES.md` | `0dbcffab2b608dd21e7b604d8bdecd61801b71f329bbebfadbce4b4e7755b820` |
+| `ab1w/NOTES.md` | `b16aab6f620551c12648fa2add4e948c2667fb3da6c34176d92b6904c5dbdcf4` |
 | `ab1w/README.md` | `c1f8cfe8b0d876349d4e0479dd635231775c8c695e0055e10d822a0d6f5cc0b7` |
 | `ab1w/RERUN-cmpkit-4bbd3a74be89.md` | `ca098cd559e768ab46b8f380ea20b25938ffd0b46f1b4036c6c1a06e07e5fb78` |
 | `ab1w/SHAPE-AUDIT-rows.tsv` | `b428ae5878ec7d89a77bd5a4a7a4277bded6886bb6d1a8cc8c57296cff89cc86` |
@@ -102,7 +102,7 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | `startup-B/scrub/YF0m.v.prev.diff` | `6115d9f19c3f48a948f78936dd994a518367a1163acac34cce2e4facb1e4752b` |
 | `startup-B/scrub/YF0m.v1base.prev.diff` | `c29765a53dafb2753aa6ca40e9444f85781dfee06c3f529171ae981d39b34188` |
 | `untime-removed.tsv` | `37d07549b26a1e8f424e55fb0009e1c1f88c288eb6fc23e67fa2cb18e8b1f03c` |
-| `yh03/4e9a57e74cac/README.md` | `5ce631c9eb357f60807012f5f99ea8a31adeae90a167f1464689a0e10acf61a1` |
+| `yh03/4e9a57e74cac/README.md` | `80af0748cac20b76472db1a852112dddc9aac787d7fd852d8eb215ced239d766` |
 | `yh03/4e9a57e74cac/b05e25845c37-vs-4e9a57e74cac.diff` | `90d64696117f9915d042b1b85f6074e1bb2a0f62aa2412798f01be1aac3cb924` |
 | `yh03/4e9a57e74cac/check-09f5eb289e5e.after.plain.err` | `92d08ab0257fc5790e455ef3455006bb55b717954df2053dd951df3823d86d7b` |
 | `yh03/4e9a57e74cac/check-09f5eb289e5e.after.ubsan.err` | `92d08ab0257fc5790e455ef3455006bb55b717954df2053dd951df3823d86d7b` |
@@ -118,7 +118,7 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | `yh03/4e9a57e74cac/check-ca63d81d7725.before.ubsan.err` | `46271dd55b85d1cab5566555f6729ce29730921d81c6ec55746f625382904de3` |
 | `yh03/4e9a57e74cac/regen-4e9a57e74cac.plain.err` | `08f3479ad40418ac614b1eeccacc51b9b794558b4ad6b4ed0a414574da58a941` |
 | `yh03/4e9a57e74cac/regen-4e9a57e74cac.ubsan.err` | `a3f587ae69d575180ff2b2cf838a0b5a655c3d65b85564e1c5740303bd9e47d6` |
-| `yh03/README.md` | `35fe2bc20711fca69728d85cc5ea2d36f0cf804be28be267f041783e0e63122e` |
+| `yh03/README.md` | `1a9459cbb4ce487fbb05cd376f2d622aff001e03a84c338539ead44c00718723` |
 | `yh03/check-e5d7cbda4e27.after.plain.err` | `98fa99b36e20b4c1db5f4ed70703f6c1e0801b1edbad8d9963168bc0e833090f` |
 | `yh03/check-e5d7cbda4e27.after.plain.grep-two-D.txt` | `b4f3f20c35775ccbe7501276c955ba8d8ac0406a3a16b009c651ac969e094b1d` |
 | `yh03/check-e5d7cbda4e27.after.ubsan.err` | `4238619122811411cd7a51c41e1373921c999169f7905f3173ceeb5246200b1c` |

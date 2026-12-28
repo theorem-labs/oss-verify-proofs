@@ -40,7 +40,7 @@ destruct (atok_cf_apath (malloc_cf n tr s) true (malloc_post_cf U s n) trc r
 exact H.
 Qed.
 
-(* The success case unfolded, the facts h-pre-b1's driver binds. *)
+(* The success case unfolded, the facts a Theorem Labs lane's driver binds. *)
 Corollary malloc_cf_apath_success : forall U s n tr trc p s',
 universe_ok U -> Wf_cf U s -> 0 <= n < cf_malloc_max -> blocks_bytes s + n <= LIVE_MAX -> admits U tr s ->
 Z.of_nat (length (st_sec_arr s)) < cf_sec_live_max -> ERRB_ROOM s -> batch_room_cf s ->

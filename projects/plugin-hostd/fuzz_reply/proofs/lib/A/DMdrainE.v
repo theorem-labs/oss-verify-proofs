@@ -6,7 +6,7 @@
    0x337ec), i.e. YFgj.free_hyps (YFgj.v:105-120) in full, from the facts DMiface.qview gives at Drain's entry
    (DMiface.v:76-108: the mutex bytes, both caches' headers, the batch cells, the two Quarantine constants, the
    thread header's presence) together with DMspec.drain_pre_cf's register and stack clauses and the two cache
-   byte bounds of QB (CfF2b's QB_cf).  With it DMseg_dme.segDEm / DMseg_dmn.segDNm apply at the shared instance.
+   byte bounds of QB (a Theorem Labs lane's QB_cf).  With it DMseg_dme.segDEm / DMseg_dmn.segDNm apply at the shared instance.
    rule 24: no function proved (kind: the seed of segments already walked, DMseg_dme.segDEm / DMseg_dmn.segDNm;
    the lane's reuse search is LOOKUP-B1-drain.txt (sha256 c6e48b676fd5; internal record), `proof-index MergeBatches Recycle
    QuarantineCallback_Recycle Drain` 2026-10-29T23:07:48Z exit 0, rule-24 check B1LookupCheck CONFIRM).

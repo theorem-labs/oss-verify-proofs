@@ -2,19 +2,20 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN23.v, with its module paths changed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN02 and 5 other modules in place of removed files with the same code; Reusable.R.Cfg and 19 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-YO0i YO0f YO0a YO0g YO0w YO0s YO0x YO0y YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YM06 YK0s YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0a YO0g YO0w YO0s YO0x YO0y YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YM06 YK0s YM02.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN03 YN02 YN2b YN2f YN0e
-YN1z YN2z YN1p YN1r YN1s YN1u.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YN02 YN2b YN2f.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN0e YN1z.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN2z.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN1p YN1r YN1s YN1u.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

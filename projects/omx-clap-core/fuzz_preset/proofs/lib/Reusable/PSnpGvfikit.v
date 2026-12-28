@@ -9,7 +9,7 @@
    (tfib_vprintf_icpt_A) is not used; stated as FMsnprintfGI's avfpi_realizes over FMsnprintfI's snk_frame. *)
 (* Modified by Theorem Labs, 2026-10: the image-free half of
    proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfGvfi.v for the snprintf chain restated over ARx (route (a),
-   c-omx-hpreset 10:51Z): only the items the four roots' closure (snp_ok / svsni_ok / svsn_ok / svfi_ok) reaches,
+   a Theorem Labs lane 10:51Z): only the items the four roots' closure (snp_ok / svsni_ok / svsn_ok / svfi_ok) reaches,
    vfi_facts (:43), ro_far, CS_REGS, regs_kept (:75-82), st_ok_first, ro_far_sound (:165-184), sv_atom, vfi_preserved
    (:207-222), with `tfibsegs` an implicit Section variable segs (no image numeral) and vfi_preserved citing
    st_ok_restrict_reg (the body of AF0x's st_ok_reg_denot). vfi_ro_low / vfi_ro_region_low (:185-206) moved the cells

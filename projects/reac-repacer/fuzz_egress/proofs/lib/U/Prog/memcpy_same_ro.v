@@ -4,11 +4,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require MemNorm RoAdapt.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require MemNorm RoAdapt.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import memcpy_same_c.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import memcpy_c.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import memcpy_same_ro_c memcpy_same.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import RoAdapt.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import RoAdapt.
 Import ListNotations.
 Open Scope bv_scope.
 

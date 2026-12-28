@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstHitPost.v (a working branch, file sha256 428dd92691d2), lane M's field round 3 on the cf layer of record (round6f), as A11; module paths changed only: 62 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The hit AR link over the cf relation: ARcf at the state a hit leaves (ImgBaseAG.st_final: the popped cache, the
    depot after the put, the new chunk), at the memory the hit walk returns.  The cf twin of
    cgif/cgif_file_fuzzer lib/AGj1.v (file sha256 28e323163a35; donor not released) (AR_transport, the g path) and cgif/cgif_file_fuzzer lib/AGjf.v (file sha256 03c747e676d4; donor not released) (the k path), as ONE transport over the chunk's redzone rz_size n

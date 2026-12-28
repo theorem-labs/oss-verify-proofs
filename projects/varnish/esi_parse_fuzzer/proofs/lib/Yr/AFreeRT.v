@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Classical_Prop.
 From stdpp Require Import gmap.
@@ -22,7 +24,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -127,7 +129,7 @@ Context {Clg : Ceiling}.
     (intros O0 O1 O2 VIC lo whi v0 v1 v2 OB VB HB; (first [ intro dR_3; dand7 dR_3 as F1 F2 F3 F4 F5 F6 F7 | intros (F1 & F2 & F3 & F4 & F5 & F6 & F7) ]); (first [ intro dR_4; dand5 dR_4 as R1 R2 R3 R5 R6 | intros (R1 & R2 & R3 & R5 & R6) ])).
     unfold frame_ok in *. replace (whi - (whi - lo)) with lo in * by lia.
     assert (HZN : forall a, heap_zone LPA a -> ~ in_image LPA a) by (intros a [_ NI]; exact NI).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - (* [comment removed for export] *)
       intros a Ha N0 N2 NW NE NV _. destruct (classic (O1 a)) as [O1a|N1].
       + destruct (F5 a Ha O1a) as [O0a|[Va|[V0 HZ]]]; [exact (False_ind _ (N0 O0a))| exact (False_ind _ (NV Va)) |].
@@ -164,7 +166,7 @@ Context {Clg : Ceiling}.
     mapped v2 lo (whi - lo) -> (forall a, O a -> a < lo) ->
     rstep O O lo whi v1 v2.
   Proof.
-    intros O lo whi v1 v2 AG M OB. unfold rstep. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    intros O lo whi v1 v2 AG M OB. unfold rstep. OSSVerify.Common.Lib.AndN.and_splits.
     - intros a Ha _ _ NW. exact (AG a Ha NW).
     - intros a Ha NI Hv. destruct (classic (lo <= a < whi)) as [W|NW].
       + right. pose proof (M (a - lo) ltac:(lia)) as X. replace (lo + (a - lo)) with a in X by lia. exact X.

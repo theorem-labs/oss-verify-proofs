@@ -824,7 +824,7 @@ Let BR := paj_branch (PI := PI).
 
 
 
-(* ==== route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the R twins of this section's journal-carrying blocks.  Each X_xR
+(* ==== route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the R twins of this section's journal-carrying blocks.  Each X_xR
    is X_x with the carriers and engine texts replaced by their R twins (R after the carrier's section
    variables), ajournal_gx_x -> ajournal_gx_xR .. R, ajournal_x -> ajournal_xR .. R and SRr SEGS -> SRrG SEGS R;
    the strict text is untouched.  Blocks that name no journal, no step relation and no carrier have no twin. ==== *)
@@ -1464,7 +1464,7 @@ Qed.
 
 End wR.
 
-(* commit (2): each strict lemma below is its R twin at R := wle (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0) *)
+(* commit (2): each strict lemma below is its R twin at R := wle (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0) *)
 Local Ltac wle_inst := first [ eassumption | intros ? ? H; exact H | intros ?; apply wle_refl
   | intros ? ? ? H1 H2; eapply wle_trans; [exact H1 | exact H2] ].
 

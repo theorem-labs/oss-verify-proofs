@@ -27,7 +27,7 @@
 
    The contract is stated here over an [asyms] record [B] of the image, as the unit's TFIB_T walk will take it:
    the kit's predicates are the allocator model's (lib/Reusable/YG0d.v), the image's segments are
-   lib/A/DecodeTFIB.v's [decodesegs0] / [decodesegsB0], and the Allocate contract the walk consumes is c-asan's
+   lib/A/DecodeTFIB.v's [decodesegs0] / [decodesegsB0], and the Allocate contract the walk consumes is a Theorem Labs lane's
    M1 (lib/Reusable/YGAlloc.v, the by-path copy of AllocG.v) at this image's Allocate pc, allocator instance and
    out-of-memory byte, with the call site's a2 = 8, a4 = 1 and a5 = 0.  The call
    rule is instantiated at this unit's own walk layer: YCbq.v:349 ajournal and YCbq.v:823 acall_kept, with the
@@ -43,7 +43,7 @@
    (The two calls just before it, 0x80c28 and 0x80c34, go to the malloc trampoline 0x51f64.)  In image B the one
    call site is 0x80de4, inside check_round_trip 0x80d54.
 
-   The seven runtime addresses of the table above were checked pair by pair with c-asan's port_addr_check.py
+   The seven runtime addresses of the table above were checked pair by pair with a Theorem Labs lane's port_addr_check.py
    (A against B): 8 SAME-SYMBOL, and one DIFFERENT-SYMBOL on the call site
    alone (check_round_trip + 0x84 against + 0x90), which is the harness-code difference just named, not a port
    error.

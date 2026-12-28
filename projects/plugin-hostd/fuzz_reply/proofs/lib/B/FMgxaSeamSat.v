@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSnpSeamReady.v, with its module paths and module names changed; 215 of its 368 lines of code are new or changed and 760 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/RT_pf_chain_sat.v, with its module paths, module names and addresses changed; 64 of its 245 lines of code are new or changed and 187 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamSat.v (a working branch); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 25 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamSat.table); by hand (numerals.py BY_HAND, reason in the table): 0x929a8 -> 0x96e80, 0x92f68 -> 0x973c8; names: record RT_IImgA -> ; A-core -> B-core (lib.B): AB1v->YB1v. *)
 (* SATISFIABILITY CONTROL for the GXA seam's READY (FMgxaSeam.v:317-328): seam_calls_ready (FMgxaSeamGuard.v:99) at
    fm's three readiness predicates FMgxa_mem.copy_ready, FMgxa_mem.set_ready and RT_gxa_strnlen.strn_ready holds at a
@@ -60,7 +61,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memcpyw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMupoison.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMupoison.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls_mem.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamGuard.
@@ -89,7 +90,7 @@ Module BMW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memcpyw.
 Module BSW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_strnlenw.
-Module FU := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMupoison.
+Module FU := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMupoison.
 Module FMM := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls_mem.
 Module RSN := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls.
 Module SG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamGuard.

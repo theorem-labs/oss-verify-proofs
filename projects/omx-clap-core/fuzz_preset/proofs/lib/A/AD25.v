@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD25.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD25.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -567,7 +567,7 @@ Qed.
 (* Theorem Labs, 2026-10-29 (lane CwRunqm): the regenerated AF0m.v Tfib_zero_shadow ends this range at 0x5dd540, not
    at IMG_TOP: the driver's own cells (0x5dd540 .. 0x5dd5e0) are no longer zero shadow. RS_LO / RS_HI (AD20.v:45-46,
    0x5cd510 .. 0x5dd510) are both below 0x5dd540, so every user below keeps its bound. *)
-(* Theorem Labs, 2026-10-29 (h-rw-gra-1, #102 relocation miss): the range starts at the asan_globals END of this image, 0xa77e0
+(* Theorem Labs, 2026-10-29 (a Theorem Labs lane, #102 relocation miss): the range starts at the asan_globals END of this image, 0xa77e0
    (A' twin bff8519bbe3e: asan_globals [0xa6920, 0xa77e0), .bss at 0xa7800); on the old pin the two coincided at 0xa7200, so the
    relocation moved the value as the .bss start. AF0m.v's Tfib_zero_shadow states (0xa77e0, 0x5dd540 - 0xa77e0). *)
 Lemma rs_zero_shadow : forall ly S W mem md, AR tfibsegs B ly S W mem md ->

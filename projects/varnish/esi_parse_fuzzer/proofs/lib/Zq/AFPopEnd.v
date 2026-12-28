@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -103,7 +105,7 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -111,7 +113,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@Q2; @Q5; @L1; @B3; @B1; @CE; @Q4; @B2; @R1; @H5; @H3; @CSR; @LJ; @SEP_tr; @Lt1; @B4; @Lt4; @Q6; @Lt2; @Q7; @SEP_ts; @Q10; @KL; @Q1; @Hi; @R6; @PU; @Hal; @P3; @Ha; @H1; @PN; @NEEDMAP; @X; @H; @U1; @F1; @Q9; @PF; @HI47; @D; @P6; @Hb; @CAP0; @P1; @P2; @Q3; @FAST; @LOSA; @S2; @AU1; @LK; @RBEq; @SAE; @CEILw; @H2; @SAHI; @CLO; @SOLO; @SOHI; @NR; @SEP_rn; @SEP_rf; @LL2; @PP3; @LL4; @LL1; @MR; @NOFIT; @R10; @PREF; @R8; @KS; @MXR; @PU4; @OLD; @L3; @NDE; @ER; @PHI; @PP6; @LBH; @L2; @RIE; @WL; @N0; @IHr; @H0; @QTB; @LENB; @LL3; @LL5; @LL6; @LL7; @AU2; @SPR; @PP1; @KB; @R9; @FIT; @U0; @Hj; @NEW; @EF; @KLz; @KLz__])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Ltac hot_lia_full := OSSVerify.Common.Lib.LiaSec.lia_sec.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 
@@ -327,14 +329,14 @@ Context {Clg : Ceiling}.
       unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes in SEP_tr, SEP_rn, SEP_rf.
       intros LW [->|[CI ->]]; (split; [apply sub_fp_all_inside; unfold free_cprefix_W, fk_Wi, fk_Wfo, fpop_Wq, fpop_Wfo; cbn [app]; rewrite ?CI; cbn [app];
                                          (lazymatch goal with |- all_inside ?W' _ => let WW := fresh "WW" in set (WW := W') end); cbn [all_inside];
-                                         OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; right;
+                                         OSSVerify.Common.Lib.AndN.and_splits; try exact I; right;
                                          (lazymatch goal with WW0 := _ : list (Z * Z) |- _ => clear - WW0 end);
                                          first [ inside_at 0%nat; lia | inside_at 1%nat; lia | inside_at 2%nat; lia | inside_at 3%nat; lia | inside_at 4%nat; lia | inside_at 5%nat; lia
                                                | inside_at 6%nat; lia | inside_at 7%nat; lia | inside_at 8%nat; lia | inside_at 9%nat; lia | inside_at 10%nat; lia | inside_at 11%nat; lia
                                                | inside_at 12%nat; lia | inside_at 13%nat; lia | inside_at 14%nat; lia | inside_at 15%nat; lia | inside_at 16%nat; lia | inside_at 17%nat; lia
                                                | inside_at 18%nat; lia | inside_at 19%nat; lia | inside_at 20%nat; lia | inside_at 21%nat; lia | inside_at 22%nat; lia | inside_at 23%nat; lia
                                                | inside_at 24%nat; lia | inside_at 25%nat; lia | inside_at 26%nat; lia | inside_at 27%nat; lia | inside_at 28%nat; lia | inside_at 29%nat; lia ]
-                                       | unfold free_cprefix_W; cbn [app disjoint_from]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+                                       | unfold free_cprefix_W; cbn [app disjoint_from]; OSSVerify.Common.Lib.AndN.and_splits; try exact I;
                                          first [ solve [clear - CE L1 L2 B1 B2 B3; lia] | solve [clear - P6 P3 B3; lia] | solve [clear - SEP_tr B3 Lt1 Lt2; lia]
                                                | solve [clear - B1 B3; lia] | solve [clear - SEP_rn B3; lia] | solve [clear - SEP_rf B3; lia] | solve [clear - S2 B1 B3; lia] ] ]). }
     destruct (a_cache_inited A) eqn:CI.
@@ -364,7 +366,7 @@ Context {Clg : Ceiling}.
       eapply rw_cells_transport; [exact LBC| exact MU| exact WM|]. subst bl qt.
       unfold free_cprefix_W. cbn [app disjoint_from cells_size csize Nat.add]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
       (first [ pose proof (PLIN) as dR_23; dand4 dR_23 as _ _ (S1 & S2 & S3) _ | pose proof PLIN as (_ & _ & (S1 & S2 & S3) & _) ]).
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - LL1 LL2 CE L1 L2; lia] | solve [clear - LL4 PP3; lia] | solve [clear - LL7; lia] | solve [clear - LL3; lia] | solve [clear - LL1; lia] | solve [clear - LL5; lia] | solve [clear - LL6; lia]
               | solve [clear - LL1 S2; lia] | solve [clear - LL1 LL2 B1 B3; lia] ].
     - (* [comment removed for export] *)
@@ -412,7 +414,7 @@ Context {Clg : Ceiling}.
   Tactic Notation "cv" constr(k) := split; [right; (let kn := lazymatch type of k with Z => eval cbv in (Z.to_nat k) | _ => k end in inside_at kn); lia|].
   Ltac sub_open := apply sub_fp_all_inside; unfold fk_Wi, fpop_Wq, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [app]; destruct (a_cache_inited A); (lazymatch goal with |- all_inside ?W' _ => let WW := fresh "WW" in set (WW := W') end); cbn [all_inside app].
   Ltac dj_tac := unfold fk_Wi, fpop_Wq, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [disjoint_from app]; try (destruct (a_cache_inited A));
-                 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; lia.
+                 OSSVerify.Common.Lib.AndN.and_splits; try exact I; lia.
 
   (* [comment removed for export] *)
   #[using="PREF CE SHORT EMP PRE key hi lo stkobj n0 p md m rac Clg"] Lemma pk_stackW : forall a b ums fam nc, sa - 1024 <= a -> b <= uG ->
@@ -449,7 +451,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((ref_sep A m md 7000 AI)) as dR_30; dand3 dR_30 as SEP_tr SEP_rs _ | pose proof (ref_sep A m md 7000 AI) as (SEP_tr & SEP_rs & _) ]).
     (first [ pose proof ((ref_ri A m md 7000 AI)) as dR_31; dand7 dR_31 as RIE RIL RIH RIAL SBAL _ _ | pose proof (ref_ri A m md 7000 AI) as (RIE & RIL & RIH & RIAL & SBAL & _ & _) ]).
     lin_open. unfold apart in *. unfold kHighMemBeg.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; try lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption; try lia.
     - cbn [cl_tp LPA]. rewrite unsigned_lit by lia. reflexivity.
     - unfold pa_tsd. lia.
     - unfold pa_tsd. lia.
@@ -477,7 +479,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof (CYw) as dR_36; dand4 dR_36 as MUw WMw MIw _ | pose proof CYw as (MUw & WMw & MIw & _) ]). (first [ dand7 RWw as RNF RMFA RAU R40 RMU RMM REX | destruct RWw as (RNF & RMFA & RAU & R40 & RMU & RMM & REX) ]).
     pose proof (pop_sA_map gp tp t0 t1 t2 a0 a5 a6 a7 t3 t4 t5 t6 F fc w (wz (p + -16)) s10 s11 sa lo thr 24 (max_count 24) sb ri nf au mu) as EV.
     unfold pop_sA_map_post in EV. cbv zeta in EV. rewrite !KS in EV. rewrite <- !EU in EV.
-    specialize (EV MIw STw LO SPH CR MXR THR RIR SBR SBAL NF ltac:(unfold kUserMap; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) ltac:(lia)
+    specialize (EV MIw STw LO SPH CR MXR THR RIR SBR SBAL NF ltac:(unfold kUserMap; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) ltac:(lia)
                    CSB CREL CPMH CPSC1 CPSC2 CCF1 CCF2 RNF RAU RMU RMM NOFIT).
     eapply evt_mono; [exact EV|]. (intros st; (first [ intro dR_100; dex10 dR_100 as t0' t1' t2' a6' t3' t4' t5' t6' scrM w'; dand7 dR_100 as -> MU WM MI' ST' FRP FRM | intro dR_100; dand17 dR_100 as t0' t1' t2' a6' t3' t4' t5' t6' scrM w' -> MU WM MI' ST' FRP FRM | intros (t0' & t1' & t2' & a6' & t3' & t4' & t5' & t6' & scrM & w' & -> & MU & WM & MI' & ST' & FRP & FRM) ])).
     (first [ pose proof ((pk_stackW (uG - 464) uG 0 0 0 ltac:(lia) ltac:(lia))) as dR_38; dand5 dR_38 as S1 S2 S3 S4 S5 | destruct (pk_stackW (uG - 464) uG 0 0 0 ltac:(lia) ltac:(lia)) as (S1 & S2 & S3 & S4 & S5) ]).
@@ -502,7 +504,7 @@ Context {Clg : Ceiling}.
     pose proof (ar_csr 24 CR) as CSR. unfold kUserMapSize, kFreeArrayMapSize, kFreeArraySize, kAuCap in *. change (2^18) with 262144 in *.
     assert (Q1 : au / size <= au / 32) by (apply Z.div_le_compat_l; hot_lia_full). assert (Q2 : 32 * (au / 32) <= au) by (apply Z.mul_div_le; hot_lia_full).
     assert (MUM : (mu + U) mod 262144 = 0) by (rewrite Z.add_mod, R4, U2 by lia; reflexivity).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; try hot_lia_full.   (* [comment removed for export] *)
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption; try hot_lia_full.   (* [comment removed for export] *)
   Qed.
   #[using="CR W0 AI SHORT EMP PRE key hi lo stkobj n0 p md m rac Clg"] Lemma Wle000 : sub_fp (Wi 0 0 0) (Wi U Fm N). Proof. (first [ pose proof (par_facts) as dR_43; dand6 dR_43 as (P1 & _) _ _ (P2 & _) (P3 & _) _ | pose proof par_facts as ((P1 & _) & _ & _ & (P2 & _) & (P3 & _) & _) ]). apply Wle; lia. Qed.
   #[using="CR W0 AI SHORT EMP PRE key hi lo stkobj n0 p md m rac Clg"] Lemma WleU00 : sub_fp (Wi U 0 0) (Wi U Fm N). Proof. (first [ pose proof (par_facts) as dR_44; dand6 dR_44 as (P1 & _) _ _ (P2 & _) (P3 & _) _ | pose proof par_facts as ((P1 & _) & _ & _ & (P2 & _) & (P3 & _) & _) ]). apply Wle; lia. Qed.
@@ -540,7 +542,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof (CYw) as dR_50; dand4 dR_50 as MUw WMw MIw _ | pose proof CYw as (MUw & WMw & MIw & _) ]). (first [ pose proof (RWw) as dR_51; dand7 dR_51 as RNF RMFA RAU R40 RMU RMM REX | pose proof RWw as (RNF & RMFA & RAU & R40 & RMU & RMM & REX) ]).
     pose proof (pop_sA_fit gp tp t0 t1 t2 a0 a5 a6 a7 t3 t4 t5 t6 F fc w (wz (p + -16)) s10 s11 sa lo thr 24 (max_count 24) sb ri nf au mu) as EV.
     unfold pop_sA_fit_post in EV. cbv zeta in EV. rewrite !KS in EV. rewrite !EN in EV. rewrite EM in EV.
-    specialize (EV MIw STw LO SPH CR MXR THR RIR SBR NF ltac:(unfold kUserMap; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) ltac:(lia) CSB RNF RAU RMU FIT).
+    specialize (EV MIw STw LO SPH CR MXR THR RIR SBR NF ltac:(unfold kUserMap; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) ltac:(lia) CSB RNF RAU RMU FIT).
     eapply evt_mono; [exact EV|]. (intros st; (first [ intro dR_101; dex3 dR_101 as a5' a6' w'; dand6 dR_101 as -> MU WM MI' ST' FRP | intro dR_101; dand9 dR_101 as a5' a6' w' -> MU WM MI' ST' FRP | intros (a5' & a6' & w' & -> & MU & WM & MI' & ST' & FRP) ])).
     (first [ pose proof ((pk_stackW (uG - 64) uG U 0 0 ltac:(lia) ltac:(lia))) as dR_52; dand5 dR_52 as S1 S2 S3 S4 S5 | destruct (pk_stackW (uG - 64) uG U 0 0 ltac:(lia) ltac:(lia)) as (S1 & S2 & S3 & S4 & S5) ]).
     lin_open.
@@ -586,7 +588,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof (CYw) as dR_58; dand4 dR_58 as MUw WMw MIw _ | pose proof CYw as (MUw & WMw & MIw & _) ]). (first [ pose proof (RWw) as dR_59; dand7 dR_59 as RNF RMFA RAU R40 RMU RMM REX | pose proof RWw as (RNF & RMFA & RAU & R40 & RMU & RMM & REX) ]).
     pose proof (pop_sB gp tp t0 t1 t2 a6 t3 t4 t5 t6 a0h F fc w s10 s11 sa lo thr 24 (max_count 24) sb ri nf au mu pa_tsd ctx scrM old mm72 mm80 statm) as EV.
     unfold pop_sB_post in EV. cbv zeta in EV. rewrite !KS in EV. rewrite <- !EU in EV. rewrite !EN in EV.
-    specialize (EV poison_ok thread_stats_ok MIw STw LO SPA SPH CR MXR THR THRA RIR SBR SBAL SEP_tr NF ltac:(unfold kUserMap; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) NOFIT ltac:(lia)
+    specialize (EV poison_ok thread_stats_ok MIw STw LO SPA SPH CR MXR THR THRA RIR SBR SBAL SEP_tr NF ltac:(unfold kUserMap; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) NOFIT ltac:(lia)
                    TPL TSDL PCo TC CCF144 RNF RAU RMU FRP FRM SHB TST STM).
     eapply evt_mono; [exact EV|].
     (intros st; (first [ intro dR_102; dex13 dR_102 as t0' t1' t2' a4' a5' a6' a7' t3' t4' t5' t6' statm' w'; dand12 dR_102 as -> MU WM MI' ST' FRP' RNF' RAU' RMU' SHU' TST' STM' | intro dR_102; dand25 dR_102 as t0' t1' t2' a4' a5' a6' a7' t3' t4' t5' t6' statm' w' -> MU WM MI' ST' FRP' RNF' RAU' RMU' SHU' TST' STM' | intros (t0' & t1' & t2' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & statm' & w' & -> & MU & WM & MI' & ST' & FRP' & RNF' & RAU' & RMU' & SHU' & TST' & STM') ])).
@@ -717,8 +719,8 @@ Context {Clg : Ceiling}.
     unfold pop_grow_post in EV. cbv zeta in EV. rewrite !KS in EV. change ((mu + U - au) / size) with N in EV.
     change (pop_sC_W sa 24 sb ri nf au (mu + U)) with pk_Wc in EV.
     replace (ret_pc (wz gfa_popret)) with (wz gfa_popret : word) in EV by (symmetry; apply ret_pc_even; [unfold gfa_popret; lia| reflexivity]).
-    specialize (EV MIw STw LO SPA SPH CR MXR THR RIR SBR SBAL SEP_rs NF ltac:(unfold kUserMap; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) ltac:(lia)
-                   ltac:(unfold kFreeArrayMapSize; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) LJ RNF RMFA (merge_RAU4 w _ _ RWw) (ex_intro (fun ex => rw_cells rsegs w (R + 68) [C1 ex]) _ REX) FRP FAJ FAST).
+    specialize (EV MIw STw LO SPA SPH CR MXR THR RIR SBR SBAL SEP_rs NF ltac:(unfold kUserMap; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) ltac:(lia)
+                   ltac:(unfold kFreeArrayMapSize; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) LJ RNF RMFA (merge_RAU4 w _ _ RWw) (ex_intro (fun ex => rw_cells rsegs w (R + 68) [C1 ex]) _ REX) FRP FAJ FAST).
     eapply evt_mono; [exact EV|].
     (intros st; (first [ intro dR_105; dex15 dR_105 as t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' w'; dand11 dR_105 as -> MU WM MI' ST' RNF' RMFA' RAU4' REX' FA' _ | intro dR_105; dand26 dR_105 as t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' w' -> MU WM MI' ST' RNF' RMFA' RAU4' REX' FA' _ | intros (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & w' & -> & MU & WM & MI' & ST' & RNF' & RMFA' & RAU4' & REX' & FA' & _) ])).
     (first [ dand5 pk_WC as SUB DF DR DL DS | destruct pk_WC as (SUB & DF & DR & DL & DS) ]). lin_open.
@@ -764,8 +766,8 @@ Context {Clg : Ceiling}.
     (first [ pose proof (CYw) as dR_76; dand4 dR_76 as MUw WMw MIw _ | pose proof CYw as (MUw & WMw & MIw & _) ]). (first [ pose proof (RWw) as dR_77; dand3 dR_77 as RNF RMFA _ | pose proof RWw as (RNF & RMFA & _) ]).
     pose proof (pop_sC_map gp tp t0 t1 t2 a4 a5 a6 a7 s6v t3 t4 t5 t6 F fc w s10 s11 sa lo thr 24 (max_count 24) sb ri nf au (mu + U) mfa (repeat (wz 0) (Z.to_nat N))) as EV.
     unfold pop_sC_map_post in EV. cbv zeta in EV. rewrite ?KS in EV. change ((mu + U - au) / size) with N in EV.
-    specialize (EV MIw STw LO SPH CR MXR THR RIR SBR SBAL NF ltac:(unfold kUserMap; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia)
-                   ltac:(unfold kFreeArrayMapSize; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) ltac:(apply repeat_length) CPMH CPSC1 CPSC2 CCF1 CCF2 RMFA NEEDMAP).
+    specialize (EV MIw STw LO SPH CR MXR THR RIR SBR SBAL NF ltac:(unfold kUserMap; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia)
+                   ltac:(unfold kFreeArrayMapSize; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) ltac:(apply repeat_length) CPMH CPSC1 CPSC2 CCF1 CCF2 RMFA NEEDMAP).
     eapply evt_mono; [exact EV|].
     (intros st; (first [ intro dR_106; dex11 dR_106 as t0' t1' t2' a6' t3' t4' t5' t6' scr2 scrM w'; dand7 dR_106 as -> MU WM MI' ST' FRE FRM | intro dR_106; dand18 dR_106 as t0' t1' t2' a6' t3' t4' t5' t6' scr2 scrM w' -> MU WM MI' ST' FRE FRM | intros (t0' & t1' & t2' & a6' & t3' & t4' & t5' & t6' & scr2 & scrM & w' & -> & MU & WM & MI' & ST' & FRE & FRM) ])).
     (first [ pose proof ((pk_stackW (uG - 512) (uG + -64) U 0 0 ltac:(lia) ltac:(lia))) as dR_78; dand5 dR_78 as S1 S2 S3 S4 S5 | destruct (pk_stackW (uG - 512) (uG + -64) U 0 0 ltac:(lia) ltac:(lia)) as (S1 & S2 & S3 & S4 & S5) ]). lin_open.
@@ -826,8 +828,8 @@ Context {Clg : Ceiling}.
     pose proof (pop_sD gp tp t0 t1 t2 a6 s6v t3 t4 t5 t6 a0h F fc w s10 s11 sa lo thr 24 (max_count 24) sb ri nf au (mu + U) mfa pa_tsd ctx scr2 scrM old junk mm72 mm80) as EV.
     unfold pop_grow_post in EV. cbv zeta in EV. rewrite ?KS in EV. change ((mu + U - au) / size) with N in EV.
     replace (ret_pc (wz gfa_popret)) with (wz gfa_popret : word) in EV by (symmetry; apply ret_pc_even; [unfold gfa_popret; lia| reflexivity]).
-    specialize (EV poison_ok thread_stats_ok MIw STw LO SPA SPH CR MXR THR RIR SBR SBAL SEP_tr SEP_rs SEP_ts NF ltac:(unfold kUserMap; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) ltac:(lia)
-                   ltac:(unfold kFreeArrayMapSize; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption || lia) LJ TPL TSDL PCo TC CCF144 RNF RMFA (merge_RAU4 w _ _ RWw)
+    specialize (EV poison_ok thread_stats_ok MIw STw LO SPA SPH CR MXR THR RIR SBR SBAL SEP_tr SEP_rs SEP_ts NF ltac:(unfold kUserMap; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) ltac:(lia)
+                   ltac:(unfold kFreeArrayMapSize; OSSVerify.Common.Lib.AndN.rsplit; assumption || lia) LJ TPL TSDL PCo TC CCF144 RNF RMFA (merge_RAU4 w _ _ RWw)
                    (ex_intro (fun ex => rw_cells rsegs w (R + 68) [C1 ex]) _ REX) FRP FRE FRM FAJ SHF TST).
     eapply evt_mono; [exact EV|].
     (intros st; (first [ intro dR_107; dex15 dR_107 as t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' w'; dand12 dR_107 as -> MU WM MI' ST' RNF' RMFA' RAU4' REX' FA' SHF' _ | intro dR_107; dand27 dR_107 as t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' w' -> MU WM MI' ST' RNF' RMFA' RAU4' REX' FA' SHF' _ | intros (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & w' & -> & MU & WM & MI' & ST' & RNF' & RMFA' & RAU4' & REX' & FA' & SHF' & _) ])).
@@ -896,7 +898,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.
@@ -904,11 +906,11 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -916,7 +918,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@H5; @B1; @R1; @L1; @Q2; @Q5; @B3; @B4; @H3; @CE; @B2; @Q4; @Q6; @Q3; @R6; @Hi; @X; @PU1; @Hal; @CSR; @RANGE; @U0; @H1; @H2; @Q1; @F0; @SEP_ts; @Lt1; @NEEDMAP; @Hz; @EF; @R10; @NU; @FEB; @Lt4; @PU; @PN2; @SHGEO; @U21; @X0; @NS; @SAE; @CEILw; @G4; @PF1; @Q10; @RBEq; @A1; @A5; @L; @L2; @S1; @S2; @D0; @R8; @G3; @Z64; @SPH; @Hx; @Q9; @LO; @K0'; @SAHI; @HI47; @CLO; @LOSA; @R2; @PU5; @Hu; @Hf; @NF; @NFS; @NE0; @ROOM; @G1; @G2; @E1; @M1; @E2; @E3; @M3; @S3; @S4; @FEQ; @NFx; @NFSx; @FAST; @NOFIT; @PU4; @PN1; @RIR; @SBR; @FIT])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Ltac hot_lia_full := OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 
@@ -1064,7 +1066,7 @@ Context {Clg : Ceiling}.
   Tactic Notation "cv" constr(k) := split; [right; (let kn := lazymatch type of k with Z => eval cbv in (Z.to_nat k) | _ => k end in inside_at kn); lia|].
   Ltac sub_open := apply sub_fp_all_inside; unfold fk_Wi, fpop_Wq, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [app]; destruct (a_cache_inited A); (lazymatch goal with |- all_inside ?W' _ => let WW := fresh "WW" in set (WW := W') end); cbn [all_inside app].
   Ltac dj_tac := unfold fk_Wi, fpop_Wq, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [disjoint_from app]; try (destruct (a_cache_inited A));
-                 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; lia.
+                 OSSVerify.Common.Lib.AndN.and_splits; try exact I; lia.
 
   (* [comment removed for export] *)
   (* [comment removed for export] *)
@@ -1539,30 +1541,30 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import ExN ExW.  
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require DietDL3.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents_hide.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sep_idents := OSSVerify.Common.Lib.DietDL3.DL.sep_idents_hide.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.lazy_rounds := Ltac2.Init.false.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.cheap_first := Ltac2.Init.false.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.lazy_rounds := Ltac2.Init.false.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.cheap_first := Ltac2.Init.false.
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
 #[local] Notation WF := (WF AL_pboth).
@@ -1714,7 +1716,7 @@ Context {Clg : Ceiling}.
     destruct P as ((P1 & P2 & P3 & P4) & (P5 & P6 & P7 & P8) & (S1 & S2 & S3) & ((N1 & N2 & N3 & N4) & N5 & N6 & N7) & ((F1 & F2 & F3 & F4) & F5 & F6 & F7) & ((C1 & C2 & C3) & C4 & C5 & C6));
     unfold kFreeArrayOffset in *;
     set (Sp := sh p) in *; set (Su := sh (rb + mu)) in *; set (Sf := sh (region_beg sb 24 + 3758096384 + mfa)) in *; set (u8 := U / 8) in *; set (f8 := Fm / 8) in *;
-    cbn [disjoint_from outside app]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I.
+    cbn [disjoint_from outside app]; OSSVerify.Common.Lib.AndN.and_splits; try exact I.
 
   #[using="AI SHORT EMP NQ HL PRE key hi lo stkobj md m spd rac Clg"] Lemma Wfo_ri : forall a l, ri <= a -> a + l <= ri + 4096 -> disjoint_from Wfo a l.
   Proof.
@@ -1824,7 +1826,7 @@ Context {Clg : Ceiling}.
   Tactic Notation "cv" integer(k) := split; [right; (do k right); left; lia|].
   Ltac sub_open := apply sub_fp_all_inside; unfold fk_Wi, fpop_Wq, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [all_inside inside app]; destruct (a_cache_inited A).
   Ltac dj_tac := unfold fk_Wi, fpop_Wq, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [disjoint_from app]; try (destruct (a_cache_inited A));
-                 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; lia.
+                 OSSVerify.Common.Lib.AndN.and_splits; try exact I; lia.
 
   #[using="CY5 GPK CL5 na ksc scr pad junk0 v5 CE SHORT EMP PRE key hi lo stkobj n0 p md m s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 spd rac"] Lemma R_visible : forall i, 0 <= i < 8 -> hidc HS (wz (R + i)) = false.
   Proof.
@@ -1880,7 +1882,7 @@ Context {Clg : Ceiling}.
       unfold fk_Wi, fpop_Wq.
       (first [ dand6 L as L1 L2 (T1 & T2 & T3 & T4) (B1 & B2 & B3 & B4 & B5) (Q1 & Q2 & Q3 & Q4 & Q5 & Q6 & Q7 & Q8 & Q9 & Q10) (H1 & H2 & H3 & H4 & H5) | destruct L as (L1 & L2 & (T1 & T2 & T3 & T4) & (B1 & B2 & B3 & B4 & B5) & (Q1 & Q2 & Q3 & Q4 & Q5 & Q6 & Q7 & Q8 & Q9 & Q10) & (H1 & H2 & H3 & H4 & H5)) ]).
       unfold kFreeArrayOffset in *. set (Su := sh (rb + mu)) in *; set (Sf := sh (region_beg sb 24 + 3758096384 + mfa)) in *; set (u8 := U / 8) in *; set (f8 := Fm / 8) in *.
-      cbn [disjoint_from]. destruct (a_cache_inited A); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      cbn [disjoint_from]. destruct (a_cache_inited A); OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Ha; lia] | solve [clear - Ha L1 B2 B3; lia] | solve [clear - Ha L1 B2 B4 Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10; lia]
               | solve [clear - Ha L1 T2; lia] | solve [clear - Ha L1 CE H1 H2 H3 H4 H5; lia] ].
     - apply (disjoint_outside _ a 1 a); [| lia]. apply Wfo_hi. lin_open. lia.
@@ -2159,7 +2161,7 @@ Context {Clg : Ceiling}.
     assert (Abr : apart b 8192 ri 4096) by (unfold apart; clear - BFA RIE; unfold free_array_of, kSpaceSize in *; lia).
     assert (DJbW : disjoint_from Wfo b 32).
     { (first [ pose proof (PLIN) as dR_31; dand4 dR_31 as (_ & _ & P3 & _) _ (S1 & S2 & S3) _ | pose proof PLIN as ((_ & _ & P3 & _) & _ & (S1 & S2 & S3) & _) ]). unfold fk_Wfo, fpop_Wfo. cbn [disjoint_from]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Abp P3; lia] | solve [clear - Abt; lia] | solve [clear - BLO; lia] | solve [clear - Abn; lia] | solve [clear - Abf; lia] | solve [clear - BLO S2; lia] ]. }
     (* [comment removed for export] *)
     unfold apart, AMallocA.apart in SEP_tr.
@@ -2206,11 +2208,11 @@ Context {Clg : Ceiling}.
       split.
       { intros x Hx. unfold free_chit_new0F_W, free_cprefix_W in Hx. cbn [app outside] in Hx.
         (first [ dand16 Hx as O1 O2 O3 O4 O5 O6 O7 O8 O9 O10 O11 O12 O13 O14 O15 _ | destruct Hx as (O1 & O2 & O3 & O4 & O5 & O6 & O7 & O8 & O9 & O10 & O11 & O12 & O13 & O14 & O15 & _) ]).
-        rewrite (MUc x); [| unfold free_ccore_new0F_W; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
+        rewrite (MUc x); [| unfold free_ccore_new0F_W; cbn [outside]; OSSVerify.Common.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
         rewrite AGRw by lia. unfold vh. symmetry. apply mhyb_out. apply in_fpb_false. unfold fk_Wfo, fpop_Wfo. cbn [outside].
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; assumption. }
+        OSSVerify.Common.Lib.AndN.and_splits; try exact I; assumption. }
       split; [exact (wmono_trans _ _ _ _ WMp5 WMc)|].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
 
     intros msr' md'' HQ HI'' SB'' CL''. change (ms_mem ms0) with (munrestrict (hidc HS) Mk v5).
     rewrite (unrestrict_ext (hidc HS) (munrestrict (hidc HS) Mk v5) (munrestrict (hidc HS) Mk vpF) msr') by (intros a Ha; unfold munrestrict; rewrite Ha; reflexivity).
@@ -2256,7 +2258,7 @@ Context {Clg : Ceiling}.
     assert (Abr : apart b 8192 ri 4096) by (unfold apart; clear - BFA RIE; unfold free_array_of, kSpaceSize in *; lia).
     assert (DJbW : disjoint_from Wfo b 32).
     { (first [ pose proof (PLIN) as dR_39; dand4 dR_39 as (_ & _ & P3 & _) _ (S1 & S2 & S3) _ | pose proof PLIN as ((_ & _ & P3 & _) & _ & (S1 & S2 & S3) & _) ]). unfold fk_Wfo, fpop_Wfo. cbn [disjoint_from]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Abp P3; lia] | solve [clear - Abt; lia] | solve [clear - BLO; lia] | solve [clear - Abn; lia] | solve [clear - Abf; lia] | solve [clear - BLO S2; lia] ]. }
     (* [comment removed for export] *)
     unfold apart, AMallocA.apart in SEP_tr.
@@ -2265,7 +2267,7 @@ Context {Clg : Ceiling}.
     pose proof (vp5_rw _ _ QC ltac:(apply Wfo_thr; cbn; lia) ltac:(apply DJR; cbn; lia)) as QC5'.
     assert (DJlW : disjoint_from Wfo lb 24).
     { (first [ pose proof (PLIN) as dR_40; dand4 dR_40 as (_ & _ & P3 & _) _ (S1 & S2 & S3) _ | pose proof PLIN as ((_ & _ & P3 & _) & _ & (S1 & S2 & S3) & _) ]). unfold fk_Wfo, fpop_Wfo. cbn [disjoint_from]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Alp P3; lia] | solve [clear - Alt; lia] | solve [clear - LBL; lia] | solve [clear - Aln; lia] | solve [clear - Alf; lia] | solve [clear - LBL S2; lia] ]. }
     pose proof (vp5_rw _ _ LB ltac:(exact DJlW) ltac:(apply DJR; unfold apart in Alr; cbn; lia)) as LB5.
     pose proof (vp5_rw _ _ BC ltac:(exact DJbW) ltac:(apply DJR; unfold apart in Abr; cbn; lia)) as BC5.
@@ -2309,11 +2311,11 @@ Context {Clg : Ceiling}.
       split.
       { intros x Hx. unfold free_chit_newfullF_W, free_cprefix_W in Hx. cbn [app outside] in Hx.
         repeat match type of Hx with _ /\ _ => let O := fresh "O" in destruct Hx as [O Hx] end.
-        rewrite (MUc x); [| unfold free_ccore_newfullF_W; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
+        rewrite (MUc x); [| unfold free_ccore_newfullF_W; cbn [outside]; OSSVerify.Common.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
         rewrite AGRw by lia. unfold vh. symmetry. apply mhyb_out. apply in_fpb_false. unfold fk_Wfo, fpop_Wfo. cbn [outside].
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; assumption. }
+        OSSVerify.Common.Lib.AndN.and_splits; try exact I; assumption. }
       split; [exact (wmono_trans _ _ _ _ WMp5 WMc)|].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
 
     intros msr' md'' HQ HI'' SB'' CL''. change (ms_mem ms0) with (munrestrict (hidc HS) Mk v5).
     rewrite (unrestrict_ext (hidc HS) (munrestrict (hidc HS) Mk v5) (munrestrict (hidc HS) Mk vpF) msr') by (intros a Ha; unfold munrestrict; rewrite Ha; reflexivity).
@@ -2367,7 +2369,7 @@ Context {Clg : Ceiling}.
     assert (Abr : apart b 8192 ri 4096) by (unfold apart; clear - BFA RIE; unfold free_array_of, kSpaceSize in *; lia).
     assert (DJbW : disjoint_from Wfo b 32).
     { (first [ pose proof (PLIN) as dR_47; dand4 dR_47 as (_ & _ & P3 & _) _ (S1 & S2 & S3) _ | pose proof PLIN as ((_ & _ & P3 & _) & _ & (S1 & S2 & S3) & _) ]). unfold fk_Wfo, fpop_Wfo. cbn [disjoint_from]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Abp P3; lia] | solve [clear - Abt; lia] | solve [clear - BLO; lia] | solve [clear - Abn; lia] | solve [clear - Abf; lia] | solve [clear - BLO S2; lia] ]. }
     (* [comment removed for export] *)
     unfold apart, AMallocA.apart in SEP_tr.
@@ -2414,11 +2416,11 @@ Context {Clg : Ceiling}.
       split.
       { intros x Hx. unfold free_chit_new0F_W, free_cprefix_W in Hx. cbn [app outside] in Hx.
         (first [ dand16 Hx as O1 O2 O3 O4 O5 O6 O7 O8 O9 O10 O11 O12 O13 O14 O15 _ | destruct Hx as (O1 & O2 & O3 & O4 & O5 & O6 & O7 & O8 & O9 & O10 & O11 & O12 & O13 & O14 & O15 & _) ]).
-        rewrite (MUc x); [| unfold free_ccore_new0F_W; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
+        rewrite (MUc x); [| unfold free_ccore_new0F_W; cbn [outside]; OSSVerify.Common.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
         rewrite AGRw by lia. unfold vh. symmetry. apply mhyb_out. apply in_fpb_false. unfold fk_Wfo, fpop_Wfo. cbn [outside].
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; assumption. }
+        OSSVerify.Common.Lib.AndN.and_splits; try exact I; assumption. }
       split; [exact (wmono_trans _ _ _ _ WMp5 WMc)|].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
 
     intros msr' md'' HQ HI'' SB'' CL''. change (ms_mem ms0) with (munrestrict (hidc HS) Mk v5).
     rewrite (unrestrict_ext (hidc HS) (munrestrict (hidc HS) Mk v5) (munrestrict (hidc HS) Mk vpF) msr') by (intros a Ha; unfold munrestrict; rewrite Ha; reflexivity).
@@ -2475,7 +2477,7 @@ Context {Clg : Ceiling}.
     assert (Abr : apart b 8192 ri 4096) by (unfold apart; clear - BFA RIE; unfold free_array_of, kSpaceSize in *; lia).
     assert (DJbW : disjoint_from Wfo b 32).
     { (first [ pose proof (PLIN) as dR_55; dand4 dR_55 as (_ & _ & P3 & _) _ (S1 & S2 & S3) _ | pose proof PLIN as ((_ & _ & P3 & _) & _ & (S1 & S2 & S3) & _) ]). unfold fk_Wfo, fpop_Wfo. cbn [disjoint_from]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Abp P3; lia] | solve [clear - Abt; lia] | solve [clear - BLO; lia] | solve [clear - Abn; lia] | solve [clear - Abf; lia] | solve [clear - BLO S2; lia] ]. }
     (* [comment removed for export] *)
     unfold apart, AMallocA.apart in SEP_tr.
@@ -2484,7 +2486,7 @@ Context {Clg : Ceiling}.
     pose proof (vp5_rw _ _ QC ltac:(apply Wfo_thr; cbn; lia) ltac:(apply DJR; cbn; lia)) as QC5'.
     assert (DJlW : disjoint_from Wfo lb 24).
     { (first [ pose proof (PLIN) as dR_56; dand4 dR_56 as (_ & _ & P3 & _) _ (S1 & S2 & S3) _ | pose proof PLIN as ((_ & _ & P3 & _) & _ & (S1 & S2 & S3) & _) ]). unfold fk_Wfo, fpop_Wfo. cbn [disjoint_from]. unfold apart, AMallocA.apart, kDepotNodesBlock, kStackStoreBlockBytes, kHighMemBeg in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+      OSSVerify.Common.Lib.AndN.and_splits; try exact I;
         first [ solve [clear - Alp P3; lia] | solve [clear - Alt; lia] | solve [clear - LBL; lia] | solve [clear - Aln; lia] | solve [clear - Alf; lia] | solve [clear - LBL S2; lia] ]. }
     pose proof (vp5_rw _ _ LB ltac:(exact DJlW) ltac:(apply DJR; unfold apart in Alr; cbn; lia)) as LB5.
     pose proof (vp5_rw _ _ BC ltac:(exact DJbW) ltac:(apply DJR; unfold apart in Abr; cbn; lia)) as BC5.
@@ -2528,11 +2530,11 @@ Context {Clg : Ceiling}.
       split.
       { intros x Hx. unfold free_chit_newfullF_W, free_cprefix_W in Hx. cbn [app outside] in Hx.
         repeat match type of Hx with _ /\ _ => let O := fresh "O" in destruct Hx as [O Hx] end.
-        rewrite (MUc x); [| unfold free_ccore_newfullF_W; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
+        rewrite (MUc x); [| unfold free_ccore_newfullF_W; cbn [outside]; OSSVerify.Common.Lib.AndN.and_splits; try exact I; first [assumption | lia]].
         rewrite AGRw by lia. unfold vh. symmetry. apply mhyb_out. apply in_fpb_false. unfold fk_Wfo, fpop_Wfo. cbn [outside].
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; assumption. }
+        OSSVerify.Common.Lib.AndN.and_splits; try exact I; assumption. }
       split; [exact (wmono_trans _ _ _ _ WMp5 WMc)|].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
 
     intros msr' md'' HQ HI'' SB'' CL''. change (ms_mem ms0) with (munrestrict (hidc HS) Mk v5).
     rewrite (unrestrict_ext (hidc HS) (munrestrict (hidc HS) Mk v5) (munrestrict (hidc HS) Mk vpF) msr') by (intros a Ha; unfold munrestrict; rewrite Ha; reflexivity).

@@ -1,22 +1,38 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: prun named by its module Malloc, which holds it now; lia's entry points first run
+   ZArithSel's hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused
+   section variables on 19 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free F_malloc_fast.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition smear (s : Z) : Z :=
   let m1 := Z.lor s (Z.shiftr s 1) in
@@ -28,10 +44,10 @@ Lemma fold_off_eq off slack :
   (if slack <? off then
      let x := Z.land off (smear slack) in if slack <? x then x - (slack + 1) else x
    else off).
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma smear_nonneg s : 0 <= s -> 0 <= smear s.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold smear.
   repeat (apply Z.lor_nonneg; split); repeat apply Z.shiftr_nonneg; repeat (apply Z.lor_nonneg; split);
     repeat apply Z.shiftr_nonneg; try lia; repeat (apply Z.lor_nonneg; split); try apply Z.shiftr_nonneg; try lia.
@@ -39,7 +55,7 @@ Proof.
 Qed.
 
 Lemma land_le_l a b : 0 <= a -> 0 <= b -> Z.land a b <= a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. rewrite <- (Z.lor_ldiff_and a b) at 2.
   assert (0 <= Z.ldiff a b) by (apply Z.ldiff_nonneg; lia).
   assert (0 <= Z.land a b) by (apply Z.land_nonneg; lia).
@@ -57,17 +73,17 @@ Definition fold_fn (s : Z) : bool := forallb (fold_fn1 s) (zseq 0 256).
 Definition fold_check : bool := forallb fold_fn (zseq 0 128).
 
 Lemma fold_check_true : forallb fold_fn (zseq 0 128) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). vm_compute. reflexivity. Qed.
 
 Lemma forallb_zseq (f : Z -> bool) a n x : forallb f (zseq a n) = true -> 0 <= a -> a <= x < a + n -> f x = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H Ha Hx. unfold zseq in H. rewrite forallb_forall in H. apply H.
   apply in_map_iff. exists (Z.to_nat x). split; [lia|]. apply in_seq. lia.
 Qed.
 
 Lemma fold_assert_ok off slack : 0 <= off < 256 -> 0 <= slack ->
   slack < Z.land off (smear slack) -> Z.land off (smear slack) - (slack + 1) <= slack.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ho Hs Hlt.
   pose proof (smear_nonneg slack Hs) as Sm.
   assert (UB : Z.land off (smear slack) <= off) by (apply land_le_l; lia).
@@ -81,7 +97,7 @@ Proof.
 Qed.
 
 Lemma fold_off_range off slack : 0 <= off < 256 -> 0 <= slack -> 0 <= fold_off off slack <= Z.max slack off /\ fold_off off slack < 256.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ho Hs. rewrite fold_off_eq. pose proof (smear_nonneg slack Hs) as Sm.
   assert (UB : Z.land off (smear slack) <= off) by (apply land_le_l; lia).
   assert (LB : 0 <= Z.land off (smear slack)) by (apply Z.land_nonneg; lia).
@@ -91,7 +107,7 @@ Proof.
 Qed.
 
 Lemma fold_off_le_slack off slack : 0 <= off < 256 -> 0 <= slack -> 0 <= fold_off off slack <= slack.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Ho Hs. rewrite fold_off_eq. pose proof (smear_nonneg slack Hs) as Sm.
   assert (UB : Z.land off (smear slack) <= off) by (apply land_le_l; lia).
   assert (LB : 0 <= Z.land off (smear slack)) by (apply Z.land_nonneg; lia).
@@ -101,7 +117,7 @@ Proof.
 Qed.
 
 Lemma land_126 y : Z.land y 126 = 2 * Z.land (Z.shiftr y 1) 63.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   apply Z.bits_inj'. intros i Hi. rewrite Z.land_spec.
   destruct (Z.eq_dec i 0) as [->|].
   - rewrite Z.testbit_even_0. change 126 with (2 * 63). rewrite Z.testbit_even_0. apply andb_false_r.
@@ -113,7 +129,7 @@ Qed.
 Lemma mword_sc last_idx freeable sc maplen :
   0 <= last_idx < 32 -> 0 <= freeable < 2 -> 0 <= sc < 64 -> 0 <= maplen ->
   Z.land (Z.shiftr (last_idx + 32 * freeable + 64 * sc + 4096 * maplen) 5) 126 = 2 * sc.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. rewrite land_126. rewrite Z.shiftr_shiftr, !Z.shiftr_div_pow2 by lia. change (2 ^ (5 + 1)) with 64.
   change 63 with (Z.ones 6). rewrite Z.land_ones by lia. change (2^6) with 64.
   replace ((last_idx + 32 * freeable + 64 * sc + 4096 * maplen) / 64) with (sc + 64 * maplen) by (Z.div_mod_to_equations; lia).
@@ -159,10 +175,10 @@ Ltac sdk :=
 
 Section CANSEC2. Context {rc : runConstT}.
 Lemma le1_wz v : 0 <= v < 256 -> le1 (wz v) = [b8 v].
-Proof. intros. cbn. rewrite (wz_unsigned v) by lia. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. cbn. rewrite (wz_unsigned v) by lia. reflexivity. Qed.
 
 Lemma le1_neg32 : le1 (Z_to_bv 64 (-32)) = [b8 224].
-Proof. cbn. f_equal. apply bv_eq. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). cbn. f_equal. apply bv_eq. vm_compute. reflexivity. Qed.
 
 Definition enframe_tail_mem (m : word -> option byte) (P E n k q : Z) : word -> option byte :=
   let m1 := write_to_mem m (wa (P - 2)) (le2 (wz q)) in
@@ -192,9 +208,9 @@ Definition rdv (o : O) (st : mstate) (q : aptr) : Z :=
   end.
 
 Lemma rd8_oracle {R} o st q (k : Z -> M R) : prun o (rd8 st q k) = prun o (k (rdv o st q)).
-Proof.
+Proof using O pans Hpans. ltac2:(PinC.pin_clear [@O; @pans; @Hpans]).
   unfold rd8, rdv. destruct (cell_read _ _) as [v|h]; [reflexivity|].
-  unfold MallocCtrl.prun. cbn [eruns psel].
+  unfold Malloc.prun. cbn [eruns psel].
   pose proof (Hpans o q (conc st q) h).
   replace (peek_answer_ok (pans o q (conc st q) h)) with true.
   2:{ symmetry. unfold peek_answer_ok. apply andb_true_intro; split; [apply Z.leb_le|apply Z.ltb_lt]; lia. }
@@ -203,20 +219,23 @@ Qed.
 
 Lemma rd16_oracle {R} o st q (k : Z -> M R) :
   prun o (rd16 st q k) = prun o (k (rdv o st q + 256 * rdv o st (aadd q 1))).
-Proof. unfold rd16. rewrite rd8_oracle, rd8_oracle. reflexivity. Qed.
+Proof using O pans Hpans. ltac2:(PinC.pin_clear [@O; @pans; @Hpans]). unfold rd16. rewrite rd8_oracle, rd8_oracle.
+  reflexivity. Qed.
 
 Lemma land_opp_pow2' k : 0 <= k -> Z.land (2 ^ k) (- 2 ^ k) = 2 ^ k.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Hk. apply Z.bits_inj'. intros i Hi. rewrite Z.land_spec, Z.bits_opp, Z.pow2_bits_eqb by lia.
   rewrite <- Z.ones_equiv, Z.testbit_ones by lia.
   destruct (Z.eqb_spec k i); cbn [andb]; [|reflexivity].
   subst. replace (i <? i) with false by (symmetry; apply Z.ltb_irrefl). destruct (0 <=? i); reflexivity.
 Qed.
 Lemma ctz32_pow2' k : 0 <= k -> ctz32 (2 ^ k) = k.
-Proof. intros. unfold ctz32, lowbit. rewrite land_opp_pow2' by lia. apply Z.log2_pow2. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold ctz32, lowbit. rewrite land_opp_pow2' by lia. apply Z.log2_pow2.
+  lia. Qed.
 
 Lemma get_meta_rec_upd_same st g f : get_meta_rec (upd_meta g f st) g = f (get_meta_rec st g).
-Proof. unfold get_meta_rec at 1. unfold upd_meta, put_meta. cbn. rewrite lookup_insert_eq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). unfold get_meta_rec at 1. unfold upd_meta, put_meta. cbn. rewrite
+  lookup_insert_eq. reflexivity. Qed.
 
 Lemma malloc_core_fast st n g k :
   let sc := size_to_class n in
@@ -224,7 +243,7 @@ Lemma malloc_core_fast st n g k :
   size_overflows n = false -> n < MMAP_THRESHOLD ->
   active st sc = Some g -> 0 < m_avail mr -> 0 <= k -> lowbit (m_avail mr) = 2 ^ k ->
   malloc_core full_lay st n = ret (upd_meta g (m_set_avail (m_avail mr - 2 ^ k)) st, Some (g, k)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros sc mr OV TH ACT AV K0 LB.
   unfold malloc_core. rewrite OV. replace (MMAP_THRESHOLD <=? n) with false by (symmetry; apply Z.leb_gt; lia).
   unfold malloc_small_ctrl. fold sc. rewrite ACT. rewrite ACT. fold mr. rewrite LB.
@@ -250,7 +269,7 @@ Lemma malloc_fast_model o st n g k :
   active st sc = Some g -> 0 < m_avail mr -> 0 <= k -> lowbit (m_avail mr) = 2 ^ k ->
   prun o (malloc st n) = SRet (o, (havoc (snd (enframe_at st2 g k n off)) n (fst (enframe_at st2 g k n off)),
                                    Some (snd (enframe_at st2 g k n off)))).
-Proof.
+Proof using O pans Hpans. ltac2:(PinC.pin_clear [@O; @pans; @Hpans]).
   intros sc st1 mr st2 stride slack p0 ctr b3 v16 off0 off OV TH ACT AV K0 LB.
   unfold malloc. fold st1.
   rewrite (malloc_core_fast st1 n g k OV TH ACT AV K0 LB). unfold Malloc.ret. rewrite sbind_ret_l.

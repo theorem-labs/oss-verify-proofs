@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 0 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, callee add-ons): location lemmas for the memnorm keeps of the cgif_file
-   Allocate / Deallocate callee walks (brief, the internal file CALLEE-BRIEF.md, measurement, the internal file callee-frames.md).
+   Allocate / Deallocate callee walks (brief, the internal working note, not in this delivery, measurement, the internal file callee-frames.md).
    rule 24: no function proved (kind: image / location lemmas).
 
    A callee walk's own writes have a window frame `mem' x = mem x` outside its window D; MemnormT.memnorm_frame turns

@@ -10,7 +10,7 @@
    (the engine has no R form of aj_strlen_at_xrom) under YA0nH.SRr_SRr'. THE LENGTH BOUND: the run's
    `(length rp_os <= 4)%nat` is the Section hypothesis HOS4 (pj_write's text and parse_noting's hull ask it). THE HULL:
    parse_noting's hull budget is paid from the run position (PresetHullPay.hull_budget_of_room_pos, the reading's events
-   an infix of round_trip, c4_hull_pn). Contract note: the re-hiding contract (the internal file WLE-CONTRACT.md, not in this tree). *)
+   an infix of round_trip, c4_hull_pn). Contract note: the re-hiding contract (the internal working note, not in this delivery, not in this tree). *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan
    d663f82d7f488d30, unstripped twin c90d4fa54d43160b), FREE-PIECES-102 Part 7a row T4: the segment
    W, N, O2, FF, X = B' entry + 0x2a4 -> + 0x348 (round_trip_rewrite inlined, fuzz_preset.c new:735-743).
@@ -41,7 +41,7 @@
    - rule 24: no released ASan proof of check_round_trip by name (the 13:37Z lookup: the released proofs are plain/ubsan
      only; re-checked 2026-10-31 12:14Z by name and by a recipes git grep). The row's address lookups are no evidence
      here (fuzz_preset's released builds carry no symbol table), so none is cited; written new. The census-1
-     cold/* sweep (15:56Z, a lane record (the internal file census-T4.out) sha256 61997a9902375ef2) found no
+     working-branch sweep (15:56Z, a lane record (the internal file census-T4.out) sha256 61997a9902375ef2) found no
      other walk of this segment.
    - kb round (on the A' head with the kb Glue): the glue's crt_live
      with its budget kb and its journal at a budget WS with wbudget [] kb WS, QF at the text's budget
@@ -535,7 +535,7 @@ Variables (ly : alayout) (S : astate) (Hp : list Z) (W : world SEGS) (regs : bvm
 #[local] Notation atWB := (@crt_at_W_B fx rc prh_img_B RL SK B_prog_listing PA B ARx rp_sm rp_x rp_os rp_i rp_H0
   ly S Hp W regs mem md doc t D Lam peak cnt most).
 
-(* READING THE GLUE RECORDS BY PROJECTION (the Records re-point, the internal file RECORDS-BRIEF.md): each reader poses every field of
+(* READING THE GLUE RECORDS BY PROJECTION (the Records re-point, the internal working note, not in this delivery): each reader poses every field of
    one Record under the names the old intro patterns used; the journal field (kb round) is destructed into its
    budget WS, the journal HJ at WS and the budget bound HBW (wbudget [] kb WS) *)
 Ltac cb4_rd_live HL WS HJ HBW HSD HPL HPB HAP HSV HFRM HSPF HCR HCH HMN :=
@@ -705,7 +705,7 @@ Hypothesis HWR0 : YCbqGwild.wild_room (as_universe B) [] (prh_wk F_check_round_t
 Hypothesis HOS4 : (length rp_os <= 4)%nat.
 (* SRC-CEIL -> alx_blocks_ceil8 (the walk's owner's ruling at 18:15Z; owner: the allocator engine): a live allocator
    block ends at least 8 below alloc_ceiling. The allocator engine's F21b (Qed at both instances, ARcf and cgif's AR;
-   the allocator engine's notes, the internal file FIELD-BATCH.md:134-137, not in this tree) lands as AR_laws_x's last field in the P''
+   the allocator engine's notes, the internal working note, not in this delivery, not in this tree) lands as AR_laws_x's last field in the P''
    engine landing; this hypothesis is then discharged by citation. It paid tparse_noting_specX's src_rd clause
    `text + |tb| + 8 <= alloc_ceiling` for pj_write's buffer (q - cf_head, cap + cf_head) at +0x2e8. At the landing cut
    src_rd asks `text + |tb| <= alloc_ceiling`, which the block bound of alx_blocks already gives, so
@@ -942,7 +942,7 @@ Qed.
 #[local] Notation TEB := (TE (L := B_prog_listing) (PA := PA)).
 #[local] Notation te_curB := (te_cur (L := B_prog_listing) (PA := PA)).
 (* ---- the shadow-store segment shape (X's re-poison): one region, the frame's shadow bytes 4 .. 22, no chunks
-   (the shadow speed-up, a Theorem Labs lane's internal file SHADOW-SPEEDUP.md: write window only, the address an atom) ---- *)
+   (the shadow speed-up, a Theorem Labs lane's internal working note, not in this delivery: write window only, the address an atom) ---- *)
 Definition cb4_ssSH (pc : Z) : sstate := mkSS pc cur_atoms
   [YP09.mkRegion (Some (xr 18)) 4 23 4 23 []] None (mkFacts [(xr 18, mkAF SHADOW_OFF (SHADOW_OFF + 2 ^ 44) 0)] [] []).
 Lemma cb4_SH_entry : forall (fxk : YK11.FPState) pc (Wc : world SEGS) memc rg F,

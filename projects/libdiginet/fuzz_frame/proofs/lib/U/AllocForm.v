@@ -6,17 +6,17 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/AllocCut.v, with its module paths changed; 178 of its 317 lines of code are new or changed and 323 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocForm.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK1j.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require YI04.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK1j.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YI04.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Mem.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract AllocSlots AllocCut AllocRealloc AllocReallocOK.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract AllocSlots. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocCut. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocRealloc AllocReallocOK.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.

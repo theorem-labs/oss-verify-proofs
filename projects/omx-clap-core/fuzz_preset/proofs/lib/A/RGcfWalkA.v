@@ -5,7 +5,7 @@
    wrap_realloc_null_walk_keep_cf_A, from the keep forms of the segment theorems), and the plain records, with the
    same statements as before, by YGcfReallocComposeKeep.wrap_realloc_walk_cf_of_keep /
    wrap_realloc_null_walk_cf_of_keep. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: A4's realloc records
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: A4's realloc records
    YGcfReallocCompose.wrap_realloc_walk_cf and wrap_realloc_null_walk_cf, and their keep forms
    YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf and wrap_realloc_null_walk_keep_cf, at image A
    (segs := tfibsegs, ci := CfImg_A, (al, atp, acf, atpD) := (8, 1, 1, 1), ARX := RGcfLaws.ARXqA B, K1 := RGcfK.K1A B,

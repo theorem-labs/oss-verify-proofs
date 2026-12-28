@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane B2, ASM rows; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane B2, ASM rows; a Theorem Labs lane).
    rule 24: no function proved here (instance discharge): this file takes the fs_iface-form contracts of
    __asan_stack_malloc_0 (lib/A/RT_asan_stack_malloc_0_x.v, a Theorem Labs lane) and
    __asan_stack_malloc_1 (lib/A/RT_asan_stack_malloc_1_x.v, lane B2) to fuzz_reply's top relation.
@@ -9,7 +9,7 @@
    exit 0, the frame note LOOKUP-ASM-stackmalloc.txt (sha256 531e6f2a43ce; internal record); rule-24 check
    AsmLookupCheck (sonic): SEND BACK for class 0 (already done, in flight, at fuzz_reply), CONFIRM for class 1.
 
-   The rows ASM0 / ASM1 (TOPX-HYPS.md (sha256 47b88854dcb3; internal record) table, rows ASM0 and ASM1) ask for
+   The rows ASM0 / ASM1 (a working note, not in this delivery (sha256 47b88854dcb3; internal record) table, rows ASM0 and ASM1) ask for
    `astack_malloc_pres_x segs TfibB ARX cid` at top_x's relation
      ARX := fun ly S Hp W mem md => ARcf (cp := CfParams_reply) segs TfibB ly S Hp W mem md /\ Hp = []
    (lib/A/W_LLVMFuzzerTestOneInput_top_x.v:88-89; segs = pa_segs PB_fr = tfibsegs by reflexivity, Rt/Bcmp.v:45).

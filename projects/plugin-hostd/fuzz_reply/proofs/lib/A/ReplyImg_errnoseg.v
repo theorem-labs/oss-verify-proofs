@@ -12,7 +12,7 @@
    Definition of the layer is copied here.
 
    The cf text, YGcfInstErrno.v:84-85 (lane F1, a working branch; the same text on a working branch;
-   set in this form, where it was :86-87, the line a Theorem Labs lane's CF-UNIT-HYPS.md:35 (sha256 77b3f94c95d2; internal record)
+   set in this form, where it was :86-87, the line a Theorem Labs lane's working note, not in this delivery (sha256 77b3f94c95d2; internal record)
    cites), in `Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
    Context {IM : AImg} {AG : AGImg} {DI : DImg}. ... Section b. Variable B : asyms. Hypothesis TS : im_syms B.`:
      Definition errno_seg_t : Prop :=

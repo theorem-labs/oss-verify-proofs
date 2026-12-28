@@ -9,7 +9,7 @@
    (sup_reply_code's contract at every FP state) and HB. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CheckRefusalClosed.v, with its module paths and module names changed; 14 of its 35 lines of code are new or changed and 21 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* The closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for verb_is's ASan+UBSan walk (lib/B/Prog/verb_is.v,
+(* The closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for verb_is's ASan+UBSan walk (lib/B/Prog/verb_is.v,
    tverb_is_spec_proof), the B twin of lib/A/Prog/VerbIsClosed.v (a working branch): the
    per-binary record hypothesis the walk names besides HB is discharged at the pinned image (lib/B/Prog/CmdImg.v's
    instance PB_cmd, whose segments are tfibsegs, and the sink head YE2k.tfib_sink_head): IMG is
@@ -40,7 +40,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIGMA := (@pa_sigma _ cmd_listing PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Theorem tverb_is_closed
   (STRCSPN : forall fx0 : YK11.FPState,

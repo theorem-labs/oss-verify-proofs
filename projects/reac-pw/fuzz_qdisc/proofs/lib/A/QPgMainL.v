@@ -4,7 +4,7 @@
    are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made for reac-pw/fuzz_qdisc image A from
    proofs/libreac/fuzz_knock/lib/A/APgMainL.v (the loop closure), with
-   its module paths changed (h-small-a3). rule 24 (reuse): no function is proved here; this file is the
+   its module paths changed (a Theorem Labs lane). rule 24 (reuse): no function is proved here; this file is the
    loop's induction and nothing else -- it adds no walk and no arithmetic.
 
    THE LOOP. The head is 0x7e710 and the body is

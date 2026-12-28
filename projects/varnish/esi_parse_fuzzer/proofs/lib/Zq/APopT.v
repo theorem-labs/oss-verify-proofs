@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -48,11 +50,11 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -60,7 +62,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@Q2; @Q5; @B5; @B1; @B3; @L1; @CE; @R1; @H5; @B4; @H3; @B2; @Q4; @Hi; @Q6; @CSR; @Q3; @R6; @F0; @RANGE; @Q1; @PU1; @Lt4; @Hal; @X; @U0; @H1; @H2; @Lt1; @SEP_ts; @NEEDMAP; @PN2; @Hz; @EF; @L; @Ha; @R10; @NU; @FEB; @SEP_tr; @PU; @FEQ; @SHGEO; @U21; @CLO; @Hu; @Hf; @X0; @NS; @CEIL; @G4; @PF1; @Q9; @NOFIT; @PU4; @D1; @PU5; @A1; @A5; @L2; @S1; @S2; @D0; @R8; @G3; @Z64; @Hx; @LO; @K0'; @NP; @NRQ; @LOSA; @SAHI; @HI47; @G; @R2; @NTL; @PN3; @CAP0; @PF3; @NF; @NFS; @NE0; @ROOM; @G1; @G2; @E1; @M1; @E2; @E3; @M3; @SPH; @S3; @S4; @NFx; @NFSx; @FAST; @PN1; @RIR; @SBR; @FIT])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Ltac hot_lia_full := OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 
@@ -167,7 +169,7 @@ Context {Clg : Ceiling}.
   Tactic Notation "cv" constr(k) := split; [right; (let kn := lazymatch type of k with Z => eval cbv in (Z.to_nat k) | _ => k end in inside_at kn); lia|].
   Ltac sub_open := apply sub_fp_all_inside; unfold pk_Wi, pop_Wi, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [app]; destruct (a_cache_inited A); (lazymatch goal with |- all_inside ?W' _ => let WW := fresh "WW" in set (WW := W') end); cbn [all_inside app].
   Ltac dj_tac := unfold pk_Wi, pop_Wi, free_array_of, kFreeArrayOffset, off_th_stats in *; cbn [disjoint_from app]; try (destruct (a_cache_inited A));
-                 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; lia.
+                 OSSVerify.Common.Lib.AndN.and_splits; try exact I; lia.
 
 
   (* [comment removed for export] *)

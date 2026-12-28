@@ -173,7 +173,7 @@ End cap.
 Section keep.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
-(* the meter (KF-COUNT, implicit): only fr_CAP_pro's text reads it *)
+(* the meter (a Theorem Labs lane, implicit): only fr_CAP_pro's text reads it *)
 Context {MT : ameter_ops}.
 (* B's call room, a Section variable as in lib/B/ReplyB3LS3.v; the instance takes YCfn_cf.CALL_ROOM_B *)
 Variable CALL_ROOM_B : Z.

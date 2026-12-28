@@ -1,17 +1,32 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 1 section lemma. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Read MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4
-  MI_WFree MI_WFree2 MI_WKill MI_WNtf MI_WNtf2 LB_Tables LB_Inv LB_Sum.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree Malloc MallocCtrl KInv
+  MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_ListsAndTreesAndMExt MallocngInvariant_MGeom MI_Ext2 MI_Shadow
+  MallocngStepsAndInvariant_Free MI_Pres3 MI_Pres4 MI_WFree2 MallocngSteps MI_WNtf2 LB_Tables LB_Inv LB_Sum.
+Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_ListsAndTreesAndMExt.MI_List
+  MallocngInvariant_MGeom.MI_Geom MallocngInvariant_ListsAndTreesAndMExt.MI_Ext MI_Ext2 MI_Shadow
+  MallocngStepsAndInvariant_Free.MI_Read MallocngInvariant_MGeom.MI_Pres1 MallocngInvariant_MGeom.MI_Pres2 MI_Pres3
+  MI_Pres4 MallocngStepsAndInvariant_Free.MI_WFree MI_WFree2 MallocngSteps.MI_WKill MallocngSteps.MI_WNtf MI_WNtf2
+  LB_Tables LB_Inv LB_Sum.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition geom (r : meta) : option aptr * Z * Z * Z := (m_mem r, m_sizeclass r, m_last_idx r, m_maplen r).
 
 Lemma geom_stride r r' : geom r' = geom r -> get_stride r' = get_stride r.
@@ -265,7 +280,9 @@ Theorem free_group_okQ :
           /\ len = round_up_pg (r_len r) /\ 0 < len
           /\ INVL (mkX idle zomb None (Some (fst base)) None) st' L BL LS'
     end.
-Proof.
+Proof using T f IHf dec1 dec2 D1 D2 idle zomb st L BL LS g bg ai i k bail INV Hg NL Hi ALL FUEL. ltac2:(PinC.pin_clear
+  [@T; @f; @IHf; @dec1; @dec2; @D1; @D2; @idle; @zomb; @st; @L; @BL; @LS; @g; @bg; @ai; @i; @k; @bail; @INV; @Hg; @NL;
+  @Hi; @ALL; @FUEL; @X]).
   pose proof INV as (IR & IA & IM & IL & IG & IS & ISH).
   assert (KSEC : forall U, s_secret (del_slots bg (get_stride (MR st g)) (m_last_idx (MR st g) + 1)
             (del_group bg (upd_ctx (fun c => set_usage_map U c) st))) = s_secret st) by (intros; reflexivity).

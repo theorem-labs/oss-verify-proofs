@@ -6,7 +6,7 @@
      check_parse_fields   0x1305c  addi sp, sp, -0x30 at 0x1305c; its callees bcmp, diginet_frame_is_keepalive
                                    (0x139d8) and diginet_mac_is_digidesign (0x13994) use no stack
      check_round_trip     0x131e4  addi sp, sp, -0x50 at 0x131e4; its callees: malloc and free (ALLOC_STACK of
-                                   U/Reusable/YO0d.v, the stack of call_pre), diginet_frame_build (0x13c44: addi
+                                   Reusable/YO0d.v, the stack of call_pre), diginet_frame_build (0x13c44: addi
                                    sp, sp, -0x60, and its callee diginet_body_check, 0x14028: addi sp, sp, -0x90;
                                    96 + 144 = 240), spec_build_frame (0x136a8: addi sp, sp, -0x60, callees memcpy
                                    and memset; 96); memcpy, memset and bcmp use no stack. ALLOC_STACK is the deepest.
@@ -14,7 +14,7 @@
                                    addi sp, sp, -0x20; its callee copy_strz, 0x13fc4, uses no stack) takes 32;
                                    memset and bcmp use no stack. *)
 From Stdlib Require Import ZArith.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0d.
 Local Open Scope Z_scope.
 
 Definition U_CPR_STACK : Z := 16.

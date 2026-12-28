@@ -347,7 +347,7 @@ destruct (Z_lt_le_dec a (p + req_size n)) as [Hlt | Hge].
   lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the walk at a world relation R.  ge_spec_x -> W_contract_xR.v's ge_spec_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the walk at a world relation R.  ge_spec_x -> W_contract_xR.v's ge_spec_xR
    (R right after ARx), at the address BASE + AF_fr_gesture_end; the callee spec sl_spec_x -> W_send_line_xR.v's
    sl_spec_xR (SL_R); ajournal_gx_x -> ajournal_gx_xR .. R; SRr SEGS -> SRrG SEGS R; the runs -> W_journal_x.v
    paj_run_x_xG / paj_run_to_x_xG; the strlen site -> W_sites_x.v aj_strlen_gx_at_xR (the strlen contract stays

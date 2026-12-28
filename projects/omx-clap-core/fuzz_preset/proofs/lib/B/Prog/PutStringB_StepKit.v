@@ -1,10 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: COPY (image-generic, statements and proofs unchanged) of h-hpreset-7's lib/A/Prog/PRW_StepKit.v (blob 0df3991c13f4), the one home of pa_slot_lt_ceil; copied because the lane may add only lib/B/Prog/PutStringB*.v files and the #102 base lacks it *)
-(* fuzz_preset, program part: the after-call step kit of the program walks, the ONE copy (WalkS7b of h-rw-pre-5;
+(* Theorem Labs, 2026-10: COPY (image-generic, statements and proofs unchanged) of a Theorem Labs lane's lib/A/Prog/PRW_StepKit.v (blob 0df3991c13f4), the one home of pa_slot_lt_ceil; copied because the lane may add only lib/B/Prog/PutStringB*.v files and the #102 base lacks it *)
+(* fuzz_preset, program part: the after-call step kit of the program walks, the ONE copy (WalkS7b of a Theorem Labs lane;
    every walk lane imports it). A PORT, not a re-authoring: the generic part of cgif's lib/A/AC8j.v
-   (origin/ossv/recipes, proofs/cgif/cgif_file_fuzzer/lib/A/AC8j.v) restated over preset's journal YCbqG.v ajournal_x
+   (a working branch, proofs/cgif/cgif_file_fuzzer/lib/A/AC8j.v) restated over preset's journal YCbqG.v ajournal_x
    (allocator relation ARx a parameter with its laws AR_laws_x, ghost head sets Hp / Hpc, program statics PST) and the
    call-kept form YGcallx.v acall_kept_x. Generic: in segs (any image), B, PST, ARx; no image class, no address, no
    image numeral.

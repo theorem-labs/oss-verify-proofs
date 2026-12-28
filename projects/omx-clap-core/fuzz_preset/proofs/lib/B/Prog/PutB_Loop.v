@@ -3,7 +3,7 @@
 (* Theorem Labs, 2026-10: fuzz_preset image B' (asan-ubsan #102 pin d663f82d7f48), the walk of put (lane PutB): THE
    GROW BLOCK'S HEAD AND DOUBLING LOOP (B' index 46 `bnez a1`, 47 `lui a1, 1`, 48 .. 50 `mv s6, a1; slli a1, a1, 1;
    bltu s6, a0`, exit at index 51). From cap (a1) and the need (a0): s6 = newcap cap need and a1 = 2 s6 at index 51,
-   memory and every other register kept. Port of h-rw-pre-5's A walk S7a_put.v put_loop_body / put_loop (A keeps the
+   memory and every other register kept. Port of a Theorem Labs lane's A walk S7a_put.v put_loop_body / put_loop (A keeps the
    need in a2; B' in a0). Numerals: indices are DERIVED (PutB_Base.PK); 4096 (WORD: `lui a1, 1`), 2 ^ 28, 2 ^ 29, 2 ^ 62,
    2 ^ 64 (DERIVED bounds), 64 (fuel: WriterSpec.newcap's). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

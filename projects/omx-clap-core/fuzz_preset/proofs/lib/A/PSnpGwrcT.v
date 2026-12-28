@@ -10,7 +10,7 @@
    (MEASURED: stops at the bltu, BC_LTU (~s2) s1) and its second run (MEASURED: from the not-taken side it reaches
    FMsnprintfGwrc's state r1_*_e1 / r2*_e1) are new and every later run is FMsnprintfGwrc's; theorem vsn_wr_check_srrUT. *)
 (* Modified by Theorem Labs, 2026-10: restated over the engine's generic ARx with the ghost list Hp fixed (route (a),
-   c-omx-hpreset 10:51Z) and re-pinned at preset image A (fuzz_preset.asan d83eb25d; symbols from its unstripped twin
+   a Theorem Labs lane 10:51Z) and re-pinned at preset image A (fuzz_preset.asan d83eb25d; symbols from its unstripped twin
    f0d2e8d4), proofs/omx-clap-core/fuzz_manifest/lib/A/
    FMsnprintfGwrcT.v, over lib/A/PSnpGwrc.v (the restated FMsnprintfGwrc.v). The same ARx changes as PSnpGwrc: Section
    f takes B, ARx, alx_frame, alx_stack, alx_const_cells and stk_bounds_x (the exact statement of the engine lemma
@@ -28,7 +28,7 @@
                                                   0x54758   0x55388 (= 349064)
    Not addresses, kept: SHADOW_OFF 2147450880, 2^47 - 1, 2147450879, the instruction words 472835 / 505731, the frame
    offsets 64 / 72. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by c-asan's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/A/PSnpGwrcT.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by a Theorem Labs lane's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/A/PSnpGwrcT.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
 (* Modified by Theorem Labs, 2026-10: the Zify flag reset is Local and follows the Require of PSnpGwrc (global_settings
    v10 439f8e3bd463: ESCAPES 0). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)

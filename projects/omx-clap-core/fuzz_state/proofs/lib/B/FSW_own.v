@@ -8,8 +8,8 @@
    proving own_spec of lib/B/FSH_Fn_alloc.v (statement a working branch: FP =
    FS_PSTAT_FP ++ [(b, b + 8)], exactly the 8 head bytes own writes; no CTX).
 
-   proves function own (B 0x82acc) (reuse search: proof-index on main / ossv/recipes /
-   ossv/candidates / release/pau-projects-recipes + lemma index over 11131 working branches + live
+   proves function own (B 0x82acc) (reuse search: proof-index on main / working branches
+   + lemma index over 11131 working branches + live
    working heads; by address on the four release refs / `proof-index fuzz_strdup fuzz_alloc_live fuzz_alloc_peak
    fuzz_alloc_peak_reset fuzz_alloc_fail own`, `git grep -l -i -e <addr> <ref> -- proofs/omx-clap-core/fuzz_state`).
    Result (a Theorem Labs lane, brief-B-walks.md): own: 0 files named for it, 0 by address; written new, porting ALLOC's A proof

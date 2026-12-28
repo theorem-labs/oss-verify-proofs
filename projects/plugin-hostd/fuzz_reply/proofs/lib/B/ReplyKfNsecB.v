@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfNsec.v, with its module paths changed; 1 line of the source is left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfNsec.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* KF-COUNT: the one definition of the secondary count of a request trace, shared by the per-trace count files
+(* A Theorem Labs lane: the one definition of the secondary count of a request trace, shared by the per-trace count files
    (ReplyKfTrB.v, ReplyKfTrRrB.v, ReplyKfTrRigB.v, ReplyKfTrSmB.v).  proves no function (kind: segment lemma).
    The image-B (asan-ubsan) twin of lib/A/ReplyKfNsec.v: the same text over lib/B/W_contract.v.
    - nsec_tr tr: the number of RMalloc n and RRealloc _ n _ events of tr with 64512 < n (a secondary request: ReplyCnt.v

@@ -12,7 +12,7 @@
    and frame[17] with the four known types (branches 0x84424, 0x84540/0x84548, 0x84568/0x84570,
    0x84590/0x84598). On a class-2 frame every comparison fails: the walk stores 13 at out + 0 (0x845f4)
    and jumps to the join 0x84448 (cut J). *)
-(* The UBSan guards on this path (a Theorem Labs lane's AU-CUTS.md G06-G13; each traps to unimp @0x84824), with f = s5 = atom 10:
+(* The UBSan guards on this path (a Theorem Labs lane's working note, not in this delivery G06-G13; each traps to unimp @0x84824), with f = s5 = atom 10:
    G06 bltu a1,s5 @0x84240 (a1 = -15), G07 bltu a0,s5 @0x84248 (a0 = -16), G08 bltu a2,s5 @0x842ac (a2 = -19),
    G09 beq a0,a2 @0x842f0 (a0 = f + 18, a2 = -1), G10 bltu a1,a5 @0x84338 (a1 = f + 21, a5 = 2),
    G11 bltu a5,a0 @0x8439c (a5 = -5, a0 = f + 18), G12 bltu a5,s5 @0x843e0 (a5 = -17), G13 bltu a2,s5 @0x843fc (a2 = -18).

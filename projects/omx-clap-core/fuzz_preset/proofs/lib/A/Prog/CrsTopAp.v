@@ -8,12 +8,12 @@
    the bound HB_took and the kit's transport record CrsKeep), and states what stays open as named premises.
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record
-   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A
+   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A
    or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
    Proof.v existed for check_reject_clean_starved). Written new.
    INPUTS.
    - Pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml).
-   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (h-verbs-1);
+   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (a Theorem Labs lane);
      entry 0x82160 = slot 736 (A_entry_check_reject_clean_starved).
    - The text tcheck_reject_clean_starved_specX in lib/A/PRH_FnCheck.v:1756-1858
      (no DW, the strtod model keyed, the wild room, the room counts,
@@ -28,7 +28,7 @@
      pj_parse's text is taken at every cursor set (HT_pj_parse), as CrsTopBp.v takes it.
    - THE INSTANCE: B := AD2l.TfibB (lib/A/AD2l.v blob eb321db7a357), PA := PI_prog_A, PI := prh_img_A,
      cp := CfParamsPreset.CfParams_preset (lib/A/CfParamsPreset.v), ARx := crs_ARx_Ap below = YGcallcf.v:212's ARxs at
-     TfibB (h-mani-a8's ARcf with the message buffer placed, xs_placed_cf), laws YGcallcf.AR_laws_x_xs of
+     TfibB (a Theorem Labs lane's ARcf with the message buffer placed, xs_placed_cf), laws YGcallcf.AR_laws_x_xs of
      YG0lawscf.AR_laws_ok_cf (YGcallcf.v blob 6d2b13c24437). fx, rc, ci, RL, SK stay Section variables (the text
      quantifies over them).
    - Image witnesses: lib/A/PALibA.v blob 88c72c8175cf (palib_A), lib/A/Prog/CrsWitAp.v blob 23fe6f23df62 (the use-after-
@@ -64,7 +64,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Ledger.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require WriterValue PjWriteHyp.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjTree PjGrammar PresetRoomPos PresetReqAt PresetRun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetLiveBounds.
-(* the live-set counts at a position of the run (h-pre-b1's leaf, lib/Spec/PresetRoomCounts.v blob 8a4dfa84e8be):
+(* the live-set counts at a position of the run (a Theorem Labs lane's leaf, lib/Spec/PresetRoomCounts.v blob 8a4dfa84e8be):
    the two class-24 bounds of W1 and Z *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetRoomCounts.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import Img0 Listing_prog PAImg_prog PRH_Base PRH_Img.
@@ -128,7 +128,7 @@ Context {SK : YI16.sink_head}.
 (* ======================================================================================================== *)
 (* ---- THE INSTANCE RELATION and its laws ---- *)
 
-(* YGcallcf.v:212 ARxs at TfibB: h-mani-a8's allocator relation ARcf with the error-message buffer placed *)
+(* YGcallcf.v:212 ARxs at TfibB: a Theorem Labs lane's allocator relation ARcf with the error-message buffer placed *)
 Definition crs_ARx_Ap : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop :=
   fun ly S Hp W mem md => YG0ncf.ARcf SEGS TA ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S.
 #[local] Notation ARA := crs_ARx_Ap.

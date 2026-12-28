@@ -22,7 +22,7 @@ Local Open Scope Z_scope.
 (* User-poisoned granules inside live chunks (fuzz/alloc.c poisons a 16-byte head in each block it gets from
    malloc). The donor's AR fixes every chunk granule's shadow byte to the allocator's value; ARU is AR of the memory
    read with the user-poisoned shadow bytes as 0, plus where those ranges are and that their shadow bytes read 0xf7.
-   ARU with no range is AR (ARU_nil). Design: design/POISON.md of port-fm. *)
+   ARU with no range is AR (ARU_nil). Design: design/POISON.md of a Theorem Labs lane. *)
 Section u. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.
 Variable B : asyms.

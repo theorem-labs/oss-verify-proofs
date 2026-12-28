@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (* New for reac-repacer/fuzz_uci: the walk of rp_uci_int (src/repace_conf.c:35-68) on the
    UBSan image, 0x13240, 98 instructions: the UBSan twin of lib/Prog/rp_uci_int.v at this image's values. It proves
    rp_uci_int_contract (lib/U/Prog/rp_uci_int_c.v): the result is lib/Spec/UciModel.v's rp_uci_int_m of the n reply
@@ -26,7 +27,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Exec Frame Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import rp_uci_int_c memchr_c memchr.
 Import ListNotations.
 Open Scope Z_scope.

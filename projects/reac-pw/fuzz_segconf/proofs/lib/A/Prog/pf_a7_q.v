@@ -63,7 +63,7 @@
                                                 reloaded into s3 at 0x88100 and 0x8832c)
       2  a7_sh_r     atom 33, [0, 144),         read-only, cell i holds SLit (pf_shb PF_SC_LINE i) (pf_fsh): the
                                                 frame's 144 shadow cells with buf in scope. Read-only, so a token
-                                                run keeps sh_static_ok (AWALK-FORM.md pitfall 3); A7 writes no
+                                                run keeps sh_static_ok (a working note, not in this delivery pitfall 3); A7 writes no
                                                 shadow byte.
       3  a7_buf_r bw atom 32, [0x40, 0x240),    buf (F + PF_O_BUF, 512 bytes), no chunk; writable iff bw = true
                                                 (A7 stores the NUL at 0x880bc; trim stores one inside its call).

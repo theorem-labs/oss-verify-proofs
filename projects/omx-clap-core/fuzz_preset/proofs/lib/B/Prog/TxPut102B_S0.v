@@ -8,7 +8,7 @@
 (* fuzz_preset lib/B, the #102 re-walk of tx_put on image B' (asan-ubsan pin d663f82d7f488d30): segment S0 of
    lib/B/Prog/TxPut102B_Base.v (tp_seg_S0): from tx_put's entry (B' 0x851d0) to the three cuts it reaches - END
    (+400, the FAILED AT ENTRY arm A0), FIT (+256, the buffer fits) and GROW (+180, it does not).
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    tp_seg_S0_ok : forall P, srr_inv_laws segs P -> tp_seg_S0 B SK CTX0 P. The walk: s0_entry (the symbolic entry
    state), the paj runs to the three cuts, every inline check of S0 discharged - the UBSan alignment trap of t
    (+60 `andi a0, a0, 7`, +64 `bnez -> +488 unimp`, not taken: prhtx_place's t mod 8 = 0, atom 10's af_al2 3), the

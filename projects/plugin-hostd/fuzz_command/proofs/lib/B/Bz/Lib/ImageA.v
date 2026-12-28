@@ -1,4 +1,4 @@
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.plugin_hostd.fuzz_command.images Require Import AsanUbsan.

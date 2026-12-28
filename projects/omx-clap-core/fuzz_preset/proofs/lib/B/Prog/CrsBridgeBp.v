@@ -22,7 +22,7 @@
    proofs are the A' ones at prh_img_B / PI_prog_B.
    rule 24: proves no function (kind: two kit lemmas of the walk of check_reject_clean_starved; reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by
-   checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its released rows were lib/Prog (plain) and
+   checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its released rows were lib/Prog (plain) and
    lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    INPUTS. Pin B' asan-ubsan sha256 d663f82d7f488d30, unstripped twin
    ELF sha256 c90d4fa54d43160baf62e5aa387211a798dddbad13d2619d85acbf37aee0c175; listing lib/B/Listing_prog.v

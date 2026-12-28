@@ -7,7 +7,7 @@
    the seven lane lemmas (S8aNumA/B/C/D/E/FT.v, the walk sub-pieces) and S8aNumM.v (ev_mid preservation), composed by
    S8aNumWalk.v's ev_number_of_pieces. This is the lemma WalkS8a's S8aCompose.v plugs in for piece 5.
    The instance is fixed (not a Context PAImg) because the strtod ROW is image A's: lib/A/Prog/strtod_row.v
-   strtod_row_A (h-verbs-1's A' row; its image constants are strtod_c.v blob 4e725dbd9c0c's) is stated over rsegs and
+   strtod_row_A (a Theorem Labs lane's A' row; its image constants are strtod_c.v blob 4e725dbd9c0c's) is stated over rsegs and
    strtod's entry STRTOD, so it is cited here verbatim at PI_prog_A (pa_segs = rsegs, pa_sigma AS_strtod = STRTOD).
    Derived here, no longer hypotheses: the strtod call text (STR, by strtod_row_A), ex_value's entry (A_entry_ex_value,
    by computation) and errno-in-image (strtod_row.v strtod_cells_A at as_errno B = STRTOD_ERRNO).
@@ -28,7 +28,7 @@
      CPY CMP BCMP the __asan_memcpy / __wrap_strcmp / __wrap_bcmp call texts in their memnorm-keeping forms
             (YGcallMxmn.v: aintrin_realizes_xm, astrcmp_realizes_xrom over the relro band, abcmp_realizes_xm)
      HBLK32 HAMEM8  lane E's two remaining instance facts (see their comment below). The old HROM (rom bytes not owned /
-            errno / statics: the pal_rom_ok form, FALSE at the real image per h-verbs-1 16:18Z) is deleted: lane E
+            errno / statics: the pal_rom_ok form, FALSE at the real image per a Theorem Labs lane 16:18Z) is deleted: lane E
             derives the strcmp text's arodata_okP from fpre through the journal and the ledger
    Numerals: 7364 (DERIVED: ex_value's slot 1841 * 4, PAImg_prog.v A_entry_ex_value); 8, 4 (LENGTH: a GOT cell, errno's
    width); 2 ^ 32 (LENGTH: strcmp's int bound). No ADDRESS. *)
@@ -86,11 +86,11 @@ Hypothesis CMP : forall fx1, astrcmp_realizes_xrom (fx := fx1) SEGS B ARx pa_rel
 Hypothesis BCMP : forall fx1, abcmp_realizes_xm (fx := fx1) SEGS B ARx (pa_sigma AS___wrap_bcmp).
 (* lane E's open facts (S8aNumE.v's CUTFIX hypotheses), each an instance fact with a named source:
      HBLK32 a block is below 2 ^ 32 bytes -> ARcf's AR_blocks_law_cf (n < cf_malloc_max = 2^29 - 2^20)
-     HAMEM8 MARKED (the shared text, lib/B/Prog/ExvB_Stmt.v eh_blk_amem8, owner h-mani-a8 / c-omx-alloc): a live
+     HAMEM8 MARKED (the shared text, lib/B/Prog/ExvB_Stmt.v eh_blk_amem8, owner a Theorem Labs lane): a live
             block lies in the runtime's 8-byte-margin application range, as YGcallMx's strcmp row asks
             (YGcallMx.v:78-79, :161); alx_blocks gives only in_app (YG0f.v:277) *)
 Hypothesis HBLK32 : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> n < 2 ^ 32.
-(* HAMEM8: PROVED at the allocator instance: h-mani-a8's YGcfBlockRange.v:46 block_amem_range8_cf
+(* HAMEM8: PROVED at the allocator instance: a Theorem Labs lane's YGcfBlockRange.v:46 block_amem_range8_cf
    (from ARcf alone; k := n - 1 or the k-form at :59), discharged where
    ARx := ARcf; it is a hypothesis here only because this file is generic over ARx *)
 Hypothesis HAMEM8 : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) ->

@@ -1,4 +1,4 @@
-(* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (lane CawA102R, h-rw-pre-5): the INSTANCE
+(* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (lane CawA102R, a Theorem Labs lane): the INSTANCE
    WITNESS of every image fact the walk assumes (owner 16:45Z: an image premise counts only beside a lemma closed by
    vm_compute at the real image record).
    rule 24: no function proved. rule 24: proves no function (kind: start-up facts of check_as_written's A' walk).

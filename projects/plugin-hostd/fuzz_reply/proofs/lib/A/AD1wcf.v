@@ -29,7 +29,7 @@ Context {ci : YGcfNames.CfImg} {cp : YGcfNames.CfParams}.
 Variable B : asyms.
 (* the cf allocator's non-primary room (A/AD1w_cf.v's NP), in place of the donor's event bounds *)
 Variable NP : astate -> Prop.
-(* the run count, its run bound and its per-call step bound (A/AD1mcf.v NS / NRUN / XNMAX; KF-COUNT #7) *)
+(* the run count, its run bound and its per-call step bound (A/AD1mcf.v NS / NRUN / XNMAX; a Theorem Labs lane #7) *)
 Variable NS : astate -> Z.
 Variable NRUN : Z.
 Variable XNMAX : Z.
@@ -103,7 +103,7 @@ valid_argv (in_argv inp) -> valid_envp (in_envp inp) ->
 valid_launch inp -> entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp -> valid_input inp ->
 valid_fs (in_fs inp) ->
 fs_lookup (in_fs inp) p = Some data -> dlen data <= 5 ->
-(* KF-COUNT #7 / field round 3: the run count after the driver's mallocs so far (A/AD1vcf.v ns_pre), from which the
+(* A Theorem Labs lane #7 / field round 3: the run count after the driver's mallocs so far (A/AD1vcf.v ns_pre), from which the
    leaf's free takes drv_pre's hull admission *)
 NS S <= NS init_state + ns_pre cap ->
 tail_at S_SHORT (havoc (ELV sp rnd a0 p inp xw xd) K_M1 ws) sp inp a0 p data W ms md ly S Hp pb cap ->
@@ -130,7 +130,7 @@ valid_argv (in_argv inp) -> valid_envp (in_envp inp) ->
 valid_launch inp -> entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp -> valid_input inp ->
 valid_fs (in_fs inp) ->
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data ->
-(* KF-COUNT #7: the run count after the driver's mallocs so far (A/AD1vcf.v ns_pre) *)
+(* A Theorem Labs lane #7: the run count after the driver's mallocs so far (A/AD1vcf.v ns_pre) *)
 NS S <= NS init_state + ns_pre cap ->
 tail_at S_P (edset (havoc (ELV sp rnd a0 p inp xw xd) K_M1 ws) 2 data) sp inp a0 p data W ms md ly S Hp pb cap ->
 srealizes tfibsegs (mkCfg ms md) (run_shape (payload data) (calls data) (in_fs inp)).

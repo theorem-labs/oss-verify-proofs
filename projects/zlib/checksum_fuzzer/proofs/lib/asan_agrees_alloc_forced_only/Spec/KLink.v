@@ -1,14 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   comments that gave a merged file's path give its new place; lines that got too long are broken; 4 comments are
+   reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree Malloc KInv PState.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition wz (z : Z) : word := Z_to_bv 64 z.
 Definition went (b n : Z) : word * word := (wz b, wz n).
 Definition wwZ (e : word * word) : Z * Z := (bv_unsigned (fst e), bv_unsigned (snd e)).
@@ -32,10 +48,8 @@ Record KL (L : mled) (pbrk : Z) (mo : Model) : Prop := mkKL {
   kl_minv : minv mo;
   kl_halt : m_halted mo = None;
   kl_wf : vmwf (vm_maps (m_vmmaps mo));
-  (* LPS : the ledger is the image's reservations [R0] (what the heap's
-     ghost [ld_resv] knows, below [start_brk]) followed by the vDSO pair [rx]
-     ([State.init_reserved]): at most two entries and 20 pages, at or above
-     [start_brk + 4 pages]. See recipes/artm-vdso-ledger.md. *)
+  (* The ledger is the image's reservations [R0] (what the heap's ghost [ld_resv] knows, below [start_brk]) followed by
+     the vDSO pair [rx] ([State.init_reserved]): at most two entries and 20 pages, at or above [start_brk + 4 pages]. *)
   kl_resv : exists R0 rx, vm_reserved (m_vmmaps mo) = R0 ++ rx /\ ld_resv L = map wwZ R0
       /\ (forall e, In e R0 -> ehi e <= bv_unsigned (vm_start_brk (m_vmmaps mo)))
       /\ (forall e, In e rx -> bv_unsigned (vm_start_brk (m_vmmaps mo)) + 4 * PGSZ <= elo e)
@@ -74,9 +88,9 @@ Record KL (L : mled) (pbrk : Z) (mo : Model) : Prop := mkKL {
       | BPDead => True
       end;
   kl_atop : ld_atop L = alloc_top (m_vmmaps mo);
-  (* LPS : every mapping is free of the reserved ledger (placement grants only
-     [region_free (vm_reserved ++ vm_maps)] ranges), and the vDSO pair [check_mprotect]
-     tests is part of that ledger. Together: a range inside a mapping misses the pair. *)
+  (* Every mapping is free of the reserved ledger (placement grants only [region_free (vm_reserved ++ vm_maps)] ranges),
+     and the vDSO pair that [check_mprotect] tests is part of that ledger. Together: a range inside a mapping misses the
+     pair. *)
   kl_mres : forall e, In e (vm_maps (m_vmmaps mo)) -> region_free (vm_reserved (m_vmmaps mo)) (fst e) (snd e) = true;
   kl_vin : incl (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) (vm_reserved (m_vmmaps mo)) }.
 
@@ -147,13 +161,14 @@ Proof.
 Qed.
 
 (* with_vdso keeps every field KL reads (maps, kernel, halt state); minv does not
-   read the vDSO field. The run starts at with_vdso of init_model (TopLevel mo0 at ). *)
+   read the vDSO field. The run starts at with_vdso of init_model (TopLevel's mo0). *)
 Lemma KL_with_vdso : forall L pbrk v mo, KL L pbrk mo -> KL L pbrk (with_vdso v mo).
 Proof. intros L pbrk v mo K. destruct K. constructor; assumption. Qed.
 
-(* KL at the launch, from KL_resv_init and KL_vin_init. The one launch proof of
-   this lineage's ledger: Spec/ModelInv GI_init and Spec/LB_Init QI_init both apply it. R is the ledger's reserved
-   list, given as an equation so that callers can pass Lib/Image reservedZ (which unfolds to map wwZ). *)
+(* KL at the launch, from KL_resv_init and KL_vin_init. The one launch proof of the ledger:
+   Spec/ProgramModelAndKernelLedger.ModelInv GI_init and Spec/HeapBoundAndBoundSteps_Raw.LB_Init QI_init both apply it.
+   R is the ledger's reserved list, given as an equation so that callers can pass Lib/Image reservedZ (which unfolds to
+   map wwZ). *)
 Lemma KL_init : forall segs brk0 mbase sp lim inp R atop pbrk,
   R = map wwZ (segments_reserved segs) ->
   valid_brk segs brk0 -> 0 < reserved_top (segments_reserved segs) ->

@@ -104,7 +104,7 @@ Definition ZrLenFastLeg14 : Prop :=
        /\ h_last (s_hdr (q_st q')) = h_last (s_hdr (q_st q))
        /\ h_wrap (s_hdr (q_st q')) = h_wrap (s_hdr (q_st q))
        (* amendment #10 (q7-decode as TL-confirmed carrier, 2026-08-20;
-          spec = AMENDMENT-10-FREEZE.md ): the flags clause on
+          spec = a working note, not in this delivery ): the flags clause on
           both continuing arms, and the ENDED arm's reader alignment —
           the walk's zr_body_exit needs both THROUGH the huffman
           residue, whose fixed-leg discharger (Q6S) exits via this

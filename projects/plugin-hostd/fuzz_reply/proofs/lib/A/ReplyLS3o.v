@@ -1046,7 +1046,7 @@ Proof.
 Qed.
 
 (* ---- the ARx text, W_LLVMFuzzerTestOneInput_exit_x.v:159-168 at integ, with the same ONE added
-   premise and its NP conclusion DROPPED (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d), :218-219: the exit walk takes NP from the threaded
+   premise and its NP conclusion DROPPED (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d), :218-219: the exit walk takes NP from the threaded
    room invariant; this proof never read NP).  0 <= k' is NOT a hypothesis: the journal premise gives it
    (YCbqG.v:249).  fr_surv stays a named hypothesis because LS cannot conclude it.  At a8's instance
    (ACfn_cf.v :94-98) its three clauses need, besides this text's premises,

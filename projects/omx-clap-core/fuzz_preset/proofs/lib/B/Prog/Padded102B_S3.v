@@ -4,10 +4,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 366 of its 406 lines of code are new or changed and 664 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B.v; 261 of its 322 lines of code are new or changed and 345 lines of the source are left out. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): padded's segment S3 (row PDB-S3 of
-   the internal file FREE-PIECES-102.md), B' 0x830dc -> 0x830f0: the size test and the call
+   the internal working note, not in this delivery), B' 0x830dc -> 0x830f0: the size test and the call
    __asan_memcpy (b, data, size), from the cut PD_OK to the cut PD_SET, where S4 (pd_s4_stmt, row PDB-S4) takes
    over: pd_s3_of_s4 : pd_s4_stmt -> pd_s3_stmt.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists; proof-index
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists; proof-index
    padded / 0x830dc / 0x830f0: no released proof) - this file proves one segment lemma of it (kind: segment lemma).
    INPUTS: the frozen interface lib/B/Prog/Padded102B.v (Padded102B.v (sha256 c84199f45390; internal record); its
    Section d's Context lines, local notations and the runtime row AI_cpy (:173) are copied below; its shared seat

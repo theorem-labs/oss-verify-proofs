@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_ERRL_x.v, with its module paths changed; 9 of its 83 lines of code are new or changed. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* rule 24: no function proved (kind: image law at the instance: errno's four bytes are readable and writable).
-   Written for a Theorem Labs lane's top_x row ERRL_x (a Theorem Labs lane F1; integrator ReallocPrimary).
+   Written for a Theorem Labs lane's top_x row ERRL_x (a Theorem Labs lane F1; a Theorem Labs lane).
 
    errno's law is a fact of the IMAGE alone: errno's four bytes are bytes of reply's segment table, so every
    memory's ASan view reads a value there (LPS's mbyte falls back to the segment byte for an absent byte), and they

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the ASan walk of answer (plugin-hostd/fuzz_command, 0x8a4c0, 198 instructions), assembled in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh5.v (pb_cgif_closeX from the segment lemmas): the entry to BODY (answer_e.v), BODY to JOIN and HEAD (answer_br.v), syntax_instantiate's loop from HEAD to JOIN (answer_l.v), and JOIN to the return (answer_t.v); the cut statements and the entry context are lib/A/Prog/answer_s1.v. *)
 (* Modified by Theorem Labs, 2026-10: re-fitted to statement passes 4, 4b and 5: the callee and runtime contracts at every FP state, the rounding-mode premise passed to BODY, the FP-existential post; JOIN is used at every FP state. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/answer.v, with its module paths, module names and addresses changed; 30 of its 62 lines of code are new or changed and 31 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_remove's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan,
    BASE + AF_sup_remove = 0x8b258, 119 instructions, 103 walked): the statement tsup_remove_spec
    (lib/B/Prog/sup_remove_c.v) proved by composing the four segments and the post's
@@ -29,8 +30,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YG05 YG0t.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdPaLib PaLibF.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibF.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c arg_s_c answer_c sup_remove_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 sup_remove_s1 sup_remove_q sup_remove_g1 sup_remove_g2 sup_remove_g3 sup_remove_g4.

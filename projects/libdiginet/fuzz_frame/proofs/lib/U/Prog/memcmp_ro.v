@@ -4,12 +4,12 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require MemNorm RoAdapt.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require MemNorm RoAdapt.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import memcmp_c.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import bcmp_c.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import memcmp_ro_c memcmp.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import RoAdapt.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import RoAdapt.
 Import ListNotations.
 Open Scope bv_scope.
 

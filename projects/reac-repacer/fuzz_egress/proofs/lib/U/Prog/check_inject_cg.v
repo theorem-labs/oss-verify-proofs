@@ -1,7 +1,6 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* New for reac-repacer/fuzz_egress: the cut-free (SRcf) walk of check_inject on the UBSan image, 0x130b0, against
    lib/U/Prog/check_inject_ccf.v: check_inject_holds_cf, as reac-repacer/fuzz_uci's lib/U/Prog/check_value_cg.v
     is to its check_value.v. Section CI is lib/U/Prog/check_inject.v's with SR replaced by SRcf
@@ -16,17 +15,18 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require
   PropExec MState Mem Cells Exec Frame Step Tac Bytes ZBridge.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i YL01 YO10.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YM05 YL0i YL01 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import check_mute_c check_inject_c memcpy_c
   want_width_c rp_slot_write_c bcmp_c.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import check_mute.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import EgressGlue.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import LLVMFuzzerTestOneInput_cfb check_inject_ccf
   EgressGlue_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require check_inject.

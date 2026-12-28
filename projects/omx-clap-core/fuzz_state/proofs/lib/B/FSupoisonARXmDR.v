@@ -51,7 +51,7 @@
      [enq_leafRU]     FK.enq_leafU (FK.v:109-117) + raw at QSTACK.   AR source: CLenq.enq_leaf_x's raw clause
                       (CLenq.v:62-63), proved per arm by CLenqcgif.enq_room_xs / enq_hit_xs / enq_miss_xs (CLenqcgif.v:82,
                       :144, :218) from YFgp / YFgq / YFgr MEQ; U: FSupoisonAllocFeqR.v (the three arms' post transfers).
-   (FK.dr_leafU's raw text, RAW-TEXT.md item 2, is what a Theorem Labs lane needs to prove [tfib_drain_specRU]; no DIfaceR field
+   (FK.dr_leafU's raw text, a working note, not in this delivery, item 2, is what a Theorem Labs lane needs to prove [tfib_drain_specRU]; no DIfaceR field
    reads DoRecycle directly, so it is not a premise here.)
 
    ONE DIFFERENCE FROM THE AR SOURCES.  AR's cd / rcc raw frame (DGif1dr.v:123-124, :129-130) excludes the stack window
@@ -112,7 +112,7 @@ Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Open Scope am_scope.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 1. The U-raw callee specs: the FK leaves with the raw frame as their last conjunct (RAW-TEXT.md items 1, 3-5).      *)
+(* 1. The U-raw callee specs: the FK leaves with the raw frame as their last conjunct (a working note, not in this delivery, items 1, 3-5).      *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section spec.
 Variable B : asyms.

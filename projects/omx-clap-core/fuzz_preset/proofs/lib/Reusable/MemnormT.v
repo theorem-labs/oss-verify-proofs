@@ -3,7 +3,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: memnorm-keeping twins of the frozen Allocate / Deallocate contracts (task MEMNORM, a Theorem Labs lane;
-   integrator ReallocPrimary), image-free.  rule 24: no function proved (kind: top-level corollaries).
+   a Theorem Labs lane), image-free.  rule 24: no function proved (kind: top-level corollaries).
 
    WHAT: a leaf twin carries `memnorm segs mem -> memnorm segs mem'` (YAkMemnorm.memnorm, the overlay normal form) as a
    conjunct inside the leaf's own existential, next to errno:

@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10-29: fuzz_preset, the memcmp CALL TEXT and CALL-SITE RULES over the allocator invariant ARx of
    YCbqG.v (Section Variables segs B PST ARx), in the plain form (_x) and with the YAkMemnorm keep (_xm). The text of
-   record for c-libc-stdio's po_memcmp_cf row, and the nested call of its bcmp row (musl bcmp is one `j` to
+   record for a Theorem Labs lane's po_memcmp_cf row, and the nested call of its bcmp row (musl bcmp is one `j` to
    __wrap_memcmp, so the bcmp interceptor runs the whole memcmp interceptor inside it; lib/A/AE2s.v:213).
    rule 24: no function proved. rule 24: proves no function (kind: engine text).
    No allocator instance, no image class, no address and no ledger is named in a definition or a lemma.
@@ -37,7 +37,7 @@
    amemcmp_res states exactly that: either the n bytes are equal and a0 is the zero word, or k < n is the first index
    where they differ (equal before k) and a0 = w64 (c1 - c2) of the two bytes at k, c1 at x + k and c2 at y + k.
 
-   WHY cgif's MEMCMP SHAPE AND NOT abcmp_realizes_x's (c-omx-alloc 2026-10-29, "SWITCH"): the bcmp walk calls
+   WHY cgif's MEMCMP SHAPE AND NOT abcmp_realizes_x's (a Theorem Labs lane 2026-10-29, "SWITCH"): the bcmp walk calls
    __wrap_memcmp at sp0 - 2240 (A/AE2s.v:170 G2, :213) and fits the memcmp frame [sp0 - 2240 - ESTACK, sp0 - 2240)
    inside bcmp's [sp0 - 2 * ESTACK, sp0) (A/AE2s.v:241). The memcmp chain needs 2312 bytes (A/AE2z.v:37 MC_SCR), so
    ESTACK covers it. With abcmp_realizes_x's 2 * ESTACK premises and frame at the nested sp the frame would leave

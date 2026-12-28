@@ -9,7 +9,7 @@
    `proof-index __asan_stack_malloc_0 __asan_stack_malloc_1` 2026-10-30T01:44:18Z, exit 0, verbatim in
    LOOKUP-ASM-stackmalloc.txt (sha256 531e6f2a43ce; internal record). Rule-24 check (read-only),
    narrowed to class 1: CONFIRM (live-heads index and lemma index: no x-form class-1 stack_malloc proof at fuzz_reply
-   on any released branch, cold/* head or live head; the only class-1 declaration at reply is AF0s.v:515
+   on any released branch, working-branch head or live head; the only class-1 declaration at reply is AF0s.v:515
    stack_malloc1_contract, AR form).
    Donors, all at a working branch (same blobs at its child,
    this file's base), none edited:
@@ -39,6 +39,7 @@
    (lib/A/FCifaceCf.v). *)
 (* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane): copied from lib/A/RT_asan_stack_malloc_1_x.v (a working branch) for fuzz_reply.asan-ubsan (image B), with lib/A/AF0r.v's class-1 table and walk helpers (same commit; Anthropic's two lines and its Modified by lines) as module SM1Tbl, AF0r's class-free items taken from lib/B/RT_asan_stack_malloc_0.v's SM0Tbl: the code addresses, the builtin_tls cells, the image end and the module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Port notes (a Theorem Labs lane): image B's (fuzz_reply.asan-ubsan) twin of lib/A's fs_iface form
    of __asan_stack_malloc_1 (FakeStack class 1, B 0x3d334): the walk tfib_stack_malloc1_at_x over a generic allocator
    invariant ARx with the ghost head set Hp threaded unchanged, ending in stack_malloc1_contract_pres_x
@@ -103,7 +104,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.FCiface.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YGcfNames.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0ncf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0dcf.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FCifaceCf.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FCifaceCf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.W_frame_x.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_asan_stack_malloc_0_x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require RT_asan_stack_malloc_0.
@@ -384,7 +385,7 @@ Module FCI := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.FCiface.
 Module CFN := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YGcfNames.
 Module NCF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0ncf.
 Module DCF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0dcf.
-Module FCC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FCifaceCf.
+Module FCC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FCifaceCf.
 Module WFX := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.W_frame_x.
 Module SM0X := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_asan_stack_malloc_0_x.
 

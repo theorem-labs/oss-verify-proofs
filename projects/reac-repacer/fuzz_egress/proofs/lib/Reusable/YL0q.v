@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput spine in YL0q; the image import of YL0q). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: other cited places in 1 comment. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -83,7 +84,7 @@ Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
    `read_cstr_toolong_of_rdn` (YK0p.v:340) carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
-   (YK0i.v:88-94 records the same repair for vfs_write's access_ok).  Every call below needs it
+   (common/Reusable/YK0i.v:92-99 records the same repair for vfs_write's access_ok).  Every call below needs it
    for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:696)
    bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:775) and
    `layout_facts` (YP08.v:750) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is

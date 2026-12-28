@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/CfInstImgA.v, with its module paths and module names changed; 58 of its 87 lines of code are new or changed and 107 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; a Theorem Labs lane).
    rule 24: proves function __wrap_malloc (fuzz_reply image A, 0x53dec: its one instruction, `j ___interceptor_malloc`)
    and closes reply's malloc contract by the cf layer's body route; the body's walk is lib/A/ReplyMallocBodyA.v's.
    Reuse search: proof-index __wrap_malloc wrap_to_body_step_cf amalloc_realizes_cf_of_body, 2026-10-30T17:32:07Z:

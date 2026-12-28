@@ -3,7 +3,7 @@
 # fuzz_transport's image (smcmp.py, cmpkit 86da41d3ef68), before one is chosen.
 #   cands.sh CLS HUB DONORS TARGET_DIR OUTDIR
 #     CLS         0 or 4
-#     HUB         the git hub holding origin/ossv/recipes
+#     HUB         the git hub holding <branch>
 #     DONORS      a directory with <P>/bin/<H>/<H>.<build> and <P>/unstripped/<H>/<H>.<build> for each candidate below
 #     TARGET_DIR  bin/fuzz_transport/ and unstripped/fuzz_transport/ (the pins of WT's harness.yaml, checked by smcmp's
 #                 twin step; their sha256 printed)
@@ -12,13 +12,13 @@
 # takes), found by one path-scoped `git grep -lE '__asan_stack_malloc_(0|4)\b|Definition CID : Z := (0|4)\.'` per
 # released unit (rule24-grep.txt); each is compared over the code table its walk runs on (its own fs_ranges, or the
 # table file it takes tbl_fs from), and its resolve lines are computed for the files a relocation would carry. Every
-# file is read at OLD (the last origin/ossv/recipes commit with proofs/<P/H>/lib, the layout alreloc reads), except a
+# file is read at OLD (the last <branch> commit with proofs/<P/H>/lib, the layout alreloc reads), except a
 # donor released only in the projects/<P/H>/proofs/lib layout (reac-pw/fuzz_pin), read at the recipes tip.
 set -eu
 CLS=$1 HUB=$2 DD=$3 TD=$4 OUT=$5
 here=$(cd "$(dirname "$0")" && pwd)
 OLD=internal
-TIP=$(git -C "$HUB" rev-parse refs/remotes/origin/ossv/recipes | cut -c1-12)
+TIP=$(git -C "$HUB" rev-parse 'refs/remotes/<branch>' | cut -c1-12)
 kit=$(cd "${KIT:?KIT: the cmpkit 86da41d3ef68 directory (inputs/cmpkit-86da41d3ef68/ of the internal record)}" && pwd); KIT=$kit; export KIT
 (cd "$kit" && sha256sum -c --quiet SHA256SUMS) || { echo "cands.sh: the comparison kit copy does not match its SHA256SUMS" >&2; exit 1; }
 mkdir -p "$OUT"

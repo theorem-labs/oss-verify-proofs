@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA02.v (that path), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/Reusable/YA02.v (that path; donor image sha256 c2c7559b29bd), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the vvar/vDSO pair in the initial model and its reservations; the launch's ProcInput, mmap base and entry draw; the launch input with its SIGPIPE default free; the start-up nodes' CONFIG_RSEQ argument; binary addresses; the launch's string area with the exec file name); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other cited places in 4 comments. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -169,7 +170,7 @@ Let G := Z.of_nat (block_items argv envp mod 2).
    because the strings moved ABOVE the random bytes.  The old formula is not
    stale, it is FALSE. *)
 Let W := Z.of_nat (block_pad_len rseq sp top argv envp execfn).
-(* argv[0]'s first byte.  YK0h.v:281-283 has
+(* argv[0]'s first byte.  common/Reusable/YK0h.v:285-287 has
    [cat_string_off = block_head_size + block_pad_len], so this IS the model's
    [usp + CHEAD + W]. *)
 Let STR0 := usp + Z.of_nat (cat_string_off rseq sp top argv envp execfn).
@@ -314,7 +315,7 @@ Proof. pose proof pad_bounds_Z. pose proof pad_eq. lia. Qed.
    whose [arch_align_stack] pad is near 4095 bytes lays a block longer than the
    span, and the span says nothing about the strings' NULs or the exec file name.
    Its replacement is the EQUALITY [length_entry_stack_image_launch]
-   (75d69e00 Common/PropExec.v:2534), vendored at YK11.v:2091. *)
+   (75d69e00 Common/PropExec.v:2534), vendored at common/Reusable/YK11.v:2095-2099. *)
 Lemma length_bsb_eq : Z.of_nat (length bsb) = stack_image_size sp top.
 Proof.
 unfold bsb, stack_image_size.
@@ -613,7 +614,7 @@ Qed.
    [max (top - stack_max_size) (mbase + guard_gap)], and [top > sp] always
    ([pad_eq] with [lstr_lo]), so [stack_window_lo > usp - 8388608] on every run --
    no hypothesis recovers the old window.  [stack_window_depth] is
-   [stack_max_size - stack_window_reach] (YK1b.v:117-122, 6144513), which is what
+   [stack_max_size - stack_window_reach] (common/Reusable/YK1b.v:121-125, 6144513), which is what
    [stack_window_lo_valid] bounds the fill by.  Consumers re-checked: [Mr0_below]
    and [stack_window_ok] below (both restated), and [atrandom_ok] /
    [rdn_Mr0_stack], which only ever apply it at or above sp. *)
@@ -629,7 +630,7 @@ fold SIMG. rewrite Hs. unfold stack_window_depth, stack_window_reach, stack_max_
 replace (Z.leb (stack_window_lo (in_kernel inp) mbase rdraw) (bv_unsigned a)) with true by (symmetry; apply Z.leb_le; lia).
 replace (Z.ltb (bv_unsigned a) (bv_unsigned sp)) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity.
 Qed.
-(* STATEMENT UNCHANGED at 8388608: [stack_window_lo_ge_sp] (YK1b.v:187) gives
+(* STATEMENT UNCHANGED at 8388608: [stack_window_lo_ge_sp] (common/Reusable/YK1b.v:191-194) gives
    [sp - stack_max_size <= stack_window_lo], so nothing BELOW the old window is
    filled either.  Only the filled side shrank. *)
 Lemma FULL0_low : forall a : word, bv_unsigned a < usp - 8388608 -> FULL0 a = None.

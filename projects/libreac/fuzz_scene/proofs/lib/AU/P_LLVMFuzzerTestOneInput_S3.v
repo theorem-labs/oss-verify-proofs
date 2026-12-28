@@ -294,7 +294,7 @@ split; [exact Hal | lia].
 Qed.
 
 (* ---- The two UBSan trap edges of the turn, decided from the cut alone (a Theorem Labs lane's TWINMAP.md:152-153, rows 76-77
-   of a Theorem Labs lane's SCENE-U.md).  Neither is reachable, so the turn never leaves through 0x83234. ---- *)
+   of a Theorem Labs lane's working note, not in this delivery).  Neither is reachable, so the turn never leaves through 0x83234. ---- *)
 
 (* 0x82f28 `bltu a0,s6`, with a0 = [s1+0x50] = 2^64 - 1 - again (hoisted at 0x82e90-0x82e98) and s6 = got:
    the memcpy destination again + got would have to wrap. *)
@@ -3011,7 +3011,7 @@ Local Ltac s3t_rd HS r H :=
   end.
 
 (* ---- Run B, 0x82f48 .. the back edge 0x82f6c: the five re-poison stores into blk.i's shadow cells, seated with
-   the frame-shadow window [sh F + 4, sh F + 9) and NO chunks (a Theorem Labs lane's SHADOW-SPEEDUP.md, fast form), with
+   the frame-shadow window [sh F + 4, sh F + 9) and NO chunks (a Theorem Labs lane's working note, not in this delivery, fast form), with
    atom 19's range as s3_run_build seats it. ---- *)
 Definition s3t_ssB : sstate :=
 mkSS 0x6a4 sr_atoms [YP09.mkRegion (Some 19%nat) 4 9 4 9 []] None (mkFacts [(19%nat, S3_F19)] [] []).

@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module names, addresses and numbers changed; 893 of its 1109 lines of code are new or changed and 180 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment P1 (0x81ac0, plan-asan 1) of fuzz_ctrl LLVMFuzzerTestOneInput (asan, libreac v1.9.0 image A; v1.8
+(* Segment P1 (0x81ac0, a working note, not in this delivery, 1) of fuzz_ctrl LLVMFuzzerTestOneInput (asan, libreac v1.9.0 image A; v1.8
    0x81a68 .. 0x81ab8, IDENTICAL: every pc +0x58): the run from the cut
    0x81ac0 to the cut 0x81b10 that marks the frame shadow of out[] unusable again.
      81ac0: beqz a0,81ac8          (a0 = 0 at the cut, so the branch is taken)

@@ -11,7 +11,7 @@
                     crs_from_W1_B .. -> crs_from_X1_B ..
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that lookup;
-   CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its released rows
+   CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its released rows
    were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). This file is one SEGMENT of that walk (kind: segment lemma); it is new.
    DONOR (rule 24, reuse): this lane's A' file lib/A/Prog/CrsSeg_X1.v (a working branch): the

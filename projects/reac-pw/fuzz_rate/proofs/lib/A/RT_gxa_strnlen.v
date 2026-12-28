@@ -10,7 +10,7 @@
    discharged at the ASan instance A_img (RT_IImgA.v:102) on the pinned fuzz_manifest.asan.
 
    This file proves no new function.  It composes proofs that are already in the tree:
-   - c-asan-rt's Bz interceptor walk of ___interceptor_strnlen 0x415f8 (lib/A/Bz/A/I_strnlen.v istrnlen_spec, relocated
+   - a Theorem Labs lane's Bz interceptor walk of ___interceptor_strnlen 0x415f8 (lib/A/Bz/A/I_strnlen.v istrnlen_spec, relocated
      here from fuzz_state), which calls REAL(strnlen) = musl strnlen 0x92f68 (I_strnlenw.v:81 musl_strnlen_spec);
    - its two section hypotheses: rip_stmt (lib/A/Bz/A/R_isPoisoned.v rip_proof) and memchr_stmt
      (lib/A/FMmch.v mch_proof);

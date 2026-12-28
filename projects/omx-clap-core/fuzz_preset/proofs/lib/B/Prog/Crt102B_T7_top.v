@@ -8,7 +8,7 @@
    COMPOSITION.
 
    rule 24: proves function check_round_trip (image B' of fuzz_preset; reuse search CONFIRMED by name: the R24 confirmation
-   note R24-CONFIRM.md (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence; no released walk, no walk held outside this tree, and no walk on an internal branch of these B' segments).
+   working note, not in this delivery (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence; no released walk, no walk held outside this tree, and no walk on an internal branch of these B' segments).
 
    The row's stretches (Crt102B_T7_bd.v cuts C +0x6f8, FF +0x7f8, PF +0x800, E +0x808, X +0x30c), each Qed:
    - Crt102B_T7.v    t7_stretch_C  : T7_AT_FF -> T7_AT_C   (the two __wrap_strcmp checks and the type check)

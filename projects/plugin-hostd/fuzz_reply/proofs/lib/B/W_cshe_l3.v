@@ -2366,7 +2366,7 @@ all: try (intros a Ha; exact (proj1 (HPV a Ha))).
 Qed.
 Print Assumptions cshe_l3_B.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): loop 3 at a world relation R, for W_check_shape_ends.v pb_check_shape_ends_xR.
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): loop 3 at a world relation R, for W_check_shape_ends.v pb_check_shape_ends_xR.
    cshe_l3_B_xR is cshe_l3_B with cshe_l3_in -> cshe_l3_in_xR, SRr SEGS -> SRrG SEGS R and cshe_out_B -> cshe_out_B_xR
    (W_cshe_epi.v Section wR).  Each <name>_xR below is the strict <name> with the journal ajournal_gx_x SEGS B PST ARx
    -> ajournal_gx_xR SEGS B PST ARx R (AJ0R, at the empty ghost list as AJ0); the runs are paj_run_x_xG /

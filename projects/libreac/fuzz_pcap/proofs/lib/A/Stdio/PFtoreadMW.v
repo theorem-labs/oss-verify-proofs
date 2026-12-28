@@ -45,8 +45,8 @@
    alloc_ceiling and off the stack window.
 
    rule 24: __toread is the function this lane was assigned (a Theorem Labs lane). proof-index
-   (built 2026-10-28T21:58:24Z) and git grep on main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes: no released cgif-form (lib/A, SRr / apost_base) proof of __toread;
+   (built 2026-10-28T21:58:24Z) and git grep on main / working branches:
+   no released cgif-form (lib/A, SRr / apost_base) proof of __toread;
    the hits are pcap's plain / ubsan lib/Prog walks (lib/Lib form) and mpv's own form. *)
 From OSSVerify.Proofs.libreac.fuzz_pcap.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

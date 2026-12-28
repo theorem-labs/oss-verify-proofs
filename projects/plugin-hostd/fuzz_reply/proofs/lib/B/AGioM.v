@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGioM.v (round-2 layer (P'' re-take, sweep parts 1-6); file sha256 ecb060821ea6) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Taken by path from a working branch (the HNW weakening `NMAXW + 4 * 4096 <= 2 ^ 30`), before c5 installs it. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, full Allocate): the memnorm-kept twin of AGioE.alloc_sec_e (the SECONDARY arm
    of the frame-generic Allocate contract): [alloc_sec_em] concludes MemnormT.alloc_leaf_em (ErrnoG.alloc_leaf_e plus
@@ -26,7 +27,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YE3d YFhy AGhy AGi9 AGid AGie AGif.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGjh AGji AGjm AGjw AGjx AGjy AGk0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFi3 AllocG AGif0reply AGif0n AGif2 AGif4 AGik.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.YFi3 B.AllocG B.AGif0reply B.AGif0n A.AGif2 B.AGif4 B.AGik.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGk0E ErrnoG ErrnoGS AllocGtopE.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGk0M AllocGtopM MemnormT.

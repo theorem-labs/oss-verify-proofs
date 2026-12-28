@@ -1,11 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* omx-clap-core/fuzz_preset image B' (asan-ubsan, pin d663f82d7f48): the StackDepotPut contract in c-asan's cf form.
+(* omx-clap-core/fuzz_preset image B' (asan-ubsan, pin d663f82d7f48): the StackDepotPut contract in a Theorem Labs lane's cf form.
    CLdepot.depot_spec_x (lib/Reusable/CLdepot.v, taken by path, blob
    9ec3d23eb12b) is AFl0B.tfib_depot_spec over [segs] / [A_DEP] / [TPv] / [IMGC] (CLdepot.v:95); at B' it is
    instantiated at tfibsegs / AFl0B.A_StackDepotPut / TFIB_TP / img_cover and discharged by AFemB.tfib_depot_ok (the
-   relocation of A' lib/A/AFem.v:1523, row A13). This is the premise c-asan's YGcfInstDepot.v:176 / :203 / :211 / :221
+   relocation of A' lib/A/AFem.v:1523, row A13). This is the premise a Theorem Labs lane's YGcfInstDepot.v:176 / :203 / :211 / :221
    take, at preset B'. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.

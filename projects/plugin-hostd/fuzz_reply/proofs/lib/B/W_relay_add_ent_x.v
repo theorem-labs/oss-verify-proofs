@@ -345,7 +345,7 @@ repeat (destruct Hin as [<- | Hin];
   rewrite ?Usp in Hr; unfold RA_STK, RA_FRAME, ASTACK in *; lia | ]);
 destruct Hin.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this segment at a world relation R, over the cut interface's R forms
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this segment at a world relation R, over the cut interface's R forms
    (W_relay_add_cut_x.v Section cR): its runs and branches at their G twins, the call steps at R, the strict callees
    and the return lifted.  At the cf instance R := wle' SEGS RZ_cf. *)
 Section cR.

@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 3817 of its 3853 lines of code are new or changed and 212 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment P2 (0x81b10, plan-asan 2) of fuzz_ctrl LLVMFuzzerTestOneInput (asan, libreac v1.9.0 image A; v1.8
+(* Segment P2 (0x81b10, a working note, not in this delivery, 2) of fuzz_ctrl LLVMFuzzerTestOneInput (asan, libreac v1.9.0 image A; v1.8
    0x81ab8, IDENTICAL: the pc +0x58): the single instruction
    `sb s2,332(s3)` (s3 = S(fr), the frame-base shadow) that writes one frame-shadow byte at S(fr) + 332, falling to
    P3 at 0x81b14.  Both cuts are SlotInv's: the entry Inv_A81b10 (push 7B: it carries s11 = fr + 2688, s1 = A, the

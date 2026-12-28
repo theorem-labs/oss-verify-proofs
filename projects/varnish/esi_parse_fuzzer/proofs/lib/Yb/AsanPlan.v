@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the start states and the extern dispatch take the run's CONFIG_RSEQ flag, which the auxv's size and Asanz3l's scan and layout nodes read. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -3234,7 +3236,7 @@ Proof.
   destruct (Z.leb kk rk && Z.leb (rk + rn) (kk + kn))%bool eqn:Hin.
   - injection H as <-. apply andb_prop in Hin as [H1 H2].
     apply Z.leb_le in H1. apply Z.leb_le in H2.
-    unfold estart. cbn [a_base a_off]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    unfold estart. cbn [a_base a_off]. OSSVerify.Common.Lib.AndN.rsplit; lia.
   - destruct (Z.leb (rk + rn) kk || Z.leb (kk + kn) rk)%bool; discriminate.
 Qed.
 
@@ -6221,7 +6223,7 @@ Lemma st_okR_parts : forall E base rom ss ms,
   /\ log_flat E (s_log ss) /\ know_ok segs E base (s_know ss)
   /\ ms = mkstR (ms_regs ms) (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom (resv_denot E (s_resv ss)).
 Proof.
-  (intros E base rom ss ms; (first [ intro dR_133; dex1 dR_133 as regs; dand4 dR_133 as -> HR HL HK | intro dR_133; dand5 dR_133 as regs -> HR HL HK | intros (regs & -> & HR & HL & HK) ])). cbn [ms_regs ms_mem]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  (intros E base rom ss ms; (first [ intro dR_133; dex1 dR_133 as regs; dand4 dR_133 as -> HR HL HK | intro dR_133; dand5 dR_133 as regs -> HR HL HK | intros (regs & -> & HR & HL & HK) ])). cbn [ms_regs ms_mem]. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 
 (* [comment removed for export] *)

@@ -21,6 +21,7 @@
    The two snprintf calls return at an FP state the walk continues at (fx1, then fx2): the symbolic state is moved
    to it (PaFx.st_ok_pi_restrict_xfx) and the run lemmas are taken there. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,12 +33,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05 YG05 YG0q YI16.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdAddr CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFCmd RtPFShared RtPFSx RtPFPf.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.Rt.RtPFCmd A.Rt.RtPFShared A.Rt.RtPFSx A.Rt.RtPFPf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaNoChain PaFx RecBLemmas.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c xmalloc_c arg_s_c hand_back_c rec_shape_of_c answer_c sup_chain_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecRo CmdRecRest CmdRecCells CmdRecImg.
@@ -102,7 +103,7 @@ Ltac scs_awr fpos sp0 sp1 FS Vs Vf V2 V34 EFA extra :=
 lazymatch goal with |- awr_ok ?sg ?Bb ?Ex ?rs ?stk ?spx ?fp ?b0 ?bc ?fr ?lyx ?own =>
   let rs' := eval vm_compute in rs in change (awr_ok sg Bb Ex rs' stk spx fp b0 bc fr lyx own) end;
 repeat (scs_awr_step fpos sp0 sp1 FS Vs Vf V2 V34 EFA extra).
-(* PaLibH's jafter_call_keep_hi with the FP state named (PASS4-REFIT.md A.6: with a second FP state in the context
+(* PaLibH's jafter_call_keep_hi with the FP state named (a working note, not in this delivery, A.6: with a second FP state in the context
    the after-call lemma's implicit FP argument must be given) *)
 Ltac scs_keep_hi fxv HS k regs2 mem2 HP idxs HS2 :=
 lazymatch type of HS with
@@ -751,7 +752,7 @@ intros a Ha. destruct (scs_inFP_cases O a Ha) as [HP | (b & n & Hin & Hb)]; [lef
 right. exists b, n. split; [apply in_or_app; left; exact (scs_O_in _ _ _ _ _ HREP _ Hin) | exact Hb].
 Qed.
 (* the frame chain at a program callee: s0 is the entry sp (class B), above afn_pre's chain, with the ra and entry s0
-   words the prologue stored at sp0 - 8 and sp0 - 16 (PASS4-REFIT.md section B) *)
+   words the prologue stored at sp0 - 8 and sp0 - 16 (a working note, not in this delivery, section B) *)
 Lemma scs_chain : forall lyc Sc (Wc : world SEGS) memc mdc own k sp',
   ajournal SEGS B SUP_CHAIN_STK (spZ regs) (SCB_FP O) ly S W mem md own lyc Sc Wc memc mdc k ->
   rdword (rdW Wc memc) (spZ regs - 8) = Some (raZ regs) ->

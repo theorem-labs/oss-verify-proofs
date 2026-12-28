@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset (asan image), the STATEMENTS of two FINV-stating
    donor files of the driver walk restated over the second allocator instance ARcf (lib/Reusable/YG0ncf.v), which holds
-   from the allocator's initial state on (h-pre-b1 with h-mani-a8, 2026-10-28 22:44Z), with cgif's FINV replaced by
+   from the allocator's initial state on (a Theorem Labs lane with a Theorem Labs lane, 2026-10-28 22:44Z), with cgif's FINV replaced by
    PINV (lib/A/PresetCfnA.v) at the start-up ledger: this unit's copies lib/A/AD2a.v:386-401 (tfib_arm_argv2, the
    argv[1] open arms) and lib/A/AD23.v:269-326 (gr_refused / gr_grow, the read loop's buffer doubling).
    Closed-walk lane CwPinvA; the proofs are in PresetPinvA2aPf.v and PresetPinvA23Pf.v. Rule 24: no function is

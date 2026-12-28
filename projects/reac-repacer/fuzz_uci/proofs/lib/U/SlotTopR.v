@@ -2,9 +2,10 @@ From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.reac_repacer.fuzz_uci Require Statements.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YH00 YH02 YI5b YI5c YL0g YL0i YL0k YL0s.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import ZTraceSpec ZComplete ZAllocator Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YL0g.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0i YL0k YL0s.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import ZComplete ZAllocator Img0.
 Import ListNotations.
 Open Scope Z_scope.
 Definition zlib_contract_R (LS : lib_shape) (RI : list byte -> nat -> list (Z * Z) -> astate -> Prop) (G R : list (Z * Z))

@@ -8,7 +8,7 @@
    What changes from the released form:
    - the allocator relation is a parameter [ARX inst] over the instance at [inst] (cgif: inst = TFIB_INST /\ AR),
      and a0 is [inst + o_quar] (inst + 0x2d8), the instance atom as the generic Deallocate passes it
-     (DeallocG.v; DEALLOCG-FILES.md, the drain field);
+     (DeallocG.v; a working note, not in this delivery, the drain field);
    - the owned set of the frame clause is a parameter [AOX] (cgif: aowned B);
    - the model tree is a parameter [dbody] (run as [dbody X X], as the released [drain_body X X]); the shared
      instance's tree is [drain_body_cf] below, the drain sub-tree of free_cf: maybe_drain_cf's branch after the

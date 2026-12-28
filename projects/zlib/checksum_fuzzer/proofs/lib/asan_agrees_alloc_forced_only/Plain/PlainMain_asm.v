@@ -1,16 +1,50 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: removed the Require of Exit, Startup and StdioFiles, which it does not use; lia's
+   entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires); tlia likewise;
+   Proof using lines that clear unused section variables on 2 section lemmas; its Require lines now load
+   Link/W_Plain_1a.v (module W_Plain_1a.RF_free_spec) in the place of the file that held that text before, and
+   Link/W_Plain_1a.v (modules W_Plain_1a.F_fwritex_stdout, W_Plain_1a.F_fwrite) in the place of the files that held
+   these texts before, and Link/W_Plain_1a.v (module W_Plain_1a.RF_main) in the place of the file that held that text
+   before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac ITree Nodes Decode RegsEquiv Image.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg StdioFiles Startup Exit F_printf_iface Stdio_iface.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_fprintf F_fwritex_stderr F_stdio_flush F_fwrite F_vfprintf F_vfprintf_stdout F_fwritex_stdout F_stdio_exit.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMalloc_iface RF_malloc_spec RF_free_spec.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import Harness_iface RDriver_iface RF_target_run RF_main PlainImpl.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells Exec MachineStepsAndNumberGoals Frame Tac ITree Nodes Decode RegsEquiv
+  Image.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells Exec
+  MachineStepsAndNumberGoals.Step OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode RegsEquiv Image.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg F_printf_iface Stdio_iface.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PlainPrintfEntryAndCore
+  F_fwritex_stderr F_stdio_flush.
+Import PlainPrintfEntryAndCore.F_fprintf
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.F_fwritex_stderr
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.F_stdio_flush.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_1a. Import W_Plain_1a.F_fwrite.
+Import PlainPrintfEntryAndCore.F_vfprintf PlainPrintfEntryAndCore.F_vfprintf_stdout.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_1a. Import W_Plain_1a.F_fwritex_stdout.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_stdio_exit.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMalloc_iface
+  PlainAllocSlotAndMeta.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMalloc_iface
+  PlainAllocSlotAndMeta.RF_malloc_spec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_1a. Import W_Plain_1a.RF_free_spec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Harness_iface RDriver_iface
+  PlainDriver.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.Harness_iface
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RDriver_iface
+  PlainDriver.RF_target_run.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_1a. Import W_Plain_1a.RF_main.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PlainImpl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import PState Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel.
 Import ListNotations.
@@ -20,16 +54,20 @@ Open Scope Z_scope.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(StoreFast.tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(StoreFast.lia3_body).
 Section CANSEC1. Context {rc : runConstT} {rl : runLaunchT}.
 Lemma plain_target_run_closed : fuzz_one_stmt -> ptarget_run_stmt.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros FUZZ.
   exact (ptarget_run_proof rmalloc_spec rfree_spec_proof FUZZ
            (emit_printf_proof PState ps_so set_so_ps) fwritex_stdout_proof).
 Qed.
 
 Lemma plain_main_closed : fuzz_one_stmt -> pmain_stmt.
-Proof.
+Proof using rc rl. ltac2:(PinC.pin_clear [@rc; @rl]).
   intros FUZZ.
   exact (plain_main_proof rmalloc_spec rfree_spec_proof (fprintf_diag_proof PState) fwritex_stderr_proof
            stdio_write_flush_proof fwrite_diag_proof towrite_proof (plain_target_run_closed FUZZ)).

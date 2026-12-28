@@ -23,7 +23,7 @@
    20, [A + 104] = 0x21140, [A + 96] = 0x1234, [A + 64] = 0xe38f0000), s8 = 36, a0 = [A + 128] = fr + 544.
 
    RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28 20:16:23Z,
-   ossv/recipes), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
+   a working branch), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
    donor is cgif/cgif_file_fuzzer; its walk lifts no outside-proved run, so this
    glue has no donor counterpart.  Its pieces are the donor's SRr (YA0n) and ajournal (YCbq), a Theorem Labs lane's kit and
    bridge (YA0nR.SRr_xregs_eqv; ProgBridge; ProgWorldVisWin through KitMem), a Theorem Labs lane's ProgWorld

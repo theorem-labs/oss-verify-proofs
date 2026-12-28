@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: the auxv is the 27/29-pair vector of LPS 727298f3 (rr_ok, init_rr, auxv_ok_init, p0_dk_init_frame). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -34,7 +36,7 @@ Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -308,7 +310,7 @@ Proof.
     split; [intros ? ? H; cbn in H; rewrite lookup_empty in H; discriminate|].
     intros ? ? H; cbn in H; rewrite lookup_empty in H; discriminate.
   - (* [comment removed for export] *) unfold mrep_ctx. split; [| split; [| split; [| split; [| split]]]].
-    + apply (rw_cells_recast rsegs m CTX [CB 80 (zeros 80)]); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
+    + apply (rw_cells_recast rsegs m CTX [CB 80 (zeros 80)]); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
       apply init_zero_chunk; [unfold CTX; lia| unfold CTX; cbn; lia| vm_compute; reflexivity].
     + replace (actives st_init) with (repeat (wz 0) 48) by reflexivity.
       eapply (u64arr_of_rw_cells' _ 384 (zeros 384) 48); [| vm_compute; reflexivity| reflexivity].
@@ -320,12 +322,12 @@ Proof.
       apply init_zero_chunk; [unfold CTX; lia| unfold CTX; cbn; lia| vm_compute; reflexivity].
     + replace (bouncess st_init) with (zeros 32) by reflexivity. apply (u8arr_of_rw_cells rsegs m _ 32).
       apply init_zero_chunk; [unfold CTX; lia| unfold CTX; cbn; lia| vm_compute; reflexivity].
-    + apply (rw_cells_recast rsegs m (CTX + 912) [CB 16 (zeros 16)]); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
+    + apply (rw_cells_recast rsegs m (CTX + 912) [CB 16 (zeros 16)]); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
       apply init_zero_chunk; [unfold CTX; lia| unfold CTX; cbn; lia| vm_compute; reflexivity].
   - (* [comment removed for export] *) unfold mrep_globals. split; [| split; [| split; [| split]]].
-    + apply (rw_cells_recast rsegs m MLOCK [CB 4 (zeros 4)]); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
+    + apply (rw_cells_recast rsegs m MLOCK [CB 4 (zeros 4)]); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
       apply init_zero_chunk; [unfold MLOCK; lia| unfold MLOCK; cbn; lia| vm_compute; reflexivity].
-    + apply (rw_cells_recast rsegs m NEED_LOCKS [CB 1 (zeros 1)]); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
+    + apply (rw_cells_recast rsegs m NEED_LOCKS [CB 1 (zeros 1)]); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
       apply (rw_cells_image rsegs m NEED_LOCKS (zeros 1)); [| vm_compute; reflexivity| unfold NEED_LOCKS; lia| unfold NEED_LOCKS; cbn; lia].
       intros i b Hi. destruct i as [|[|i]]; cbn in Hi; [| discriminate| discriminate]. injection Hi as <-. rewrite Z.add_0_r.
       change (wa NEED_LOCKS) with (Z_to_bv 64 (il_libc InitP0 + 3)).
@@ -346,7 +348,7 @@ Qed.
 
 #[using="IOK md lo Clg"] Lemma repl0_init : repl0 m.
 Proof.
-  unfold repl0. apply (rw_cells_recast rsegs m MALLOC_REPLACED [CB 4 (zeros 4)]); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
+  unfold repl0. apply (rw_cells_recast rsegs m MALLOC_REPLACED [CB 4 (zeros 4)]); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| vm_compute; reflexivity| reflexivity].
   apply init_zero_chunk; [unfold MALLOC_REPLACED; lia| unfold MALLOC_REPLACED; cbn; lia| vm_compute; reflexivity].
 Qed.
 

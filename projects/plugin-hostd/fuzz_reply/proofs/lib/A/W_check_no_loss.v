@@ -27,7 +27,7 @@
      amemmove_realizes_x, runtime lane), AFREE (free, W_journal_x.v afree_cf_rule_c_x at the caller contexts CTX_AFREE,
      the allocator instance) with HCTX_cnl_free (the free site's context is in CTX_AFREE),
      ALDROP (W1's representation step of list_drop, lib/A/W_list_drop.v alist_at_drop).
-   The room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the spec carries the room record RP; the loop keeps the room budget
+   The room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the spec carries the room record RP; the loop keeps the room budget
    (gesture_model's MT_rk charge and one free per record still owed, W_cnl_cnt.v cnl_rk_step) and the live counts plus
    the peak of the plain model's trace still owed (W_cnl_cnt.v cnl_cnt / cnl_cntm), which give gesture_model's and
    free's room and count premises at each call.
@@ -324,7 +324,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): cnl_spec_x's room record *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): cnl_spec_x's room record *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
 Variable MMAX : Z.
@@ -886,7 +886,7 @@ apply in_app_or in Hr as [Hr | Hr].
 Qed.
 (* after the free only the head s->expected is shadow-checked *)
 Definition cnl_dSH : list shent := [ mkSHE 9 64 80 ].
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sections 0, 4, 5): the two call steps of the loop at a world relation R, for the loop's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sections 0, 4, 5): the two call steps of the loop at a world relation R, for the loop's
    R twins below.  The journal ajournal_gx_x becomes ajournal_gx_xR R and SRr SEGS becomes SRrG SEGS R.  The free goes
    through the R form of the allocator's rule (W_journal_x.v Section hc afree_cf_rule_c_xR), which also takes the
    call-boundary premise RO on the call memory (part 3c removed its memnorm premise): RO_ARx gives it from the inner
@@ -3330,7 +3330,7 @@ Proof.
 intros W1 regs1 mem1 md1 Hne HI.
 exact (cnl_loop (length (hl_recs EE)) [] (hl_recs EE) W1 regs1 mem1 md1 eq_refl Hne HI).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sections 0, 3, 4): the loop at a world relation R.  cnl_inv / cnl_mid / cnl_midQ /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sections 0, 3, 4): the loop at a world relation R.  cnl_inv / cnl_mid / cnl_midQ /
    Post get R twins (the journal ajournal_gx_xR R, the post cnl_post_xR R); each loop lemma is its strict proof with
    the journal at R, the step relation SRrG SEGS R, and:
     the runs over the R journal concluding SRrG (RUNg / RUNTOg := W_journal_x.v paj_run_x_xG / paj_run_to_x_xG, tactics

@@ -895,7 +895,7 @@ Context {hl : Z}.  (* AR_laws_x's head length (YCbqG.v at walkkit), inferred fro
 Lemma ev_hshadow_of_laws : AR_laws_x segs B ARx cf_head -> ev_hshadow_law B ARx.
 Proof. intros HL. exact (alx_hshadow _ _ _ HL). Qed.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
-(* Hand: h-walk-ctrl's EvTree (sub-slice TREE of EvItems). No machine step: 0 instructions.
+(* Hand: a Theorem Labs lane's EvTree (sub-slice TREE of EvItems). No machine step: 0 instructions.
    The tree is PRH_Reader.pj_nodeR (PRH_FnEx.prhex_tree's); the shadow facts come from the record journal's
    AR_laws_x (YCbqG): alx_blocks (4096 <= a block), alx_shadow (a block that holds no Hp base),
    alx_zshadow_byte (`struct ex` on the real stack), and from ev_hshadow_law (a harness block, its base in Hp).

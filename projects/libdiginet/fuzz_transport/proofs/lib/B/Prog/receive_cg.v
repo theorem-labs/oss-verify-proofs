@@ -19,7 +19,7 @@
    out cell (XO = 0, OUT = []), the post is lib/A/Prog/TransportGCg.v transport_cg_post (image-free; acall_kept_g over
    G_HARNESS_B) with two allocator events and the meter charged for one malloc and one free, and the statement is
    stated for call contexts CTX with the trace facts of its two allocator calls, in the allocator-calling form of
-   fuzz_decode's image-B check_round_trip_cg.v (origin/ossv/recipes,
+   fuzz_decode's image-B check_round_trip_cg.v (a working branch,
    projects/libreac/fuzz_decode/proofs/lib/B/Prog/check_round_trip_cg.v, 820554da266b: a malloc before s0 changes,
    whose trace follows the entry context, and a free called with s0 holding a heap block, whose trace is fixed). It
    takes no side-stack frame. Form: image A's lib/A/Prog/receive_cg.v at image B's names; the differences image B's

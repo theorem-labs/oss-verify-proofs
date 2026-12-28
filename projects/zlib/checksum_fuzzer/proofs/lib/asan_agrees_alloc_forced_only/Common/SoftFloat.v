@@ -1,11 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lor_disjoint_add, land_even_mask, land_1 and land_W64 moved here, from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Common/SFModel.v (lines 86-87, 89-95, 97-100:
+   lor_disjoint_add, land_even_mask, land_1, land_W64), at theorem-labs/oss-verify-proofs@07c9dc0b0c67; lia's entry
+   points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires). *)
 From Stdlib Require Import ZArith Bool List Lia.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition ONES64 : Z := 0xffffffffffffffff.
 Definition M32    : Z := 0xffffffff.
 Definition M128   : Z := 0x100000000000000000000000000000000.
@@ -1116,3 +1122,19 @@ Example ex_div_sub_sub :
   f128_div 0x0000ffffffffffffffffffffffffffff 0x00000000000000000000000000000001
   = 0x406efffffffffffffffffffffffffffe.
 Proof. vm_compute. reflexivity. Qed.
+
+Lemma lor_disjoint_add : forall a b, Z.land a b = 0%Z -> Z.lor a b = (a + b)%Z.
+Proof. intros a b H. rewrite <- Z.lxor_lor by exact H. symmetry. apply Z.add_nocarry_lxor. exact H. Qed.
+
+Lemma land_even_mask : forall y, Z.land y 18446744073709551614 = (Z.land y 18446744073709551615 - Z.land y 1)%Z.
+Proof.
+  intros y. change 18446744073709551615%Z with (Z.lor 18446744073709551614 1).
+  rewrite Z.land_lor_distr_r, lor_disjoint_add; [lia|].
+  rewrite (Z.land_comm (Z.land y _) (Z.land y 1)), Z.land_assoc, (Z.land_comm (Z.land y 1) y), Z.land_assoc, Z.land_diag.
+  rewrite <- Z.land_assoc. change (Z.land 1 18446744073709551614) with 0%Z. apply Z.land_0_r.
+Qed.
+
+Lemma land_1 : forall y, Z.land y 1 = (y mod 2)%Z.
+Proof. intros. change 1%Z with (Z.ones 1) at 1. rewrite Z.land_ones by lia. reflexivity. Qed.
+Lemma land_W64 : forall y, Z.land y 18446744073709551615 = (y mod 2^64)%Z.
+Proof. intros. change 18446744073709551615%Z with (Z.ones 64). apply Z.land_ones. lia. Qed.

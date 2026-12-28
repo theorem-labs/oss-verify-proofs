@@ -23,7 +23,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Impo
   ZReproQ6A ZReproQ6B ZReproQ6C ZReproQ6D ZReproQ6E ZReproL0E ZReproQ6I.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import Q6HuffResidue.
 (* amendment #10, q7-decode as TL-confirmed carrier, 2026-08-20; owner
-   (model-rt) review trails; spec = AMENDMENT-10-FREEZE.md :
+   (model-rt) review trails; spec = a working note, not in this delivery :
    zr_body_entry gains the reader premises (haligned + compositional
    budget, appended last), zr_body_exit's agreement arm gains the flags
    clause (after h_wrap) and returns haligned + budget (appended last);

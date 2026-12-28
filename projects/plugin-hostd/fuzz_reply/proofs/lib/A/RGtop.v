@@ -26,7 +26,7 @@
    [rg_realloc_all] / [rg_realloc_null].  The segments carry consumer-chosen
    invariants [K1] (at Reallocate's call of Allocate), [K2] (at the call of the copy routine), [K3] (at
    Reallocate's call of Deallocate) and [Kn] (at asan_realloc's NULL-input call of Allocate): the registers and the
-   stack contents the next segment needs.  The table is frame/REALLOC-THIN-SEGMENTS.md.
+   stack contents the next segment needs.  The table is a working note, not in this delivery.
 
    Section variables: the shared order (segs B U mt ft ARX AOX rpre nmax lmax lpost fpre, then rU), then Allocate's and
    Deallocate's premises [rpreA] [rpreD], then the image constants (pcR pc0 inst oomb pcM as in ReallocG.v, and

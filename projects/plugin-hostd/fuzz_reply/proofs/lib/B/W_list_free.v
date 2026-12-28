@@ -56,7 +56,7 @@
      ### reuse search for list_free (run 2026-10-29T09:37:58Z)
      entry A: 0x86080  entry B: 0x86678  (static t symbol: no trampoline, no real_f slot)
      --- (1) by name: proof-index list_free
-     ### clause (3) for list_free: pattern ((Theorem|Lemma) [A-Za-z0-9_']*list_free\b)|(\b(0x)?0*86080\b)|(\b(0x)?0*86678\b) over 2530 unique proofs/plugin-hostd trees of 12328 cold/* refs
+     ### clause (3) for list_free: pattern ((Theorem|Lemma) [A-Za-z0-9_']*list_free\b)|(\b(0x)?0*86080\b)|(\b(0x)?0*86678\b) over 2530 unique proofs/plugin-hostd trees of 12328 working-branch refs
    Rule-24 lookup (lookup-list_free.txt (sha256 8b9ad78e83f5; internal record), CONFIRMED by a second agent): the released proofs of list_free
    are the plain (lib/Prog) and ubsan (lib/U/Prog) images only; no asan-ubsan proof, and no hit by the B
    addresses; so this is a fresh B walk. *)
@@ -1852,7 +1852,7 @@ psrr_branch_tok RUN BR HS SHOK lf_Bspan.
     split; [|exact HCNT0].
     eapply (lf_rm_cast RP S _ _ HRM0). rewrite lf_rk. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, in the form of image A's twin (lib/A/W_list_free.v
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, in the form of image A's twin (lib/A/W_list_free.v
    Section wR: lf_iter_xR, lf_exit_xR, pb_list_free_xR), over image B's own walk above.  Each twin is its strict text with:
    ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, lf_post_x -> lf_post_xR .. R (W_contract_srlf_xR.v), the
    runs paj_run_x_xG / paj_run_to_x_xG (W_journal_x.v, concluding SRrG SEGS R), the branches paj_branch_xR, composition

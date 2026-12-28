@@ -11,14 +11,14 @@
      word 2^64 - 1, at a concrete reader, is inside FF_pcomK PK (RT_pf_sh.v), its argument fits (FMpfStep.v
      pf_arg_fit), and the scan accepts it with RT_pf_sh.pc_cinK as its coverage. Every part is closed by
      computation; nothing in the witness is abstract. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0d YG0f YG0n YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFPf RtPFShared.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMpfStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFPf A.Rt.RtPFShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.FMpfStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require RT_pf_sh.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A Require Import I_pcxgram.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.A.I_pcxgram.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Open Scope Z_scope.

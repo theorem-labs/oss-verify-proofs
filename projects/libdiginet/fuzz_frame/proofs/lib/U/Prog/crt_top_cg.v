@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/U/Prog/check_inject_cg.v, with its module paths, module names, addresses and numbers changed; 724 of its 945 lines of code are new or changed and 489 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* the crash-free walk of check_round_trip in fuzz_frame.ubsan at the level of SRcf (crt_holds_cf: check_round_trip_contract_cf), from the segment statements of crt_defs.v and the crash-free allocator contracts. *)
 (* The segments of U/Prog/crt_defs.v (section hypotheses here, the same Exec.evt statements that
    the SR walk U/Prog/crt_top.v joins) joined with malloc_contract_ag
-   (U/Prog/LLVMFuzzerTestOneInput_cfb.v) and free_contract_cf (U/SlotAgree.v). The phases, from
+   (U/Prog/LLVMFuzzerTestOneInput_cfb.v) and free_contract_cf (SlotAgree.v). The phases, from
    the end: cr_fout_cf (0x134c4: free of out, the epilogue), cr_fwant_cf (0x134bc: free of want),
    cr_shy_cf (0x13450: the segment of shy, free of shy), cr_mid_cf (0x13240: the segment crt_mid,
    then free of want or malloc of shy), cr_ph2_cf (0x13230: malloc of want), cr_entry_cf
@@ -17,16 +18,15 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i YL01 YL00 YO10.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i YL01 YL00 YO10.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract KindBGlue. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require MState Mem Frame Exec Cells Step.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import check_parse_fields_c CheckStackU
   check_round_trip_c crt_glue crt_defs memset_c bcmp_c diginet_frame_build_c spec_build_frame_c.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import LLVMFuzzerTestOneInput_cfb
   check_round_trip_ccf crt_glue_cg.
 Import ListNotations.

@@ -16,7 +16,7 @@ SUBS = [
      r'(frozen \1, start-up tool set of commit internal)'),
     (r', [\w.-]+/[\w.-]+ internal startup-set-2026-10-30\)', ', start-up tool set of commit internal)'),
     (r'\bport-[a-z]+ tools/startup/', ''),
-    (r'origin/ossv/recipes (?=[0-9a-f]{7,})', 'commit '),
+    (r'origin/[\w./-]+ (?=[0-9a-f]{7,})', 'commit '),
     (r'origin/[a-z]+/[a-z]+-tools (?=[0-9a-f]{7,})', 'commit '),
     (r"by port-[a-z]+'s(?=\s)", 'by'),
     (r"\bh-[a-z]+-[a-z0-9]+'s gen_ab1hk\.py", 'gen_ab1hk.py (sha256 0f51cb9cdb18)'),

@@ -3,7 +3,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the image-B (fuzz_reply.asan-ubsan) twin of ARM_add's part of lib/A/ReplyRINV.v
    and lib/A/ReplyTopXRI.v (a working branch; file sha256 f3e0c442419d and
-   cd0b3c4e0107).  FREE-PIECES.md (sha256 0f44f6fd1403; internal record) row G-BRI-add [STABLE]: B-TOPX-OWNERS.md (sha256 705727227472; internal record) rows 67-69.
+   cd0b3c4e0107).  A working note, not in this delivery (sha256 0f44f6fd1403; internal record) row G-BRI-add [STABLE]: a working note, not in this delivery (sha256 705727227472; internal record) rows 67-69.
 
    What is here, each with its source in A's ReplyRINV.v (A) and the B top_x hypothesis it closes
    (lib/B/W_LLVMFuzzerTestOneInput_top_x.v, file sha256 44f0396075f3):

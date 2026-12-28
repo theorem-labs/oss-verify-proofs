@@ -8,7 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The allocator-model side of calloc's contract (lib/Reusable/YGCalloc.v).
 
-   calloc(nm, sz) in its in-range arm is the allocator's malloc tree at n = nm * sz (YG00.v:411 [malloc]); c-asan's
+   calloc(nm, sz) in its in-range arm is the allocator's malloc tree at n = nm * sz (YG00.v:411 [malloc]); a Theorem Labs lane's
    Allocate statement (lib/Reusable/YGAlloc.v:107-118 [alloc_leaf]) hands its caller the reached result [r] together
    with [exists trc, apath (mt n tr S) trc r /\ gflag trc = true]: [r] is the end of a path of the model tree on
    which every kernel answer was granted.  This file proves what the allocator model says about such an [r], at

@@ -51,7 +51,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Spec Require PresetRoom.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSB ReplyRINVB ReplyLSBArms.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSBDrainPre ReplyLSBTrPeak.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyTrPeakW ReplyCnt ReplyLSCntL.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ReplyTrPeakW B.ReplyCnt B.ReplyLSCntL.
 Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.

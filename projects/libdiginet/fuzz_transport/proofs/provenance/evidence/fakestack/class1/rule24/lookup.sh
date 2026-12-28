@@ -1,9 +1,9 @@
 #!/bin/sh
-# Rule-24 lookup of the donors of astack_malloc_realizes at class 1 and 2 in the released set: origin/ossv/recipes REF,
+# Rule-24 lookup of the donors of astack_malloc_realizes at class 1 and 2 in the released set: <branch> REF,
 # path-scoped per unit (projects/<P>/<U>/proofs), one git grep at a time, never the whole commit.
 #   lookup.sh HUB [REF]      outputs beside this file: units.txt, grep-stmt.txt, grep-decl.txt, files-sm12.txt
 set -eu
-HUB=$1 REF=${2:-refs/remotes/origin/ossv/recipes}
+HUB=$1 REF=${2:-refs/remotes/<branch>}
 here=$(cd "$(dirname "$0")" && pwd)
 git -C "$HUB" rev-parse "$REF" > "$here/ref.txt"
 git -C "$HUB" ls-tree -r --name-only "$REF" projects/ | awk -F/ '$4 == "proofs" && $5 == "lib" {print $2 "/" $3}' | sort -u \

@@ -3,7 +3,7 @@
    instruction is walked here. PORT of the A' walk's lib/A/Prog/TxPut102A_Top.v: the same composition over
    lib/B/Prog/TxPut102B_Base.v (the cut graph S0 -> END / FIT / GROW, GROW -> FIT, FIT -> END - the batch kit's text has no
    refused path; P := tp_mn D; the END row's fpostWb turned into the text's fpostWbm).
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    THE IMAGE: parametric over {PA : PAImg B_prog_listing} - lib/B/PAImg_prog.v (blob 4392ab2c09ba) fails at :160
    (B_prog_range) until the per-instance image bounds land, so its PI_prog_B does not build; tp_img (the image
    facts, each a vm_compute at PI_prog_B) is this file's one image hypothesis.

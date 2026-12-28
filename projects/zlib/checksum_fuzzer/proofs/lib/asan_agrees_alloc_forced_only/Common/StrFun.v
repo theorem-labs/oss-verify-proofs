@@ -1,14 +1,27 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 9 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import MState Mem Cells Step Arr Bytes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells MachineStepsAndNumberGoals Arr Bytes.
+Import MachineSteps_MStateAndPropExec.MState Mem Cells MachineStepsAndNumberGoals.Step Arr Bytes.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Fixpoint find_byte (c : Z) (l : list byte) : option nat :=
   match l with
   | [] => None
@@ -109,11 +122,12 @@ Section NulTerminated.
   Hypothesis PAD : ((- (A + Z.of_nat (length str) + 1)) mod 8 <= Z.of_nat (length slack))%Z.
 
   Lemma str_bytes_nz : forall b, In b str -> bv_unsigned b <> 0.
-  Proof. intros b Hb E. apply NONUL. replace (Z_to_bv 8 0) with b; [exact Hb|]. apply bv_eq. rewrite E. reflexivity. Qed.
+  Proof using str NONUL. ltac2:(PinC.pin_clear [@str; @NONUL]). intros b Hb E. apply NONUL. replace (Z_to_bv 8 0) with
+    b; [exact Hb|]. apply bv_eq. rewrite E. reflexivity. Qed.
 
   Lemma find_byte_cstr : (Z.of_nat (length str) < n)%Z ->
     find_byte 0 (firstn (Z.to_nat n) (str ++ Z_to_bv 8 0 :: slack)) = Some (length str).
-  Proof.
+  Proof using A n str slack NONUL. ltac2:(PinC.pin_clear [@A; @n; @str; @slack; @NONUL]).
     intros Hn. rewrite firstn_app. rewrite firstn_all2 by lia.
     destruct (Z.to_nat n - length str)%nat as [|k] eqn:E; [lia|]. cbn [firstn].
     apply find_byte_hit; [apply str_bytes_nz| reflexivity].
@@ -121,13 +135,13 @@ Section NulTerminated.
 
   Lemma find_byte_cstr_short : (n <= Z.of_nat (length str))%Z ->
     find_byte 0 (firstn (Z.to_nat n) (str ++ Z_to_bv 8 0 :: slack)) = None.
-  Proof.
+  Proof using A n str slack NONUL. ltac2:(PinC.pin_clear [@A; @n; @str; @slack; @NONUL]).
     intros Hn. rewrite firstn_app. replace (Z.to_nat n - length str)%nat with 0%nat by lia. cbn [firstn]. rewrite app_nil_r.
     apply find_byte_notin. intros b Hb. apply str_bytes_nz. rewrite <- (firstn_skipn (Z.to_nat n) str). apply in_or_app. left. exact Hb.
   Qed.
 
   Lemma memchr_ok_cstr : memchr_ok A 0 n (str ++ Z_to_bv 8 0 :: slack).
-  Proof.
+  Proof using A n str slack NONUL PAD. ltac2:(PinC.pin_clear [@A; @n; @str; @slack; @NONUL; @PAD]).
     unfold memchr_ok. destruct (Z.lt_ge_cases (Z.of_nat (length str)) n) as [Hn|Hn].
     - rewrite find_byte_cstr by lia. right. rewrite length_app. cbn [length]. lia.
     - rewrite find_byte_cstr_short by lia. rewrite length_app. cbn [length]. lia.
@@ -135,7 +149,7 @@ Section NulTerminated.
 
   Lemma memchr_res_cstr :
     memchr_res A 0 n (str ++ Z_to_bv 8 0 :: slack) = (if Z.of_nat (length str) <? n then A + Z.of_nat (length str) else 0)%Z.
-  Proof.
+  Proof using A n str slack NONUL. ltac2:(PinC.pin_clear [@A; @n; @str; @slack; @NONUL]).
     unfold memchr_res. destruct (Z.ltb_spec0 (Z.of_nat (length str)) n).
     - rewrite find_byte_cstr by lia. reflexivity.
     - rewrite find_byte_cstr_short by lia. reflexivity.
@@ -143,7 +157,7 @@ Section NulTerminated.
 
   Lemma strnlen_res_cstr :
     strnlen_res n (str ++ Z_to_bv 8 0 :: slack) = Z.min (Z.of_nat (length str)) n.
-  Proof.
+  Proof using A n str slack NONUL. ltac2:(PinC.pin_clear [@A; @n; @str; @slack; @NONUL]).
     unfold strnlen_res. destruct (Z.lt_ge_cases (Z.of_nat (length str)) n).
     - rewrite find_byte_cstr by lia. lia.
     - rewrite find_byte_cstr_short by lia. lia.
@@ -202,7 +216,7 @@ Variable segs : list MemImageType.Segment.
 Lemma u8arr_write_bytes : forall m A bs (i : Z) xs,
   u8arr segs m A bs -> (0 <= i)%Z -> (Z.to_nat i + length xs <= length bs)%nat ->
   u8arr segs (write_to_mem m (wa (A + i)) xs) A (upd_bytes bs (Z.to_nat i) xs).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A]).
   intros m A bs i xs [Hb Hw] Hi Hl. split.
   - apply bytes_at_write_inside; assumption.
   - rewrite upd_bytes_length by lia. apply wr_at_write. exact Hw.
@@ -211,10 +225,11 @@ Qed.
 Lemma u8arr_store_ok_n : forall m A bs (i : Z) n a,
   u8arr segs m A bs -> (0 <= i)%Z -> (i + Z.of_nat n <= Z.of_nat (length bs))%Z -> a = wa (A + i) ->
   store_ok segs m a n = true.
-Proof. intros m A bs i n a [_ Hw] Hi Hn ->. eapply wr_at_store_ok; eauto; lia. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @n]). intros m A bs i n a [_ Hw] Hi Hn ->. eapply wr_at_store_ok;
+  eauto; lia. Qed.
 
 Lemma rw_cells_CB_length : forall m A n bs, rw_cells segs m A [CB n bs] -> length bs = n.
-Proof. intros m A n bs [[H _] _]. cbn in H. tauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs; @A; @n]). intros m A n bs [[H _] _]. cbn in H. tauto. Qed.
 End WithSegs.
 
 Definition filled (c : byte) (bs : list byte) (Q : Z -> Prop) : Prop :=

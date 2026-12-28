@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
 (* Theorem Labs, 2026-10: the LPS placement lemma for the event-free second allocator instance (suffix cf).
-   c-asan's sec_grant_exists_AR_P (SecGrantP.v) instantiated with
+   A Theorem Labs lane's sec_grant_exists_AR_P (SecGrantP.v) instantiated with
      AR := ARmcf (YG0ncf.v), Wf := Wf_cf (YG01cf.v), LG := ALedger_cf, xs := xs_cf (the live
      error-message-buffer extent, at most one entry, xs_cf_length), nob := cf_nob, lim := cf_place_limit,
      mmax := cf_malloc_max, with the side conditions cf_nob_lo, cf_nob_al, cf_place_ok and cf_sizes_ok of CfParams.

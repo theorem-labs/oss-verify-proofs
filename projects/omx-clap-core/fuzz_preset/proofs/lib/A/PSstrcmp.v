@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStrcmpA, c-libc-stdio lane): fuzz_preset.asan's strcmp interceptor, called at its
+(* Theorem Labs, 2026-10-29 (PresetStrcmpA, a Theorem Labs lane): fuzz_preset.asan's strcmp interceptor, called at its
    trampoline __wrap_strcmp 0x42d20, in the contract of the second allocator instance:
    `ps_strcmp_realizes_cf : forall B, TfibSyms B -> astrcmp_realizes_cf tfibsegs B 0x42d20`
    (lib/Reusable/YGcfStr.v). Image A (fuzz_preset.asan) only.

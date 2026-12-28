@@ -6,7 +6,7 @@
 +"""depot_apply.py [--consumer [--sub B] [--lib-repo proofs/P/U/lib]] GRANT_REL KNOCK_REL CLASSES.tsv OUT_DIR [--take FILE:HUNK ...] -- the empty-depot switch of
  libreac/fuzz_knock's released kernel, taken into fuzz_grant's released kernel text hunk by hunk.
  
- GRANT_REL / KNOCK_REL: the two released libs in repository layout (proofs/libreac/fuzz_grant/lib at origin/ossv/recipes
+ GRANT_REL / KNOCK_REL: the two released libs in repository layout (proofs/libreac/fuzz_grant/lib at <branch>
 @@ -29,9 +29,13 @@
  
  def main():

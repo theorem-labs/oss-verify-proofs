@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (#102 asan-ubsan pin d663f82d, unstripped twin c90d4fa54d43), lane
-   WriteValueB (h-rw-pre-7): the INSTANCE WITNESSES of the image facts the write_value walk keeps as Section hypotheses
+   WriteValueB (a Theorem Labs lane): the INSTANCE WITNESSES of the image facts the write_value walk keeps as Section hypotheses
    (lib/B/Prog/WriteValueB_Base.v Section h, lib/B/Prog/WriteValueB_Leaf.v Section cl). rule 24: no function proved
    (kind: instance discharge of image facts only).
    THE INSTANCE: PA := PI_prog_B (lib/B/PAImg_prog.v), B := YD2l.TfibB (lib/Reusable/YD2l.v), ci := CfImgB.CfImg_B
@@ -22,7 +22,7 @@
      apartness from A_OBJ 0 / A_OBJ 12, and per byte in_img / in_roP / not as_owned_static / not errno
      (wvw_ro_byte_b); soundness lemmas are generic.
    - wvw_hpstro (HPSTRO): citation, S1ImgB.pst_not_ro_B (the S1ImgA.pst_not_ro_A template on this base).
-   - wvw_hlit (HLIT): the GENERIC STEP wvw_lit_rd, PORTED from image-A lane h-rw-pre-5 WalkS7aR's S7a_indent_wit.v
+   - wvw_hlit (HLIT): the GENERIC STEP wvw_lit_rd, PORTED from image-A Theorem Labs lane WalkS7aR's S7a_indent_wit.v
      s7w_lit_rd (blob 0792f0b58114; its own source WalkS10's
      s10_src_img), with s7w_val1_of_aview, s7w_ro_b's role taken by S1ImgCheck.in_ro_b and s7w_zr_b; the change: kept_img
      now states the instance's pa_lo / pa_hi (PRH_Base.v blob fdb45545469b), so the two numeric facts the template read
@@ -35,7 +35,7 @@
       blob 3fdd18a3ae21) and the hull cover.
      wvw_const_incl / wvw_zs_al are PvB_Inst.v's pvI_const_incl / pvI_zs_al (same branch, blob df4d9b627aa3).
    - wvw_strlen (STRLEN, Leaf): citation of the PROVED row lib/AU/PSstrRo.v ps_strlen_xrom_xs_B (blob 45e63604063e,
-     c-libc-stdio lane: astrlen_realizes_xrom at ARcf /\ xs_placed_cf, any rlo / rhi, from PSstrlen.v
+     a Theorem Labs lane: astrlen_realizes_xrom at ARcf /\ xs_placed_cf, any rlo / rhi, from PSstrlen.v
      ps_strlen_realizes_cfm_B_closed) at B := TfibB with YD2l.TfibB_syms, after the pc equation
      SIGMA AS___wrap_strlen = cf_pc_strlen CfImg_B (vm_compute).
    The former named premise SRC-CEIL needs no witness here: at the batch kit's cut it is AR_laws_x's field alx_blocks_ceil8,

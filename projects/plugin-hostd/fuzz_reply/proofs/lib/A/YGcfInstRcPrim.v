@@ -35,7 +35,7 @@
    is the value DMwalkIF.v:303-307 names for cf: a cf class's mapped user part reaches kFreeArrayOffset, so no
    smaller RMAXD can bound rg_alloc_user there.
    rc_prim_fh_t (the cut-read seed, cgif's YFfr.FH_ok over YFgs.REG0's image literals) is NOT here: its discharge is
-   B1 H4's at the unit's image (ReallocPrimary, 2026-10-30).
+   B1 H4's at the unit's image (a Theorem Labs lane, 2026-10-30).
    Memory premise (H4's revision 01:59Z, reviewer RevRcReads): the walk's own frame, plus [CONST'], the constant
    cells of the image hold after the call (the cf twin of YFf3's CONST' hypothesis, YFf3.v:48; the walk discharges
    it from the image's const table, so NO image fact enters this file).
@@ -713,7 +713,7 @@ pose proof (RL.chunks_disjoint_cf B ly X Hp _ y kq rM Hy Hk Hne) as DJ0. unfold 
 unfold ck_n in Hn. rewrite Y4 in Ep. subst p. lia.
 Qed.
 
-(* The weak shadow (CfF2b): a granule's shadow keeps its value, or the granule is a pending chunk's user
+(* The weak shadow (a Theorem Labs lane): a granule's shadow keeps its value, or the granule is a pending chunk's user
    granule and its shadow is present.  At X1 a pending chunk other than kq is still pending; kq's own user granules
    are the window part DHk, which the call writes (NEW_sh). *)
 Lemma FIN : forall g v,
@@ -1080,7 +1080,7 @@ End M.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The cut-read interface of the primary seed (lane B1 H4's measured text, adopted VERBATIM
-   by ReallocPrimary 2026-10-30 02:0xZ): what YFgs.free_hyps reads of the cut relation and the recycle invariant at a
+   by a Theorem Labs lane 2026-10-30 02:0xZ): what YFgs.free_hyps reads of the cut relation and the recycle invariant at a
    primary chunk.  H4 discharges rc_prim_fh_t from it at the unit's image; [rc_fh_cut_facts_cf] below proves it at the
    cf instance, so no unit assumes it. *)
 Section fh.
@@ -1121,7 +1121,7 @@ Section F.
 Variable B : asyms.
 Variable IOK : Z -> Prop.
 Variable Hp : list Z.
-(* DRq_cf's size bound (CfF2b): a parameter, so the small arm (kQuarantineMax) and the big arm
+(* DRq_cf's size bound (a Theorem Labs lane): a parameter, so the small arm (kQuarantineMax) and the big arm
    (NMAXD_big_cf) both instantiate these fields. *)
 Variable NMAXD : Z.
 

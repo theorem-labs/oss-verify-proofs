@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -126,7 +128,7 @@ Lemma hdr_st_tables st pf :
   /\ s_slots (hdr_st st pf) = s_slots st /\ s_reserved (hdr_st st pf) = s_reserved st /\ s_ctx (hdr_st st pf) = s_ctx st
   /\ s_tick (hdr_st st pf) = s_tick st /\ (forall q, get_meta_rec (hdr_st st pf) q = get_meta_rec st q)
   /\ s_metas (hdr_st st pf) = s_metas st /\ s_next_rid (hdr_st st pf) = s_next_rid st.
-Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Lemma ticks_ok_hdr_st st pf : ticks_ok st -> ticks_ok (hdr_st st pf).
 Proof. intros TK. unfold hdr_st, wr16. repeat apply ticks_ok_wr8. exact TK. Qed.
@@ -351,7 +353,7 @@ Proof.
   ((first [ intro dR_24; dand5 dR_24 as M1 M2 M3 M4 M5 | intros (M1 & M2 & M3 & M4 & M5) ]); intros EC EA ER).
   assert (NG : forall p, ng_ptr st p -> ng_ptr st2 p) by (intros [q|]; cbn; [rewrite ER|]; auto).
   unfold amc in EC. inversion EC.
-  unfold ci_mptrs. rewrite H0, H1, H2, H3, EA. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. intros a ar Ha. apply NG. exact (M5 a ar Ha).
+  unfold ci_mptrs. rewrite H0, H1, H2, H3, EA. OSSVerify.Common.Lib.AndN.rsplit; auto. intros a ar Ha. apply NG. exact (M5 a ar Ha).
 Qed.
 
 Section CEIL2.

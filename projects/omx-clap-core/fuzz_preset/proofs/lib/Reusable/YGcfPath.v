@@ -9,7 +9,7 @@
      so the flag stays clear; with st_cache_inited S = true and pc_max (cache S c) = 0, refill pops zero
      entries and malloc_cf returns PNull with the flag clear. shape_cf_of_WfP_cf derives it from WfP_cf.
    A path is cgif's apath (YG00.v:610-615) and "every answer granted" is cgif's gflag (YG0d.v:164-165),
-   which is what c-asan's AllocG.alloc_leaf gives (`exists trc, apath (mt n tr S) trc r /\ gflag trc = true`).
+   which is what a Theorem Labs lane's AllocG.alloc_leaf gives (`exists trc, apath (mt n tr S) trc r /\ gflag trc = true`).
    With every answer granted, the ONLY PNull path is map_more_user_cf's class-full arm (YG00cf.v:177):
    errb_report_cf c ;; set_exh_cf c ;; ret false. The errbuf steps touch only st_secs and st_nev.
    No address. *)

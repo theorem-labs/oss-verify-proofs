@@ -1,11 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 13 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StoreOk SymExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk AsanSymbolicSteps_TacticsAndSymStepR.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  AsanSymbolicSteps_TacticsAndSymStepR.SymExec.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound.
 From Stdlib Require Import FunctionalExtensionality.
 From Stdlib Require Import Zify.
@@ -13,15 +25,15 @@ Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
-Local Ltac Stdlib.micromega.Lia.lia ::=
-  first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker
-        | Zify.zify; xlia zchecker ].
 
 Local Ltac vm_refl :=
   lazymatch goal with
   | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
   end.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Stdlib.micromega.Lia.lia ::= gdisp ltac:(first [ intros; Zify.zify_pre_hook; zify_elim_let; zify_op;
+  (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook; xlia zchecker | Zify.zify; xlia zchecker ]).
 Definition PW0 : bv 32 := 0x00465713.
 Definition PW1 : bv 32 := 0xfff54793.
 Definition PW2 : bv 32 := 0x00150513.
@@ -124,7 +136,8 @@ Ltac red_if :=
   end.
 
 Lemma u64_of_Z : forall z, (0 <= z < 2 ^ 64)%Z -> bv_unsigned (Z_to_bv 64 z) = z.
-Proof. intros z Hz. rewrite Z_to_bv_unsigned. apply bv_wrap_small. unfold bv_modulus. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros z Hz. rewrite Z_to_bv_unsigned. apply bv_wrap_small. unfold bv_modulus.
+  lia. Qed.
 
 Ltac gr := repeat first [ rewrite getr_same by reg_neq_tac | rewrite getr_other by reg_neq_tac ].
 
@@ -142,7 +155,8 @@ Lemma pf_iter : forall regs mem rom i e c s n,
     /\ getr regs' 21 = Z_to_bv 64 s /\ getr regs' 19 = Z_to_bv 64 n
     /\ getr regs' 14 = Z_to_bv 64 (c / 16) /\ getr regs' 15 = Z_to_bv 64 (e - 4 * (i + 1))
     /\ (forall r : reg, r <> 10 -> r <> 12 -> r <> 14 -> r <> 15 -> getr regs' r = getr regs r).
-Proof.
+Proof using segs p Hp HF0 HF1 HF2 HF3 HF4 HF5 HF6 HF7. ltac2:(PinC.pin_clear [@segs; @p; @Hp; @HF0; @HF1; @HF2; @HF3;
+  @HF4; @HF5; @HF6; @HF7]).
   intros regs mem rom i e c s n H10 H11 H12 H21 H19 Hi Hin Hne He Hc Hs Hcs Hok.
   destruct Hp as [Hp0 Hp1].
   assert (V14 : v_srli (Z_to_bv 64 c) (bv_unsigned (4 : bv 6)) = Z_to_bv 64 (c / 16)).
@@ -209,7 +223,8 @@ Lemma pf_loop : forall k regs mem rom i e c s n,
     /\ getr regs' 21 = Z_to_bv 64 s /\ getr regs' 19 = Z_to_bv 64 n
     /\ getr regs' 14 = Z_to_bv 64 ((c + Z.of_nat k * s) / 16) /\ getr regs' 15 = Z_to_bv 64 (e - 4 * n)
     /\ (forall r : reg, r <> 10 -> r <> 12 -> r <> 14 -> r <> 15 -> getr regs' r = getr regs r).
-Proof.
+Proof using segs p Hp HF0 HF1 HF2 HF3 HF4 HF5 HF6 HF7. ltac2:(PinC.pin_clear [@segs; @p; @Hp; @HF0; @HF1; @HF2; @HF3;
+  @HF4; @HF5; @HF6; @HF7]).
   induction k as [|k IH]; intros regs mem rom i e c s n Hn H10 H11 H12 H21 H19 Hi Hne He Hc Hs Hcs Hok.
   -
     change (Z.of_nat 1) with 1%Z in *. change (Z.of_nat 0) with 0%Z. rewrite Z.mul_1_l in *. rewrite Z.mul_0_l, Z.add_0_r.
@@ -244,7 +259,7 @@ Lemma pf_wbytes_inside : forall bs m (a x : word),
   (bv_unsigned a + Z.of_nat (length bs) <= 2^64)%Z ->
   (bv_unsigned a <= bv_unsigned x < bv_unsigned a + Z.of_nat (length bs))%Z ->
   wbytes m a bs x = Some (nth (Z.to_nat (bv_unsigned x - bv_unsigned a)) bs (Z_to_bv 8 0)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction bs as [|b rest IH]; intros m a x Hnw Hx; [cbn in Hx; lia|].
   cbn [wbytes length] in *.
   destruct (Z.eq_dec (bv_unsigned x) (bv_unsigned a)) as [Heq|Hne].
@@ -268,7 +283,7 @@ Lemma pf_wbytes_outside : forall bs m (a x : word),
   (bv_unsigned a + Z.of_nat (length bs) <= 2^64)%Z ->
   (bv_unsigned x < bv_unsigned a \/ bv_unsigned a + Z.of_nat (length bs) <= bv_unsigned x)%Z ->
   wbytes m a bs x = m x.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros bs m a x Hnw [Hlt|Hge].
   - apply wbytes_below; assumption.
   - apply wbytes_above; assumption.
@@ -278,21 +293,22 @@ Lemma pf_mem_frame : forall k mem e c s i (a : word),
   (0 <= i)%Z -> (4 * (i + Z.of_nat k) <= e)%Z -> (e < 2 ^ 64)%Z ->
   (bv_unsigned a < e - 4 * (i + Z.of_nat k) \/ e - 4 * i <= bv_unsigned a)%Z ->
   pf_mem mem e c s i k a = mem a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction k as [|k IH]; intros mem e c s i a Hi Hk He Ha; [reflexivity|].
   cbn [pf_mem]. rewrite IH by lia.
   apply pf_wbytes_outside; rewrite length_N_to_le_bytes, u64_of_Z by lia; cbn [Z.of_nat]; lia.
 Qed.
 
 Lemma word_to_le_bytes4_Z : forall v, word_to_le_bytes 4 (Z_to_bv 64 v) = Z_to_le_bytes 4 v.
-Proof. intros v. unfold word_to_le_bytes. rewrite Z_to_bv_unsigned. apply Z_to_le_bytes_wrap. cbn; lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros v. unfold word_to_le_bytes. rewrite Z_to_bv_unsigned. apply
+  Z_to_le_bytes_wrap. cbn; lia. Qed.
 
 Lemma pf_mem_cell : forall k mem e c s i j t,
   (0 <= i)%Z -> (4 * (i + Z.of_nat k) <= e)%Z -> (e < 2 ^ 64)%Z ->
   (0 <= j < Z.of_nat k)%Z -> (t < 4)%nat ->
   pf_mem mem e c s i k (Z_to_bv 64 (e - 4 * (i + Z.of_nat k) + 4 * j + Z.of_nat t))
   = Some (nth t (Z_to_le_bytes 4 ((c + (Z.of_nat k - 1 - j) * s) / 16)) (Z_to_bv 8 0)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction k as [|k IH]; intros mem e c s i j t Hi Hk He Hj Ht; [lia|].
   rewrite Nat2Z.inj_succ in *.
   cbn [pf_mem].
@@ -312,7 +328,7 @@ Lemma pf_mem_rdn : forall k mem e c s i j,
   (0 <= j < Z.of_nat k)%Z ->
   rdn segs (pf_mem mem e c s i k) (Z_to_bv 64 (e - 4 * (i + Z.of_nat k) + 4 * j)) 4
   = Some (Z_to_le_bytes 4 ((c + (Z.of_nat k - 1 - j) * s) / 16)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros k mem e c s i j Hi Hk He Hj.
   apply AX2S.rdn_pointwise; [apply length_Z_to_le_bytes | rewrite u64_of_Z by lia; cbn [Z.of_nat]; lia |].
   intros t Ht. rewrite u64_of_Z by lia. apply pf_mem_cell; assumption.
@@ -320,7 +336,7 @@ Qed.
 
 Lemma pf_cell_linear : forall c s k j, (16 | s)%Z ->
   ((c + (k - 1 - j) * s) / 16 = (c + (k - 1) * s) / 16 + j * (- (s / 16)))%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros c s k j [q ->].
   replace (c + (k - 1 - j) * (q * 16))%Z with ((c + (k - 1) * (q * 16)) + (- (j * q)) * 16)%Z by lia.
   rewrite Z.div_add by lia. rewrite Z.div_mul by lia. lia.
@@ -341,7 +357,8 @@ Theorem popfree_loop_run : forall regs mem rom i e c s n,
     /\ getr regs' 21 = Z_to_bv 64 s /\ getr regs' 19 = Z_to_bv 64 n
     /\ getr regs' 14 = Z_to_bv 64 ((c + (n - i - 1) * s) / 16) /\ getr regs' 15 = Z_to_bv 64 (e - 4 * n)
     /\ (forall r : reg, r <> 10 -> r <> 12 -> r <> 14 -> r <> 15 -> getr regs' r = getr regs r).
-Proof.
+Proof using segs p Hp HF0 HF1 HF2 HF3 HF4 HF5 HF6 HF7. ltac2:(PinC.pin_clear [@segs; @p; @Hp; @HF0; @HF1; @HF2; @HF3;
+  @HF4; @HF5; @HF6; @HF7]).
   intros regs mem rom i e c s n H10 H11 H12 H21 H19 Hi Hin Hne He Hc Hs Hcs Hwr.
   destruct (Z.to_nat (n - i)) as [|k] eqn:Hk; [lia|].
   assert (Hkz : (Z.of_nat (S k) = n - i)%Z) by lia.
@@ -358,7 +375,7 @@ Qed.
 Lemma pf_mem_wbytes : forall k mem e c s i,
   (0 <= i)%Z -> (4 * (i + Z.of_nat k) <= e)%Z -> (e < 2 ^ 64)%Z ->
   pf_mem mem e c s i k = wbytes mem (Z_to_bv 64 (e - 4 * (i + Z.of_nat k))) (pf_bytes c s k).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros k mem e c s i Hi Hk He. apply functional_extensionality. intros a.
   pose proof (u64_range a) as Ra. pose proof (pf_bytes_length c s k) as L.
   destruct (Z_lt_le_dec (bv_unsigned a) (e - 4 * (i + Z.of_nat k))) as [Hlt|Hge];
@@ -380,7 +397,8 @@ Proof.
 Qed.
 
 Theorem popfree_spec_of_code : popfree_spec segs p.
-Proof.
+Proof using segs p Hp HF0 HF1 HF2 HF3 HF4 HF5 HF6 HF7. ltac2:(PinC.pin_clear [@segs; @p; @Hp; @HF0; @HF1; @HF2; @HF3;
+  @HF4; @HF5; @HF6; @HF7]).
   intros regs mem i e c s n H10 H11 H12 H21 H19 Hin He Hc Hs Hcs Hok.
   destruct (popfree_loop_run regs mem (seg_rom segs) i e c s n H10 H11 H12 H21 H19
               ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hc Hs Hcs) as (regs' & Hms & R10 & R11 & R12 & R21 & R19 & R14 & R15 & Ro).

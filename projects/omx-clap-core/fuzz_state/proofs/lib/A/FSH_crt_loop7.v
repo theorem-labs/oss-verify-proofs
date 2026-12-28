@@ -18,7 +18,7 @@
      leaf lemmas l7_keep_done / l7_skip_done / l7_fin.
    - ws_bit (:717)             -> l7_ws_bit, the same bit test on the same constant 4294977024, with the engine-side
      branch conditions l7_bit_val / l7_bit_eqb / l7_zero_eqb / l7_gt32_ltb added on top of it.
-   The released PLAIN proofs on origin/ossv/recipes (lib/Prog/check_round_trip_loops.v) are the plain image's and are
+   The released PLAIN proofs on a working branch (lib/Prog/check_round_trip_loops.v) are the plain image's and are
    not an fs.asan dependency; the ASan run mechanics follow the kit (FSW_K's token runs) and cgif's loop pattern
    (proofs/cgif/cgif_file_fuzzer/lib/A/ACik.v .. ACix.v: a concrete-register statement at the loop head, one trip =
    head -> head, induction on the trips left).

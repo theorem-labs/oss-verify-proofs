@@ -27,7 +27,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGca
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG0ncf YG0scf YGcfBlockRange.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGcfNames YP0b YPsym YC4aP YImgTop.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGcfRoomKeep.
-(* c-omx-alloc's engine leaf (blob 136e8c774182): astack_up_x and
+(* A Theorem Labs lane's engine leaf (blob 136e8c774182): astack_up_x and
    astack_up_journal_x *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGcallStackUp.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YC1fP YAkMemnorm.
@@ -51,20 +51,20 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world rsegs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
 (* the allocator laws at the harness head length cf_head (YCbqG c3b5d0111037; field 14 alx_hshadow and field 15
-   alx_blocks_tail are the laws the walk's trees need). OWNER the engine (c-omx-alloc); at the instance of record
+   alx_blocks_tail are the laws the walk's trees need). OWNER the engine (a Theorem Labs lane); at the instance of record
    PALibB.exvi_eh_laws *)
 Hypothesis LAWS : AR_laws_x rsegs B ARx cf_head.
 (* the image facts of B at the listing (YC1fP.v PALib: the .got slot of the shadow base and the cell it points at, at
-   A_OBJ 0 / A_OBJ 12). OWNER the image instance (h-rw-man-5); at the instance of record PALibB.exvi_eh_palib *)
+   A_OBJ 0 / A_OBJ 12). OWNER the image instance (a Theorem Labs lane); at the instance of record PALibB.exvi_eh_palib *)
 Hypothesis PAL : YC1fP.PALib (PI := PI_prog_B) B.
 (* the runtime rows, MARKED TEXTS. strcmp: YGcallMxmn.v's read-only-premise row with the memnorm keep,
-   astrcmp_realizes_xrom (OWNER c-libc-stdio, its row; the same text as ExvB_Stmt.v's EXV_HYP eh_strcmp). bcmp:
-   YGcallMxmn.v's abcmp_realizes_xm (OWNER c-asan, the interceptor row; EXV_HYP eh_bcmp) *)
+   astrcmp_realizes_xrom (OWNER a Theorem Labs lane, its row; the same text as ExvB_Stmt.v's EXV_HYP eh_strcmp). bcmp:
+   YGcallMxmn.v's abcmp_realizes_xm (OWNER a Theorem Labs lane, the interceptor row; EXV_HYP eh_bcmp) *)
 Hypothesis STRCMP : astrcmp_realizes_xrom rsegs B ARx B_prog_relro_lo B_prog_relro_hi SMB_STRCMP.
 Hypothesis BCMP : abcmp_realizes_xm rsegs B ARx SMB_BCMP.
-(* ARx refines the second allocator instance ARcf (h-mani-a8): true at ARx := ARcf and at ARcfx := ARcf /\ xs_placed_cf
+(* ARx refines the second allocator instance ARcf (a Theorem Labs lane): true at ARx := ARcf and at ARcfx := ARcf /\ xs_placed_cf
    (proj1). It gives, by a8's YGcfBlockRange.v, a live block below cf_malloc_max and the user range of a live block,
-   the real stack's 64-aligned top, and (YG0scf.v frame_facts_cf) 64-aligned fake frames. OWNER h-mani-a8 (ARcf) *)
+   the real stack's 64-aligned top, and (YG0scf.v frame_facts_cf) 64-aligned fake frames. OWNER a Theorem Labs lane (ARcf) *)
 Hypothesis SMB_CF : forall ly S Hp (W : world rsegs) mem md, ARx ly S Hp W mem md -> ARcf rsegs B ly S Hp W mem md.
 Let SMB_BMAX : forall ly S Hp (W : world rsegs) mem md p n,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> 0 <= n < cf_malloc_max :=

@@ -46,7 +46,7 @@
    every arithmetic side condition of a `rewrite ... by lia` paid for the split.  The two are hidden behind `hid`
    right after intros, and the one consequence the proof needs is derived once as DSEP; the unsigned-literal
    equations are proved once (EUq, EU2160) and used as rewrites with no side condition. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

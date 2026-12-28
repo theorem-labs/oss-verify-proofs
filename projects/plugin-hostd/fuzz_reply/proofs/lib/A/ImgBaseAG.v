@@ -11,7 +11,7 @@
 
    The rest of this file is the geometry AGif0n reads out of the walk files AGis (the g path) and AGj6 (the k
    path), whose bodies have no image content: it is COPIED here so that the walk files and their proofs stay as
-   they are (c-asan 2026-10-29 02:30Z).  Each copy carries the line it came from and goes away when that file is
+   they are (a Theorem Labs lane 2026-10-29 02:30Z).  Each copy carries the line it came from and goes away when that file is
    ported.  [SHBv] is NOT a copy: the walk files write the shadow map's offset as a literal, and here it is the
    field [ag_shadow], so that every definition below it copies byte for byte. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.

@@ -1477,7 +1477,7 @@ split; [rewrite HFR4, HFR3, HFR2, HFR1; reflexivity|].
 split; [rewrite <- HCsum; exact (mle_station MT S S3 S4 _ _ MLAW HML123 HML4) | exact HRM4].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): source_reset's walk at a world relation R.  Each <name>_xR below is <name> above
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): source_reset's walk at a world relation R.  Each <name>_xR below is <name> above
    with the journal `ajournal_gx_x SEGS B PST ARx` -> `ajournal_gx_xR SEGS B PST ARx R` (and `ajournal_x` ->
    `ajournal_xR .. R`), `SRr SEGS` -> `SRrG SEGS R`, the journal / call-step lemmas -> their R twins (W_journal_x.v,
    YCbqG.v, W_sites_x.v: ajournal_gx_*_xR, ajournal_x_after_writeR, ajournal_rebase_xR, ecall_pre_at_xR,

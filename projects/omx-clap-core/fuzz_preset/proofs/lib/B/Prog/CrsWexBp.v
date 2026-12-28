@@ -12,7 +12,7 @@
    image-free except for the instance: same shape, same premise order and spelling, with the kit's `_B` names.
    rule 24: proves no function (kind: one interim premise of the crcs walk; reuse search: `proof-index check_reject_clean_starved
    0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that
-   search origin/ossv/recipes had no lib/A or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released
+   search a working branch had no lib/A or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released
    asan Proof.v existed for check_reject_clean_starved). This file proves nothing: it STATES.
    INPUTS.
    - Pin B' asan-ubsan sha256 d663f82d7f488d30 (harness.yaml);

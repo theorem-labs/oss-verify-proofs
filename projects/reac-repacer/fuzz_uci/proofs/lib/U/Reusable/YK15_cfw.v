@@ -1,8 +1,8 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YM06_cf YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YM06_cf YO0d.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Open Scope bv_scope.

@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/MemnormLoc.v (file sha256 55a52bb067f0) onto plugin-hostd/fuzz_reply's asan-ubsan image (unstripped fuzz_reply.asan-ubsan, sha256 3389287e1d61; pin 10ffb5f9202a) by alreloc ced0368250cb6538 (A -> B, direct map 541d2a13b9d2): 0 numerals moved; module paths lib.A -> lib.B and the image twins A<r> -> Y<r>. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, callee add-ons): location lemmas for the memnorm keeps of the cgif_file
-   Allocate / Deallocate callee walks (brief CALLEE-BRIEF.md (sha256 473ea00fb987; internal record), measurement callee-frames.md (sha256 5c3a3ececfa7; internal record)).
+   Allocate / Deallocate callee walks (brief a working note, not in this delivery (sha256 473ea00fb987; internal record), measurement callee-frames.md (sha256 5c3a3ececfa7; internal record)).
    rule 24: no function proved (kind: image / location lemmas).
 
    A callee walk's own writes have a window frame `mem' x = mem x` outside its window D; MemnormT.memnorm_frame turns

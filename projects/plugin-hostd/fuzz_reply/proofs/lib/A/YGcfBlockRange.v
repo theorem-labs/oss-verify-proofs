@@ -66,7 +66,7 @@ pose proof (block_amem_range8_cf segs B ly S Hp W mem md p n k HA Hin Hk) as H.
 unfold YGcfStr.amem_range8 in *. lia.
 Qed.
 
-(* Two facts a walk cites by name (h-hpreset-7's walk S9, stand-ins S9_BMAX / S9_STK64). *)
+(* Two facts a walk cites by name (a Theorem Labs lane's walk S9, stand-ins S9_BMAX / S9_STK64). *)
 (* A live block's request is below the instance's malloc ceiling: AR_blocks_law_cf's last conjunct (YG0dcf.v). *)
 Corollary ablock_n_lt_max_cf : forall segs B ly S Hp W mem md p n, ARcf segs B ly S Hp W mem md ->
 In (p, n) (ablocks B ly S) -> 0 <= n < cf_malloc_max.

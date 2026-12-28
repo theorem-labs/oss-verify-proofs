@@ -86,14 +86,20 @@ below; [proving.md](proving.md) says how to write one.
    last row, its two lines take the place of case 4 in the rules below, and
    they are one set of lines.
 
+   A file of the shared proof library `common/` is of no project: it is of
+   case 2, 3 or 4, no project's `NOTICE` covers it, and one with Anthropic's
+   lines ships with the texts `LICENSES/anthropic-proofs-*`, which `oft lint`
+   requires in the tree.
+
    In case 2, a file is made from a part of an Anthropic-lined file when it
-   holds a whole delivered top-level item (a Definition, Fixpoint,
-   Inductive, Record, Lemma or Theorem statement, or a proof) or one adapted
+   holds a whole delivered top-level item (a Definition, Fixpoint, Inductive,
+   Record, Instance, Lemma, Theorem or Corollary statement, a proof, or a
+   tactic definition by `Ltac`, `Ltac2` or `Tactic Notation`) or one adapted
    from it (renamed or retyped); lines that only state hypotheses or goals
    over the kit's names, with no whole item, do not make it so. A whole
    delivered item counts whatever its size, its name included. The one
-   exception is an item whose name and text are both of a form that any
-   author writes the same, such as a lone constant with a one-letter name
+   exception is an item whose name and text are both of a form that any author
+   writes the same, such as a lone constant with a one-letter name
    (`Definition X : nat := 3.`): it does not make a file made from a part.
    Short renamed or adapted items alone do not make a file made from a part:
    such a file is made from a part when an adapted item reaches 40 tokens, or

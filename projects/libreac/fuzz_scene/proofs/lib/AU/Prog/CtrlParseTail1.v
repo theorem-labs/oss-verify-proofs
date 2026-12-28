@@ -193,7 +193,7 @@ lazymatch goal with
 | |- ?g => idtac "PT1-BYTE" g; fail
 end.
 (* After a run: the model term of the journal hypothesis collapsed (srr_norm_model rewrites only the goal; without
-   this the term doubles in each run, AU-CONVENTIONS.md), and the caller's memory kept, from the run's frame (its
+   this the term doubles in each run, a working note, not in this delivery), and the caller's memory kept, from the run's frame (its
    writable windows are the realigned stack [sp1, sp) and the out struct). *)
 Ltac t1_coll :=
 lazymatch goal with HJ' : ajournal _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ |- _ => repeat rewrite wvb_collapse in HJ' end; srr_norm_model.

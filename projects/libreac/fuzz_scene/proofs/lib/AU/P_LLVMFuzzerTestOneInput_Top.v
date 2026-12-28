@@ -47,7 +47,7 @@
    lanes.  HLIBK, the shape's leaf equation, is NOT a hypothesis: scene's shape is AgreeScene.ag_sil_shape =
    AgreeShape.ag_shape ZTraceSpec.checksum_shape, whose LIBK field is `fun pl fs K => K (LL 0 fs [])` by
    construction (ZTraceSpec.v:16, `Defined`), so it holds by reflexivity -- the harness does no I/O
-   (lib/A/HaltsSpecS.v:3, HAND1-PLAN.md section 4.2).
+   (lib/A/HaltsSpecS.v:3, a working note, not in this delivery, section 4.2).
 
    FILE ORDER.  lib/AU/P_LLVMFuzzerTestOneInput.v is Required only AFTER `llvmf_compose` is closed.  It pulls in
    lib/A/SceneAsanTop.v, which pulls in the released lib/U/Reusable twins of YI16 and YO09; those twins capture the

@@ -39,7 +39,7 @@
    fpostWm post naming the outcome prhtx_out (DONE / FAILED AT ENTRY / REFUSED, no abort arm) and the position
    `exists j hist', ..`), at PI := prh_img_B. RELOCATED from the old-pin walk (blob
    a082c52b0694, Qed at image B f8f98a95) by alreloc frozen-c4338d099cfb8025, then RE-FITTED to the #102 texts.
-   MODEL: image A's walk lib/A/Prog/S10TxLine.v (cold/h-hpreset-7-walk-S10-fold, WalkS10) - its cut structure (the
+   MODEL: image A's walk lib/A/Prog/S10TxLine.v (a working branch, WalkS10) - its cut structure (the
    prologue to the first call, the `blez`, the loop head, the loop call, `addiw` / `bnez`, the tail). tx_line's B' body
    is the old B body word for word up to addresses (alreloc: every tx_line offset is same-code), so the cuts are at
    the same offsets 48 / 60 / 76 / 84. Every image number here is B''s, from B''s listing.
@@ -75,10 +75,10 @@
    instance's pa_lo / pa_hi and the CfImg's cf_img_lo / cf_img_top (never image A's YImgTop bounds).
    RULE 24 (tx_line, image B' d663f82d, ttx_line_specX): proof-index tx_line 19:15:34Z (rc=0, index
    v5 built 19:12:20Z, lemma index 18:36:17Z): `6 named, 10 by address, 0 related, 3 released lemma(s), an earlier delivery 0 named,
-   6 UNRELEASED cold/* file(s), 0 UNRELEASED hit(s) on live working heads`; the released hits are the plain / UBSan
+   6 UNRELEASED working-branch file(s), 0 UNRELEASED hit(s) on live working heads`; the released hits are the plain / UBSan
    contract texts (plain 0x14f7c, ubsan 0x155d4: other images), the unreleased ones contract programs TX_LINE (lib/A,
    lib/B, lib/AZ, lib/Prog/CF), BRttStgNlF.v's Module tx_line and PresetReqAt.v's model tx_line - none a walk at B'.
-   The census-1 cold/* + release/* sweep 19:16Z (15709 refs, 15268 with fuzz_preset, 2149 unique trees, 26260 blobs;
+   The census-1 working-branch sweep 19:16Z (15709 refs, 15268 with fuzz_preset, 2149 unique trees, 26260 blobs;
    patterns tx_line / ttx_line_specX / TxLine / 85c34 / 17768 ..) found the positive control (tx_line_B_holds with
    0x85c34) only, this lane's relocation; 85c34 occurs elsewhere only in B''s
    listing and image tables (PAImg_prog, PAImg_leaves, PRH_ImgB, YB1w). No released or unreleased proof of tx_line at
@@ -362,7 +362,7 @@ Ltac tl_awr_ro :=
   lazymatch goal with |- awr_ok ?Ex ?rs ?stk ?sp0' ?fp ?b0 ?bc ?ly' ?own' =>
   let rs' := eval vm_compute in rs in change (awr_ok Ex rs' stk sp0' fp b0 bc ly' own') end;
   repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil.
-(* FuzzStrdup.v's sd_awr (c-omx-alloc), at the window journal: the stack writes of tx_line's frame lie in
+(* FuzzStrdup.v's sd_awr (a Theorem Labs lane), at the window journal: the stack writes of tx_line's frame lie in
    [sp - 32, sp), sp = sp0' - dw *)
 Ltac tl_awr rg HU :=
 lazymatch goal with |- awr_ok ?Ex ?rs ?stk ?sp0' ?fp ?b0 ?bc ?ly' ?own' =>
@@ -480,8 +480,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 (* ---- the Section hypotheses Tx102Glue.v's lemmas carry (same names, same statements; owners there) ---- *)
 (* MARKED STAND-IN (owner a Theorem Labs lane, the unit's image binding of B; ARcf gives it by amc_syms / aso_zshadow, YG0f.v:191) *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
-(* MARKED STAND-IN (owner h-mani-a8, rule 18:56Z: img_shadow_vis_cf over the PER-INSTANCE CfImg bounds, restated over
-   ARx; B' instance lib/AU/AImgShadowVisCfB.v tfib_img_shadow_vis_cf_B, cold/h-mani-a8-alloc102) *)
+(* MARKED STAND-IN (owner a Theorem Labs lane, rule 18:56Z: img_shadow_vis_cf over the PER-INSTANCE CfImg bounds, restated over
+   ARx; B' instance lib/AU/AImgShadowVisCfB.v tfib_img_shadow_vis_cf_B, a working branch) *)
 Hypothesis img_shadow_vis_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> cf_img_lo <= a < cf_img_top ->
   aview SEGS (w_H W) mem (shadow_addr a) <> None.
 (* the CfImg bounds hold the instance's kept_img bounds (witness tl_img_cf_box_B at CfImgB.CfImg_B) *)

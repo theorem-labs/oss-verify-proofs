@@ -4,7 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YP0n2_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YP0n2_cfw.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the system-call ROM robustness in the cut-free producers; the RomBase import from its real path); internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 13 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -12,12 +13,15 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.R Require Import Place Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK02 YK15.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.Z Require Import Placement.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Place Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0d YP0n YK15_cfw YK15b_cfw YP0n_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n YK15_cfw YK15b_cfw YP0n_cfw.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import RomBase.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import SlotAgree.
 Import ListNotations.

@@ -4,10 +4,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 881 of its 940 lines of code are new or changed and 392 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, image A' (the #102 pins): SEGMENT E of the walk of check_reject_clean_starved against the text
-   tcheck_reject_clean_starved_specX, row CR-E of the family's internal file PART7-ROWS.md (family lead a Theorem Labs lane).
+   tcheck_reject_clean_starved_specX, row CR-E of the family's internal working note, not in this delivery (family lead a Theorem Labs lane).
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record
-   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A
+   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A
    or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
    Proof.v existed for check_reject_clean_starved). Written new.
    INPUTS.
@@ -46,7 +46,7 @@
    s2 = a0 = frame_addr lyc 1 pos >= 4096 (ARx_frames_law in_app, YCbqG.frames_bounds_x). E has no report arm, no
    own check and no abort arm.
    ENGINE: the frame-area text, its call rule and memnorm_frame_of are lib/Reusable/YGcallMxmn.v's (blob b47cf7942c3d,
-   the engine set of record on kit v4, c-omx-alloc s1b), cited by qualified name; the verbatim copies this
+   the engine set of record on kit v4, a Theorem Labs lane s1b), cited by qualified name; the verbatim copies this
    file carried while that file did not build on the base are gone.
    S10 COPIES (helpers, statement and proof verbatim, each named at
    its source): S10Env.v blob d8ca1dd59ead (te_img, ts_vm_present, ts_rdword_keep, ts_vm_av, ts_region_nth_c,
@@ -548,7 +548,7 @@ Proof. intros H m m' a E. apply aview_eq_of. unfold mrestrict. rewrite E. reflex
 Lemma ce_memnorm_ext : forall (m m' : word -> option byte), (forall x, m' x = m x) -> MN.memnorm SEGS m -> MN.memnorm SEGS m'.
 Proof. intros m m' E Hm. apply (MN.memnorm_sub SEGS m m' Hm). intros x b Hx. rewrite <- E. exact Hx. Qed.
 
-(* THE POSITION STEP of segment E (one local lemma, h-w6u-rep's rule for kit v2): H1's boundary has made no run event
+(* THE POSITION STEP of segment E (one local lemma, a Theorem Labs lane's rule for kit v2): H1's boundary has made no run event
    (crs_evs_at_H1 = []), and __asan_stack_malloc_1 changes st_fs only, so the entry's model-run position holds EXACTLY
    at the frame state (PresetRoomPosKeep.room_pos_set_fs) *)
 Lemma ce_pos_E : forall (C : crsC) f ran3,

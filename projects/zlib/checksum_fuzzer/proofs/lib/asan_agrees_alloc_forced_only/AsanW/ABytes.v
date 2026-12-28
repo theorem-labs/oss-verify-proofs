@@ -1,19 +1,38 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: rw_cells_app, take_cells, rw_split moved to
+   lib/asan_agrees_alloc_forced_only/AsanW/KitCells.v (a file that loads no image, for the walks for any image), which
+   this file Require Exports, and drop_cells deleted (one copy is kept in lib/asan_agrees_alloc_forced_only/Lib/Step.v,
+   which this file imports); lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after
+   its Requires); Proof using lines that clear unused section variables on 12 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 4 Local redefinitions of tactics from Stdlib's Zify and PreOmega and
+   from asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import MState Mem Cells Step Arr Bytes InitMem Tac.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells MachineStepsAndNumberGoals Arr Bytes InitMem Tac.
+Import MachineSteps_MStateAndPropExec.MState Mem Cells MachineStepsAndNumberGoals.Step Arr Bytes InitMem
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Export KitCells.
+Local Ltac zify_pre_extra ::= atop_facts.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma Z_to_le_bytes_le_val : forall bs : list byte,
   Z_to_le_bytes (length bs) (le_val (map bv_unsigned bs)) = bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction bs as [|b bs IH]; [reflexivity|]. cbn [length map le_val Z_to_le_bytes].
   pose proof (bv_unsigned_in_range 8 b) as R. unfold bv_modulus in R. cbn in R.
   pose proof (le_val_range (map bv_unsigned bs) (bytes_ok_map bs)) as V.
@@ -27,7 +46,7 @@ Proof.
 Qed.
 
 Lemma le8_of_bytes : forall bs : list byte, length bs = 8%nat -> le8 (le_bytes_to_word bs) = bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros bs L. unfold le8, word_to_le_bytes, le_bytes_to_word.
   rewrite bytes_le_to_Z_le_val.
   pose proof (le_val_range (map bv_unsigned bs) (bytes_ok_map bs)) as V. rewrite length_map, L in V.
@@ -36,7 +55,7 @@ Proof.
 Qed.
 
 Lemma le4_of_bytes : forall bs : list byte, length bs = 4%nat -> le4 (le_bytes_to_word bs) = bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros bs L. unfold le4, word_to_le_bytes, le_bytes_to_word.
   rewrite bytes_le_to_Z_le_val.
   pose proof (le_val_range (map bv_unsigned bs) (bytes_ok_map bs)) as V. rewrite length_map, L in V.
@@ -44,7 +63,7 @@ Proof.
   rewrite Z.mod_small by lia. rewrite <- L at 1. apply Z_to_le_bytes_le_val.
 Qed.
 Lemma le2_of_bytes : forall bs : list byte, length bs = 2%nat -> le2 (le_bytes_to_word bs) = bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros bs L. unfold le2, word_to_le_bytes, le_bytes_to_word.
   rewrite bytes_le_to_Z_le_val.
   pose proof (le_val_range (map bv_unsigned bs) (bytes_ok_map bs)) as V. rewrite length_map, L in V.
@@ -53,14 +72,14 @@ Proof.
 Qed.
 
 Lemma c8_of_CB : forall m A bs, rw_cells asegs m A [CB 8 bs] -> exists w : word, rw_cells asegs m A [C8 w] /\ le8 w = bs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A bs H. pose proof H as H0. destruct H0 as [[[L _] _] _]. cbn in L.
   exists (le_bytes_to_word bs). split; [| apply le8_of_bytes; exact L].
   eapply rw_cells_recast; [exact H | cbn; tauto | | reflexivity].
   cbn [cells_bytes cbytes app]. rewrite le8_of_bytes by exact L. reflexivity.
 Qed.
 Lemma c8c8_of_CB : forall m A bs, rw_cells asegs m A [CB 16 bs] -> exists w1 w2 : word, rw_cells asegs m A [C8 w1; C8 w2].
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A bs H. pose proof H as H0. destruct H0 as [[[L _] _] _]. cbn in L.
   exists (le_bytes_to_word (firstn 8 bs)), (le_bytes_to_word (skipn 8 bs)).
   eapply rw_cells_recast; [exact H | cbn; tauto | | reflexivity].
@@ -71,7 +90,7 @@ Lemma hdr_of_CB : forall m A bs, rw_cells asegs m A [CB 16 bs] ->
   exists b0 b1 szh szl ctxj : Z,
     rw_cells asegs m A [C1 (Z_to_bv 8 b0); C1 (Z_to_bv 8 b1); C2 (Z_to_bv 64 szh); C4 (Z_to_bv 64 szl); C8 (Z_to_bv 64 ctxj)]
     /\ 0 <= b0 < 256 /\ 0 <= b1 < 256.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A bs H. pose proof H as H0. destruct H0 as [[[L _] _] _]. cbn in L.
   destruct bs as [|x0 [|x1 bs2]]; cbn in L; try lia.
   exists (bv_unsigned x0), (bv_unsigned x1), (bv_unsigned (le_bytes_to_word (firstn 2 bs2))),
@@ -98,7 +117,7 @@ Fixpoint words_of_bytes (bs : list byte) : list word :=
 
 Lemma words_of_bytes_ok : forall k bs, length bs = (8 * k)%nat ->
   u64s (words_of_bytes bs) = bs /\ length (words_of_bytes bs) = k.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction k as [|k IH]; intros bs L.
   - destruct bs; [split; reflexivity| cbn in L; lia].
   - destruct bs as [|b0 [|b1 [|b2 [|b3 [|b4 [|b5 [|b6 [|b7 rest]]]]]]]]; cbn in L; try lia.
@@ -108,7 +127,7 @@ Qed.
 
 Lemma u64arr_of_CB : forall m A k bs,
   rw_cells asegs m A [CB (8 * k) bs] -> u64arr asegs m A (words_of_bytes bs) /\ length (words_of_bytes bs) = k.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A k bs [[WF BA] WR]. cbn in WF. destruct WF as [L _].
   destruct (words_of_bytes_ok k bs ltac:(lia)) as [U Lk].
   split; [|exact Lk]. split.
@@ -117,7 +136,7 @@ Proof.
 Qed.
 
 Lemma le8_small_split : forall z, 0 <= z < 2^32 -> le8 (Z_to_bv 64 z) = le4 (Z_to_bv 64 z) ++ le4 (Z_to_bv 64 0).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros z Hz. unfold le8, le4, word_to_le_bytes. rewrite !unsigned_lit by lia.
   cbn [Z_to_le_bytes app]. rewrite !Z.shiftr_shiftr by lia.
   change (8+8) with 16. change (16+8) with 24. change (24+8) with 32. change (32+8) with 40. change (40+8) with 48. change (48+8) with 56.
@@ -129,7 +148,7 @@ Qed.
 
 Lemma rw_cells_C8_to_C4C4_zero : forall m A,
   rw_cells asegs m A [C8 (Z_to_bv 64 0)] -> rw_cells asegs m A [C4 (Z_to_bv 64 0); C4 (Z_to_bv 64 0)].
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A H. eapply rw_cells_recast; [exact H | cbn; tauto | | reflexivity].
   cbn [cells_bytes cbytes app]. rewrite (le8_small_split 0) by lia. rewrite app_nil_r. reflexivity.
 Qed.
@@ -137,57 +156,13 @@ Qed.
 Lemma rw_cells_C4C4_to_C8 : forall m A z,
   0 <= z < 2^32 ->
   rw_cells asegs m A [C4 (Z_to_bv 64 z); C4 (Z_to_bv 64 0)] -> rw_cells asegs m A [C8 (Z_to_bv 64 z)].
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A z Hz H. eapply rw_cells_recast; [exact H | cbn; tauto | | reflexivity].
   cbn [cells_bytes cbytes app]. rewrite (le8_small_split z) by lia. rewrite app_nil_r. reflexivity.
 Qed.
 
-Lemma rw_cells_app : forall segs m A cs1 cs2,
-  rw_cells segs m A (cs1 ++ cs2) <->
-  rw_cells segs m A cs1 /\ rw_cells segs m (A + Z.of_nat (cells_size cs1)) cs2.
-Proof.
-  intros segs m A cs1 cs2. unfold rw_cells, cells_at.
-  rewrite cells_wf_app, cells_bytes_app, cells_size_app, bytes_at_app.
-  split.
-  - intros [[[W1 W2] [B1 B2]] WR].
-    pose proof (cells_bytes_length cs1 W1) as L1. rewrite L1 in B2.
-    destruct WR as (HA & HN & HW).
-    split; [split; [split; assumption|] | split; [split; assumption|]].
-    + split; [lia|]. split; [lia|]. intros i Hi. apply HW. lia.
-    + split; [lia|]. split; [lia|]. intros i Hi.
-      replace (A + Z.of_nat (cells_size cs1) + i)%Z with (A + (Z.of_nat (cells_size cs1) + i))%Z by lia. apply HW. lia.
-  - intros [[[W1 B1] (HA1 & HN1 & HW1)] [[W2 B2] (HA2 & HN2 & HW2)]].
-    pose proof (cells_bytes_length cs1 W1) as L1.
-    split; [split; [split; assumption|] |].
-    + split; [exact B1|]. rewrite L1. exact B2.
-    + split; [lia|]. split; [lia|]. intros i Hi. destruct (Z_lt_dec i (Z.of_nat (cells_size cs1))).
-      * apply HW1. lia.
-      * replace (A + i)%Z with (A + Z.of_nat (cells_size cs1) + (i - Z.of_nat (cells_size cs1)))%Z by lia. apply HW2. lia.
-Qed.
 
 End CANSEC1.
-Ltac take_cells k cs :=
-  lazymatch k with
-  | O => constr:(@nil cell)
-  | S ?k' => lazymatch cs with ?c :: ?rest => let p := take_cells k' rest in constr:(c :: p) end
-  end.
-Ltac drop_cells k cs :=
-  lazymatch k with
-  | O => cs
-  | S ?k' => lazymatch cs with _ :: ?rest => drop_cells k' rest end
-  end.
-Ltac rw_split H k H1 H2 :=
-  lazymatch type of H with rw_cells ?segs ?m ?A ?cs =>
-    let cs1 := take_cells k cs in let cs2 := drop_cells k cs in
-    let sz := eval cbv in (Z.of_nat (cells_size cs1)) in
-    change cs with (cs1 ++ cs2) in H; apply rw_cells_app in H; destruct H as [H1 H2];
-    change (Z.of_nat (cells_size cs1)) with sz in H2;
-    repeat match type of H2 with rw_cells _ _ (?X + ?a + ?b)%Z _ =>
-      lazymatch a with Z0 => fail | Zpos _ => idtac | Zneg _ => idtac end;
-      lazymatch b with Z0 => fail | Zpos _ => idtac | Zneg _ => idtac end;
-      let c := eval vm_compute in (a + b)%Z in
-      replace (X + a + b)%Z with (X + c)%Z in H2 by lia end
-  end.
 Ltac rw_join H1 H2 H :=
   lazymatch type of H1 with rw_cells ?segs ?m ?A ?cs1 =>
   lazymatch type of H2 with rw_cells _ _ ?A2 ?cs2 =>

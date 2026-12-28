@@ -1,7 +1,7 @@
 (*            (shared C5               , rules               ):                            ,                 11-15 text                     (unreplayed copy, md5                                 ):
    module paths, short qualifiers and NAME-ruled names only. Image values: see the RETARGET notes below (none yet =
    the 11-15 values). *)
-(* g-residue (inflate() G6 the header layer, H1's FROZEN INTERFACE,           ,          ; the cut h-cut-0127): the
+(* g-residue (inflate() G6 the header layer, H1's FROZEN INTERFACE,           ,          ; the cut Theorem Labs lane): the
    statements of the header layer's J6A pieces on the dsl ASan image, the twin of           's               and of
    InflHdLoop's hdl_post / hloop_stmt (      's option A: the J6A state head-erased, the record at InflCtx6a r10's
    ca_hd v, which LMEMA's scalars read as state->head; H below is ca_hd v).

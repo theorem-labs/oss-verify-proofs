@@ -14,7 +14,7 @@
    an atom. Adapted (link's listing `lsym`, LinkSyms / LinkList / LinkPa / LinkPaLib) from libreac/fuzz_pcap's
    released lib/A/Prog/YC1g.v, YC1h.v, PcapFrame.v (Sections q, w, z and the definitions before them; not the
    flag-store release, which is lib/A/Prog/LinkWalkSide.v's) and PcapSourceOpen.v (its arithmetic of the
-   realigned stack pointer and of a shadow cell, and its region-trimming tactics), origin/ossv/recipes.
+   realigned stack pointer and of a shadow cell, and its region-trimming tactics), a working branch.
 
    Proves no function (kind: segment lemma). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

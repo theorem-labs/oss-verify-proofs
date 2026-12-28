@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs: the doubling potential of a growing block and the count chain of the g_out block, for the
    secondary-request counts (nsec_tr) of the per-trace count files. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfChain.v, with its module paths changed; 1 line of the source is left out. *)
-(* KF-COUNT: the ONE growth potential and g_out count chain shared by the per-trace count files (ReplyKfTr.v,
+(* A Theorem Labs lane: the ONE growth potential and g_out count chain shared by the per-trace count files (ReplyKfTr.v,
    ReplyKfTrRr.v, ReplyKfTrRig.v, ReplyKfTrSm.v).  proves no function (kind: segment lemma).
    - kf_lg x = log2 (x / 32256), the potential of a block of x bytes.  A growth from s to c >= 2 s (send_line's g_out:
      c = 2 (no + n) with s < no + n; a list vector: 16 cap -> 32 cap; drain's buffer: cap -> 2 cap) raises kf_lg by at

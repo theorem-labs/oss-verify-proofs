@@ -12,7 +12,7 @@
    The Require header is lib/B/ReplyLS3B_inst.v's (row G-BLS3-port) plus ReplyB3LS3oGn, ReplyLS3B_inst, ReplyB3LS3Arms,
    ReplyKfMeterB and ReplyLSBSec.
    - Row 88 at B top_x's LS_rm_step text (lib/B/W_LLVMFuzzerTestOneInput_top_x.v, a Theorem Labs lane's restate), at any meter
-     MT (KF-COUNT): the four conjuncts by lib/B/ReplyB3LS3p.v fr_LS3cp_rm_step_p, lib/B/ReplyB3LS3o.v
+     MT (a Theorem Labs lane): the four conjuncts by lib/B/ReplyB3LS3p.v fr_LS3cp_rm_step_p, lib/B/ReplyB3LS3o.v
      fr_OUT_rm_step_p, lib/B/ReplyB3LS3e.v fr_ENT_rm_step_p and the fr_CAP slot's fr_CAP_rm_step; fr_OUT's and
      fr_CAP's twins take `0 <= cap2`, derived as A's plug does (lib/B/ReplyB3LS3oGn.v ou_sends_ge,
      lib/B/ReplyLS3B_inst.v lsi_drain_fin_ocap).  The text's mo_le premise goes to fr_LS3cp_rm_step_p, generic in the
@@ -21,7 +21,7 @@
      final `mo_ok MT S ..` conjunct, at any meter MT, by lib/B/ReplyB3LS3Arms.v fr_LS3_rm_cnl_pre_p; and
      lsi_LS_rm_cnl_pre, the whole text at MT := ameter_triv, from it and `exact I`.  The whole text at a real meter
      needs the instance's count clause (B's fr_SEC).
-   - F9 (KF-COUNT, the facts the counts need, as premises): lsi_LS_rm_step_f9 and lsi_LS_rm_cnl_pre_m_f9 are the same
+   - F9 (a Theorem Labs lane, the facts the counts need, as premises): lsi_LS_rm_step_f9 and lsi_LS_rm_cnl_pre_m_f9 are the same
      rows at F9's texts (a Theorem Labs lane's btlsi_LS_rm_step_f9 order; ReplyLSBSec.sec_LS_rm_cnl_pre's order), and
      lsi_LS_rm_cnl_pre_sec is row 82's whole F9 text at the KF meter MT_sec (lib/B/ReplyLSBSec.v), with the count clause
      fr_SEC as a premise until LSI carries it.  The names without _f9 stay at the window's texts, which have no F9.
@@ -106,7 +106,7 @@ Qed.
 Section lsi.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
-(* the meter (KF-COUNT, implicit): top_x's LS_rm_step text reads it *)
+(* the meter (a Theorem Labs lane, implicit): top_x's LS_rm_step text reads it *)
 Context {MT : ameter_ops}.
 Variable OM : Z.
 Hypothesis HOM : ReplyLSBo.OUT_MAX4 <= OM.
@@ -176,7 +176,7 @@ Proof.
   - eapply fr_CAP_rm_step; eassumption.
 Qed.
 
-(* row 88 at F9's text (KF-COUNT; a Theorem Labs lane's btlsi_LS_rm_step_f9 order): lsi_LS_rm_step's text plus
+(* row 88 at F9's text (a Theorem Labs lane; a Theorem Labs lane's btlsi_LS_rm_step_f9 order): lsi_LS_rm_step's text plus
    `|re_U (rm_ent m j0)| <= APARTIAL` right after LSx, which it does not read *)
 Lemma lsi_LS_rm_step_f9 : forall cx t m ly0 S0 (ly : alayout) (S : astate)
     si h j0 e1 h1 ev LB c2 O2 cap2 out2 E' H' H'' ds cc ev5,
@@ -218,7 +218,7 @@ Proof.
     cap2 out2 H3 HRI Hat Hrr Hmo Hpos Hfr).
 Qed.
 
-(* row 82, the meter-free part, at F9's text (KF-COUNT; ReplyLSBSec.sec_LS_rm_cnl_pre's order): lsi_LS_rm_cnl_pre_m's
+(* row 82, the meter-free part, at F9's text (a Theorem Labs lane; ReplyLSBSec.sec_LS_rm_cnl_pre's order): lsi_LS_rm_cnl_pre_m's
    text plus `0 <= t < OPS_MAX` and `|re_U (rm_ent m j0)| <= APARTIAL` right after rm_rr_ok, which it does not read *)
 Lemma lsi_LS_rm_cnl_pre_m_f9 : forall cx t m ly0 S0 (S : astate) si h j0 e1 h1 ev LB c2 O2 cap2 (ly : alayout) out2,
   LSx cx t m ly0 S0 -> RINV cx t m -> W_LLVMFuzzerTestOneInput_remove.rm_at cx m si h j0 -> W_LLVMFuzzerTestOneInput_remove.rm_rr_ok m h j0 e1 h1 ev LB c2 O2 cap2 ->

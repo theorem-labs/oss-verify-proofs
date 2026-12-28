@@ -1,20 +1,32 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are broken;
+   1 comment is reworded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Frame Exec ITree Nodes RegsEquiv FP.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes RegsEquiv FP.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require SpinAlg ShapeAlg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame ShapeAlg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition tfam : Type := ProcInput -> ExecEntry -> list event -> Prop.
 
 Definition side_ok (segs : list Segment) (pc : N) (ph : PhdrInfo) (lim : Z) (T : tfam) : Prop :=
@@ -22,9 +34,8 @@ Definition side_ok (segs : list Segment) (pc : N) (ph : PhdrInfo) (lim : Z) (T :
     trace_equiv (bh_traces (run_scfg alloc_forced_cfg (mkImage segs pc ph) lim en inp)) (T inp en)
     /\ ~ bh_errors (run_scfg alloc_forced_cfg (mkImage segs pc ph) lim en inp).
 
-(* at the run reads the run's list (Run.run_scfg l.2573), so this
-   equation is over [run_segments segs inp sp mbase]; the donor's port kept the image's list here, which no longer
-   holds by reflexivity. *)
+(* the run reads the run's list (Run.run_scfg), so this equation is over [run_segments segs inp sp mbase]; over the
+   image's own list it does not hold by reflexivity. *)
 Lemma run_init_config : forall segs pc ph lim en inp,
   run_scfg alloc_forced_cfg (mkImage segs pc ph) lim en inp =
   let vsegs := run_segments segs inp (en_sp en) (en_mmap_base en) in
@@ -131,23 +142,25 @@ Qed.
 Lemma side_ok_of_srealizes : forall segs pc ph lim (T : tfam),
   (forall en inp, valid_entry (mkImage segs pc ph) en inp -> valid_input_either inp ->
       let vsegs := run_segments segs inp (en_sp en) (en_mmap_base en) in
-      SpinAlg.srealizes vsegs (init_config vsegs pc ph (en_sp en) (en_brk en) (en_mmap_base en) (en_draw en) lim inp) (T inp en)) ->
+      AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg.srealizes vsegs (init_config vsegs pc ph (en_sp en)
+        (en_brk en) (en_mmap_base en) (en_draw en) lim inp) (T inp en)) ->
   side_ok segs pc ph lim T.
 Proof.
   intros segs pc ph lim T H en inp Hv Hi. specialize (H en inp Hv Hi). cbv zeta in H.
   rewrite run_init_config. cbv zeta. cbn [bh_traces bh_errors]. split.
-  - intros tr. apply SpinAlg.srealizes_obs_iff. exact H.
-  - eapply SpinAlg.srealizes_no_error. exact H.
+  - intros tr. apply AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg.srealizes_obs_iff. exact H.
+  - eapply AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg.srealizes_no_error. exact H.
 Qed.
 
 Lemma side_ok_of_srealizes_eq : forall segs pc ph lim (T T' : tfam),
   (forall en inp, valid_entry (mkImage segs pc ph) en inp -> valid_input_either inp ->
       let vsegs := run_segments segs inp (en_sp en) (en_mmap_base en) in
-      SpinAlg.srealizes vsegs (init_config vsegs pc ph (en_sp en) (en_brk en) (en_mmap_base en) (en_draw en) lim inp) (T' inp en)
+      AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg.srealizes vsegs (init_config vsegs pc ph (en_sp en)
+        (en_brk en) (en_mmap_base en) (en_draw en) lim inp) (T' inp en)
       /\ ShapeAlg.t_eq (T' inp en) (T inp en)) ->
   side_ok segs pc ph lim T.
 Proof.
   intros segs pc ph lim T T' H. apply side_ok_of_srealizes.
   intros en inp Hv Hi. cbv zeta. destruct (H en inp Hv Hi) as [Hs Heq].
-  eapply SpinAlg.srz_conseq; [exact Hs| exact Heq].
+  eapply AsanTraceLemmasAndSymbolicSteps_SpinLoopsAndLazyFrame.SpinAlg.srz_conseq; [exact Hs| exact Heq].
 Qed.

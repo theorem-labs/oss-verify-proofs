@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: made for reac-pw/fuzz_qdisc's ASan image (fuzz_qdisc.asan, sha256
    980e2b8458528060633e6c98fff20d2f46b97738c06eae4307d09f59c82c890e) from
    proofs/libreac/fuzz_knock/lib/A/APgLib.v, with its module paths
-   changed (h-small-a3). rule 24 (reuse): no function is proved here; this file is the program contract's
+   changed (a Theorem Labs lane). rule 24 (reuse): no function is proved here; this file is the program contract's
    statement, its closed form and the bridge to the core's ACfn text.
 
    THE QDISC CHANGES against knock's APgLib:
@@ -227,7 +227,7 @@ End h.
 End g.
 
 (* ============================== the links and the closed form ==============================
-   knock takes TfibLib TfibB from h-rec-s3's bridge lib/A/APgImgLink.v (tfibX_lib). fuzz_qdisc's image A
+   knock takes TfibLib TfibB from a Theorem Labs lane's bridge lib/A/APgImgLink.v (tfibX_lib). fuzz_qdisc's image A
    has no program listing and no PAImg bridge -- the two callee walks are concrete (lib/A/QPgSlots.v,
    QPgCheck.v) -- so the instance is proved here, from lib/A/AD2l.v's record and lib/A/AF0m.v's
    start-up tables. Every field is a numeral of the pinned image. *)

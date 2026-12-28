@@ -21,7 +21,7 @@
    the kit's preview walkkit-next over listing v4 (a working branch). The code after the call runs from a FRESH seat (pa_entry_st_ok_full) of the state the call returns,
    whose node region names the member's type and str words.
    Rule 24: no donor (proof-index pj_get_str 2026-10-29: released hits are the plain / UBSan images' pj_get_str
-   only; grep of the cold/h-hpreset-7-* and cold/h-rw-pre-* lane heads by name and A / B entry address).
+   only; grep of the working-branch lane heads by name and A / B entry address).
    RE-FIT 2026-10-29 onto the #102 kit walkkit-next (PRH_FnPj.v 908f34f0beaa, PRH_Base.v fdb45545469b,
    S1Ledger.v 8cf15eeb6311, S6PjStrcmp.v 08bc26a7e4e3): the ledger prh_ledger .. ran most own is threaded through
    gs_lam_low and the call of pj_get; fpre's last conjunct frm_zero (FRM0-ENTRY) passes from the entry's fpre to

@@ -5,7 +5,7 @@
 (* lib/B DGg1.to_enq (image B: Deallocate's entry to Put's call of QuarantineCache::Enqueue, the mid and drain arms' shared walk) at
    round 3 part 3, over DIfaceRh.DIface_rh: the Hypothesis IF and its field names (the di_ prefix renamed to
    DIfaceRh.dih_) only; DGg1's helpers (sp_facts_m, DZONE_out_m, CZONE_out_m, dmem_m_ok) are named in DGg1.
-   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (CfF2a's
+   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (a Theorem Labs lane's
    YGcfInstFree.diface_rh_cf): a DIface_rh -> DIface projection cannot exist, and a released DIface at drain_body_cf would
    claim the released drain, which a real recycle breaks.
    rule 24: no function proved (kind: restatement of an already proved walk over a weaker interface record). *)

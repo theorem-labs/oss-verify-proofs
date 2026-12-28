@@ -4,14 +4,13 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/AsanTop.v, with its module paths changed; 100 of its 124 lines of code are new or changed and 90 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/FrameProof.v for libdiginet/fuzz_frame; the unit links no calloc: the calloc clause of the frame allocator holds vacuously (ms_calloc = None); module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_frame Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO0f YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator SlotTopG Contract FrameAPI AllocCut BlocksNodup FrameSlotG Img0 ReallocCert.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YI06 YI14 YI16. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL01 YL0g YL0i. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL0k YL0s. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import ZTraceSpec. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import ZComplete ZAllocator SlotTopG. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import FrameAPI AllocCut. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import BlocksNodup. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import FrameSlotG Img0 ReallocCert.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

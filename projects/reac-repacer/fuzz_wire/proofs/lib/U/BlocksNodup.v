@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0i YO0f YO0d YO0u YO10 YN03 YN2b.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0i YO0f YO0d YO0u YO10 YN03 YN2b.
 Import ListNotations.
 Local Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

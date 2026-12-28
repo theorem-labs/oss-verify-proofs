@@ -1,7 +1,7 @@
 (* crtA_close: the close of the cgif-form walk of check_round_trip, image A: the four pieces of the walk
    (lib/A/Prog/crtA_cuts.v cut points) compose into the contract dec_check_round_trip_cg of the FROZEN statement
    lib/A/Prog/check_round_trip_cg.v (a working branch), in cgif's
-   backward-chain form (origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACet.v:36-43, the composition of
+   backward-chain form (a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACet.v:36-43, the composition of
    ACey.v's RFC_*_stmt pieces).
 
    The pieces:

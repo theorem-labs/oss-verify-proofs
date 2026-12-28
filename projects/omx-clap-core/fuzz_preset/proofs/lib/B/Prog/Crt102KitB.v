@@ -5,7 +5,7 @@
 (* On the Step-1 contract texts (the re-hiding move): the journals of this kit are the
    engine's R forms at R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xwR / ajournal_xR, the notations AJW / AJ),
    the relation of the glue's crt_live_journal. Statements otherwise and proofs unchanged (they read the journal by
-   position and through aview equalities, never through its world conjunct). Contract note: the internal file WLE-CONTRACT.md. *)
+   position and through aview equalities, never through its world conjunct). Contract note: the internal working note, not in this delivery. *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan
    d663f82d7f488d30, unstripped twin c90d4fa54d43160b): THE IMAGE-B KIT, the helper lemmas the B' rows T4, T6 and T7
    all cite. The unit's owner ordered and approved this move.

@@ -61,7 +61,7 @@
    lib/A/W_relay_instance_gone.v:141), their instance facts by lib/A/TopxRelayFacts.v, snprintf's literals' location by
    SnpNarrowSites.v HLITGOT_PB_fr; relay_remove's to == from __asan_memcpy contract AMEMCPYS_x is a Theorem Labs lane's
    TopX_MEMCPYS.topx_AMEMCPYS_W (QMm W1 lift of a Theorem Labs lane's closed topx_AMEMCPYS), in the proof.
-   THE ROOM ROUND'S TOP STEP (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d); TOPX-PLUGS.md (sha256 e0a351b05fe4; internal record)): NP is the cf instance's room
+   THE ROOM ROUND'S TOP STEP (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d); a working note, not in this delivery (sha256 e0a351b05fe4; internal record)): NP is the cf instance's room
    invariant room_live_cf (cp := CfParams_reply), and every allocator rule and callee spec is taken at a Theorem Labs lane's room
    record RPi := CfRBridgeRules.RP_cf (rp_RM := fun S _ => room_live_cf S), so the re-fit arms' RP_NP / NPF hold by
    iff_refl / room_live_set_fs and RMM / RPF by RP_cf's fields.  The four allocator rules stay hypotheses at MT (the
@@ -164,7 +164,7 @@ W_sites W_LLVMFuzzerTestOneInput_gone_base W_LLVMFuzzerTestOneInput_gone W_LLVMF
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require W_relay_add W_relay_event W_relay_finish_h.
 (* W3's check_shape_done and check_no_loss_read _x walks, which build CSD_x / CNLR_x below; Require without Import *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require W_check_shape_done W_check_no_loss_read.
-(* the top step's plugs (the room round; TOPX-PLUGS.md (sha256 e0a351b05fe4; internal record)), Require without Import, cited qualified:
+(* the top step's plugs (the room round; a working note, not in this delivery (sha256 e0a351b05fe4; internal record)), Require without Import, cited qualified:
    the room record of the cf instance RP_cf and the room invariant room_live_cf (a Theorem Labs lane's CfRBridgeRules.v Section TOP,
    Reusable/YGcfRoomLive.v), errno's law over any ARx (a Theorem Labs lane's W_ERRL_x.v), SEG_PRO's entry facts (a2's TopxEntry.v),
    the image facts (a6's TopxImage.v), the pthread / strlen / strnlen / memcpy / memset / errno_location contracts at
@@ -309,7 +309,7 @@ Variable fr_live_post : astate -> astate -> Z -> Prop.
 Variable fr_surv : alayout -> astate -> world segs -> (word -> option byte) -> alayout -> astate -> world segs ->
   (word -> option byte) -> Prop.
 Variable LIBROOM : astate -> Prop.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d) 5): the cut's room invariant NP is the cf instance's room_live_cf, and the
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d) 5): the cut's room invariant NP is the cf instance's room_live_cf, and the
    allocator rules' room record is a Theorem Labs lane's RP_cf (CfRBridgeRules.v:853; its rp_RM is fun S _ => room_live_cf S, its
    counts ReplyCnt's Psec / P24 / Lsec / L24 / Pcls / LPRIM).  So the arms' RP_NP holds by iff_refl, their NPF is
    room_live_set_fs (YGcfRoomLive.v:1237), and RMM / RPF are RP_cf's fields rp_RMM / rp_RPF *)
@@ -362,7 +362,7 @@ Hypothesis AMA_x : amalloc_cf_rule_c_x segs TfibB [] ARX MT CfParamsReply.fr_MMA
 Hypothesis ARE_x : arealloc_cf_rule_c_x segs TfibB [] ARX MT CfParamsReply.fr_MMAX RPi CTX_AREALLOC
   (@pa_sigma _ fr_prog_listing PB_fr WS_realloc).
 (* ---- relay_add's and relay_finish's premise at ARX that no lemma gives (RA_x / RF_x are built in the proof): the
-   meter law that freeing a fake frame (set_fs, YG01) costs nothing (KF-COUNT #4, the text of W_relay_add.v /
+   meter law that freeing a fake frame (set_fs, YG01) costs nothing (a Theorem Labs lane #4, the text of W_relay_add.v /
    W_relay_finish_h.v / the F6 walks; the earlier `same blocks -> mo_le s s' 0` is
    false at a meter of secondary requests; MT is the driver's; discharged in the instance file, as MLAW).
    __asan_stack_malloc_0's and _1's contracts over ARX are a Theorem Labs lane's AsmTopX.asm0_pres_ARX / asm1_pres_ARX,
@@ -481,7 +481,7 @@ Hypothesis LS_event_step : forall cx t m ly S (S1 S2 S3 : astate) (ly3 : alayout
   (exists l1 l2, ablocks TfibB ly2 S2 = l1 ++ (q, re_len e) :: l2 /\ ablocks TfibB ly3 S3 = l1 ++ l2) ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (ev_step cx m e v out') ly3 S3.
-(* the live counts at the arm's entry leave room for its peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2; the row
+(* the live counts at the arm's entry leave room for its peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2; the row
    fr_LS3cp_cnt_event, lib/A/ReplyLScnt.v:265, with its peak pk_event e P = [P (re_len e)] + 2 and
    its guards, msz_ok inline): malloc (re_len e) at the entry's counts, relay_event's count premise (re_pk = 2) at the
    entry's blocks plus the event's, free at relay_event's post (g_out replaced: at most one block more).  Stated over
@@ -718,7 +718,7 @@ Hypothesis LS_drain_step : forall cx t m ly S (S1 : astate) (ly' : alayout) (S' 
   ls3_dpost m j h e' h1 -> ls3_cpost h1 E' H' ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (dr_step m (dr_k' cx m) si h'' j e' c' O' cap' out') ly' S'.
-(* the live counts at the cut leave room for the arm's peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
+(* the live counts at the cut leave room for the arm's peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
    a Theorem Labs lane's row fr_LS3cp_cnt_drain (lib/A/ReplyLScnt.v:371) with its guards, over the
    room record's count fields (at the cf instance they are ReplyCnt's Psec / P24 / Lsec / L24 / Pcls / LPRIM; the
    top plugs it with ReplyLScntRP.v's lsc_rp_of_acnt).  Its peak is the row's pk_drain m h j (ReplyLScnt.v:152) with
@@ -1008,7 +1008,7 @@ Theorem fr_contract_top_x :
 Proof.
   pose proof (W_LLVMFuzzerTestOneInput_addI.zz_HEV TfibB TfibB_syms) as HEV.
   pose proof (palib_tfib TfibB TfibB_syms) as TL.
-  (* ---- the top step's plugs (TOPX-PLUGS.md sha256 e0a351b05fe4; internal record), each the Section hypothesis it replaces, by its lemma ---- *)
+  (* ---- the top step's plugs (a working note, not in this delivery, sha256 e0a351b05fe4; internal record), each the Section hypothesis it replaces, by its lemma ---- *)
   (* the room round: the arms' RP_NP at RPi (rp_RM RP_cf S k is room_live_cf S) and NPF (room_live_set_fs) *)
   assert (RP_NP : forall S k, rp_RM RPi S k <-> NP S) by (intros S k; exact (iff_refl _)).
   assert (NPF : forall S f, NP S -> NP (set_fs f S)) by exact YGcfRoomLive.room_live_set_fs.

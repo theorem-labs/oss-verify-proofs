@@ -456,7 +456,7 @@ Qed.
 
 
 (* ======== PIECE 8 (ev_item_next, 0x83a54-0x83b18, 0x83b54-0x83b5c, report arms) ======== *)
-(* EvNext (h-walk-ctrl, sub-slice NEXT). Piece 8 (ev_item_next_A at the end of this region) walked through the
+(* EvNext (a Theorem Labs lane, sub-slice NEXT). Piece 8 (ev_item_next_A at the end of this region) walked through the
    symbolic engine (YC1fPx paj_run_x / paj_run_to_x at the piece's float state fxc) in three symbolic states over
    closed terms:
    - ev8_ssA pc a0 a1 pv ev cs: the spills at s1 (+24 the frame, +104 v', +120 n) and in's p / end at q, read-only;
@@ -526,7 +526,7 @@ intros off. unfold ev8_k, ev8_BASE. change BASE with A_prog_base.
 change (SIGMA AS_ex_value) with (A_prog_sigma AS_ex_value). lia.
 Qed.
 
-(* the byte of a little-endian value (the form of h-w6-2's S8aClose.v s8c_byte_eq,
+(* the byte of a little-endian value (the form of a Theorem Labs lane's S8aClose.v s8c_byte_eq,
     re-proved over Stdlib's bit lemmas) *)
 Lemma ev8_byte_eq : forall v (n k : nat), (k < n)%nat -> (n <= 8)%nat ->
   Z_to_bv 8 (YG0f.le_byte v n k) = byte_of_word (Z_to_bv 64 v) (Z.of_nat k).

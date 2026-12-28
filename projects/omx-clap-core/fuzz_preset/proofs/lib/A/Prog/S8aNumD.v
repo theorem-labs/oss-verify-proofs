@@ -254,7 +254,7 @@ Proof.
   vm_compute; split; congruence.
 Qed.
 
-(* the fclass.d single step fp_step_fclass_d is now lib/Reusable/YFclsStep.v (the shared one copy, h-hpreset-7's
+(* the fclass.d single step fp_step_fclass_d is now lib/Reusable/YFclsStep.v (the shared one copy, a Theorem Labs lane's
    ruling 04:33Z); this file Requires it instead of defining a second. *)
 
 (* ======== memory: one store of bs at A through the restricted view ======== *)

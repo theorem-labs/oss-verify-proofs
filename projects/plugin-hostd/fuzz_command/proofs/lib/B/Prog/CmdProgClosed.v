@@ -4,6 +4,7 @@
    fuzz_command.asan-ubsan: module paths A -> B, core files AE2k / AD2l / AF0q -> YE2k / YD2l / YF0q, and the
    runtime closers of this build. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The program side of plugin-hostd/fuzz_command's ASan+UBSan proof, composed at the pinned image B: every one of the
    64 program functions' contracts (`t<fn>_spec`, lib/B/Prog/<fn>_c.v) at CmdImg.v's instance PB_cmd (segments
    tfibsegs, lib/B/YB1v.v), the sink head YE2k.tfib_sink_head, the allocator record YD2l.CmdB (YD2l.CmdB_syms) and
@@ -30,12 +31,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require ZTraceSpec AgreeShap
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v YCfn.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k YD2l YF0q YF0w YE2s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Rt Require StrnlenDef.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtDefs RtAPI RtString RtNumber RtFormat RtStack
-  RtShadow RtAlloc04 RtDDefs.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.Rt.RtDefs B.Rt.RtAPI B.Rt.RtString B.Rt.RtNumber B.Rt.RtFormat A.Rt.RtStack
+  A.Rt.RtShadow B.Rt.RtAlloc04 B.Rt.RtDDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtClosed Strnlen RtLAsanMemcpy RtLAsanMemset
   RtDStrdupX RtDStrndup RtDMallocBody RtD04d RtD04n.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj
-  CmdGlob.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj
+  B.Prog.CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecRest CmdLibX.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require

@@ -34,11 +34,11 @@
 (* proves no function (rule 24; kind: segment lemma): the LS halves of image B's GN_RI_step_x / GN_RI_end_x (B
    top_x Section hypotheses, lib/B/W_LLVMFuzzerTestOneInput_top_x.v :892-893; B-TOPX-OWNERS rows 96-97, row G-BRI-gone)
    at B's v3 LS instance, and the two rows from them with the RINV halves of lib/B/ReplyRINVB_gone.v.
-   THE TEXTS are the F3 gone_base's (a Theorem Labs lane's KF-COUNT text: binder q, premises gn_runc .. q and gn_cst cx m m1 q
+   THE TEXTS are the F3 gone_base's (a Theorem Labs lane's text: binder q, premises gn_runc .. q and gn_cst cx m m1 q
    cst); RG.GN_RI_step_room / RG.GN_RI_end_ls copy their premise lists verbatim.  The B v3 gone lemmas cited here
    (lib/B/ReplyB3LS3cTopxGoneF.v gx6_step_room_c / gx6_end_LS3c, ReplyB3LS3oGn.v fr_OUT_gone_end, ReplyB3LS3e.v
    fr_ENT_gone_end, ReplyB3LScap.v fr_CAP_gone_end) are stated at the pre-F3 premise lists with REQ1-REQ3 (and REQ5):
-   the F3 extras q, gn_runc and gn_cst are premises they do not read and are dropped; since KF-COUNT B
+   the F3 extras q, gn_runc and gn_cst are premises they do not read and are dropped; since a Theorem Labs lane B
    they are generic in the meter and take the row's own `mo_le MT S Sx cst`, so the halves hold at EVERY meter MT;
    REQ5 is gxh_req5 below.
    THE INSTANCE (lib/B/ReplyLS3B_inst.v :224-227): LSI B OM fr_CAP := fr_LS3cp B YCfn_cf.CALL_ROOM_B /\ fr_OUT OM /\
@@ -568,7 +568,7 @@ Proof.
 Qed.
 
 (* the step's room conjunct: gx6_step_room_c at the instance's fr_LS3c, every meter (the row's own mo_le premise P13
-   is gx6_step_room_c's, which is generic in the meter since KF-COUNT B) *)
+   is gx6_step_room_c's, which is generic in the meter since a Theorem Labs lane B) *)
 Lemma GN_RI_step_room_lsi : forall (B : asyms) (MT : ameter_ops) (OM : Z)
     (fr_CAP : lfcx -> Z -> lmod -> alayout -> astate -> Prop),
   RG_step_room B MT (LSI B OM fr_CAP) fr_RINV fr_MMAX.

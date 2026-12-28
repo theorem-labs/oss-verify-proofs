@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: the start-up checker's record drops sp_Dx, and the range tests call kdisj_apart_x
+   directly; its Require sentence loads Common/PropExec.v in place of a deleted copy of the same code (the sentence is
+   split, its names in the same order); lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); Proof using lines that clear unused section variables on 2 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 
 
@@ -10,15 +16,23 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec StoreOk SymExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk AsanSymbolicSteps_TacticsAndSymStepR.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  AsanSymbolicSteps_TacticsAndSymStepR.SymExec.
 Unset Lia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
 Module AX2.
 
 
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Inductive expr : Type :=
 | ELit  (z : Z)
 | EVar  (n : nat)
@@ -1270,8 +1284,7 @@ Definition ranges_apart_x (kn : list kentry) (b1 : expr) (k1 : Z) (n1 : expr) (b
 Record sprep := SPrep {
   sp_rng : option (Z * Z);
   sp_h1 : option Z;
-  sp_D : list (saddr * expr);
-  sp_Dx : list (saddr * expr) }.
+  sp_D : list (saddr * expr) }.
 
 Fixpoint disj_sides (allkn kn : list kentry) (b1 : expr) (k1 n1 : Z) : list (saddr * expr) :=
   match kn with
@@ -1283,32 +1296,15 @@ Fixpoint disj_sides (allkn kn : list kentry) (b1 : expr) (k1 n1 : Z) : list (sad
   | _ :: rest => disj_sides allkn rest b1 k1 n1
   end.
 
-Fixpoint disj_sides_x (allkn kn : list kentry) (b1 : expr) (k1 : Z) (n1 : expr) : list (saddr * expr) :=
-  match kn with
-  | [] => []
-  | KDisj c1 m1 c2 m2 :: rest =>
-      let r := disj_sides_x allkn rest b1 k1 n1 in
-      let r1 := if sub_itv_x allkn b1 k1 n1 c2 m2 then (c1, m1) :: r else r in
-      if sub_itv_x allkn b1 k1 n1 c1 m1 then (c2, m2) :: r1 else r1
-  | _ :: rest => disj_sides_x allkn rest b1 k1 n1
-  end.
-
 Fixpoint in_sides (allkn : list kentry) (D : list (saddr * expr)) (b2 : expr) (k2 n2 : Z) : bool :=
   match D with
   | [] => false
   | (c, m) :: r => if sub_itv allkn b2 k2 n2 c m then true else in_sides allkn r b2 k2 n2
   end.
 
-Fixpoint in_sides_x (allkn : list kentry) (D : list (saddr * expr)) (b2 : expr) (k2 : Z) (n2 : expr) : bool :=
-  match D with
-  | [] => false
-  | (c, m) :: r => if sub_itv_x allkn b2 k2 n2 c m then true else in_sides_x allkn r b2 k2 n2
-  end.
-
 Definition mk_sprep (kn : list kentry) (b1 : expr) (k1 : Z) (n1 : expr) : sprep :=
   SPrep (base_range kn b1) (xhi kn n1)
-        (match n1 with ELit z1 => disj_sides kn kn b1 k1 (zlit64 z1) | _ => [] end)
-        (disj_sides_x kn kn b1 k1 n1).
+        (match n1 with ELit z1 => disj_sides kn kn b1 k1 (zlit64 z1) | _ => [] end).
 
 Definition ranges_apart_p (kn : list kentry) (sp : sprep) (b1 : expr) (k1 : Z) (n1 : expr)
            (b2 : expr) (k2 : Z) (n2 : expr) : bool :=
@@ -1331,7 +1327,7 @@ Definition ranges_apart_p (kn : list kentry) (sp : sprep) (b1 : expr) (k1 : Z) (
             else match end_hi kn b2 k2 n2 lo2 hi2 h2 with Some e2 => Z.leb e2 (lo1 + k1) | None => false end
         | _, _, _, _ => false
         end) then true
-    else if in_sides_x kn (sp_Dx sp) b2 k2 n2 then true
+    else if kdisj_apart_x kn kn b1 k1 n1 b2 k2 n2 then true
     else if negb (shares_var b1 b2) then false
     else if lin_ge0 kn [(b2, k2)] [(b1, k1); (n1, 0%Z)] then true
     else lin_ge0 kn [(b1, k1)] [(b2, k2); (n2, 0%Z)]
@@ -2469,7 +2465,7 @@ Definition mk_itab (lo : Z) (n : nat) : itab := mk_itab_fuel n lo PTLeaf.
 Definition itab_sound (t : itab) : Prop :=
   forall pc i, itab_lookup t pc = Some i -> itab_entry pc = Some i.
 Lemma mk_itab_fuel_sound : forall n pc t, itab_sound t -> itab_sound (mk_itab_fuel n pc t).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   induction n as [|n IH]; intros pc t Ht; cbn; [exact Ht|].
   apply IH. destruct pc as [|p|p]; try exact Ht.
   destruct (itab_entry (Zpos p)) as [i|] eqn:E; [|exact Ht].
@@ -2479,7 +2475,7 @@ Proof.
   - rewrite pt_gso by exact Hne. exact (Ht (Zpos p') i').
 Qed.
 Lemma mk_itab_sound : forall lo n, itab_sound (mk_itab lo n).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros lo n. apply mk_itab_fuel_sound. intros pc i. unfold itab_lookup.
   destruct pc; try discriminate. rewrite pt_get_leaf. discriminate.
 Qed.
@@ -2963,7 +2959,7 @@ Definition ranges_apart_pc (kn : list kentry) (sp : sprep) (b1 : expr) (k1 : Z) 
             else match end_hi kn b2 k2 n2 lo2 hi2 h2 with Some e2 => Z.leb e2 (lo1 + k1) | None => false end
         | _, _, _, _ => false
         end) then true
-    else if in_sides_x kn (sp_Dx sp) b2 k2 n2 then true
+    else if kdisj_apart_x kn kn b1 k1 n1 b2 k2 n2 then true
     else if negb (shares_var b1 b2) then false
     else if lin_ge0 kn [(b2, k2)] [(b1, k1); (n1, 0%Z)] then true
     else lin_ge0 kn [(b1, k1)] [(b2, k2); (n2, 0%Z)]

@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 111 of its 136 lines of code are new or changed and 493 lines of the source are left out. *)
 (* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT (lib/A/Prog/m_file_m.v: HEAD 0x860d0 -> LONG 0x86110,
-   HDR 0x862cc, KEY 0x8633c or TAIL 0x86cf8; MF-CUTS-A.md section 4, 113 instructions): the program points the
+   HDR 0x862cc, KEY 0x8633c or TAIL 0x86cf8; a working note, not in this delivery, section 4, 113 instructions): the program points the
    segment's walk is cut at, one FR_<point>_stmt each in the form of m_file_m.v's MF_<cut>_stmt (a state at
    BASE + pc whose registers and memory satisfy the point's predicate realizes the contract's post), and the logic
    that chains the pieces into MF_HEAD_stmt (S n). No instruction is executed here. The FRONT segment lane of the G2 walk owner's G2.

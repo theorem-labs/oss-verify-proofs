@@ -2,7 +2,7 @@
    and the record's 28 bytes (the S0 row of both images: the prologue, the checks and the branches before any call;
    A' and B' alike). Image-free: over any {PA : PAImg L}, any allocator relation ARx with its laws, PRH_Base's fpre
    and K0's PRH_FnTx.v predicates (blob b6f264e13647).
-   Owner: TxPutB102 (h-rw-pre-7's #102 lanes); the A' S0 row (h-rw-dis-3) takes it by path.
+   Owner: TxPutB102 (a Theorem Labs lane's #102 lanes); the A' S0 row (a Theorem Labs lane) takes it by path.
    rule 24: proves no function (kind: shared lemmas)
    txc_carry: from the entry's fpre / fwin / prhtx_place and a word-level keep of every byte outside
    [sp0 - F, sp0) and [t, t + 28) (F + 8 <= STK_tx_put: the frame lies 8 bytes above the ceiling at least), the walk's

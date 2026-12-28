@@ -2,9 +2,8 @@ From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.reac_repacer.fuzz_lock Require Statements.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO05 YO09 YH00 YH02 YI5b YI5c YL0g YL0i YL0k YL0s DriverSlots.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import ZTraceSpec ZComplete ZAllocator Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YM05 YO0d YO05 YO09. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL0g YL0i. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k YL0s. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import ZTraceSpec. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import ZComplete ZAllocator Img0.
 Import ListNotations.
 Open Scope Z_scope.
 Definition zlib_checksum_contract_G (LS : lib_shape) (G R : list (Z * Z)) (GI : nat -> (word -> option byte) -> Prop)

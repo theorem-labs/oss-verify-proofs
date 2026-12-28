@@ -25,7 +25,7 @@
    ledger prh_ledger .. most own): pj_get_holds_B_top /
    pj_get_str_holds_B_top at the end, at the unit's image instance (B := YD2l.TfibB, ARx := ARcf at CfParams_preset;
    PALib and the laws by lib/B/PALibB.v), from pj_get_holds_B_K0 / pj_get_str_holds_B_K0 (generic in B, ARx, LAWS, PALib).
-   RELOCATED B -> B' (h-rw-pre-5, 2026-10-29) from the signed old-pin walk
+   RELOCATED B -> B' (a Theorem Labs lane, 2026-10-29) from the signed old-pin walk
    (blob ae1372130547; pin f8f98a95, twin 3b5e1a09, listing v4): pj_get / pj_get_str are instruction-EQUAL in B and B'
    (the internal file INSN-COMPARE-9e1283d1.md), so the walk is unchanged but for the listing offset of pj_get's loop head (21048 on B, slot
    5217; 22060 on B', slot 5470; now computed at its two use sites from AF_pgB, not typed), the return-address lower
@@ -40,15 +40,15 @@
    CfParams_preset). fpre's raZ bound at pj_get_str's call of pj_get comes from the jal's own return pc
    (PRW_StepKit.pa_slot_lt_ceil_b, WalkS7b).
    THE KEEP: every walk runs with an invariant (runner twins YC1fPx.paj_run_x_inv / paj_run_to_x_inv over YC80x's
-   srr_inv_laws, after c-omx-alloc's YC80x collapse);
+   srr_inv_laws, after a Theorem Labs lane's YC80x collapse);
    branches and returns leave the memory. The function-level theorems instantiate it ONCE at their top as
    m |-> (P mem -> P m) (srr_inv_laws_imp). The member loop's segment lemmas pgl_loopP / pgl_startP have the generic-P
-   form (h-hpreset-7 12:18Z / 12:22Z): any R with srr_inv_laws SEGS R and srr_inv_call SEGS R (the loop crosses the
+   form (a Theorem Labs lane 12:18Z / 12:22Z): any R with srr_inv_laws SEGS R and srr_inv_call SEGS R (the loop crosses the
    strcmp call, whose row keeps YAkMemnorm.memnorm only); their statements changed for the INVARIANT's sake, so the
    statements before the keep stay byte-identical as the corollaries pgl_loop / pgl_start at
    R := fun _ => True. Consumers of these segment lemmas: none outside this file (none told). pj_get_str's call of pj_get
    keeps P by tpj_get_specXP's last conjunct; no callee here has a memnorm entry premise, so srr_inv_mn is not used.
-   STRUCTURE: image A's twins (WalkS6, origin/cold/h-hpreset-7-walk-S6) lib/A/Prog/S6PjGetStr.v and S6PjGet.v; the
+   STRUCTURE: image A's twins (WalkS6, a working branch) lib/A/Prog/S6PjGetStr.v and S6PjGet.v; the
    image-free pieces are IMPORTED from lib/A/Prog/S6PjCommon.v (WalkS6) and lib/A/Prog/S6PjStrcmp.v (this branch,
    shared with WalkS6). The walk is image B's: frame sizes, seats and return slots from B's listing.
    B differs from A by the UBSan trap checks (`andi; bnez` to an unimp on a misaligned pointer; pj_get's
@@ -59,7 +59,7 @@
    (gs_cstr_kept holds under cstr_ok's `p + len + 1` ceiling), S6PjStrcmp.v de1559aa1234 (the ledger's `most own`) and
    PRW_StepKit.v 0df3991c13f4 (the S7b walk, pa_slot_lt_ceil_b), one copy each, as the cut carries them.
    The top theorems pj_get_holds_B_top / pj_get_str_holds_B_top take ONE hypothesis, ASC : astrcmp_realizes_xrom (the
-   strcmp row at the wrapper, family 1b's text, owner c-libc-stdio), by name; the call goes through c-omx-alloc's
+   strcmp row at the wrapper, family 1b's text, owner a Theorem Labs lane), by name; the call goes through a Theorem Labs lane's
    aj_strcmp_at_xrom. pj_get_holds_B_K0 / pj_get_str_holds_B_K0 also take LAWS and TL (PALib) for any B, ARx;
    pj_get_holds_B_inst / pj_get_str_holds_B_inst are the same for any P with srr_inv_laws and srr_inv_call
    (P := YAkMemnorm.memnorm: srr_inv_laws_memnorm_k, srr_inv_call by identity). Print Assumptions: the
@@ -724,9 +724,9 @@ Hypothesis Hobj : forall i, 0 <= i < 8 -> in_img SEGS (VAL (A_OBJ 0) + i) /\ in_
 (* the memory invariant the walk keeps (the layering hold, 2026-10-29: the m-form over a generic P) *)
 Variable P : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS P.
-(* the invariant crosses the strcmp call, whose row keeps YAkMemnorm.memnorm only (h-hpreset-7 12:22Z) *)
+(* the invariant crosses the strcmp call, whose row keeps YAkMemnorm.memnorm only (a Theorem Labs lane 12:22Z) *)
 Hypothesis PCALL : srr_inv_call SEGS P.
-(* the callee: c-libc-stdio's strcmp row at the wrapper, by name (YGcallMxmn.v astrcmp_realizes_xrom, family 1b:
+(* the callee: a Theorem Labs lane's strcmp row at the wrapper, by name (YGcallMxmn.v astrcmp_realizes_xrom, family 1b:
    the read-only premise as arodata_okP, the YAkMemnorm keep last); the call goes through aj_strcmp_at_xrom *)
 Hypothesis ASC : astrcmp_realizes_xrom SEGS B ARx (@pa_relro_lo _ _ PA) (@pa_relro_hi _ _ PA) (SIGMA AS___wrap_strcmp).
 Local Notation AJ := (ajournal_x (SK := SK) SEGS B PST ARx).
@@ -1076,7 +1076,7 @@ Definition pgl_inv (i : nat) (regsL : bvmap 5 word) (memL : word -> option byte)
   getr regsL 25 = w64 (keys + 8 * Z.of_nat i) /\ getr regsL 26 = getr regs 26 /\ getr regsL 27 = getr regs 27 /\
   (forall j nm u, (j < i)%nat -> nth_error members j = Some (nm, u) -> nm <> kname).
 
-(* the generic-P form (h-hpreset-7 12:18Z / 12:22Z): any invariant R with srr_inv_laws, and srr_inv_call because the
+(* the generic-P form (a Theorem Labs lane 12:18Z / 12:22Z): any invariant R with srr_inv_laws, and srr_inv_call because the
    loop crosses the strcmp call *)
 Lemma pgl_loopP : forall (R : (word -> option byte) -> Prop), srr_inv_laws SEGS R ->
   srr_inv_call SEGS R ->
@@ -1512,7 +1512,7 @@ split; [lia|]. split; [exact HJ|]. split; [exact KF|]. split; [exact HFR|].
 repeat (split; [assumption|]). intros j nm u Hj. lia.
 Qed.
 
-(* the two statements before the keep, byte-identical, as corollaries at R := fun _ => True (h-hpreset-7
+(* the two statements before the keep, byte-identical, as corollaries at R := fun _ => True (a Theorem Labs lane
    12:18Z condition (1): these statements changed for the invariant's sake) *)
 Lemma pgl_loop : forall (j i : nat) regsL memL mdL k0, (length members - i = j)%nat ->
   pgl_inv i regsL memL mdL k0 ->
@@ -1919,7 +1919,7 @@ Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Variable P : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGSB P.
 Hypothesis PCALL : srr_inv_call SEGSB P.
-(* the strcmp row (YGcallMxmn.v astrcmp_realizes_xrom; owner c-libc-stdio), by name *)
+(* the strcmp row (YGcallMxmn.v astrcmp_realizes_xrom; owner a Theorem Labs lane), by name *)
 Hypothesis ASC : astrcmp_realizes_xrom SEGSB B ARx (@pa_relro_lo _ _ PI_prog_B) (@pa_relro_hi _ _ PI_prog_B)
   (@pa_sigma _ B_prog_listing PI_prog_B AS___wrap_strcmp).
 
@@ -1966,10 +1966,10 @@ exact (pj_get_str_holds_B_inst SK B ARx LAWS TL (YAkMemnorm.memnorm SEGSB) (srr_
 Qed.
 End k0.
 
-(* ======== the top at the unit's image instance (lib/B/PALibB.v 5baa19c890f7, h-rw-man-5 palib102bj):
+(* ======== the top at the unit's image instance (lib/B/PALibB.v 5baa19c890f7, a Theorem Labs lane palib102bj):
    B := YD2l.TfibB, ARx := ARcf at CfParams_preset; PALib by exvi_eh_palib, the laws by exvi_eh_laws. Required HERE,
    after every walk proof, because PALibB's closure (YStrtodRowX -> lib/Lib/Mem.v) loads lib/Lib/LiaTwx2.v, which
-   redefines lia. The one remaining hypothesis is c-libc-stdio's strcmp row. ======== *)
+   redefines lia. The one remaining hypothesis is a Theorem Labs lane's strcmp row. ======== *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require PALibB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YD2l YG0ncf.
 Section top. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive}.

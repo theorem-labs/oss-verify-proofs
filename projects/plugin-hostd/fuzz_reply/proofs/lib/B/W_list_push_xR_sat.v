@@ -19,7 +19,7 @@
    AMEMCPY (aintrin_realizes_x OCpy); the forced-success posts refute the NULL arms (0x853e4, 0x85470 /
    __asan_handle_no_return; abort).
 
-   The 19 UBSan trap branches to the `unimp` at 0x855c0 (census: TRAPS-CENSUS.md (sha256 b33c2b52103e; internal record)).
+   The 19 UBSan trap branches to the `unimp` at 0x855c0 (census: a working note, not in this delivery (sha256 b33c2b52103e; internal record)).
    Seven of them stop the runner and are closed with lib/B/W_traps.v (a Theorem Labs lane), the other twelve the runner
    decides itself from this walk's facts:
      0x85360  ALIGN8 LA              trap_align8      (lp_spec's LA mod 8 = 0)
@@ -45,7 +45,7 @@
    holds unchanged from image A.  Registers differ from A only in s5 / s6: B keeps the shadow base SB in s6
    (atom 22) and the shadow address of l->n in s5 (atom 21); A has them the other way round.
 
-   The room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record) and C3, as image A's F1b (lib/A/W_list_push.v / W_lp_tail.v):
+   The room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record) and C3, as image A's F1b (lib/A/W_list_push.v / W_lp_tail.v):
    the Sections take the room record RP; lp_spec_x's live bytes are C3's peak over list_push's trace
    (lp_peak_grow / lp_peak_nogrow give each call's own premise), its room budget 3 (grow) or 1 (lp_rk_eq) is spent as
    realloc's 2 and the tail malloc's 1, and its peak-form counts give each call's count premise (lp_cnt_at at S; at the

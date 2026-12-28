@@ -11,7 +11,7 @@
    frame object two calls up. The contract therefore takes the CALLER's journal and returns it
    extended, in the shape of the core's intrinsic lemma aj_intrin_at (Reusable/YCbq.v): the write of
    q + 31 is awr_byte's own-frame case (in_frames lyc own), which a journal started by the callee
-   (afn_pre / apost_base, own = []) cannot use (BLK-FRAME.md (sha256 59cb1284237b; internal record)).
+   (afn_pre / apost_base, own = []) cannot use (a working note, not in this delivery (sha256 59cb1284237b; internal record)).
 
    What the code does: it takes a 16-byte frame and saves ra in it; it loads the shadow base K
    through the GOT; it sums the 31 bytes q[0..31) in a count-down loop (a4 = 31..1, two pointers

@@ -5,7 +5,7 @@
    loop walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8b.v.  A NEW WALK, not a relocation: B tests the scan loop at
    its top, decrements before the compare, and inserts UBSan trap branches to `unimp` (0x8621c).  FROZEN interface
    once pushed: change it only through lane W4's owner. *)
-(* Modified by Theorem Labs, 2026-10: the meter texts of gm_scan_at and gm_found_at at the KF-COUNT kit's gm_cost H ln
+(* Modified by Theorem Labs, 2026-10: the meter texts of gm_scan_at and gm_found_at at the Theorem Labs lane kit's gm_cost H ln
    (statements only) *)
 (* gesture_model (s, line, len) at 0x86048 on fuzz_reply.asan-ubsan (frame 48: ra, s0..s3 at sp+40 .. sp+8):
      0x86048-0x86060  prologue; s0 = line.

@@ -623,7 +623,7 @@ assert (R8 : forall u v, u <= v -> u / 8 * 8 <= v / 8 * 8) by (intros u v Huv; a
 pose proof (R8 _ _ M1). pose proof (R8 _ _ M2). zlia.
 Qed.
 End b.
-(* the gx journal over R is monotone in R (ajournal_xR_mono under ajournal_gx_xR); a Theorem Labs lane's text (RFORMS-PREP.md
+(* the gx journal over R is monotone in R (ajournal_xR_mono under ajournal_gx_xR); a Theorem Labs lane's text (a working note, not in this delivery
    :378-390, route R 2026-10-30), placed with the journal engine,
    after Section b so that its arguments are explicit: ajournal_gx_xR_mono segs B PST ARx R1 R2 H12 .. *)
 Lemma ajournal_gx_xR_mono : forall (segs : list Segment) B PST
@@ -1000,7 +1000,7 @@ SRrG_run_to_pi_tok_AJX_xR wsym pa_segs B PST ARx LAWS pa_segs_low pa_wx (clookup
 pl_tpi pl_tw pa_fetch_ok pa_cert pa_B_ok A_LIM A_LIM_text pl_lim pl_len pl_tpi_eq pl_tw_eq G HG XO OUT (R := R).
 End g.
 
-(* ---- THE ROOM ROUND (a Theorem Labs lane's ROOM-TEXTS.md v3, approved by a Theorem Labs lane; ruled R1 placement, 2026-10-30) ----
+(* ---- THE ROOM ROUND (a Theorem Labs lane's working note, not in this delivery, v3, approved by a Theorem Labs lane; ruled R1 placement, 2026-10-30) ----
    The allocator rules below carry the allocator's room invariant RM (pre RM Sc (charge + kr), post RM S2 kr) and the
    LIVE counts at each call's own pre state (cnt_ok: the live secondary, class-24 and per-primary-class request counts
    of the live blocks, against their bounds).  Both are bundled in one record so the kit stays image- and
@@ -1079,7 +1079,7 @@ Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md v3): the room invariant RM and the live counts, at each call's own pre state *)
+(* the room round (a working note, not in this delivery, v3): the room invariant RM and the live counts, at each call's own pre state *)
 Variable RP : roomp.
 (* route R, the QMm fit (1) (Main 2026-10-30): the call-boundary facts on the CALL memory that the cf rules at R
    take after chain_pre, RO (part 3c removed memnorm) (at the cf instance RO := arodata_ok_cf segs TfibB, Reusable/YG0dcf.v:93;

@@ -7,7 +7,7 @@
 
    WHY A SEPARATE FILE: YAjMemnorm.v requires lib/Lib/Mem.v, which loads lib/Lib/LiaTwx2.v, and LiaTwx2.v redefines lia
    globally (`Ltac lia ::=`; YAkMemnorm.v header). YSRrMemnorm.v is deliberately override-free, so this instance cannot
-   live there: do NOT fold it back. Only a leaf may require this file (h-hpreset-7 11:19Z, h-rw-pre-5's finding).
+   live there: do NOT fold it back. Only a leaf may require this file (a Theorem Labs lane 11:19Z, a Theorem Labs lane's finding).
    YSRrMemnorm.srr_inv_laws_memnorm_k is the same instance over YAkMemnorm.memnorm (the same body); a file that need not
    name YAjMemnorm.memnorm uses that one.
 

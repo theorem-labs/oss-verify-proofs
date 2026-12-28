@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: start-up row img-su-printf-A (CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) Table 4, line 154,
+(* Modified by Theorem Labs, 2026-10: start-up row img-su-printf-A (a working note, not in this delivery (sha256 77b3f94c95d2; internal record) Table 4, line 154,
    "printf callback cell = AppendToErrorMessageBuffer"), at plugin-hostd/fuzz_reply's asan image A: in reply A's
    start-up records, each of the 50 hand-off states (AB01.v HS_tfib_list) and the join state (AB03.v JS_tfib_band)
    holds the 8-byte printf-callback cell with the post-init value AppendToErrorMessageBuffer.  The records are the
@@ -37,7 +37,7 @@
    AppendToErrorMessageBuffer row), so the cell and the value are RAW numerals here, read from the ELF as above;
    the only AB1w.v constant on the path is the setter's entry tfib_A_SetPrintfAndReportCallback = 0x68574.
 
-   cf name: CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) Table 4 has no Definition for "printf callback cell = AppendToErrorMessageBuffer" and the
+   cf name: a working note, not in this delivery (sha256 77b3f94c95d2; internal record) Table 4 has no Definition for "printf callback cell = AppendToErrorMessageBuffer" and the
    reply tree carries none, so the statements below are the UNFOLDED text of that row at reply A. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool.

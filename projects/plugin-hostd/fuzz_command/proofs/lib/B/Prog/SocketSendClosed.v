@@ -10,7 +10,8 @@
    hypotheses (the callees' contracts and the runtime entries), HB, MTL and MTFL. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/VerbsReceiveClosed.v, with its module paths and module names changed; 14 of its 39 lines of code are new or changed and 93 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* The closing file of socket_send's ASan+UBSan walk (a Theorem Labs lane's PASS4-REFIT.md section F): `tsocket_send_closed` proves
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* The closing file of socket_send's ASan+UBSan walk (a Theorem Labs lane's working note, not in this delivery, section F): `tsocket_send_closed` proves
    the same `tsocket_send_spec B MT` (lib/B/Prog/socket_send_c.v, a working branch) as the walk's
    tsocket_send_holds (lib/B/Prog/socket_send.v), at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose
    segments are B's tfibsegs, and the sink head YE2k.tfib_sink_head), with the per-binary facts the walk names as
@@ -28,7 +29,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj CmdPaLib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj B.Prog.CmdPaLib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require xmalloc_c socket_send_c socket_send.
 Import ListNotations.
@@ -43,7 +44,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIG c := (@pa_sigma _ cmd_listing PB_cmd c).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem tsocket_send_closed

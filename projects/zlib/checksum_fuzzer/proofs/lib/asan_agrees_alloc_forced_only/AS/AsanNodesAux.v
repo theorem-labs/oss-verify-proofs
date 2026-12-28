@@ -1,15 +1,37 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 9 section lemmas; 2 duplicate tactics deleted (one copy of each is kept in
+   asan_agrees_alloc_forced_only/AS/AsanStartLoops.v). *)
+(* Modified by Theorem Labs, 2026-12: its 5 redefinitions of zify_convert_to_euclidean_division_equations_flag made
+   Local; 1 Local redefinition of a tactic from Stdlib's Zify, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
-  PropExec CatExec CatSim SeqExec StoreOk StepTac ShapeAlg AgentLib Hoare RefLayout
-  AsanAcct AsanAcctShape.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlan AsanPlanSound.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes StoreOk AsanTraceLemmasAndSymbolicSteps_DrainSim
+  ShapeAlg AgentLib Hoare AsanTraceLemmas_EntryStackAndArgvEnv AsanAcct AsanSymbolicStepsAndStartupPlan.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StoreOk
+  AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.ShapeAlg
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AgentLib
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.Hoare
+  AsanTraceLemmas_EntryStackAndArgvEnv.RefLayout AsanAcct AsanSymbolicStepsAndStartupPlan.AsanAcctShape.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3 AxSymExec3Sound
+  AsanPlan AsanStartupPlanAndTraceLemmas.
+Import AxSymExec3 AxSymExec3Sound AsanSymbolicStepsAndStartupPlan.AxSymRun3 AsanPlan
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Unset Nia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
@@ -18,9 +40,11 @@ Import AX2. Import AX2S. Import AP. Import APS.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma u_lit : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 64) with (2 ^ 64). apply Z.mod_small. lia. Qed.
 
@@ -40,27 +64,6 @@ Proof.
   rewrite !Z_to_bv_unsigned in Heq. unfold bv_wrap in Heq. change (bv_modulus 5) with 32 in Heq.
   rewrite !Z.mod_small in Heq by lia. lia.
 Qed.
-
-Ltac rif :=
-  repeat match goal with
-  | |- context [if bv_eqb ?a ?b then ?u else ?v] =>
-      lazymatch a with
-      | @BV _ _ _ =>
-          lazymatch b with
-          | @BV _ _ _ =>
-              let c := eval vm_compute in (bv_eqb a b) in
-              lazymatch c with
-              | true => change (if bv_eqb a b then u else v) with u
-              | false => change (if bv_eqb a b then u else v) with v
-              end
-          end
-      end
-  end.
-
-Ltac pc_is v :=
-  lazymatch goal with
-  | |- msteps _ (mkst _ (Z_to_bv 64 ?q) _ _) _ => first [constr_eq q v | replace q with v by lia]
-  end.
 
 Lemma signed12_0 : bv_signed (0 : bv 12) = 0. Proof. reflexivity. Qed.
 Lemma signed12_1 : bv_signed (1 : bv 12) = 1. Proof. reflexivity. Qed.
@@ -192,10 +195,10 @@ Lemma page_base_le' : forall a : word, bv_unsigned (page_base a) <= bv_unsigned 
                                        /\ bv_unsigned (page_base a) mod 4096 = 0.
 Proof.
   intros a. unfold page_base, page_base_of, page_size. pose proof (u64_range a) as Ha.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
   assert (H : 0 <= bv_unsigned a / 4096 * 4096 <= bv_unsigned a) by lia.
   rewrite u64_lit by lia. split; [lia|]. split; [lia|]. rewrite Z.mod_mul by lia. reflexivity.
-  Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+  Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Lemma page_in_ranges_bounds' : forall (a : word) l lo hi,
@@ -218,9 +221,9 @@ Proof.
   - pose proof (pagedown_le (uE E (fst p))). pose proof (pageup_ge (uE E (fst p) + uE E (snd p))). unfold uE in *.
     split; [lia|]. split; [apply pagedown_mod | apply pageup_mod].
   - pose proof (pagedown_le (sh_lo A E p)). pose proof (pageup_ge (sh_hi A E p)). unfold sh_lo, sh_hi, uE in *.
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
     split; [lia|]. split; [apply pagedown_mod | apply pageup_mod].
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Qed.
 
 Section NodesD.
@@ -243,21 +246,23 @@ Section NodesD.
   Definition Hv (E : env) (cs : acs) (model : Model) : word -> bool := fun a => negb (vis A E cs model a).
 
   Lemma Hv_hid : forall E cs model a, Hv E cs model a = true -> hid A argH E cs model a = true.
-  Proof. intros E cs model a H. unfold hid, Hv in *. rewrite H. apply orb_true_r. Qed.
+  Proof using A argH. ltac2:(PinC.pin_clear [@A; @argH; @a]). intros E cs model a H. unfold hid, Hv in *. rewrite H.
+    apply orb_true_r. Qed.
 
   Lemma Hv_high : forall E cs model (a : word), atop model <= bv_unsigned a -> Hv E cs model a = false.
-  Proof.
+  Proof using A. ltac2:(PinC.pin_clear [@A; @a]).
     intros E cs model a Ha. unfold Hv, vis. apply negb_false_iff.
     replace (atop model <=? bv_unsigned a) with true by (symmetry; apply Z.leb_le; exact Ha).
     rewrite orb_true_r. reflexivity.
   Qed.
 
   Lemma Hv_hull : forall E cs model (a : word), in_hull A (bv_unsigned a) = true -> Hv E cs model a = false.
-  Proof. intros E cs model a Ha. unfold Hv, vis. rewrite Ha. reflexivity. Qed.
+  Proof using A. ltac2:(PinC.pin_clear [@A; @a]). intros E cs model a Ha. unfold Hv, vis. rewrite Ha. reflexivity. Qed.
 
   Lemma lazy_cover_vis : forall E cs R FULL model,
     cs_ok SEGS A LIMIT SINV argH FS0 E cs R FULL model -> lazy_cover (Hv E cs model) (m_vm_lazy model) (allowA A E cs).
-  Proof.
+  Proof using SEGS A LIMIT SINV argH FS0 HULL_ok. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @FS0;
+    @HULL_ok; @a]).
     intros E cs R FULL model HC w Hlz Hh. unfold Hv in Hh.
     apply negb_false_iff in Hh. unfold vis in Hh. rename Hh into Hv0.
     pose proof Hlz as Hlz0.
@@ -297,13 +302,14 @@ Section NodesD.
 
   Lemma lazy_cover_hid : forall E cs R FULL model,
     cs_ok SEGS A LIMIT SINV argH FS0 E cs R FULL model -> lazy_cover (hid A argH E cs model) (m_vm_lazy model) (allowA A E cs).
-  Proof.
+  Proof using SEGS A LIMIT SINV argH FS0 HULL_ok. ltac2:(PinC.pin_clear [@SEGS; @A; @LIMIT; @SINV; @argH; @FS0;
+    @HULL_ok; @a]).
     intros E cs R FULL model HC w Hlz Hh. apply (lazy_cover_vis E cs R FULL model HC w Hlz).
     unfold Hv. unfold hid in Hh. apply orb_false_iff in Hh as [_ Hh]. exact Hh.
   Qed.
 
   Lemma H_off_segments_vis : forall E cs model, H_off_segments SEGS (Hv E cs model).
-  Proof.
+  Proof using SEGS A SEGS_in_hull. ltac2:(PinC.pin_clear [@SEGS; @A; @SEGS_in_hull; @a]).
     intros E cs model a Hh. unfold Hv in Hh. apply negb_true_iff in Hh. unfold vis in Hh.
     apply orb_false_iff in Hh as [Hh _]. apply orb_false_iff in Hh as [Hh _].
     apply SEGS_in_hull. exact Hh.
@@ -311,17 +317,18 @@ Section NodesD.
 
   Lemma mrestrict_Hv_high : forall E cs model FULL (a : word),
     atop model <= bv_unsigned a -> mrestrict (Hv E cs model) FULL a = FULL a.
-  Proof. intros. unfold mrestrict. rewrite Hv_high by assumption. reflexivity. Qed.
+  Proof using A. ltac2:(PinC.pin_clear [@A; @a]). intros. unfold mrestrict. rewrite Hv_high by assumption. reflexivity.
+    Qed.
 
   Lemma Mr_grows_Hv : forall E cs model FULL,
     mem_grows (Mr A argH E cs model FULL) (mrestrict (Hv E cs model) FULL).
-  Proof.
+  Proof using A argH. ltac2:(PinC.pin_clear [@A; @argH; @a]).
     intros E cs model FULL a. unfold Mr, mrestrict, hid, Hv.
     destruct (argH E a), (vis A E cs model a); cbn; auto.
   Qed.
 
   Lemma munrestrict_mrestrict : forall (H : word -> bool) FULL, munrestrict H FULL (mrestrict H FULL) = FULL.
-  Proof.
+  Proof using . ltac2:(PinC.pin_clear [@a]).
     intros H FULL. apply functional_extensionality. intros a. unfold munrestrict, mrestrict. destruct (H a); reflexivity.
   Qed.
 

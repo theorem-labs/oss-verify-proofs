@@ -3,7 +3,7 @@
 (* fuzz_state image A, realloc segment S1 (RtS1, 2026-10-29).
    The register / frame checks at Allocate's entry (PAREGS, PAFRAMES, PAST_top, pachk_ok) and the prefix leaf pa_leaf.
    Port of cgif_rgb_fuzzer lib/YF6q.v + YF6v.v (released donor of the realloc prefix; commit theorem-labs/oss-verify-proofs@6b32741d849a,
-   byte-equal to h-state-a5/realloc-thin/donor/), translated by h-state-a5/realloc-thin/s1/translate_rgb_to_fs.py:
+   byte-equal to a working folder), translated by a working file:
    module names mapped to fs's (the map checked on cgif_rgb YF2w / YF2i / YF1y against fs's A/AFh1 / AFgn / AFg3),
    img_* tactics to plain ones, (addr + D_xxx) to fs.asan addresses (fs-addr-map.tsv (sha256 87fed8dc5c4b; internal record); 0x54230 = return pc
    of 0x5422c `jal 0xb4d8` (-> 0x5f704), disassembled).

@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F30 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8275c-0x82794, the call of
-   reac_ctrl_classify_box_frame (plan-asan section 2 row F30, section 4 CLS). rule 24: no function proved.
+   reac_ctrl_classify_box_frame (a working note, not in this delivery, section 2 row F30, section 4 CLS). rule 24: no function proved.
    v1.9.0: moved onto a Theorem Labs lane's v1.9 cut bundle (a working branch, 2026-10-28); the commit messages name the
    builds that check it and the FACTS sha of each.
    With s3 = S(fr), s1 = A, s7 = Phi, s2 = len the block runs

@@ -2,7 +2,7 @@
    model facts its walk uses. Gallina only; no instruction is executed here. The HDRA segment lane of the G2 walk owner's G2.
 
    What the code computes, in index form over the stripped line sl = slice i j (mf_line rest), s = p + i, e = p + j
-   (the G2 walk owner's guide/MF-CUTS-A.md section 4, S_MF_HDRA; listing m_file.fuzz_segconf.asan.s):
+   (the G2 walk owner's working note, not in this delivery, section 4, S_MF_HDRA; listing m_file.fuzz_segconf.asan.s):
    - memchr(s, ']', e - s) 0x862d4: the index k of the first ']' of sl, or none;
    - close + 1 = e 0x862e4: S k = length sl;
    - the strip of [s + 1, close) 0x862e8-0x8648c: the forward loop (head 0x862fc) stops at the first non-blank q of

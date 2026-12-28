@@ -709,7 +709,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): W_check_shape_ends.v's room record *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): W_check_shape_ends.v's room record *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
 Context {hl : Z}.
@@ -2546,7 +2546,7 @@ split.
 Qed.
 
 End loop.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): loop 2 at a world relation R, for a Theorem Labs lane's pb_check_shape_ends_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): loop 2 at a world relation R, for a Theorem Labs lane's pb_check_shape_ends_xR
    (lib/A/W_cshe_top.v Section wR, hypothesis L2R).  Each <name>R below is the strict <name> above with the journal
    ajournal_gx_x SEGS B PST ARx -> ajournal_gx_xR SEGS B PST ARx R, SRr SEGS -> SRrG SEGS R and cshe_post_x ->
    cshe_post_xR (W_contract_xR_g6.v); the strict texts above are unchanged.  The runs are the G runs (paj_run_x_xG /

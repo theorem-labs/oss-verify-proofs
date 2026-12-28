@@ -61,7 +61,7 @@
    tex_ws_specX); AFREE (the free row under the re-hide with the memnorm keep at the leaf,
    YGcfMallocComposeKeep.afree_realizes_cf_rh_keep); PAL, Hpst, Hpst_img, Hpst_rw, Hfree2, PAB (image
    facts of B', carried by the B' top Caw102B_Top.v with the same spelling and discharged at PI_prog_B: S1ImgB.v
-   pst_in_img_B / pst_not_ro_B, pal_pst_ok, the generated pi_ret_caw_free2, PjGetB.v pgb_PAB; owner h-mani-a2's
+   pst_in_img_B / pst_not_ro_B, pal_pst_ok, the generated pi_ret_caw_free2, PjGetB.v pgb_PAB; owner a Theorem Labs lane's
    IMG_TOP_B, PAImg_prog.v); Hrelro_seg / Herrno_relro / Hrelro_top / Hrelro_eq / Hro_reads_nw (the cf layer's relro
    rows at the image, the cno B' base's cnbi_relro_* rows; at the image by lib/AU/CfAroPresetB.v relro_seg_preset_AU /
    errno_relro_preset_AU / relro_top_preset_AU / ro_reads_nw_preset_AU and the range equation by computation).
@@ -70,7 +70,7 @@
    row AFREE through YGcallMxmnKeep.aj_free_x_ct_m_rh_keep (the free under the re-hide, with the memnorm keep); P across each
    call by srr_inv_call. The room after the free by YGcfRoomLive.RL_free_step at L24 + DRV + 1 (above); the run
    position after the free by PresetRoomPosKeep.room_pos_keep_free at the HFr event of the run (above). Structure: H2CawF.v
-   (h-hpreset-7-walk-H2H5, old caw A: the free, the compare) and PjGetB.v (a K0 call, a fresh seat after it); the seat
+   (a Theorem Labs lane, old caw A: the free, the compare) and PjGetB.v (a K0 call, a fresh seat after it); the seat
    is Caw102A_Kit.v's (atom 2 = the entry sp, sp = SOff 2 (-80)) at B; the text's window home is PvB_A_Home.v's.
    Numerals: 8 / 40 / 48 / 64 / 72 (LENGTH: the struct ex cells off the entry sp, Caw102B.v's frame layout), 80
    (LENGTH: the frame, the ex_ws window), 136 / 144 / 160 / 164 / 168 (DERIVED: 4 * the slot inside the function:

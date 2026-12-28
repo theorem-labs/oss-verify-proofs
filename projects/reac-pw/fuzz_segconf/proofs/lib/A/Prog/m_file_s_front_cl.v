@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 460 of its 517 lines of code are new or changed and 396 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT, piece cl: one pass of the comment loop 0x8616c-0x861c4
-   (MF-CUTS-A.md section 4: the comment scan 0x86158-0x861dc). At index i of the line it checks the byte p[i] (the
+   (a working note, not in this delivery, section 4: the comment scan 0x86158-0x861dc). At index i of the line it checks the byte p[i] (the
    instrumented check at 0x86174: a load of the shadow byte at ((p + i) >> 3) + the shadow base and a compare; its
    error path, the call of errpath_load1 0x86f88, is not reached because the text is addressable), loads it, and on
    ';' or '#' ends the line there when i = 0 or the byte before (checked at 0x8619c the same way) is a tab or a

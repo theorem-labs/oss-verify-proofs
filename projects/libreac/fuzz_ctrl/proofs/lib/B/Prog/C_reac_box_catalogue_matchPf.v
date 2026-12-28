@@ -1,7 +1,7 @@
 (* lib/B/Prog/C_reac_box_catalogue_matchPf.v -- fuzz_ctrl image B (asan-ubsan, libreac v1.9.0): the pieces of
    pb_reac_box_catalogue_match, the cgif-form world walk of reac_box_catalogue_match (0x84e40) that proves
    C_reac_box_catalogue_match.treac_box_catalogue_match_spec B.  Brief:
-   PB-H1-BRIEF.md (a working note, not in this delivery); map: a Theorem Labs lane's plan
+   a working note, not in this delivery; map: a Theorem Labs lane's plan
    proofs/libreac/fuzz_ctrl/doc/pb_reac_ctrl_identity_reply.plan.md (a working note, not in this delivery) (one event fewer, same shape).
    rule 24: no function proved; this file composes this lane's own Qed stretch (C_reac_box_catalogue_matchLib.v) with
    shared Qed lemmas (a Theorem Labs lane's rrB_lift and rrB_journal_win, now in lib/B/Prog/GlueLift.v; YCbqMalloc's

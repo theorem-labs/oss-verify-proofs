@@ -8,7 +8,7 @@
    B' STRCMP ROW OF RECORD.
 
    rule 24: proves function check_round_trip (image B' of fuzz_preset; reuse search CONFIRMED by name: the R24 confirmation
-   note R24-CONFIRM.md (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence; no released walk, no walk held outside this tree, and no walk on an internal branch of these B' segments).
+   working note, not in this delivery (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence; no released walk, no walk held outside this tree, and no walk on an internal branch of these B' segments).
 
    crtB_T7_strcmp: Crt102B_T7_top.crtB_T7 at B := YD2l.TfibB (TS := YD2l.TfibB_syms), ARx := ARcf, with STRCMP
    discharged by the libc row's lib/AU/PSstrRo.v ps_strcmp_xrom_B (astrcmp_realizes_xrom at YB1v.tfibsegs, ARcf, any

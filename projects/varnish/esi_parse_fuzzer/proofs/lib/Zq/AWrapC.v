@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -54,7 +56,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -69,11 +71,11 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stor0fe.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Stor0fe.sb_mem_after_store.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -139,14 +141,14 @@ Context {Clg : Ceiling}.
       intros t0' t1' t2' a6' a7' t3' t4' t5' t6' pad jb1 jrest m1 O0 DEP O12 O32 PC1 TUNW1 FR1 AMF1 MU1 WM1 MI1 ST1.
       apply evt_done. unfold Q1. first [ hotw_ex13 t0' t1' t2' a6' a7' t3' t4' t5' t6' pad jb1 jrest m1 | exists t0', t1', t2', a6', a7', t3', t4', t5', t6', pad, jb1, jrest, m1 ].
       split; [reflexivity|].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
     intros msr1 md1 HQ1 HI1 SB1 CL1.
     (first [ dex13 HQ1 as t0' t1' t2' a6' a7' t3' t4' t5' t6' pad jb1 jrest m1; dand13 HQ1 as -> MU1 WM1 MI1 ST1 O0 DEP O12 O32 PC1 TUNW1 FR1 AMF1 | dand26 HQ1 as t0' t1' t2' a6' a7' t3' t4' t5' t6' pad jb1 jrest m1 -> MU1 WM1 MI1 ST1 O0 DEP O12 O32 PC1 TUNW1 FR1 AMF1 | destruct HQ1 as (t0' & t1' & t2' & a6' & a7' & t3' & t4' & t5' & t6' & pad & jb1 & jrest & m1 & -> & MU1 & WM1 & MI1 & ST1 & O0 & DEP & O12 & O32 & PC1 & TUNW1 & FR1 & AMF1) ]).
     rewrite unrestrict_MS. cbn [ms_mem] in CL1.
     lazymatch goal with |- context [munrestrict ?Hh (ms_mem (MS ?R ?FF ?pc ?fcx ?rv ?mm ?ro)) ?v2] => change (ms_mem (MS R FF pc fcx rv mm ro)) with mm end.
     assert (AG1 : forall a, 0 <= a < 2^64 -> ~ (fp - ASTK <= a < fp) -> a <> thr + 3168 -> ~ (cl_errno LPA <= a < cl_errno LPA + 4) -> ~ nowhere a -> m1 (wz a) = v (wz a)).
     { intros a Ha NW NT NE _. unfold ASTK in NW. apply MU1. rewrite unsigned_lit by lia. unfold off_th_unwinding. cbn [outside app].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
+      OSSVerify.Common.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
     pose proof (shell_ainv A m md md1 fp m1 nowhere AI CEIL SM AG1 ltac:(intros a []) TUNW1 WM1 CL1 HI1 SB1) as AI1.
     pose proof (shell_view A m m1 CL1) as VIEW1.
     set (m1r := munrestrict (hidc (pa_hull A)) m m1) in *.
@@ -214,7 +216,7 @@ Context {Clg : Ceiling}.
       assert (P1 : forall a, 0 <= a < 2^64 -> ~ (fp - 8192 <= a < fp) -> m1 (wz a) = v (wz a)).
       { intros a Ha NW. destruct (Z.eq_dec a (thr + 3168)) as [->|NT]; [exact (shell_unw A m md m1 AI TUNW1 WM1)|].
         apply MU1. rewrite unsigned_lit by lia. unfold off_th_unwinding. cbn [outside app].
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
+        OSSVerify.Common.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
       assert (P2 : forall a, (a + 1 <= 0x10000 \/ 0x60a000 <= a) -> 0 <= a < 2^64 -> v (wz a) <> None -> m1 (wz a) <> None).
       { intros a H1 H2. exact (wmono_NN _ _ a WM1 H1 H2). }
       + (* [comment removed for export] *)
@@ -250,7 +252,7 @@ Context {Clg : Ceiling}.
         * exact HLE.
         * exact FFR.
         * exact TCR.
-        * OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+        * OSSVerify.Common.Lib.AndN.rsplit; assumption.
         * rewrite VIEW2. cbn [cl_errno LPA] in OWW.
           apply (frame_ok_shell (pa_owned A) (pa_owned A') nowhere (newblk r n) fp 8192 v m1 v' v' FRK (fun a Ha NW _ => P1 a Ha NW) P2).
           -- intros; reflexivity.
@@ -270,7 +272,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -283,11 +285,11 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stor0fe.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Stor0fe.sb_mem_after_store.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -380,7 +382,7 @@ Context {Clg : Ceiling}.
       intros t0' t1' t2' a6' a7' t3' t4' t5' t6' pad1 pad2 jb1 jrest js0 m1 O0 DEP O12 O32 PC1 P1c P2c TUNW1 FR1 C48 MU1 WM1 MI1 ST1.
       apply evt_done. unfold Q1. first [ hotw_ex15 t0' t1' t2' a6' a7' t3' t4' t5' t6' pad1 pad2 jb1 jrest js0 m1 | exists t0', t1', t2', a6', a7', t3', t4', t5', t6', pad1, pad2, jb1, jrest, js0, m1 ].
       split; [reflexivity|].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
     intros msr1 md1 HQ1 HI1 SB1 CL1.
     (first [ dex15 HQ1 as t0' t1' t2' a6' a7' t3' t4' t5' t6' pad1 pad2 jb1 jrest js0 m1; dand15 HQ1 as -> MU1 WM1 MI1 ST1 O0 DEP O12 O32 PC1 P1c P2c TUNW1 FR1 C48 | dand30 HQ1 as t0' t1' t2' a6' a7' t3' t4' t5' t6' pad1 pad2 jb1 jrest js0 m1 -> MU1 WM1 MI1 ST1 O0 DEP O12 O32 PC1 P1c P2c TUNW1 FR1 C48 | destruct HQ1 as (t0' & t1' & t2' & a6' & a7' & t3' & t4' & t5' & t6' & pad1 & pad2 & jb1 & jrest & js0 & m1 & -> & MU1 & WM1 & MI1 & ST1
                      & O0 & DEP & O12 & O32 & PC1 & P1c & P2c & TUNW1 & FR1 & C48) ]).
@@ -388,7 +390,7 @@ Context {Clg : Ceiling}.
     lazymatch goal with |- context [munrestrict ?Hh (ms_mem (MS ?R ?FF ?pc ?fcx ?rv ?mm ?ro)) ?v2] => change (ms_mem (MS R FF pc fcx rv mm ro)) with mm end.
     assert (AG1 : forall a, 0 <= a < 2^64 -> ~ (fp - ASTK <= a < fp) -> a <> thr + 3168 -> ~ (cl_errno LPA <= a < cl_errno LPA + 4) -> ~ nowhere a -> m1 (wz a) = v (wz a)).
     { intros a Ha NW NT NE _. unfold ASTK in NW. apply MU1. rewrite unsigned_lit by lia. unfold off_th_unwinding. cbn [outside app].
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
+      OSSVerify.Common.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
     pose proof (shell_ainv A m md md1 fp m1 nowhere AI CEIL SM AG1 ltac:(intros a []) TUNW1 WM1 CL1 HI1 SB1) as AI1.
     pose proof (shell_view A m m1 CL1) as VIEW1.
     set (m1r := munrestrict (hidc (pa_hull A)) m m1) in *.
@@ -458,7 +460,7 @@ Context {Clg : Ceiling}.
       assert (P1 : forall a, 0 <= a < 2^64 -> ~ (fp - 8192 <= a < fp) -> m1 (wz a) = v (wz a)).
       { intros a Ha NW. destruct (Z.eq_dec a (thr + 3168)) as [->|NT]; [exact (shell_unw A m md m1 AI TUNW1 WM1)|].
         apply MU1. rewrite unsigned_lit by lia. unfold off_th_unwinding. cbn [outside app].
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
+        OSSVerify.Common.Lib.AndN.rsplit; intros X; first [apply NW; clear -X; lia| apply NT; clear -X; lia]. }
       assert (P2 : forall a, (a + 1 <= 0x10000 \/ 0x60a000 <= a) -> 0 <= a < 2^64 -> v (wz a) <> None -> m1 (wz a) <> None).
       { intros a H1 H2. exact (wmono_NN _ _ a WM1 H1 H2). }
       + (* [comment removed for export] *)
@@ -488,7 +490,7 @@ Context {Clg : Ceiling}.
             all: try eassumption. all: try reflexivity. all: try (clear KK; unfold kMaxPrimaryUser, kHighMemBeg, kSpaceSize in *; lia).
             intros t0e t1e t2e a1e a2e a3e a4e a5e a6e a7e t3e t4e t5e t6e m2 ST2 MI2 MU2 WM2 ZB. apply evt_done. unfold Q2.
             first [ hotw_ex15 t0e t1e t2e a1e a2e a3e a4e a5e a6e a7e t3e t4e t5e t6e m2 | exists t0e, t1e, t2e, a1e, a2e, a3e, a4e, a5e, a6e, a7e, t3e, t4e, t5e, t6e, m2 ].
-            OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [reflexivity| assumption]. }
+            OSSVerify.Common.Lib.AndN.and_splits; first [reflexivity| assumption]. }
           intros msr2 md2 HQ2 HI2 SB2 CL2.
           (first [ dex15 HQ2 as t0e t1e t2e a1e a2e a3e a4e a5e a6e a7e t3e t4e t5e t6e m2; dand6 HQ2 as -> ST2 MI2 MU2 WM2 ZB | dand21 HQ2 as t0e t1e t2e a1e a2e a3e a4e a5e a6e a7e t3e t4e t5e t6e m2 -> ST2 MI2 MU2 WM2 ZB | destruct HQ2 as (t0e & t1e & t2e & a1e & a2e & a3e & a4e & a5e & a6e & a7e & t3e & t4e & t5e & t6e & m2 & -> & ST2 & MI2 & MU2 & WM2 & ZB) ]).
           rewrite unrestrict_MS.

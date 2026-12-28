@@ -11,6 +11,7 @@
    inline check (verbs_receive_iface.v vr_shr: the 37 literals at 0x22500 .. 0x22a40 with their terminators, and
    g_instance_info_verbs 0xa5c40 over 160 bytes) passes both of the record's Boolean checkers, cmd_addr_b and
    cmd_hull_b (CmdChk.v), at its exact byte length, partial last granule included. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecCells CmdRecRo CmdRecImg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import verbs_receive_c verbs_receive_iface.
 Import ListNotations.
@@ -39,7 +40,7 @@ Context {PI : PAImg cmd_listing}.
 Section e.
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the two per-binary facts every record lemma rests on (a Theorem Labs lane's RULING-STMT.md §1) *)
+(* the two per-binary facts every record lemma rests on (a Theorem Labs lane's working note, not in this delivery, §1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.
 

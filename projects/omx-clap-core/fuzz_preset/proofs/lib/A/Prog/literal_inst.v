@@ -6,8 +6,8 @@
    #102: relocated from the old-pin instance (pin d83eb25dbf0d) by the
    alreloc of record c4338d099cfb8025 (moved: one comment numeral below, by a resolve line; the row is in the commit).
    The instance: B := AD2l.TfibB (image A's generated record, lib/A/AD2l.v eb321db7a357 at this tree's base),
-   ARx := YG0ncf.ARcf (cp := CfParams_preset) rsegs TfibB (h-mani-a8's
-   second allocator instance), HL := cf_head CfParams_preset. The instance facts are h-rw-man-5's lib/A/PALibA.v (blob
+   ARx := YG0ncf.ARcf (cp := CfParams_preset) rsegs TfibB (a Theorem Labs lane's
+   second allocator instance), HL := cf_head CfParams_preset. The instance facts are a Theorem Labs lane's lib/A/PALibA.v (blob
    88c72c8175cf, = a commit's, the A' twin; at the base): LAWS :=
    PALibA.palib_laws_A, PAL := PALibA.palib_A, each closed there (palib_A field by field by vm_compute at the A' record
    and the #102 listing PI_prog_A; palib_laws_A by YG0lawscf.AR_laws_ok_cf). These are the INSTANCE WITNESSES of the two

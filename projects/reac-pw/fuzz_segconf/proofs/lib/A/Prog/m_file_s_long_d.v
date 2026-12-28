@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 199 of its 225 lines of code are new or changed and 492 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_hdra_m.v; 17 of its 47 lines of code are new or changed and 195 lines of the source are left out. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_LONGP (LONG 0x86110 -> TAIL 0x86cf8; guide
-   MF-CUTS-A.md section 4): the one point the segment is cut at, between its two proof files (the LONGP / KKNOCKP segment lane
+   a working note, not in this delivery, section 4): the one point the segment is cut at, between its two proof files (the LONGP / KKNOCKP segment lane
    of the G2 walk owner's G2).
    LK_CALLP = 0x861e4 (AF_m_file + 0x328), where both arms of the long-line code meet before m_refuse:
      - every byte of the line blank: the blank-skip loop 0x86118-0x86144 runs to the line's end (s11 = s7), `j

@@ -14,7 +14,7 @@
 (* fuzz_preset, the walk of round_trip_text on the #102 pins, image A' (asan 1be0f53d96cb9d6c, twin bff8519bbe3ea0e4):
    STRETCH O2 (lane WalkRtt102.RttO2CK). rule 24: proves no function (kind: segment lemma): the function-level gate is
    the text owner's, cleared for round_trip_text by an proof-index lookup (EXIT=0, no released asan proof; the index
-   snapshot of 04:58Z, NOT a cold/* sweep - this lane ran none).
+   snapshot of 04:58Z, NOT a working-branch sweep - this lane ran none).
    THE STATEMENT is the cut layer's RTT_SEG_O2 (lib/A/Prog/Rtt102Cut.v) at L := B_prog_listing, PA := PI_prog_B,
    PI := prh_img_B: from rtt_at_o2 at RT_O2 (A' +0x328), given the CK stretch, the text's conclusion.
    THE CODE (A' +0x328 .. +0x33c, A' capstone listing lines 204-208):

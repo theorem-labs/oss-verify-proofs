@@ -2,23 +2,23 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/U/Prog/check_no_overread_cg.v, with its module paths, module names, addresses and numbers changed; 437 of its 666 lines of code are new or changed and 302 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* Crash-free walk of fuzz_lock's harness function check_no_overread (fuzz_lock.c:120-141) in fuzz_lock.ubsan,
    0x12d2c, against check_no_overread_contract_cf (lib/U/Prog/check_no_overread_ccf.v), in the form of
    libreac/fuzz_decode's lib/U/Prog/check_round_trip_cg.v: the walk of lib/U/Prog/check_no_overread.v with SRcf in
-   place of SR (crt_runA_cf / crt_runN_cf / SRcf_bind / SRcf_ret, lib/U/Prog/cno_glue_cf.v and lib/U/AgreeLift.v)
+   place of SR
    and the crash-free allocator contracts (malloc_contract_ag, free_contract_cf). The Exec.evt walks
    (lib/U/Prog/cno_segs.v) are the same. Written by Theorem Labs. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i YL01 YL00 YO10.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i YL01 YL00 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract KindBGlue. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require MState Mem Frame Exec Cells Step.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Spec Require Import LockSpec.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Spec Require Import LockSpec.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import memcpy_c rp_lock_lookup_c
   check_no_overread_c check_no_overread_ccf cno_glue cno_glue_cf cno_segs.
 Import ListNotations.

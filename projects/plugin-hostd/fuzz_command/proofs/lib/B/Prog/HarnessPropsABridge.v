@@ -7,7 +7,7 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel check_reply_c
   HarnessPropsProof.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import HarnessPropsA.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.HarnessPropsA.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require sup_reply_code_c check_reply_answer_c
   check_reply_c check_round_trip_c.
 Import ListNotations.

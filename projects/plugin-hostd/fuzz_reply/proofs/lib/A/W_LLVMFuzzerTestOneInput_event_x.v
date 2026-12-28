@@ -110,7 +110,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 (* ---------------------------------------------------------------- the event arm's own hypotheses *)
 (* the request bound of the allocator's live-state rules (W_journal.v:698, the instance's cf_malloc_max) *)
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (a), (d)): the allocator rules' and relay_event's room record RP, at
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (a), (d)): the allocator rules' and relay_event's room record RP, at
    RM := the cut's NP (the cf instance: rp_RM := fun S _ => room_live_cf S = NP, so RP_NP is iff_refl) *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -235,7 +235,7 @@ Hypothesis LS_event_step : forall cx t m ly S (S1 S2 S3 : astate) (ly3 : alayout
   (exists l1 l2, ablocks B ly2 S2 = l1 ++ (q, re_len e) :: l2 /\ ablocks B ly3 S3 = l1 ++ l2) ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (ev_step cx m e v out') ly3 S3.
-(* the live counts at the arm's entry leave room for its peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2; the row
+(* the live counts at the arm's entry leave room for its peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2; the row
    fr_LS3cp_cnt_event, lib/A/ReplyLScnt.v:265, with its peak pk_event e P = [P (re_len e)] + 2 and
    its guards, msz_ok inline): malloc (re_len e) at the entry's counts, relay_event's count premise (re_pk = 2) at the
    entry's blocks plus the event's, free at relay_event's post (g_out replaced: at most one block more).  Stated over
@@ -859,7 +859,7 @@ Proof.
 Qed.
 
 (* ---------------------------------------------------------------- route R
-   (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sections 0, 4, 5): the arm at a world relation R.  relay_event's send_line reallocs and the free
+   (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sections 0, 4, 5): the arm at a world relation R.  relay_event's send_line reallocs and the free
    re-hides the dead shadow, so at R := wle' segs RZ_cf a call step gives only `R W W'`.  The lemmas below are the
    strict walk (_event.v's, converted to ARx) at R, with: the cut's journal ajournal_gx_xR R (cut_x Section wR's
    lcut_xR / INV_A_xR / INV_K_xR); the step relation SRrG segs R; the tail's runs W_journal_x.v paj_run_x_xG /
@@ -2765,7 +2765,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 (* ---------------------------------------------------------------- the event arm's own hypotheses *)
 (* the request bound of the allocator's live-state rules (W_journal.v:698, the instance's cf_malloc_max) *)
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (a), (d)): the allocator rules' and relay_event's room record RP, at
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (a), (d)): the allocator rules' and relay_event's room record RP, at
    RM := the cut's NP (the cf instance: rp_RM := fun S _ => room_live_cf S = NP, so RP_NP is iff_refl) *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -2873,7 +2873,7 @@ Hypothesis LS_event_step : forall cx t m ly S (S1 S2 S3 : astate) (ly3 : alayout
   (exists l1 l2, ablocks B ly2 S2 = l1 ++ (q, re_len e) :: l2 /\ ablocks B ly3 S3 = l1 ++ l2) ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (ev_step cx m e v out') ly3 S3.
-(* the live counts at the arm's entry leave room for its peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2; the row
+(* the live counts at the arm's entry leave room for its peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2; the row
    fr_LS3cp_cnt_event, lib/A/ReplyLScnt.v:265, with its peak pk_event e P = [P (re_len e)] + 2 and
    its guards, msz_ok inline): malloc (re_len e) at the entry's counts, relay_event's count premise (re_pk = 2) at the
    entry's blocks plus the event's, free at relay_event's post (g_out replaced: at most one block more).  Stated over

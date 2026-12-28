@@ -5,9 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Port-from: proofs/omx-clap-core/fuzz_state/lib/A/FSbz_str.v.
    Changes (R1Str, 2026-10-29): module path fuzz_state -> fuzz_reply; the user-poison half (chk_ok_of_ARU and its FSupoison import) dropped, the W_sites forms being U-free; no address numerals; renamed from FSbz_str.v. *)
-(* Port-from: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_str.v (port-fm's RtStr).
-   Changes for fuzz_state (h-rw-sta-4, 2026-10-28): module path fuzz_manifest -> fuzz_state; FMbz_str -> FRbz_str;
-   imports POISON-U's FSupoison (h-state-a5) for FMupoison;
+(* Port-from: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_str.v (a Theorem Labs lane's RtStr).
+   Changes for fuzz_state (a Theorem Labs lane, 2026-10-28): module path fuzz_manifest -> fuzz_state; FMbz_str -> FRbz_str;
+   imports POISON-U's FSupoison (a Theorem Labs lane) for FMupoison;
    FM_SHADOW_OFF keeps its name (0x7fff8000, the same in fs). *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the

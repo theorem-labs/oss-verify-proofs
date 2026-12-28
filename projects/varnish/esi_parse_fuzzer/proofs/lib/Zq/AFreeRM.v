@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the committed range is free of the reserved ledger, now the image's reservations followed by the launch's vDSO pair, by the ledger's own space-reserve fact). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -27,7 +29,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -274,7 +276,7 @@ Context {Clg : Ceiling}.
     intros F3. (first [ pose proof (cr_vm5) as dR_20; dand5 dR_20 as C1 C2 C3 C4 C5 | pose proof cr_vm5 as (C1 & C2 & C3 & C4 & C5) ]). pose proof cr_halted as HH4.
     (first [ pose proof ((commit_model_nonvm (wz 50) begw lenw false md3)) as dR_21; dand6 dR_21 as B1 B2 B3 B4 B5 B6 | pose proof (commit_model_nonvm (wz 50) begw lenw false md3) as (B1 & B2 & B3 & B4 & B5 & B6) ]).
     unfold amd_frame in *. rewrite C2, C3, C4, C5, B1, B2, B3, B4, B5, B6.
-    decompose [and] F3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    decompose [and] F3. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   (* [comment removed for export] *)
@@ -292,7 +294,7 @@ Context {Clg : Ceiling}.
     split.
     - pose proof (cr_amd F3) as F. (first [ pose proof ((same_but_materialized_frame _ _ SB5)) as dR_22; dand18 dR_22 as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 Xr | pose proof (same_but_materialized_frame _ _ SB5) as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14 & X15 & X16 & X17 & Xr) ]).
       unfold amd_frame in *. rewrite X1, X2, X4, X5, X6, X7, X8, X17.
-      decompose [and] F. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+      decompose [and] F. OSSVerify.Common.Lib.AndN.rsplit; assumption.
     - rewrite (same_but_materialized_halted _ _ SB5). exact cr_halted.
   Qed.
 End CommitR.

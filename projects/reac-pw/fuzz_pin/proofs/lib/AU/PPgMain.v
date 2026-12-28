@@ -32,7 +32,7 @@
    SECTION HYPOTHESES (each discharged at the core's record by the close):
      the core's laws: TL : TfibLib B, LAWS : AR_laws, ML : model_laws, SMP, ASF, FFL, AIL : asink_img_laws, the
        read-only window below the sink head (ROB), knock's LEAF (LIBK pl fs K = K (LL 0 fs []));
-     the runtime's offers at the harness's call sites (provenance/P4-WALKPLAN.md sections 5 and 6):
+     the runtime's offers at the harness's call sites (a working note, not in this delivery, sections 5 and 6):
        ASM1 : astack_malloc_realizes tfibsegs B 1 (__asan_stack_malloc_1 at 0x80724),
        AMEMCHR : amemchr_realizes tfibsegs B 0x41928 (0x80800), AMALLOC : amalloc_realizes tfibsegs B (0x80824),
        AICPY : aintrin_realizes tfibsegs B OCpy 0x51a40 (__asan_memcpy, 0x80840),

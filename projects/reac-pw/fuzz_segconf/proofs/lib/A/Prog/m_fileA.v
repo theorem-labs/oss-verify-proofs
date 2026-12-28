@@ -19,7 +19,7 @@
 
    No instruction is executed here. The walk is cut into the thirteen segments of lib/A/Prog/m_file_m.v
    (S_MF_ENTRY, EXIT, TAIL, FRONT, LONGP, HDRA, HDRB, KEYA, KROLE, KMOD, KIGNP, KKNOCKP, KDONE; the G2 walk owner's
-   cut guide MF-CUTS-A.md, sections 2-4), each proved in its own file:
+   cut guide working note, not in this delivery, sections 2-4), each proved in its own file:
      s_mf_entry   lib/A/Prog/m_file_s_entry.v
      s_mf_exit    lib/A/Prog/m_file_s_exit.v
      s_mf_tail    lib/A/Prog/m_file_s_tail.v

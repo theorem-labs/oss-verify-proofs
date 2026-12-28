@@ -15,11 +15,11 @@
       aintrin_realizes_x  = cgif's YG0d.v:318-336 aintrin_realizes with AR segs B -> ARx and the ghost set Hp threaded
                             unchanged (Hp right after the state, as in YG0dcf.v). dest_ok, src_ok, amem_range,
                             shadow_hull_vis, first_byte, rom_view, cfg_at are reused as they stand (they name no AR).
-      astrlen_realizes_x  = a marked STAND-IN for c-libc-stdio's strlen row: YG0dcf.v:140-159 astrnlen_realizes_cf
+      astrlen_realizes_x  = a marked STAND-IN for a Theorem Labs lane's strlen row: YG0dcf.v:140-159 astrnlen_realizes_cf
                             without the bound n (no a1 premise, no `k + 8 <= n`), the string NUL-terminated at x + k
                             (first_byte at n := k + 1), the 2 * ESTACK window, a0 = k at the return.
       abcmp_realizes_x    = cgif's YG0d.v:353-372 abcmp_realizes, the same substitution.
-      astrcmp_realizes_x  = a marked STAND-IN for c-libc-stdio's strcmp row: astrlen_realizes_x's premises once per
+      astrcmp_realizes_x  = a marked STAND-IN for a Theorem Labs lane's strcmp row: astrlen_realizes_x's premises once per
                             string (a0, a1), the 2 * ESTACK window, a0 = 0 at the return exactly when the strings are
                             equal.
    2. THE RULES (Section l): over ajournal_x (YCbqG.v), ported from cgif's released lib/YCbq.v
@@ -75,7 +75,7 @@ Local Abbreviation AJ := (ajournal_x (SK := SK) segs B PST ARx).
 
 (* ---------------------------------------------------------------------------- *)
 (* 1. The texts.                                                                  *)
-(* STAND-IN DEFINITION for c-libc-stdio's amem_range8 (lib/Reusable/YGcfStr.v),
+(* STAND-IN DEFINITION for a Theorem Labs lane's amem_range8 (lib/Reusable/YGcfStr.v),
    copied from it verbatim; swap by citation when that file lands in the worktree. It is the walks'
    own region_in_mem: 8 bytes of application memory past the bytes read, and in high memory a start at or above
    kHighMemBeg + 15. Both string kits' shadow check needs it, and no ARx field excludes a string that ends in the
@@ -104,7 +104,7 @@ match op with OCpy => aview segs (w_H W) mem (x + i) | OSet => Some (x mod 256) 
 (forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < d + n) -> ~ (spZ regs - ESTACK <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* STAND-IN for c-libc-stdio's strlen row (the strlen text over ecall_pre_x): swap by citation.
+(* STAND-IN for a Theorem Labs lane's strlen row (the strlen text over ecall_pre_x): swap by citation.
    YG0dcf.v:140-159 astrnlen_realizes_cf without the bound n; the string is NUL-terminated at x + k. *)
 Definition astrlen_realizes_x (pc : Z) : Prop :=
 forall ly S Hp W regs mem md x k,
@@ -149,7 +149,7 @@ getr regs' 10 = v /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 2 * ESTACK <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* STAND-IN for c-libc-stdio's strcmp row (the strcmp text over ecall_pre_x): swap by citation.
+(* STAND-IN for a Theorem Labs lane's strcmp row (the strcmp text over ecall_pre_x): swap by citation.
    astrlen_realizes_x's premises once per string (a0 = x NUL-terminated at x + kx, a1 = y NUL-terminated at
    y + ky), the 2 * ESTACK window; at the return a0 = 0 exactly when the two strings are equal. *)
 Definition astrcmp_realizes_x (pc : Z) : Prop :=
@@ -751,7 +751,7 @@ End mx.
 
 (* ---------------------------------------------------------------------------- *)
 (* 3. A text at ARx holds at ARx /\ P for any P on (ly, S): each call keeps ly and S, so P rides through.        *)
-(*    For ARcfx := ARcf /\ xs_placed_cf (h-mani-a8): take a text at plain ARcf, get it at ARcfx (P := xs_placed_cf). *)
+(*    For ARcfx := ARcf /\ xs_placed_cf (a Theorem Labs lane): take a text at plain ARcf, get it at ARcfx (P := xs_placed_cf). *)
 (*    The same shape as S1KitPoison's apoison_realizes_x_conj (YGcallPx.v).                                      *)
 Section cj. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.

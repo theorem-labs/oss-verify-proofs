@@ -34,8 +34,8 @@
    prh_ledger's named projections), lib/A/PRH_FnCheck.v 9ecd8eb167c6 (tcheck_reject_clean_specX, ck_crcs_evs,
    ck_crcs_max, LIVE_check_reject_clean_starved, RQ_crcs), lib/A/PRH_FnPj.v 908f34f0beaa (RQ_pj_parse). Proved helpers
    cited: lib/A/Ent102ReqA.v ec_rq_pj_parse, lib/Spec/PjReqBoundW.v rq_read_bound / rq_read_bound_56.
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L4 (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + cold/* lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker CONFIRM;
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L4 (reuse search: main / working branches
+   + working-branch lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker CONFIRM;
    NEW walk on the #102 pins).
    NO SECTION HYPOTHESIS (decision (A), owner 22:35Z, on the kit's pre-landing batch): the call cites ec_texts'
    et_check_reject_clean_starved = the batch kit's entry-keyed tcheck_reject_clean_starved_specX, which states the refusal arm

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-hcw-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record); merger ReallocPrimary.CfW).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-hcw-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record); merger a Theorem Labs lane).
    rule 24: no function proved (kind: image row; a closed fact over reply's image A, fuzz_reply.asan).
    Reuse search: the row's own cgif discharge, YGcfInstHitcgif.v:95 HCW_cgif (a working branch), and
    reply's ReplyImg_depkeep.v (a Theorem Labs lane, the constant cells' zone at reply A): no HCW discharge at reply.

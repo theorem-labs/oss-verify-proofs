@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: lemmas the segments of LLVMFuzzerTestOneInput's ASan walk (plugin-hostd/fuzz_command) share: the live bytes the recorder owns, the payload bytes and the stack kept along the walk's journal, the events and meter left (non-negative; each callee's meter at most its events times one unit), the joined size of a message's words (words_acc_need copied from fuzz_command's plain lib/Prog/SlotRec.v); in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh7.v and ACh8.v (the keep lemmas of cgif_close's segments). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_s01.v, with its module paths and module names changed; 79 of its 108 lines of code are new or changed and 347 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The allocator events of one call of LLVMFuzzerTestOneInput on the ASan+UBSan build are at most EV_LIB.
 
    EV_LTOI (ev_msgs and EV_LTOI, lib/B/Prog/LLVMFuzzerTestOneInput_c.v) sums, over the at most 32 messages of a
@@ -28,7 +29,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require SlotSpec.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRep HarnessArgs.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdRep A.Prog.HarnessArgs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 chain_words_c descriptors_add_c descriptors_get_c descriptors_panel_get_c lv2_refusals_forget_c
 pin_set_words_c pins_clear_c pins_set_c reply_c socket_send_c sup_add_c sup_after_reply_c sup_broadcast_c sup_call_c

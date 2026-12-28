@@ -35,10 +35,10 @@
      a Theorem Labs lane's region, disjointness and fact arguments for the slot and the frame.
    Rule 24 lookup outputs (index v5 built 2026-10-28T21:58:24Z, status read from a file, not through a pipe):
    `proof-index __asan_stack_malloc_3` exits 0 with 0 file(s) named for it and 382 by address, and lists
-   omx-clap-core/fuzz_state as not address-searched; `git grep` over origin/main, origin/ossv/recipes, origin/ossv/candidates
-   and origin/release/pau-projects-recipes (2026-10-28 ~22:10Z) returns no line for either lemma name. Donors are named
+   omx-clap-core/fuzz_state as not address-searched; `git grep` over origin/main,
+   working branches (2026-10-28 ~22:10Z) returns no line for either lemma name. Donors are named
    above per lemma (FSW_K.v fsw_after_callU_s0; a Theorem Labs lane's crcs_resume_sm); the released plain / UBSan fuzz_state trees
-   on ossv/recipes are the structural template. *)
+   on a working branch are the structural template. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

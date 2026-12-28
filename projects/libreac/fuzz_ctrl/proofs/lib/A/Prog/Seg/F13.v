@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_catalogue_match.v, with its module paths and module names changed; 2419 of its 2557 lines of code are new or changed and 3153 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/Tac_slot.v, with its module paths, module names and numbers changed; 1284 of its 1418 lines of code are new or changed and 2423 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F13 (plan-asan 2 / section 2 row F13 = 0x82138-0x82150, call FRAG@0x82150), in the slot framework
+(* Segment F13 (a working note, not in this delivery, 2 / section 2 row F13 = 0x82138-0x82150, call FRAG@0x82150), in the slot framework
    (CUTST / FRA / LK), against the push-5 cut set.  The reply-arm frame-loop body sets up the six arguments of
    reac_ctrl_identity_fragment (a0=s9, a1=s7, a2=s2, a3=[s1+256], a4=[s1+272], a5=[s1+264]) and calls it at
    0x82150; the segment runs from the pre-call cut 0x82138 through the call and lands at the return cut 0x82154
@@ -19,7 +19,7 @@
    proof needs is arm-neutral and read off FRA by fra_frame (frame apart from the callee window on both arms,
    fr + 3136 <= s1, the FakeStack metadata below fr) and fra_win (the sp-anchored window); the cut itself carries
    only the register / memory data of the call.  The callee contract reac_ctrl_identity_fragment_contract is a
-   Section Hypothesis (plan-asan 8.1); the run lifts through AsanLift.evt_SR_canon_lazy (sl_run_lib). *)
+   Section Hypothesis (a working note, not in this delivery, 8.1); the run lifts through AsanLift.evt_SR_canon_lazy (sl_run_lib). *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

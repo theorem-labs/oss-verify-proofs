@@ -13,7 +13,7 @@
      xcnt_ok leaves out count nothing, and xcnt_ok -> xcnt_pre (ReplyLS3c.v:255) with no block fact.
    - topx_LS_pro_xok_px: top_x's LS_pro text (W_LLVMFuzzerTestOneInput_top_x.v:414-426 at the TOP head,
      this file's former TX_LS_pro_xok, which top_x adopted) at LSx := txp_LSx B OM (= fr_LS3cp /\ fr_OUT /\ fr_ENT),
-     TfibB := B, MT a Variable (KF-COUNT), fr_live_pre := ACfn_cf.fr_live_pre; ReplyLSI.v lsi_LS_pro adds fr_CAP and
+     TfibB := B, MT a Variable (a Theorem Labs lane), fr_live_pre := ACfn_cf.fr_live_pre; ReplyLSI.v lsi_LS_pro adds fr_CAP and
      fr_SEC. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -141,7 +141,7 @@ End br.
 Section plug.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
-(* the meter (KF-COUNT): a Variable, implicit (read off lf_base_x / mo_le); the rule does not read it *)
+(* the meter (a Theorem Labs lane): a Variable, implicit (read off lf_base_x / mo_le); the rule does not read it *)
 Context {MT : ameter_ops}.
 
 (* LSx := fr_LS3cp /\ fr_OUT /\ fr_ENT *)

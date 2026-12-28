@@ -1,27 +1,42 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 30 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 7 comments are reworded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import MmapComplete.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 (* linux-process-semantics' own mmap placement, beside FO/P04's local Mmap. *)
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Module LMm := LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.
 Module LPl := LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.
 
 (* FO/P04's
-   first-fit base is a Linux placement (Checks/Placement.v l.867 linux_place_exists) once the top-down window
-   reaches [task_unmapped_base + nZ]: a base below task_unmapped_base then ends below mmap_top, and any other base
-   lies in the fallback window [task_unmapped_base, alloc_top). Every reachable state meets the premise
-   (mmap_top >= min (mmap_base_min, alloc_top), both far above task_unmapped_base = 0x2aaaaab000). *)
+   first-fit base is a Linux placement (linux_place_exists in Checks/Placement.v) once the top-down window reaches
+   [task_unmapped_base + nZ]: a base below task_unmapped_base then ends below mmap_top, and any other base lies in
+   the fallback window [task_unmapped_base, alloc_top). Every reachable state meets the premise (mmap_top >= min
+   (mmap_base_min, alloc_top), both far above task_unmapped_base = 0x2aaaaab000). *)
 Lemma p04_gap_linux_place : forall h thp hint nZ,
   0 < nZ -> nZ mod page_size = 0 ->
   LMm.task_unmapped_base + nZ <= mmap_top h ->
@@ -117,10 +132,9 @@ Lemma reserve_refusable_false_intro : forall m nZ,
 Proof. intros m nZ Hg. unfold Mmap.mmap_reserve_refusable. rewrite Hg. reflexivity. Qed.
 
 
-(** Forced-only port: a refusal outcome of an allocation node, beside a non-refusal outcome of the same
-    input, is not a node step — the node relation removes it as a spurious refusal.  This is the one fact
-    the patch-04 proofs read off the patched errno lists ([mmap_errnos_when] of a [*_refusable] test); each
-    arm below supplies the non-refusal outcome (the GRANT) when its [*_refusable] test is false. *)
+(** A refusal outcome of an allocation node, beside a non-refusal outcome of the same input, is not a node
+    step — the node relation removes it as a spurious refusal.  Each arm below supplies the non-refusal
+    outcome (the GRANT) when its [*_refusable] test is false. *)
 Lemma listNN_eqb_refl_fo : forall l, listNN_eqb l l = true.
 Proof. intros l. apply listNN_eqb_eq. reflexivity. Qed.
 
@@ -146,19 +160,19 @@ Let ia := pure_input 222 [Z_to_bv 64 addr; Z_to_bv 64 len; Z_to_bv 64 prot; Z_to
                           Z_to_bv 64 (-1); Z_to_bv 64 0].
 
 Lemma anon_len_facts : w_is0 lenw = false /\ page_round_up_Z (bv_unsigned lenw) = nZ.
-Proof.
+Proof using len Hlen. ltac2:(PinC.pin_clear [@len; @Hlen; @lenw; @nZ]).
   split.
   - subst lenw. rewrite w_is0_lit by lia. apply Z.eqb_neq. lia.
   - subst lenw nZ. rewrite unsigned_lit by lia. reflexivity.
 Qed.
 
 Lemma anon_off_ok : negb (mmap_off_aligned_b (Z_to_bv 64 0)) = false.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma anon_of_modeled :
   mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
   negb (mmap_anon_b (Z_to_bv 64 flags)) = false.
-Proof.
+Proof using prot flags. ltac2:(PinC.pin_clear [@prot; @flags]).
   intros Hshape.
   unfold mmap_modeled_b in Hshape. apply andb_prop in Hshape as [Hs _]. apply andb_prop in Hs as [_ Hs].
   unfold mmap_anon_b. apply Z.eqb_eq in Hs. unfold mmap_flags_core in Hs.
@@ -173,7 +187,7 @@ Lemma anon_of_noaccess :
   mmap_noaccess_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
   negb (mmap_anon_b (Z_to_bv 64 flags)) = false
   /\ mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = false.
-Proof.
+Proof using prot flags. ltac2:(PinC.pin_clear [@prot; @flags]).
   intros Hshape.
   assert (Hs0 := Hshape). unfold mmap_noaccess_b in Hs0. apply andb_prop in Hs0 as [Hs0 _]. apply andb_prop in Hs0 as [Hp Hf].
   split.
@@ -187,32 +201,31 @@ Proof.
 Qed.
 
 Lemma ia_off : injected_family_off alloc_forced_cfg ia = true.
-Proof. reflexivity. Qed.
+Proof using addr len prot flags. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags]). reflexivity. Qed.
 
 Lemma ia_refusal_enomem : forall mo, refusal_b ia mo (errno_ret ENOMEM) = true.
-Proof. intros mo. reflexivity. Qed.
+Proof using addr len prot flags. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags]). intros mo. reflexivity. Qed.
 
 Lemma ia_refusal_errno_in : forall mo r, refusal_b ia mo r = errno_ret_in mmap_errnos r.
-Proof. intros mo r. reflexivity. Qed.
+Proof using addr len prot flags. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags]). intros mo r. reflexivity. Qed.
 
 Lemma mmap_errnos_not_small : forall r h, bv_unsigned r + nZ <= alloc_top h -> errno_ret_in mmap_errnos r = false.
-Proof.
+Proof using len Hlen. ltac2:(PinC.pin_clear [@len; @Hlen; @nZ]).
   intros r h Hb. pose proof (mmap_len_bound len ltac:(lia)) as LB. fold nZ in LB.
   assert (NOERR : errno_of r = None) by (apply (errno_of_below_top r h nZ); [lia | exact Hb]).
   unfold errno_ret_in, mmap_errnos. cbn [existsb]. rewrite bv_eqb_sym.
   rewrite (bv_eqb_errno_small ENOMEM r NOERR) by (unfold ENOMEM; lia). reflexivity.
 Qed.
 
-(* at the anonymous grant is Linux's placement ([linux_place_is], Checks/Sys/Mm/
-   Mmap.v l.111) behind the hinted decline ([place_declined_b], #146). Two premises are ADDED (statement change):
-   the decline premise (the ruled hint = 0 / no-decline form; a NULL hint discharges it by place_declined_b_null)
-   and OPTION 4's window premise. The P04 refusability premise stays and gives the base. *)
+(* The placement of the anonymous grant is Linux's ([linux_place_is], which check_mmap in Checks/Sys/Mm/Mmap.v asks
+   for). It needs a free gap ([vm_gap_available]) and a window whose top leaves nZ bytes above task_unmapped_base. The
+   grants below also need that the call is not declined ([place_declined_b]; for a NULL hint: place_declined_b_null). *)
 Lemma anon_grant_place : forall mo,
   Mmap.vm_gap_available (m_vmmaps mo) nZ = true ->
   LMm.task_unmapped_base + nZ <= mmap_top (m_vmmaps mo) ->
   exists a, LPl.linux_place_is (m_vmmaps mo) (kb_thp (m_kernel mo)) (Z_to_bv 64 addr) nZ a = true
             /\ bv_unsigned a + nZ <= alloc_top (m_vmmaps mo).
-Proof.
+Proof using addr len Hlen. ltac2:(PinC.pin_clear [@addr; @len; @Hlen; @nZ]).
   intros mo Rg Htop.
   pose proof (mmap_len_bound len ltac:(lia)) as LB. fold nZ in LB.
   assert (HnAl : nZ mod page_size = 0) by (subst nZ; unfold mmap_len; apply LPl.page_round_up_Z_aligned).
@@ -234,7 +247,7 @@ Lemma mmap_anon_rw_grant : forall mo,
   place_declined_b (m_kernel mo) (m_vmmaps mo) (Z_to_bv 64 addr) nZ = false ->
   LMm.task_unmapped_base + nZ <= mmap_top (m_vmmaps mo) ->
   exists eff2 mo2, syscall_spec ia mo (LinuxProcessSemantics.LinuxProcessSem.Monad.Ok eff2 mo2 []) /\ refusal_b ia mo (eff_ret eff2) = false.
-Proof.
+Proof using addr len prot flags Hlen. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags; @Hlen; @a; @nZ; @ia; @lenw]).
   intros mo Hshape R Hdecl Htop. destruct anon_len_facts as [L0 L1].
   unfold Mmap.mmap_grant_refusable in R. apply orb_false_iff in R as [Rb Rg].
   apply negb_false_iff in Rb. apply negb_false_iff in Rg.
@@ -256,7 +269,7 @@ Lemma mmap_anon_none_grant : forall mo,
   place_declined_b (m_kernel mo) (m_vmmaps mo) (Z_to_bv 64 addr) nZ = false ->
   LMm.task_unmapped_base + nZ <= mmap_top (m_vmmaps mo) ->
   exists eff2 mo2, syscall_spec ia mo (LinuxProcessSemantics.LinuxProcessSem.Monad.Ok eff2 mo2 []) /\ refusal_b ia mo (eff_ret eff2) = false.
-Proof.
+Proof using addr len prot flags Hlen. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags; @Hlen; @a; @nZ; @ia; @lenw]).
   intros mo Hshape R Hdecl Htop. destruct anon_len_facts as [L0 L1].
   destruct (anon_of_noaccess Hshape) as [G2 G3].
   unfold Mmap.mmap_reserve_refusable in R. apply negb_false_iff in R.
@@ -271,15 +284,15 @@ Proof.
   - rewrite ia_refusal_errno_in. exact HE.
 Qed.
 
-(* + OPTION 4's window premise (the grant needs it). The decline is read off the step
-   itself: an Ok answer of the modeled arm is past [place_declined_b]. The success guard is linux_place_is. *)
+(* The grant needs the premise on the window's top. The decline is read off the step itself: an Ok answer of the modeled
+   arm is past [place_declined_b]. The success guard is linux_place_is. *)
 Lemma nstep_mmap_rw_err_refusable : forall mo rsp mo' evs e,
   mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
   LMm.task_unmapped_base + nZ <= mmap_top (m_vmmaps mo) ->
   nstep (NMmap addr len prot flags) mo rsp mo' evs ->
   errno_of (eff_ret rsp) = Some e ->
   e = ENOMEM /\ Mmap.mmap_grant_refusable (Z_to_bv 64 flags) mo nZ = true /\ mo' = mo /\ evs = [].
-Proof.
+Proof using addr len prot flags Hlen. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags; @Hlen; @lenw; @nZ; @ia]).
   intros mo rsp mo' evs e Hshape Htop H He. destruct anon_len_facts as [L0 L1].
   pose proof H as Hst0.
   apply -> nstep_mmap_iff in H. destruct H as [[_ H] _]. unfold check_mmap in H. fold lenw in H.
@@ -314,7 +327,7 @@ Lemma nstep_mmap_none_err_refusable : forall mo rsp mo' evs e,
   nstep (NMmap addr len prot flags) mo rsp mo' evs ->
   errno_of (eff_ret rsp) = Some e ->
   e = ENOMEM /\ Mmap.mmap_reserve_refusable mo nZ = true /\ mo' = mo /\ evs = [].
-Proof.
+Proof using addr len prot flags Hlen. ltac2:(PinC.pin_clear [@addr; @len; @prot; @flags; @Hlen; @lenw; @nZ; @ia]).
   intros mo rsp mo' evs e Hshape Htop H He. destruct anon_len_facts as [L0 L1].
   destruct (anon_of_noaccess Hshape) as [G2 G3].
   pose proof H as Hst0.
@@ -360,7 +373,7 @@ Let ifx := pure_input 222 [Z_to_bv 64 a; Z_to_bv 64 len; Z_to_bv 64 prot; Z_to_b
                            Z_to_bv 64 (-1); Z_to_bv 64 0].
 
 Lemma fixed_len_facts : w_is0 lenw = false /\ page_round_up_Z (bv_unsigned lenw) = nZ /\ bv_unsigned aw = a.
-Proof.
+Proof using a len Hlen Ha Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hwrap; @lenw; @nZ; @aw]).
   pose proof (mmap_len_bound len ltac:(lia)).
   repeat split.
   - subst lenw. rewrite w_is0_lit by lia. apply Z.eqb_neq. lia.
@@ -369,11 +382,12 @@ Proof.
 Qed.
 
 Lemma fixed_gate_wrap : (two_pow_64 <=? bv_unsigned aw + page_round_up_Z (bv_unsigned lenw)) = false.
-Proof.
+Proof using a len Hlen Ha Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hwrap; @nZ]).
   destruct fixed_len_facts as (_ & -> & ->). apply Z.leb_gt. unfold two_pow_64. subst nZ. lia.
 Qed.
 Lemma fixed_gate_align : negb (Z.eqb (bv_unsigned aw mod page_size) 0) = false.
-Proof. destruct fixed_len_facts as (_ & _ & ->). rewrite page_size_4096, Hal. reflexivity. Qed.
+Proof using a len Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hal; @Hwrap]). destruct
+  fixed_len_facts as (_ & _ & ->). rewrite page_size_4096, Hal. reflexivity. Qed.
 
 Lemma fixed_shape_pre :
   mmap_fixed_noaccess_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0)
@@ -384,7 +398,7 @@ Lemma fixed_shape_pre :
   /\ negb (mmap_anon_b (Z_to_bv 64 flags)) = false
   /\ mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = false
   /\ mmap_noaccess_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = false.
-Proof.
+Proof using prot flags. ltac2:(PinC.pin_clear [@prot; @flags]).
   intros Hs.
   assert (CORE : mmap_flags_core (Z_to_bv 64 flags) = MAP_PRIVATE + MAP_ANONYMOUS + MAP_FIXED
                  \/ mmap_flags_core (Z_to_bv 64 flags) = MAP_PRIVATE + MAP_ANONYMOUS + MAP_FIXED_NOREPLACE
@@ -415,13 +429,13 @@ Proof.
 Qed.
 
 Lemma ifx_off : injected_family_off alloc_forced_cfg ifx = true.
-Proof. reflexivity. Qed.
+Proof using a len prot flags. ltac2:(PinC.pin_clear [@a; @len; @prot; @flags]). reflexivity. Qed.
 
 Lemma ifx_refusal_enomem : forall mo, refusal_b ifx mo (errno_ret ENOMEM) = true.
-Proof. intros mo. reflexivity. Qed.
+Proof using a len prot flags. ltac2:(PinC.pin_clear [@a; @len; @prot; @flags]). intros mo. reflexivity. Qed.
 
 Lemma ifx_refusal_errno_in : forall mo r, refusal_b ifx mo r = errno_ret_in mmap_errnos r.
-Proof. intros mo r. reflexivity. Qed.
+Proof using a len prot flags. ltac2:(PinC.pin_clear [@a; @len; @prot; @flags]). intros mo r. reflexivity. Qed.
 
 (** GRANT, MAP_FIXED PROT_NONE: in each of the arm's three ledger cases the replacement at [aw] is
     admitted (never charged, range given). *)
@@ -434,7 +448,8 @@ Lemma fixed_none_grant : forall mo,
   errno_ret_in mmap_errnos aw = false ->
   exists mo2, check_mmap aw lenw (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 (-1)) (Z_to_bv 64 0)
                 (mkEffectU aw [] [] [(aw, nw)] [] []) mo = CheckOk mo2 [].
-Proof.
+Proof using a len prot flags Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @prot; @flags; @Hlen; @Ha; @Hal;
+  @Hwrap; @aw; @nZ; @nw]).
   intros mo Hshape Htop Hpos Hreg HEaw. destruct fixed_len_facts as (L0 & L1 & La).
   destruct (fixed_shape_pre ltac:(rewrite Hshape; reflexivity)) as (G1 & G2 & G3 & G4).
   unfold check_mmap. rewrite G1, G2, L0, G3, G4, Hshape. cbv iota beta zeta.
@@ -451,13 +466,14 @@ Proof.
       * exfalso. destruct Hreg as [R|[R|R]]; congruence.
 Qed.
 
-(** Under patch 04 this arm offered no errno at all; on the unpatched spec its two -ENOMEM resolutions
-    are refusals beside the always-admitted replacement, so the filtered node relation has none. *)
+(** This arm's two -ENOMEM resolutions are refusals beside the always-admitted replacement, so the
+    filtered node relation has none. *)
 Lemma nstep_mmap_fixed_none_no_err : forall mo rsp mo' evs,
   mmap_fixed_noaccess_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
   nstep (NMmap a len prot flags) mo rsp mo' evs ->
   errno_of (eff_ret rsp) = None /\ eff_ret rsp = aw /\ evs = [].
-Proof.
+Proof using a len prot flags Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @prot; @flags; @Hlen; @Ha; @Hal;
+  @Hwrap; @lenw; @aw; @nZ; @nw; @ifx]).
   intros mo rsp mo' evs Hshape H. destruct fixed_len_facts as (L0 & L1 & La).
   destruct (fixed_shape_pre ltac:(rewrite Hshape; reflexivity)) as (G1 & G2 & G3 & G4).
   pose proof H as Hst0.
@@ -512,20 +528,20 @@ Let nw := Z_to_bv 64 nZ.
 Let ipx := pure_input 226 [Z_to_bv 64 a; Z_to_bv 64 len; Z_to_bv 64 (PROT_READ + PROT_WRITE)].
 
 Lemma ipx_off : injected_family_off alloc_forced_cfg ipx = true.
-Proof. reflexivity. Qed.
+Proof using a len. ltac2:(PinC.pin_clear [@a; @len]). reflexivity. Qed.
 
 Lemma ipx_refusal_enomem : forall mo, refusal_b ipx mo (errno_ret ENOMEM) = true.
-Proof. intros mo. reflexivity. Qed.
+Proof using a len. ltac2:(PinC.pin_clear [@a; @len]). intros mo. reflexivity. Qed.
 
 Lemma ipx_refusal_zero : forall mo, refusal_b ipx mo (Z_to_bv 64 0) = false.
-Proof. intros mo. reflexivity. Qed.
+Proof using a len. ltac2:(PinC.pin_clear [@a; @len]). intros mo. reflexivity. Qed.
 
 (* linux-process-semantics' check_mprotect answers unmodeled for a range meeting the vDSO pair
-   (Checks/Sys/Mm/Mprotect.v l.32-37), ahead of the arms below. An Ok answer is past that test. *)
+   (Checks/Sys/Mm/Mprotect.v), ahead of the arms below. An Ok answer is past that test. *)
 Lemma mprotect_rw_vdso : forall eff mo mo' evs,
   check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE)) eff mo = CheckOk mo' evs ->
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) aw nw = true.
-Proof.
+Proof using a len Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hal; @Hwrap; @aw; @nZ; @nw]).
   intros eff mo mo' evs H. pose proof (mmap_len_bound len ltac:(lia)) as LB.
   unfold check_mprotect in H.
   assert (La : bv_unsigned aw = a) by (subst aw; apply unsigned_lit; lia).
@@ -540,7 +556,7 @@ Proof.
 Qed.
 
 (** The guard of the exposing arm, read off the checker the same way the step lemma reads it. *)
-(* + the vDSO premise (statement change, as for mprotect). *)
+(* the premise: the range misses the vDSO pair *)
 Lemma mprotect_rw_unfold : forall eff mo,
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) aw nw = true ->
   check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE)) eff mo =
@@ -560,7 +576,7 @@ Lemma mprotect_rw_unfold : forall eff mo,
     | _ => CheckReject
     end
   else CheckUnmodeled.
-Proof.
+Proof using a len Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hal; @Hwrap; @aw; @nZ; @nw]).
   intros eff mo Hv. pose proof (mmap_len_bound len ltac:(lia)) as LB.
   unfold check_mprotect.
   assert (La : bv_unsigned aw = a) by (subst aw; apply unsigned_lit; lia).
@@ -582,7 +598,7 @@ Lemma mprotect_rw_grant : forall mo,
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) aw nw = true ->
   exists mo2, check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE))
                 (mkEffectU (Z_to_bv 64 0) [] [(aw, nw)] [] [] []) mo = CheckOk mo2 [].
-Proof.
+Proof using a len Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hal; @Hwrap]).
   intros mo C1 C2 R Hv. unfold Mprotect.mprotect_refusable in R. apply negb_false_iff in R.
   rewrite (mprotect_rw_unfold _ _ Hv), C1, C2. cbn [andb]. cbv iota.
   replace (errno_ret_in mprotect_errnos (Z_to_bv 64 0)) with false by reflexivity.
@@ -597,7 +613,7 @@ Lemma nstep_mprotect_err_refusable : forall mo rsp mo' evs e,
   e = ENOMEM /\ mo' = mo /\ evs = []
   /\ map_contains (vm_noaccess h) aw nw = true /\ map_contains (vm_maps h) aw nw = true
   /\ Mprotect.mprotect_refusable mo aw nw = true.
-Proof.
+Proof using a len Hlen Ha Hal Hwrap. ltac2:(PinC.pin_clear [@a; @len; @Hlen; @Ha; @Hal; @Hwrap; @aw; @nw; @ipx]).
   intros mo rsp mo' evs e H He. pose proof (mmap_len_bound len ltac:(lia)) as LB.
   pose proof H as Hst0.
   apply -> nstep_mprotect_iff in H. destruct H as [H _]. fold aw in H.
@@ -630,7 +646,7 @@ Qed.
 Lemma mprotect_refusable_false_intro : forall mo,
   vm_backing_used (mprotect_model_next mo aw nw) <= vm_limit (m_vmmaps mo) ->
   Mprotect.mprotect_refusable mo aw nw = false.
-Proof.
+Proof using a len. ltac2:(PinC.pin_clear [@a; @len]).
   intros mo Hb. unfold Mprotect.mprotect_refusable, mprotect_budget_ok, vm_backing_within_limit.
   unfold mprotect_model_next in *. rewrite m_vmmaps_with_vmmaps. cbn [vm_limit].
   rewrite (proj2 (Z.leb_le _ _) Hb). reflexivity.

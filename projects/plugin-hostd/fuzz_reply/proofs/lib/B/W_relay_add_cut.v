@@ -276,7 +276,7 @@ Variable CTX : list (list Z).
    frame pointer: ch = [], ra = entry + 144); WAKE is W6's lib/B/W_wake_c.v.  HV* / HH* / HRGA / HRGP / HNROM are placement
    facts, decided TRUE at the pin (PB_fr, fr_globals_b) at the end of this file; HG / HWK / HROMO name the allocator
    instance's owned statics and errno (HROMO is W4's form: rom_view survives the realloc, W_journal.v
-   acall_kept_rom_view); MTL / MO_FR / HMMAX are the meter's laws (MO_FR is KF-COUNT #4's text: a set_fs - wake's fake
+   acall_kept_rom_view); MTL / MO_FR / HMMAX are the meter's laws (MO_FR is a Theorem Labs lane #4's text: a set_fs - wake's fake
    frame seat - costs nothing) and the realloc request bound. *)
 
 (* the global cells relay_add's walk reads or writes, and the two cells of the shadow offset, pairwise apart *)

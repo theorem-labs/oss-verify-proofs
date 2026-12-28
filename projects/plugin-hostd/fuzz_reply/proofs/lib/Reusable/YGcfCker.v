@@ -79,7 +79,7 @@ Proof. intros segs B ly S Hp W mem md (_ & L & _). exact (alc_lazy_in_maps _ _ _
 (* The room half of errb_grant_forced (ifs_room_w at ROOMW := n): the raw allowance plus any grant of at most
    CF_HEAD fits, from the held ledger conjunct, abudget_cf <= abudget_kit_cf (abudget_le_kit_cf) and the room of
    record (room_canon_cf, YGcfRoomCf.v). The parts form reads only what every cf relation carries (Wf_cf, the
-   ledger record, the raw ledger conjunct), so the drain relation's ARcfR (CfF2b) uses it as ARcf does. *)
+   ledger record, the raw ledger conjunct), so the drain relation's ARcfR (a Theorem Labs lane) uses it as ARcf does. *)
 Lemma room_wA_parts_cf : forall segs U ly S md (W : world segs) n, Wf_cf U S -> ALedger_cf segs ly S md ->
 A_bytes (w_A W) <= abudget_cf S -> room_rec_cf ly S md -> n <= CF_HEAD ->
 eager_used md + A_bytes (w_A W) + n <= vm_limit (m_vmmaps md).

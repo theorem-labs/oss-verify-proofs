@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset (asan image), the free sites, the printf sites and
    the exit leaf / exit site of the driver of the closed ASan-side walk, restated over the second allocator instance
    ARcf (lib/Reusable/YG0ncf.v), which holds from the allocator's initial state on (the switch from cgif's AR is at
-   init_state, h-pre-b1 with h-mani-a8, 2026-10-28 22:44Z). Made from proofs/cgif/cgif_file_fuzzer/lib/A (here
+   init_state, a Theorem Labs lane with a Theorem Labs lane, 2026-10-28 22:44Z). Made from proofs/cgif/cgif_file_fuzzer/lib/A (here
    relocated as lib/A):
      AD1v.v:152-160 drv_pre, AD1v.v:303-314 free_site_tfa, AD1w.v:107-115 free_null_site_tfa,
      AD1w.v:127-158 printf_pre / printf_post / printf_first_tfa / printf_next_tfa, AD1w.v:160-171 exit_leaf_tfa,
@@ -22,7 +22,7 @@
    (4) free is free_cf (YG00cf.v); the free law of cgif's model_laws (YG0d.v ml_free) becomes the premise
        free_tok_cf, which a8's YG03cf.v ml_free_with_cf gives at md := maybe_drain_cf once drain_spec_cf holds
        for it (free_cf p tr s = free_with_cf maybe_drain_cf p tr s, YG03cf.v:2077-2079).
-   The image literals are the base's lib/A twins (AD1w.v, AD1x.v, AD1v.v), relocated by h-mani-a2.
+   The image literals are the base's lib/A twins (AD1w.v, AD1x.v, AD1v.v), relocated by a Theorem Labs lane.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PresetD1sitesA.v, with its module paths and module names changed; 148 of its 284 lines of code are new or changed and 24 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset (asan image), the free sites, the printf sites and

@@ -31,7 +31,7 @@
    - the Section's Context is {fx} {rc} {SK : YI16.sink_head} (A: {LSH : lib_shape}, then {SK} in Section oentx):
      lib/B/ReplyGuardB.v removes the sink classes' hints, as lib/B/ReplyLSB.v :144;
    - LS_exit_end3e: A's LLVMF_STK (lib/A ACfn) -> YCfn.LLVMF_STK, as lib/B/W_LLVMFuzzerTestOneInput_exit_x.v :80;
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6, as A's ReplyLS3e.v): A's MT := ameter_triv -> Section oent's
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6, as A's ReplyLS3e.v): A's MT := ameter_triv -> Section oent's
      Context {MT : ameter_ops}, implicit (read off the rules' mo_le arguments; no rule here reads it).  LS_exit_end3e
      no longer concludes the exit's meter conjunct `mo_le MT (c_S cx) (stack_free_state 1 fpos S') (XN_LIB (c_n cx))`
      (proved by `exact I` at ameter_triv; the B instance's, from its count clause), so Section oentx's variable XN_LIB
@@ -131,7 +131,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* the call room of fr_LS3 (lib/B/ReplyB3LS3.v, as ReplyLSB.fr_LS takes it) *)
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the rules' mo_le arguments; no rule here reads it *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the rules' mo_le arguments; no rule here reads it *)
 Context {MT : ameter_ops}.
 
 (* the call's rest is the entry's rest: every block that is neither the input block nor one of the model's is a
@@ -497,7 +497,7 @@ Qed.
 
 (* LS_exit_end at LS := fr_LS3c /\ fr_OUT /\ fr_ENT: the ARx text of lib/B/W_LLVMFuzzerTestOneInput_exit_x.v
    :150-159 (A's exit_x.v:158-167 with B's names) with row B1c's ONE added premise `cap = gse_cap (lx_rf_run ..)`, NP
-   dropped (ROOM-TEXTS.md:218-219 sha256 767baa12f13c; internal record), and fr_surv now a CONCLUSION.  Its two added premises are the walk's own facts, each
+   dropped (a working note, not in this delivery, sha256 767baa12f13c; internal record), and fr_surv now a CONCLUSION.  Its two added premises are the walk's own facts, each
    at the site that holds it in lx_end_of_ffexit_x (A's walk, integ exit_x.v):
      HFH - fr_hblks W' mem' = the kept table and g_out.  The walk gets it in two steps: fr_hblks W3 mem3 =
        fr_hblks W2 mem2 at :4827 (fr_hblks_kept, from KEEP at :4809 and lx_glob_lits at :4824), and

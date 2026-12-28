@@ -30,7 +30,7 @@
    ajournal_x for FCiface's aset_shadow_realizes_x, taken from WalkH6's set-shadow-v2.patch
     unchanged but for its comment.
    Rule 24: no ajournal_x port of aj_stack_malloc_at or aj_flag_store existed on any branch read (WalkS8a confirmed,
-   2026-10-28 ~23:40Z; h-hpreset-7 stopped c-omx-alloc's lane for both); cgif's released YCbq.v is the source ported.
+   2026-10-28 ~23:40Z; a Theorem Labs lane stopped a Theorem Labs lane for both); cgif's released YCbq.v is the source ported.
    Numerals: 0, 10 (cgif's class range), 16 (stack alignment), 64 (the smallest frame), 4096 (= ESTACK, YG0d.v),
    2 ^ 40, 2 ^ 64: LENGTH / DERIVED. No ADDRESS. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
@@ -246,7 +246,7 @@ Qed.
    range; the journal is UNCHANGED (set_shadow writes only the frame's own shadow, no allocator-state change).
    It is CONTRACT-based (aview-equality, no mem_grows); it composes through YCbqG's ajournal_x_after_write, whose
    presence premise is the contract's last conjunct (FCiface: presence never shrinks).
-   Rule 24: CrtS7 searched seven branches (H6, S7b, S6, S5b, S8a, frameclass, walkkit, walks-new, c-omx-alloc) and found
+   Rule 24: CrtS7 searched seven branches (H6, S7b, S6, S5b, S8a, frameclass, walkkit, walks-new, a Theorem Labs lane) and found
    no ajournal_x port; cgif's YC05.v is the source. Numerals 2^64 / 4096 (ESTACK): LENGTH/DERIVED. No ADDRESS. *)
 Lemma aj_set_shadow_at_x : forall pc v, aset_shadow_realizes_x segs B ARx pc v ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k cid pos q n (o : Z) raw,
@@ -272,7 +272,7 @@ Proof. exact (aj_set_shadow_at_xR (@wle segs) (wle_refl segs) (wle_trans segs)).
    byte, ending with the flag 0 (the epilogue's `ld a0, (F + fs_frame_bytes cid - 8); sb zero, 0(a0)`), turns the
    journal's own frame list (cid, pos) :: own' into own' at the allocator state stack_free_state cid pos Sc.
    The model / allocator side enters in ARx form, each as the cf instance states it:
-   - ASFX = h-mani-a8's astack_free_law_cf (YG0dcf.v Section J) with ARcf segs B -> ARx;
+   - ASFX = a Theorem Labs lane's astack_free_law_cf (YG0dcf.v Section J) with ARcf segs B -> ARx;
    - FFLX = the two conjuncts of cgif's frame_flag_lawP (YCbq.v) the rule reads, with AR -> ARx: the flag byte is
             runtime-owned, an application address, and off the image (cf: from ARcf's flag law and client-image law);
    - SFX  = the model's stack_free post (cgif ml_stack_free / stack_free_post, YG01.v:473) in ARx form

@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module paths and module names changed; 785 of its 828 lines of code are new or changed and 353 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment A3 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A, libreac v1.9.0): 0x80f88-0x810e0 and the shadow
-   fill call at 0x810e0 (slot-plan-asan.md FP.2-FP.4). seg_A3 : Hcut Inv_A810e4 -> Hcut Inv_A80f88. The run lemma
+   fill call at 0x810e0 (a working note, not in this delivery, FP.2-FP.4). seg_A3 : Hcut Inv_A810e4 -> Hcut Inv_A80f88. The run lemma
    a3_evt steps the 87 instructions and calls meta_fill_f8 (v1.9 0x55008) through asan_set_shadow_f8_contract
    (Section Hypothesis SSF8, via f8_call on the normal form of memory: the contract asks mem_inv, the cut gives
    ro_agree, MemNorm.evt_normalize bridges them); seg_A3 assembles the FRAS cut at 0x810e4 in both arms (real:
@@ -546,7 +546,7 @@ Proof.
     apply HW; [apply Happ; lia | lia | lia]. }
 Qed.
 
-(* Segment A3 (0x80f88-0x810e0 and the call at 0x810e0, plan-asan FP.2-FP.4): the spill `sd s6,304(s1)`, the frame
+(* Segment A3 (0x80f88-0x810e0 and the call at 0x810e0, a working note, not in this delivery, FP.2-FP.4): the spill `sd s6,304(s1)`, the frame
    header (0x41b58ab3, 0x11b66, 0x80edc at fr, fr + 8, fr + 16), s3 = S(fr), the 68 single-byte shadow stores at
    S(fr) .. S(fr) + 67, s9 = S(fr) + 68 and the f8 fill of S(fr) + 68 .. S(fr) + 254; the other 137 frame shadow bytes
    (S(fr) + 255 .. S(fr) + 391) keep their bytes. Both arms of Inv_A80f88 (real: sp = fr; side: sp = A) carry

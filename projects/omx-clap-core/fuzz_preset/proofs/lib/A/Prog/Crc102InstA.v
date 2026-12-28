@@ -1,7 +1,7 @@
 (* fuzz_preset, image A' (the #102 asan image, pinned 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the walk
    of check_reject_clean (Wcrc102.v) at the listing instance PI_prog_A (lib/A/PAImg_prog.v blob 505a51ff7d08, the
    #102 listing of record) and the PrhImg prh_img_A (lib/A/PRH_Img.v blob 934516a622e8, generated from the twin).
-   A PORT of h-hpreset-7's S911ImgA.v / S911InstA.v.
+   A PORT of a Theorem Labs lane's S911ImgA.v / S911InstA.v.
    rule 24: proves function check_reject_clean (ported; no #102 copy exists).
    THE IMAGE PREMISES of the walk, each with its INSTANCE WITNESS here (unit ruling 16:4xZ):
    - IMG (Crc102Kit.v c102_img) is PROVED at PI_prog_A by computation (c102_img_A): the body is the image's (the
@@ -12,12 +12,12 @@
      make them the TfibB facts proved here by computation (c102_empty_zs_A / c102_empty_b_A). WITNESS of TfibSyms:
      AD2l.TfibB_syms;
    - EMPTY_HULL follows from YImgShadowCoverCf.img_shadow_vis_cf_at_of_cover (lib/Reusable/YImgShadowCoverCf.v) under S9_CF (the allocator
-     relation implies ARcf). WITNESS of S9_CF: at h-pre-b1's ec_ARx = ARcf /\ xs_placed_cf, proj1
+     relation implies ARcf). WITNESS of S9_CF: at a Theorem Labs lane's ec_ARx = ARcf /\ xs_placed_cf, proj1
      (check_reject_clean_holds_A102_inst below). The hull of `empty` at A' is 8 shadow bytes, the shadow of app
      [0x20fc0, 0x21000) (computed below, not typed).
    Kept as premises: TS, S9_CF (image binding / allocator relation; both witnessed), LAWS (the engine's laws; discharged
    at ec_ARx by YGcallcf.AR_laws_x_xs of YG0lawscf.AR_laws_ok_cf), BCMP (the bcmp row, the bcmp realizer's lane) and
-   LIVE (K0's tfuzz_alloc_live_specX; its A' walk is h-w6rep-2's relocation).
+   LIVE (K0's tfuzz_alloc_live_specX; its A' walk is a Theorem Labs lane's relocation).
    Numerals: 56 (LENGTH: struct pj), 8 (LENGTH: word); no ADDRESS is typed here. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -121,7 +121,7 @@ Variable ARx : alayout -> astate -> list Z -> world rsegs -> (word -> option byt
 Variable SK : YI16.sink_head.
 (* the unit's standard image binding of B (owner a Theorem Labs lane); WITNESS: AD2l.TfibB_syms *)
 Hypothesis TS : TfibSyms B.
-(* the allocator relation implies h-mani-a8's ARcf (owner h-mani-a8); WITNESS: at ec_ARx, proj1 (below) *)
+(* the allocator relation implies a Theorem Labs lane's ARcf (owner a Theorem Labs lane); WITNESS: at ec_ARx, proj1 (below) *)
 Hypothesis S9_CF : forall ly S Hp (W : world rsegs) mem md, ARx ly S Hp W mem md -> ARcf rsegs B ly S Hp W mem md.
 (* the engine's laws (YCbqG.v AR_laws_x); at ec_ARx: YGcallcf.AR_laws_x_xs of YG0lawscf.AR_laws_ok_cf (below) *)
 Hypothesis LAWS : AR_laws_x rsegs B ARx cf_head.
@@ -168,13 +168,13 @@ all: first [exact c102_img_A | exact c102_empty_zs_B | exact c102_empty_b_B | ex
 Qed.
 End I.
 
-(* ---- THE INSTANCE COROLLARY at the seam's instance (h-pre-b1's request, 18:27Z): B := AD2l.TfibB, the allocator
-   relation h-pre-b1's ec_ARx (origin/cold/h-pre-b1-llvm102 lib/A/Ent102CutsA.v, Section E: ARcf /\ xs_placed_cf at
+(* ---- THE INSTANCE COROLLARY at the seam's instance (a Theorem Labs lane's request, 18:27Z): B := AD2l.TfibB, the allocator
+   relation a Theorem Labs lane's ec_ARx (a working branch lib/A/Ent102CutsA.v, Section E: ARcf /\ xs_placed_cf at
    the CfParams of the seam, here CfParamsPreset.CfParams_preset), PI := prh_img_A, PA := PI_prog_A. This file does not
    Require lib/A/Ent102CutsA.v (ec_ARx at :198), so the relation is written out with ec_ARx's body word for word (c102_ARx; ec_ARx at
    cp := CfParams_preset, B := AD2l.TfibB, PA := PI_prog_A unfolds to it, so the consumer applies the corollary by
    conversion). TS is AD2l.TfibB_syms, S9_CF is proj1, LAWS is YGcallcf.AR_laws_x_xs of YG0lawscf.AR_laws_ok_cf.
-   Only BCMP (the bcmp realizer's lane, c-libc-stdio) and LIVE (K0's tfuzz_alloc_live_specX; h-w6rep-2's A'
+   Only BCMP (the bcmp realizer's lane, a Theorem Labs lane) and LIVE (K0's tfuzz_alloc_live_specX; a Theorem Labs lane's A'
    relocation) remain. THE SINK HEAD IS QUANTIFIED (forall SK), not fixed at preset_sink_head: that name lives in
    lib/A/PresetCfnA.v (:251), which did not build at the #102 pins build (log of 2026-10-29T18:44:11Z,
    line 1945: PresetCfnA.v:418 applied prh_ledger to eleven arguments, the decff kit's has thirteen); on this tree it is in

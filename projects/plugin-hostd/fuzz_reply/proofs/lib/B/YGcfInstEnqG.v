@@ -6,13 +6,14 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstEnqG.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    The cf instance's MODEL fields of lane B2's frame-generic Enqueue interface (EnqGbase.v,
    taken by path, byte-identical: EnqIfaceRoom :153, EnqIfaceHit :193), at
      segs := im_segs, A_ENQ := dg_enqueue, ARX := any relation giving ARcf at Hp (YGcfInstBase.ARX_cf B IOK Hp),
      AOX := aowned B, EPRE := YGcfInstEnq.enq_pre_cf, RMAXD := kFreeArrayOffset, and B2's own STRICT block-size
      parameter := [ENQ_NMAX_STRICT] (= kQuarantineMax + 1).  The layer's NMAXD is the INCLUSIVE quarantine-entry bound
-     `ck_n k <= kQuarantineMax` (CF-LAYER-LANES.md, 'NMAXD, ONE MEANING'), which enq_pre_cf carries;
+     `ck_n k <= kQuarantineMax` (a working note, not in this delivery, 'NMAXD, ONE MEANING'), which enq_pre_cf carries;
      [nmax_strict_of_guard] turns it into B2's strict form.
    rule 24: no function proved (kind: interface-instance discharge, model fields only).
    - [enq_nmax_cf]: ir_nmax / ih_nmax (enq_pre_cf's guard conjunct, and 0 <= ck_req from chunk_ok_cf);
@@ -38,10 +39,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 YA0i YA0n YA0o YA0p YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG06 YG03 YG0f YG0v YG0n YG0d YG0s YG0q YG0h YG0l YG0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DeallocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAG ImgBaseDG DGif0 DIfaceR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ImgBaseAG A.ImgBaseDG B.DGif0 B.DIfaceR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG08cf YG03cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstErrno YGcfInstEnq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require EnqGbase.

@@ -1,6 +1,6 @@
 (* The reply image A twin of cgif's YGcfInstHitcgif.v: the image premises of YGcfInstHit.v (Section b) and the two
    cf rows of YGcfErrbSep.v / YGcfImgRows.v at reply A's instances (CfImg_A, AImg_reply, AGImg_reply, AImgS_reply;
-   B with im_syms).  Each holds by the reply image row of the same fact (REPLY-IMG-ROWS.md sha256 a33a582e3ffd; internal record), by name:
+   B with im_syms).  Each holds by the reply image row of the same fact (a working note, not in this delivery, sha256 a33a582e3ffd; internal record), by name:
    - [hit_hshb_A]        HSHB       ReplyImg_hshb.HSHB_A
    - [hit_hdzo_A]        HDZO       ReplyImg_hdzo.hdzo_A
    - [hit_hdzx_A]        HDZX       ReplyImg_hdzx.hdzx_A

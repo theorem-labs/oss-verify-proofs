@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 914 of its 958 lines of code are new or changed and 409 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_hdrb.v, with its module paths and module names changed; 20 of its 67 lines of code are new or changed and 911 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_KIGNP (the G2 walk owner's guide/MF-CUTS-A.md section 4,
+(* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_KIGNP (the G2 walk owner's working note, not in this delivery, section 4,
    100 instructions from KIGN 0x8693c): ieq "ignore"; a miss to KKNOCK 0x86b20; a hit tests the value against "yes",
    "true", "1", "no", "false", "0" (ieq calls and byte compares); an accepted value stores g->ignore, g->ignore_set =
    1 and snprintf(g->ignore_file, 96, "%s", c->reading), then KDONE 0x86cd0; a bad value refuses (S_MF_KMOD's

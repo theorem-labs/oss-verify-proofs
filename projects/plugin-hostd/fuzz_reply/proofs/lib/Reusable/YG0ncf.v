@@ -8,7 +8,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Taken by path from a working branch, provisional. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib.Reusable to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the `Ltac ... ::=` overrides made #[local], the DELTA of a working branch (a Theorem Labs lane's fix) applied 3-way; no other text of that commit taken. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the `Ltac ... ::=` overrides made #[local], the DELTA of a working branch (a Theorem Labs lane's fix) applied 3-way; no other text of that commit taken. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (ALedger_cf's reservations are the image's followed by the vDSO/vvar tail, res_tail_ok); internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the RELATIONAL LAYER.
    ARmcf / ARcf are FRESH records, never a wrapper around cgif's ARm / AR: a wrapper would inherit am_wf : Wf,
@@ -100,7 +100,7 @@ Proof. intros S x Hx. exact Hx. Qed.
    own ly_sec slot (the last entry tagged ERRB_CAP_TAG, matching errb_e in YG00cf.v), with
    length errb_cap_cf S. 0 or 1 entries. It is the one mapped extent the ledger covers
    besides lazy_zones and sec_extents (the errbuf map, errb_map_cf, is a KMmapSec with no
-   chunk), i.e. c-asan's placement xs (SecGrantP.v:114). Its length is
+   chunk), i.e. a Theorem Labs lane's placement xs (SecGrantP.v:114). Its length is
    at most cf_nob by Wf_cf's wsc_lens, since it is an st_secs entry's sm_len. *)
 Fixpoint last_cap_idx (l : list secmap) (i : nat) (acc : option nat) : option nat :=
 match l with
@@ -380,7 +380,7 @@ Variable ly : alayout.
    THE HULLS are the unit's cf_hull (YGcfNames.v CfParams, Main 2026-10-30): the hulls the world's
    allowance holds for the secondaries. On wle the world can NOT refund a recycled secondary's hull
    (wrefund, YFfn.v:148, drops only (MAP, MAP + LEN); AI_refund_gen, YFfn.v:182-199, needs an interval
-   with no lazy page; frame SHADOW-REFUND.md section 2), so preset's cf_hull is sec_hulls_cf, cgif's sec_hulls over
+   with no lazy page; frame a working note, not in this delivery, section 2), so preset's cf_hull is sec_hulls_cf, cgif's sec_hulls over
    the user entries of st_secs (append-only, a recycle keeps the slot with its sm_len); reply's (after F1, which re-hides
    the interior) is the live hulls + 16384 per recycled secondary. By cf_hull_recycle a recycle lowers
    abudget_cf by the map + at most what the world drops beyond it. NO EV_A * st_nev term. *)

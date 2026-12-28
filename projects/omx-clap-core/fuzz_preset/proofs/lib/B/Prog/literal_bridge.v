@@ -8,7 +8,7 @@
    (RL := prh_room_live_a8)
    (PA := PI_prog_B). VRA 4 is what the text gives (range_addressable v 4); image B's VRA-8 leaf cannot be bridged (a v in
    the last 4 bytes of a live block of size 4 mod 8 has shadow byte 4). B's 4-byte store check of v (B 0x887d4-0x887e8,
-   slow block 0x8882c) goes through tok_branch's arm 3, h-mani-a2's generalised slow block (lib/Reusable/YCbn.v
+   slow block 0x8882c) goes through tok_branch's arm 3, a Theorem Labs lane's generalised slow block (lib/Reusable/YCbn.v
    720e5b8bc8b0, YP0c.v 9912341e8edc, YP0j.v edcf1ee3829d).
    #102: relocated from the old-pin bridge (pin f8f98a95bc52) by the
    alreloc of record c4338d099cfb8025 (moved: the three code addresses B 0x887d4 / 0x887e8 / 0x8882c in the comment above).

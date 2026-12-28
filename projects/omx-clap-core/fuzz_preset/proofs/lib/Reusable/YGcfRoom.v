@@ -3,7 +3,7 @@
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: freed_cf appends only a quarantined chunk (ck_n <= kQuarantineMax); FREEG gains the recycle disjunct (recycle_chunk_cq); free_cf_gen / free_cf_room_inv / free_cf_fifo cover it. freed_cf and FREEG statements changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), the ROOM FACTS that
-   c-frame-alloc's lib/Spec/PresetRoom.v (P8 part C) asks of the instance's state.
+   a Theorem Labs lane's lib/Spec/PresetRoom.v (P8 part C) asks of the instance's state.
    PresetRoom.v is not on this branch, so its definitions are copied VERBATIM into the module PresetRoom below
    (the class map, room_state, quar_bytes_ok, null_full, room_ok); the statements here are over those names.
    Facts, over the instance's astate under Wf_cf (YG01cf.v) and the model malloc_cf / free_cf (YG00cf.v):
@@ -37,7 +37,7 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* ================================================================ PresetRoom.v *)
-(* c-frame-alloc's lib/Spec/PresetRoom.v is now a file of this unit (lib/Spec/PresetRoom.v, copied by path from
+(* A Theorem Labs lane's lib/Spec/PresetRoom.v is now a file of this unit (lib/Spec/PresetRoom.v, copied by path from
    c-frame-alloc-p8): the class map, room_state, quar_bytes_ok, null_full, room_ok, acct_size and
    fifo_ok below are ITS definitions, not a copy of them. Every statement here names them qualified. *)
 

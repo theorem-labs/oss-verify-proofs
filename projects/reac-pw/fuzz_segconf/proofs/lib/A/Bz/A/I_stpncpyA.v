@@ -8,12 +8,12 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz Require BvWfKernel.
    runs through the memset trampoline 0x558d8 into the memset wrapper 0x55fbc (I_imemset.v imemset_spec).  It proves
    I_ncpyspec.v's strncpyA_stmt, which states the source as ncpy_src: either the string, its NUL and the slack to the
    end of the NUL's word, or, when the string is at least n bytes long, its first n bytes alone.
-   Adapted into the Bz kit from proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v (origin/ossv/recipes), whose proof
+   Adapted into the Bz kit from proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v (a working branch), whose proof
    structure (INV, sp_store, sp_tail, src_byte, byte_step, sp_bytes, sp_bentry, src_word, word_step, sp_words, sp_mid,
    sp_head, sp_body) this file keeps; the list and array helpers below are re-proved from
    proofs/reac-pw/fuzz_segconf/lib/P0/F_stpncpy.v.
    For the case with no NUL in the first n bytes: adapted proofs/coturn/FuzzStunClient/lib/VBothMuslStrncpy.v:1304
-   (origin/ossv/recipes) - its one-src form (every read named by its index in a single src, the stop index given by a
+   (a working branch) - its one-src form (every read named by its index in a single src, the stop index given by a
    predicate) is what the two cases of ncpy_src are reduced to here, by src_byte / src_room / src_in_str /
    src_slice_str; its own walk (rdn / wbytes / core_run over coturn's library) has no counterpart in the Bz kit. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

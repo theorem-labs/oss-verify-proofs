@@ -70,3 +70,9 @@ as the cut of marked blocks in `tools/oft/release_tree.py`. A pull request that
 adds an internal value of the rule `private-data` or `cluster-word` adds it to
 `tools/publish/lint-internal-values.tsv`, not to `tools/oft/lint.py`, because
 the release cut copies `tools/oft/lint.py` to public `main`.
+
+A file that the release cut copies, anything under `tools/oft/` with its tests
+and docstrings included, names no commit id of the internal repository's
+history, its `main`'s included. No public ref reaches such a commit, so the
+release checks `verify`, `commits` and `leak` each refuse its id.
+Name the commit in the pull request body or in the issue instead.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: re-walked on fuzz_command.asan-ubsan (0x88754, 81 instructions) from lib/A/Prog/check_reply_answer.v (a working branch): module paths, the image's addresses, the three UBSan trap sites (0x887c8, 0x88804, 0x8880c) decided by the run from atom facts, the strcmp test's branch sense (bnez to the abort block), and the record facts from lib/B/Prog/CmdRecFacts.v (a working branch): the literals' shadow by cmd_aread_ok_chk over CmdChk's checkers, their tails by cmd_tail_vis_at over CmdRo's cmd_ro_ends. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/check_reply_answer.v, with its module paths and module names changed; 29 of its 64 lines of code are new or changed and 581 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* check_words_add on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan): the proof of
    tcheck_words_add_spec B MT (lib/B/Prog/check_words_add_c.v). The B twin of lib/A/Prog/check_words_add.v
    (a working branch). The walk is in check_words_add_s4.v (entry 0x88eac .. 0x88f64),
@@ -13,7 +14,7 @@
    (the statement's address ranges, its `cp mod 8 = 0` and `wp mod 8 = 0`).
 
    Section hypotheses: the two wrapper contracts the statement names (ASTRCMP, ASTRNCMP, fx-generic since
-   a working branch, applied at fx) and RULING-STMT §1's walk
+   a working branch, applied at fx) and a working note, not in this delivery, §1's walk
    hypotheses `HB : CmdBSyms B` (lib/B/YF0m.v:4875) and `IMG : cmd_img_facts SEGS B` (lib/B/Prog/CmdRecBase.v:339;
    this walk calls runtime entries). check_words_add_s1.v's record CwaFacts is built by exact from a Theorem Labs lane's shared
    record lemmas (lib/B/Prog/CmdRecFacts.v, a working branch): cf_cell / cf_got from CmdRecCells'
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YG0q YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import CommandTac.
@@ -43,9 +44,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require check_words_add
 Module PCwa := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog.check_words_add_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_words_add_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaRun PaShadow PaJournal CmdSyms CmdList CmdAddr CmdPa CmdPaLib CmdBase CmdRep CmdObj CmdRo.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaDenot PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.

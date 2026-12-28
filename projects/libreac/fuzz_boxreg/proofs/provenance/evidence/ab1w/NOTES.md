@@ -12,7 +12,7 @@ Output: `AB1w.v` in this directory (628 lines). It replaces
   `e80f10f1e8af1501767ec52f68eb2c72eb51e6d807b7b5068152e0308903f084`; 545 rows, column `port_target` =
   `<boxreg symbol>@<addr>+<size>`; its `map_verdict` / `port_verdict` columns are the old masked compare, superseded by
   `RERUN-cmpkit-4bbd3a74be89.md` and not evidence), summarised in section 1 + appendix A of a working document,
-  CORE-PREP.md (sha256 `fc8fd0affb5171c25268ec1bf5e4590e6e5040b1e87f62e4525c66b66cfaad58`, git blob
+  a working note, not in this delivery (sha256 `fc8fd0affb5171c25268ec1bf5e4590e6e5040b1e87f62e4525c66b66cfaad58`, git blob
   `88a9a082dd2093b6c815352e2a0987585d85fab9`; not an input of any verdict, not in the release).
 - Every emitted address: fuzz_boxreg.asan's symtab, read from `$PIPELINE_ROOT/unstripped/fuzz_boxreg/fuzz_boxreg.asan`
   (sha256 `4532568b621d62be2c79a1e2cf52cd1393008542eeb32e465d50b90d68e8f7a3`; `PIPELINE_ROOT` is the pipeline's `libreac`

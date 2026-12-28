@@ -23,7 +23,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfPres.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
-(* KF-COUNT #7: the driver's allocator calls before the loop's first call, once the input buffer holds cap bytes,
+(* A Theorem Labs lane #7: the driver's allocator calls before the loop's first call, once the input buffer holds cap bytes,
    are at most ns_pre cap mallocs: the input buffer's malloc(65536) (B/YD26cf.v m1_common) and one malloc(2 * cap)
    per doubling of the buffer from 2 ^ 16 (B/YD23cf.v gr_grow; its free of the old buffer adds none to the count).
    So ns_pre 65536 = 1 and ns_pre cap <= 11 for cap <= 2 ^ 26. *)
@@ -44,7 +44,7 @@ Variable B : asyms.
    donor's event bounds `st_nev S <= 1` / `st_nev S <= 64` at the driver's cut points; each allocator call takes
    ROOM_cf from it by iface_room_np_tail and gives it back by iface_room_np_step *)
 Variable NP : astate -> Prop.
-(* route R (RULE-SHAPES.md sec 0): the world relation of a step whose callee can re-hide shadow (the free sites
+(* route R (a working note, not in this delivery, sec 0): the world relation of a step whose callee can re-hide shadow (the free sites
    below; the library call, B/YD1mcf.v). The cf instance takes R := wle' tfibsegs RZ_cf (B/YD1icf.v tfib_free_site).
    The three laws in the route-R crew's order and names. *)
 Variable R : world tfibsegs -> world tfibsegs -> Prop.
@@ -313,7 +313,7 @@ xs_placed_cf ly' S' ->
 getr regs' 10%bv = w64 (sptr_addr B ly' p) -> wle W W' -> AI tfibsegs (w_H W') (w_A W') md' ->
 srealizes tfibsegs (cfg_at tfibsegs (raZ regs) regs' mem' md') KB) ->
 srealizes tfibsegs (cfg_at tfibsegs (pc_wrap_malloc (as_code B)) regs mem md) KB.
-(* KF-COUNT #7: the run count (B/YD1mcf.v NS; at MT_sec, a Theorem Labs lane's nsec_cf), carried from the start state init_state to
+(* A Theorem Labs lane #7: the run count (B/YD1mcf.v NS; at MT_sec, a Theorem Labs lane's nsec_cf), carried from the start state init_state to
    the loop's first call: at rd0_file_tfa and hdr_tfa it is at most NS init_state plus the mallocs so far (ns_pre).
    Declared after the section's lemmas, so that none of them takes it. *)
 Variable NS : astate -> Z.

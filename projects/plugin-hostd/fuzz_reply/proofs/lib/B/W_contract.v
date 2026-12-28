@@ -1657,7 +1657,7 @@ Definition GM_STK : Z := GM_FRAME + LP_STK.
 (* gesture_model's charge is its trace's (Prog/HarnessTr.v gesture_model_tr): list_push's (the vector's growth and
    the key copy of the key's length) on a begin of a key not held, list_drop's one free on an end of a held key,
    nothing else.  Charging list_push on every line (the earlier lp_cost l (length ln) + mo_free) over-counts a
-   meter of secondary requests by one per line once the held vector is full (KF-COUNT). *)
+   meter of secondary requests by one per line once the held vector is full (a Theorem Labs lane). *)
 Definition gm_cost (l : hlist) (ln : list byte) : Z :=
 match RelayModel.gesture (bzs ln) with
 | Some (RelayModel.GBegin, x) =>

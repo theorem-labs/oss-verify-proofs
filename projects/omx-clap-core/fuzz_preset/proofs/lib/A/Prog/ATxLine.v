@@ -46,7 +46,7 @@
    images, their walks tx_line_holds and link lemmas lu_tx_line / lp_tx_line, the model's tx_line and its lemmas, the B' walk
    lib/B/Prog/BTxLine.v and B' BTxValue.v's TXLINE, the old text ttx_line_specX); git grep -F -w of
    tx_line_A_holds, ATxLine and ttx_line_specX over origin/main,
-   origin/ossv/candidates and origin/release/pau-projects-recipes, path-scoped to omx-clap-core/fuzz_preset: 0 files
+   working branches, path-scoped to omx-clap-core/fuzz_preset: 0 files
    for the first two; ttx_line_specX only on recipes, at lib/A/PRH_FnTx.v:407 (the old text, with the retired DW
    argument), PRH_NamesCheck.v:410, and the image-B' files lib/B/Prog/BTxLine.v and lib/B/Prog/BTxValue.v:2237.
    Record: reuse-search-tx_line-A.txt (sha256 6005e8fcc56d; internal record). No by-address search is cited:

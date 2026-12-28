@@ -1,5 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: drop set parametrised. *)
-(* Modified by Theorem Labs, 2026-10: copied to omx-clap-core/fuzz_preset as lib/Reusable/PSnpSeamNormG.v from port-fm's lib/A/FMgxaSeamNormG.v, module paths fuzz_manifest -> fuzz_preset (SEAM-SPLIT R1); preset's lib/MemNorm.v, lib/Lib/{PropExec,MState,Mem,Exec,Frame}.v and lib/Reusable/YK1j.v equal fm's after that rename. No AR, no image numeral. *)
+(* Modified by Theorem Labs, 2026-10: copied to omx-clap-core/fuzz_preset as lib/Reusable/PSnpSeamNormG.v from a Theorem Labs lane's lib/A/FMgxaSeamNormG.v, module paths fuzz_manifest -> fuzz_preset (SEAM-SPLIT R1); preset's lib/MemNorm.v, lib/Lib/{PropExec,MState,Mem,Exec,Frame}.v and lib/Reusable/YK1j.v equal fm's after that rename. No AR, no image numeral. *)
 (* lib/MemNorm.v's normalization simulation (its section WithSegsCJ, :524-967) with the drop set a
    PARAMETER `drop` instead of MemNorm.cj_drop (:527).  The statements and proofs are MemNorm's with
    cj_drop replaced by `drop`; names carry a g: gdrop_normalize (normalize_cj :534), gmem_rel

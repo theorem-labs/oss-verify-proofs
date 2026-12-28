@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the call of check_round_trip in LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, jal at 0x86a38, back at 0x86a3c), its two halves that read no FP state: the call's premises and check_round_trip's from the facts at the call (lt_rt_pre), and the caller's facts at the return from check_round_trip's post, into the continuation LT_F_stmt at the FP state the call returns (lt_rt_post), and the segment lemma lt_call_RT (LT_RT_stmt from LTA_F by cl_callS_wideF and srr_after_callF of PaFx.v); the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s60.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh2.v:122-290 (a program call through cl_callS, the callee's statement applied, the caller's facts carried past it) and A/ACh6.v (a segment statement from its continuation). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -15,13 +16,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require SlotSpec Harnes
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun StrFun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdPaLib
-  CmdBase CmdRep CmdObj CmdRo CmdGlob PaCall PaNoChain PaFx CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib
+  A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdGlob B.Prog.PaCall B.Prog.PaNoChain B.Prog.PaFx B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import rec_clear_c send_message_c
   check_round_trip_c check_words_c verbs_receive_c sup_reply_code_c joined_c rec_calls_copy_c LLVMFuzzerTestOneInput_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import LLVMFuzzerTestOneInput_defs
   LLVMFuzzerTestOneInput_s01.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require HarnessPropsA HarnessPropsAProof.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Prog.HarnessPropsA B.Prog.HarnessPropsAProof.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require rec_calls_copy_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecAns.
 Import ListNotations.
@@ -188,7 +189,7 @@ Variable MT : ameter_ops.
 #[local] Notation RT_D cx r := (lt_D (x_pl cx) (x_n cx) r).
 #[local] Notation RT_WS cx r := (lt_ws (x_pl cx) (x_n cx) r).
 #[local] Notation RT_REST cx r := (x_rest cx (lt_r' (x_pl cx) (x_n cx) r)).
-(* the walk hypotheses, with the names of a Theorem Labs lane's RULING-STMT.md section 1 *)
+(* the walk hypotheses, with the names of a Theorem Labs lane's working note, not in this delivery, section 1 *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis MTL : ameter_laws MT.
@@ -559,7 +560,7 @@ Hypothesis HCHECK_ROUND_TRIP : forall fx0 : YK11.FPState, @tcheck_round_trip_spe
 
 (* ---- the segment: from the entry of check_round_trip (BASE + AF_check_round_trip, called at 0x86a38) to 0x86a3c:
    cl_callS_wideF with check_round_trip's statement at the entry's FP state, then LT_F_stmt at the FP state fx1 the
-   call returns (PASS4-REFIT.md A.5) ---- *)
+   call returns (a working note, not in this delivery, A.5) ---- *)
 Lemma lt_call_RT : forall m, LTA_F B MT m -> LT_RT_stmt B MT m.
 Proof.
 intros m HF. unfold LT_RT_stmt.

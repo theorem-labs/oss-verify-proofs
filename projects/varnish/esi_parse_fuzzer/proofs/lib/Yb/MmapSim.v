@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the launch's argument-block layout and its string and pointer reads, munmap over maps_subtract, Linux's mmap placement, and the step's new arms; and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -2197,7 +2199,7 @@ Proof.
   apply listNN_eqb_eq in HU. subst us.
   inversion H; clear H; subst.
   cbn [eff_ret]. unfold brk_resolution_ok, brk_model.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact HR.
+  OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact HR.
 Qed.
 
 Lemma check_brk_ok_intro : forall req r m,

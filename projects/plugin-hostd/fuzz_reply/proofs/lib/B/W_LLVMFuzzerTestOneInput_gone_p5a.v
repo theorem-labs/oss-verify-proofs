@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: p5st carries gn_cst and gn_runc; RIend at that cost bound *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: p5st carries gn_cst and gn_runc; RIend at that cost bound *)
 (* Modified by Theorem Labs, 2026-10: ARM_gone of the ASan+UBSan walk of fuzz_reply's LLVMFuzzerTestOneInput on image B,
    PHASE 5, part a: the table-order loop of fuzz_reply.c:646-653, fuzz_reply.asan-ubsan 0x84b78 (GT0) to
    check_shape_done's call at 0x84c84 (GCSD).  A PORT of image A's phase file lib/A/W_LLVMFuzzerTestOneInput_gone_p5.v
@@ -1091,7 +1091,7 @@ Qed.
    Every state of the loop carries p5st: the arm's state gst at the current model mc, what relay_instance_gone
    fixed (gdone), the allocator meter from the operation's LS state, the loop's relation gn_run over the model
    (entry i of the table, slot k of g_s, `at` = A), reads[] still writable, `at` = A, the prefix, and (B) the two frame
-   slots the loop and the next phase read: HI_G_NOUT at F+24 and the auipc spill 0x5d8b78 at F+112.  KF-COUNT: the
+   slots the loop and the next phase read: HI_G_NOUT at F+24 and the auipc spill 0x5d8b78 at F+112.  A Theorem Labs lane: the
    meter conjunct carries the loop's cost q of its calls so far (gn_runc, at the same i, k as gn_run) and the bound
    gn_cst of cst by relay_instance_gone's cost plus q, which GN_RI_step / GN_RI_end take. *)
 Definition p5st (cx : lfcx) (t : Z) (m m1 mc : lmod) (A : Z) (i k : nat) (fpos : Z) (ly : alayout) (S : astate)
@@ -1150,7 +1150,7 @@ Proof.
   intros cx t m m1 mc A i k fpos ly S W mem md kk md' (((_ & R1) & R2 & R3) & R4) HJ.
   split; [|exact R4]. split; [split; [exact HJ | exact R1]|]. split; [exact R2 | exact R3].
 Qed.
-(* KF-COUNT (A's p5 gp5_st_skip / gp5_st_next): p5st across a skip of slot k and across the latch to entry i + 1 (no
+(* A Theorem Labs lane (A's p5 gp5_st_skip / gp5_st_next): p5st across a skip of slot k and across the latch to entry i + 1 (no
    call: q and cst unchanged) *)
 Lemma gp5_st_skip : forall cx t m m1 mc A i k fpos ly S3 W mem md kk,
   p5st cx t m m1 mc A i k fpos ly S3 W mem md kk -> (k < 4)%nat ->

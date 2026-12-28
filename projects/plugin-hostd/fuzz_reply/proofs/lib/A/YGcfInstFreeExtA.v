@@ -11,8 +11,8 @@
    DIfaceExt text, so each fits DIfaceExt and DIfaceExtRh alike).
    rule 24, one line per function the record's fields walk (the reuse search and the checker's CONFIRM are in
    diface-ext-brief.md (sha256 c32797d0d4cf; internal record), R24CheckDIface2 18:22Z):
-   - proves function __sanitizer::StackDepotPut (reuse search: main / ossv/recipes / ossv/candidates /
-     release/pau-projects-recipes by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply A
+   - proves function __sanitizer::StackDepotPut (reuse search: main / working branches
+     by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply A
      0x7430c) - PORTED, not re-proved: reply A's released contract A/AFem.v:1511 tfib_depot_ok (over A/AFl0.v:68
      tfib_depot_spec), through lane F1's YGcfInstDepot.di_depot_cf (carried by path, byte-identical, with
      YGcfInstDepotWreply.v, from a working branch);
@@ -23,7 +23,7 @@
      (a working branch), their Refill contract B3LeafCf's
      YGcfRefillTopreply.refill_spec_cf_reply_inst (a working branch);
    - proves function __sanitizer::Quarantine<__asan::QuarantineCallback, __asan::AsanChunk>::Drain (reuse search: same,
-     FOUND: cgif asan-ubsan 0x32f58, reply A 0x337ec) - PORTED by citation: CfF2b's primed drain field
+     FOUND: cgif asan-ubsan 0x32f58, reply A 0x337ec) - PORTED by citation: a Theorem Labs lane's primed drain field
      YGcfInstDrainTopRh.ds_drain_rh_cf (route P, a working branch);
    - proves function __asan::QuarantineCallback::Recycle (reuse search: same, FOUND: cgif asan-ubsan 0x3359c, reply A
      0x33e30) - PORTED: H4's Recycle twin DMrcCf.rchunk_ok_rh_cf_closed (a Theorem Labs lane's RCH,
@@ -73,8 +73,8 @@
      DIfaceRh.de_rchunk_m_rh_t, its conjuncts past the view form dropped; the walk constants NMAXD + 1 and
      sec_map_size NMAXD (DMrcCf's NMAXD_cf / LMAXD_cf at kQuarantineMax, YGcfInstFreeSecRhreply.SEC_rh_reply's at
      NMAXD_big_cf), whose nmaxd_ok / lmaxd_ok / drq_sizes need kQuarantineMax <= NMAXD < 2 ^ 30; its drop bound by
-     CfF2b's YGcfInstDrainTopRh.rec_le_reply;
-   - [exr_drain_m_reply_A] (section 3)  CfF2b's YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
+     a Theorem Labs lane's YGcfInstDrainTopRh.rec_le_reply;
+   - [exr_drain_m_reply_A] (section 3)  a Theorem Labs lane's YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
      DIfaceRh.de_drain_m_rh_t) at lane F2a's four layer fields at ARX (YGcfInstFreeQ.di_qview_cf / di_qowned_cf,
      YGcfInstFreeModel.di_stack_cf / di_frame_cf, as YGcfInstFree.diface_cf takes them; their rows FV_TSD by
      AF0m.ts_tsd, FQ_CONST by ReplyImg_fqconst.FQ_CONST_A, QB_BYTES as QB_cf's first conjunct) and rec_le_reply, taken
@@ -409,7 +409,7 @@ Hypothesis HIOK : IOK_ok TfibB IOK.
 Local Notation AOX := (aowned TfibB).
 Local Notation DRq := (DRq_cf TfibB NMAXD).
 
-(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: CfF2b's YGcfInstDrainTopRh.ds_drain_rh_cf at the image
+(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: a Theorem Labs lane's YGcfInstDrainTopRh.ds_drain_rh_cf at the image
    rows of reply A (TfibB_syms, ERRB_QAPART_A), lane F2a's four layer fields at ARX (as YGcfInstFree.diface_cf takes
    them) and the drop bound YGcfInstDrainTopRh.rec_le_reply at CfParams_reply. *)
 Lemma exr_drain_m_reply_A : forall Hp,
@@ -508,7 +508,7 @@ Qed.
    rchunk_ok_rh_cf / rchunk_ok_rh_cf_closed at DRq), in its memnorm form DIfaceRh.de_rchunk_m_rh_t, at the size premises
    above, the frame law di_frame_r_cf, the view x-form ([exr_rview_reply_A] and [rview_alloc_n], as
    YGcfInstDrainTop.drain_reads_cf states it) and H3's CacheDealloc contract DMcdF.cdealloc_g_of_reads at [cd_reads_n]
-   (as CfF2b's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
+   (as a Theorem Labs lane's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
    DIfaceRh.di_rchunk_rh_t. *)
 Lemma exr_rchunk_reply_A : forall Hp, DIfaceRh.di_rchunk_rh_t TfibB (ARXr_cf TfibB IOK Hp) AOX DRq.
 Proof.

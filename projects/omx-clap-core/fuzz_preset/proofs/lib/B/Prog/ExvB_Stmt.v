@@ -356,9 +356,9 @@ Record EXV_HYP : Prop := {
      false on both images (owner ruling 09:19Z, a Theorem Labs lane's counterexamples); only the word arm takes it, as its own
      premise EHW (ExvB_Disp_word.v / ExvB_Disp.v), WITHDRAWN, PENDING the kit *)
   eh_string : forall fx : YK11.FPState, tex_string_specX (fx := fx) (PA := PI_prog_B) B ARx SK;
-  (* the runtime texts over ARx (YGcallMx.v; the rows are c-libc-stdio's / c-asan's) *)
+  (* the runtime texts over ARx (YGcallMx.v; the rows are a Theorem Labs lane's) *)
   (* the strcmp / strlen rows in the read-only-premise m-form, engine home YGcallMxmn.v (s1b, blob
-     2b01e06e3fc4; c-libc-stdio 11:46Z): MARKED TEXTS, owner c-libc-stdio *)
+     2b01e06e3fc4; a Theorem Labs lane 11:46Z): MARKED TEXTS, owner a Theorem Labs lane *)
   eh_strcmp : forall fx : YK11.FPState,
     YGcallMxmn.astrcmp_realizes_xrom (fx := fx) rsegs B ARx B_prog_relro_lo B_prog_relro_hi (B_prog_sigma AS___wrap_strcmp);
   eh_strlen : forall fx : YK11.FPState,
@@ -383,7 +383,7 @@ Record EXV_HYP : Prop := {
      its k-form; not marked *)
   eh_blk_amem8 : forall ly S Hp W mem md p n k, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> 0 <= k <= n ->
     YGcallMx.amem_range8 p (k + 1);
-  (* image facts of B's start-up tables (the kit's gap EX-LIT-SHADOW, closed, PRH_FnEx.v:48-50; the internal file B-STARTUP-FACTS.md rows 7.5-7.6;
+  (* image facts of B's start-up tables (the kit's gap EX-LIT-SHADOW, closed, PRH_FnEx.v:48-50; the internal working note, not in this delivery, rows 7.5-7.6;
      discharged at the instance by alx_const_cells / alx_zshadow, ExvB_ImgFacts.v:269 exvi_eh_litsh): the literals' shadow,
      for ex_word's cstr_ok (ExvDisp) *)
   eh_litsh : forall ly S Hp W mem md, ARx ly S Hp W mem md -> forall c w ty wl u, exvd_lit c w ty wl u ->

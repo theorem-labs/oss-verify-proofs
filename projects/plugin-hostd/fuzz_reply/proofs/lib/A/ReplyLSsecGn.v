@@ -32,7 +32,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyRINV_gone.v, with its module paths and module names changed; 392 of its 510 lines of code are new or changed and 2805 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fr_SEC over the gone operation (ReplyLSsec.v's clause): top_x's LS_gone_rig meter conjunct (gone_base GN_LS_rig),
-   GN_RI_step's two meter conjuncts and GN_RI_end's fr_SEC, at gone_base's KF-COUNT text (the binder q, gn_runc,
+   GN_RI_step's two meter conjuncts and GN_RI_end's fr_SEC, at gone_base's Theorem Labs lane text (the binder q, gn_runc,
    gn_cst).  proves no function (kind: invariant lemma).
    - relay_instance_gone's requests: lane B's ReplyKfTrRig.kf_rig (KC_rig = 180) at gn_rigc's own pairs, its premises
      from gone's REQ2 / REQ3 (gx_pf_all), paid by the open pairs' bytes (sec_osum_in); LS_gone_rig has no re_cap, so

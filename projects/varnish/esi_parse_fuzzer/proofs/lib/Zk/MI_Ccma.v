@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
@@ -269,7 +271,7 @@ Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -420,7 +422,7 @@ Proof.
   assert (RU : needed / 4096 * 4096 = round_up_pg needed).
   { destruct (round_up_pg_spec needed) as [A B]. pose proof (Z.div_mod needed 4096 ltac:(lia)). rewrite G2 in H.
     pose proof (Z.div_mod (round_up_pg needed) 4096 ltac:(lia)). rewrite B in H0. nia. }
-  rewrite Es. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; try lia.
+  rewrite Es. OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
 Qed.
 
 #[using="IM NIm TF EMP Hai0 Hai Hsc GRP NS Lr Kr Hr INV X r"] Theorem ag_top_ok :
@@ -446,8 +448,8 @@ Proof.
     - lia.
     - exact Hai0.
     - left. lia.
-    - unfold tbit. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; assumption.
-    - intros _. rewrite <- Emr. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    - unfold tbit. OSSVerify.Common.Lib.AndN.rsplit; try lia; assumption.
+    - intros _. rewrite <- Emr. OSSVerify.Common.Lib.AndN.rsplit; lia.
     - rewrite <- Emr. lia.
     - cbn. unfold UNIT. split; [lia| reflexivity].
     - left. reflexivity.
@@ -479,7 +481,7 @@ Proof.
     - reflexivity.
     - reflexivity.
     - reflexivity.
-    - cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    - cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     - pose proof (ia_ctx _ IA) as (C & _). exact C.
     - intros sc0 Hsc0. unfold st'. rewrite agt_usage. replace (cnt - 1 + 1) with cnt by lia. reflexivity.
     - intros sc0 v Hv. unfold st' in Hv. rewrite agt_ctx in Hv. cbn in Hv.
@@ -551,7 +553,7 @@ Proof.
   { cbv beta iota delta [mr' agG m_set_sizeclass m_set_freeable m_set_last_idx m_set_mem m_set_freed m_set_avail m_set_maplen m_prev m_next m_mem m_avail m_freed m_last_idx m_freeable m_sizeclass m_maplen meta0].
     rewrite land31_id by lia. rewrite land63_id by lia. rewrite Z.sub_diag. reflexivity. }
   assert (SJ : size_class j <= 127) by (change 127 with (size_class 23); apply size_class_le; lia).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  OSSVerify.Common.Lib.AndN.rsplit; try lia.
   - unfold size, UNIT. lia.
   - unfold size, UNIT. rewrite Z.mul_comm. apply Z_mod_mult.
   - exact Emr.
@@ -626,8 +628,8 @@ Proof.
     - lia.
     - intros _. reflexivity.
     - left. lia.
-    - unfold tbit. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try assumption; try (intros i Hi Hb; rewrite Z.bits_0 in Hb; discriminate).
-    - intros _. rewrite <- Emr, Es. unfold size. clear - N1 N4. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    - unfold tbit. OSSVerify.Common.Lib.AndN.rsplit; try lia; try assumption; try (intros i Hi Hb; rewrite Z.bits_0 in Hb; discriminate).
+    - intros _. rewrite <- Emr, Es. unfold size. clear - N1 N4. OSSVerify.Common.Lib.AndN.rsplit; lia.
     - rewrite <- Emr, Es. lia.
     - unfold UNIT. split; [| exact P16]. unfold p. cbn [snd]. pose proof (sstart0 _ _ _ IM1 _ _ nst_hosts). pose proof (sstart_mono _ _ _ IG1 _ _ 0 idx nst_hosts ltac:(lia)).
       (first [ pose proof ((hosts_ok _ _ _ IG1 _ _ nst_hosts)) as dR_15; dex1 dR_15 as a0; destruct dR_15 as [_ GO] | pose proof ((hosts_ok _ _ _ IG1 _ _ nst_hosts)) as dR_15; dand3 dR_15 as a0 _ GO | destruct (hosts_ok _ _ _ IG1 _ _ nst_hosts) as (a0 & _ & GO) ]). pose proof (g_align _ _ _ _ _ _ GO). unfold UNIT in *. lia.
@@ -673,7 +675,7 @@ Proof.
     - unfold st'. rewrite agt_tick, E3. reflexivity.
     - unfold st'. rewrite agt_secret, E3. reflexivity.
     - unfold st'. rewrite agt_reserved, E3. reflexivity.
-    - unfold st'. rewrite agt_ctx, E3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    - unfold st'. rewrite agt_ctx, E3. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     - unfold st'. rewrite agt_ctx, E3. cbn [c_mmap_counter set_usage_map]. rewrite (ce_ctx _ _ CE). pose proof (ia_ctx _ IA1) as (C & _). exact C.
     - intros sc0 Hsc0. unfold st'. rewrite agt_usage, E3. replace (cnt - 1 + 1) with cnt by lia. reflexivity.
     - intros sc0 v Hv. unfold st' in Hv. rewrite agt_ctx, E3 in Hv. cbn [c_usage set_usage_map] in Hv.
@@ -794,7 +796,7 @@ Proof.
     - lia.
     - intros _. reflexivity.
     - right. lia.
-    - unfold tbit. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; intros i Hi Hb; rewrite Z.testbit_0_l in Hb; discriminate.
+    - unfold tbit. OSSVerify.Common.Lib.AndN.rsplit; try lia; intros i Hi Hb; rewrite Z.testbit_0_l in Hb; discriminate.
     - lia.
     - fold mr'. rewrite Es. unfold UNIT. split; [lia|]. replace (ml * 4096 - 16) with ((ml * 256 - 1) * 16) by lia. apply Z_mod_mult.
     - cbn. unfold UNIT. split; [lia| reflexivity].
@@ -821,7 +823,7 @@ Proof.
     - reflexivity.
     - reflexivity.
     - reflexivity.
-    - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    - OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     - pose proof (ia_ctx _ IA) as (C & _). exact C.
     - intros sc0 Hsc0. replace (sc0 =? 63) with false by (symmetry; apply Z.eqb_neq; lia). rewrite Z.add_0_r. reflexivity.
     - intros sc0 v Hv. exact (ia_usage_keys _ IA sc0 v Hv). }
@@ -1158,7 +1160,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -1278,15 +1280,15 @@ End CEIL.
 Lemma step_seq_fields st : let st' := step_seq st in
   s_shadow st' = s_shadow st /\ s_tick st' = s_tick st /\ (forall sc, active st' sc = active st sc) /\ s_regions st' = s_regions st
   /\ s_next_rid st' = s_next_rid st /\ s_metas st' = s_metas st /\ s_groups st' = s_groups st /\ (forall sc, usage st' sc = usage st sc).
-Proof. unfold step_seq. destruct (c_seq (ctx st) =? 255); cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. unfold step_seq. destruct (c_seq (ctx st) =? 255); cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Lemma account_bounce_fields sc0 st : let st' := account_bounce sc0 st in
   s_shadow st' = s_shadow st /\ s_tick st' = s_tick st /\ (forall sc, active st' sc = active st sc) /\ s_regions st' = s_regions st
   /\ s_next_rid st' = s_next_rid st /\ s_metas st' = s_metas st /\ s_groups st' = s_groups st /\ (forall sc, usage st' sc = usage st sc).
 Proof.
-  unfold account_bounce. destruct (sc_in_seq_range sc0); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity].
-  destruct (negb (unmap_seq st (sc0 - 7) =? 0) && (c_seq (ctx st) - unmap_seq st (sc0 - 7) <? 10)); [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity].
-  destruct (bounces st (sc0 - 7) + 1 <? 100); cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  unfold account_bounce. destruct (sc_in_seq_range sc0); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity].
+  destruct (negb (unmap_seq st (sc0 - 7) =? 0) && (c_seq (ctx st) - unmap_seq st (sc0 - 7) <? 10)); [| cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity].
+  destruct (bounces st (sc0 - 7) + 1 <? 100); cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -1825,7 +1827,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -2227,7 +2229,7 @@ Proof.
       set (st1 := upd_meta gp (m_set_avail (m_avail (MR st gp) - lowbit (m_avail (MR st gp)))) st) in *.
       assert (MR1 : forall x, x <> gp -> MR st1 x = MR st x) by (intros x NE; unfold st1, MR; apply get_meta_rec_upd_other; exact NE).
       assert (MRg : m_last_idx (MR st1 gp) = m_last_idx (MR st gp) /\ get_stride (MR st1 gp) = get_stride (MR st gp) /\ (forall i, sstart (MR st1 gp) i = sstart (MR st gp) i) /\ m_sizeclass (MR st1 gp) = m_sizeclass (MR st gp)).
-      { unfold st1, MR. rewrite get_meta_rec_upd_same. destruct (get_meta_rec st gp); cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. }
+      { unfold st1, MR. rewrite get_meta_rec_upd_same. destruct (get_meta_rec st gp); cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity. }
       (first [ dand4 MRg as ML MS MSS MSC | destruct MRg as (ML & MS & MSS & MSC) ]).
       exists LS, bm. rewrite ML, MS, MSS. split; [exists ai; exact Hbm|]. split; [exact Hidx|]. split; [exact INV1|].
       rewrite Esc in STR. split; [lia|].
@@ -3266,7 +3268,7 @@ Proof.
     + split; [lia|]. split; [lia|]. intros rid off H. discriminate.
   - constructor; cbn; try (intros; rewrite lookup_empty in *; discriminate).
     + split; [lia|]. split; [lia|]. split; intros i v H; rewrite lookup_empty in H; discriminate.
-    + split; [exact Hs|]. left. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    + split; [exact Hs|]. left. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + intros _. split; reflexivity.
     + split; [unfold NSLOTS; lia|]. intros H. lia.
     + intros sc Hsc. unfold usage, gcnt. cbn. rewrite lookup_empty, map_to_list_empty. reflexivity.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -29,7 +31,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -261,7 +263,7 @@ Context {Clg : Ceiling}.
       rewrite (proj1 (c24_range A (ba_idx glb))), (proj2 (c24_range A (ba_idx glb))) in Dt, Dn, Df, Dp, Dl. rewrite (proj1 (c24_range A (ba_idx bl))), (proj2 (c24_range A (ba_idx bl))) in Dl.
       (first [ dand5 G as _ _ L1 L2 _ | destruct G as (_ & _ & L1 & L2 & _) ]).
       subst lb. clear -E R1 R2 Dt Dn Df Dp Dl L1 L2 CE. unfold apart, AMallocA.apart, batch_addr, kQuarantineBatchBytes in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try lia. constructor; [lia| constructor]. }
+      OSSVerify.Common.Lib.AndN.and_splits; try lia. constructor; [lia| constructor]. }
     (* [comment removed for export] *)
     assert (NBR : 0 <= Z.of_nat (length qt) < 2^64) by (clear -LENB QTB NR; unfold kQuarantineBatchBytes in *; lia).
     assert (FBR : 0 <= qc_first A qt < 2^64).
@@ -315,9 +317,9 @@ Context {Clg : Ceiling}.
     { intros a Ha NW NB. apply MU. rewrite unsigned_lit by lia. unfold free_chitG_fast_W, free_cprefix_W, free_coreG_fast_W. rewrite !outside_app.
       unfold W0 in NW. subst BX. cbv beta in NB.
       split; [| split].
-      - cbn [outside]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X; apply NW; clear -X LO; lia.
-      - cbn [outside]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X; [apply NW| apply NB| apply NB]; clear -X; lia.
-      - destruct tk; cbn [ctail_W]; [exact I| |]; unfold free_cdtail_W, free_cdtail_WA, QINST; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros X;
+      - cbn [outside]. OSSVerify.Common.Lib.AndN.rsplit; intros X; apply NW; clear -X LO; lia.
+      - cbn [outside]. OSSVerify.Common.Lib.AndN.rsplit; intros X; [apply NW| apply NB| apply NB]; clear -X; lia.
+      - destruct tk; cbn [ctail_W]; [exact I| |]; unfold free_cdtail_W, free_cdtail_WA, QINST; cbn [outside]; OSSVerify.Common.Lib.AndN.rsplit; intros X;
           first [apply NW; clear -X LO; lia | apply NB; right; right; first [left; split; [discriminate| unfold gq_blk; clear -X; lia] | right; left; split; [reflexivity| clear -X; lia]]]. }
     (* [comment removed for export] *)
     assert (Punw : rw_cells rsegs v' (p_thr (a_pl A) + off_th_unwinding) [C1 (Z_to_bv 8 0)]).
@@ -328,7 +330,7 @@ Context {Clg : Ceiling}.
       unfold free_chitG_fast_W, free_cprefix_W, free_coreG_fast_W, off_th_unwinding.
       pose proof SEP_pt as Dp. pose proof SEP_n0t as Dn. pose proof SEP_f0t as Df. unfold apart, AMallocA.apart in Dp, Dn, Df.
       destruct tk; [| | specialize (Dg eq_refl)]; cbn [ctail_W free_cdtail_W free_cdtail_WA app disjoint_from cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ Pos.add]; unfold QINST;
-        clear -Dt Dp Dn Df Dg T1 T2 L1 L2 CL1 CE CEIL LOW N1 F1 S1 S2 Gc Gt Gn Gf Gs CNR LBL NR R8; kung_all; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+        clear -Dt Dp Dn Df Dg T1 T2 L1 L2 CL1 CE CEIL LOW N1 F1 S1 S2 Gc Gt Gn Gf Gs CNR LBL NR R8; kung_all; OSSVerify.Common.Lib.AndN.rsplit; lia. }
     (* [comment removed for export] *)
     assert (AGlb : forall x a', In x l -> batch_addr (a_sb A) x <= a' < batch_addr (a_sb A) x + kQuarantineBatchBytes -> v' (wz a') = aview_of (pa_hull A) m (wz a')).
     { intros x a' Hx Ha'.
@@ -422,7 +424,7 @@ Context {Clg : Ceiling}.
     (* [comment removed for export] *)
     assert (HQ' : Z.of_nat (length qt') = Z.of_nat (length qt) /\ qc_first A qt' = qc_first A qt /\ qc_last A qt' = lb /\ q_bytes qt' = q_bytes qt + n0).
     { subst qt'. rewrite (qpush_last_length _ _ QNE), (qc_first_push_last A _ _ QNE), (qc_last_push_last A _ _ QNE), (qpush_last_bytes _ _ QNE), QL.
-      replace (qe_bytes fe) with n0 by (subst fe; unfold free_entry, qe_bytes; cbn [qe_n]; rewrite LN, US; reflexivity). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. }
+      replace (qe_bytes fe) with n0 by (subst fe; unfold free_entry, qe_bytes; cbn [qe_n]; rewrite LN, US; reflexivity). OSSVerify.Common.Lib.AndN.rsplit; reflexivity. }
     (first [ dand4 HQ' as HQ1 HQ2 HQ3 HQ4 | destruct HQ' as (HQ1 & HQ2 & HQ3 & HQ4) ]).
     assert (QT'NE : qt' <> []) by (rewrite QT'S; intros X; apply app_eq_nil in X; destruct X; discriminate).
     (* [comment removed for export] *)
@@ -612,7 +614,7 @@ Context {Clg : Ceiling}.
       change (pa_hull A') with (pa_hull A). rewrite VIEW. exact MI'.
     - (* [comment removed for export] *)
       unfold amd_frame. (first [ dand18 FRM as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 Xr | destruct FRM as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14 & X15 & X16 & X17 & Xr) ]).
-      rewrite X2, X17, HH. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [assumption| reflexivity].
+      rewrite X2, X17, HH. OSSVerify.Common.Lib.AndN.rsplit; first [assumption| reflexivity].
     - intros ff. reflexivity.
     - subst A'. reflexivity.
     - unfold as_live, as_live_. subst A'. cbn [freeA a_livemap]. unfold free_lm. rewrite lookup_delete_eq. reflexivity.

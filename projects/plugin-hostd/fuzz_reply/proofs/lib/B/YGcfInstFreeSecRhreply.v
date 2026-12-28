@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstFreeSecRhcgif.v (lane F2a plan row (c4); file sha256 bfe97d4dc3ea) onto plugin-hostd/fuzz_reply's asan-ubsan image B; module paths changed (lib.B / lib.Reusable), the image classes AImg_cgif / DImg_cgif -> AImg_reply / DImg_reply (lib/B/AGif2reply.v, lib/B/DGif0reply.v), AGif2cgif DGif0cgif -> AGif2reply DGif0reply, SEC_rh_cgif -> SEC_rh_reply; no numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch, plan row (c4)): the unit walk YGcfInstFreeSig.SEC_rh_t (the
    big arm's flag-free secondary Recycle walk under the re-hide; WalkSigDrh's field wsr_rcs_rh and the second premise
    of YGcfInstFreeBig.diface_big_rh_cf_at) DISCHARGED at fuzz_reply's image B: it is H4's DMrcRh.rchunk_sec_rh_nf
@@ -31,7 +32,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG08cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstFreeSig.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstDrainR YGcfInstRcPrim DMwalkIF DMrcReads.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfImgRows.

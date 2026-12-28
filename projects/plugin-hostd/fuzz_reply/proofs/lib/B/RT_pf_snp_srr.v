@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: fuzz_reply.asan-ubsan's snprintf at __wrap_snprintf (0x42234 = SIGMA WS_snprintf, RT_pf_Tbl.v
    PF_WRAP_SNPRINTF) at the SRr level, for reply's ONE format, at a generic allocator relation ARx, with the FP state
-   KEPT (route (C) of SNP-ROUTE.md (sha256 5a5fabe9f628; internal record) section 7.5).  Image B's twin of lib/A/RT_pf_snp_srr.v (
+   KEPT (route (C) of a working note, not in this delivery (sha256 5a5fabe9f628; internal record) section 7.5).  Image B's twin of lib/A/RT_pf_snp_srr.v (
    the statement, snp_xn's proof, snp_xn_closed, snp_xn_ARX), relocated: module paths lib.A -> lib.B,
    AB1v / AF0m / AF0x / AD2l -> YB1v / YF0m / YF0x / YD2l, image numerals (GLOBALS_TOP 0x5fb000 -> 0x5fc000, the GOT
    word of __stack_chk_guard 0x9e658 -> 0x9ebd8, the guard 0x5f94b0 -> 0x5f9a30; SNPSRRB-numerals.tsv (sha256 b8c04c0261ed; internal record)); the
@@ -45,14 +46,14 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require RelayModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require Regs6ss.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib Require Exec Mem Frame Cells Step MState Arr ITree.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require MemNorm.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YF0x YCeg RT_pf_kit RT_pf_bz FMgxa_bridge FMgxaSeamBase
-FMgxaSeamCells FMgxaSeamFam FMgxaSeamPost FMgxaSeamShadow FMgxaSeamNorm FMgxaSeamNormG FMgxaSeamNormX FMgxaSeamPostX.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YF0x B.YCeg B.RT_pf_kit B.RT_pf_bz B.FMgxa_bridge B.FMgxaSeamBase
+B.FMgxaSeamCells B.FMgxaSeamFam B.FMgxaSeamPost B.FMgxaSeamShadow B.FMgxaSeamNorm A.FMgxaSeamNormG B.FMgxaSeamNormX B.FMgxaSeamPostX.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require FMgxaSeamReadyX FMgxaSeamGuard FMgxaSeamShadowX
 RT_pf_snp_pcom RT_pf_chain_k FMgxaSeamARX YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfNames.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.Lib Require ImageA Mem Cells Step.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require R_m2s I_pcrr I_pchead I_pck I_qck I_pcxgram
-I_pcxlist F_achk Shadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.Bz.A.R_m2s B.Bz.A.I_pcrr B.Bz.A.I_pchead B.Bz.A.I_pck B.Bz.A.I_qck A.Bz.A.I_pcxgram
+B.Bz.A.I_pcxlist B.Bz.A.F_achk B.Bz.A.Shadow.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX Require Printf_model Printf_text G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G Require G_pad G_pop_arg G_fmt_fp_lib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA Require AsanFacts.
@@ -104,7 +105,7 @@ Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
    VFB_GUARD's `A + |fmt| <= sym 0x22e18`), its %s argument with the slack to its granule end apart from the
    destination and app_mem 7 bytes past each byte (GXA/G_printf_core_common.v:257-270), and its destination off the
    image (RT_pf_stmt_k.v:115).
-   (a) this narrowing was granted (SNP-ROUTE.md (sha256 5a5fabe9f628; internal record) section 7.5: "Image B has no application yet. When B reaches
+   (a) this narrowing was granted (a working note, not in this delivery (sha256 5a5fabe9f628; internal record) section 7.5: "Image B has no application yet. When B reaches
        this point it gets the same narrowed contract"); image B's walked applications satisfy all four literally:
        lib/B/W_LLVMFuzzerTestOneInput_gone_p1.v:664 (p1_fmt / p1_ps, :116-118) and
        W_LLVMFuzzerTestOneInput_gone_p1_x.v:539 both pass "%s %d " at f = VAL (A_OBJ 17) = 0x20f80 (.str.9), the %s
@@ -480,7 +481,7 @@ Module GXI := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX.G_printf_cor
 Module PRL := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Spec.Prelim.
 Module GFP := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G.G_fmt_fp_lib.
 Module GPAD := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G.G_pad.
-Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMgxaSeamNormG.
 Module RStep := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.Reloc.RStep.
 Module CJArr := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib.Arr.
 Module AF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.AsanFacts.

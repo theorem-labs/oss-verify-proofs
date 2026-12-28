@@ -1,4 +1,4 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v (c-asan, frozen), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v (a Theorem Labs lane, frozen), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
@@ -10,7 +10,7 @@
 
    The rest of this file is the geometry AGif0n reads out of the walk files AGis (the g path) and AGj6 (the k
    path), whose bodies have no image content: it is COPIED here so that the walk files and their proofs stay as
-   they are (c-asan 2026-10-29 02:30Z).  Each copy carries the line it came from and goes away when that file is
+   they are (a Theorem Labs lane 2026-10-29 02:30Z).  Each copy carries the line it came from and goes away when that file is
    ported.  [SHBv] is NOT a copy: the walk files write the shadow map's offset as a literal, and here it is the
    field [ag_shadow], so that every definition below it copies byte for byte. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Reusable/ImgBaseAG.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)

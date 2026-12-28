@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
@@ -20,7 +22,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -90,7 +92,7 @@ Proof.
      /\ get_stride (MR st1 m) = get_stride (MR st m) /\ cnt_of (MR st1 m) = cnt_of (MR st m)
      /\ (forall i, slot_start' (MR st1 m) i = slot_start' (MR st m) i) /\ stdg st1 m = stdg st m).
   { intros m Hm. pose proof (GEO m Hm) as G. pose proof (geom_stride _ _ G) as STR. unfold geom in G. inversion G.
-    unfold cnt_of, slot_start', stdg, cls, cnt_of. rewrite STR, H0, H1, H2, H3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. }
+    unfold cnt_of, slot_start', stdg, cls, cnt_of. rewrite STR, H0, H1, H2, H3. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. }
   assert (HG : forall b m ai, s_groups st !! b = Some (mkGhdr (Some m) ai) -> exists b', hosts st b' m) by (intros b m ai H; exists b, ai; exact H).
   assert (SCL : forall s, slotcls st1 s = slotcls st s).
   { intros s. unfold slotcls, cls. rewrite ES. destruct (s_slots st !! s) as [[m i]|] eqn:E; [| reflexivity].
@@ -282,7 +284,7 @@ Lemma carve_rest_q s p :
   /\ c_avail_meta_count (s_ctx (carve_rest s p)) = NSLOTS
   /\ c_meta_alloc_shift (s_ctx (carve_rest s p)) = c_meta_alloc_shift (s_ctx s)
   /\ c_avail_meta_area_count (s_ctx (carve_rest s p)) = c_avail_meta_area_count (s_ctx s).
-Proof. unfold carve_rest. destruct (c_meta_area_tail (ctx s)); cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. unfold carve_rest. destruct (c_meta_area_tail (ctx s)); cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Lemma QM_carve_rest X s p d : QM X s d -> c_avail_meta_count (s_ctx s) = 0 -> d <= 101 -> QM X (carve_rest s p) 0.
 Proof.
@@ -390,7 +392,7 @@ Proof.
   { rewrite !meta_bytes_msum, nmq_regions, (msum_regions_insert_fresh _ st rid _ FR). unfold mbF at 1. cbn. lia. }
   assert (BP : brk_pages st2 = brk_pages st).
   { rewrite !brk_pages_msum, nmq_regions, (msum_regions_insert_fresh _ st rid _ FR). unfold bpF at 1. cbn. lia. }
-  split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto].
+  split; [| OSSVerify.Common.Lib.AndN.rsplit; auto].
   destruct Q as [Q1 Q2 Q3 Q4 Q5 Q6]. constructor.
   - intros m mr Hm. exact (Q1 m mr Hm).
   - rewrite AP, NC. change (c_avail_meta_count (s_ctx st2)) with (c_avail_meta_count (s_ctx st)). lia.
@@ -466,7 +468,7 @@ Proof.
     unfold PGSZ. replace ((off + 4096) / 4096) with (off / 4096 + 1) by (rewrite <- (Z.div_add off 1 4096) by lia; f_equal; lia). lia. }
   assert (CK : c_avail_meta_count (s_ctx st3) = 0) by (unfold st3, adv, st2; rewrite !s_ctx_upd_ctx; cbn; rewrite CX; exact HK).
   assert (CS : c_meta_alloc_shift (s_ctx st3) = c_meta_alloc_shift (s_ctx st)) by (unfold st3, adv, st2; rewrite !s_ctx_upd_ctx; cbn; rewrite CX; reflexivity).
-  split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto].
+  split; [| OSSVerify.Common.Lib.AndN.rsplit; auto].
   destruct Q as [Q1 Q2 Q3 Q4 Q5 Q6]. constructor; rewrite ?MS, ?NC, ?AP, ?CK, ?CS.
   - exact Q1.
   - rewrite HK in Q2. lia.
@@ -528,7 +530,7 @@ Proof.
   assert (BP : brk_pages st3 = brk_pages st + 2).
   { rewrite !brk_pages_msum, RG, (msum_regions_insert_fresh _ st rid _ FR). unfold bpF at 1. cbn [fst snd r_kind r_len]. unfold PGSZ. rewrite Z.div_mul by lia. lia. }
   assert (CK : c_avail_meta_count (s_ctx st3) = 0) by (cbn; exact HK).
-  split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto].
+  split; [| OSSVerify.Common.Lib.AndN.rsplit; auto].
   destruct Q as [Q1 Q2 Q3 Q4 Q5 Q6]. constructor; rewrite ?NC, ?AP, ?CK.
   - exact Q1.
   - rewrite HK in Q2. lia.

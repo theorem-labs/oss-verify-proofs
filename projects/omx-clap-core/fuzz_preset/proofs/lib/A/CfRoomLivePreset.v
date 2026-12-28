@@ -3,16 +3,16 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset's non-primary room invariant room_live_cf (lib/Reusable/YGcfRoomLive.v) at
    CfParams_preset (CfParamsPreset.v). PER-UNIT file: the instance half (YGcfRoomLive.v, generic in CfParams) meets
-   the harness half (lib/Spec/PresetLiveSec.v, h-hpreset-7).
+   the harness half (lib/Spec/PresetLiveSec.v, a Theorem Labs lane).
    - room_live_cf_init_preset: room_live_cf at the allocator's initial state.
    - room_live_step_counts: one harness allocator call (rl_call: malloc_cf, free_cf, the realloc tree, realloc(NULL, n))
      keeps room_live_cf, under Wf_cf, qtight and the live-set premises in the form live_sec_state and live_c24_state
      conclude at L := PresetRoom.rs_live (YGcfRoom.room_of_cf S), word for word, so they feed it with no rewriting;
      rs_live_blocks is the bridge to the allocator's live requests map snd (blocks S) (an equality, by definition of
      room_of_cf). live_premises_hold (PresetLiveSec.v) shows those premises are satisfiable.
-   - room_live_np_init_u / room_live_np_step_u / room_live_np_tail_u: h-pre-b1's iface_room_np_init / _step / _tail
+   - room_live_np_init_u / room_live_np_step_u / room_live_np_tail_u: a Theorem Labs lane's iface_room_np_init / _step / _tail
      (PresetCfnA.v section 3b, frozen =) with NP := room_live_cf, bodies unfolded word for
-     word; h-pre-b1 wraps each in one exact. Their names differ from the interface's definitions on purpose.
+     word; a Theorem Labs lane wraps each in one exact. Their names differ from the interface's definitions on purpose.
    The keeps' side conditions are closed by computation at LSEC + DRV = 9,524 and L24 + DRV (+ 1 for a realloc's two
    blocks) = 146,223: 9,524 + QSEC_MAX 4,177 + 3 < 16,000 (the +3 is the call's new entry and RK_realloc's 2 of
    headroom), and 8,192 * (146,223 + 1 + N24Q) + 4 * kUserMapSize <= kFreeArrayOffset (N24Q = 78,594).
@@ -89,7 +89,7 @@ pose proof (PresetLiveSec.cnt_le_len (PresetRoom.in_cls 24) (map snd (blocks S))
 rewrite length_map in A1, A2. rewrite PresetLiveSec.LSEC_value, PresetLiveSec.L24_value. unfold PresetGate.DRV. lia.
 Qed.
 
-(* h-pre-b1's interface (PresetCfnA.v section 3b) at NP := room_live_cf, its bodies unfolded word for word. Here
+(* A Theorem Labs lane's interface (PresetCfnA.v section 3b) at NP := room_live_cf, its bodies unfolded word for word. Here
    CfParams_preset is the only CfParams instance, so Wf_cf, room_live_cf and ROOM_cf_k are at preset's. *)
 #[local] Existing Instance CfParams_preset.
 

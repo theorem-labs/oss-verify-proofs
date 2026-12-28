@@ -8,7 +8,7 @@
    FSH_Fn_reader.v pj_free_spec k, level-indexed k = 0..2 (statement FIXED, not edited here).
    rule 24: the function's released plain proof exists (lib/Prog/pj_free.v); no released ASan-image proof
    of any fs function exists: a Theorem Labs lane, (internal path) (a Theorem Labs lane), ossv proof index v5 built
-   2026-10-28T21:58:24Z, ossv/recipes: every fs function CONFIRMED.
+   2026-10-28T21:58:24Z, a working branch: every fs function CONFIRMED.
    The code (listing 0x83570 .. 0x8371c): prologue (12 saves), `beqz a0` to the epilogue; s0 := v, s4 := the shadow base,
    s2 / s3 / s1 := v + 40 / v + 24 / v + 32, s5 / s9 / s10 their shadow bytes; when n = v->n > 0 the loop i = s8 (s6 = 56 i,
    s7 = 8 i): pj_free (&kids[i]) (0x83608, level k + 1), then fuzz_free (keys[i]) when keys (0x83634); then

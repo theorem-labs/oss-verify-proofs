@@ -139,7 +139,7 @@ Hypothesis RSRC_x : forall W ly S Hp (regs : bvmap 5 word) mem md ch T es fd,
          ((forall e, In e es -> re_fd e <> fd) /\ a0 = w64 0))).
 (* the allocator instance (lib/B/W_kit.v PALib), a Theorem Labs lane's working branch *)
 Hypothesis TL : PALib (PI := PB_fr) B.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (a), (d)): drain's and check_no_loss's room record RP, at RM := the cut's
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (a), (d)): drain's and check_no_loss's room record RP, at RM := the cut's
    NP (the cf instance: rp_RM := fun S _ => room_live_cf S = NP, so RP_NP is iff_refl) *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -334,7 +334,7 @@ Hypothesis LS_drain_step : forall cx t m ly S (S1 : astate) (ly' : alayout) (S' 
   ls3_dpost m j h e' h1 -> ls3_cpost h1 E' H' ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (dr_step m (dr_k' cx m) si h'' j e' c' O' cap' out') ly' S'.
-(* the live counts at the cut leave room for the arm's peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
+(* the live counts at the cut leave room for the arm's peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2):
    a Theorem Labs lane's row fr_LS3cp_cnt_drain (lib/A/ReplyLScnt.v:371 on image A) with its guards,
    over the room record's count fields (at the cf instance they are ReplyCnt's Psec / P24 / Lsec / L24 / Pcls / LPRIM;
    image A's top plugs it with ReplyLScntRP.v's lsc_rp_of_acnt).  Its peak is the row's pk_drain m h j
@@ -406,7 +406,7 @@ Lemma lf_arm_drain_x_check : forall cx Hp t W c,
   INV_A_x B NP G_fr fr_FP PST ARx LSx RINV 2 cx Hp t W c -> SRr segs W c (INV_K_x B NP G_fr fr_FP PST ARx LSx RINV cx Hp t).
 Proof. exact lf_arm_drain_x. Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): lf_arm_drain_xR, the R twin of lf_arm_drain_x, whose statement is the text of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): lf_arm_drain_xR, the R twin of lf_arm_drain_x, whose statement is the text of
    cut_x's Section wR hypothesis ARM_drain_R.  The two re-hiding callees take their R specs (DRAIN_R : dr_spec_xR,
    CNL_R : cnl_spec_xR); the other callees keep the strict Section hypotheses above (relay_source, the mutex entries,
    check_no_loss_read, check_shape_done), lifted inside the stages.  The entry stage moves no world and is lifted by

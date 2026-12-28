@@ -247,7 +247,7 @@ Qed.
 
 (* ================= the end of a live block lies at least 8 bytes below alloc_ceiling ================= *)
 (* (rule 24 lookup 2026-10-28: `git grep 'p + req_size n + 8\|block_end_margin\|chunk_end'` over origin/main,
-   ossv/recipes, ossv/candidates, release/pau-projects-recipes, three working branches: see the report;
+   working branches, three working branches: see the report;
    a primary chunk ends at or below its region's free array, inside ly_space + kSpaceSize; a secondary chunk keeps its
    redzone after the user bytes (YG0a secondary_geometry) *)
 Lemma pg_block_margin : forall ly S (W : world tfibsegs) mx md p n, AR tfibsegs B ly S W mx md ->

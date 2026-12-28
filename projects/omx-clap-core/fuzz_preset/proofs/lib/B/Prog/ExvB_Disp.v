@@ -37,7 +37,7 @@ Lemma exvB_disp : forall {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {RL : 
   forall fx : YK11.FPState, CUT_C1 (fx := fx) B ARx SK n.
 Proof.
 intros rc ci cp RL B ARx SK HYP n CX CN CI.
-(* ex_word: K0's tex_word_specX at B', by h-pre-b3's PROVED walk ex_word_holds_B (
+(* ex_word: K0's tex_word_specX at B', by a Theorem Labs lane's PROVED walk ex_word_holds_B (
    ExwB.v 56c3b5d735d4; Section inputs LAWS, PAL, STRLENm := eh_strlen, BCMPm := eh_bcmp) *)
 pose proof (fun fx : YK11.FPState => ExwB.ex_word_holds_B (fx := fx) B ARx SK
   (eh_laws B ARx SK HYP) (eh_palib B ARx SK HYP) (eh_strlen B ARx SK HYP fx) (eh_bcmp B ARx SK HYP fx)) as EHW.

@@ -118,7 +118,7 @@ Hypothesis SFREE : forall s cid pos, WFx s -> In (cid, pos) (frames s) ->
 Variable MMAX : Z.
 Hypothesis HG_SL : forall a, inG (G_SL B fr_RG) a -> inG G_fr a.
 Hypothesis AZS_s : azs B (rg_s fr_RG) (4 * ASRC).
-(* ---- the room round (image A's exit_x; ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room
+(* ---- the room round (image A's exit_x; a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room
    record RP, whose room invariant is the cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ =>
    room_live_cf S = NP) ---- *)
 Variable RP : roomp.
@@ -140,7 +140,7 @@ Hypothesis XRF_ROM_OUT : rom_out segs B G_fr.
 Hypothesis LS_rf_room : forall cx t m ly S,
   LSx cx t m ly S -> 0 <= t <= OPS_MAX ->
   lx_rf_room MMAX (blocks_bytes S) (lm_c m) [] (lm_mx m) 0 (lm_cap m) (lm_es m).
-(* KF-COUNT F8 (A): the block's meter at X takes lregs_X's t bound and the relay entries' non-empty key
+(* A Theorem Labs lane F8 (A): the block's meter at X takes lregs_X's t bound and the relay entries' non-empty key
    texts (W_bx_rf_x's exit_keys_nonempty, from amodel_at's aentry_ok) *)
 Hypothesis LS_exit_budget : forall cx t m ly S, LSx cx t m ly S ->
   0 <= t <= OPS_MAX ->
@@ -269,7 +269,7 @@ Proof.
   pose proof (lx_sr_cost_nonneg (nth 0 hs None)). pose proof (lx_sr_cost_nonneg (nth 1 hs None)).
   pose proof (lx_sr_cost_nonneg (nth 2 hs None)). pose proof (lx_sr_cost_nonneg (nth 3 hs None)). lia.
 Qed.
-(* the AR file's LS_rf_mok, converted (KF-COUNT F8): LS_exit_budget here takes lregs_X's t bound and the non-empty key
+(* the AR file's LS_rf_mok, converted (a Theorem Labs lane F8): LS_exit_budget here takes lregs_X's t bound and the non-empty key
    texts *)
 Lemma LS_rf_mok_x : forall cx t m ly S,
   LSx cx t m ly S -> 0 <= t <= OPS_MAX ->
@@ -695,7 +695,7 @@ Lemma lx_end_of_ffexit_x : forall cx t m0 ly0 S0 rest C m ev ly2 S2 (W2 : world 
   (* relay_finish's final capacity, from lx_rf_post_site_x through lx_ends_post_x: the cap LS_exit_end is taken at *)
   lm_cap m = gse_cap (lx_rf_run (lm_c m0) [] (lm_mx m0) 0 (lm_cap m0) (lm_es m0)) ->
   (* LS_exit_cap's RINV and lregs_X's t bound at X; the room thread's NP at the reset's state; LS_exit_end's last
-     premise, X's non-empty key texts (KF-COUNT F8) *)
+     premise, X's non-empty key texts (a Theorem Labs lane F8) *)
   RINV cx t m0 -> 0 <= t <= OPS_MAX -> NP S2 ->
   Forall (fun e => Forall (fun x : list byte => x <> []) (gse_keys e)) (lm_es m0) ->
   lx_end_state_x cx W3 (cfg_at segs RA_LLVMF regs3 mem3 md3).
@@ -864,7 +864,7 @@ Lemma lx_tail_x : forall cx t m0 ly0 S0 rest C m A ly S (W : world segs) regs me
   lm_cap m = gse_cap (lx_rf_run (lm_c m0) [] (lm_mx m0) 0 (lm_cap m0) (lm_es m0)) ->
   (* LS_exit_cap's RINV and t bound at X; the room thread's NP and count at the reset's start *)
   RINV cx t m0 -> 0 <= t <= OPS_MAX -> NP S -> cnt_ok_pk RP (fun _ => 0%nat) (ablocks B ly S) ->
-  (* X's non-empty key texts (lx_end_of_ffexit_x's last premise, KF-COUNT F8) *)
+  (* X's non-empty key texts (lx_end_of_ffexit_x's last premise, a Theorem Labs lane F8) *)
   Forall (fun e => Forall (fun x : list byte => x <> []) (gse_keys e)) (lm_es m0) ->
   SRr segs W (cfg_at segs (BASE + AX_done) regs mem md)
     (lf_post_x B MT XN_LIB fr_live_post fr_surv NP G_fr fr_FP PST ARx cx []).
@@ -1052,7 +1052,7 @@ Proof.
 Qed.
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): lf_seg_exit_x_all_xR, the R twin of lf_seg_exit_x_all, concluding cut_x's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): lf_seg_exit_x_all_xR, the R twin of lf_seg_exit_x_all, concluding cut_x's
    SEG_EXIT_R (lf_seg_exit_x_stmt_xR), from the spine's R twin lf_seg_exit_xR over the five R block statements:
    lx_order_xR, lx_ends_xR, lx_reset_xR and lx_ffexit_xR (lib/B/W_bx_order_x.v, W_bx_ends_x.v, W_bx_reset_x.v,
    W_bx_ffexit_x.v) and the premise LXRF_R : W_bx_defs_x.v lx_rf_site_S_xR for the relay_finish site.  The journal lemmas the spine reads are
@@ -1270,7 +1270,7 @@ Lemma lx_end_of_ffexit_xR : forall cx t m0 ly0 S0 rest C m ev ly2 S2 (W2 : world
   (* relay_finish's final capacity, from lx_rf_post_site_x through lx_ends_post_x: the cap LS_exit_end is taken at *)
   lm_cap m = gse_cap (lx_rf_run (lm_c m0) [] (lm_mx m0) 0 (lm_cap m0) (lm_es m0)) ->
   (* LS_exit_cap's RINV and lregs_X's t bound at X; the room thread's NP at the reset's state; LS_exit_end's last
-     premise, X's non-empty key texts (KF-COUNT F8) *)
+     premise, X's non-empty key texts (a Theorem Labs lane F8) *)
   RINV cx t m0 -> 0 <= t <= OPS_MAX -> NP S2 ->
   Forall (fun e => Forall (fun x : list byte => x <> []) (gse_keys e)) (lm_es m0) ->
   lx_end_state_xR cx W3 (cfg_at segs RA_LLVMF regs3 mem3 md3).
@@ -1436,7 +1436,7 @@ Lemma lx_tail_xR : forall cx t m0 ly0 S0 rest C m A ly S (W : world segs) regs m
   lm_cap m = gse_cap (lx_rf_run (lm_c m0) [] (lm_mx m0) 0 (lm_cap m0) (lm_es m0)) ->
   (* LS_exit_cap's RINV and t bound at X; the room thread's NP and count at the reset's start *)
   RINV cx t m0 -> 0 <= t <= OPS_MAX -> NP S -> cnt_ok_pk RP (fun _ => 0%nat) (ablocks B ly S) ->
-  (* X's non-empty key texts (lx_end_of_ffexit_x's last premise, KF-COUNT F8) *)
+  (* X's non-empty key texts (lx_end_of_ffexit_x's last premise, a Theorem Labs lane F8) *)
   Forall (fun e => Forall (fun x : list byte => x <> []) (gse_keys e)) (lm_es m0) ->
   YA0nH.SRrG segs R W (cfg_at segs (BASE + AX_done) regs mem md)
     (lf_post_xR B MT XN_LIB fr_live_post fr_surv NP G_fr fr_FP PST ARx R cx []).

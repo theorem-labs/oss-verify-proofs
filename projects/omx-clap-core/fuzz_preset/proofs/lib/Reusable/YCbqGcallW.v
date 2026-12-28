@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -812,7 +812,7 @@ exists ly2, S2, Hp2, regs2, mem2, md2, k1. split; [exact Hc|]. split; [exact HJ2
 split; [|split; [exact HP | exact HQ]]. intros a Ha Hn. apply HX; [lia | exact Hn].
 Qed.
 
-(* h-verbs-3's call rule (lib/A/VrdArm.v:164-205, there over PRH_Base.fpostW at image A, PST :=
+(* A Theorem Labs lane's call rule (lib/A/VrdArm.v:164-205, there over PRH_Base.fpostW at image A, PST :=
    prh_pst), premise shape kept: the caller's journal is already in window form, so the callee's window top
    sp0 + o + e1 is the caller's sp0 (o + e1 = 0); the callee's text needs no fwin_x; its footprint takes YCbqG.v's
    first three disjuncts; the callee's journal is dropped from the conclusion. It is aj_call_xW_sp at e1 := - o. *)
@@ -887,7 +887,7 @@ split; [exact HFZ|]. split; [exact HFK|]. rewrite Hsp' in HJ1.
 split; [| split; [exact HJ1 | split; [exact HP | exact HQ]]].
 change own with ([] ++ own). eapply (ajournal_x_subR segs B PST ARx LAWS segs_low R Rt); [exact HJ | exact HJ1 | zlia | zlia | exact HF].
 Qed.
-(* WalkH6's caller-window float call rule, offered by h-walk-identity (
+(* WalkH6's caller-window float call rule, offered by a Theorem Labs lane (
     lib/A/Prog/S8aCallW.v, blob 53f2aabd579, there named aj_call_xWF; donor WalkH6 78f9b475ee95,
    the internal file kit-aj_call_xF.patch), statement and proof verbatim under the name aj_call_xWF_d. The callee's journal runs at
    (STK1 + d) (sp_c + d), d bytes above its entry sp, inside the caller's frame (o + d <= 0). It is NOT a corollary

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -16,7 +18,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import PropExec Shape
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import MState Mem Cells Frame Step Arr.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yc Require Import SpinAlg Ledger Hull Restrict EvtAcct.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Ym Require Import Asanljo Asan12c Asanqj4.
@@ -358,25 +360,25 @@ Section Transport.
     { destruct H as [(u & li & Hl & <- & <-)|Hq].
       - destruct (wfV A W) as (V1 & _). (first [ pose proof ((V1 u li Hl)) as dR_45; dand3 dR_45 as N U C | pose proof (V1 u li Hl) as (N & U & C) ]). cbv zeta in C.
         destruct (li_chunk li) as [[c k]|[mb n0]].
-        + (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range (li_n li) ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; assumption.
-        + (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact Hin| exact N2].
+        + (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range (li_n li) ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Common.Lib.AndN.rsplit; try lia; assumption.
+        + (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Common.Lib.AndN.rsplit; [exact Hin| exact N2].
       - (first [ pose proof ((wfQ A W)) as dR_48; dand3 dR_48 as Q1 Q2 _ | destruct (wfQ A W) as (Q1 & Q2 & _) ]).
         assert (WE : wf_qentry_ (a_reg A) (a_sec A) (QE ch n)).
         { unfold q_entries in Hq. apply in_flat_map in Hq as (b & Hb & Heb). apply in_app_iff in Hb as [Hb|Hb];
           [pose proof (proj1 (Forall_forall _ _) Q1 b Hb) as WB| pose proof (proj1 (Forall_forall _ _) Q2 b Hb) as WB];
           (first [ dand3 WB as _ _ WB | destruct WB as (_ & _ & WB) ]); exact (proj1 (Forall_forall _ _) WB _ Heb). }
         destruct WE as (N & C). cbn [qe_chunk qe_n] in *. destruct ch as [[c k]|[mb n0]].
-        + (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range n ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; assumption.
-        + (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact Hin| exact N2]. }
+        + (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range n ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Common.Lib.AndN.rsplit; try lia; assumption.
+        + (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Common.Lib.AndN.rsplit; [exact Hin| exact N2]. }
     destruct ch as [[c k]|[mb n0]].
     - (first [ dand4 CL as CR Hk Hn Hc | destruct CL as (CR & Hk & Hn & Hc) ]). (first [ pose proof ((primary_layout (a_sb A) c k n CR Hn Hc)) as dR_53; dand5 dR_53 as L1 L2 L3 L5 L4 | pose proof (primary_layout (a_sb A) c k n CR Hn Hc) as (L1 & L2 & L3 & L5 & L4) ]).
       (first [ pose proof ((carved_chunk_bounds A c k W CR Hk)) as dR_54; dand3 dR_54 as B1 B2 _ | pose proof (carved_chunk_bounds A c k W CR Hk) as (B1 & B2 & _) ]). pose proof (region_piece_bounds A c W CR) as RB. cbv zeta in *.
       cbn [chunk_lo chunk_hi alloc_beg user_of] in *. unfold kHighMemBeg, kRegionSize, kSpaceSize, kFreeArrayOffset in *.
-      split; [apply mapped_T; [lia| right; lia| lia| exact M]|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      split; [apply mapped_T; [lia| right; lia| lia| exact M]|]. OSSVerify.Common.Lib.AndN.rsplit; lia.
     - (first [ dand3 CL as Hin Hn -> | destruct CL as (Hin & Hn & ->) ]). (first [ pose proof ((secondary_layout mb n Hn)) as dR_56; dand7 dR_56 as S1 S2 S3 S4 S5 S6 S7 | pose proof (secondary_layout mb n Hn) as (S1 & S2 & S3 & S4 & S5 & S6 & S7) ]).
       (first [ pose proof ((sec_chunk_bounds A _ W Hin)) as dR_57; dand5 dR_57 as _ _ B3 B4 B5 | pose proof (sec_chunk_bounds A _ W Hin) as (_ & _ & B3 & B4 & B5) ]). cbn [cs_map cs_n chunk_lo chunk_hi user_of] in *.
       apply app_facts in B3. pose proof (needed_size_ge n). rewrite needed_size2_secondary in B5 by lia. pose proof (rounded_size_ge n).
-      unfold kMaxPrimaryUser, kPageSize, kSecondaryHeaderSize in *. split; [apply mapped_T; [lia| right; lia| lia| exact M]|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      unfold kMaxPrimaryUser, kPageSize, kSecondaryHeaderSize in *. split; [apply mapped_T; [lia| right; lia| lia| exact M]|]. OSSVerify.Common.Lib.AndN.rsplit; lia.
   Qed.
 
   Lemma live_T : live_repr_ LPA (a_sb A) (a_livemap A) v'.
@@ -660,11 +662,11 @@ Proof.
         pose proof (frame_facts A m md ff f AI Hf) as FF. cbv zeta in FF. destruct FF as (K & _).
         pose proof (ff_pos_range (a_fhint A (ff_class f)) (ff_class f) (ff_age f) K) as PR.
         unfold F in E. destruct (fflag_addr_inj _ _ _ _ _ Hk K Hpos PR E) as [EK EP].
-        apply NO. exists ff, f. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact Hin| exact Hf| congruence| rewrite EK; symmetry; exact EP]. }
+        apply NO. exists ff, f. OSSVerify.Common.Lib.AndN.rsplit; [exact Hin| exact Hf| congruence| rewrite EK; symmetry; exact EP]. }
       exists b. split; [eapply u8_at_agree; [exact U8| exact EQ]|].
       destruct CASES as [[-> (ff & f & Hf & Hc & Hp)]|[-> NSL]].
       + left. split; [reflexivity|]. exists ff, f. split; [|split; assumption].
-        unfold g. rewrite del_all_notin; [exact Hf|]. intros Hin. apply NO. exists ff, f. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+        unfold g. rewrite del_all_notin; [exact Hf|]. intros Hin. apply NO. exists ff, f. OSSVerify.Common.Lib.AndN.rsplit; assumption.
       + right. split; [reflexivity|]. ((first [ intro dR_108; dex2 dR_108 as ff f; dand3 dR_108 as Hg Hc Hp | intro dR_108; dand5 dR_108 as ff f Hg Hc Hp | intros (ff & f & Hg & Hc & Hp) ])). apply NSL. exists ff, f. split; [exact (proj1 (SUB ff f Hg))| split; assumption]. }
   pose proof (same_but_materialized_frame md md' SBM) as SF. (first [ dand18 SF as _ VMM _ _ _ _ _ _ _ _ _ _ _ _ _ _ HALT _ | destruct SF as (_ & VMM & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HALT & _) ]).
   constructor.

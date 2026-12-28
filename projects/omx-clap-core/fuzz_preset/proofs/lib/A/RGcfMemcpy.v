@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10-31: field round 3 part 3c (the record's rw_memcpy no longer states the overlay
    normal form): the at_mem_cf conjunct and its proof (MN2) removed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the copy routine REAL(memcpy) (musl
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the copy routine REAL(memcpy) (musl
    memcpy 0x9b2b4, Reallocate's `jalr a3` target through the RELRO cell 0xa2038 -> 0xa3e88): rw_memcpy_A is
    YGcfReallocCompose.wrap_realloc_walk_cf's field rw_memcpy at segs := tfibsegs, ci := CfImg_A: ReallocG.amemcpy_realizes
    at cf_pc_memcpy. The run is A/AE3c.v's tfib_memcpy on the visible memory (the destination is writable, so not

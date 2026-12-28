@@ -280,7 +280,7 @@ Qed.
 Section pot.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
-(* the meter (KF-COUNT): a Variable, implicit, so the arm rules' callers keep their argument lists (it is read off
+(* the meter (a Theorem Labs lane): a Variable, implicit, so the arm rules' callers keep their argument lists (it is read off
    their mo_le arguments).  The rules below never read it: ReplyLS3cArms.v's twins sit at ameter_triv, where the
    mo_le premise is True, so they get I. *)
 Context {MT : ameter_ops}.

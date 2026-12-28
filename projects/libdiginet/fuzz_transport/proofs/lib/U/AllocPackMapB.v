@@ -6,17 +6,23 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/AllocPack3Cf.v, with its module paths and module names changed; 93 of its 137 lines of code are new or changed and 337 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocPackMapB.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 7 other modules in place of removed files with the same code; AllocBound and 43 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO04.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO16 YL01 YK1j YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocSI AllocGS AllocFree AllocMalloc AllocRealloc.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocSlots.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocMallocPath AllocFreePath AllocBound.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocPack AllocPackRoom AllocPackFree AllocReallocOK.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocPackMalloc.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02
+  YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO04.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO16.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK1j YO10 YO0s YO0u YO15 YN03 YN2b.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocSI AllocGS AllocFree AllocMalloc AllocRealloc.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB
+  AllocSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocMallocPath AllocFreePath AllocBound.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocPack AllocPackRoom AllocPackFree AllocReallocOK.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocPackMalloc.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract AllocCut AllocForm.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocPackGSF.
 Import ListNotations.

@@ -8,7 +8,7 @@
    row lemmas into one record).
 
    PresetUnitFactsB B bundles, as fields uf_<row name>, every image / start-up row of the layer's unit-hypothesis table
-   (the internal file CF-UNIT-HYPS.md Table 1 and Table 4) that is proved at this image, each field's statement the row lemma's
+   (the internal working note, not in this delivery, Table 1 and Table 4) that is proved at this image, each field's statement the row lemma's
    own statement (the layer text at reply's instances AImg_cgif, AGImg_cgif, AImgS_cgif, DImg_cgif, CfImg_B).
    preset_unit_facts_B gives the record for every B with the image's symbol facts (TfibSyms B), each field closed by
    `exact` from its row lemma (lib/B/ReplyImg_*.v and lib/B/PresetImgRowsB.v at lane W's head).  The record

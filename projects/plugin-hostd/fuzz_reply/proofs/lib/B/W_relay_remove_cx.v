@@ -13,7 +13,7 @@
      (own = []).  s5 .. s11 are never written and so kept in their registers.
    - The wake test is a TAIL CALL: 0x843e8 `j wake` after the epilogue; wake's contract is lib/B/W_wake_c.v wk_spec
      (WAKE below).  fd < 0 returns at 0x842b8 without the lock and without wake.
-   - UBSan traps (`unimp` at 0x843ec; 14 trap edges, TRAPS-ALL.md (sha256 c90982171c9b; internal record)): in the scan, the pointer-overflow
+   - UBSan traps (`unimp` at 0x843ec; 14 trap edges, a working note, not in this delivery (sha256 c90982171c9b; internal record)): in the scan, the pointer-overflow
      check of g_src + 56k (0x84270 `bltu a0,a1`), the null-consistency xor (0x8427c), and the one-time flags a3 =
      (G0 <> 0) and a4 = (G0 <> 0 && G0 mod 8 = 0) computed at 0x8425c-0x84268 (0x84280 `beqz a4`); in MATCH, the same
      checks for each reload of g_src + 56i (0x84300 .. 0x84340), the int32 decrement of g_nsrc (0x84384) and the
@@ -196,7 +196,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 (* no read-only image byte is owned by the runtime: rom_view survives the calls (W_journal_x.v ajournal_gx_rom_view_x) *)
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs;
    image B meets it at wake's return (W_wake_c_x.v wk_post_x's seat fact S' = set_fs f S) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.

@@ -150,7 +150,7 @@ ARx ly S Hp W mem md -> In (b, n) (ablocks B ly S) -> In b Hp ->
 block_shadow (aview segs (w_H W) mem) SHADOW_OFF (b + hl0) (req_size n - hl0) /\
 (hl0 < req_size n -> shadow_hull_vis (aview segs (w_H W) mem) (b + hl0) (req_size n - hl0)).
 (* FIELD 15: a block's TAIL GRANULE is present - the bytes from its end to the end of that 8-byte granule, which a
-   granule-wise string scan reads after a NUL near the end (h-hpreset-7's text, verbatim but over ARx). Separate
+   granule-wise string scan reads after a NUL near the end (a Theorem Labs lane's text, verbatim but over ARx). Separate
    from field 14. *)
 Definition ARx_blocks_tail_law : Prop :=
 forall ly S Hp W mem md p n a,

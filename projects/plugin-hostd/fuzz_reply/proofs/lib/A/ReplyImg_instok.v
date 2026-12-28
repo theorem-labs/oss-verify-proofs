@@ -14,7 +14,7 @@
 
    The cf texts:
    - Hit, YGcfInstHit.v:170-171 (a working branch; :161, the text a Theorem Labs lane's
-     CF-UNIT-HYPS.md:49 (sha256 77b3f94c95d2; internal record) names in place of the Hit layer's earlier HIOK, `IOK inst -> ag_inst_ok inst`), in
+     working note, not in this delivery (sha256 77b3f94c95d2; internal record) names in place of the Hit layer's earlier HIOK, `IOK inst -> ag_inst_ok inst`), in
      `Section h. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {IM : AImg}
      {AG : AGImg}. ... Section b. Variable B : asyms.`:
        (* the binary's allocator object is in AGImg's instance window *)

@@ -5,7 +5,7 @@
 (* lib/B DGg2.v (the mid arm's walk at image B) at round 3 part 3, over DIfaceRh.DIface_rh: the Hypothesis IF and its field names
    (the di_ prefix renamed to DIfaceRh.dih_), and the call of DGg1.to_enq -> DGg1Rh.to_enq, only.  The walk reads no
    drain or Recycle field; every script is DGg2's.
-   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (CfF2a's
+   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (a Theorem Labs lane's
    YGcfInstFree.diface_rh_cf): a DIface_rh -> DIface projection cannot exist, and a released DIface at drain_body_cf would
    claim the released drain, which a real recycle breaks.
    rule 24: no function proved (kind: restatement of an already proved walk over a weaker interface record). *)

@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 4213 of its 4307 lines of code are new or changed and 684 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* On the Step-1 contract texts (the re-hiding move): the walk sits at the world relation
-   R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (the contract note, the internal file WLE-CONTRACT.md): the
+   R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (the contract note, the internal working note, not in this delivery): the
    journals AJ / AJW are ajournal_xR / ajournal_xwR at R, every segment statement is YA0nH.SRr' SEGS RZ_cf, and the
    crossed callees meet the Kit's call rules at R: pj_set's text (SRr' with fpostWmR at wle') by crt102rw_postW0R,
    pj_write's (fpostFm) and parse_noting's (fpostFbm) as they stand, pj_string's plain text (SRr, fpostWm) by

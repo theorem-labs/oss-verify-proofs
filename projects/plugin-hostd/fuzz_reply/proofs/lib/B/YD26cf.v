@@ -225,7 +225,7 @@ Hypothesis ML : model_laws_cf (as_universe B).
 Hypothesis MSITE : malloc_site_tfa B.
 (* field round 3 (Part A): the image fact behind the RELRO bytes' keep (B/YD1vcf.v relro_ok) *)
 Hypothesis RO : relro_ok.
-(* KF-COUNT #7: the run count (B/YD1vcf.v NS) and its malloc step, at the text of B/CfRBridgeRulesB.v nsec_malloc_cf
+(* A Theorem Labs lane #7: the run count (B/YD1vcf.v NS) and its malloc step, at the text of B/CfRBridgeRulesB.v nsec_malloc_cf
    with NS for nsec_cf: the input buffer's malloc(65536) from init_state adds at most 1 *)
 Variable NS : astate -> Z.
 Hypothesis nsec_malloc_cf : forall n tr s,

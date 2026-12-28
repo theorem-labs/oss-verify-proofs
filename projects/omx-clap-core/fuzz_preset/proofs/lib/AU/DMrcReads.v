@@ -12,7 +12,7 @@
    secondary one) reads far more than that: the layout, the chunk's header words, the region-info word, the thread
    stats, the shadow's presence and the runner's seed, which cgif takes from ARm (YFfr.FH_ok, YFf4).  Over an opaque
    [ARXr] those are FIELDS: the slice proves [rc_reads -> rchunk_ok_t] (DMrc.v), and the cf instance discharges
-   [rc_reads] at ARXr_cf / DRq_cf (CfF2b); at cgif they are YFfr.FH_ok / YFf3 / YFf4.
+   [rc_reads] at ARXr_cf / DRq_cf (a Theorem Labs lane); at cgif they are YFfr.FH_ok / YFf3 / YFf4.
    SHAPE (a Theorem Labs lane 00:20Z, as H3's F12): a CUT-READ field (what the walk reads at the call), a STEP-TRANSPORT field
    (the relation after the walk's own writes: MEQ outside the window, the written values, presence on the window, the
    image's constant cells still holding (review RevRcReads F1), with the side facts), and MODEL-ONLY fields (the recycle invariant and the owned / user sets along the model's

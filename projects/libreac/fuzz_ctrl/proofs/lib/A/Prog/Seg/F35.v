@@ -8,7 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F35 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x82888-0x82898, inside the row_of_block loop
-   (plan-asan section 2 row F35, call BCMP@0x82898).
+   (a working note, not in this delivery, section 2 row F35, call BCMP@0x82898).
    v1.9.0: moved onto a Theorem Labs lane's v1.9 cut bundle (a working branch, 2026-10-28); the commit messages name the
    builds that check it and the FACTS sha of each.
 

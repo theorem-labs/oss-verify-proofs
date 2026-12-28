@@ -4,7 +4,7 @@
    form of the cgif walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites), lib/A/AC8b.v (a loop over
    concrete cut states) and lib/A/ACfj.v (segments joined at cut points).
    REUSE (rule 24): proof-index send_line (2026-10-29T14:19Z) finds only the released UBSan proofs lib/U/Prog/
-   send_line*.v (another image) and does not cover lib/B; git grep over origin/cold/* finds two donors and no lib/B
+   send_line*.v (another image) and does not cover lib/B; git grep over working branches finds two donors and no lib/B
    W_send_line* or pb_send_line (checker line `R24BSendLine: CONFIRM`).  Ported here, STRUCTURE only (no theorem
    crosses either framework):
    - image A, new framework: a working branch lib/A/W_send_line_cx.v / _entry.v / _loop.v /
@@ -224,7 +224,7 @@ SRr SEGS WL (mkCfg (mkst regsL (Z_to_bv 64 (BASE + A_sl_loop)) memL (seg_rom SEG
 Definition sl_loop_stmt_x : Prop := forall (n : nat), sl_loop_at_x n.
 (* W_send_line_cx.v:389 sl_entry_stmt: the entry over the loop gives W_contract_x.v's sl_spec_x *)
 Definition sl_entry_stmt_x : Prop := sl_loop_stmt_x -> sl_spec_x B PST ARx MT RP MMAX RG A_send_lineP.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>_x
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>_x
    with the journal ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, sl_post_x / sl_spec_x -> their R
    twins (W_send_line_xR.v, R right after ARx), every carrier or walk it names -> its R twin, and the walk on
    W_journal_x.v's G chain (RUNG / RUNTOG, W_kit_x.v's paj_run_tok_xR / paj_run_to_tok_xR, W_kit.v's paj_branch_xR

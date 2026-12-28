@@ -1,6 +1,6 @@
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): the segment statements of its walk, one MF_<cut>_stmt per cut of
-   the G2 walk owner's guide/MF-CUTS-A.md (sha256 8761669a9b3d) section 2, in the form of plugin-hostd/fuzz_command's
-   lib/A/Prog/check_reply_m.v (AWALK-FORM.md 2.9): a bundle of the contract's
+   the G2 walk owner's working note, not in this delivery (sha256 8761669a9b3d) section 2, in the form of plugin-hostd/fuzz_command's
+   lib/A/Prog/check_reply_m.v (a working note, not in this delivery, 2.9): a bundle of the contract's
    variables (mfv), the entry facts (mf_cx), the post (MF_POST), a mid-walk invariant (mf_core, mf_cells), the
    registers at a program point (mf_regs_at and each cut's own), and the configuration at BASE + pc realizing the
    post (mf_at). Statement text and the logic that chains the segments (no instruction is executed here). Lane
@@ -36,7 +36,7 @@
    the partial steps mh_find / mk_disp are restated word for word from the plain / image-B owner's lib/Prog/mfu_facts.v:228-271
     (build-independent; that file is not in this tree), as is mk_kv (mf_cuts.v:168-170).
 
-   THE CUTS (A pc; listing offset = AF_m_file + (pc - 0x85ebc); the entries into each, MF-CUTS-A.md section 2):
+   THE CUTS (A pc; listing offset = AF_m_file + (pc - 0x85ebc); the entries into each, a working note, not in this delivery, section 2):
      ENTRY  0x85ebc (+0x000)  the call
      HEAD   0x860d0 (+0x214)  0x860cc (the set-up), 0x86d10 (the tail's `bnez`)
      LONG   0x86110 (+0x254)  0x8610c (`bge a1,a0`, a1 = 511, not taken)
@@ -48,11 +48,11 @@
      HFIND  0x86abc (+0xc00)  0x86ab8 (`bgeu s4,a0`, a0 = 16, not taken)
      KKNOCK 0x86b20 (+0xc64)  0x86950 (ieq "ignore" = 0)
      KDONE  0x86cd0 (+0xe14)  every K path (0x867b4, 0x86938, 0x868b4, 0x86ccc, 0x86a40): m_key's common end, the
-                              ASan-only cut MF-CUTS-A.md section 5 item 2 recommends
+                              ASan-only cut a working note, not in this delivery, section 5 item 2 recommends
      TAIL   0x86cf8 (+0xe3c)  0x861f4, 0x862a4, 0x86be0, 0x86c80, 0x86cf4
      EXIT   0x86e70 (+0xfb4)  0x86060 (empty text), 0x86d14 (the tail, *p = 0)
 
-   PLACEMENTS (MF-CUTS-A.md 2.1): s1 = (sp0 - 288) & -32 (mf_s1); every frame cell is s1-relative: 24 &kept_knock[0]
+   PLACEMENTS (a working note, not in this delivery, 2.1): s1 = (sp0 - 288) & -32 (mf_s1); every frame cell is s1-relative: 24 &kept_knock[0]
    = c + 0x238c, 32 c + 0x2004, 40 c + 0x23ac, 48 c + 0x23b0, 56 shadow(c + 0x23b0), 64 &c->reading = c + 0x23b4,
    72 shadow(WORDS), 80 WORDS, 88 c + 0x2000, 104 FAKE, 112 FB, 120 shadow(FB), 128 c, 136 cur, 152 the low buffer
    FB + 32, and 144 the next line's address from 0x862b8 on (HDR, KEY, HFIND, the K cuts, KDONE); shadow(x) =
@@ -256,7 +256,7 @@ val_mem SEGS (mrestrict (w_H Wc) memc) (mf_s1 (mv_sp v) + 112) 8 (frame_addr lyc
 sa_mconf (rdW Wc memc) (mv_c v) mcc /\ sa_addr (rdW Wc memc) (mv_c v) seg_spec.SEG_M_SIZE /\
 sa_tail (rdW Wc memc) (mv_c v + seg_spec.SEG_M_SIZE - 1).
 
-(* the spill slots the set-up 0x86064-0x860cc completes (MF-CUTS-A.md 2.1), with cur in 136(s1) *)
+(* the spill slots the set-up 0x86064-0x860cc completes (a working note, not in this delivery, 2.1), with cur in 136(s1) *)
 Definition mf_cells (v : mfv) (lyc : alayout) (pos : Z) (memc : word -> option byte) (Wc : world SEGS)
 (cur : option nat) : Prop :=
 val_mem SEGS (mrestrict (w_H Wc) memc) (mf_s1 (mv_sp v) + 24) 8 (mv_c v + seg_spec.MC_KNOCK) /\
@@ -471,7 +471,7 @@ End d.
 
 (* ============================ the segments and how they chain ============================ *)
 (* Each cut at every FP state (a cut is reached at the FP state the last snprintf call returned), and one
-   S_MF_<piece> per segment of MF-CUTS-A.md section 4: `<its exit cuts> -> <its entry cut>`. The pieces' code and
+   S_MF_<piece> per segment of a working note, not in this delivery, section 4: `<its exit cuts> -> <its entry cut>`. The pieces' code and
    callees are listed there (S_MF_ENTRY 141 instructions, FRONT 113, LONGP 40, HDRA 142, HDRB 113, KEYA 146,
    KROLE 130, KMOD 76, KIGNP 100, KKNOCKP 43, KDONE 10, TAIL 13, EXIT 57). *)
 Section g. Context {rc : YM05.RunCeil}.

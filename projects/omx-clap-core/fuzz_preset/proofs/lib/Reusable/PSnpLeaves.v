@@ -21,7 +21,7 @@
    YGcallx.v original VERBATIM (the _mR forms are proved by it), under its own name for the walks that apply it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallMxmn.v, with its module names changed; 186 of its 224 lines of code are new or changed and 2291 lines of the source are left out. *)
 (* Theorem Labs, 2026-10: the LEAF CONTRACTS of fuzz_preset's snprintf chain, over the engine's generic ARx with the
-   ghost list Hp fixed (route (a), c-omx-hpreset 10:51Z), written out in full next to the four roots so that the
+   ghost list Hp fixed (route (a), a Theorem Labs lane 10:51Z), written out in full next to the four roots so that the
    re-pin and the leaf proofs (P2 / P3) see exactly what they must discharge. Each text is checked equal (by
    conversion) to the name the roots take it under.
    The chain, at preset image A (lib/A/PSnpSnp, PSnpSvsni, PSnpSvsn, PSnpSvfi):
@@ -44,12 +44,12 @@
    with ecall_preU segs B .. U .. -> ecall_pre_x segs B ARx .. Hp .., ARU segs B .. U .. -> ARx .. Hp .. and
    U : list (Z * Z) -> Hp : list Z, nothing else. '+ 8' in this file: rdword / slot / cell word ranges (address ranges);
    no presence form. No image numeral. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's destination slack (origin/cold/port-fm-rtprintf-param, the
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
    final text): top_snprintf's 'amem_range d (sn_len (n - 1) T + 8)' replaces 'amem_range d
    (sn_len (n - 1) T)'; link_vsn / link_vsni carry 'amem_range d (sn_len (n - 1) T + 8)' after the 2^47 slot bound;
    leaf_vfprintf (L3, musl vfprintf) carries GXA (5) 'amem_range s0 (sn_len n0 T + 8)' after GXA (4). leaf_pcommon and
    leaf_memset are unchanged. Each '+ 8' is an address-range fact (amem_range), not a presence form. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b): preset's caller K0's put_string crosses the region in the m-form, so every contract pays `memnorm segs mem -> memnorm segs mem'`): each of the six texts' posts ends in `(YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem')`, last, as the engine's YGcallSnp.asnprintf_realizes_xrom; leaf_memset is now the engine's YGcallMxmn.aintrin_realizes_xm at OSet (which ends in that keep), discharged at preset A / B by c-libc-stdio RowsSet's prow_memset_icpt_xm_A_lit / _B_lit (lib/A|AU/PRowSet.v, at __wrap_memset: 0x523dc (A') / 0x524c8 (B') on the #102 pins, (A') / (B'), carried by int102; 0x52348 / 0x523cc on the old pins). *)
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b): preset's caller K0's put_string crosses the region in the m-form, so every contract pays `memnorm segs mem -> memnorm segs mem'`): each of the six texts' posts ends in `(YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem')`, last, as the engine's YGcallSnp.asnprintf_realizes_xrom; leaf_memset is now the engine's YGcallMxmn.aintrin_realizes_xm at OSet (which ends in that keep), discharged at preset A / B by a Theorem Labs lane RowsSet's prow_memset_icpt_xm_A_lit / _B_lit (lib/A|AU/PRowSet.v, at __wrap_memset: 0x523dc (A') / 0x524c8 (B') on the #102 pins, (A') / (B'), carried by int102; 0x52348 / 0x523cc on the old pins). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.

@@ -10,7 +10,7 @@
    rule 24: proves no function (kind: segment lemma). The function is parse_string B (lane BParseString); its reuse
    search is the record file r24-index.txt (sha256 e7c12b08eeb1; internal record) (checker CONFIRM; donor none;
    templates T1 the released plain / UBSan walks, T2 the OLD image-B walk, T3 WalkS4's image-A cut layer).
-   GENERIC-P FORM (the internal file GP-BRIEF.md, a Theorem Labs lane 12:18Z / 12:22Z): base (a working branch;
+   GENERIC-P FORM (the internal working note, not in this delivery, a Theorem Labs lane 12:18Z / 12:22Z): base (a working branch;
    PS_Gen ba0681112ea5, PSB_Base 73bed5b3d393, YSRrMemnorm a1c1ece77b14, YAkMemnorm 96c72061b4d4). Reason: an SRr post is
    OPAQUE once Qed, so an end-state invariant must be in the segment's statement. psb_dec_step_holdsP is over an
    abstract P with srr_inv_laws segs P only (the stretch makes no kit call, so no srr_inv_call / srr_inv_mn); every
@@ -410,14 +410,14 @@ Variable SK : YI16.sink_head.
 #[local] Notation ps_dec_rel := (ps_dec_rel (L := B_prog_listing) (PA := PSB_PAImg)).
 #[local] Notation ps_saved := (ps_saved (PI := PSB_PrhImg) (L := B_prog_listing) (PA := PSB_PAImg)).
 
-(* ---- the Section hypotheses (the internal file STRETCH-BRIEF.md) ---- *)
+(* ---- the Section hypotheses (the internal working note, not in this delivery) ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
 (* The kit's ONE spelling of the head width (PRH_Base.v:233-241), discharged by a Theorem Labs lane's preset_head_wide at
    CfParams_preset (lib/A/CfParamsPreset.v:103): the harness head is at least one shadow granule wide *)
 Hypothesis HW : prh_head_wide.
 
-(* ---- THE GENERIC INVARIANT (the internal file GP-BRIEF.md; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
+(* ---- THE GENERIC INVARIANT (the internal working note, not in this delivery; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
    its run laws PLAW (srr_inv_laws, YC80x.v 14f84f225e8f); the stretch makes no call, so no srr_inv_call. The top
    (BParseString's) instantiates P once per record as PS_Gen's ps_mn D. ---- *)
 Section pdcP.
@@ -2447,7 +2447,7 @@ Qed.
 
 End pdcP.
 
-(* ---- THE STRETCH AT A GENERIC INVARIANT P (the internal file GP-BRIEF.md): the old premises at psb_seg_*P P, the conclusion
+(* ---- THE STRETCH AT A GENERIC INVARIANT P (the internal working note, not in this delivery): the old premises at psb_seg_*P P, the conclusion
    psb_dec_stepP P; srr_inv_laws only (no call) ---- *)
 Theorem psb_dec_step_holdsP : forall CTX CW (P : (word -> option byte) -> Prop),
   srr_inv_laws segs P ->

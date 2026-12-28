@@ -1,9 +1,9 @@
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMH_Base.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* fm program part, statement base: fm.asan addresses, the per-function stack/event/live constants, the user-poison
    wrappers over the donor's afn_pre / apost_base, C-string premises, fm's static allocation counters (fuzz/alloc.c).
-   Definitions only. Design: port-fm design/HARNESS.md. *)
+   Definitions only. Design: a Theorem Labs lane design/HARNESS.md. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Base.v *)
-(* Modified by Theorem Labs, 2026-10 (h-decbox-a4, G9 row P8-A-base): fuzz_disco.asan's SUBSET of fm's file, the names
+(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, G9 row P8-A-base): fuzz_disco.asan's SUBSET of fm's file, the names
    the G9 snprintf route reads (g9/P0/pieces/P8-A-base.md): PC_snprintf, FM_GOT_canary, FM_canary, ecall_pre_k,
    ecall_preU_k, cstr, cstr_ok, bytes_at, rom_viewN, rom_viewO. Each kept Definition is fm's text; module paths changed;
    the three addresses are fuzz_disco.asan's, keyed by symbol + offset (g9/P0/numerals.tsv, FMH_Base.v rows 51 / 62 /

@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 142 of its 184 lines of code are new or changed and 472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* On the Step-1 contract texts (the re-hiding move): cb7k_call at the wle' contract
-   (the internal file WLE-CONTRACT.md), as Crt102Kit.crt102rw_call_ch: the journals at R := YA0nH.wle' SEGS
+   (the internal working note, not in this delivery), as Crt102Kit.crt102rw_call_ch: the journals at R := YA0nH.wle' SEGS
    YGcfRehidePost.RZ_cf (notations AJ / AJW), the callee's text in SRr' with apost_base_xFR at R (PRH_Base's fpostF;
    a plain text by Crt102Kit.crt102rw_lift_xF / crt102rw_lift_x), the walk in YA0nH.SRr' SEGS RZ_cf; the rule
    YCbqGwild.aj_call_xbFR at R under YSRrG.SRr'_bind / SRr'_mono. Names and binder lists unchanged. *)

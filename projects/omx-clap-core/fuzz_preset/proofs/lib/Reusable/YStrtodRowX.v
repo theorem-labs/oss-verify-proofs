@@ -4,12 +4,12 @@
 (* Theorem Labs, 2026-10: the musl strtod CALL-SITE ROW over YCbqG.v's ajournal_x, GENERIC over the allocator
    invariant ARx (Section Variables segs B ARx) and over the image (strtod_img: the constants of one image's
    lib/{A,B}/Prog/strtod_c.v). No image numeral, no lib/A or lib/B import.
-   1. strtod_contract_g: lib/{A,B}/Prog/strtod_x.v strtod_contract_x (h-verbs-1, cold/h-verbs-1-preset-strtodB) with
+   1. strtod_contract_g: lib/{A,B}/Prog/strtod_x.v strtod_contract_x (a Theorem Labs lane, a working branch) with
       the entry address pc, the image constants and the model sm as parameters; the instance files prove it by
       `exact strtod_x_holds`.
    2. astrtod_realizes_x: the call-site text in FCiface.v's ecall_pre_x form, the one text agreed for the stand-ins of
-      h-rw-pre-7 (lib/B/Prog/ExvB_Stmt.v:90, origin/cold/h-rw-pre-7-b-ex_value), h-w6u-pre (lib/A/Prog/S8aNumCut.v:68,
-      origin/cold/h-hpreset-7-walk-S8a-number) and h-verbs-3 (lib/A/VrdNum.v H_strtod, origin/cold/h-verbs-3-vnum):
+      a Theorem Labs lane (lib/B/Prog/ExvB_Stmt.v:90, a working branch), a Theorem Labs lane (lib/A/Prog/S8aNumCut.v:68,
+      a working branch) and a Theorem Labs lane (lib/A/VrdNum.v H_strtod, a working branch):
       ExvB's text, its end cell stated by properties, with S8a's s + len + 1 <= 2 ^ 62 and presence growth, and the
       facts strtod_x_holds needs that no stand-in states (the caller's stack bounds of YCbq.v astk_ok and
       strtod_site_x). astrtod_realizes_x_of proves it from the callee in strtod_x_holds's form.
@@ -18,10 +18,10 @@
       byte of one of its entry frames (YCbqG.v wr_fp_frame); ajournal_x_after_write_x is YCbqG.v
       ajournal_x_after_write with those and the errno cell in the write set.
    aj_memnorm (lib.Lib.Mem.mem_inv /\ MemNorm.task_mem) is a HYPOTHESIS, not an AR_laws_x field: no ARx instance can
-   discharge it today (h-mani-a8, ARcf owner, 2026-10-29: no cf file states it). Two pieces are missing, and the WORLD
+   discharge it today (a Theorem Labs lane, ARcf owner, 2026-10-29: no cf file states it). Two pieces are missing, and the WORLD
    layer owns them, not the allocator instance: (1) a start-up fact, that the loader state satisfies aj_memnorm; (2) a
    step lemma, that each store through wview into a writable segment preserves it. With both, an instance proves it
-   and the three walks that carry it (ExValueB eh_memnorm, PValueB, h-w6u-pre's S8a) drop the hypothesis.
+   and the three walks that carry it (ExValueB eh_memnorm, PValueB, a Theorem Labs lane's S8a) drop the hypothesis.
    Both posts give aj_memnorm back, so a caller keeps it across strtod: astrtod_realizes_x's last conjunct
    (aj_memnorm mem -> aj_memnorm mem') and aj_strtod_row's last conjunct aj_memnorm mem2. The keep is proved from the
    run: strtod_contract_g's post states mem_inv /\ task_mem at the end memory, and strtod_x_holds proves it. *)

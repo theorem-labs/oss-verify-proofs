@@ -9,8 +9,8 @@
    lib/B/FSH_Fn_alloc.v's specs, the image-free realloc model lib/A/FSH_ReallocModelG.v and contract
    lib/A/FSupoisonReallocG.v through lib/B/FSH_ReallocModel.v / lib/B/FSupoisonRealloc.v (a Theorem Labs lane:
    FS_AREALLOC_BU at FS_AREALLOC_PC_B 0x530e8 / FS_AREALLOC_IPC_B 0x53620). No lib/A image file is Required.
-   proves function fuzz_realloc (B 0x82bc4) (reuse search: proof-index on main / ossv/recipes
-   / ossv/candidates / release/pau-projects-recipes, by address on those four refs, and on named
+   proves function fuzz_realloc (B 0x82bc4) (reuse search: proof-index on main / working branches,
+   by address on those four refs, and on named
    lane branches / `proof-index fuzz_realloc`, `git grep -i -e <addr>`, `git grep -E '^(Theorem|Lemma)
    .*fuzz_realloc_spec'`; B 0x82bc4: 0 hits, CONFIRM). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
@@ -150,7 +150,7 @@ Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 
 (* an element found in m ++ [y] that is not y sits inside m. Port-from: cgif_rgb_fuzzer lib/YC07.v split_snoc
-   (origin/ossv/recipes), statement and proof verbatim. *)
+   (a working branch), statement and proof verbatim. *)
 Lemma split_snoc : forall {X} (l1 l2 m : list X) x y, l1 ++ x :: l2 = m ++ [y] -> x <> y ->
   exists l2', l2 = l2' ++ [y] /\ m = l1 ++ x :: l2'.
 Proof.

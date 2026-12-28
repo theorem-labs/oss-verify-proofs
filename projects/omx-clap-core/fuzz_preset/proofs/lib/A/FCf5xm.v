@@ -2,7 +2,7 @@
    YGcallMxmn.aset_shadow_realizes_xm (= FCiface.aset_shadow_realizes_x plus the last post conjunct
    `MN.memnorm segs mem -> MN.memnorm segs mem'`, MN = YAkMemnorm) at any ARx with FCiface.fs_iface, with the premises
    of FCf5.set_shadow_f5_contract_x. It is the walk generalised over a memory predicate (FCf5.set_shadow_gen_x_P) at
-   Pm := YAkMemnorm.memnorm tfibsegs, h-hpreset-7's route for FCm0s / FCm1s (2026-10-29). The walk changes memory in two
+   Pm := YAkMemnorm.memnorm tfibsegs, a Theorem Labs lane's route for FCm0s / FCm1s (2026-10-29). The walk changes memory in two
    ways only, and each has its own hypothesis:
    - the stub's runner phase (FCf5.f5_phase, SRr_run_gen): the frame-step hypothesis, paid by
      YGcallMxmn.memnorm_frame_of (as the stack_malloc walks pay theirs);

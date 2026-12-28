@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/EnqGbase.v (B2's final arms, taken by path at F1; file sha256 21597ef008ab) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs lane walk lanes; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs lane walk lanes; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the room / hit / miss
    arms as called from QuarantineChunk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x36094).
    Reuse search: `proof-index Enqueue QuarantineBatch QuarantineCache Put` 2026-10-29T23:07:48Z, exit 3,
@@ -18,7 +18,7 @@
    - the image side: the segment list [segs], Enqueue's entry [A_ENQ], and, per arm, the walk's post [ARET*] and
      the walk's window [WIN*].
    So this file and the three arms name NO image and NO model.  An instance proves each field once: cgif_file's is
-   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (CfF1's YGcfInstEnq.v), and a
+   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (a Theorem Labs lane's YGcfInstEnq.v), and a
    unit that relocates the walk gives its own [ARET*] / [WIN*] without touching the arms.
 
    What stays here, and is therefore proved ONCE for every instance and every image:
@@ -83,7 +83,7 @@ Variable B : asyms.
 
 (* ---- The model. ---- *)
 (* [EPRE] is opaque: the cf instance's premise drops cgif's budget, [refill_reg] and the [rroom] half of
-   [qloosem] (CfF1, 2026-10-29 23:5xZ), and no arm below reads them. *)
+   [qloosem] (a Theorem Labs lane, 2026-10-29 23:5xZ), and no arm below reads them. *)
 Variable ARX : Z -> alayout -> astate -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable AOX : alayout -> astate -> Z -> Prop.
 Variable EPRE : Z -> alayout -> astate -> world segs -> bvmap 5 word -> (word -> option byte) -> Model -> chunk -> Prop.

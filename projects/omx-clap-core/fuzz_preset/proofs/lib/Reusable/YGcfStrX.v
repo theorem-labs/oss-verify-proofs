@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetX, c-libc-stdio lane): c-libc-stdio's strlen and strcmp contracts over the
+(* Theorem Labs, 2026-10-29 (PresetX, a Theorem Labs lane): a Theorem Labs lane's strlen and strcmp contracts over the
    second allocator instance IMPLY the generic call-site texts at ARx := ARcf, and the lifts of those texts to
    ARcf /\ xs_placed_cf. rule 24: no function is proved here; these are implications between existing statements,
    and neither side is edited.
@@ -9,8 +9,8 @@
    OURS (the premises): lib/Reusable/YGcfStr.v:
    strcmp_res, str_meet, amem_range8, astrcmp_realizes_cf, astrlen_realizes_cf. Since
    astrcmp_realizes_cf takes the per-call `rom_view segs W mem` (as astrlen_realizes_cf does); theirs takes it too.
-   THEIRS (the conclusions): c-omx-alloc's YGcallMx.v texts, which carry amem_range8
-    (c-omx-alloc's choice (a), 01:56Z; BUILT AGAINST its head):
+   THEIRS (the conclusions): a Theorem Labs lane's YGcallMx.v texts, which carry amem_range8
+    (a Theorem Labs lane's choice (a), 01:56Z; BUILT AGAINST its head):
    astrlen_realizes_x, astrcmp_realizes_x, astrlen_realizes_x_conj, astrcmp_realizes_x_conj.
    Until 04:3xZ they came from a marked stand-in, YGcallMx8.v, a verbatim copy of YGcallMx.v with
    amem_range -> amem_range8. The swap changed only the Require line below, and the stand-in is deleted.

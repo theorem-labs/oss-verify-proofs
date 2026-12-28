@@ -464,7 +464,7 @@ Proof.
   exact (sl_addr_keep mem mem' [(AC.aspZ regs - K, AC.aspZ regs)] p n HAD MU HAW).
 Qed.
 
-(* The WIP callee contract (plan-asan 8.1), a Section Hypothesis as the brief prescribes (as F13). *)
+(* The WIP callee contract (a working note, not in this delivery, 8.1), a Section Hypothesis as the brief prescribes (as F13). *)
 Hypothesis HFRAG : reac_ctrl_identity_fragment_contract.
 
 Lemma p7_evt :

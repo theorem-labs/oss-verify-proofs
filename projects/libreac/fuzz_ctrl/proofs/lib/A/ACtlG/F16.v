@@ -8,7 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F16.v -- GLUE for stage seg_F16 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
-   (lib/A/ACtl.v (at head lib/A/ACtl.v:791-792) (an earlier version, blob a3c6b7b35017, not in this delivery)).  Written by a Theorem Labs lane (claimed in FREE-PIECES.md (a working note, not in this delivery); block owner another lane);
+   (lib/A/ACtl.v (at head lib/A/ACtl.v:791-792) (an earlier version, blob a3c6b7b35017, not in this delivery)).  Written by a Theorem Labs lane (claimed in a working note, not in this delivery; block owner another lane);
    single writer.  rule 24: no function proved.  proves no function
    (kind: segment lemma).
    Pattern: glue-pattern.md (a working note, not in this delivery) (G1-G5, memory-writing run, callee inside,
@@ -24,7 +24,7 @@
    of reac_identity_ingest at 0x82298, whose return is the exit cut 0x8229c.
 
    REUSE (rule 24, the three-clause search), proof-index glue_seg_F16 f16_evt_F f16_loop_F seg_F16, index v5 built
-   2026-10-29T06:12:16Z from main ossv/recipes ossv/candidates
+   2026-10-29T06:12:16Z from main working branches
    (a hub release branch), lemma index 05:45:38Z over 10861 working branches:
      glue_seg_F16: 0 named, 0 by address, 0 related, 0 released, 0 in the delivered package, 0 unreleased working-branch hits.
      f16_evt_F / f16_loop_F: 0 released; UNRELEASED only lib/A/Prog/Seg/F16F.v:495 / :92 (a Theorem Labs lane's re-run, on

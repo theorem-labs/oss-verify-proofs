@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -21,10 +23,10 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -33,12 +35,12 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac hot2_mid := match goal with H : context [Z.modulo _ _] |- _ => idtac | H : context [Z.div _ _] |- _ => idtac end;
   (repeat match goal with H : context [Z.modulo _ _] |- _ => clear H | H : context [Z.div _ _] |- _ => clear H end); Zify.zify; xlia zchecker.
-Local Ltac lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dl_first | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= first [ OSSVerify.Common.Lib.Dieta54.dl_first | OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -80,7 +82,7 @@ Context {Clg : Ceiling}.
   #[using="NR A"] Lemma ref_k : max_count c = 2 * k /\ 1 <= k <= 8 /\ Z.shiftr (max_count c) 1 = k /\ 2 <= max_count c <= 16.
   Proof.
     (first [ pose proof ((max_count_range _ ref_CR)) as dR_1; dand3 dR_1 as M1 M2 M3 | pose proof (max_count_range _ ref_CR) as (M1 & M2 & M3) ]). rewrite Z.shiftr_div_pow2 by lia. change (2^1) with 2.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    OSSVerify.Common.Lib.AndN.rsplit; lia.
   Qed.
   #[using="W ENOUGH NR AI md m DR Clg"] Lemma ref_kidx : In kidx fr /\ 0 <= kidx < carved_count A c /\ nth_error fr (length fr - 1) = Some kidx /\ fr <> [].
   Proof.
@@ -105,7 +107,7 @@ Context {Clg : Ceiling}.
                  region_info_addr sb c = ri + 128 * c /\ free_array_beg sb c = free_array_of sb c.
   Proof.
     (first [ pose proof ((sb_facts A W)) as dR_7; dand5 dR_7 as _ SBM HB6 RSB SCE | pose proof (sb_facts A W) as (_ & SBM & HB6 & RSB & SCE) ]). unfold a_ri, p_ri, a_sb in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (unfold kSpaceSize, kHighMemBeg in *; lia).
+    OSSVerify.Common.Lib.AndN.rsplit; try (unfold kSpaceSize, kHighMemBeg in *; lia).
     all: try (apply (mod0_down _ 0x10000 128); [exists 512; reflexivity|]; unfold kSpaceSize; rewrite <- Zplus_mod_idemp_l, SBM; reflexivity).
     all: try (apply (mod0_down _ 0x10000 4096); [exists 16; reflexivity| exact SBM]).
     all: unfold region_info_addr, kRegionInfoSize, free_array_beg, free_array_of, region_beg, kRegionSize, kFreeArrayOffset, kSpaceSize in *; lia.
@@ -143,7 +145,7 @@ Context {Clg : Ceiling}.
     set (e := p_thr P + 208 + 80 * c). replace (p_thr (a_pl A) + (208 + 80 * c)) with e in * by (subst e P; lia).
     exists (words4 jb 16). split; [apply words4_length|].
     apply ro_rw.
-    - split; [cbn -[words4 u32s]; rewrite ?u32s_length, ?words4_length; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact I | reflexivity | lia]|].
+    - split; [cbn -[words4 u32s]; rewrite ?u32s_length, ?words4_length; OSSVerify.Common.Lib.AndN.rsplit; first [exact I | reflexivity | lia]|].
       cbn [cells_bytes cbytes]. rewrite app_nil_r.
       apply bytes_at_app. split; [rewrite Z.add_0_r in Hcnt; exact Hcnt|]. rewrite length_le4.
       apply bytes_at_app. split; [replace (e + Z.of_nat 4) with (e + 4) by lia; exact Hmax|]. rewrite length_le4.
@@ -241,7 +243,7 @@ Context {Clg : Ceiling}.
     pose proof (Z_div_mod_eq_full (rz_size n) 8). pose proof (mod0_down (rz_size n) 16 8 ltac:(exists 2; reflexivity) (rz_size_mod16 n)).
     unfold chunk_addr, region_beg, kCompactPtrScale, kRegionSize, kSpaceSize, kFreeArrayOffset, kHighMemBeg in *.
     change (2^32)%Z with 4294967296%Z in *. change (2^37)%Z with 137438953472%Z in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia; try assumption.
   Qed.
   Let RM : mapped v (region_beg (a_sb A) c) (rg_mapped_user (a_reg A c)).
   Proof. (first [ dand14 free_geom as _ _ _ _ _ _ _ _ _ _ _ _ CR _ | destruct free_geom as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & CR & _) ]). pose proof (ar_regions _ _ _ _ _ (ai_repr _ _ _ _ _ _ _ AI) c CR) as R. unfold region_repr_ in R. cbv zeta in R. tauto. Qed.

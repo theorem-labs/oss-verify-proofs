@@ -1,19 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 8 section lemmas; a duplicate tactic
+   deleted (one copy is kept in asan_agrees_alloc_forced_only/Spec/KStep.v). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 6 comments are reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad MSafe STree Malloc KInv KStep PState KLink KEv Relim.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Ltac splits := repeat (lazymatch goal with |- _ /\ _ => split | |- _ => fail end).
 
-
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition LIM : Z := 2^34.
 Definition CORR : Z := 2^35.
 Definition ABASE : Z := 3 * 2^44.
@@ -309,8 +323,8 @@ Proof. intros m m' (F & _ & S & _). unfold m_fds, m_fs. rewrite F, S. auto. Qed.
 Lemma listNN_eqb_refl : forall l, listNN_eqb l l = true.
 Proof. intros l. apply listNN_eqb_eq. reflexivity. Qed.
 
-(** A [brk] answer that is not a refusal is a node step; since the forced-only port a refusal is one only
-    where it is forced ([nstep_brk_intro_forced]). *)
+(** A [brk] answer that is not a refusal is a node step. A refusal is one only where it is forced:
+    [nstep_brk_intro_forced]. *)
 Lemma nstep_brk_intro : forall req mo r,
   let h := m_vmmaps mo in
   brk_r_ok mo (Z_to_bv 64 req) r = true ->
@@ -373,7 +387,7 @@ Proof.
   2:{ pose proof (Z_div_mod_eq_full req 4096). pose proof (Z_div_mod_eq_full (req+4096-1) 4096). pose proof (Z.mod_pos_bound (req+4096-1) 4096). nia. }
   replace (b <? req) with true by (symmetry; apply Z.ltb_lt; lia).
   rewrite (proj2 (Z.leb_le _ _) Hc). subst b. rewrite Z_to_bv_bv_unsigned, Hrf. cbn [andb].
-  (* the brk budget charges the PAGE growth brk_grow_bytes (Sys/Mm/Mmap.v l.372-378);
+  (* the brk budget charges the PAGE growth brk_grow_bytes (Sys/Mm/Mmap.v);
      both breaks are page-aligned here, so it is the byte growth again. *)
   assert (Hgb : brk_grow_bytes h (Z_to_bv 64 req) = req - bv_unsigned (vm_brk h)).
   { unfold brk_grow_bytes. rewrite unsigned_lit by lia. unfold page_round_up_Z. rewrite page_size_eq.
@@ -395,8 +409,8 @@ Lemma nstep_mmap_ok_intro : forall len prot mo a,
   0 < a -> a mod 4096 = 0 -> a + n <= alloc_top h ->
   region_free (vm_reserved h ++ vm_maps h) (Z_to_bv 64 a) (Z_to_bv 64 n) = true ->
   vm_backing_used mo + n <= vm_limit h ->
-  (* (statement change): at an anonymous NULL-hint mmap grants exactly Linux's
-     placement (Checks/Sys/Mm/Mmap.v l.111, linux_place_is); a free aligned address that is not it is no grant. *)
+  (* An anonymous NULL-hint mmap grants exactly Linux's placement (linux_place_is, which check_mmap in
+     Checks/Sys/Mm/Mmap.v asks for); a free aligned address that is not it is no grant. *)
   LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.linux_place_is h (kb_thp (m_kernel mo)) (Z_to_bv 64 0) n
     (Z_to_bv 64 a) = true ->
   nstep (NMmap 0 len prot MAPF) mo
@@ -456,7 +470,7 @@ Lemma check_mmap_fixed_gate : forall eff,
       else CheckReject
   | _ => CheckReject
   end.
-Proof.
+Proof using a mo Ha Hc Hal Hrf Hmc. ltac2:(PinC.pin_clear [@a; @mo; @Ha; @Hc; @Hal; @Hrf; @Hmc; @h; @nw; @aw]).
   intros eff Herr. pose proof (alloc_top_lt h) as HT. unfold two_pow_64 in HT. unfold check_mmap.
   change (negb (mmap_off_aligned_b (Z_to_bv 64 0))) with false. change (negb (mmap_anon_b (Z_to_bv 64 MAPFX))) with false.
   change (w_is0 nw) with false.
@@ -475,7 +489,7 @@ Proof.
 Qed.
 
 Lemma errno_in_mmap_aw : errno_ret_in mmap_errnos aw = false.
-Proof.
+Proof using a mo Ha Hc. ltac2:(PinC.pin_clear [@a; @mo; @Ha; @Hc; @h; @aw]).
   pose proof (alloc_top_lt h) as HT. unfold two_pow_64 in HT.
   destruct (errno_ret_in mmap_errnos aw) eqn:E; [|reflexivity]. apply errno_ret_in_true in E as (e & He & E).
   cbn in He. destruct He as [<-|[]]. apply (f_equal bv_unsigned) in E. subst aw. rewrite unsigned_lit in E by (unfold PGSZ in *; lia).
@@ -485,15 +499,16 @@ Qed.
 Lemma nstep_fixed_done_intro :
   nstep (NMmap a PGSZ PROT_NONE MAPFX) mo (mkEffectU aw [] [] [(aw, nw)] [] [])
         (with_mmap_replacement (Z_to_bv 64 MAPFX) aw nw (with_vmmaps fixed_done_h mo)) [].
-Proof.
+Proof using a mo Ha Hc Hal Hrf Hmc. ltac2:(PinC.pin_clear [@a; @mo; @Ha; @Hc; @Hal; @Hrf; @Hmc; @aw; @nw]).
   apply nstep_mmap_iff. split; [split; [reflexivity|] | apply spurious_refusal_not_refusal; exact errno_in_mmap_aw].
   fold aw nw. rewrite check_mmap_fixed_gate by exact errno_in_mmap_aw.
   rewrite bv_eqb_refl, listNN_eqb_refl. reflexivity.
 Qed.
 Lemma m_vmmaps_fixed_done : m_vmmaps (with_mmap_replacement (Z_to_bv 64 MAPFX) aw nw (with_vmmaps fixed_done_h mo)) = fixed_done_h.
-Proof. rewrite with_mmap_replacement_plain by reflexivity. rewrite m_vmmaps_vm_forget_range. apply m_vmmaps_with_vmmaps. Qed.
+Proof using a mo. ltac2:(PinC.pin_clear [@a; @mo]). rewrite with_mmap_replacement_plain by reflexivity. rewrite
+  m_vmmaps_vm_forget_range. apply m_vmmaps_with_vmmaps. Qed.
 Lemma vm_only_fixed_done : vm_only mo (with_mmap_replacement (Z_to_bv 64 MAPFX) aw nw (with_vmmaps fixed_done_h mo)).
-Proof.
+Proof using a mo. ltac2:(PinC.pin_clear [@a; @mo]).
   apply (vm_only_trans _ (with_vmmaps fixed_done_h mo)); [apply vm_only_with_vmmaps; reflexivity|]. apply vm_only_replacement_off. reflexivity.
 Qed.
 End Fixed.
@@ -506,10 +521,9 @@ Lemma nstep_munmap_intro : forall a len mo,
   let h := m_vmmaps mo in let n := mmap_len len in let aw := Z_to_bv 64 a in let nw := Z_to_bv 64 n in
   0 <= a -> a mod 4096 = 0 -> 0 < len -> a + n <= TASK_SIZE ->
   map_has (vm_maps h) aw nw = true ->
-  (* In linux-process-semantics, the kept arm now returns [mmap_fixed_destroyed_next], whose
-     [vm_maps] field is [maps_subtract] over the request rather than the removal
-     of the whole entry.  [munmap_h] states the [map_remove] form, so the caller
-     has to supply the apartness that makes the two agree. *)
+  (* The kept arm of linux-process-semantics' munmap returns [mmap_fixed_destroyed_next], whose [vm_maps] field is
+     [maps_subtract] over the request. [munmap_h] states the [map_remove] form, so the caller has to supply the
+     apartness that makes the two agree. *)
   (forall e, In e (vm_maps h) -> e <> (aw, nw) ->
      (bv_unsigned (fst e) + bv_unsigned (snd e) <= bv_unsigned aw
       \/ bv_unsigned aw + bv_unsigned nw <= bv_unsigned (fst e))%Z
@@ -519,8 +533,8 @@ Lemma nstep_munmap_intro : forall a len mo,
 Proof.
   intros a len mo h n aw nw Ha Hal Hlen Hb Hhas Hapart. pose proof (mmap_len_ge len Hlen) as Hn. fold n in Hn. pose proof TASK_SIZE_val as TS.
   assert (Unw : bv_unsigned nw = n) by (subst nw; apply unsigned_lit; lia).
-  (* 215 is in the alloc family now, and the injected ENOMEM arm answers
-     first; the 0-return exact unmap is not a refusal, so it is not spurious under this lineage's forced-only kit. *)
+  (* 215 is in the alloc family, and the injected ENOMEM arm answers first; the 0-return exact unmap is not a refusal,
+     so it is not spurious. *)
   apply nstep_munmap_iff. split.
   2:{ intros (_ & Href & _). revert Href. cbn [eff_ret]. vm_compute. intros Href. discriminate Href. }
   unfold check_munmap. fold aw h.
@@ -548,8 +562,8 @@ Hypothesis Hb : a + PGSZ < 2^64.
 Hypothesis Hal : a mod 4096 = 0.
 Hypothesis Hcn : map_contains (vm_noaccess h) aw nw = true.
 Hypothesis Hcm : map_contains (vm_maps h) aw nw = true.
-(* (statement change of the section's lemmas): linux-process-semantics' check_mprotect answers unmodeled
-   for a range meeting the vDSO pair (Checks/Sys/Mm/Mprotect.v l.32-37); the gate holds past that test. *)
+(* linux-process-semantics' check_mprotect answers unmodeled for a range meeting the vDSO pair
+   (Checks/Sys/Mm/Mprotect.v); the gate holds past that test. *)
 Hypothesis Hvd : region_free (vdso_reserved (m_kernel mo) (vdso_top h)) aw nw = true.
 
 Lemma check_mprotect_gate : forall eff,
@@ -563,7 +577,8 @@ Lemma check_mprotect_gate : forall eff,
       else CheckReject
   | _ => CheckReject
   end.
-Proof.
+Proof using a mo Ha Hb Hal Hcn Hcm Hvd. ltac2:(PinC.pin_clear [@a; @mo; @Ha; @Hb; @Hal; @Hcn; @Hcm; @Hvd; @aw; @nw;
+  @h]).
   intros eff. unfold check_mprotect.
   change (mprotect_grows_conflict_b (Z_to_bv 64 PROT_RW)) with false. change (mprotect_modeled_b (Z_to_bv 64 PROT_RW)) with true.
   assert (Ua : bv_unsigned aw = a) by (subst aw; apply unsigned_lit; unfold PGSZ in *; lia). rewrite Ua, page_size_eq, Hal.
@@ -577,7 +592,7 @@ Lemma nstep_mprotect_ok_intro :
   vm_live_bytes h <= vm_limit h -> minv mo ->
   nstep (NMprotect a PGSZ PROT_RW) mo (mkEffectU (Z_to_bv 64 0) [] [(aw, nw)] [] [] [])
         (mprotect_model_next mo aw nw) [].
-Proof.
+Proof using a mo Ha Hb Hal Hcn Hcm Hvd. ltac2:(PinC.pin_clear [@a; @mo; @Ha; @Hb; @Hal; @Hcn; @Hcm; @Hvd; @aw; @nw]).
   intros Hl Hmi. apply nstep_mprotect_iff. split; [| apply spurious_refusal_not_refusal; reflexivity].
   fold aw nw. rewrite check_mprotect_gate.
   assert (Herr : errno_ret_in mprotect_errnos (Z_to_bv 64 0) = false) by reflexivity.
@@ -593,7 +608,7 @@ Qed.
 Lemma m_vmmaps_mprotect_next : m_vmmaps (mprotect_model_next mo aw nw) =
   mkVmMapsFull (vm_reserved h) (vm_maps h) (maps_subtract (vm_noaccess h) a (a + PGSZ))
                (vm_start_brk h) (vm_brk h) (vm_limit h) (vm_mmap_base h) (vm_init_sp h).
-Proof.
+Proof using a mo Ha Hb. ltac2:(PinC.pin_clear [@a; @mo; @Ha; @Hb; @h; @nw]).
   unfold mprotect_model_next. rewrite m_vmmaps_with_vmmaps. fold h.
   rewrite (unsigned_lit a) by (unfold PGSZ in *; lia). subst nw. rewrite (unsigned_lit PGSZ) by (unfold PGSZ; lia). reflexivity.
 Qed.

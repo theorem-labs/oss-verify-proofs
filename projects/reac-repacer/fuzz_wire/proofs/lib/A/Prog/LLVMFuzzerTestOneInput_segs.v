@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs: the interface of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v (the context record, a state predicate per cut point, one statement per segment, the composition by SRr_bind / SRr_mono and the srealizes entry of cgif's lib/A/ACfh.v): the cut points, the registers and the frame are fuzz_uci.asan's, the slot is the core's lib/A/ACfn.v tfib_lib_contract_x_all, and the loop of five turns is composed by an induction on the turn. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v, with its module paths and addresses changed; 156 of its 269 lines of code are new or changed and 89 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: in the form of projects/reac-repacer/fuzz_wire/proofs/lib/B/Prog/LLVMFuzzerTestOneInput_segs.v for reac-repacer/fuzz_wire's image A: the image modules of lib/A, the cut points and the code of fuzz_wire.asan, and the cost of the image-A statement, which charges the two blocks at their size and check_copy at its length; every offset measured on fuzz_wire.asan. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_segs: the INTERFACE of the image-A walk of fuzz_wire.asan's LLVMFuzzerTestOneInput
    (0x7fe58, lib/A/Prog/WirePList.v AF_LLVMFuzzerTestOneInput; the statement wire_llvmf_holds_stmt of
    lib/A/Prog/LLVMFuzzerTestOneInput_cg.v). It holds no stepping:
@@ -47,8 +49,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require check_forward_cg
   check_meter_cg check_counter_cg check_width_cg check_read_cg check_copy_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
-Module YI16 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI16.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module YI16 := OSSVerify.Common.Reusable.YI16.
 Module ZTS := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.ZTraceSpec.
 Module PFWD := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_forward_cg.
 Module PRET := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_ret_cg.

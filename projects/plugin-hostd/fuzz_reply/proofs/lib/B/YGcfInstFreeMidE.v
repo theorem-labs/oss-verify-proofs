@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch): the generic cf layer's Deallocate interface, the call-site
    bridge of Put's QuarantineCache::Enqueue (YGcfInstEnq.enq_bridge_cf) at the layer's walk relation, over
    YGcfInstFreeMid's model and memory sides (its sections 0 / m).  rule 24: no function proved (kind:
@@ -26,14 +27,14 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG02cf YG0ncf YG0dcf YG0scf YG0qcf YG03cf YG08cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfTok YG03dcf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.DGif0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfRmodel YGcfMallocCompose YGcfInstBase YGcfInstFreeView.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreePost YGcfInstFreeModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfBatch.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreeMid.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot CLenq YFfl YGcfDIface YGcfInstEnq YGcfInstDrainR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot A.CLenq B.YFfl B.YGcfDIface B.YGcfInstEnq B.YGcfInstDrainR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YAkMemnorm.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMspec.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.DMspec.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstFree.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

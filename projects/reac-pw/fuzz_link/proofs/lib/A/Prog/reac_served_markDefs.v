@@ -1,6 +1,6 @@
 (* reac_served_mark (fuzz_link.asan 0x895a8, listing offset AF_reac_served_mark = 0x73dc, 1596 bytes) on image A:
    the cuts between the files of its walk, in the style of lib/A/Prog/reac_link_alias_writeDefs.v and
-   libreac/fuzz_pcap's lib/A/Prog/PcapSourceOpenPh.v (origin/ossv/recipes). The contract is
+   libreac/fuzz_pcap's lib/A/Prog/PcapSourceOpenPh.v (a working branch). The contract is
    lib/A/Prog/reac_served_mark_c.v `reac_served_mark_acontract` (`aleaf_fx` over the caller's journal `ajournal_gx`).
 
    The code's shape (listing (internal path) (internal record, sha256 5943815fc488)):

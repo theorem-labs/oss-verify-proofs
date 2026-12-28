@@ -72,7 +72,7 @@ Definition LF4_Bx : sv := SOff 21 0.
 Definition LF4_SH : list shent := [mkSHE 32 0 1].
 
 (* ---- the facts that refute the two UBSan guards (B5's classes, lib/B/FMTrapB.v at a working branch;
-   FM-B-TRAPS.md rows 54, 55), each in a cleared context ---- *)
+   a working note, not in this delivery, rows 54, 55), each in a cleared context ---- *)
 (* 0x80ae8 `bltu (not t), tn, 0x80ba0`, class K2 (fmt_not_ltu_not): t + tn < 2^64 *)
 Lemma s4_g1 : forall E p n vp vn, ew E p = Z_to_bv 64 vp -> ew E n = Z_to_bv 64 vn -> 0 <= vp -> 0 <= vn ->
   vp + vn <= 2 ^ 47 - 16 -> U E (SOff p 0) + U E (SOff n 0) < 2 ^ 64.

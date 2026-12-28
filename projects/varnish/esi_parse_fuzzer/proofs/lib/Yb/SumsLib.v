@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -35,7 +37,7 @@ Fixpoint code_at (segs : list Segment) (base : word) (off : Z) (ws : list (bv 32
 (* [comment removed for export] *)
 Ltac code_at_vm :=
   cbn [code_at Z.add Pos.add Pos.succ];
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit;
+  OSSVerify.Common.Lib.AndN.rsplit;
   lazymatch goal with
   | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
   end.
@@ -121,7 +123,7 @@ Ltac condz :=
   first [apply Z.eqb_eq | apply Z.eqb_neq | apply Z.ltb_lt | apply Z.ltb_ge]; unorm; lia.
 
 (* [comment removed for export] *)
-Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try reflexivity; try (f_equal; lia).
+Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try reflexivity; try (f_equal; lia).
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)

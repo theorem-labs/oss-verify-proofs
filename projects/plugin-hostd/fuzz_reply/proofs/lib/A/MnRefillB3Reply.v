@@ -1,5 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MnRefillB3Cgif.v (cf refill round 3; file sha256 94efbdcb8a75) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
-(* Theorem Labs, 2026-10-30 (lane W, ReallocPrimary.CfW; a Theorem Labs lane cf layer, refill half 1 at cgif's image).
+(* Theorem Labs, 2026-10-30 (lane W, a Theorem Labs lane; a Theorem Labs lane cf layer, refill half 1 at cgif's image).
    rule 24: no function proved (kind: composition: the B3 entry with a Theorem Labs lane's class-full report arm).
 
    HALF 1 of the cf refill walk at cgif's image, complete: MnRefillB3Topcf.refill_B3_entry_cf_of_parts at

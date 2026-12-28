@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: removed the Require of F_memcpy, F_memset and Stdio_kit, which it does not use;
+   lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires). Addresses of
+   this build written as names of its symbol module, Symbols.Plain, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -9,20 +12,24 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import F_fmt_fp_lib.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_memset F_memcpy F_printf_iface Stdio_kit StdioFiles.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_printf_iface StdioFiles.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Notation mem := (word -> option byte).
 
 Definition stderr_wfile0 (m : mem) : Prop :=
   exists (flags mode : word) (e wend : Z) (tail : list byte),
-    rw_cells psegs m RSTDERR (file_cells flags wend e e F_STDIO_WRITE 0x501d0 0 2 mode 0xffffffff tail)
+    rw_cells psegs m RSTDERR (file_cells flags wend e e F_STDIO_WRITE Symbols.Plain.Sec.s_bss_p30820 0 2 mode 0xffffffff
+      tail)
     /\ Z.land (bv_unsigned flags) 40 = 0
-    /\ (wend = 0 \/ (wend = 0x501d0 /\ e = 0x501d0))
+    /\ (wend = 0 \/ (wend = Symbols.Plain.Sec.s_bss_p30820 /\ e = Symbols.Plain.Sec.s_bss_p30820))
     /\ 0 <= e < 2^63.
 
 Lemma stderr_wfile0_wfile : forall m, stderr_wfile0 m -> stderr_wfile m.
@@ -62,7 +69,7 @@ Section Fwrite.
       implM psegs (stderr_fwrite s : M St unit) st
             (fwrite_diag_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo canary m st)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x17df0) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s_fwrite_unlocked) fc None m (seg_rom psegs)).
   Definition fwrite_1n_stmt : Prop :=
     forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
            (F : bvmap 5 word) (fc : bv 32) (m : mem) (st : St) (lo : Z) (canary : word) (s : list Z),
@@ -78,7 +85,7 @@ Section Fwrite.
       implM psegs (stderr_fwrite s : M St unit) st
             (fwrite_diag_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo canary m st)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x17df0) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s_fwrite_unlocked) fc None m (seg_rom psegs)).
 End Fwrite.
 
 Definition FPUTS_DEPTH : Z := 272.
@@ -99,5 +106,5 @@ Section Fputs.
       implM psegs (stderr_fputs s : M St unit) st
             (fwrite_diag_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo canary m st)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x17d9c) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s___fwritex_pe4) fc None m (seg_rom psegs)).
 End Fputs.

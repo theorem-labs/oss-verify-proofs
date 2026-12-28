@@ -2,15 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMcdR.v (CacheDealloc walk (H3 DMcd* + FG*N, a Theorem Labs lane's DMcdGWb / DMcdGW); file sha256 0e41a3a4f172) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 3 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B1 slice H3 of ReallocPrimary's Theorem Labs lane walk lanes; brief
-   a Theorem Labs lane's B-WALK-LANES.md (sha256 68c13c734927; internal record), interface DMwalkIF.v, frozen): the READ FIELDS of
+(* Theorem Labs, 2026-10-30 (lane B1 slice H3 of a Theorem Labs lane's walk lanes; brief
+   a Theorem Labs lane's working note, not in this delivery (sha256 68c13c734927; internal record), interface DMwalkIF.v, frozen): the READ FIELDS of
    the CacheDealloc walk (SizeClassAllocator64LocalCache::Deallocate, 0x34234) over an OPAQUE cut relation [ARXr].
    rule 24: no function proved here (kind: field statements; the lane's reuse search is LOOKUP-B1-drain.txt (sha256 c6e48b676fd5; internal record),
    `proof-index MergeBatches Recycle QuarantineCallback_Recycle Drain` 2026-10-29T23:07:48Z exit 0, B1LookupCheck
    CONFIRM).
 
    [cd_reads] is what the walk reads of the machine through [ARXr] beyond DMwalkIF.v's heads, and what it needs to
-   re-establish [ARXr] after the step.  Only the cf instance discharges it (CfF2b: rd_grow / rd_growT / rd_step are its
+   re-establish [ARXr] after the step.  Only the cf instance discharges it (a Theorem Labs lane: rd_grow / rd_growT / rd_step are its
    obligations; a Theorem Labs lane 00:18Z / 00:20Z).  Every field is stated over the walk's own machine vocabulary (addresses of
    YFgk / YFk5, val_mem / apresent, the walk's frame YFgk.MEQ and its leaf values), never over cgif's AR cells:
    - rd_geo        layout / image cover / tsd at every cut (DMiface.qview has them only at Drain's entry)       [F1]
@@ -153,24 +153,24 @@ let mf := rg_mapped_fa (reg X c) in
 let fadr := AFk5.FAv ly c + mf in
 mf + kFreeArrayMapSize <= kFreeArrayMax ->
 (* the grant's byte budget is the CALL's fact (cd_pre_cx's last conjunct, DMwalkIF.v:453-454; at cf a Theorem Labs lane's
-   room_rec_cf), not derivable from ARXr alone (CfF2b, a Theorem Labs lane 07:22Z): a premise here *)
+   room_rec_cf), not derivable from ARXr alone (a Theorem Labs lane, a Theorem Labs lane 07:22Z): a premise here *)
 eager_used md + A_bytes (w_A W) + 2 * kUserMapSize + 32768 <= vm_limit (m_vmmaps md) ->
 region_free (vm_reserved (m_vmmaps md)) (w64 fadr) (w64 kUserMapSize) = true /\
 map_contains (vm_maps (m_vmmaps md)) (w64 fadr) (w64 kUserMapSize) = true /\
 amwf md /\ YM05.ceil_of_top (alloc_top (m_vmmaps md)) /\
 (forall a, AFkn.SHR (AFk5.SHBv + fadr / 8) a -> mem (w64 a) <> None).
 
-(* [F11] ARXr after CacheDealloc's GROWTH arm, in two steps around an INTERMEDIATE memory mem1 (CfF2b 03:57Z / 04:00Z):
+(* [F11] ARXr after CacheDealloc's GROWTH arm, in two steps around an INTERMEDIATE memory mem1 (a Theorem Labs lane 03:57Z / 04:00Z):
    mem1 is the entry memory with EnsureFreeArraySpace's grant applied (its scratch: the stack below the entry sp, the
    region record's mapped_free_array word and its non-cell junk bytes, the two thread stats windows; the new map, zero;
    its shadow, 0xfa).  The class's exhausted byte RG + 68 (cf_exh_off) is NOT in it: no step of the grant writes it
    (EnsureFreeArraySpace 0x34a94-0x34b94 stores only its frame, the stats words and RG + 24; a Theorem Labs lane 10:46Z), so mem1
    keeps the entry's byte there.  mem' (CacheDealloc's return) differs from mem1 only in the full-cache window WINT (the no-growth
-   step's window, CfF2b's cdwin), with the tail's written values.  The grant is EnsureFreeArraySpace's leaf
+   step's window, a Theorem Labs lane's cdwin), with the tail's written values.  The grant is EnsureFreeArraySpace's leaf
    (FGcN.efa_leaf's second disjunct).  Conclusion: ARXr at S'' (the drain into the grown region, then the push), ownership
    does not grow, and every non-stack byte of WING1 (the record's mapped_free_array word and junk bytes, the two thread
    stat windows, the new map, its shadow) is owned at the entry, as cdealloc_g_t's post asks of a byte that changes
-   (CfF2b 05:15Z: own_rinfo_cf / own_core_cf / own_fa_cf / own_shadow_prim_cf).  mem1 is constructed in the composition
+   (a Theorem Labs lane 05:15Z: own_rinfo_cf / own_core_cf / own_fa_cf / own_shadow_prim_cf).  mem1 is constructed in the composition
    (no machine state equals it: at EnsureFreeArraySpace's return the lock is held and the count already drained). *)
 Definition rd_growT : Prop :=
 forall inst ly X W regs mem md c off W3 mem1 mem' matN mat',

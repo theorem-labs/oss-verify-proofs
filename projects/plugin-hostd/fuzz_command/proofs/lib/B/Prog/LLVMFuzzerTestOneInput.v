@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: tLLVMFuzzerTestOneInput_spec on plugin-hostd/fuzz_command's ASan+UBSan image B (entry 0x86530) from the segment lemmas of its walk (LLVMFuzzerTestOneInput_s02.v's loop induction and assembly), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACfj.v (tfib_lib_x_body: the contract from the walk's segments) and A/ACh6.v (segment statements composed into the contract). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -14,8 +15,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Rt Require Import StrnlenDef.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdPaLib
-  CmdBase CmdRep CmdObj CmdRo CmdGlob CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib
+  A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdGlob B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import rec_clear_c send_message_c check_reply_c
   check_arity_c check_words_c check_refusal_c check_round_trip_c LLVMFuzzerTestOneInput_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import LLVMFuzzerTestOneInput_defs
@@ -64,8 +65,8 @@ Hypothesis ASTRSPN : forall fx0 : YK11.FPState,
   @astrspn_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strspn) 0xa6bf8 0x604158.
 Hypothesis ASTRCSPN : forall fx0 : YK11.FPState,
   @astrcspn_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strcspn) 0xa6bf8 0x604158.
-(* the walk's hypotheses, with the names of a Theorem Labs lane's RULING-STMT.md section 1; the closing file discharges them at
-   the pinned image (PASS4-REFIT.md F) *)
+(* the walk's hypotheses, with the names of a Theorem Labs lane's working note, not in this delivery, section 1; the closing file discharges them at
+   the pinned image (a working note, not in this delivery F) *)
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis HB : CmdBSyms B.
 Hypothesis TL : PALib B.

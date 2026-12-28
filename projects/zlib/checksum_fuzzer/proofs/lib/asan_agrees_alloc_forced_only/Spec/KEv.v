@@ -1,22 +1,37 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); a duplicate tactic deleted (one copy is kept in asan_agrees_alloc_forced_only/Spec/KStep.v). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are broken;
+   11 comments are reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad MSafe STree Malloc KInv KStep PState KLink.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require MI_Contracts.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require
+  MallocngStepsAndInvariant_AllocMeta.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require NodesMm04.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
-Ltac splits := repeat (lazymatch goal with |- _ /\ _ => split | |- _ => fail end).
-
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma unsigned_wz : forall z, 0 <= z < 2^64 -> bv_unsigned (wz z) = z.
 Proof. intros. unfold wz. apply unsigned_lit. assumption. Qed.
 
@@ -158,7 +173,7 @@ Proof.
   intros maps lo hi x [Hb _] Hlo Hhi Hx. destruct (maps_subtract_In _ _ _ _ Hx) as (e & He & Hx').
   pose proof (Hb e He) as B. unfold elo, ehi in B.
   destruct (iv_subtract_sub (fst e) (snd e) lo hi x ltac:(lia) Hlo Hhi Hx') as (X1 & X2 & _).
-  (* this lineage's lia does not unfold elo / ehi (the source proofs' redefined lia did) *)
+  (* lia does not unfold elo and ehi *)
   exists e. split; [exact He|]. unfold elo, ehi in *. split; lia.
 Qed.
 
@@ -415,7 +430,7 @@ Lemma nstep_mmap_fixed_inv : forall a mo rsp mo' evs,
 Proof.
   intros a mo rsp mo' evs h aw n Ha Hc Hal Hrf Hmc H.
   pose proof (alloc_top_lt64 h) as Hcl.
-  (* forced-only port: the filtered node relation admits no errno at this arm (NodesMm04) *)
+  (* the filtered node relation admits no errno at this arm (NodesMm04) *)
   pose proof (NodesMm04.nstep_mmap_fixed_none_no_err a PGSZ PROT_NONE MAPFX ltac:(unfold PGSZ; lia) ltac:(lia) Hal
                 ltac:(change (mmap_len PGSZ) with PGSZ; unfold PGSZ in *; lia) mo rsp mo' evs eq_refl H) as (NOE & _ & _).
   pose proof (nstep_mm_vm_only (NMmap a PGSZ PROT_NONE MAPFX) mo rsp mo' evs I H) as [Hv ->]. split; [reflexivity|]. split; [exact Hv|].
@@ -449,11 +464,12 @@ Proof.
     rewrite errno_of_lit by (unfold PGSZ in *; lia). reflexivity.
 Qed.
 
-(* KL (this lineage's Spec/KLink, the source proofs' port) has two more fields, kl_mres and kl_vin. *)
+(* The last two fields of KL (Spec/KLink) are about the reserved list: kl_mres (every mapping is free of it) and
+   kl_vin (the vDSO pair is in it). *)
 Ltac kl_open HK := destruct HK as [Kminv Khalt Kwf Kresv Krt Kstart Kgr Kme Kdis Kreg Kph Katop Kmres Kvin].
 
-(* kl_resv is the source proofs' R0 ++ rx form (the vDSO pair joins vm_reserved at launch); the
-   ledger's reserved entries are R0's, and R0 is a prefix of vm_reserved. *)
+(* kl_resv says that vm_reserved is R0 ++ rx (the vDSO pair joins vm_reserved at launch); the ledger's reserved entries
+   are R0's, and R0 is a prefix of vm_reserved. *)
 Lemma KL_resv_in : forall L pbrk mo x, KL L pbrk mo -> In x (ld_resv L) ->
   exists e, wwZ e = x /\ In e (vm_reserved (m_vmmaps mo)).
 Proof.
@@ -480,8 +496,8 @@ Lemma KL_vm_eq : forall L pbrk mo mo',
   vm_only mo mo' ->
   KL L pbrk mo'.
 Proof.
-  (* + vm_only: kl_vin reads the kernel build
-     and vdso_top, which vm_only keeps (Lib/Nodes vm_only_kernel, vm_only_vdso_top). *)
+  (* The step keeps vm_only's fields: kl_vin reads the kernel build and vdso_top, which vm_only keeps (Lib/Nodes
+     vm_only_kernel, vm_only_vdso_top). *)
   intros L pbrk mo mo' K Hmi Hh H1 H2 H3 H4 H5 H6 Hvo. kl_open K; constructor; rewrite ?H1, ?H2, ?H3, ?H4, ?H5; auto.
   - rewrite (alloc_top_of_init_sp _ _ H6). exact Katop.
   - rewrite (vm_only_kernel _ _ Hvo), (vm_only_vdso_top _ _ Hvo). exact Kvin.
@@ -651,7 +667,7 @@ Proof.
       rewrite Z_to_bv_bv_unsigned in Hrf.
       assert (Hn : bv_unsigned (Z_to_bv 64 (req - bv_unsigned (vm_brk h))) = 2 * PGSZ) by (rewrite unsigned_lit; unfold PGSZ in *; lia).
       split; [|exact HPG].
-      (* the source proofs' KL adds kl_mres and kl_vin; both are proved at the end of this branch. *)
+      (* kl_mres is proved at the end of this branch; the automatic steps below prove kl_vin. *)
       kl_open HK. constructor; rewrite ?Emo', ?m_vmmaps_with_vmmaps; cbn [set_brkph ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop];
         rewrite ?P1, ?P2, ?P3, ?P4, ?P5; auto.
       all: try (katop Katop).
@@ -818,7 +834,7 @@ Lemma KL_mmap_new : forall L pbrk mo mo' a len (isnone : bool),
   KL (if isnone then set_metas ((a, len, 0) :: ld_metas L) L else set_groups ((a, len) :: ld_groups L) L) pbrk mo'
   /\ mmap_answer_ok (ld_atop L) (lranges L) len a = true /\ is_err a = false.
 Proof.
-  (* + the kernel build is kept: kl_vin reads it. *)
+  (* The kernel build is kept: kl_vin reads it. *)
   intros L pbrk mo mo' a len isnone HK Hq Hlen h n Hok Hrf Hmi' Hh' Evm Hk. pose proof (KL_atop_lt _ _ _ HK) as Hcl.
   apply mmap_addr_ok_true in Hok as [(A1 & A2 & A3) _]. rewrite page_size_eq in A1. fold n in A3.
   pose proof (mmap_len_ge len ltac:(lia)) as Hn1. pose proof (mmap_len_pos_pg len ltac:(lia)) as Hn2. fold n in Hn1, Hn2.
@@ -1003,8 +1019,8 @@ Proof.
     assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
     { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
     assert (Hrf : region_free (vm_reserved h) aw nw = true).
-    { (* kl_resv_top is the source proofs' two-sided form (the vDSO pair sits 4 pages or more above
-         start_brk), so the guard page [start_brk, start_brk + PGSZ) misses every reserved entry *)
+    { (* by kl_resv_top (the vDSO pair sits 4 pages or more above start_brk) the guard page [start_brk, start_brk +
+         PGSZ) misses every reserved entry *)
       apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
       destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia]. }
     assert (Hmc : map_contains (vm_maps h) aw nw = true).
@@ -1162,9 +1178,8 @@ Proof.
       destruct (TASK_SIZE <? a + n); [reflexivity|]. rewrite Hhas. reflexivity. }
     intros rsp mo' evs Hst.
     pose proof (minv_preserved _ _ _ _ _ (kl_minv _ _ _ HK) (kl_halt _ _ _ HK) Hst) as [Hh' Hmi'].
-    (* In linux-process-semantics, [nstep_dec_munmap] now asks for the entries other than the
-       unmapped one to be positive and apart from it -- [Lib.Decode] cannot
-       name [vmwf], so the ledger invariant is unfolded here. *)
+    (* [nstep_dec_munmap] asks for the entries other than the unmapped one to be positive and apart from it;
+       [Lib.Decode] cannot name [vmwf], so the ledger invariant is unfolded here. *)
     pose proof (nstep_dec_munmap a len mo rsp mo' evs ltac:(lia) ltac:(lia) ltac:(rewrite Hlen2; lia)
                   ltac:(intros q Hq9 Hqne;
                         assert (HinA : In (Z_to_bv 64 a, Z_to_bv 64 (mmap_len len)) (vm_maps (m_vmmaps mo)))
@@ -1199,7 +1214,7 @@ Proof.
               m_vmmaps mo' = mkVmMapsFull (vm_reserved h) maps' noacc' (vm_start_brk h) (vm_brk h) (vm_limit h) (vm_mmap_base h) (vm_init_sp h) ->
               (forall e, In e maps' -> In e (vm_maps h)) ->
               KL L' (ps_brk s0) mo').
-    { (* + maps' within the old maps (for kl_mres); the unmap only removes entries *)
+    { (* maps' within the old maps (for kl_mres); the unmap only removes entries *)
       intros maps' noacc' Hwf' Hkeep Hna Evm Hsub.
       assert (Hph' : phase_inv (ld_brk L') L' (ps_brk s0) mo') by (eapply phase_quiet; [exact HK| exact Hq| reflexivity| reflexivity| rewrite Evm; reflexivity| rewrite Evm; reflexivity]).
       assert (Kfst : forall b l, b <> a -> 0 < b < 2^64 -> fst (went b (mmap_len l)) <> aw).
@@ -1298,8 +1313,8 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _).
     unfold dec_mprotect in Hd. cbn in Hd. rewrite errno_of_errno_ret in Hd by (unfold ENOMEM; lia). discriminate. }
   cbv zeta in H.
-  (* declines (unmodeled) a range meeting the vDSO pair first
-     (Checks/Sys/Mm/Mprotect.v l.32-37); an Ok answer is past that test. *)
+  (* check_mprotect declines (unmodeled) a range meeting the vDSO pair first (Checks/Sys/Mm/Mprotect.v); an Ok
+     answer is past that test. *)
   match type of H with (if negb ?c then CheckUnmodeled else _) = _ => destruct c; cbn [negb] in H; [|discriminate] end.
   rewrite Hcn, Hrf in H. cbn [andb] in H. rewrite andb_false_r in H.
   destruct (map_contains (vm_maps h) a n) eqn:Hcm; [|discriminate].
@@ -1555,8 +1570,9 @@ Proof.
   eapply mspec_bind; [apply mspec_get|]. intros s0.
   apply mspec_pointwise. intros s1 mo1 [-> [(L & Hc & HK & Hi) [Hnd HGs]]].
   eapply mspec_bind.
-  { rewrite (MI_Contracts.creach_atop _ _ Hc).
-    eapply mspec_pre; [apply (membed_spec (cmalloc (ps_m s1) n) _ G L s1 HG (MI_Contracts.cmalloc_contract_proof _ _ _ Hc Hn))|].
+  { rewrite (MallocngStepsAndInvariant_AllocMeta.MI_Contracts.creach_atop _ _ Hc).
+    eapply mspec_pre; [apply (membed_spec (cmalloc (ps_m s1) n) _ G L s1 HG
+      (MallocngStepsAndInvariant_AllocMeta.MI_Contracts.cmalloc_contract_proof _ _ _ Hc Hn))|].
     intros s mo [-> ->]. auto. }
   intros [st' p]. cbn beta iota.
   apply mspec_pointwise. intros s2 mo2 (L' & Hp & HPost & HK' & HG' & Hm & Hfa & Hso).
@@ -1588,8 +1604,9 @@ Proof.
   apply mspec_pointwise. intros s1 mo1 [-> [(L & Hc & HK & Hi) [Hnd HGs]]].
   assert (Hin : In (fst p) (ld_live L)) by (apply Hi; left; reflexivity).
   eapply mspec_bind.
-  { rewrite (MI_Contracts.creach_atop _ _ Hc).
-    eapply mspec_pre; [apply (membed_spec (cfree (ps_m s1) (Some (fst p))) _ G L s1 HG (MI_Contracts.cfree_contract_proof _ _ _ Hc Hin))|].
+  { rewrite (MallocngStepsAndInvariant_AllocMeta.MI_Contracts.creach_atop _ _ Hc).
+    eapply mspec_pre; [apply (membed_spec (cfree (ps_m s1) (Some (fst p))) _ G L s1 HG
+      (MallocngStepsAndInvariant_AllocMeta.MI_Contracts.cfree_contract_proof _ _ _ Hc Hin))|].
     intros s mo [-> ->]. auto. }
   intros st'. cbn beta iota.
   apply mspec_pointwise. intros s2 mo2 (L' & Hp & _ & HK' & HG' & Hm & Hfa & Hso).

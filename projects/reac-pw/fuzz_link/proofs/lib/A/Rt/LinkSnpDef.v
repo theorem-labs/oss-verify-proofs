@@ -47,7 +47,7 @@
      0xa37f8 at +0x3c, common_flags()->intercept_strlen 0x13c063 at +0x5c) -> musl strnlen 0x9b490 -> the memchr
      wrapper 0x43060 (+0x20) -> its interceptor 0x44e08 (asan_inited through 0x5a304 at +0x34, REAL(memchr) 0xa3700
      at +0x44, the shadow base at +0x84 / +0x8c) -> musl memchr) -> sn_write 0x9a5d8 (copies through the memcpy
-     wrapper into d), all ported by a Theorem Labs lane (GXA + FM layers, origin/ossv/recipes libreac/fuzz_disco; the strnlen
+     wrapper into d), all ported by a Theorem Labs lane (GXA + FM layers, a working branch libreac/fuzz_disco; the strnlen
      interceptor through the donor's GXA StrnlenCall.v contract, STRN_DEPTH 4384).
    All of these reads happen after `*d = 0` except the first TryAsanInitFromRtl, check_printf, printf_common and the
    REAL(vsnprintf) loads of the two interceptor bodies; the guard and the shadow base are read again after the last

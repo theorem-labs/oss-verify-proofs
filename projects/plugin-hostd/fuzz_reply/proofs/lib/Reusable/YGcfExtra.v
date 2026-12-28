@@ -16,7 +16,7 @@
    ARx_extra_law speaks of an address in ly_extra (not owned, outside the blocks, the frames and their shadow, the
    stack, the image and the shadow range, app_addr).
    ARx_extra_law_ok_ARcf: the law at ARcf ALONE. The proof is cgif's AR_extra_law_ok (YG0p.v:39) over ARcf, as
-   c-omx-alloc's YGcallcf.v:132-189 ports it: ARm -> ARmcf, ALedger -> ALedger_cf, chunk_facts /
+   a Theorem Labs lane's YGcallcf.v:132-189 ports it: ARm -> ARmcf, ALedger -> ALedger_cf, chunk_facts /
    frame_facts / owned_shadow_bound / extent_zone -> their _cf forms (YG0scf.v, YG0qcf.v); the frame-shadow bound
    is YG0s.shadow_addr_bounds, so no derived shadow numeral is written. xs_placed_cf is not needed: aowned is
    cgif's (YG0n.v:236-242), which does not name the error-buffer extent.

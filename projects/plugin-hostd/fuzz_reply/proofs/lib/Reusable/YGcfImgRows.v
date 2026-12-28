@@ -8,10 +8,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Taken by path from a working branch (CfInstHit's class-free image rows), for field round 2: AR_frame_law_ok_cf takes EXH_OFF_t; the text is otherwise unchanged. *)
-(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The CLASS-FREE cf unit IMAGE ROWS, each stated ONCE (Main, 2026-10-30): no AGImg / AImgS class, so the drain layer
-   (CfF2b's YGcfInstDrain*.v) and the Allocate instance files both take them by path.
-   - ERRB_QAPART: the error-message-buffer object is apart from the instance object.  CfF2b's text VERBATIM
+   (a Theorem Labs lane's YGcfInstDrain*.v) and the Allocate instance files both take them by path.
+   - ERRB_QAPART: the error-message-buffer object is apart from the instance object.  A Theorem Labs lane's text VERBATIM
      (YGcfInstDrainX.v:77-78 @ a working branch); it is the first clause of YGcfErrbSep.ERRB_SEP_t.
    - EXH_OFF_t: the per-class exhausted byte is RegionInfo + 68 (YGcfInstBase.exh_cell_cf's offset is the walks'
      RGv + 68); [EXH_OFF_bound] is the bound the hit and secondary posts read.

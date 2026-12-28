@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_catalogue_match.v, with its module paths and module names changed; 2419 of its 2557 lines of code are new or changed and 3153 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 789 of its 844 lines of code are new or changed and 2502 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F14 (plan-asan 2 / section 2 row F14 = 0x82154-0x82170, call BCMP@0x82170), in the slot framework
+(* Segment F14 (a working note, not in this delivery, 2 / section 2 row F14 = 0x82154-0x82170, call BCMP@0x82170), in the slot framework
    (CUTST / FRA / LK / FLV), against the push-5 cut set.  From the shared entry cut Inv_A82154_at (SlotInv):
      0x82154  bltz a0,82b34     -- NOT taken: a0 = fg_ret of the fragment class, 0 or 1 here (the five pointers
                                    are non-zero, so the class is not FgRefuse).

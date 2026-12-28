@@ -16,7 +16,7 @@
    ex_prefix_word loop from EX_W (FMW_ex_head_w.v hd_W), which ends at EX_NEXT -> EX_L (i + 1) or EX_TL
    (FMW_ex_head_t.v hd_T). The cut states are FMW_ex_head_d.v's; entries FMW_ex_head_e.v, exits FMW_ex_head_x.v,
    model facts FMW_ex_head_m.v.
-   UBSan guards (a Theorem Labs lane's FM-B-TRAPS.md rows 30-34, 40; trap 0x8194c) on the head's paths, each decided not taken
+   UBSan guards (a Theorem Labs lane's working note, not in this delivery, rows 30-34, 40; trap 0x8194c) on the head's paths, each decided not taken
    (0x816a0: taken, its fall-through is the trap) by the cut states' interval facts: 0x813e4, 0x81414, 0x8148c, 0x814b4,
    0x814c4, 0x816a0.
    Shape after image A's lib/A/FMW_ex_head.v. *)

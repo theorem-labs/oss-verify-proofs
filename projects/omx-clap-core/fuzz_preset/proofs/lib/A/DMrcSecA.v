@@ -9,10 +9,10 @@
    rule 24: proves function __asan::QuarantineCallback::Recycle (secondary arm), at omx-clap-core/fuzz_preset's asan
    image A' (relocated from the donor's proof at cgif_file_fuzzer's asan-ubsan image); reuse search at fuzz_preset
    (2026-10-31, by name and by word over the released corpus, both with and without the meaning ranking, and an exact
-   theorem-name grep over origin/ossv/recipes; a by-address search cannot see this unit, whose released builds carry no
+   theorem-name grep over a working branch; a by-address search cannot see this unit, whose released builds carry no
    symbol table): no released file is named for the function, and this file USES the released lemma
-   AFg8.recycle_chunk_sec (lib/A/AFg8.v, released on origin/ossv/recipes at the same blob this tree carries) for the
-   secondary step of rchunk_sec_mach_g.  The released arm theorem tfib_rchunk_sec (lib/A/AFg9.v on origin/ossv/recipes, a file
+   AFg8.recycle_chunk_sec (lib/A/AFg8.v, released on a working branch at the same blob this tree carries) for the
+   secondary step of rchunk_sec_mach_g.  The released arm theorem tfib_rchunk_sec (lib/A/AFg9.v on a working branch, a file
    this tree does not carry) proves the same arm over the concrete amreal / rcc_pre form; this file restates it over the
    opaque cut relation ARXr of DMwalkIF head H4, which is what head H4's callers need.
    No recycle invariant enters the machine part (rchunk_sec_mach), so a direct caller of the secondary deallocate can use

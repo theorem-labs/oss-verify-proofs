@@ -1,4 +1,4 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (c-asan, frozen), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (a Theorem Labs lane, frozen), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* The contract of Quarantine::Drain (0x32f58) with the REAL MergeBatches, for the shared (reply / preset)
@@ -7,20 +7,20 @@
    What changes from the released form:
    - the allocator relation is a parameter [ARX inst] over the instance at [inst] (cgif: inst = TFIB_INST /\ AR),
      and a0 is [inst + o_quar] (inst + 0x2d8), the instance atom as the generic Deallocate passes it
-     (DeallocG.v; DEALLOCG-FILES.md, the drain field);
+     (DeallocG.v; a working note, not in this delivery, the drain field);
    - the owned set of the frame clause is a parameter [AOX] (cgif: aowned B);
    - the model tree is a parameter [dbody] (run as [dbody X X], as the released [drain_body X X]); the shared
      instance's tree is [drain_body_cf] below, the drain sub-tree of free_cf: maybe_drain_cf's branch after the
      thread-cache test ([maybe_drain_cf_drain]);
    - the class-24 batch bound is a parameter [L24], with the premise that the number of batch objects of the
      quarantine is at most [L24] (all_batches = thread list ++ global list, YG01.v:153; the shared instance takes
-     L24 := L24MAX_cf, h-mani-a8's YGcfBatch.v). No fixed window;
+     L24 := L24MAX_cf, a Theorem Labs lane's YGcfBatch.v). No fixed window;
    - cgif's byte bounds [qloose X] (thread bytes <= 2^29, false on the shared instance) become a parameter
      [QB : astate -> Prop] on the entry state (cgif: qloose; preset / reply: their cf bounds). The proof reads the
      byte bound it uses through ARX (DMiface.qview).
    The post is acall_post (YG0d.v:234-242) with ARX for AR and AOX for aowned B, field for field.
-   The model is h-mani-a8's YG00cf.v (the shared tree; read-only mirror in this lib).
-   Non-vacuity of the merge arm: witnessed for the model by h-w6-2's dm_merge_witness_cf (h-mani-a8 branch, YGcfDmWit.v: Wf_cf state with 16384 < |all_batches| <= L24MAX_cf, the recycle test and merge_split_cf's merge test true); the machine part rests on ARcf being realisable at such a model state, not proved.
+   The model is a Theorem Labs lane's YG00cf.v (the shared tree; read-only mirror in this lib).
+   Non-vacuity of the merge arm: witnessed for the model by a Theorem Labs lane's dm_merge_witness_cf (a Theorem Labs lane branch, YGcfDmWit.v: Wf_cf state with 16384 < |all_batches| <= L24MAX_cf, the recycle test and merge_split_cf's merge test true); the machine part rests on ARcf being realisable at such a model state, not proved.
    The file is image-free: the binary's segments and Drain's entry pc are the fields of ImgBase.AImg and
    ImgBaseDG.DImg ([Context {IM : AImg} {DI : DImg}]; cgif_file's instances AGif2cgif.AImg_cgif and
    DGif0cgif.DImg_cgif); transfer_g and DSTACK are ImgBaseDG's copies of YFeu's.  The contract is [drain_spec_cf]

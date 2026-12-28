@@ -7,18 +7,37 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/SlotPack.v; 127 of its 175 lines of code are new or changed and 97 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/SlotAgreeV.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 20 other modules in place of removed files with the same code; Reusable.YK0h and 30 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-  YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i YK0o YK0s YK0h YK14 YK1b YK1a YK1i YK0n YP0n YP0m YP02 YN3f
-  YO0p YO0l YO0n YO0k YO0o YL01 YL00
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33
-  DriverSlots DriverPack YL0i_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotKept SlotTopR AllocPack SlotPack FrameSlotP
-  OutForm FrameSlotO SlotAgree AgreeZlib AllocPackGSF.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i
+  YK0o YK0s YK0h YK14 YK1b YK1a YK1i YK0n YP0n YP0m YP02.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN3f.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0p YO0l YO0n YO0k YO0o YL01 YL00 YK11 YM05
+  YM02 YO0i YO0d YO05 YO06 YO09 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YI06 YI14 YI16.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL0g YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YL0k YL0s.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import DriverPack.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL0i_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZComplete ZAllocator.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import FrameAPI FrameSlotG.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import SlotKept.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import SlotTopR.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import AllocPack SlotPack.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import FrameSlotP OutForm FrameSlotO.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import AgreeZlib.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import AllocPackGSF.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

@@ -11,7 +11,7 @@
    KIT: the kit's cut. The snprintf call is the engine's
    ROW YGcallSnp.asnprintf_realizes_xrom (owner a Theorem Labs lane) at its instance, through YGcallSnpCk.snp_esc_of_xrom: the
    row returns at SOME float state fx' (f10 / fcsr free, fs0-fs11 kept, frm = 0), so everything after it (strlen, put,
-   the re-poison join) runs at fx' (the internal file REFIT-WRITER.md's float-threading design): those stretches live in Section fl,
+   the re-poison join) runs at fx' (the internal working note's float-threading design, not in this delivery): those stretches live in Section fl,
    CLOSED before the escape's own Section fl2, so they are generic in the float state; the callee texts they read
    (put's tput_specX, __wrap_strlen's astrlen_realizes_xrom) are Section hypotheses quantified over the float state.
    The memcpy arms keep the float state.
@@ -120,7 +120,7 @@ Hypothesis HPAB : pa_lo = IMG_LO /\ pa_hi = IMG_TOP.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the generic memory invariant (h-hpreset-7's 12:18Z ruling) and its laws; the walk crosses calls *)
+(* the generic memory invariant (a Theorem Labs lane's 12:18Z ruling) and its laws; the walk crosses calls *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.
@@ -129,7 +129,7 @@ Variable CTX0 : list (list Z).
 (* put's text (tput_specX after the re-hiding move: SRr' SEGS RZ_cf, its post at wle' SEGS RZ_cf; its
    premise length rp_os <= 4, the bound PresetDrvHeadroomA.v's drv_cf_headroom_at_call_A takes, comes from ps_pre
    through ps_put_step), at EVERY float state: the escape's put runs after the snprintf row, at the float state the
-   row returns (the internal file REFIT-WRITER.md's float-threading design, point 4) *)
+   row returns (the internal working note's float-threading design, not in this delivery, point 4) *)
 Hypothesis PUT : forall fx0 : YK11.FPState, tput_specX (fx := fx0) (PI := prh_img_A) (PA := PA) B ARx SK CTX0.
 (* __wrap_strlen's text, the read-only (arodata) form with the keep (YGcallMxmn.v astrlen_realizes_xrom; owner R2 /
    a Theorem Labs lane), at its entry, at EVERY float state (it runs after the snprintf row, point 4 as PUT) *)

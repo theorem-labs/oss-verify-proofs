@@ -1,9 +1,15 @@
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YH02 YN03 YI5b YI5c YL01 YL0g YL0i YL0s
-  YN33 YN0i YN10 YN0x YN23 YN2b YN25 YN0w YN0e YN06 YN09.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZTraceSpec ZComplete ZCompleteMF ZAllocator CallocCert.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YM05 YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL01 YL0g YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0s YN33 YN0i YN10 YN0x YN23.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN2b YN25.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN0w YN0e YN06 YN09.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZComplete ZCompleteMF ZAllocator CallocCert.
 (* 08b1429: the may-fail walks run over an allocator record at MayFail, whose invariant is MRx at MayFail: after a
    refused munmap (musl's free and malloc ignore munmap's answer) the ledger keeps a map whose region is dead, and
    MRx at AcfgMode does not hold there (YN03.ledger_ok).  zlib_API_mf is built from the same mode-generic src0

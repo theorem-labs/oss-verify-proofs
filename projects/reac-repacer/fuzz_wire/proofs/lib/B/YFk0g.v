@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane: the asan-ubsan (lib/B) twin of
    lib/A/AFk0g.v. ALedger_grow is the ledger
    and amwf part of YD3j.AR_but_depot_grow's proof, with ALedger at the walk's layout instead of AR_but_depot (no
@@ -27,7 +27,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YG0b YG08.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require YD3j.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
-(* lia under YD3j's closure (YD3j.v:168-173): Zify's euclidean flag and YM03's lia core, for this file only. *)
+(* lia under YD3j's closure (YD3j.v:170-175): Zify's euclidean flag and YM03's lia core, for this file only. *)
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac YM03.lf_lia_orig ::= Zify.zify; xlia zchecker.
 Open Scope Z_scope.

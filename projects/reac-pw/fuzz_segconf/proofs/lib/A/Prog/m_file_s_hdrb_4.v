@@ -9,7 +9,7 @@
    No instruction is executed here and no reader is read: every lemma is about SegModel's mconf, m_file_m.v's
    mh_find / mf_fin / mf_loop and m_file_s_hdrb_2.v's hb_mod.
 
-   THE FOUR PATHS (MF-CUTS-A.md section 4 "S_MF_HDRB"; the model's cases are the hb_mh_find_ lemmas of
+   THE FOUR PATHS (a working note, not in this delivery, section 4 "S_MF_HDRB"; the model's cases are the hb_mh_find_ lemmas of
    m_file_s_hdrb_1.v):
      found, the entry's gen is not the file's (0x86b08 `bne` taken): the model is kept and the join writes the
        gen -> m_upd mcc i (ms_with_gen (mc_gen mcc));

@@ -4,7 +4,7 @@
    musl memcpy 0x98a20).  FSRealloc_S2a.v consumes these lemmas; the machine walk is FSRealloc_S2a_walk.v.
 
    Rule 24 (released-proof lookup): a Theorem Labs lane (internal path; ossv proof
-   index v5, 2026-10-28T21:58:24Z, ossv/recipes) answered CONFIRM: no released ASan-image proof of any
+   index v5, 2026-10-28T21:58:24Z, a working branch) answered CONFIRM: no released ASan-image proof of any
    fuzz_state function.  The released donor of this step is cgif_rgb_fuzzer's lib/YF78.v:220-249 (`hdr_facts`, over
    YF1w's hw_val / hb1_facts / p_zone / cell_lit).  The facts here are fs's own in-tree lemmas, lifted; where the
    in-tree lemma sits in a file that Requires lib/A/AFex.v (AFf0, AFfu, AFg1), which does not build at this tree

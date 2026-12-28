@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_mem_bz.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* GXA's memcpy and memset call contracts need the musl bodies' walks in the relocated Bz tree's words: I_amemcpy.v's
    memcpy_stmt (musl memcpy, 0x99770) and F_memset.v's memset_callZ_stmt (musl memset, 0x99b74).  The bodies are proved
-   in lib/Lib's words by the relocated c-libc walks lib/A/Prog/memcpy.v (memcpy_holds), memcpy_same.v
+   in lib/Lib's words by the relocated Theorem Labs lane walks lib/A/Prog/memcpy.v (memcpy_holds), memcpy_same.v
    (memcpy_same_holds) and memset.v (memset_holds); this file moves them across, exactly as the donor does.
 
    This file proves no new function.  Every lemma is copied, with only the module path changed,

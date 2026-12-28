@@ -7,7 +7,7 @@
    OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib (9 occurrences) and OSSVerify.omx_clap_core.fuzz_preset.images ->
    OSSVerify.plugin_hostd.fuzz_reply.images (1 occurrence), and the two licence lines removed.
    The body is otherwise unchanged. *)
-(* Theorem Labs, 2026-10: fuzz_preset, route R1 (h-hpreset-7) at main, image A. The walk's own mem at main is the
+(* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane) at main, image A. The walk's own mem at main is the
    UNRESTRICTED overlay FULL: tfib_AR_init (AD1f.v:257-269) concludes `AR TSEGS B ly init_state (AD2i.W1 ...) FULL model`,
    and every K0 text's fpre / afn_pre_x (PRH_Base.v:392, YCbqG.v:204) takes ARx ... W regs mem at that position. The
    hidden set w_H W is applied only when a walk READS (YG0n.aview segs (w_H W) mem := mbyte segs (mrestrict (w_H W)

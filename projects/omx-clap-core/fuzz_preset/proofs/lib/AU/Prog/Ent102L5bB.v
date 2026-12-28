@@ -54,7 +54,7 @@
    lib/A/Prog/Ent102L6BfLem.v's (blob a37e0dc13d12, by path); the chain and the call context are
    lib/A/Prog/Ent102CallB.v's (ec_chain_at, ec_ctx_call_img).
    rule 24: proves function LLVMFuzzerTestOneInput, segment L5b (reuse search: proof-index LLVMFuzzerTestOneInput
-   check_round_trip check_reject_clean_starved on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes,
+   check_round_trip check_reject_clean_starved on main / working branches,
    exit=0, + 364 cold refs by name and by every cut address, checker CONFIRM; NEW walk on the #102 pins).
    NUMERALS: 0x300 / 0x304 / 0x308 are this lane's slot offsets (DERIVED: EC_AR_RM - EC_BASE, +4, +8); 128 / 120 / 104
    / 88 / 56 / 32 / 16 / 8 are LENGTHs; 144 is EC_SAVE + 16; 32768 is LLVMF_STK; 3 * 2 ^ 20 is the text's length

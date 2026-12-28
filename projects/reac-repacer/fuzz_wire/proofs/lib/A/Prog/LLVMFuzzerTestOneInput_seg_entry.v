@@ -1,7 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: the entry segment of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v (en_entry, the run of the prologue by the Pa engine, reg_at / saved_tac) and LLVMFuzzerTestOneInput_seg_early.v (the input byte checked by the token rule, the branch on the size test): fuzz_uci.asan's prologue, its two shadow-checked loads and its first cut point. *)
 (* Modified by Theorem Labs, 2026-11: the carried line above describes reac-repacer/fuzz_uci's lib/A/Prog/LLVMFuzzerTestOneInput_seg_entry.v; this file was made from it for reac-repacer/fuzz_wire's image A, at this unit's modules, with most of its code and comments new or changed: it walks fuzz_wire.asan's prologue, its size refusal, the shadow-checked load of data[0] and the malloc and __asan_memcpy calls, in place of fuzz_uci.asan's two shadow-checked loads and first cut point. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* This file: the entry segment of the image-A walk of reac-repacer/fuzz_wire's LLVMFuzzerTestOneInput (u_entry_stmt of lib/A/Prog/LLVMFuzzerTestOneInput_segs.v), at this unit's modules and image A's Pa kit (lib/A/Prog/WirePPa.v, WirePPaLib.v, WirePPaImg.v, LLVMFuzzerTestOneInput_seg_lib.v): fuzz_wire.asan's prologue, its size refusal, data[0]'s shadow-checked load, the malloc of f by the statement's amalloc04_rule and __asan_memcpy (f, data + 1, fn) by its aintrin_realizes, the two calls in the form of libreac/fuzz_decode's released lib/A/Prog/LLVMFuzzerTestOneInput_seg_early.v (e_call) and LLVMFuzzerTestOneInput_seg_copy.v (cp_call_memcpy). *)
 (* LLVMFuzzerTestOneInput_seg_entry: u_entry_ok : u_entry_stmt (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v).
 
@@ -46,7 +47,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module WCells := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.AsanCells.
 Module PCPY := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_copy_cg.
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).

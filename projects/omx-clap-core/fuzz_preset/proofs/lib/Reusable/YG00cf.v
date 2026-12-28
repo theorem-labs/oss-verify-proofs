@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: free_cf takes Quarantine::Put's size test (a chunk above the
-   quarantine's max_size is recycled at once, not enqueued). Evidence: the internal file BIG-ARM.md section 4. *)
+   quarantine's max_size is recycled at once, not enqueued). Evidence: the internal working note, not in this delivery, section 4. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the MODEL.
    cgif's map_more_user (YG00.v:279-295) closes the class-full case with a VACUOUS mcheck at :285, so a full
@@ -336,7 +336,7 @@ do_recycle (length (ex ++ popped)) (ex ++ popped).
    The open machine premises over free_cf (YG0dcf.afree_realizes_cf; YGcfMallocCompose's
    adealloc_realizes_raw_cf_em / afree_realizes_cf_of_parts; YGcfMallocComposeE; YGcfReallocCompose; YGcfRealloc)
    now cover the recycle side as well: the Deallocate walk discharges it by its big-block arm (DGbigIF.DIfaceBig;
-   the internal file BIG-ARM.md), and DIface's enqueue arms only for req_size n <= kQuarantineMax (YGcfDIface.di_shape_cf). *)
+   the internal working note, not in this delivery), and DIface's enqueue arms only for req_size n <= kQuarantineMax (YGcfDIface.di_shape_cf). *)
 Definition free_cf (p : sptr) (trace : list Z) : M unit :=
 tick ;;
 s <- get ;;

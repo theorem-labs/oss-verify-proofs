@@ -151,7 +151,7 @@ Proof. intros E' c k cond Hu Hc Hk. apply pvd_br_gen; [apply U_lit; lia | exact 
 Lemma pvd_br_ck : forall E' c k cond, U E' (SExt false 8 (SOff 34 0)) = c -> 0 <= c < 256 -> 0 <= k < 256 ->
   branch_taken cond (sv_denot E' (SExt false 8 (SOff 34 0))) (sv_denot E' (SLit k)) = zbr cond c k.
 Proof. intros E' c k cond Hu Hc Hk. apply pvd_br_gen; [exact Hu | apply U_lit; lia | exact Hc | exact Hk]. Qed.
-(* the shadow address q / 8 + base the code computes (h-verbs-1's skw_denot_shx, skip_ws_x.v) *)
+(* the shadow address q / 8 + base the code computes (a Theorem Labs lane's skw_denot_shx, skip_ws_x.v) *)
 Lemma pvd_denot_shx : forall E n m v sb, ew E n = Z_to_bv 64 v -> ew E m = Z_to_bv 64 sb -> 0 <= v < 2 ^ 63 ->
   0 <= sb < 2 ^ 32 ->
   sv_denot E (SAlu ALU_ADD (SAlu ALU_SRL (SOff n 0) (SLit 3)) (SOff m 0)) = Z_to_bv 64 (sb + v / 8).

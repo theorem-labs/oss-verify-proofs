@@ -8,14 +8,15 @@
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memchr.v for libdiginet/fuzz_decode; 14 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Ox.F80_003 and 1 other module in place of removed files with the same code. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Require OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Ox.F80_003.   (* [comment removed for export] *)
+Require OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Ox.F80_003.   (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require TacDiet2.
@@ -30,7 +31,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require TacDiet2.

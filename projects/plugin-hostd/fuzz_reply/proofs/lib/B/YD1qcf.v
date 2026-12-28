@@ -63,7 +63,7 @@ Hypothesis AFREE : YG0dcfR.afree_realizes_cf_rh tfibsegs B.
 Hypothesis AICPY : aintrin_realizes_cf tfibsegs B OCpy (pc_wrap_memcpy (as_code B)).
 Hypothesis ARDCHK : YD1icf.aread_check_stmt B.
 Variables (MT : ameter_ops) (XM_LIB XN_LIB : Z -> Z) (RLO RHI : Z).
-(* the run count (at MT_sec: a Theorem Labs lane's nsec_cf), its run bound and its per-call step bound (B/YD1mcf.v; KF-COUNT #7) *)
+(* the run count (at MT_sec: a Theorem Labs lane's nsec_cf), its run bound and its per-call step bound (B/YD1mcf.v; a Theorem Labs lane #7) *)
 Variables (NS : astate -> Z) (NRUN XNMAX : Z).
 (* the meter's room at each call (A/AD1mcf.v MT_PRE) *)
 Hypothesis MT_PRE : forall S n, Wf_cf (as_universe B) S -> qtight S -> blocks_bytes S <= DRV_LIVE -> NP S -> NS S + XNMAX <= NRUN ->

@@ -53,7 +53,7 @@
    BUILD: the targeted route, the internal file zfb-targets.e5b8f1f4ec31aa52.sh (the internal file zfactsbuild.sh passing env
    TARGETS to the internal file ows.sh start) with TARGETS = this file's and S8aClose.v's .vo, PAU=pau-preset-102 (the 4 #102 pins;
    asan 1be0f53d), FACTS, at a pushed commit: the two files and their Require closure only. *)
-(* The engine is the one of preset's lib/A/Prog/FuzzStrdup.v (c-omx-alloc-preset-s1): YC80x / YC1fPx over YCbqG's
+(* The engine is the one of preset's lib/A/Prog/FuzzStrdup.v (a Theorem Labs lane): YC80x / YC1fPx over YCbqG's
    ajournal_x, with the float state fxc of the cut (the internal file PIECES.md house rule 4).
    Numerals here, classified (brief rule 4): ADDRESS - none is typed: every pc is `ev_pc <offset>` of S8aIface.v or
    `EVO_PC <offset>`, whose offsets are LENGTHs of the bff8519b listing, equal to the f0d2e8d4 listing's (EVO_J

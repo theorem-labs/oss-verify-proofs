@@ -832,7 +832,7 @@ Proof.
   exact (g2_loop_x (4 - q)%nat q cx t m W c ltac:(lia) HB HL1).
 Qed.
 (* @@ END gp2 *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
    W_LLVMFuzzerTestOneInput_gone_base_x.v (Section gR), as SRrG walks with the G runs.  Strict text above
    unchanged. ---- *)
 Section gp2R.

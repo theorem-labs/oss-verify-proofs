@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply). *)
-(* Pool row img-su-errb-A (REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), the row of that name; CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) Table 4, "errb / exh
+(* Pool row img-su-errb-A (a working note, not in this delivery (sha256 a33a582e3ffd; internal record), the row of that name; a working note, not in this delivery (sha256 77b3f94c95d2; internal record) Table 4, "errb / exh
    cells at the start"): the error-message-buffer object and
    the per-class exhausted bytes read 0 at the start, at plugin-hostd/fuzz_reply's asan image (reply A).
    They are the start witnesses of the cf layer's errb_cells_cf / exh_cell_cf (a Theorem Labs lane's frame/ERRB-EXH-DRAFT.v), stated

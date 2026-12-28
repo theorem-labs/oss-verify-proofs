@@ -29,11 +29,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtBzHBas
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtBzPins.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtBzStr RtBzBridge RtBzClean RtBzPre.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_qck.
@@ -43,11 +43,11 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BI := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.Shadow.
+Module BM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_qck.

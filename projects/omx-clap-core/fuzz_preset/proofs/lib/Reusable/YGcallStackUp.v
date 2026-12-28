@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
-(* Theorem Labs, 2026-10-29 (c-omx-alloc, engine owner): THE LIVE REAL STACK FROM sp UP TO ly_top IS PRESENT, as a
-   function-precondition conjunct carried by the journal (h-rw-pre-7's request: B' `same` keeps its argument in s0
+(* Theorem Labs, 2026-10-29 (a Theorem Labs lane, engine owner): THE LIVE REAL STACK FROM sp UP TO ly_top IS PRESENT, as a
+   function-precondition conjunct carried by the journal (a Theorem Labs lane's request: B' `same` keeps its argument in s0
    across a recursive call, and the frame-pointer walk YG00.fpchain reads words at fp - 8 / fp - 16 up to ly_top).
    rule 24: proves no function (kind: engine lemma). Image-free: no address, no image number.
    NOT a law about the ASan stack zone; [ly_stk_lo, ly_stk_hi) presence is FALSE, see stack_zone_presence_false.
@@ -60,7 +60,7 @@ Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 (* THE CONJUNCT: the live real stack from sp up to ly_top is present. *)
 Definition astack_up_x (ly : alayout) (W : world segs) (sp : Z) (mem : word -> option byte) : Prop :=
   forall a, sp <= a < ly_top ly -> apresent (w_H W) mem a.
-(* h-rw-pre-7's need: with afn_pre_x, every byte of [spZ regs - STK, ly_top) is present *)
+(* A Theorem Labs lane's need: with afn_pre_x, every byte of [spZ regs - STK, ly_top) is present *)
 Lemma astack_up_need_x : forall STK ly S Hp W regs mem md ch,
   afn_pre_x segs B ARx STK ly S Hp W regs mem md ch -> astack_up_x ly W (spZ regs) mem ->
   forall a, spZ regs - STK <= a < ly_top ly -> apresent (w_H W) mem a.

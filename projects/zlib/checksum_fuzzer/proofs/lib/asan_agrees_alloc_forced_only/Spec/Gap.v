@@ -1,14 +1,27 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 2 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import MState.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.MState.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import MmapComplete.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Definition FLOOR : Z := 0x2aaaaaaab000.
 Definition CEIL : Z := 0x7fff7f800000.
 
@@ -123,7 +136,7 @@ Lemma walk_step : forall c,
   c mod 4096 = 0 -> FLOOR <= c -> c + nZ + pot nZ c maps <= CEIL ->
   (exists a, Mmap.vm_find_base h nZ = Some a)
   \/ (exists e, In e maps /\ above c e = true /\ glo e < c + nZ).
-Proof.
+Proof using h nZ HnZ Htop. ltac2:(PinC.pin_clear [@h; @nZ; @HnZ; @Htop; @maps]).
   intros c Hal Hfl Hinv. pose proof FLOOR_val as FV. pose proof CEIL_val as CV.
   assert (Hpot : 0 <= pot nZ c maps) by (unfold pot; pose proof (sum_sz_nonneg (List.filter (above c) maps)); nia).
   assert (Hc64 : 0 <= c < 2^64) by (unfold FLOOR, CEIL in *; lia).
@@ -149,7 +162,7 @@ Lemma walk : forall k c,
   (length (List.filter (above c) maps) <= k)%nat ->
   c mod 4096 = 0 -> FLOOR <= c -> c + nZ + pot nZ c maps <= CEIL ->
   exists a, Mmap.vm_find_base h nZ = Some a.
-Proof.
+Proof using h nZ HnZ Htop. ltac2:(PinC.pin_clear [@h; @nZ; @HnZ; @Htop; @maps]).
   induction k as [|k IH]; intros c Hk Hal Hfl Hinv.
   - destruct (walk_step c Hal Hfl Hinv) as [Hok|(e & Hin & Hab & Hlo)]; [exact Hok|].
     exfalso. assert (HinF : In e (List.filter (above c) maps)) by (apply filter_In; auto).

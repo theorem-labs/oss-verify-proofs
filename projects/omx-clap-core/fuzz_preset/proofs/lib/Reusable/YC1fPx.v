@@ -56,7 +56,7 @@ Variable ARx : alayout -> astate -> list Z -> world pa_segs -> (word -> option b
 Context {HL : Z}.  (* AR_laws_x's head length (YCbqG.v), implicit: inferred from LAWS *)
 Hypothesis LAWS : AR_laws_x pa_segs B ARx HL.
 Hypothesis PST_ok : forall a, Exists (in_zr a) PST -> in_img pa_segs a /\ ~ Exists (in_zr a) (as_owned_static B).
-(* cgif YC1f.v:45-48 (origin/ossv/recipes) at YC80x's runner; the _m twins take the mixed write premise. *)
+(* cgif YC1f.v:45-48 (a working branch) at YC80x's runner; the _m twins take the mixed write premise. *)
 Definition paj_run_x := SRr_run_pi_tok_AJx asym pa_segs B PST ARx LAWS pa_segs_low pa_wx (clookup pa_tbl) pa_val pa_sigma L
 pl_tpi pl_tw pa_fetch_ok pa_cert pa_B_ok A_LIM A_LIM_text pl_lim pl_len pl_tpi_eq pl_tw_eq.
 Definition paj_run_to_x := SRr_run_to_pi_tok_AJx asym pa_segs B PST ARx LAWS pa_segs_low pa_wx (clookup pa_tbl) pa_val pa_sigma L
@@ -96,7 +96,7 @@ Definition paj_run_to_x_m_invR := SRr_run_to_pi_tok_AJxm_invR asym pa_segs B PST
 pl_tpi pl_tw pa_fetch_ok pa_cert pa_B_ok A_LIM A_LIM_text pl_lim pl_len pl_tpi_eq pl_tw_eq P PLAW.
 End g.
 End d.
-(* cgif YC1f.v:431-476 (origin/ossv/recipes). RUN / RUNTO is paj_run_x / paj_run_to_x (write premise awr_ok) or
+(* cgif YC1f.v:431-476 (a working branch). RUN / RUNTO is paj_run_x / paj_run_to_x (write premise awr_ok) or
    paj_run_x_m / paj_run_to_x_m (write premise awr_byte \/ PST); both have the binders W n [stop] E K Bx Bspan SH ss st' r ms,
    then the 16 journal binders STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q, then the premises in one order, so one
    tactic serves both. Goals left: the obligations (srr_obls tried), the write premise, the post (paj_after_run_tok). *)

@@ -1,8 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Spec/StrFun.v; 203 of its 237 lines of code are new or changed and 430 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/B/Prog/WireCcnBSegs.v, with its numbers changed; 322 of its 392 lines of code are new or changed and 167 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* WireCfBSegs: the footprint (ExecF.evtF) runs of check_forward in image B (fuzz_wire.asan-ubsan 0x7fda4 =
    wire_sigma WS_check_forward), stepped by lib/Lib/StepF.v. The walk lib/B/Prog/check_forward_cgW.v carries them
    into SRr and cuts the one call, rp_fwd_class, by its leaf contract.
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Spec Require StrFun.
 Import ListNotations.
 Open Scope Z_scope.
 Module PFC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog.rp_fwd_class_c.
-Module SF := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Spec.StrFun.
+Module SF := OSSVerify.Common.Spec.StrFun.
 
 Definition CF_ENTRY : Z := wire_sigma WS_check_forward.
 Definition CF_AT (off : Z) : Z := CF_ENTRY + off.

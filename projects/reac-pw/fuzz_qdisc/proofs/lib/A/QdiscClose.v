@@ -9,7 +9,7 @@
    shape QdiscAsanTop.qdisc_shape (= AgreeQdisc.ag_sil_shape), fuzz_qdisc's images,
    names knock_* -> qdisc_*, the parts' owners are the lanes of fuzz_qdisc; in Section asan_ubsan the trace tables of
    knock's lib/AU/YCej.v / YCejTfib.v are Section Variables and Hypotheses of the same types; module paths changed
-   (h-small-a3). *)
+   (a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the CONFIG_RSEQ-symbolic auxiliary vector; YA02's launch spine in the argument lists; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition); internal commit ids in comments replaced by public commits or removed. *)
 (* The closing side of fuzz_qdisc's four ASan statements (rule 24: no function proved; this file is assembly).
 
@@ -236,7 +236,7 @@ Local Notation segs := OSSVerify.reac_pw.fuzz_qdisc.images.AsanUbsan.M.loaded_se
 Local Notation ph := OSSVerify.reac_pw.fuzz_qdisc.images.AsanUbsan.M.phdrs.
 
 (* START-UP (asan-ubsan). HS_TBL_U: donor lib/YB01.v:597 HS_tfib; TFIB_TBL_U: donor lib/YB12.v:10 TFIB (qdisc's
-   lib/AU/YB12.v). Owner: image B (h-small-q1). *)
+   lib/AU/YB12.v). Owner: image B (a Theorem Labs lane). *)
 (* 727298f3: the hand-off states of the run's own CONFIG_RSEQ flag (AB01r.HS_tfib_r). *)
 Variable HS_TBL_U : Z -> nat -> option acs.
 Variable TFIB_TBL_U : atable.

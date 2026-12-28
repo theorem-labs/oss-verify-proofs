@@ -45,8 +45,8 @@
    - wv_wkeep_mono RAISES the window's start: wkeep's clause runs over [s, ot), so the low start is the strong
      one and `sp <= sp' -> wkeep .. sp .. -> wkeep .. sp' ..` is the direction that holds.
    LOOKUP RULE record (final form, a Theorem Labs lane 02:12Z), git grep -n -w -E over the 32 names defined here before (4):
-   (1) origin/main: git grep rc=1, 0 lines (06:2xZ, own exit code, output to a file). origin/ossv/recipes,
-       origin/ossv/candidates, origin/release/pau-projects-recipes: no output (03:xxZ; that run passed git grep
+   (1) origin/main: git grep rc=1, 0 lines (06:2xZ, own exit code, output to a file).
+       Working branches: no output (03:xxZ; that run passed git grep
        through `head`, so its exit code was not git grep's own).
    (2) four working branches: no output
        (03:xxZ, same caveat). Not resolvable in this repo under its name: ten other

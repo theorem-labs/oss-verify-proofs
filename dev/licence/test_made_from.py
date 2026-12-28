@@ -7101,3 +7101,39 @@ class StripCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckoutHistory(Tree):
+    def test_jj_first_added_matches_git_and_refuses_a_failed_read(self):
+        if shutil.which("jj") is None:
+            self.skipTest("jj is required for checkout history")
+        self.write("lib/A.v", ["Definition a := 1."])
+        config = os.path.join(self.top, "jj.toml")
+        with open(config, "w") as f:
+            f.write('[user]\nname="test"\nemail="test@invalid"\n')
+        env = dict(os.environ, JJ_CONFIG=config, GIT_CONFIG_GLOBAL=os.devnull)
+        def command(*args):
+            result = subprocess.run(args, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return result.stdout.strip()
+        command("git", "-C", self.top, "init", "-q", "-b", "main")
+        command("git", "-C", self.top, "add", ".")
+        command("git", "-C", self.top, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "first")
+        workspace = self.top + "-jj-history"
+        self.addCleanup(shutil.rmtree, workspace, True)
+        command("jj", "git", "clone", "--no-colocate", self.top, workspace)
+        expected = mf.first_added_git(self.top, self.layout)
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(mf.first_added_git(workspace, self.layout), expected)
+        self.assertIn("lib/A.v", expected)
+        stand = os.path.join(self.top, "stand")
+        os.mkdir(stand)
+        shim = os.path.join(stand, "jj")
+        with open(shim, "w") as f:
+            f.write("#!/bin/sh\nexit 37\n")
+        os.chmod(shim, 0o755)
+        with mock.patch.dict(os.environ, dict(env, PATH=stand + os.pathsep + env["PATH"])):
+            with self.assertRaisesRegex(SystemExit, "jj read failed"):
+                mf.first_added_git(workspace, self.layout)
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(mf.first_added_git(workspace, self.layout), expected)

@@ -621,7 +621,7 @@ apply (sl_to_loop_x LOOP W ly S Hp regs mem md ch c O mx no cap out line Bl _ _ 
 -- exact KL4.
 -- exact GR4.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>_x
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>_x
    with the journal ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, sl_post_x / sl_spec_x -> their R
    twins (W_send_line_xR.v, R right after ARx), every carrier or walk it names -> its R twin, and the walk on
    W_journal_x.v's G chain (RUNG / RUNTOG, W_kit_x.v's paj_run_tok_xR / paj_run_to_tok_xR, W_kit.v's paj_branch_xR

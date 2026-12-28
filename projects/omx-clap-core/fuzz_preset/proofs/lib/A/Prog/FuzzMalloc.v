@@ -11,10 +11,10 @@
    when n <= g_most (the `sb` at 0x8586c), return 0: four paths); SUCCESS (prh_alloc_post arm 3: two instrumented
    header-store checks, own's head = the 8 bytes of n, poison of the head, g_live += n, g_peak := max, return
    b + HEAD). TOOBIG and the errpath_store_n paths are excluded by the facts.
-   The text's other parts: room_live_cf S' by h-mani-a8's RL_malloc_step (YGcfRoomLive.v) at the named live-set bounds
+   The text's other parts: room_live_cf S' by a Theorem Labs lane's RL_malloc_step (YGcfRoomLive.v) at the named live-set bounds
    (CfRoomLivePreset.preset_rl_sec_ok / preset_rl_b24_ok); QM_cf at the call from room_live_room; the run position in
    the text's POST-IMPLICATION form, at each arm's own event list E: E = [] at every NULL return (CHOSEN-FAIL: S' = S;
-   the four REFUSED paths: h-pre-b1's room_pos_keep_alloc_null; i + length [] = i), E = [HMal (n + cf_head)] at the
+   the four REFUSED paths: a Theorem Labs lane's room_pos_keep_alloc_null; i + length [] = i), E = [HMal (n + cf_head)] at the
    grant (room_pos_keep_alloc, the run premise turned into nth_error by PRH_Base.prh_run_at_one); the history is the
    entry's on every arm. THE OUTCOME conjunct (PRH_Base.v, THE OUTCOME UNDER THE RUN HYPOTHESIS): at a consumer
    allocation whose run event is this call's HMal (n + cf_head), with cnt <> fail, the call granted - SUCCESS proves it
@@ -113,7 +113,7 @@ Definition fm_regions : smem :=
     ro_region 14 8 [YP09.mkChunk 0 (CVal 8 (SOff 38 0))] ].
 Definition obj_fact (j : nat) : nat * afact := (A_OBJ j, mkAF (A_prog_val (A_OBJ j)) (A_prog_val (A_OBJ j)) 0).
 (* the facts: sp's band, n's range (n + cf_head < cf_malloc_max), the shadow base, the statics' addresses, and the
-   generated alias table (h-verbs-1's A_alias_hints: one row per static-store site) *)
+   generated alias table (a Theorem Labs lane's A_alias_hints: one row per static-store site) *)
 Definition fm_facts : facts :=
   mkFacts [(2%nat, mkAF (2 ^ 46) (2 ^ 47) 4); (10%nat, mkAF 0 (2 ^ 29) 0); (32%nat, mkAF SHADOW_OFF SHADOW_OFF 0);
            obj_fact 7; obj_fact 8; obj_fact 9; obj_fact 10; obj_fact 11; obj_fact 14] [] A_alias_hints.
@@ -229,7 +229,7 @@ Qed.
 
 Section f.
 Variable B : asyms.
-(* the allocator relation: h-mani-a8's ARcf with the error-buffer extents placed (S1KitAlloc's YGcallcf.v ARλ') *)
+(* the allocator relation: a Theorem Labs lane's ARcf with the error-buffer extents placed (S1KitAlloc's YGcallcf.v ARλ') *)
 #[local] Abbreviation ARcfx := (fun ly S Hp W mem md => ARcf SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
 (* STAND-IN for the unit's image binding of B (TfibSyms analogue; owner a Theorem Labs lane): swap by citation (proved once by the final instance) *)
 Hypothesis PAL : PALib (rc := rc) (L := A_prog_listing) (PI := PA) B.
@@ -516,16 +516,16 @@ Qed.
 (* STAND-IN for the unit's image binding of B (TfibSyms analogue; owner a Theorem Labs lane): swap by citation (proved once by the final instance) *)
 Hypothesis pal_pst_ok : forall a, Exists (in_zr a) PST ->
   ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
-(* callee text: the malloc wrapper (h-mani-a8, YG0dcf.v) *)
+(* callee text: the malloc wrapper (a Theorem Labs lane, YG0dcf.v) *)
 (* with the memnorm keep at the leaf (YGcfMallocComposeKeep.v) *)
 Hypothesis AMALLOC : YGcfMallocComposeKeep.amalloc_realizes_cf_keep SEGS B.
-(* callee text: __asan_poison_memory_region (h-rw-man-5, YGcfHp.v, relaxed to cf_head <= req_size n) *)
+(* callee text: __asan_poison_memory_region (a Theorem Labs lane, YGcfHp.v, relaxed to cf_head <= req_size n) *)
 Hypothesis APOISON : apoison_realizes_cf SEGS B.
 (* STAND-IN for the unit's TFIB symbol binding of B (image binding, no state; the instance's TfibB_syms): errno's
    place, apart from the read-only ranges of the call memory's arodata_ok_cf (CfAroPresetA.errno_relro_preset_A) *)
 Hypothesis TB : AF0m.TfibSyms B.
 
-(* the allocator laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
+(* the allocator laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
 Let LAWS_cf : AR_laws_cf SEGS B := AR_laws_ok_cf SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx cf_head := AR_laws_x_xs SEGS B LAWS_cf.
 Let APOISONx : apoison_realizes_x SEGS B ARcfx cf_head cf_pc_poison := apoison_realizes_cf_xs SEGS B APOISON.
@@ -549,7 +549,7 @@ intros a Ha Hx. apply (pst_not_ro_A a Hx). destruct Ha as [Ha | Ha].
   destruct (RONW r Hr) as (_ & sg & Hin & NW & L & R). exists sg. split; [exact Hin|]. split; [exact NW | lia].
 Qed.
 Let RUNm := paj_run_x_m (SK := SK) (L := A_prog_listing) (PL := PL_prog_A) (PI := PA) B PST ARcfx LAWS fm_PST_ok.
-(* the same runner carrying the memnorm keep from a fixed memory m0 (h-hpreset-7's carrier, YSRrMemnorm.v:40) *)
+(* the same runner carrying the memnorm keep from a fixed memory m0 (a Theorem Labs lane's carrier, YSRrMemnorm.v:40) *)
 Let RUNM (m0 : word -> option byte) := paj_run_x_m_inv (SK := SK) (L := A_prog_listing) (PL := PL_prog_A) (PI := PA) B
   PST ARcfx LAWS fm_PST_ok (fun m => YAkMemnorm.memnorm SEGS m0 -> YAkMemnorm.memnorm SEGS m)
   (YSRrMemnorm.srr_inv_laws_imp SEGS (YAkMemnorm.memnorm SEGS) m0 (YSRrMemnorm.srr_inv_laws_memnorm_k SEGS)).
@@ -928,7 +928,7 @@ cbv beta. intros W2 c2 Hwle2 (ly2 & S2 & regs2 & mem2 & md2 & res & -> & HJ2 & H
 (* the post journal carries the call's trace in its wild budget; the trace is a FIXED one, so YCbqG.ajournal_xw_fix1
    drops it and the journal is the walk's ajournal_x again *)
 apply (YCbqG.ajournal_xw_fix1 Htr) in HJ2.
-(* the room after the call: h-mani-a8's RL_malloc_step at the named live-set bounds *)
+(* the room after the call: a Theorem Labs lane's RL_malloc_step at the named live-set bounds *)
 pose proof (YGcfRoomLive.RL_malloc_step SEGS B _ _ _ _ _ _ _ _ _ _ _ _ _ _
   (acall_pre_x_xs_cf SEGS B _ _ _ _ _ _ _ _ HPRE2) (CfRoomLivePreset.preset_rl_sec_ok S Hsec)
   (CfRoomLivePreset.preset_rl_b24_ok S H24) HRL Hpath) as HRL2.
@@ -1026,7 +1026,7 @@ all: exists 0. all: split; [rewrite R10; reflexivity|].
 all: split; [exact HRL2|].
 (* the hull use: the refused call's model path (YGcfSecsStep.secs_malloc_step, PresetHullBudget.hull_used_of_call) *)
 all: split; [exact (PresetHullBudget.hull_used_of_call _ S _ S2 (YGcfSecsStep.secs_malloc_step _ _ _ _ _ Hpath))|].
-(* a refusal is no run event, E = []: the position and its history stay (h-pre-b1's room_pos_keep_alloc_null) *)
+(* a refusal is no run event, E = []: the position and its history stay (a Theorem Labs lane's room_pos_keep_alloc_null) *)
 all: split; [intros _ psm px pos pi pH0 phist Hpos _; exists phist; cbn [length]; rewrite Nat.add_0_r;
   exact (PresetRoomPosKeep.room_pos_keep_alloc_null SEGS B _ _ _ _ _ _ _ _ psm px pos pi pH0 phist (n + 16) _ trc S2
     (acall_pre_x_xs_cf SEGS B _ _ _ _ _ _ _ _ HPRE2) ltac:(rewrite HMX; lia) Hlive Htr Hpath Hpos)|].
@@ -1265,7 +1265,7 @@ all: split; [exact HRL2|].
 (* the hull use: the grant's model path (YGcfSecsStep.secs_malloc_step, PresetHullBudget.hull_used_of_call) *)
 all: split; [exact (PresetHullBudget.hull_used_of_call _ S _ S2 (YGcfSecsStep.secs_malloc_step _ _ _ _ _ Hpath))|].
 all: split; [intros Hz; exfalso; lia|].
-(* the grant, E = [HMal (n + cf_head)]: the position advances by this call's own event (h-pre-b1's
+(* the grant, E = [HMal (n + cf_head)]: the position advances by this call's own event (a Theorem Labs lane's
    room_pos_keep_alloc; PRH_Base.prh_run_at_one turns the one-event run premise into nth_error) *)
 all: split; [intros _ psm px pos pi pH0 phist Hpos Hrun; exists phist;
   apply (proj1 (PRH_Base.prh_run_at_one psm px pos pi _)) in Hrun; rewrite HHD in Hrun;

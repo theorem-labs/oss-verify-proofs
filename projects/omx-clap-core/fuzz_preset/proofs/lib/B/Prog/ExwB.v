@@ -23,7 +23,7 @@
    B 0x84920 (`__wrap_strlen (word)`, the strlen text with the read-only premise arodata_okP: rom_view cannot be met
    at image B) and B 0x84974 (`__wrap_bcmp (in->p, word, len)`), each through the rule shape ew_strlen_rule /
    ew_bcmp_rule (the engine rule with the keep read through P). Journal-free helpers: ex_ws_x.v's exw_* lemmas (the
-   B' ex_ws walk int102 carries, h-rw-pre-7 bp-ex_ws, blob 1da1e4be3773).
+   B' ex_ws walk int102 carries, a Theorem Labs lane bp-ex_ws, blob 1da1e4be3773).
    THE SIX REPORT SITES (B' pcs from the neutral listing above; prh_img_B's pi_err_sites F_ex_word lists the five calls,
    the sixth is the UBSan `unimp`) are refuted, each by a named lemma:
    - B 0x84a18 `unimp` (UBSan): entry 0x84928 `bnez (q & 7)` and entry 0x84984 `bnez (v & 7)` are decided not taken
@@ -450,7 +450,7 @@ Definition EW_E (regs : bvmap 5 word) (p e t s v d0 d1 d2 d3 : Z) : env :=
   @Eimg _ B_prog_listing PI_prog_B (Ereg regs (map (Z_to_bv 64) [SHADOW_OFF; p; e; t; s; SHADOW_OFF + v / 8; d0; d1; d2; d3])).
 (* the inputs: three fields of ExvB_Stmt.v's EXV_HYP (the allocator laws eh_laws, the image binding eh_palib, the
    bcmp text eh_bcmp) and the strlen text, which EXV_HYP does not carry, in its read-only form (YGcallMxmn.v
-   astrlen_realizes_xro, MARKED TEXT, owner c-libc-stdio; its strcmp twin is EXV_HYP's eh_strcmp) *)
+   astrlen_realizes_xro, MARKED TEXT, owner a Theorem Labs lane; its strcmp twin is EXV_HYP's eh_strcmp) *)
 Hypothesis LAWS : AR_laws_x rsegs B ARx cf_head.
 Hypothesis PAL : PALib (PI := PI_prog_B) B.
 Hypothesis STRLEN :
@@ -458,7 +458,7 @@ Hypothesis STRLEN :
 Hypothesis BCMP : abcmp_realizes_x rsegs B ARx (B_prog_sigma AS___wrap_bcmp).
 (* ex_word_holds_B (kit's m-form post) takes the same two texts WITH the memnorm keep as the last post
    conjunct: YGcallMxmn.v's astrlen_realizes_xrom (the strlen text above plus the keep; MARKED TEXT, owner
-   c-libc-stdio) and abcmp_realizes_xm (YGcallMx.v's abcmp_realizes_x plus the keep) *)
+   a Theorem Labs lane) and abcmp_realizes_xm (YGcallMx.v's abcmp_realizes_x plus the keep) *)
 Hypothesis STRLENm :
   YGcallMxmn.astrlen_realizes_xrom rsegs B ARx B_prog_relro_lo B_prog_relro_hi (B_prog_sigma AS___wrap_strlen).
 Hypothesis BCMPm : YGcallMxmn.abcmp_realizes_xm rsegs B ARx (B_prog_sigma AS___wrap_bcmp).

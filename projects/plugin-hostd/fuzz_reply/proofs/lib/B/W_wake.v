@@ -8,7 +8,7 @@
    in the form of the image-A fake-frame walks lib/A/W_rr_pro.v (a working branch: the prologue,
    the stack_malloc call with the call's own frame clause, the fake-frame seat, the flag store) and of the route file
    lib/B/W_check_bounded.v (a working branch).  The released UBSan proof of the same function
-   (lib/U/Prog/wake.v, ossv/recipes) is the secondary template.
+   (lib/U/Prog/wake.v, a working branch) is the secondary template.
    wake () at 0x82484 (B only; image A inlines it) = `char b = 0; if (g_wake[1] >= 0) write (g_wake[1], &b, 1);`:
    it saves six registers in a 64-byte frame, rounds sp down to 32 (Q = 32 ((sp - 64) / 32) = sp - 64 or sp - 80),
    reads the use-after-return cell (1, so it always calls __asan_stack_malloc_0 (64)), takes the class-0 fake frame F

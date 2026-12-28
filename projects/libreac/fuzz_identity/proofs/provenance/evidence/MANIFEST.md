@@ -22,7 +22,7 @@ Files directly under provenance/evidence/ (in no slice): `address-cell-labels.md
 | `notice_claims.py` | `f3a13fdd0cdb6ddea7d7d57bf51775d6491f6df311b96ad2f265082b66ebeae2` |
 | `notice_fix.py` | `807e2c4ad25d47f6bae8e13db78b258515151f36f0e17b25cdfe882963d18a05` |
 | `port_core-rerun-A.md` | `b6f359916ca741f67117491e553f69b7c01fad095cf75e5b5890350c1f78d70e` |
-| `port_core-rerun-B.md` | `86599c5dd6e1b0a959a566c52bb9cd752b895613152ec55d2e711d8a042bfd77` |
+| `port_core-rerun-B.md` | `3fea8ad54ca2a52506ff73024ef8e66d0034dc070ea23a627039dd57e35b1bce` |
 | `symoff-A.md` | `173d1d82441645d9de650f256acac864bb1796a8466030e03e8c35002b6732d2` |
 | `tfib-mislabelled-cells.md` | `eb0ed00559cd8dfd7c9917cef31c1922a370061884933c5e64bd7ebf57c33572` |
 | `untime-removed.tsv` | `fd39646a35f32a9b2c49b31dc17ff593e9d9a2d4251b8aa82b574e1fe3b41c2f` |

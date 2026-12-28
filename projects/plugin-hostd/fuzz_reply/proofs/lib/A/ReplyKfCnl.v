@@ -1,4 +1,4 @@
-(* KF-COUNT, the check_no_loss / check_shape part (CUT-k4.md (sha256 2ee9221a56b3; internal record)): how many SECONDARY requests
+(* A Theorem Labs lane, the check_no_loss / check_shape part (CUT-k4.md (sha256 2ee9221a56b3; internal record)): how many SECONDARY requests
    (Psec n, n >= 64,513 bytes: ReplyLSCntL.is_sec_iff) the plain model's request traces of check_shape_ends,
    source_reset, list free / drop, gesture_model and check_no_loss make, at a meter MT that charges 1 for a secondary
    malloc or realloc and 0 for anything else (KF_MAL, KF_FREE; the Section shape of ReplyKfC.v, whose lemmas take them).

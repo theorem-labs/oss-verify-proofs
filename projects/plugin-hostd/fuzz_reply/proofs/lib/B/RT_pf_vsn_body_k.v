@@ -10,7 +10,7 @@
      `ret_pc ra = __wrap_vsnprintf` - exactly what the statement's last premise excludes.
    The proof is RT_pf_vsn_body.v's: the statement has one premise fewer (no frm0) and the post no FP witnesses.
    Everything here is at ONE instance, A_img: no fact crosses to A_img_vsn. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

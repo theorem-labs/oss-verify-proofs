@@ -48,7 +48,7 @@
    - aj_gx_stack_malloc_at (a): frame_alloc_<c> over astack_malloc_realizes (classes <= 7), lifting YC85G.v:296
      aj_stack_malloc_atS.
    - aj_stack_malloc_sz_atS: the donor-journal step over astack_malloc_sz_realizes, ported from
-     plugin-hostd/fuzz_command lib/A/Prog/answer_s0.v:180-242 (origin/ossv/recipes; cgif_rgb_fuzzer lib/YC05.v:143 over
+     plugin-hostd/fuzz_command lib/A/Prog/answer_s0.v:180-242 (a working branch; cgif_rgb_fuzzer lib/YC05.v:143 over
      cgif_file_fuzzer's journal), module names and acall_kept_of_journal's arguments as on link.
    - aj_gx_stack_malloc_sz_at (b): its ajournal_gx form (classes 8, 9: kernel, nl_talk).
    Section pe (the PLAIN symbolic engine over ajournal_gx; a run whose stores reach the shadow band, which the token
@@ -1135,7 +1135,7 @@ Qed.
 
 (* The donor-journal step of frame_alloc_<c> over astack_malloc_sz_realizes (Reusable/AsStackSz.v: the runtime
    zeroes the shadow of the n bytes a0 asks for). Ported from plugin-hostd/fuzz_command lib/A/Prog/answer_s0.v:180-242
-   aj_stack_malloc_sz_atS (origin/ossv/recipes), itself cgif_rgb_fuzzer lib/YC05.v:143 aj_stack_malloc_sz_at over
+   aj_stack_malloc_sz_atS (a working branch), itself cgif_rgb_fuzzer lib/YC05.v:143 aj_stack_malloc_sz_at over
    cgif_file_fuzzer's journal: the statement is the donor's; in the proof the model laws and the progress law are
    derived from the journal's AR and YG05.v instead of being Section hypotheses, acall_kept_of_journal takes link's
    arguments (as YC85G.v:356), and the post also gives the contract's same_but_materialized (so a walk keeps the

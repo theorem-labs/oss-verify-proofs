@@ -271,7 +271,7 @@ Variable SK : YI16.sink_head.
 Context {hl : Z}.  (* AR_laws_x's head length (YCbqG.v), implicit: inferred from LAWS; hl, since HL clashes with proof names *)
 Context {RL : PrhRoomLive}.  (* ev_mid's last conjunct (room_live_cf); S8aIface's Section c context *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
-(* STAND-IN: NewFnWalks / h-hpreset-7, lands as YCbqG's alx_zshadow_byte (walks-new): the real stack's
+(* STAND-IN: NewFnWalks / a Theorem Labs lane, lands as YCbqG's alx_zshadow_byte (walks-new): the real stack's
    shadow bytes read 0 under ARx (the per-byte form of alx_zshadow) *)
 Hypothesis ZSB_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly ->
   aview SEGS (w_H W) mem (SHADOW_OFF + a / 8) = Some 0.

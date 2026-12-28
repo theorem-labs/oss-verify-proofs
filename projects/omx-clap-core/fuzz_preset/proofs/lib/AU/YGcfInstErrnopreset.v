@@ -1,19 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/YGcfInstErrnoreply.v (file sha256 3cf3eae715ab) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 1 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane W, ReallocPrimary.CfW.ReplyEnqReloc): field round 3 adds
+(* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane W, a Theorem Labs lane): field round 3 adds
    [pf_cells_img_preset], the twin of cgif's YGcfInstErrnocgif.pf_cells_img_cgif (cf-f1): Printf's two
    writable image cells (cf_toolname_cell / cf_pfcb_cell, B/CfImgB.v:73 / :77) lie in reply's image B when the static
    part of the unit row (YG0ncf.pf_cells_static_t, proj1 of its per-address conjunction) holds, by the same reading of
    Tfib_owned_static as errb_obj_img_preset. YFf1cf / YFf2cf (round 3) read it. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstErrnopreset.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane W, ReallocPrimary.CfW.ReplyEnqReloc): reply's own twin, at image B
-   (fuzz_reply.asan-ubsan), of CfF1's cgif instance file proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrnocgif.v (
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane W, a Theorem Labs lane): reply's own twin, at image B
+   (fuzz_reply.asan-ubsan), of a Theorem Labs lane's cgif instance file proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrnocgif.v (
    blob 8b8d2d68574a), CUT to the one fact the relocated Enqueue room arm (B/YFg4cf.v) reads:
    [errb_obj_img_preset], the errbuf object lies in reply's image B when the unit's image row
    YG0ncf.errb_obj_owned_t holds (round 2: cf-f1).  The cgif file's errno_seg / errno_nstatic witnesses are not taken: no file here
-   uses them, and reply's rows img-errnoseg-A / img-errnonst-A are other hands' (the internal file REPLY-IMG-ROWS.md).
+   uses them, and reply's rows img-errnoseg-A / img-errnonst-A are other hands' (the internal working note, not in this delivery).
    The proof is the cgif lemma's own script (YGcfInstErrnocgif.v:56-63) over reply's table:
    every range of B/YF0m.v:826 Tfib_owned_static (through the TfibSyms field ts_owned, B/YF0m.v:879) lies in
    [TFIB_IMG_LO, TFIB_IMG_END) = [0x10000, 0x601000) (B/YF0x.v:37 / :25); lia decides each range of the computed list.

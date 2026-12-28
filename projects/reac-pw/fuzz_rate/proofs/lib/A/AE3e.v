@@ -915,7 +915,7 @@ Proof.
 intros regs mem l n Hk H17 Hout Hst Hn.
 pose proof (HK regs mem Hk H17 Hout Hst) as HR.
 rewrite skipn_all_nil by exact Hn. cbn [map].
-apply realizes_emit_nil. exact HR. (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): pg-core's adapted form; the adapted kernel has no realizes_nonempty. *)
+apply realizes_emit_nil. exact HR. (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): pg-core's adapted form; the adapted kernel has no realizes_nonempty. *)
 Qed.
 Lemma wl_loop2 : forall k regs mem c b0 l0 b1 l1 bs0 bs1,
 (length (bs0 ++ bs1) <= k)%nat ->

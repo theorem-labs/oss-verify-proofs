@@ -35,7 +35,7 @@
 
    Released proofs (rule 24): none of reac_served_say_to (link-a/index/SUMMARY.md (internal record, sha256 58ab2c29f038);
    `proof-index reac_served_say_to` 0 named, 0 by address, 0 released lemmas; the four-ref grep over
-   origin/main, origin/ossv/recipes, origin/ossv/candidates and origin/release/pau-projects-recipes found no
+   origin/main, working branches found no
    released walk).
    Proves function reac_served_say_to (image A, the asan build). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

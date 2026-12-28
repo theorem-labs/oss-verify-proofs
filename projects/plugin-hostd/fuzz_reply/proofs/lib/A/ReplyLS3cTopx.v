@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* top_x's LS rules at LS v3: the Section hypotheses LS_* of fr_contract_top_x (a working branch,
    lib/A/W_LLVMFuzzerTestOneInput_top_x.v), each stated in top_x's text at LSx := fr_LS3c B (Section topx3c) or
-   LSx := fr_LS3 B (Section topx3), RINV := fr_RINV, MT a Variable (KF-COUNT), TfibB := B, for the rows that had no
+   LSx := fr_LS3 B (Section topx3), RINV := fr_RINV, MT a Variable (a Theorem Labs lane), TfibB := B, for the rows that had no
    lemma at that text and are provable from what exists.  proves no function (kind: invariant lemma).
    The meter: MT is each Section's implicit Context (read off the rules' mo_le / lf_base_x arguments).  No lemma here
    reads it: the rows' mo_ok conjuncts (and the rows that are only a mo_ok) are ReplyLSI.v's, proved there from its

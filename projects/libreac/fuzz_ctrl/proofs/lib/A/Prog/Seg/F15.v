@@ -11,7 +11,7 @@
    reads its three record pointers from the renumbered spills [A+96] / [A+88] / [A+80] (v1.8 [A+80] / [A+72] /
    [A+64]) and adds one load, 0x821cc `ld t0,112(s1)` (t0 := n of the FIRST state, which F16 reads).
 
-   F15 (plan-asan 2 / section 2 row F15, first instruction):
+   F15 (a working note, not in this delivery, 2 / section 2 row F15, first instruction):
      0x82174  bnez a0,82bf4   -- a0 is the compare result of the 72-byte record against its before-call copy.
                                  The cut 0x82174 carries [A+280] = 0, and [A+280] = b2z (t_sum_ok j) (F13/F14),
                                  so the turn's blocksum is not 0; with 50 <= len that makes fg_fr false, the

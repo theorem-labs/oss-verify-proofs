@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -225,7 +227,7 @@ Section Walk.
   (* [comment removed for export] *)
   #[local] Ltac mret := stepret Fo_0f4 Do_0f4 ret ltac:(rwH; reflexivity).
   (* [comment removed for export] *)
-  #[local] Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity; solve_ms_agree.
+  #[local] Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity; solve_ms_agree.
 
   (* [comment removed for export] *)
   Definition L2 : list (Z * Z) := [(n-1,1); (0,1)]%Z.
@@ -617,7 +619,7 @@ Section Walk.
             with (CF ((a + 32, 32 * (Z.of_nat q + 1))%Z :: ((a + 24, 8) :: (a + 16, 8) :: (a + 8, 8) :: (a, 8) :: L)%Z))
             by (apply cfill_ext; ms_cov_eq).
           revert RUN. pclits. intros RUN. exact RUN.
-        * OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply ms_agree_trans; eassumption.
+        * OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply ms_agree_trans; eassumption.
   Qed.
 
   (* [comment removed for export] *)

@@ -1,10 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 1 section lemma. *)
+(* Modified by Theorem Labs, 2026-12: its 2 redefinitions of zify_convert_to_euclidean_division_equations_flag made
+   Local; 1 Local redefinition of a tactic from Stdlib's Zify, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec CatSim SeqExec AgentLib AsanStartLoops.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmas_Writes AgentLib AsanStartLoops.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmasAndSymbolicSteps_CatExec.SeqExec
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AgentLib AsanStartLoops.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(Corelib.Init.Datatypes.false).
 Unset Lia Cache.
 Unset Nia Cache.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
@@ -18,6 +32,8 @@ Local Ltac vm_refl :=
   end.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition W0 : bv 32 := 0x00155593.
 Lemma D0 : decode_any W0 = Some (ShiftImm ALU_SRL 11 10 1, 4%Z). Proof. vm_refl. Qed.
 Lemma E0 : is_ecall W0 = false. Proof. reflexivity. Qed.
@@ -187,13 +203,13 @@ Lemma topfull_init : forall x, 2 ^ 46 <= x < 2 ^ 47 -> topfull 1 x.
 Proof.
   intros x Hx. split; [lia|]. split.
   - intros i Hi. assert (i = 46) by lia. subst i. apply Z.testbit_true; [lia|].
-    Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+    Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
     replace (x / 2 ^ 46) with 1 by nia. reflexivity.
   - intros i Hi. apply Z.testbit_false; [lia|].
     assert (Hp : 2 ^ 47 <= 2 ^ i) by (apply Z.pow_le_mono_r; lia).
     rewrite Z.div_small by lia. reflexivity.
 Qed.
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Lemma topfull_step : forall k j v, 1 <= j <= k -> topfull k v -> topfull (Z.min (k + j) 47) (Z.lor v (Z.shiftr v j)).
 Proof.
@@ -262,7 +278,7 @@ Section Block.
     exists regs',
       msteps SEGS (mkst regs (Z_to_bv 64 x) M rom) (mkst regs' (Z_to_bv 64 (x + 180)) M rom)
       /\ maxva_post regs regs'.
-  Proof.
+  Proof using SEGS x Hx CODE. ltac2:(PinC.pin_clear [@SEGS; @x; @Hx; @CODE]).
     intros regs M rom Hx10.
     assert (C0 : fetch_word SEGS (Z_to_bv 64 x) = Some W0).
     { replace x with (x + 4 * Z.of_nat 0) at 1 by lia. exact (CODE 0%nat ltac:(lia)). }

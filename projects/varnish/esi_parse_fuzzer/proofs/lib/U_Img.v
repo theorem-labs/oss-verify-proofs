@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -24,7 +26,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk.AllocSpec OSSVerify.Proo
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 
@@ -92,7 +94,7 @@ Lemma img_okU_ext : forall m m',
 Proof.
   (intros m m' EQ; (first [ intro dR_1; dand10 dR_1 as G1 G2 G3 G4 G5 VV T1 T2 T3 T4 | intros (G1 & G2 & G3 & G4 & G5 & VV & T1 & T2 & T3 & T4) ])).
   unfold IMGU_LO, IMGU_HI in EQ.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; (eapply ro_cells_agree; [eassumption|]); intros a Ha; apply EQ;
+  OSSVerify.Common.Lib.AndN.rsplit; (eapply ro_cells_agree; [eassumption|]); intros a Ha; apply EQ;
     cbn [cells_size csize Nat.add mtab_cells tbl_bom tbl_attr_include tbl_esi tbl_starttag vepvarsU length] in Ha;
     unfold GOT_vct, GOT_memset, GOT_vsc, GOT_cp, GOT_ssp, VEPVARSU, TBL_bom, TBL_attr_include, TBL_esi, TBL_starttag in Ha; lia.
 Qed.
@@ -169,7 +171,7 @@ Proof.
      [ intros i Hi; apply NONE;
        cbn [cells_size csize Nat.add mtab_cells tbl_bom tbl_attr_include tbl_esi tbl_starttag vepvarsU length] in Hi;
        unfold GOT_vct, GOT_memset, GOT_vsc, GOT_cp, GOT_ssp, VEPVARSU, TBL_bom, TBL_attr_include, TBL_esi, TBL_starttag in Hi; lia
-     | cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity
+     | cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity
      | vm_compute; reflexivity
      | unfold GOT_vct, GOT_memset, GOT_vsc, GOT_cp, GOT_ssp, VEPVARSU, TBL_bom, TBL_attr_include, TBL_esi, TBL_starttag; lia
      | cbn [cells_size csize Nat.add mtab_cells tbl_bom tbl_attr_include tbl_esi tbl_starttag vepvarsU length];

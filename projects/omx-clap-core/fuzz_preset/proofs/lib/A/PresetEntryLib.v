@@ -1,6 +1,6 @@
 (* omx-clap-core/fuzz_preset (image A's interface; the AU twin lib/AU/PresetCfnB.v has the same LIVE_LIB body, :275,
    :270 on int102):
-   THE HARNESS ENTRY'S LIVE BUDGET, row ENTRY-SUMS (h-pre-b2; statement owner c-omx-alloc, addition (a) of 00:23Z).
+   THE HARNESS ENTRY'S LIVE BUDGET, row ENTRY-SUMS (a Theorem Labs lane; statement owner a Theorem Labs lane, addition (a) of 00:23Z).
    Nothing here is a function's proof (rule 24); kind: model bound lemma.
 
    WHAT IT SAYS. At LLVMFuzzerTestOneInput's entry every earlier call is closed, so blocks_bytes S is at most the

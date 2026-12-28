@@ -6,7 +6,7 @@
      0x80a00 bltu s2, s4          (text < uri)
      0x80a0c beqz a0              (a0 = (data != 0) ^ (text == 0), set by 0x80a04 seqz / 0x80a08 xor);
    each is proved NOT taken in lf_seg1: the trap arm of the branch split is refuted by B5's class lemma for it
-   (lib/B/FMTrapB.v at a working branch; FM-B-TRAPS.md rows 48-51: 0x809e8 and 0x80a00 class K3,
+   (lib/B/FMTrapB.v at a working branch; a working note, not in this delivery, rows 48-51: 0x809e8 and 0x80a00 class K3,
    fmt_add_ltu_not; 0x809f8 and 0x80a0c class K6, fmt_nullpres_not); and by the
    s6 / s1 arithmetic: A keeps s6 = (size != 0) and computes size - s6 in a0; B computes a1 = (size != 0), uri = data + a1,
    s6 := -a1 (0x80a10 neg) and, after the first memchr, s1 := size + s6 (0x80a30), s3 := s1 - k (0x80a34). lf_P1 (the cut
@@ -390,7 +390,7 @@ assert (Hr64 : lx_text cx < 2 ^ 64).
 { pose proof (U_range (Ereg regs []) (SAlu ALU_ADD (SAlu ALU_ADD (SOff 10 0) (SAlu ALU_SLTU (SLit 0) (SOff 9 0))) (SOff 19 0)))
     as R. rewrite UT in R. unfold M64 in R. exact (proj2 R). }
 (* ---- the stretch up to jal memchr at 0x80a20, through the four UBSan guards; each branches to 0x80ba0 (L+0x224,
-   `unimp`, the UBSan trap) and each is NOT taken (FMTrapB, FM-B-TRAPS.md rows 48-51) ---- *)
+   `unimp`, the UBSan trap) and each is NOT taken (FMTrapB, a working note, not in this delivery, rows 48-51) ---- *)
 pose proof (fmw_resume_nr W regs [] mem LF_P0) as HS.
 unfold cfg_at. change (w64 LF_P0) with (Z_to_bv 64 LF_P0).
 unfold lf_J in HJ.

@@ -41,7 +41,7 @@ Local Open Scope Z_scope.
 (*     own label values, which is equally sound.                            *)
 (*     malloc_context_size is 30 (kUnwindMax, YG00.v:37), so every          *)
 (*     interceptor takes UnwindImpl's long branch: no pc here is a          *)
-(*     short-branch pc and no c-asan ranout numeral is imported.            *)
+(*     short-branch pc and no Theorem Labs lane ranout numeral is imported.            *)
 Class CfImg := MkCfImg {
   cf_pc_map_user : Z;        (* YG00.v:285's tag; the cf arm replaces that mcheck, so this is used
                                 only where class kBatchClass keeps cgif's vacuous text *)
@@ -57,7 +57,7 @@ Class CfImg := MkCfImg {
   cf_errbuf_obj : Z;         (* the error-message-buffer object; its vector is at +0 / +16 / +32 *)
   cf_exh_off : Z;            (* the per-class exhausted byte, RegionInfo + 68, stride 128 *)
   cf_pc_set_shadow_f5 : Z;   (* __asan_set_shadow_f5, for the frame-area consumer *)
-  cf_pc_allocate : Z;        (* __asan::Allocator::Allocate's entry, c-asan's AllocG pcA *)
+  cf_pc_allocate : Z;        (* __asan::Allocator::Allocate's entry, a Theorem Labs lane's AllocG pcA *)
   cf_pc_poison : Z;          (* __asan_poison_memory_region, the harness's head hide *)
   cf_pc_unpoison : Z;        (* __asan_unpoison_memory_region, the harness's head show *)
   cf_pc_strcmp : Z;          (* __wrap_strcmp's entry *)
@@ -119,8 +119,8 @@ Definition sec_user_cf (e : secmap) : bool := 0 <=? sm_size e.
 (*     cf_malloc_max replaces cgif's MALLOC_MAX = 2 ^ 28 (YG00.v:39), too   *)
 (*     small for both units. cf_nob replaces cgif's NOB = 2 ^ 29            *)
 (*     (YF06.v:133, :171) where a unit needs a larger secondary.            *)
-(*     cf_place_limit is c-asan's counting limit for the LPS placement      *)
-(*     lemma at cf_nob (LPS-PLACEMENT-REUSE.md §5: 80,953 at 2 ^ 29;        *)
+(*     cf_place_limit is a Theorem Labs lane's counting limit for the LPS placement      *)
+(*     lemma at cf_nob (a working note, not in this delivery, §5: 80,953 at 2 ^ 29;        *)
 (*     37,264 at 2 ^ 30; at 727298f3 two less, 80,951 and 37,262, for the    *)
 (*     two reservation-tail entries, SecGrantP.v), supplied by the instance. *)
 (*     Each unit's instance (lib/A/CfParams<unit>.v) records its values and  *)
@@ -197,8 +197,8 @@ Class CfParams := MkCfParams {
      can start at p + cf_head (p is 16-aligned); 0 for a harness that hides no head. *)
   cf_head_al : cf_head mod 8 = 0;
   cf_fs_classes_ok : Forall (fun c => 0 <= c <= 10) cf_fs_classes;
-  (* c-asan's LPS placement lemma (SecGrantP.v):
-     its NOB bounds and its counting condition at cf_place_limit (c-asan's limits: 80,953
+  (* A Theorem Labs lane's LPS placement lemma (SecGrantP.v):
+     its NOB bounds and its counting condition at cf_place_limit (a Theorem Labs lane's limits: 80,953
      at NOB 2 ^ 29, 37,264 at 2 ^ 30; 80,954 fails at 2 ^ 29).  At 727298f3 the condition counts the
      two entries of the reservation tail too (the vDSO/vvar pair, YG0n.res_tail_ok; SecGrantP.v), so the
      limits are 80,951 and 37,262. *)
@@ -211,7 +211,7 @@ Class CfParams := MkCfParams {
      (YG0ncf.sec_meter_ok_cf) and reply's admission, which bounds kf = D + qsec_cf S (D its recycled secondaries) since
      D + qsec_cf S <= nsec_cf S (YGcfCker.kf_le_nsec_cf). Each unit's instance
      records its value and its source (fuzz_reply 2 ^ 23: 16384 * 2 ^ 23 fits the room, measured 5.56e6 evictions,
-     frame SHADOW-REFUND.md:83; preset 2 ^ 17, frame PRESET-KMAX.md). *)
+     frame a working note, not in this delivery; preset 2 ^ 17, frame a working note, not in this delivery). *)
   cf_kmax : Z;
   cf_kmax_ok : 0 <= cf_kmax <= 2 ^ 24;
   (* the live-secondary cap stays strictly below the placement limit (Main 2026-10-30, from a Theorem Labs lane's F4):
@@ -222,7 +222,7 @@ Class CfParams := MkCfParams {
      live and recycled; the errbuf's control entries stay out). With N = nsec_cf S <= cf_kmax it bounds
      sec_hulls_cf by cf_sec_total := cf_T_max / 8 + 8192 * cf_kmax (below). The unit's driver proves the meter
      sec_meter_ok_cf S (N <= cf_kmax, T <= cf_T_max) from the input length (Main 2026-10-30, route (B) counting).
-     Each unit's instance records its value and its source (preset: frame/SEC-TOTAL-MEASURE.md; reply:
+     Each unit's instance records its value and its source (preset: a working note, not in this delivery; reply:
      frame/kmax/sec-total-reply.md). *)
   cf_T_max : Z;
   cf_T_max_ok : 0 <= cf_T_max <= 2 ^ 38;
@@ -295,8 +295,8 @@ Definition exh_len2 (c : Z) : Z := 60 + ndigits c + ndigits (class_size c).
 Definition shUserPoison : Z := 0xf7.
 
 (* The room ceiling of the lib interface. It replaces cgif's `st_nev S + EV_LIB <=
-   EV_MAX` by `abudget_cf S + CF_LIB <= CF_MAX` (h-pre-b1, closedwalk-plan.md:352 §3c);
-   CF_LIB, LIB_ROOM and PINV are h-pre-b1's, CF_MAX is ours.
+   EV_MAX` by `abudget_cf S + CF_LIB <= CF_MAX` (a Theorem Labs lane, closedwalk-plan.md:352 §3c);
+   CF_LIB, LIB_ROOM and PINV are a Theorem Labs lane's, CF_MAX is ours.
    abudget_cf carries prim_committed, 8 * st_sec_reserved, sec_live_bytes, the live
    hulls and errb_cap, so ameter_cf is just E_BASE + abudget_cf: unlike cgif's ameter
    (YG0n.v:542), which adds those terms beside abudget and so counts sec_live_bytes
@@ -304,8 +304,8 @@ Definition shUserPoison : Z := 0xf7.
    ASAN_VM_LMIN, which is exactly abudget_cf S <= CF_MAX.
    ASAN_VM_LMIN = 2 ^ 39 (YG0n.v:284), VM_HEAD = 2 ^ 30 (:543), E_BASE = 2 ^ 30 (:285),
    so CF_MAX = 2 ^ 39 - 2 ^ 31 = 547,608,330,240.
-   What it has to cover, after start-up, is exactly what abudget_cf counts (c-asan,
-   OPTS-REFUSAL-REUSE.md): prim_committed, at most 31 * (kFreeArrayOffset +
+   What it has to cover, after start-up, is exactly what abudget_cf counts (a Theorem Labs lane,
+   a working note, not in this delivery): prim_committed, at most 31 * (kFreeArrayOffset +
    kFreeArrayMax) = 1.33e11; the secondary reservations 8 * st_sec_reserved, at most
    8 * kMaxNumChunks = 8.4e6; and the live secondary bytes with their hulls. NO DEPOT
    TERM is needed: the depot lives in the nodes and store blocks, kNodesBlockSize =
@@ -512,7 +512,7 @@ Variable ahead_poison_law : Prop.
 Variable ahead_unpoison_law : Prop.
 Variable realloc_cf_hp_post_ok : Prop.
 Variable realloc_cf_hp_post_null : Prop.
-(* The realloc contract: the instances of c-asan's ReallocP.v P forms at
+(* The realloc contract: the instances of a Theorem Labs lane's ReallocP.v P forms at
    mt := malloc_cf, cpre := acall_pre_cf at a fixed Hp, rpre := fun _ _ => True (no
    aregime), nmax := cf_malloc_max, lmax := LIVE_MAX, rleaf / mleaf := our leaves, with
    the Hp effects (d) / (e) in the post. arealloc_null_realizes_cf takes no B, as
@@ -521,7 +521,7 @@ Variable arealloc_realizes_cf : Prop.
 (* its primed twin under the re-hide (F1 row R1): YG0dcfR.arealloc_realizes_cf_rh *)
 Variable arealloc_realizes_cf_rh : Prop.
 Variable arealloc_null_realizes_cf : Prop.
-(* The harness's two shadow calls over ARcf, in port-fm's shape
+(* The harness's two shadow calls over ARcf, in a Theorem Labs lane's shape
    (FMupoison.v: upoison_ok_one :202, ARU_poison_step :263,
    ARU_unpoison_step :333; its ARU_nil :37 is the precedent for shadow_ok_cf_nil).
    A poison of [p, p + cf_head) adds p to Hp, an unpoison removes it: laws (b) / (c).
@@ -533,11 +533,11 @@ Variable aunpoison_realizes_cf : Prop.
    arm's own test, or a free chunk is already cached, malloc_cf does not return PNull.
    It replaces cgif's amalloc04_rule (YC5d.v:56-72), which simply promised success. *)
 Variable malloc_cf_success_of_room : Prop.
-(* The lib interface's room, h-pre-b1's premise shape with our ceiling. CF_LIB is the
+(* The lib interface's room, a Theorem Labs lane's premise shape with our ceiling. CF_LIB is the
    per-call allowance the walk layer chooses; LIB_ROOM and CF_MAX are ours. *)
 Variable abudget_cf_of_state : astate -> Z.
 Definition LIB_ROOM (CF_LIB : Z) (S : astate) : Prop := abudget_cf_of_state S + CF_LIB <= CF_MAX.
-(* The closed-walk layer (h-pre-b1 / K0). Rule used: cgif's EXACT argument order and
+(* The closed-walk layer (a Theorem Labs lane / K0). Rule used: cgif's EXACT argument order and
    result type, with Hp inserted right after S and Hp' right after S'.
    afn_pre is YCbq.v:337-344 (AR + ret_ok + astk_ok :332 + the present stack window +
    achain :217 + qtight); ajournal is YCbq.v:351-354. astk_ok and achain name neither
@@ -568,7 +568,7 @@ Variable apost_base_cf : forall (STK : Z) (FP : list (Z * Z)) (regs : bvmap 5 wo
 Variable ARcf_nil : Prop.
 Variable AR_laws_cf : Prop.
 
-(* The NULL post and the three lemmas c-asan's parametric realloc consumes. The OOM
+(* The NULL post and the three lemmas a Theorem Labs lane's parametric realloc consumes. The OOM
    cell's ADDRESS is per image (as_oom_byte B), never a literal here; errno = 12 is
    stated only because that interface asks for it. *)
 Variable malloc_cf_null_post : forall (ly : alayout) (S : astate) (Hp : list Z) (W : world segs) (regs : bvmap 5 word)
@@ -603,7 +603,7 @@ Variable aset_shadow_realizes_cf : forall (segs : list Segment) (B : asyms) (pc 
 Variable aintrin_realizes_cf : forall (segs : list Segment) (B : asyms) (op : memop) (pc : Z), Prop.
 Variable amemcmp_realizes_cf : forall (segs : list Segment) (B : asyms) (pc : Z), Prop.
 Variable abcmp_realizes_cf : forall (segs : list Segment) (B : asyms) (pc : Z), Prop.
-(* c-libc-stdio's interceptor contracts (YGcfStr.v, cold/c-libc-stdio-presetstr), cgif's call-form
+(* A Theorem Labs lane's interceptor contracts (YGcfStr.v, a working branch), cgif's call-form
    shape over ARcf. *)
 Variable astrcmp_realizes_cf : forall (segs : list Segment) (B : asyms) (pc : Z), Prop.
 Variable astrlen_realizes_cf : forall (segs : list Segment) (B : asyms) (pc : Z), Prop.
@@ -611,7 +611,7 @@ Variable arealloc_realizes_cf : forall (segs : list Segment) (B : asyms), Prop.
 Variable arealloc_null_realizes_cf : forall (segs : list Segment), Prop.
 Variable apoison_realizes_cf : forall (segs : list Segment) (B : asyms), Prop.
 Variable aunpoison_realizes_cf : forall (segs : list Segment) (B : asyms), Prop.
-(* the snprintf row (YGcallSnp.v asnprintf_realizes_xrom, c-omx-alloc's, at ARx := ARcf segs B); the instance fixes
+(* the snprintf row (YGcallSnp.v asnprintf_realizes_xrom, a Theorem Labs lane's, at ARx := ARcf segs B); the instance fixes
    the format family, the window, the canary cells, the image range, the read-only ranges and the relro range *)
 Variable asnprintf_realizes_cf : forall (segs : list Segment) (B : asyms) (pc : Z), Prop.
 

@@ -5,8 +5,8 @@
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
    class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -40,21 +40,21 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Tx102Glue.v, with its module paths and module names changed; 37 of its 65 lines of code are new or changed and 1407 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, the IMAGE CHECK of the #102 tx glue's per-instance image bounds, at image A' and at image B'.
-   OWNER h-hpreset-7 (K0 / S10's owner), branch cold/h-hpreset-7-s10-perinst. This file changes no other file.
+   OWNER a Theorem Labs lane (K0 / S10's owner), a working branch. This file changes no other file.
    THE TEXT UNDER CHECK is the #102 tx glue that S10's #102 move cites (a Theorem Labs lane's ruling 19:36Z), taken by path, unchanged:
-   - lib/A/Prog/Tx102Glue.v ec9d6e6a0914 (owner h-rw-pre-5, lane BTxValueB): s10_src_img, the route of a read-only
+   - lib/A/Prog/Tx102Glue.v ec9d6e6a0914 (owner a Theorem Labs lane, lane BTxValueB): s10_src_img, the route of a read-only
      literal, under its Section hypotheses img_shadow_vis_x (:1041), img_box (:1044) and img_cf_box (:1045);
-   - lib/A/Prog/TxStr102Glue.v bff94397b16a (owner h-rw-pre-5, lane TxStrBp): the same three (:528, :530, :531), and
+   - lib/A/Prog/TxStr102Glue.v bff94397b16a (owner a Theorem Labs lane, lane TxStrBp): the same three (:528, :530, :531), and
      pa_hi_ok (:486), cf_img_ok (:488) and pal_uar_img (:509); it passes the three to s10_src_img (:1271).
-   Both from h-rw-pre-5's INT102-READY commits: TxStr102Glue.v from
+   Both from a Theorem Labs lane's INT102-READY commits: TxStr102Glue.v from
    Tx102Glue.v (the same two blobs as, where this check
    first took them). Every bound there is the instance's pa_lo / pa_hi or the CfImg's cf_img_lo / cf_img_top; none is
    YImgTop's IMG_LO / IMG_TOP, and there is no pa_box.
    WHAT THIS FILE CHECKS:
    (1) IMAGE A': every image premise above holds at PI_prog_A / CfImg_A / TfibB (lib/A/AD2l.v); img_shadow_vis_x by
-       h-mani-a8's instance (lib/A/AImgShadowVisCf.v tfib_img_shadow_vis_cf); s10_src_img instantiates there
+       a Theorem Labs lane's instance (lib/A/AImgShadowVisCf.v tfib_img_shadow_vis_cf); s10_src_img instantiates there
        (s10_src_img_A).
-   (2) IMAGE B': the same at PI_prog_B / CfImg_B / TfibB (lib/Reusable/YD2l.v); img_shadow_vis_x by h-mani-a8's B'
+   (2) IMAGE B': the same at PI_prog_B / CfImg_B / TfibB (lib/Reusable/YD2l.v); img_shadow_vis_x by a Theorem Labs lane's B'
        instance (lib/AU/AImgShadowVisCfB.v 18b6de6fa4e8 tfib_img_shadow_vis_cf_B, by path);
        s10_src_img instantiates there (s10_src_img_B). The bytes
        [0x600000, 0x600010) - B''s last PT_LOAD above A's top (lib/Reusable/YImgTop.v d2a97d3111ce:25-26) - are inside
@@ -132,7 +132,7 @@ Hypothesis HARx : forall ly S Hp W mem md, ARx ly S Hp W mem md -> ARcf SEGSA BA
 Hypothesis LAWS : AR_laws_x SEGSA BA ARx cf_head.
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow BA).
 
-(* img_shadow_vis_x at A': h-mani-a8's instance, restated over ARx *)
+(* img_shadow_vis_x at A': a Theorem Labs lane's instance, restated over ARx *)
 Lemma img_shadow_vis_x_A : forall ly S Hp W mem md a, ARx ly S Hp W mem md ->
   @cf_img_lo CfImgA.CfImg_A <= a < @cf_img_top CfImgA.CfImg_A -> aview SEGSA (w_H W) mem (shadow_addr a) <> None.
 Proof.

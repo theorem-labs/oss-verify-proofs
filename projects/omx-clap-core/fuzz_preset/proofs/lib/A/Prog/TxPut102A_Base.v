@@ -9,9 +9,9 @@
    of the walk. STATEMENTS ONLY: the entry record, the text's premises, the cut predicates and the
    segment statements; the segment files TxPut102A_S*.v prove them, TxPut102A_Top.v composes them and
    TxPut102A_Inst.v instantiates the image.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    THE IMAGE: A' = asan pin sha256 1be0f53d96cb9d6c (unstripped twin bff8519bbe3ea0e4; 0 differing instruction words
-   over the function range, the internal file REWALK-102-PLAN.md section 0).
+   over the function range, the internal working note, not in this delivery, section 0).
    THE INPUTS, each BY PATH, cited by blob:
    - listing (owner 13:10Z): lib/A/Listing_prog.v
      1ab147923c5d, lib/A/PAImg_prog.v 47eeb54e93be, lib/Reusable/YPsym.v b6f5a85d234d. This file is PARAMETRIC over

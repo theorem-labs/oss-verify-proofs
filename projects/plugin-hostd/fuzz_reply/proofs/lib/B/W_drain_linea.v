@@ -22,6 +22,7 @@
    framework's walk of the same bytes (a working branch lib/B/Prog/drain_p_line_test.v /
    drain_p_line_send.v); nothing is copied from them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -55,7 +56,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YCbqG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyCnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import
 W_journal_x W_sites_x W_contract_x W_kit_x W_drain_cx_x W_drain_room_x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_send_line_xR.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -2769,7 +2770,7 @@ intros P cap out. unfold aout_blks, la_oc. destruct (cap =? 0); [rewrite acnt_ni
 rewrite acnt_cons, acnt_nil. cbn [snd]. unfold zb. destruct (P cap); reflexivity.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the segment at a world relation R.  dr_linea_stmt_x / DLL_x / DLN_x /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the segment at a world relation R.  dr_linea_stmt_x / DLL_x / DLN_x /
    DGS_x / DLS_x / DLC_x / LCORE_x / DMEM_x -> their R twins (W_drain_cx_x.v, W_drain_lineb_cx.v), ajournal_gx_x ->
    ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the runs and the branch -> their SRrG forms (W_journal_x.v
    paj_run_to_x_xG, W_kit.v paj_branch_xR), the send_line call -> the engine's W_journal_x.v gx_callS_xR (in place of

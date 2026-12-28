@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image A (asan, pin 1be0f53d96cb, unstripped twin bff8519bbe3e;
-   relocated from d83eb25d by symbol + offset, the internal file RELOC102-A1.md), the
+   relocated from d83eb25d by symbol + offset, the internal working note, not in this delivery), the
    CALL SEGMENT of the malloc interceptor over ARcf: __wrap_malloc's entry (A 0x53738 `j ___interceptor_malloc`,
    pc_wrap_malloc Tfib_code) to Allocate's entry (CfImg's cf_pc_allocate, A 0x325b8 = AB1w.v:52
    tfib_A__ZN6__asan9Allocator8Allocate...), through ___interceptor_malloc (0x53910; TryAsanInitFromRtl,
