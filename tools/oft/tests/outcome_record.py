@@ -5,8 +5,8 @@
 is `python -m unittest <the arguments> -v --durations 0` (Python 3.12 or later), whatever verbosity and durations the
 arguments ask for, whose list of durations also names, as "not run", each case unittest never timed: it times only a
 case it runs, not one a skip decorator skips.  pr.yml's tests job runs the publishing tools' tests so;
-test_enroll_tools.py and test_budgetwit_tools.py run their inner suites so; and parallel.py runs each class with its
-Runner.  One runner, so that every part of that job's log records its cases alike.
+the callers of test_parallel.recorded_run_passes run their inner suites so; and parallel.py runs
+each class with its Runner.  One runner, so that every part of that job's log records its cases alike.
 
 It imports as `python -m unittest` does.  Python puts the directory of the script it runs first on sys.path, where
 `-m` puts the working directory, and adds nothing else for either; this file puts the working directory in that

@@ -23,7 +23,11 @@ that part's check reads, so a part whose key has a recorded pass is not checked 
                     another model (unitmodel.at_another_model) only its files that compile at every model and
                     theories/dune (unitpaths.theories_drop), so a change to theories/Premises.v re-keys no such unit;
                     toolchain/allowed-axioms.txt (the rest of toolchain/ builds
-                    the images, whose digests are keyed); every dune file of its build path, the generated barriers
+                    the images, whose digests are keyed); for a unit whose proofs folder holds the marker
+                    layout.COMMON_MARKER, the shared proof library common/, whole, read at the change
+                    (unitpaths.COMMON: only such a unit's proof theories and proof library depend on it, so a change
+                    to it re-keys exactly the units that opt in); every dune file of its
+                    build path, the generated barriers
                     among them (_dune_path); of dune-project, what the project's build reads (dune_project); the
                     checker image the unit is checked in (unit_models: its harness.yaml's own when it names its own
                     model, else its project.yaml's, else release.yaml's, as unitmodel.py reads them); whether
@@ -48,16 +52,16 @@ image component and, at another model, by what its theories component leaves out
 it: _project digests each harness.yaml whose bytes hold `semantics` or `images` (unitmodel.may_name) as the git blob
 id of unitmodel.strip_model of its text, the text less its two blocks and the comment and blank lines directly above
 the first of them.  A harness.yaml that holds neither word is there by its object id, as project.yaml is: on a tree
-where no harness.yaml holds either word, this filter changes no component, so it needs no VERSION of its own.
-VERSION is 6 for Statements.v's code id, and keys.checker, which digests these tools, moves with them.
+where no harness.yaml holds either word, this filter changes no component, so it needs no VERSION of its own, and
+keys.checker, which digests these tools, moves with them.
 
 The proofs, counterexamples and findings are in either layout (layout.py): the proofs folder is proofs/<p>/<h>/ or
 projects/<p>/<h>/proofs/, and so on; a unit with one of them in both layouts has no key.  A part's components come
 from two commits: `facts`, the commit whose statements are checked, and `change`, the commit whose proofs,
-counterexamples and findings are checked (layout.is_change says which files those are, and
-dependencies.is_dependency_path which dependency's folder a unit's dependency file has read with them).  They are one
-commit for a release; for any other change, pr.yml checks the base's statements with the change's proofs,
-counterexamples, findings and dependencies.
+counterexamples and findings, and whose shared proof library common/, are checked (layout.is_change says which files
+those are, and dependencies.is_dependency_path which dependency's folder a unit's dependency file has read with
+them).  They are one commit for a release; for any other change, pr.yml checks the base's statements with the
+change's proofs, counterexamples, findings, common/ and dependencies.
 
 Each path's id is a digest of its entries (the mode, type, id and name of each, as git ls-tree gives them; a file's
 own entry) and a digest of the checkout attributes of its files (CHECKOUT_ATTRIBUTES), since a .gitattributes
@@ -88,7 +92,8 @@ read is a dune file of their own, and the build path keys that.
 
 The root dune-project is the one path of a build path left out of dune_path_files, because dune_project already
 keys every byte of it that a build reads, and keys its absence: the forms that are not package stanzas, the core's,
-the meta package's and the project's own stanzas, read with dune's own lexer, and the file's checkout attributes.
+the meta package's and the project's own stanzas, and the shared proof library's for a project whose proofs package
+depends on it (unitpaths.proofs_use_common), read with dune's own lexer, and the file's checkout attributes.
 Keying the file whole instead would re-check every build of every project for a comment or for another project's
 enrolment, which rewrites dune-project, and would say nothing more about any build.
 
@@ -106,6 +111,7 @@ import hashlib
 import os
 import re
 import subprocess
+import sys
 import tempfile
 
 import yaml
@@ -122,8 +128,11 @@ PARTS = unitpaths.PARTS
 # 5: that drop also leaves out the index of the record's evidence directory (provenance/evidence/MANIFEST and
 # MANIFEST.md), which no check opens and which a licence-only change rewrites where a script writes it.  6: the
 # harness component holds a regular Statements.v with no byte-read shape by the SHA-256 of its Rocq code
-# (statement_ids), and any other by its object id.
-VERSION = "6"
+# (statement_ids), and any other by its object id.  7: the build of a unit whose proofs folder holds the marker
+# layout.COMMON_MARKER holds the shared proof library, common/, read at the change (component `common`), and the
+# dune-project component of a project whose proofs package depends on that library's holds the library's package
+# stanza (unitpaths.dune_packages, unitpaths.proofs_use_common).
+VERSION = "7"
 # The files of tools/, by their paths inside tools/, that a check never opens.  Every other file of tools/ is the
 # checker, whose ids are in every key: `python3 -m oft.check` and `python3 -m oft.fetch`, as check-units.sh runs them,
 # open no file this matches (test_keys.Checker says so).  oft/generate.py, oft/paths.py,
@@ -180,6 +189,16 @@ class NoKey(Exception):
     """A key that cannot be computed: a commit or a file git cannot read, or a dune file no key can hold."""
 
 
+def checkout_command(repo, *args):
+    """Read a jj checkout through the shared stdlib-only reader; public Git copies need no dev/ tree."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+                        "dev", "stream", "src", "ossv", "vcs.py")
+    if os.path.isfile(path):
+        return [sys.executable, "-I", "-B", path, os.fspath(repo), *args]
+    return ["git", "-C", os.fspath(repo), *args]
+
+
+
 def dropped(rel, drop):
     """Whether rel, a path inside a component's root, is one of the paths drop leaves out of that component, or lies
     under one (unitpaths.drop gives them; a name with no "/" is an entry of the root itself)."""
@@ -189,7 +208,7 @@ def dropped(rel, drop):
 def git(repo, *args, stdin=None):
     """The standard output, as text, of `git -C repo args` with stdin as its input; NoKey, with git's message, when it
     fails.  contracts.py and prove.py read commits with it too."""
-    done = subprocess.run(["git", "-C", repo, *args], input=stdin, capture_output=True, text=True)
+    done = subprocess.run(checkout_command(repo, *args), input=stdin, capture_output=True, text=True)
     if done.returncode != 0:
         raise NoKey("git %s: %s" % (" ".join(args), done.stderr.strip()))
     return done.stdout
@@ -218,7 +237,7 @@ def blob_bytes(repo, specs, env=None):
     specs = list(dict.fromkeys(specs))
     if not specs:
         return {}
-    done = subprocess.run(["git", "-C", repo, "cat-file", "--batch"], input="".join(s + "\n" for s in specs).encode(),
+    done = subprocess.run(checkout_command(repo, "cat-file", "--batch"), input="".join(s + "\n" for s in specs).encode(),
                           capture_output=True, env=env)
     if done.returncode != 0:
         raise NoKey("git cat-file --batch: %s" % done.stderr.decode("utf-8", "replace").strip())
@@ -251,7 +270,7 @@ def promisor_remote(repo):
     """The clone's promisor remote: origin first among remote.*.promisor=true, else extensions.partialClone; None
     in a full clone."""
     def config(*args):
-        done = subprocess.run(["git", "-C", repo, "config", *args], capture_output=True, text=True)
+        done = subprocess.run(checkout_command(repo, "config", *args), capture_output=True, text=True)
         if done.returncode not in (0, 1):
             raise NoKey("git config: %s" % done.stderr.strip())
         return done.stdout.strip()
@@ -267,7 +286,7 @@ def object_inventory(repo, oids, env):
     """The ids in oids that this store holds, from one streamed listing, without a network read."""
     held = set()
     with tempfile.TemporaryFile() as errors:
-        with subprocess.Popen(["git", "-C", repo, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)"],
+        with subprocess.Popen(checkout_command(repo, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)"),
                               stdout=subprocess.PIPE, stderr=errors, text=True, env=env) as proc:
             for line in proc.stdout:
                 oid = line.rstrip("\n")
@@ -294,9 +313,9 @@ def statement_blobs(repo, oids):
         missing = sorted(oids - object_inventory(repo, oids, env))
         if missing:
             for start in range(0, len(missing), FETCH_BATCH):
-                subprocess.run(["git", "-C", repo, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags",
+                subprocess.run(checkout_command(repo, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags",
                                 "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin",
-                                remote], input="".join(oid + "\n" for oid in missing[start:start + FETCH_BATCH]),
+                                remote), input="".join(oid + "\n" for oid in missing[start:start + FETCH_BATCH]),
                                capture_output=True, text=True, env=env)
             missing = sorted(oids - object_inventory(repo, oids, env))
             if missing:
@@ -526,7 +545,7 @@ class Attributes:
         raises: it would read as "-" and give a tree that has the file the key of one that has not.  code_ids maps
         paths to ids for the entry digest only; entry keeps git's object ids for contracts.py."""
         if not any(root == p or root.startswith(p + "/") for p in self.listed):
-            raise ValueError("%s: no path of the listing of %s covers it (keys.FACTS_PATHS, layout.OLD_TOPS); a "
+            raise ValueError("%s: no path of the listing of %s covers it (keys.FACTS_PATHS, keys.CHANGE_PATHS); a "
                              "component may read only what keys() lists" % (root, self.commit))
         entries = self.entries(root, drop, code_ids)
         return entries if entries == "-" else "%s %s" % (entries, self.of(root, drop))
@@ -586,9 +605,11 @@ def _forms(text, name="dune-project"):
 def dune_project(repo, commit, projects, attrs, opam_stem):
     """{project: id} of what a build of a project's harnesses reads from dune-project at commit
     (unitpaths.dune_project_forms): every form but the package stanzas, and the stanzas of unitpaths.dune_packages,
-    named by opam_stem, the stem release.yaml at commit names.  A stanza another project's dune files name and
-    dune-project lacks fails dune for every build; the controls, which run whenever a dune file changes, build with
-    every one."""
+    named by opam_stem, the stem release.yaml at commit names; the shared proof library's among them only for a
+    project whose proofs package depends on it there (unitpaths.proofs_use_common), so that the library's first files,
+    which add its stanza, re-key the units of the projects whose fuzz targets opt in and no other.  A stanza another
+    project's dune files name and dune-project lacks fails dune for every build; the controls, which run whenever a
+    dune file changes, build with every one."""
     ids = object_ids(repo, ["%s:dune-project" % commit])
     if ids["%s:dune-project" % commit] == "-":
         return {p: "-" for p in projects}
@@ -596,8 +617,8 @@ def dune_project(repo, commit, projects, attrs, opam_stem):
     out = {}
     for p in projects:
         shared, package, _ordered = unitpaths.dune_project_forms(parsed, p, opam_stem)
-        out[p] = digest(shared + [package.get(n, "-") for n in unitpaths.dune_packages(p, opam_stem)]
-                         + [attrs.of("dune-project")])
+        wanted = unitpaths.dune_packages(p, opam_stem, unitpaths.proofs_use_common(parsed, p, opam_stem))
+        out[p] = digest(shared + [package.get(n, "-") for n in wanted] + [attrs.of("dune-project")])
     return out
 
 
@@ -607,6 +628,9 @@ def dune_project(repo, commit, projects, attrs, opam_stem):
 # proofs, counterexamples and findings; and each dependency's folder (dependencies.ROOTS), which a unit whose
 # dependency file names it reads at that commit too (unit_dependencies), so that Attributes.id does not refuse it.
 FACTS_PATHS = ("projects", "theories", "toolchain/allowed-axioms.txt") + layout.DUNE_FILES + dependencies.ROOTS
+# The paths of the commit that carries a change's proofs, counterexamples and findings that FACTS_PATHS does not
+# list: the old layout's top folders and the shared proof library, common/ (layout.is_change names both).
+CHANGE_PATHS = layout.OLD_TOPS + (layout.COMMON_DIR,)
 
 
 def dune_path_files(project, harness):
@@ -829,9 +853,9 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
     projects = sorted({unit_name(u)[0] for u in models})
     elsewhere = {u for u, m in models.items() if unitmodel.at_another_model(m, release)}
     runner = runner_image(repo, facts)
-    attrs = {facts: Attributes(repo, facts, FACTS_PATHS + (layout.OLD_TOPS if change == facts else ()))}
+    attrs = {facts: Attributes(repo, facts, FACTS_PATHS + (CHANGE_PATHS if change == facts else ()))}
     if change != facts:
-        attrs[change] = Attributes(repo, change, layout.OLD_TOPS + ("projects",) + dependencies.ROOTS)
+        attrs[change] = Attributes(repo, change, CHANGE_PATHS + ("projects",) + dependencies.ROOTS)
     project = {p: _project(repo, facts, p, attrs[facts]) for p in projects}
     dune_ids = dune_project(repo, facts, projects, attrs[facts], release_names(repo, facts)[1])
     if any(part == "build" for _u, part in wanted):
@@ -845,19 +869,25 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
         p, h = unit_name(unit)
         # component: (commit, root, the paths left out of it).  unitpaths.own gives each path in each layout: one that
         # a change brings (layout.is_change) is read at change, in the layout it has there (Attributes.either: NoKey
-        # for both), with what unitpaths.drop leaves out of it in that layout; a dependency's folder, which a build
+        # for both), with what unitpaths.drop leaves out of it in that layout, but the shared proof library, common/,
+        # which has the same path in both layouts and is read there whole; a dependency's folder, which a build
         # whose dependency file names it holds (dependencies.is_dependency_path), at change too, whole; every other
-        # path, the same in both layouts, is read at facts.
+        # path, the same in both layouts, is read at facts.  A build of a unit whose proofs folder at the change holds
+        # the marker layout.COMMON_MARKER, in either layout, holds common/ (unitpaths.uses_common); the listing names
+        # the marker, so no blob is read for it.
         try:
             unit_deps = deps.get(unit, ()) if part == "build" else ()
-            new = unitpaths.own(unit, part, layout.NEW, unit_deps)
-            old = unitpaths.own(unit, part, layout.OLD, unit_deps)
+            common = unitpaths.uses_common(unit, part, lambda rel: rel in at.entry)
+            new = unitpaths.own(unit, part, layout.NEW, unit_deps, common)
+            old = unitpaths.own(unit, part, layout.OLD, unit_deps, common)
         except ValueError as e:
             raise NoKey(str(e)) from None
         no_unit(unit, new["harness"], facts, change, attrs)
         own = {}
         for name, rel in new.items():
-            if layout.is_change(rel):
+            if layout.is_common(rel):
+                own[name] = (change, rel, ())
+            elif layout.is_change(rel):
                 own[name] = (change,) + at.either(unit, rel, old[name], unitpaths.drop(name, layout.NEW),
                                                  unitpaths.drop(name, layout.OLD))
             elif dependencies.is_dependency_path(rel):

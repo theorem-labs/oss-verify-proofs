@@ -10,7 +10,9 @@ of the tree, so a check reads no file of another unit, and no change that the ke
                     unitmodel.at_another_model, only its files that compile at every model and theories/dune:
                     theories_drop),
                     toolchain/allowed-axioms.txt; of dune-project, the forms
-                    that a build of p's harnesses reads (dune_project_forms); for a whole program whose dependency
+                    that a build of p's harnesses reads (dune_project_forms); for a unit whose proofs opt in to
+                    it (uses_common: the marker layout.COMMON_MARKER in its proofs folder), the shared proof
+                    library common/ (COMMON), whole; for a whole program whose dependency
                     file names a dependency (proofs/lib/dependencies.yaml, dependencies.py), that dependency's
                     folder (dev/gateway-model/theories/), and for any other unit nothing of it
     counterexamples the unit's counterexamples folder
@@ -77,20 +79,31 @@ PARTS = ("build", "counterexamples", "findings")
 # What the statement folder's component leaves out: its README.md (generated, and no check reads it) and the folders
 # of each part that the per-project layout puts in it, each another component.
 HARNESS_DROP = ("README.md",) + layout.CHANGE_NAMES
+# The shared proof library (layout.COMMON_DIR), whose theory the proof theories and the proof library of a unit that
+# opts in depend on (generate.theory_deps; the marker layout.COMMON_MARKER in its proofs folder, uses_common): the
+# component `common` of that unit's build, in either layout, which keys.keys reads at the change (layout.is_change) and
+# the view holds whole.  A build of any other unit compiles nothing that requires it and lists no theory of it, so
+# neither its key nor its view holds it, and a change to common/ re-keys no such unit.  The same path in both layouts.
+COMMON = layout.COMMON_DIR
 
 
-def own(unit, part, unit_layout=layout.NEW, deps=()):
+def own(unit, part, unit_layout=layout.NEW, deps=(), common=True):
     """{component: path} of the paths of unit's part that its key holds, by component name, with the unit's proofs,
     counterexamples and findings in unit_layout (layout.OLD or layout.NEW).  A build's theories component is theories/
     at every model; what a unit at another model leaves out of it is theories_drop's, which keys.keys and view apply.
     A build of a unit whose dependency file names deps (dependencies.of_unit, a whole program's) holds each one's
     folder too, as the component `dependency:<path>` (dependencies.root), the same in both layouts; a unit that names
-    none holds nothing of any."""
+    none holds nothing of any.
+    common: whether the unit's proofs opt in to the shared proof library (uses_common): a build of such a unit holds
+    it too, as the component `common` (COMMON).  True by default, the safe side: a caller that cannot say keys more,
+    never less."""
     p, h = unit.split("/", 1)
     out = {"harness": layout.statement_dir(p, h)}
     if part == "build":
         out.update({"proofs": layout.proofs_dir(p, h, unit_layout), "theories": "theories",
                     "allowed-axioms": "toolchain/allowed-axioms.txt"})
+        if common:
+            out["common"] = COMMON
         out.update({"dependency:" + dep: dependencies.root(dep) for dep in deps})
     elif part == "counterexamples":
         out["counterexamples"] = layout.counterexamples_dir(p, h, unit_layout)
@@ -265,20 +278,49 @@ def forms(text, name="dune-project"):
 PACKAGE = re.compile(r"\(package\s+\(name\s+([^\s()]+)\)")
 
 
-def dune_packages(p, opam_stem):
+def dune_packages(p, opam_stem, common=False):
     """The packages of dune-project whose stanzas a build of project p's harnesses reads, named by the release's opam
-    stem (facts.Tree.opam_stem): the core's, the meta package's (whose name is the prefix of every project's), and p's
-    own two, its statements' and its proofs'."""
-    return [names.opam_package(opam_stem, "core"), names.opam_package(opam_stem, "")[:-1],
-            names.opam_package(opam_stem, p), names.opam_package(opam_stem, p) + "-proofs"]
+    stem (facts.Tree.opam_stem), in dune-project's order: the core's, with common the shared proof library's (common/dune
+    names it, and dune refuses a theory whose package dune-project lacks), the meta package's (whose name is the prefix
+    of every project's), and p's own two, its statements' and its proofs'.  common is whether p's proofs package
+    depends on the shared proof library's (proofs_use_common): oft generate writes that depend, and the library's
+    stanza, only while common/ holds a .v file and a fuzz target of p opts in (generate.dune_project), so the
+    library's stanza is in the builds of those projects' units alone, and its first files re-key no other project's
+    units.  A unit of such a project that does not opt in reads it as one of a package with no stanza (allow_empty),
+    which builds nothing in a view without common/ (dune 3.23 in the checker image, 2026-12-03)."""
+    return ([names.opam_package(opam_stem, "core")] + ([names.opam_package(opam_stem, COMMON)] if common else [])
+            + [names.opam_package(opam_stem, "")[:-1],
+               names.opam_package(opam_stem, p), names.opam_package(opam_stem, p) + "-proofs"])
+
+
+def proofs_use_common(parsed, p, opam_stem):
+    """Whether, among parsed, dune-project's forms as forms() reads them, the stanza of p's proofs package (the last,
+    as dune would refuse a second) has a (depends ...) field that names the shared proof library's package as an atom:
+    the common of dune_packages.  The answer is read from dune-project's text alone, so the key (keys.dune_project) and
+    the view (main's --dune-project-to) read the same one from the same file; a comment in that field that names the
+    package can only make both read more."""
+    proofs = names.opam_package(opam_stem, p) + "-proofs"
+    want = names.opam_package(opam_stem, COMMON)
+    stanza = None
+    for form in parsed:
+        m = PACKAGE.match(form)
+        if m is not None and m.group(1) == proofs:
+            stanza = form
+    if stanza is None:
+        return False
+    for field in forms(stanza[1:-1]):
+        if re.match(r"\(\s*depends(?![^\s()])", field) and want in re.split(r"[\s()]+", field):
+            return True
+    return False
 
 
 def dune_project_forms(parsed, p, opam_stem):
     """(the forms of parsed, dune-project's forms as forms() reads them, that are not package stanzas, {package: its
-    stanza} of dune_packages(p, opam_stem) that it has, those two together in dune-project's order).  oft generate
-    writes a stanza per project, so a project added to the tree changes none of this for another project."""
+    stanza} of dune_packages(p, opam_stem, proofs_use_common(...)) that it has, those two together in dune-project's
+    order).  oft generate writes a stanza per project, so a project added to the tree changes none of this for another
+    project."""
     shared, package, ordered = [], {}, []
-    wanted = set(dune_packages(p, opam_stem))
+    wanted = set(dune_packages(p, opam_stem, proofs_use_common(parsed, p, opam_stem)))
     for form in parsed:
         m = PACKAGE.match(form)
         if m is None:
@@ -289,6 +331,15 @@ def dune_project_forms(parsed, p, opam_stem):
             continue
         ordered.append(form)
     return shared, package, ordered
+
+
+def uses_common(unit, part, exists):
+    """Whether unit's part reads the shared proof library (own's common): a build of a unit whose proofs folder holds
+    the marker layout.COMMON_MARKER in either layout, as exists(path) says of a path of the tree the part is read from
+    (keys.keys: the change's listing; view: the files under root).  Either layout, so that a unit with the marker in
+    one layout and its proofs in the other keys more, never less (facts.load refuses such a unit)."""
+    p, h = unit.split("/", 1)
+    return part == "build" and any(exists(layout.common_marker(p, h, lay)) for lay in layout.LAYOUTS)
 
 
 def view(root, unit, part):
@@ -303,13 +354,17 @@ def view(root, unit, part):
     dependency the unit's dependency file names (dependencies.of_unit: a dependencies.DependencyError, a ValueError, for
     one that does not read), and of no other; project_files, of which each
     sibling's harness.yaml that may name a model is mounted as its filtered copy (siblings); and binaries(unit, part);
-    less any path under another of them."""
+    less any path under another of them.  For a build of a unit whose proofs folder under root holds the marker
+    layout.COMMON_MARKER, in either layout (uses_common), the shared proof library common/ (COMMON), whole, as
+    keys.keys reads it at the change; no other view holds it.  dune reads common/dune in any view that holds it, and
+    only an opted-in unit's key holds common/, so no other view may hold it."""
     p, _h = unit.split("/", 1)
     project = os.path.join(root, "projects", p)
     subdirs = sorted(d for d in os.listdir(project) if os.path.isdir(os.path.join(project, d))) \
         if os.path.isdir(project) else []
     deps = dependencies.of_unit(root, unit) if part == "build" else ()
-    new, old = own(unit, part, layout.NEW, deps), own(unit, part, layout.OLD, deps)
+    common = uses_common(unit, part, lambda rel: os.path.lexists(os.path.join(root, rel)))
+    new, old = own(unit, part, layout.NEW, deps, common), own(unit, part, layout.OLD, deps, common)
     another = False
     if part == "build":
         release, models = unitmodel.unit_models_of_tree(root, [unit])

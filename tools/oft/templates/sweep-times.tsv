@@ -132,6 +132,10 @@ openssl/pem	42556340137	64	finished
 openssl/pem	42597756616	67	finished
 openssl/punycode	42556340137	33	finished
 openssl/punycode	42597756616	36	finished
+plugin-hostd/fuzz_command	42556340137	209	finished
+plugin-hostd/fuzz_command	42597756616	219	finished
+plugin-hostd/fuzz_reply	42556340137	157	finished
+plugin-hostd/fuzz_reply	42597756616	201	finished
 pupnp/FuzzHttp	42556340137	57	finished
 pupnp/FuzzHttp	42597756616	60	finished
 reac-pw/fuzz_headamp	42556340137	112	finished

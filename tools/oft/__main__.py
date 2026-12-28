@@ -371,7 +371,11 @@ def cmd_plan_drop(a):
 
 
 def cmd_release_tree(a):
-    return release_tree.run(_root(a), kept_public=a.kept_public, public_tree=a.public_tree)
+    root = _root(a)
+    if os.path.lexists(os.path.join(root, ".jj")) and not os.path.lexists(os.path.join(root, ".git")):
+        print("oft release-tree: run this in a git checkout", file=sys.stderr)
+        return 1
+    return release_tree.run(root, kept_public=a.kept_public, public_tree=a.public_tree)
 
 
 def cmd_port_layout(a):
@@ -404,7 +408,11 @@ def cmd_approvals(a):
 
 
 def cmd_lps_impact(a):
-    return lps_impact.cli(_root(a), a)
+    root = _root(a)
+    if os.path.lexists(os.path.join(root, ".jj")) and not os.path.lexists(os.path.join(root, ".git")):
+        print("oft lps-impact: run this in a git checkout", file=sys.stderr)
+        return 1
+    return lps_impact.cli(root, a)
 
 
 def cmd_revisions(a):
@@ -517,7 +525,7 @@ def main(argv=None):
                          "finding.yaml, a build record, a project's NOTICE (projects/<project>/NOTICE), a "
                          ".gitattributes, tools/oft/lint-exceptions.yaml, %s, a licence text lint pins (%s) or the "
                          "running tools differ from it (the rules over the whole tree still run); --root must be the "
-                         "top of a git checkout"
+                         "top of a Git checkout or an internal Jujutsu workspace"
                          % (lint.THIRD_PARTY, render.join_words(sorted(lint.PINNED_VERBATIM))))
     li.add_argument("--jobs", type=_processes,
                     help="processes for the per-file text rules, 1 or more (default: every CPU this process may "
@@ -569,7 +577,8 @@ def main(argv=None):
                           "lists Anthropic's licence texts, and a file under that licence is not held to one")
     lin.add_argument("--changed-only", metavar="BASE",
                      help="as oft lint's: whether the per-file text rules read every file, and each project's files "
-                          "that differ from commit BASE; --root must be the top of a git checkout")
+                          "that differ from commit BASE; --root must be the top of a Git checkout or an internal "
+                          "Jujutsu workspace")
     lin.add_argument("--pending-base", metavar="DIR",
                      help="as oft lint's (with --changed): a git checkout of the base commit, whose licence-pending "
                           "entries a pull request that changes proof files may have")

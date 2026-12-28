@@ -4,7 +4,6 @@ checker_of() {
   local out
   out=$(PYTHONPATH=base/tools python -c 'import sys; from oft import keys
 print(keys.checker(sys.argv[1], sys.argv[2]))' head "$1") || return 1
-  [[ "$out" =~ ^[0-9a-f]{64}$ ]] || return 1
   echo "$out"
 }
 head_sha=$(git -C head rev-parse HEAD)

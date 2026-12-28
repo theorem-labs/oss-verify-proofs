@@ -89,6 +89,12 @@ TABLE = [
     ("hand", "notes/*.md"),
     ("hand", "theories/*.v"),
     ("hand", "theories/dune"),
+    # the shared proof library, OSSVerify.Common, that the proofs of a fuzz target may use when they opt in
+    # (tools/oft/layout.py, COMMON_DIR and COMMON_MARKER): a change brings it as it brings a fuzz target's proofs
+    # (layout.is_change), but a maintainer writes it, so that no outside pull request re-checks every unit that opted
+    # in.  Its dune file is generated (gen, below), and oft check refuses any other build file and any symbolic link
+    # under it (check._guard_common).
+    ("hand", "common/**/*.v"),
     ("hand", "toolchain/checker.Dockerfile"),
     ("hand", "toolchain/lps-core.paths"),
     ("hand", "toolchain/runner.Dockerfile"),
@@ -175,6 +181,8 @@ TABLE = [
     # gen
     ("gen", "README.md"),
     ("gen", "dune-project"),
+    # the shared proof library's theory, in a package of its own (templates/proof-dune.tmpl, common)
+    ("gen", "common/dune"),
     ("gen", "index/STATUS.md"),
     ("gen", "index/PROOFS.md"),
     ("gen", "index/*.tsv"),
@@ -216,6 +224,10 @@ TABLE = [
     # a harness's proof library, shared by its proofs and compiled once (<namespace>.Proofs.<p>.<h>.lib)
     ("contrib", "proofs/{project}/{harness}/lib/**/*.v"),
     ("contrib", "projects/{project}/{harness}/proofs/lib/**/*.v"),
+    # the marker of a harness whose proofs use the shared proof library, common/ (layout.COMMON_MARKER): its proof
+    # theories and its proof library then depend on that library, and oft check holds the marker to a Require of it
+    ("contrib", "proofs/{project}/{harness}/uses-common"),
+    ("contrib", "projects/{project}/{harness}/proofs/uses-common"),
     # a whole program's list of the top lemmas of its proof library, which oft check audits (lemmas.py), and the file
     # that names the library's dependencies
     ("contrib", "proofs/{project}/{harness}/lib/top-lemmas.txt"),

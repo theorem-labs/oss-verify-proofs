@@ -768,6 +768,19 @@ def store_events():
         ("a push to internal main", other_run(INTERNAL, INTERNAL_ID, "push", "refs/heads/main"), True)]
 
 
+def cache_runner_legs(job, github):
+    """The runner labels a one-axis cache job's matrix selects on this run."""
+    matrix = job.get("strategy", {}).get("matrix")
+    if matrix is None:
+        return [job["runs-on"]]
+    if set(matrix) != {"runner"}:
+        raise ValueError("expected only the runner axis, got %s" % sorted(matrix))
+    runners = matrix["runner"]
+    if isinstance(runners, str):
+        runners = gh_value(runners, {"github": github}, {"fromJSON": json.loads})
+    return [gh_value(job["runs-on"], {"github": github, "matrix": {"runner": runner}}) for runner in runners]
+
+
 class GitObjectsStoreTest(unittest.TestCase):
     # PrCheckIsolationWorkflowTest's reading of the folder, a workflow file, a job, a line, a grant and a local action
     setUp = PrCheckIsolationWorkflowTest.setUp
@@ -824,10 +837,14 @@ class GitObjectsStoreTest(unittest.TestCase):
             return False
         job = self.job(workflow, name)
         condition = job.get("if")
-        if not STATUS_CALL.search(str(condition or "")) and not all(self.job_runs(workflow, n, github, plan)
-                                                                    for n in self.needs(job)):
+        started = {n: self.job_runs(workflow, n, github, plan) for n in self.needs(job)}
+        if not STATUS_CALL.search(str(condition or "")) and not all(started.values()):
             return False
-        return condition is None or self.holds(condition, self.scope(job, github, plan))
+        scope = self.scope(job, github, plan)
+        for dependency, runs in started.items():
+            if not runs:
+                scope["needs"][dependency]["result"] = "skipped"
+        return condition is None or self.holds(condition, scope)
 
     def step_runs(self, workflow, name, index, github, plan=None):
         """Whether the step INDEX of job NAME of WORKFLOW runs on the run of GITHUB, the plan's outputs as scope gives
@@ -846,6 +863,79 @@ class GitObjectsStoreTest(unittest.TestCase):
         where = "%s: images.yml/git_objects' step %r" % (
             self.at("images.yml", "jobs", "git_objects", "steps", found[0]), name)
         return found[0], steps[found[0]], where
+
+    def test_object_store_runner_legs(self):
+        """The internal store is saved and checked on both backends; the public release remains hosted."""
+        for name, hosted in (("git_objects", "ubuntu-24.04"), ("git_objects_used", "ubuntu-24.04-4core")):
+            job = self.job("images.yml", name)
+            for repository_id, wanted in ((PUBLIC_ID, [hosted]),
+                                          (INTERNAL_ID, [hosted, "linux-16cpu-microvm"])):
+                with self.subTest(job=name, repository=repository_id):
+                    event = "push" if repository_id == PUBLIC_ID else "schedule"
+                    github = {"repository_id": repository_id, "ref": "refs/heads/main", "event_name": event}
+                    self.assertTrue(self.job_runs("images.yml", name, github))
+                    if repository_id == INTERNAL_ID:
+                        self.assertTrue(self.job_runs("images.yml", name, dict(github, event_name="workflow_dispatch")))
+                    legs = cache_runner_legs(job, github)
+                    self.assertCountEqual(legs, wanted)
+                    self.assertIs(job["strategy"]["fail-fast"], False)
+                    groups = [gh_value(job["concurrency"]["group"],
+                                       {"github": dict(github, ref=ref), "matrix": {"runner": runner}})
+                              for runner in legs for ref in ("refs/heads/main", "refs/heads/rehearsal")]
+                    self.assertEqual(len(set(groups)), len(groups), "each runner and ref needs its own group")
+
+    def test_object_writers_do_not_race_on_the_shared_fallback_cache(self):
+        job = self.job("images.yml", "git_objects")
+        self.assertEqual(job["strategy"].get("max-parallel"), 1,
+                         "until routing is enabled, the second leg must look up the key after the first saves it")
+
+    def test_a_failed_writer_does_not_skip_the_other_legs_restore_check(self):
+        job = self.job("images.yml", "git_objects_used")
+        for result, cancelled, wanted in (("success", False, True), ("failure", False, True),
+                                          ("skipped", False, False), ("cancelled", True, False)):
+            with self.subTest(result=result, cancelled=cancelled):
+                needs = {"git_objects": {"result": result}}
+                self.assertIs(evaluate(job.get("if") or "success()", needs, cancelled=cancelled), wanted)
+
+    def test_cleanup_runs_only_on_the_hosted_main_leg(self):
+        """GitHub's REST API cannot list the microVM leg's in-cluster cache entry."""
+        _i, step, where = self.git_objects_step("today's store is the only one")
+        for repo, ref, runner, wanted in (
+                (PUBLIC_ID, "refs/heads/main", "ubuntu-24.04", True),
+                (INTERNAL_ID, "refs/heads/main", "ubuntu-24.04", True),
+                (INTERNAL_ID, "refs/heads/main", "linux-16cpu-microvm", False),
+                (INTERNAL_ID, "refs/heads/rehearsal", "ubuntu-24.04", False)):
+            with self.subTest(repo=repo, ref=ref, runner=runner):
+                scope = {"github": {"ref": ref, "repository_id": repo}, "matrix": {"runner": runner}}
+                self.assertIs(gh_value("${{ %s }}" % step["if"], scope), wanted, where)
+
+    def test_guard_reads_its_own_writer_legs_key(self):
+        """When writers start on different UTC dates, each guard still reads only its own backend's key."""
+        writer = self.job("images.yml", "git_objects")
+        guard = self.job("images.yml", "git_objects_used")
+        _i, lookup, _at = self.git_objects_step("is today's store kept already")
+        _i, save, _at = self.git_objects_step("keep it for today")
+        self.assertIs(lookup["with"]["lookup-only"], True)
+        restore = next(step for step in guard["steps"] if step.get("id") == "store")
+        self.assertIn("git_objects", self.needs(guard))
+        self.assertIs(restore["with"]["fail-on-cache-miss"], True)
+        self.assertNotIn("restore-keys", restore["with"])
+        keys = {"ubuntu-24.04": "git-objects-v1-2026-01-01",
+                "linux-16cpu-microvm": "git-objects-v1-2026-01-02"}
+        outputs = {}
+        for runner, key in keys.items():
+            scope = {"matrix": {"runner": runner}, "steps": {"key": {"outputs": {"key": key}}}}
+            self.assertEqual(gh_value(lookup["with"]["key"], scope), key)
+            self.assertEqual(gh_value(save["with"]["key"], scope), key)
+            for name, expr in writer["outputs"].items():
+                value = gh_value(expr, scope)
+                if value:
+                    self.assertNotIn(name, outputs, "the last writer must not overwrite the other leg's key")
+                    outputs[name] = value
+        for runner, writer_runner in (("ubuntu-24.04-4core", "ubuntu-24.04"),
+                                      ("linux-16cpu-microvm", "linux-16cpu-microvm")):
+            scope = {"matrix": {"runner": runner}, "needs": {"git_objects": {"outputs": outputs}}}
+            self.assertEqual(gh_value(restore["with"]["key"], scope), keys[writer_runner], runner)
 
     def run_step(self, step, github, cwd, **variables):
         """STEP run as GitHub runs a step, in CWD: its env: as the run of GITHUB gives it, over VARIABLES."""

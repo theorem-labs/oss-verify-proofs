@@ -27,7 +27,8 @@ measures them; the seconds pooled are the recorded runs at the runner sizes and 
 by which the legs are dealt (OSSV-1029's architect chose the two columns, choice A, on 2026-11-30).
 Each leg's modeled end by them, on a runner SLOW_RUNNER times slower, must be within LEG_BOUND, but
 enroll_publish_tests' hosted leg's within HOSTED_LEG_BOUND; the model does not scale a weight measured at another
-size. Each suite of the tools is
+size.  A leg K/N of a job of LEG_FACTOR ends at its modeled end times its factor, and the model reads no leg of the
+tests job below its measured test step (TESTS_MEASURED).  Each suite of the tools is
 discovered as its pool discovers it (parallel.discovered, a process for each folder), then split, grouped and dealt by
 parallel.py's own functions, the classes of the hosted rows in the matrix's hosted leg alone and every other class in
 its legs K/N (parallel.of_leg), at the cap the job's step passes (its --cap, read as parallel.py reads it, else
@@ -184,6 +185,13 @@ HOSTED_LEG_BOUND = 325.9
 # ALONE_BOUND and OWN_BOUNDS take no margin here: the spec's bounds of a unit are its own time, and the child issues'
 # checks hold their margins.
 SLOW_RUNNER = 1.41
+# Each leg K/N of these jobs' pools ends at its pool's modeled end times the job's factor, and TESTS_MEASURED holds the
+# tests job's legs' test steps, in seconds, leg K at K, of the reading the factor comes from: in scratch run
+# 52199865478, on the pool's 16-CPU set, they ended up to 1.12 times their modeled ends, as each leg runs nearly all
+# its units at once and ends with its longest one, after the pool's start.  A leg holds what the deal gives it, so a
+# change of the rows or of parallel.CAP needs a new reading of the job's 7 legs for both values.
+LEG_FACTOR = {"tests": 1.12}
+TESTS_MEASURED = (110, 101, 105, 101, 104, 108, 102)
 # The CPUs of each runner a leg may take, where its command names no number of processes: the larger runners by their
 # names, ubuntu-24.04 a private repository's standard runner, ubuntu-slim a one-CPU container.  A job on the pool's
 # set of the same size here is read by its hosted runner (hosted_runner)
@@ -458,10 +466,28 @@ class LegsFitTheirBudget(Layout):
     larger units: the whole-tree lint's class test_lint.Clean to 150 s, test_repo_checks_whole_tree.py's case that
     reads every check's counts to 90 s, and test_gate_job_publicci_mounts.ChainsInRealContainers, whose two tests start
     real containers, to 85.6 s; and every other unit over 60 s at its seconds alone, a debt of R1 and R2 that OSSV-276
-    granted).  And each leg's work, its units' pooled seconds over its processes as its pool starts them,
+    granted).  A leg K/N of a job of LEG_FACTOR ends at its modeled end times its factor, and the model reads no leg
+    of the tests job below its measured test step (TESTS_MEASURED).  And each leg's work, its units' pooled seconds
+    over its processes as its pool starts them,
     ends within LEG_BOUND on a runner SLOW_RUNNER times slower: the leg's end times 1.41 is 180 s or less, but
     enroll_publish_tests' hosted leg's HOSTED_LEG_BOUND or less.
     gateway-model-group.yml's legs are OSSV-1037's, and not read here."""
+
+    def test_the_model_reads_no_leg_k_n_of_tests_below_its_measured_test_step(self):
+        job = "tests"
+        _, folders, path = next(t for t in TOOLS_TIMES if t[0] == job)
+        present = [f for f in folders if os.path.isdir(parallel.SUITES[f].start)]
+        if job not in self.top or not present:
+            self.skipTest("no %s job, or none of %s" % (job, ", ".join(folders)))
+        faults, models = self.tools_model(job, present, path)
+        self.assertTrue(models, faults)
+        _, ends, processes, _ = models[0]
+        self.assertEqual(len(ends), len(TESTS_MEASURED), "the matrix's legs K/N against TESTS_MEASURED's")
+        below = ["leg %d/%d ends its work at %.1f s over %d process(es), before its measured %g s"
+                 % (k, len(ends), end, processes, took)
+                 for k, (end, took) in enumerate(zip(ends, TESTS_MEASURED)) if end < took]
+        if below:
+            self.fail(listed("legs K/N of %s that the model reads below TESTS_MEASURED" % job, below))
 
     def test_no_unit_over_its_bound_alone_and_each_leg_within_180_s_on_a_slow_runner(self):
         faults = []
@@ -518,55 +544,66 @@ class LegsFitTheirBudget(Layout):
             return "%s: its step's --cap %s: %s" % (job, named, e)
 
     def tools_legs(self, job, folders, path):
+        """tools_model's lines for job's pool, and a line for each of its legs whose end misses its bound (over)."""
+        faults, models = self.tools_model(job, folders, path)
+        return faults + [line for model in models for line in self.over(*model)]
+
+    def tools_model(self, job, folders, path):
         """job's pool over folders and the weights file at path, as parallel.py's legs split, group and deal it by the
         seconds pooled, at the cap of the job's step (cap, parallel.leg_cap), each leg's units started as parallel.run
-        starts them: each of the matrix's legs K/N its share of every class but those of the hosted rows, and its hosted
-        leg (the value `hosted`, --leg hosted) those, over that leg's runner's processes.  A hosted row of a job whose
-        matrix has no hosted leg, which no leg would run, and a hosted leg that holds no class, which fails, are faults
-        too."""
+        starts them: each of the matrix's legs K/N its share of every class but those of the hosted rows, over its
+        runner's processes, its end times the job's factor of LEG_FACTOR, and its hosted leg (the value `hosted`, --leg
+        hosted) those, over that leg's runner's processes: (the lines that say why its legs cannot be modeled, and
+        over's arguments for each group of legs that can be, (what, each leg's end, its processes, its bound), the legs
+        K/N's first).  A hosted row of a job whose matrix has no hosted leg, which no leg would run, and a hosted leg
+        that holds no class, which fails, are faults too."""
         rows = read_times(path)
         if isinstance(rows, str):
-            return ["%s, by which the %s job deals its pool" % (rows, job)]
+            return ["%s, by which the %s job deals its pool" % (rows, job)], []
         times, weights = rows
         faults = over_alone(path, times)
         command, flag = r"(?m)^python -m oft\.tests\.parallel ", r"--jobs[ =]([0-9]+)"
         shape = self.shape(job, command, flag)
         if isinstance(shape, str):
-            return faults + [shape]
+            return faults + [shape], []
         legs, processes = shape
         cap = self.cap(job, command)
         if isinstance(cap, str):
-            return faults + [cap]
+            return faults + [cap], []
         hosted_legs = ((self.top[job].get("strategy") or {}).get("matrix") or {}).get("leg", [0]).count(parallel.HOSTED)
         legs -= hosted_legs
         out = io.StringIO()
         units, _ = parallel.discovered([parallel.SUITES[f] for f in folders], out)
         if units is None:
-            return faults + ["%s: its tests could not be discovered: %s" % (job, out.getvalue().strip())]
+            return faults + ["%s: its tests could not be discovered: %s" % (job, out.getvalue().strip())], []
         shown = os.path.relpath(path, REPO)
         try:
             dealt = parallel.of_leg(units, (0, legs), weights.hosted)
             hosted = parallel.of_leg(units, parallel.HOSTED, weights.hosted)
         except ValueError as e:
-            return faults + ["%s: %s: %s" % (job, shown, e)]
+            return faults + ["%s: %s: %s" % (job, shown, e)], []
         pooled = {name: p for name, (_, p) in times.items()}
         dealt_cap, hosted_cap = parallel.leg_cap((0, legs), cap), parallel.leg_cap(parallel.HOSTED, cap)
-        faults += self.over("the %s job, dealt at a cap of %g s" % (job, dealt_cap),
-                            self.pool_ends(dealt, legs, pooled, weights.whole, processes, dealt_cap), processes)
+        factor = LEG_FACTOR.get(job, 1)
+        what = "the %s job, dealt at a cap of %g s" % (job, dealt_cap)
+        if factor != 1:
+            what += ", each leg's end times %g" % factor
+        ends = self.pool_ends(dealt, legs, pooled, weights.whole, processes, dealt_cap)
+        models = [(what, [end * factor for end in ends], processes, LEG_BOUND)]
         if not hosted_legs:
             if hosted:
                 faults.append("%s: its matrix has no %s leg, and the hosted rows of %s leave %s to it: no leg runs them"
                               % (job, parallel.HOSTED, shown, ", ".join(u.name for u in hosted)))
-            return faults
+            return faults, models
         if not hosted:
             return faults + ["%s: its %s leg holds no class: no row of %s says %s" % (job, parallel.HOSTED, shown,
-                                                                                     parallel.HOSTED)]
+                                                                                     parallel.HOSTED)], models
         shape = self.shape(job, command, flag, parallel.HOSTED)
         if isinstance(shape, str):
-            return faults + [shape]
-        return faults + self.over("the %s job's %s leg, dealt at a cap of %g s" % (job, parallel.HOSTED, hosted_cap),
+            return faults + [shape], models
+        return faults, models + [("the %s job's %s leg, dealt at a cap of %g s" % (job, parallel.HOSTED, hosted_cap),
                                   self.pool_ends(hosted, 1, pooled, weights.whole, shape[1], hosted_cap), shape[1],
-                                  HOSTED_LEG_BOUND)
+                                  HOSTED_LEG_BOUND)]
 
     @staticmethod
     def pool_ends(units, legs, pooled, whole, processes, cap):

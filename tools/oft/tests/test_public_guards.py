@@ -18,7 +18,7 @@ PINS_ABSENT = absent(PINS, PIN_COHERENCE)
 # the steps the tests read, by name
 BASE = "the base of a pull request, the first parent of its merge commit"
 REVIEWS = "the reviews of this pull request"
-ASSERTS = "a change to what this repository asserts is named, and needs a code owner"
+ASSERTS = "name assertion changes and check pull request approval"
 MOVED = "a moved binary pin moves the statements about that binary"
 
 OWNER, READER = "made-up-owner", "made-up-reader"
@@ -92,7 +92,7 @@ class StatementFreeze(Guards):
         step = job.step(ASSERTS)
         self.assertEqual(step["status"], 1, job.output())
         self.assertIn(STATEMENTS_V, step["stdout"])
-        self.assertIn("no code owner has an APPROVED review of this exact head", step["stderr"])
+        self.assertIn("no qualifying reviewer has an effective APPROVED review of this exact head", step["stderr"])
 
     def test_a_change_that_touches_no_statement_and_no_pin_passes(self):
         head = self.origin.commit("a change", {"README.md": "Another line.\n"})
@@ -120,15 +120,14 @@ class StatementFreeze(Guards):
     def test_an_approval_of_the_head_passes_where_codeowners_names_a_team(self):
         team = "@made-up-org/made-up-team"
         self.origin.base = self.origin.commit("code owners that are a team alone", {
-            ".github/CODEOWNERS": "# made-up code owners\n/.github/ %s\n**/Statements.v %s\nindex/*.tsv %s\n"
-                                  % (team, team, team)})
+            ".github/CODEOWNERS": "# made-up code owners\n**/AGENTS.md %s\n" % team})
         head = self.origin.commit("a statement change", {STATEMENTS_V: "Theorem demo_holds : 1 = 2.\n"})
         job = self.freeze(head, event="pull_request_review", reviews=[(READER, "APPROVED")]).run()
         step = job.step(ASSERTS)
         self.assertEqual(step["status"], 0, job.output())
         for text in (READER, team,
-                     "GitHub's code-owner rule of this branch decides whether a reviewer is a member of the team",
-                     "this check does not read team membership"):
+                     "counts. This check does not read team membership",
+                     "does not verify it for unowned changed paths."):
             self.assertIn(text, step["stdout"])
         # the job's calls, in order: the base step's two and the reviews step's one; none reads team membership
         self.assertEqual([(c["method"], c["endpoint"], c["pages"]) for c in gh_calls(job.gh)],
@@ -147,7 +146,7 @@ class StatementFreeze(Guards):
         job = self.freeze(head, event="pull_request_review", reviews=[(READER, "APPROVED")]).run()
         step = job.step(ASSERTS)
         self.assertEqual(step["status"], 1, job.output())
-        self.assertIn("no code owner has an APPROVED review of this exact head", step["stderr"])
+        self.assertIn("no qualifying reviewer has an effective APPROVED review of this exact head", step["stderr"])
 
     def test_a_dismissed_approval_does_not_pass(self):
         head = self.origin.commit("a statement change", {STATEMENTS_V: "Theorem demo_holds : 1 = 2.\n"})

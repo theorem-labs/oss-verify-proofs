@@ -3,15 +3,25 @@ its runs`, in pr.yml's plan job and in workflow-size.yml, run as GitHub runs it.
 over 500 KB and shows one failed run with no job, so no check of the change runs and no step can say why (Dispatch issue
 OSSV-841: #2907's pr.yml of 515,273 bytes got no run).  The step fails a change while each file still has room, and it
 reads only the sizes of the change's own .github/workflows/ files: no tool of the base or of the change runs before it.
-workflow-size.yml runs the same text in a workflow of its own, which starts whatever pr.yml's size."""
+workflow-size.yml runs the same text in a workflow of its own, which starts whatever pr.yml's size, and then the base's
+count of R53's set of new workflow files (OSSV-276's R53: workflow_steps/new_workflow_size.py, whose own tests hold its
+verdicts)."""
+import itertools
+import json
 import os
+import re
+import shlex
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from oft import yamlio
+from oft.tests import helpers
 from oft.tests import test_git_guard_workflows as git_guard
-from oft.tests.helpers import REPO
+from oft.tests.helpers import REPO, hash_files
+from oft.tests.test_facts_review_gate import API, FAKE_GH, evaluate
 
 PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
 SIZE_YML = os.path.join(REPO, ".github", "workflows", "workflow-size.yml")
@@ -25,6 +35,24 @@ SET_LIMIT = 64000
 # the workflow files that pr.yml calls at the layout of #4000 (decision 32), and fetch-drafts.yml, which it calls today
 CALLED_AT_4000 = ("pr-check.yml", "pr-after-lint.yml", "pr-after-plan.yml", "pr-drafts.yml", "pr-queue.yml",
                   "fetch-drafts.yml")
+# workflow-size.yml's two steps of the base's count of R53's set of new workflow files, by their ids, and their name
+COUNT_IDS = ("new-set-count", "new-set-count-none")
+COUNT = "the new workflow's files are at most 12,300 bytes"
+COUNT_MODULE = "base/workflow_steps/new_workflow_size.py"
+# their if: expressions, which ci-jobs.md's route skips (ci_run runs a step's run alone), so that the row's own
+# conditions stand for them
+COUNT_IFS = {"new-set-count": "hashFiles('%s') != ''" % COUNT_MODULE,
+             "new-set-count-none": "hashFiles('%s') == '' && hashFiles('head/.github/workflows/ci.yml') != ''"
+                                   % COUNT_MODULE}
+# the head checkout's paths: .github/ whole, since the guard on the size measures .github/workflows/ and the count
+# reads the head's git tree with lazy fetch off, so each blob of .github/ that it reads must be in the clone
+# (workflow_steps/new_workflow_size.py)
+HEAD_PATHS = ("/.github/",)
+# the base rule's base for workflow-size.yml's events: step b's for a pull request, the group's base_sha for a group
+BASE = "${{ steps.b.outputs.s || github.event.merge_group.base_sha }}"
+# ci-jobs.md runs the job's steps by ci_run; a release removes dev/stream/ with it
+STREAM = os.path.join(REPO, "dev", "stream")
+CI_JOBS = os.path.join(REPO, "dev", "stream", "docs", "ci-jobs.md")
 
 
 def calling(size, *names, form="uses: ./.github/workflows/%s"):
@@ -105,27 +133,6 @@ class EachForm:
         self.assertEqual(rc, 0, out)
         self.assertIn("each of the 1 workflow files", out)
 
-    def test_a_workflow_that_is_a_symbolic_link_fails_rather_than_going_unmeasured(self):
-        """A link (pr.yml itself, or any other workflow name) is neither measured as a file nor skipped: the step fails
-        and names it."""
-        for name in ("pr.yml", "other.YML"):
-            with self.subTest(file=name):
-                files = {"real.txt": 5} if name == "pr.yml" else {"pr.yml": 5, "real.txt": 5}
-                rc, out = run_guard(self.step, files, links=[(name, "real.txt")])
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error file=.github/workflows/%s::.github/workflows/%s is a symbolic link" % (name, name),
-                              out)
-
-    def test_a_checkout_with_no_pr_yml_fails_rather_than_measuring_nothing(self):
-        """No head/ at all, an empty workflows folder, or one without pr.yml: the checkout is not the tree it should be,
-        and a pass would say nothing."""
-        for case, files, folder in (("no head/", {}, False), ("an empty folder", {}, True),
-                                    ("no pr.yml", {"other.yml": 5}, True)):
-            with self.subTest(case=case):
-                rc, out = run_guard(self.step, files, folder)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error::head/.github/workflows/pr.yml is not there", out)
-
 
 class Boundary(EachForm):
     """The guard's verdicts at its limit of 490,000, for the step self.step."""
@@ -156,6 +163,24 @@ class Boundary(EachForm):
         """Nothing can skip it, and GitHub fills nothing into its text."""
         self.assertEqual(set(self.step), {"name", "run"})
         self.assertNotIn("${{", self.step["run"])
+
+    def test_a_workflow_that_is_a_symbolic_link_is_measured_as_the_file_it_leads_to(self):
+        """A link (pr.yml itself, or any other workflow name) to a file within the limit passes."""
+        for name, n in (("pr.yml", 1), ("other.YML", 2)):
+            with self.subTest(file=name):
+                files = {"real.txt": 5} if name == "pr.yml" else {"pr.yml": 5, "real.txt": 5}
+                rc, out = run_guard(self.step, files, links=[(name, "real.txt")])
+                self.assertEqual(rc, 0, out)
+                self.assertIn(f"each of the {n} workflow files is 490000 bytes or less", out)
+
+    def test_a_checkout_with_no_pr_yml_measures_the_files_it_holds(self):
+        """No head/ at all, an empty workflows folder, or one without pr.yml: the step measures what is there."""
+        for case, files, folder, n in (("no head/", {}, False, 0), ("an empty folder", {}, True, 0),
+                                       ("no pr.yml", {"other.yml": 5}, True, 1)):
+            with self.subTest(case=case):
+                rc, out = run_guard(self.step, files, folder)
+                self.assertEqual(rc, 0, out)
+                self.assertIn(f"each of the {n} workflow files is 490000 bytes or less", out)
 
 
 class PlanJobGuard(Boundary, unittest.TestCase):
@@ -193,19 +218,211 @@ class OwnWorkflowGuard(Boundary, unittest.TestCase):
         self.assertEqual(self.doc["defaults"], {"run": {"shell": "bash"}})
         self.assertNotIn("if", self.job)
 
-    def test_it_checks_out_only_the_candidate_tree_s_workflows_and_nothing_else_runs(self):
+    def test_it_checks_out_the_candidate_tree_s_workflows_and_runs_no_tool_but_the_base_s_count(self):
         """The stall guard first (test_git_guard_workflows holds its one form), then the commit GitHub checks out for
-        the event (no ref), only .github/workflows/, with no credentials left in it; and the one other step is the
-        guard on the size."""
-        self.assertEqual(len(self.steps), 3)
+        the event (no ref), only HEAD_PATHS (.github/ whole: the workflows, which the guard measures, and every blob of
+        the head's git tree that the count reads, with lazy fetch off), with no credentials left in it, and the guard on
+        the size.  Then R53's count of the new workflow's files, by the base's copy of its module alone, so that a
+        change never runs its own copy of the count that judges it and a pull request into a stacked branch runs main's:
+        step b, which reads a pull request's base (test_the_count_runs_by_the_base_rule_for_the_event), the guard on
+        that base (test_pr_scripts.BaseFromPlan), the checkout of the base's workflow_steps/ alone into base/, and the
+        two count steps, with the if: expressions that ci-jobs.md's row stands for (COUNT_IFS).  The count reads the
+        head checkout's git tree, with the runner's GITHUB_REPOSITORY, which no env: of the step replaces."""
+        self.assertEqual(len(self.steps), 8)
         self.assertEqual(self.steps[0], git_guard.START)
-        checkout = self.steps[1]
-        self.assertEqual(checkout["uses"].split("@")[0], CHECKOUT)
-        self.assertEqual(checkout["uses"].split("@")[1].split()[0], self.pinned_checkout())
-        self.assertEqual(checkout["with"], {"path": "head", "persist-credentials": False, "filter": "blob:none",
-                                            "sparse-checkout-cone-mode": False,
-                                            "sparse-checkout": "/.github/workflows/\n"})
+        head, base = self.steps[1], self.steps[5]
+        for checkout in (head, base):
+            self.assertEqual(checkout["uses"].split("@")[0], CHECKOUT)
+            self.assertEqual(checkout["uses"].split("@")[1].split()[0], self.pinned_checkout())
+        self.assertEqual(head["with"], {"path": "head", "persist-credentials": False, "filter": "blob:none",
+                                        "sparse-checkout-cone-mode": False,
+                                        "sparse-checkout": "".join(p + "\n" for p in HEAD_PATHS)})
         self.assertEqual(self.index, 2)
+        self.assertEqual(self.steps[3]["id"], "b")
+        self.assertEqual(self.steps[4]["env"], {"BASE": BASE})
+        self.assertEqual(base["with"], {"path": "base", "ref": BASE, "persist-credentials": False,
+                                        "filter": "blob:none", "sparse-checkout-cone-mode": False,
+                                        "sparse-checkout": "/workflow_steps/"})
+        self.assertEqual([(s.get("id"), s.get("name")) for s in self.steps[6:]], [(i, COUNT) for i in COUNT_IDS])
+        self.assertEqual({s["id"]: s["if"] for s in self.steps[6:]}, COUNT_IFS)
+        self.assertEqual(self.steps[6]["run"], "python3 -I %s head" % COUNT_MODULE)
+        self.assertNotIn("env", self.steps[6])
+
+    def test_the_count_runs_by_the_base_rule_for_the_event(self):
+        """Over a pull request's event into main and into a stacked branch, and a merge group's, as GitHub gives them,
+        each with and without the base's module in base/ and with and without a head ci.yml, the head's module always
+        in head/: new-set-count runs exactly where base/ holds the module, new-set-count-none exactly where it does not
+        and head/ holds ci.yml, and no step runs head/'s module.  Step b runs for a pull request alone, so the base is
+        step b's there and the group's base_sha in a group.  new-set-count-none fails the job and names the module."""
+        steps = {s["id"]: s for s in self.steps if "id" in s}
+        merge, group_base, read = "1" * 40, "2" * 40, "3" * 40
+        pull = {"event_name": "pull_request", "sha": merge}
+        events = {"a pull request into main": dict(pull, base_ref="main", event={
+                      "pull_request": {"base": {"ref": "main", "sha": read}}}),
+                  "a pull request into a stacked branch": dict(pull, base_ref="stacked", event={
+                      "pull_request": {"base": {"ref": "stacked", "sha": read}}}),
+                  "a merge group": {"event_name": "merge_group", "base_ref": "", "sha": merge, "event": {
+                      "merge_group": {"base_sha": group_base, "head_sha": merge}}}}
+        for name, github in events.items():
+            b = evaluate(steps["b"]["if"], {}, github=github)
+            self.assertEqual(b, github["event_name"] == "pull_request", name)
+            outputs = {"b": {"outputs": {"s": read}}} if b else {}
+            self.assertEqual(helpers.gh_value(BASE, {"github": github, "steps": outputs}), read if b else group_base)
+            for module, ci in itertools.product((True, False), repeat=2):
+                with self.subTest(event=name, base_module=module, head_ci=ci), tempfile.TemporaryDirectory() as ws:
+                    plant = (["head/workflow_steps/new_workflow_size.py"] + [COUNT_MODULE] * module
+                             + ["head/.github/workflows/ci.yml"] * ci)
+                    for rel in plant:
+                        os.makedirs(os.path.dirname(os.path.join(ws, rel)), exist_ok=True)
+                        with open(os.path.join(ws, rel), "w") as f:
+                            f.write("x = 1\n")
+                    runs = {i: evaluate(steps[i]["if"], {}, github=github, extra={"hashFiles": hash_files(ws)})
+                            for i in COUNT_IDS}
+                    self.assertEqual(runs, {"new-set-count": module, "new-set-count-none": not module and ci})
+        with tempfile.TemporaryDirectory() as ws:
+            done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c",
+                                   steps["new-set-count-none"]["run"]], cwd=ws, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("::error::", done.stdout)
+        self.assertIn("workflow_steps/new_workflow_size.py", done.stdout)
+
+    # step b's cases: (the pull request's base branch, the merge commit's parents as the API gives them, or None where
+    # the API gives no commit, and what step b writes); the event's pull_request.base.sha, which is the base branch's
+    # head, and that head as the API gives it, are TIP
+    MERGE, PARENT, BELOW, TIP = "1" * 40, "2" * 40, "3" * 40, "4" * 40
+    STEP_B_CASES = (("main", [PARENT], "s=%s\n" % PARENT), ("stacked", [PARENT], "s=%s\n" % BELOW),
+                    ("main", None, ""), ("stacked", [], ""))
+
+    def test_step_b_reads_a_pull_request_s_base_by_the_base_rule(self):
+        """Step b as GitHub runs it, with its env for the event, against a stand-in gh (test_facts_review_gate's
+        FAKE_GH) for acme/proofs: into main, the base is the merge commit's first parent, as the compare read of the
+        merge commit and that parent gives it; into another base, the merge base of main and that parent.  A failed
+        read, and a first parent that the API does not give (the compare read of null finds nothing), fail the step,
+        which then writes no base."""
+        step = next(s for s in self.steps if s.get("id") == "b")
+        self.assertEqual(self.step_b_writes(step), [(bool(want), want) for _, _, want in self.STEP_B_CASES])
+
+    def test_a_step_b_that_takes_the_event_s_base_or_the_base_branch_s_head_fails_the_base_rule(self):
+        """The negative controls of test_step_b_reads_a_pull_request_s_base_by_the_base_rule, the only proof of the
+        stacked branch's base read: a planted step b that takes the event's pull_request.base.sha, and one that takes
+        the base branch's head from the API, each give a stacked branch's own commit, never the merge base below it."""
+        want = [(bool(w), w) for _, _, w in self.STEP_B_CASES]
+        for planted in ({"env": {"B": "${{ github.event.pull_request.base.sha }}"},
+                         "run": 'echo "s=$B" >> "$GITHUB_OUTPUT"'},
+                        {"env": {"GH_TOKEN": "${{ github.token }}"},
+                         "run": 'gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_BASE_REF" --jq \'"s=\\(.sha)"\''
+                                ' >> "$GITHUB_OUTPUT"'}):
+            with self.subTest(run=planted["run"]):
+                got = self.step_b_writes(planted)
+                self.assertNotEqual(got[1], want[1])
+                self.assertEqual(got[1], (True, "s=%s\n" % self.TIP))
+
+    def step_b_writes(self, step):
+        """What STEP, a step b, does in each of STEP_B_CASES, as GitHub runs it with its env for a pull request's
+        event: [(whether it passed, what it wrote to GITHUB_OUTPUT)]."""
+        compare = {"%s...%s" % (self.MERGE, self.PARENT): self.PARENT, "main...%s" % self.PARENT: self.BELOW}
+        found = []
+        with tempfile.TemporaryDirectory() as d:
+            bin_dir = os.path.join(d, "bin")
+            os.mkdir(bin_dir)
+            with open(os.path.join(bin_dir, "gh"), "w") as f:
+                f.write(FAKE_GH)
+            os.chmod(os.path.join(bin_dir, "gh"), 0o755)
+            for n, (base_ref, parents, _) in enumerate(self.STEP_B_CASES):
+                api, output = os.path.join(d, "api%d" % n), os.path.join(d, "output%d" % n)
+                os.mkdir(api)
+                open(output, "w").close()
+                commits = {base_ref: {"sha": self.TIP}}
+                if parents is not None:
+                    commits[self.MERGE] = {"sha": self.MERGE, "parents": [{"sha": p} for p in parents]}
+                reads = {"commits_%s" % c: body for c, body in commits.items()}
+                reads.update({"compare_%s" % ends: {"merge_base_commit": {"sha": sha}}
+                              for ends, sha in compare.items()})
+                for name, body in reads.items():
+                    with open(os.path.join(api, "%s%s.json" % (API, name)), "w") as f:
+                        json.dump(body, f)
+                github = {"event_name": "pull_request", "base_ref": base_ref, "sha": self.MERGE, "token": "t",
+                          "event": {"pull_request": {"base": {"ref": base_ref, "sha": self.TIP}}}}
+                env = helpers.child_environment(
+                    helpers.NO_HOME, PATH=bin_dir + os.pathsep + os.environ["PATH"], FAKE_GH=api, GITHUB_OUTPUT=output,
+                    GITHUB_REPOSITORY="acme/proofs", GITHUB_SHA=self.MERGE, GITHUB_BASE_REF=base_ref,
+                    **{k: helpers.gh_value(v, {"github": github}) for k, v in step["env"].items()})
+                done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]],
+                                      env=env, capture_output=True, text=True)
+                with open(output) as f:
+                    found.append((done.returncode == 0, f.read()))
+        return found
+
+    def test_each_key_of_the_ci_jobs_row_picks_one_run_step(self):
+        """dev/stream/docs/ci-jobs.md's row of this job runs its steps by ci_run, which runs one step's run alone, never
+        its if:.  ci_run's own reader of a step (job.sh's Python, run over a commit that holds this workflow-size.yml)
+        picks one run step for each key of the row's Run, in the job's order: the guard on the size, BASE_GUARD, which
+        reads the BASE that the row sets from the event before env.sh
+        (test_the_ci_jobs_row_sets_the_base_step_b_takes), so that the route fixes the event's base before BASE_GUARD
+        reads it, as the job does, then the two count steps by their ids, whose if: the row's own conditions stand for
+        (COUNT_IFS)."""
+        keys = [k.strip('"') for k in re.findall(r'ci_run workflow-size\.yml workflow-size ("[^"]*"|[^\s`"]+)',
+                                                 self.ci_jobs_row())]
+        with open(CI_JOBS, encoding="utf-8") as f:
+            reader = re.search(r"\nci_run\(\) \{.*?<<'PY'\n(.*?\n)PY\n", f.read(), re.S).group(1)
+        picked = []
+        with tempfile.TemporaryDirectory() as head:
+            os.makedirs(os.path.join(head, ".github", "workflows"))
+            shutil.copy(SIZE_YML, os.path.join(head, ".github", "workflows"))
+            helpers.git_repo(head)
+            for key in keys:
+                with self.subTest(key=key):
+                    done = subprocess.run([sys.executable, "-", "workflow-size.yml", "workflow-size", key, head],
+                                          input=reader, capture_output=True, text=True)
+                    self.assertEqual(done.returncode, 0, done.stderr)
+                    picked.append(done.stdout)
+        by_id = {s.get("id"): s for s in self.steps}
+        base_guard = next(s for s in self.steps if s.get("env") == {"BASE": BASE})
+        self.assertEqual(picked, [s["run"] + "\n" for s in [self.step, base_guard] + [by_id[i] for i in COUNT_IDS]])
+        self.assertEqual(keys[2:], list(COUNT_IDS))
+
+    def test_the_ci_jobs_row_sets_the_base_step_b_takes(self):
+        """The row's base for a pull request, its one command that reads a merge base, run over REPO (a clone that
+        holds origin/main, as the issue's workspace does) with SHA the head, gives the base that step b reads from
+        GitHub's API (test_step_b_reads_a_pull_request_s_base_by_the_base_rule): for a head on main's tip, that tip;
+        for a head on a branch stacked on main, the merge base of main and that branch, below the branch's own commit,
+        so that a count module only the stacked branch holds is never base/'s."""
+        commands = [c for c in re.findall(r"`([^`]*)`", self.ci_jobs_row()) if "merge-base" in c]
+        self.assertEqual(len(commands), 1, commands)
+        with tempfile.TemporaryDirectory() as repo:
+            below = helpers.git_repo(repo)
+            tip = helpers.git_commit(repo, "main's tip")
+            helpers.git(repo, "update-ref", "refs/remotes/origin/main", tip)
+            on_main = helpers.git_commit(repo, "a head on main's tip")
+            helpers.git(repo, "checkout", "-q", "-b", "stacked", below)
+            stacked = helpers.git_commit(repo, "the stacked branch's own commit")
+            on_stacked = helpers.git_commit(repo, "a head on the stacked branch")
+            for name, sha, want in (("on main", on_main, tip), ("on the stacked branch", on_stacked, below)):
+                with self.subTest(head=name):
+                    done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c",
+                                           commands[0] + '; printf %s "$BASE"'], capture_output=True, text=True,
+                                          env=dict(os.environ, REPO=repo, SHA=sha, GIT_CONFIG_GLOBAL=os.devnull,
+                                                   GIT_CONFIG_NOSYSTEM="1"))
+                    self.assertEqual((done.returncode, done.stdout), (0, want), done.stderr)
+                    self.assertNotEqual(done.stdout, stacked)
+
+    def test_the_ci_jobs_row_checks_out_what_the_job_checks_out(self):
+        """The row's co lines are the job's two checkouts: head/ at SHA with the head checkout's paths, base/ at BASE
+        with the base checkout's, so that the route's count reads the files the job's count reads."""
+        lines = re.findall(r'`co "\$W/(head|base)" "\$(SHA|BASE)" --no-cone ([^`]*)`', self.ci_jobs_row())
+        self.assertEqual([(d, c) for d, c, _ in lines], [("head", "SHA"), ("base", "BASE")])
+        for (folder, _, paths), step in zip(lines, (self.steps[1], self.steps[5])):
+            with self.subTest(folder=folder):
+                self.assertEqual(shlex.split(paths), step["with"]["sparse-checkout"].split())
+
+    def ci_jobs_row(self):
+        """The line of dev/stream/docs/ci-jobs.md's table that is this job's row."""
+        if not os.path.isdir(STREAM):
+            self.skipTest("no dev/stream/ beside tools/oft: a release's tree, whose cut removes it")
+        with open(CI_JOBS, encoding="utf-8") as f:
+            rows = [line for line in f if line.startswith("| `workflow-size` |")]
+        self.assertEqual(len(rows), 1, rows)
+        return rows[0]
 
     def pinned_checkout(self):
         """The commit pr.yml pins actions/checkout to."""
@@ -337,6 +554,27 @@ class SetGuardScript(EachForm, unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn(self.passed(2, ("pr.yml",)), out)
 
+    def test_a_workflow_that_is_a_symbolic_link_fails_rather_than_going_unmeasured(self):
+        """A link (pr.yml itself, or any other workflow name) is neither measured as a file nor skipped: the step fails
+        and names it."""
+        for name in ("pr.yml", "other.YML"):
+            with self.subTest(file=name):
+                files = {"real.txt": 5} if name == "pr.yml" else {"pr.yml": 5, "real.txt": 5}
+                rc, out = run_guard(self.step, files, links=[(name, "real.txt")])
+                self.assertEqual(rc, 1, out)
+                self.assertIn(f"::error file=.github/workflows/{name}::.github/workflows/{name} is a symbolic link",
+                              out)
+
+    def test_a_checkout_with_no_pr_yml_fails_rather_than_measuring_nothing(self):
+        """No head/ at all, an empty workflows folder, or one without pr.yml: the checkout is not the tree it should be,
+        and a pass would say nothing."""
+        for case, files, folder in (("no head/", {}, False), ("an empty folder", {}, True),
+                                    ("no pr.yml", {"other.yml": 5}, True)):
+            with self.subTest(case=case):
+                rc, out = run_guard(self.step, files, folder)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("::error::head/.github/workflows/pr.yml is not there", out)
+
     def test_a_called_file_that_is_not_there_fails(self):
         rc, out = run_guard(self.step, {"pr.yml": calling(100, "gone.yml")})
         self.assertEqual(rc, 1, out)
@@ -344,8 +582,8 @@ class SetGuardScript(EachForm, unittest.TestCase):
                       ".github/workflows/gone.yml, which is not there", out)
 
     def test_a_called_file_that_is_a_symbolic_link_fails_rather_than_going_unmeasured(self):
-        """A file that pr.yml calls, as pr.yml itself and any other workflow file (EachForm): the step fails and names
-        it."""
+        """A file that pr.yml calls, as pr.yml itself and any other workflow file (the test above): the step fails and
+        names it."""
         rc, out = run_guard(self.step, {"pr.yml": calling(100, "a.yml"), "real.txt": 5}, links=[("a.yml", "real.txt")])
         self.assertEqual(rc, 1, out)
         self.assertIn("::error file=.github/workflows/a.yml::.github/workflows/a.yml is a symbolic link", out)

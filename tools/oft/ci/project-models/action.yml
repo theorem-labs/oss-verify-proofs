@@ -164,9 +164,9 @@ runs:
     # which follows no symbolic link out of the tree), hashes to the line's sha256, as the image build hashes the cut
     # images.yml hands it: model.yaml's rule, read by the base's model.py (required_cut, cut_sha256) over this change's
     # model.yaml, which model.read_text reads too.  A commit on no line, or on a line by ancestry alone, is refused,
-    # naming the files that name it: a project or a harness names only a model a line names, since that line's hash,
-    # in a code-owned file, pins its files as the Dockerfile's LPS_TREE_SHA256 pins release.yaml's.  Each commit is
-    # fetched one commit deep from the model's public repository, as the pin step above fetches release.yaml's.
+    # naming the files that name it: a project or a harness names only a model a line names, since that line's hash
+    # pins its files as the Dockerfile's LPS_TREE_SHA256 pins release.yaml's. Each commit is fetched one commit deep
+    # from the model's public repository, as the pin step above fetches release.yaml's.
     - name: each model a project or a harness names is the commit of a line of tools/oft/model.yaml, whose cut hashes to that line's sha256
       id: project_pins
       shell: bash
@@ -214,7 +214,7 @@ runs:
                                                          read=lambda rel: model.read_text(".", rel))
                 if line is None or line["commit"] != commit:
                     print("::error::%s name the model %s, and no line of tools/oft/model.yaml has that commit: a "
-                          "project or a harness names only a model a line of that code-owned file names" % (by, commit))
+                          "project or a harness names only a model a line of that file names" % (by, commit))
                     refused = True
                     continue
                 got = model.cut_sha256(git_dir, commit, paths)

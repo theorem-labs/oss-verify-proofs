@@ -111,8 +111,7 @@ if [ "$DEFERRED" = true ]; then
   # rules that judged the tree, so it holds whichever tools the plan step named.  Its check_of_record is one line
   # a person wrote.  What defers the planned parts depends on the base's tree:
   #  * It lists no dev/stream/data/corpus-checks.tsv (theorem-labs/oss-verify-proofs, whose release cut removes
-  #    dev/stream/): a deferred pin with a check_of_record line defers on that line.  The code owner's approval of the
-  #    pull request that sets the pin is the safeguard there.
+  #    dev/stream/): a deferred pin with a check_of_record line defers on that line. The pin itself has no code owner.
   #  * It lists the table (the internal repository): a check of record written as prose is not a check of record (the
   #    stream lead, 2026-11-07, on how internal verdicts are read), so that line alone defers nothing.  The deferral
   #    holds on rows a check verified: each part the plan marks for checking is a unit's build, and the base's table,
@@ -133,7 +132,7 @@ if [ "$DEFERRED" = true ]; then
   listed=$(git -C base ls-tree HEAD -- dev/stream/data/corpus-checks.tsv) || listed=unreadable
   if [ -z "$listed" ]; then
     # The base's tree lists no table: there is no row a check of record could be, so the pin's own line defers the
-    # planned parts.  The code owner's approval of the pull request that set the pin is the safeguard here.
+    # planned parts. The pin itself has no code owner.
     note="the base's tree lists no dev/stream/data/corpus-checks.tsv, so the migration pin's line is the deferral"
     note="$note (the migration pin's check of record: $CHECK_OF_RECORD)"
     elsewhere "$note" "the tree the base pins for a deferred check" "$note" \
@@ -317,7 +316,7 @@ for VM_PR in $prs; do
   fi
   VM_COMMENTS="issues/$VM_PR/comments" VM_TYPE=IssueComment VM_WHAT="pull request #$VM_PR"
   VM_MODES='["pvc","xh","checklog"]'
-  # from `# vm evidence` to its end, required's and release-check.yml's text too, word for word (test_lint)
+  # from `# vm evidence` to its end, required's and release-check.yml's text too
   # vm evidence
   # The App's VM evidence comment (the queue check's) for the commit VM_HEAD, among the
   # comments at VM_COMMENTS (the REST path of a pull request's comments, issues/<n>/comments, or of a

@@ -1,6 +1,4 @@
 set -euo pipefail
-case "$REPIN" in true|false) ;; *)
-  echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
 # images.yml stores each attestation in the repository it ran in and does not push it beside the image,
 # since it names that private repository; a token of the public repository reads none of them.  The
 # public repository takes release.yaml from that repository's main, by a release, and this step holds

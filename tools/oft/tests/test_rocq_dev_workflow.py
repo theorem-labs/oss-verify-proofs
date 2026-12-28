@@ -63,9 +63,8 @@ JOBS = {
     "statements": (POOL, {"contents": "read", "id-token": "write"}),
     "report": ("ubuntu-24.04", {"contents": "read", "actions": "read"}),
 }
-# The route at a commit of agent-infra's main whose action.yml takes no cost input; every other action is pinned at
-# the commit that these workflows pin it at
-ROUTE_PIN = "8dd8ead28bbe3b5ac6be4830719c3d90bc8459ca"
+# The action-only ci-route revision also used by verdicts.yml.
+ROUTE_PIN = "fa07a92557bd0ef86fd0e7331ab7007607621ba8"
 PINNED_BY = ("verdicts.yml", "images.yml")
 # The route's inputs that each call takes from its leg, by the leg's field
 LEG_FIELDS = {"command": "command", "cpu": "cpu", "memory": "memory", "ephemeral-storage": "disk",
@@ -522,7 +521,8 @@ class RocqDevWorkflowTest(unittest.TestCase):
         self.assertEqual(len(routes), len(ROUTE_JOBS), "one route call in each route job")
         # The inputs that each route call gives the route at ROUTE_PIN; the facts call gives it outputs too
         route_inputs = ["class", "command", "cpu", "deadline-minutes", "ephemeral-storage", "image", "inputs",
-                        "job-index", "kind", "memory", "name", "queue-minutes", "retention-days", "start-minutes"]
+                        "job-index", "kind", "memory", "name", "queue-minutes", "retention-days", "start-minutes",
+                        "tmp-volume"]
         pins = set()
         for name, step in routes:
             with self.subTest(job=name):
@@ -533,6 +533,7 @@ class RocqDevWorkflowTest(unittest.TestCase):
                 self.assertEqual(given.get("image"), DEV_IMAGE)
                 self.assertEqual(given.get("class"), "build-nosandbox-spot")
                 self.assertEqual([given.get("start-minutes"), given.get("retention-days")], ["60", "90"])
+                self.assertEqual(given.get("tmp-volume"), "emptydir")
                 for key, field in LEG_FIELDS.items():
                     self.assertEqual(given.get(key), "${{ %s.%s }}" % (leg, field), key)
                 self.assertEqual(job.get("timeout-minutes"), "${{ %s.timeout }}" % leg)

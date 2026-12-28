@@ -1,6 +1,6 @@
 """The held-content check: .github/workflows/held-content.yml, which scans a pull request with the patterns of
 detectors.tsv, .github/workflows/held-content-private.yml, which scans the open pull requests of the public repository
-with the patterns of the secret too and writes each match and each fault to an issue of the repository it runs in, the
+with the patterns of the variable too and writes each match and each fault to an issue of the repository it runs in, the
 scanner they run (.github/held/held_content_scan.py), and the self-tests of the scripts of the three public checks.
 
 A job runs as GitHub runs it: its `if:`, then each step's own `run:` text, read with yamlio, under
@@ -40,8 +40,8 @@ import zipfile
 from unittest import mock
 
 from oft import yamlio
-from oft.tests.helpers import (NO_HOME, REPO, Concurrency, child_environment, drop_hook_samples, gh_text, gh_truthy,
-                               gh_value, git, git_repo, inline_scripts)
+from oft.tests.helpers import (NO_HOME, REPO, Concurrency, child_environment, drop_hook_samples, expression_contexts,
+                               gh_text, gh_truthy, gh_value, git, git_repo, inline_scripts, workflow_expressions)
 
 PUBLIC = "theorem-labs/oss-verify-proofs"   # the public repository, whose open pull requests the private workflow scans
 SELF = "made-up-owner/made-up-private"      # the repository that the private workflow runs in, made up
@@ -917,14 +917,14 @@ class Job:
     The stand-in gh is a new one that answers from gh_state, or the one in the directory `gh`, which several jobs
     then share.  When gh_state names no pulls, the new one serves the pull request of a pull_request or
     pull_request_review event as open, into the event's base branch, as GitHub has it while the run runs.  needs,
-    matrix, strategy and secrets are the job's contexts of those names, and runner.temp is the job's RUNNER_TEMP.
+    matrix, strategy and vars are the job's contexts of those names, and runner.temp is the job's RUNNER_TEMP.
     variables are more variables of every step's environment, under the workflow's own.  With cancelled, the job has
     the job status `cancelled` from its first step, as when a person cancels the run while the job runs: for each step,
     cancelled() is true, success() and failure() are false, and a step with no status function in its `if:` is
     skipped, as GitHub's runner does."""
 
     def __init__(self, test, workflow, name, github, origin, gh_state=None, inputs=None, gh=None, needs=None,
-                 matrix=None, secrets=None, variables=None, cancelled=False, strategy=None):
+                 matrix=None, vars=None, variables=None, cancelled=False, strategy=None):
         self.test, self.origin, self.path = test, origin, workflow
         self.workflow = load_workflow(workflow)
         self.job = self.workflow["jobs"][name]
@@ -934,7 +934,7 @@ class Job:
         os.makedirs(self.temp)
         os.makedirs(self.home)
         self.scope = {"github": github, "inputs": inputs or {}, "env": {}, "steps": {}, "needs": needs or {},
-                      "matrix": matrix or {}, "strategy": strategy or {}, "secrets": secrets or {},
+                      "matrix": matrix or {}, "strategy": strategy or {}, "vars": vars or {},
                       "runner": {"temp": self.temp, "os": "Linux"}}
         state = dict(gh_state or {}, git=origin.bare)
         pull = (github.get("event") or {}).get("pull_request")
@@ -1551,7 +1551,7 @@ def pin_of(table):
     return "%s %d\n" % (hashlib.sha256(text.encode()).hexdigest(), len(rows))
 
 
-# A made-up private table in the secret's format.  A comment and a blank line come first, so that a row's number, its
+# A made-up private table in the variable's format.  A comment and a blank line come first, so that a row's number, its
 # line in the text, is not its place among the rows.  Its names and its category are words that no other output holds.
 MADE_UP_TABLE = ("# a made-up private table\n\n"
                  "made-up-first\tmade-up-kind\t-\t\\bqzvx[0-9a-f]{16}\\b\tqzvx{16:hex}\n"
@@ -1588,7 +1588,7 @@ class ScannerSelfTest(Covers, unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertCovers(r.stdout)
 
-    def test_without_public_only_a_missing_secret_stops_the_run(self):
+    def test_without_public_only_a_missing_variable_stops_the_run(self):
         r = self.scan(HELD, "--self-test")
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("HELD_CONTENT_RULES is not set", r.stderr)
@@ -1713,6 +1713,208 @@ class ScannerSelfTest(Covers, unittest.TestCase):
                 other = set().union({blob(origin.base, deleted)}, *(reads[p] for p in reads if p % 3 != k))
                 self.assertEqual((own & missing, other - missing), (set(), set()))
                 self.assertEqual(fetches(trace), 1 if own else 0)
+
+    def test_cloud_signature_finds_the_signature_of_a_signed_link_in_any_case(self):
+        """cloud-signature and cloud-signature-form refuse each line of `found`, each by the row it names, and no line
+        of `clean` (Dispatch issue OSSV-591).  A signed link's signature lets anyone who holds it read or write the
+        object until the link expires, and the tools that print a signed link write it in each of these forms, its
+        name in any letter case.  Each clean line is a near miss that a row must not refuse."""
+        scanner = load_scanner()
+        cloud, form = "detector cloud-signature (secret)", "detector cloud-signature-form (secret)"
+        html = ('<a href="https://storage.googleapis.com/b/o?x-goog-date=20261224T000000Z&amp;x-goog-signature%s'
+                '{64:hex}">')
+        escaped = "&lt;input name=%sx-goog-signature%s value=%s{64:hex}%s&gt;"
+
+        def apart(gap, value_first=False):
+            """A form input with `gap` spaces between its name and its value."""
+            if value_first:
+                return '<input value="{64:hex}"%sname="x-goog-signature">' % (" " * gap)
+            return '<input name="x-goog-signature"%svalue="{64:hex}">' % (" " * gap)
+        # Each line is drawn from its template as a canary is: {N:hex} is N fresh lowercase hex digits.  Each line
+        # that must be refused has the row that must refuse it.
+        found = {
+            "a gcloud link":
+                (cloud, "https://storage.googleapis.com/b/o?x-goog-expires=3120&x-goog-signature={512:hex}"),
+            "an S3 link in lower case":
+                (cloud, "https://b.s3.amazonaws.com/o?X-Amz-Expires=60&x-amz-signature={64:hex}"),
+            "the canary's form": (cloud, "X-Goog-Signature={32:hex}"),
+            "a link in another link's query, %3D": (cloud, "https://example.invalid/r?to=https%3A%2F%2Fstorage."
+                                                           "googleapis.com%2Fb%2Fo%3Fx-goog-signature%3D{64:hex}"),
+            "a link in a link in a link, %253D": (cloud, "https://example.invalid/r?to=https%253A%252F%252Fstorage."
+                                                         "googleapis.com%252Fb%252Fo%253Fx-goog-signature%253D"
+                                                         "{64:hex}"),
+            "a link three links deep, %25253D": (cloud, "https://example.invalid/r?to=o%25253Fx-goog-signature%25253D"
+                                                        "{64:hex}"),
+            "Gson's JSON, \\u003d": (cloud, '{"url": "https://storage.googleapis.com/b/o?x-goog-date=20261224T000000Z'
+                                            '\\u0026x-goog-signature\\u003d{64:hex}"}'),
+            "JSON's \\u0026 before the name": (cloud, '"https://storage.googleapis.com/b/o?x-goog-date=20261224T000000Z'
+                                                      '\\u0026x-goog-signature={64:hex}"'),
+            "a JavaScript string, \\x3d": (cloud, '"https://storage.googleapis.com/b/o?x-goog-date\\x3d20261224T000000Z'
+                                                  '\\x26x-goog-signature\\x3d{64:hex}"'),
+            **{"HTML, %s" % equals: (cloud, html % equals)
+               for equals in ("&#61;", "&#x3d;", "&#X3D;", "&#061;", "&#x03d;", "&equals;")},
+            "HTML's &amp; before the name": (cloud, html % "="),
+            "a JSON field": (cloud, '  "x-goog-signature": "{64:hex}",'),
+            "a JSON field with no space": (cloud, '{"X-Goog-Signature":"{64:hex}"}'),
+            "a header": (cloud, "X-Goog-Signature: {64:hex}"),
+            "a header, a quoted value": (cloud, 'X-Goog-Signature: "{64:hex}"'),
+            "YAML, a quoted value": (cloud, "  x-goog-signature: '{64:hex}'"),
+            "YAML, a quoted key": (cloud, '  "x-goog-signature": {64:hex}'),
+            "a Python dict": (cloud, "{'x-goog-signature': '{64:hex}'}"),
+            "a JSON field, its value in single quotes": (cloud, '{"x-goog-signature": \'{64:hex}\'}'),
+            "JSON in a JSON string": (cloud, '{"body":"{\\"x-goog-signature\\":\\"{64:hex}\\"}"}'),
+            "a JSON array": (cloud, '{"x-goog-signature": ["{64:hex}"]}'),
+            "Go's url.Values": (cloud, "map[x-goog-algorithm:[GOOG4-RSA-SHA256] x-goog-signature:[{64:hex}]]"),
+            "Python's parse_qs": (cloud, "{'x-goog-algorithm': ['GOOG4-RSA-SHA256'], "
+                                         "'x-goog-signature': ['{64:hex}']}"),
+            "TOML": (cloud, 'x-goog-signature = "{64:hex}"'),
+            "TOML, a quoted key": (cloud, '"x-goog-signature" = "{64:hex}"'),
+            "Ruby's CGI.parse": (cloud, '{"x-goog-algorithm"=>["GOOG4-RSA-SHA256"], "x-goog-signature"=>["{64:hex}"]}'),
+            "Ruby 3.4's CGI.parse": (cloud, '{"x-goog-algorithm" => ["GOOG4-RSA-SHA256"], '
+                                            '"x-goog-signature" => ["{64:hex}"]}'),
+            # drawn here, so it holds no placeholder: with the flag `i`, [0-9a-f] takes A-F too
+            "uppercase hex digits":
+                (cloud, "x-goog-signature=" + scanner.draw_canary("F{63:hex}", draw).decode("ascii").upper()),
+            "a POST policy's form input": (form, '<input type="hidden" name="x-goog-signature" value="{64:hex}">'),
+            "a form input in single quotes": (form, "<input name='x-goog-signature' value='{64:hex}'>"),
+            "a form input, spaces around =": (form, '<input name = "x-goog-signature" value = "{64:hex}">'),
+            "a form input, value before name": (form, '<input value="{64:hex}" name="x-goog-signature">'),
+            "a form input, another attribute between": (form, '<input name="X-Goog-Signature" type="hidden" '
+                                                              'value="{64:hex}"/>'),
+            "a form input in a JSON string": (form, '{"html": "<input name=\\"x-goog-signature\\" '
+                                                    'value=\\"{64:hex}\\">"}'),
+            "a form input in Gson's JSON": (form, '{"html":"\\u003cinput type\\u003d\\"hidden\\" name\\u003d\\"'
+                                                  'x-goog-signature\\" value\\u003d\\"{64:hex}\\"\\u003e"}'),
+            "a form input in Gson's JSON, \\u0027 quotes": (form, '{"html":"\\u003cinput name\\u003d\\u0027'
+                                                                 'x-goog-signature\\u0027 value\\u003d\\u0027'
+                                                                 '{64:hex}\\u0027\\u003e"}'),
+            **{"an HTML-escaped form input, %s" % quote: (form, escaped % ((quote,) * 4))
+               for quote in ("&quot;", "&#34;", "&#x22;", "&apos;", "&#39;", "&#x27;")},
+            "a form input, 1,000 characters between": (form, apart(1000)),
+            "a form input, value first, 1,000 characters between": (form, apart(1000, value_first=True)),
+        }
+        clean = {
+            "31 hex digits after =": "https://storage.googleapis.com/b/o?x-goog-signature={31:hex}",
+            "31 hex digits after %3d": "https://example.invalid/r?to=o%3Fx-goog-signature%3d{31:hex}",
+            "a JSON field of 31 hex digits": '  "x-goog-signature": "{31:hex}",',
+            "a quoted header value of 31 hex digits": 'X-Goog-Signature: "{31:hex}"',
+            "a value that is no hex digits": "https://iamcredentials.googleapis.com/v1/x?x-goog-signature=secret",
+            "a header with a stand-in": "X-Goog-Signature: <redacted>",
+            "prose with = and no hex digit": "x-goog-signature = something that the link carries",
+            "a TOML value of 31 hex digits": '"x-goog-signature" = "{31:hex}"',
+            "a Ruby value of 31 hex digits": '{"x-goog-signature"=>["{31:hex}"]}',
+            "a form input's template": '<input name="x-goog-signature" value="{{ signature }}">',
+            "a name and a value in two tags": '<input name="x-goog-signature"><input value="{64:hex}">',
+            "40 letters from g to z, no hex digit": "x-goog-signature=" + "ghijklmnopqrstuvwxyz" * 2,
+            "a form input with 31 hex digits": '<input name="x-goog-signature" value="{31:hex}">',
+            "a form input, 1,001 characters between": apart(1001),
+            "a form input, value first, 1,001 characters between": apart(1001, value_first=True),
+        }
+        lines = [scanner.draw_canary(template, draw).decode("ascii")
+                 for template in (*(template for _, template in found.values()), *clean.values())]
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        origin = Origin(root, {"README.md": "A scratch repository.\n"})
+        head = origin.commit("a change", {"docs/b.txt": "signed links\n%s\n" % "\n".join(lines)})
+        # The scan step's form for one whole change, with no --leg.  held-content.yml's step gives each leg --leg K/N,
+        # and the legs give each hit of this form once, at the same place (the test
+        # test_the_legs_of_a_change_give_each_hit_of_the_whole_scan_once_by_its_whole_number).  Here path 1 and its hits
+        # are all in leg 1.
+        r = self.scan(HELD, "--public-only", "--commits", origin.base, head, cwd=origin.src)
+        # each hit as (the name of its line's case, its row): one hit on each line of `found`, by its row.  With no
+        # limit on the diff, a failure names every case that differs.
+        self.maxDiff = None
+        names = {"path 1 line %d" % k: name for k, name in enumerate([*found, *clean], 2)}
+        self.assertEqual((r.returncode, [(names.get(place, place), row) for place, row in hits(r.stdout)]),
+                         (3, [(name, row) for name, (row, _) in found.items()]), r.stdout + r.stderr)
+
+    # The long lines of test_no_row_takes_long_on_a_long_line: about 100 KB each, and the most seconds of this thread's
+    # CPU time that one row may take on one of them.
+    LONG_LINE = 100_000
+    LONG_LINE_SECONDS = 1.0
+
+    def test_no_row_takes_long_on_a_long_line(self):
+        """Each row of detectors.tsv searches each of these lines of about 100 KB in at most LONG_LINE_SECONDS of CPU
+        time.  A line is one record of the scan, and a pull request can add a line as long as a file: a row whose time
+        grows with the square of the line's length lets one line run held-content.yml's legs past their time limit
+        (Dispatch issue OSSV-591).  At 100 KB such a row takes four times its time at 50 KB and a linear row twice, so
+        the bound sits far from both.  The bound is this thread's CPU time, which other processes on a loaded machine
+        do not add to.  Each line matches no row, so each search reads the whole line, through the row's compiled
+        pattern, as scan() does."""
+        scanner = load_scanner()
+        with open(DETECTORS, encoding="utf-8") as f:
+            rows = scanner.parse_table(f.read(), "detectors.tsv")
+        units = {
+            "value attributes": scanner.draw_canary('value="{40:hex}" ', draw),
+            "name attributes": b'name="x-goog-signature" ',
+            "x-goog-signature repeated": b"x-goog-signature",
+            "a quoted name and => before 1,000 spaces": b'"x-goog-signature" =>' + b" " * 1000,
+            "name attributes in escaped quotes": b'name=\\"x-goog-signature\\" name=&quot;x-goog-signature&quot; ',
+            "name attributes in Gson's escapes": b"name\\u003d\\u0027x-goog-signature\\u0027 ",
+            "the scheme and host of a URL repeated": b"http://example.invalid",
+            "letters and dashes, no ://": b"a-",
+            "one letter": b"a",
+            "password= repeated": b"password=",
+            "PASSWORD=$ repeated": b"PASSWORD=$",
+            "words of 1,000 letters": b"filler " + b"x" * 1000 + b" ",
+            "eyJ- repeated": b"eyJ-",
+        }
+        slow = []
+        for label, unit in units.items():
+            line = unit * (self.LONG_LINE // len(unit))
+            for row in rows:
+                start = time.thread_time()
+                found = row.rx.search(line)
+                took = time.thread_time() - start
+                self.assertIsNone(found, (row.name, label))
+                if took > self.LONG_LINE_SECONDS:
+                    slow.append("%s on %s: %.1f s" % (row.name, label, took))
+        self.assertEqual(slow, [])
+
+    def test_no_private_row_takes_long_on_a_long_line_of_its_words(self):
+        """With HELD_CONTENT_RULES set to the private table that private-detectors.sha256 pins, each private row
+        searches each line of about 100 KB made of the words of the private rows in at most LONG_LINE_SECONDS of CPU
+        time, for the reason test_no_row_takes_long_on_a_long_line gives: a word with a space after it, a word alone,
+        and a row's words with spaces between, each repeated (Dispatch issue OSSV-591).  A word is a run of letters of
+        a row's pattern outside an escape and a class.  This file holds no private text, so the lines come from the
+        rows that the scanner loads, and a slow row is named by its number alone.  CI's test jobs do not set it, so the
+        test runs only where a person sets it."""
+        if not os.environ.get("HELD_CONTENT_RULES"):
+            self.skipTest("HELD_CONTENT_RULES is not set")
+        _public, private = load_scanner().load_detectors()
+        units = []
+        for row in private:
+            text = re.sub(r"\[[^\]]*\]", " ", re.sub(r"\\.", " ", row.pattern))
+            words = re.findall(r"[A-Za-z][A-Za-z0-9_]+", text)
+            units += [word + gap for word in words for gap in (" ", "")] + [" ".join(words) + " "]
+        slow = []
+        for row in private:
+            for k, unit in enumerate(units, 1):
+                line = unit.encode() * (self.LONG_LINE // len(unit))
+                start = time.thread_time()
+                row.rx.search(line)
+                took = time.thread_time() - start
+                if took > self.LONG_LINE_SECONDS:
+                    slow.append("%s on line %d: %.1f s" % (row.label, k, took))
+                    break
+        self.assertEqual(slow, [])
+
+    def test_quoted_password_finds_a_value_after_each_key_word_of_its_list(self):
+        """quoted-password refuses a quoted value after each key word of its own list, in each spelling the list
+        allows (Dispatch issue OSSV-591).  Two lookaheads come before the list, its first letters and its first words,
+        and are there for time alone (detectors.tsv says why): a word of the list that either lookahead lacks would be
+        missed with no error.  The words are read from the row, after its lookbehind, so a word added to the list is
+        tested too."""
+        scanner = load_scanner()
+        with open(DETECTORS, encoding="utf-8") as f:
+            row, = (d for d in scanner.parse_table(f.read(), "detectors.tsv") if d.name == "quoted-password")
+        listed = re.search(r"\(\?<!\[a-z0-9_\]\{41\}\)\(\?:([^()]*)\)", row.pattern)
+        self.assertTrue(listed, row.pattern)
+        spellings = [word.replace("[_-]?", gap) for word in listed.group(1).split("|") for gap in ("_", "-", "")]
+        self.assertEqual([w for w in spellings if not re.fullmatch(r"[a-z]+(?:[_-][a-z]+)?", w)], [])
+        missed = sorted({word for word in spellings
+                         if not row.rx.search(scanner.draw_canary(word + ' = "p{7:nsq}"', draw))})
+        self.assertEqual(missed, [])
 
     @unittest.skipIf(absent(PR_STEPS), absent(PR_STEPS))
     def test_pr_steps_sh_passes_the_public_scan(self):
@@ -1895,6 +2097,24 @@ def strings(node, where=()):
         yield where, node
 
 
+def context_reads(workflow):
+    """(the path, the read) of each read of the vars or the secrets context in a loaded workflow, by the package's one
+    reader of workflow expressions (helpers.workflow_expressions and helpers.expression_contexts, whose comment says
+    where GitHub reads an expression and how).  A read is lowercased: `vars`, `vars.name`, `secrets` or
+    `secrets.name`, the name the one it reads first, as in `vars.NAME` or `vars['NAME']`, and none when it reads the
+    context whole, as `toJSON(vars)` does; a job's `secrets:` key reads `secrets`.  An expression the grammar does not
+    know reads `unparsed: <the rest>`, which no guard allows."""
+    for path, expression in workflow_expressions(workflow):
+        for kind, name, prop in expression_contexts(expression):
+            if kind == "unparsed":
+                yield path, "unparsed: " + name
+            elif name.lower() in ("vars", "secrets"):
+                yield path, (name + ("." + prop if prop is not None else "")).lower()
+    for job, body in (workflow.get("jobs") or {}).items():
+        if isinstance(body, dict) and "secrets" in body:
+            yield "jobs.%s.secrets" % job, "secrets"
+
+
 # A scan step that writes the verdict that a test gives for the head of its job, from the JSON file {head: verdict}
 # that %s names, in place of the scanner's verdict: the tests of the report job give each verdict as they need it.  A
 # head that the file does not name gets no verdict, and the step ends 1.
@@ -1909,14 +2129,14 @@ class Run:
     whose job GitHub stopped before it wrote a verdict: that job runs no step and its result is `cancelled`; then
     report and demonstrate, each when its `if:` holds.  With cancelled, a person cancelled the run while the report job
     ran: the report job has the job status `cancelled` (Job).  Each job of the run has the needs that GitHub gives it.
-    Every job calls the stand-in in the directory `gh`, as gh and by HTTP.  secret is the value of HELD_CONTENT_RULES,
-    "" for a repository that has none.  No job prints the token of the run."""
+    Every job calls the stand-in in the directory `gh`, as gh and by HTTP.  rules is the value of the variable
+    HELD_CONTENT_RULES, "" for a repository that has none.  No job prints the token of the run."""
 
-    def __init__(self, test, github, origin, gh, secret, inputs=None, variables=None, edits=None, stopped=(),
+    def __init__(self, test, github, origin, gh, rules, inputs=None, variables=None, edits=None, stopped=(),
                  cancelled=False):
         def job(name, **contexts):
             made = Job(test, PRIVATE, name, github, origin, gh=gh, inputs=inputs, variables=variables,
-                       secrets={"HELD_CONTENT_RULES": secret}, **contexts)
+                       vars={"HELD_CONTENT_RULES": rules}, **contexts)
             made.edits.update(edits or {})
             return made
 
@@ -2054,19 +2274,19 @@ class Private(unittest.TestCase):
             return dict(inputs or {})
         return dict({"demonstrate_pull_request": "", "demonstrate_a_refusal": False}, **(inputs or {}))
 
-    def run_workflow(self, event="schedule", secret=PRIVATE_TABLE, gh=None, inputs=None, variables=None, edits=None,
+    def run_workflow(self, event="schedule", rules=PRIVATE_TABLE, gh=None, inputs=None, variables=None, edits=None,
                      stopped=(), cancelled=False, **github):
         """One Run on event.  The scanner waits no time between its requests: the tests of its spacing are apart."""
-        return Run(self, self.github(event, **github), self.origin, gh or self.gh, secret,
+        return Run(self, self.github(event, **github), self.origin, gh or self.gh, rules,
                    inputs=self.inputs(event, inputs),
                    variables=dict({"HELD_CONTENT_REQUEST_GAP": "0"}, **(variables or {})), edits=edits, stopped=stopped,
                    cancelled=cancelled)
 
-    def job(self, name, event="schedule", secret=PRIVATE_TABLE, gh=None, inputs=None, needs=None, cancelled=False,
+    def job(self, name, event="schedule", rules=PRIVATE_TABLE, gh=None, inputs=None, needs=None, cancelled=False,
             **github):
         """The job `name` of a run on event, not run yet."""
         return Job(self, PRIVATE, name, self.github(event, **github), self.origin, gh=gh or self.gh,
-                   inputs=self.inputs(event, inputs), needs=needs, secrets={"HELD_CONTENT_RULES": secret},
+                   inputs=self.inputs(event, inputs), needs=needs, vars={"HELD_CONTENT_RULES": rules},
                    variables={"HELD_CONTENT_REQUEST_GAP": "0"}, cancelled=cancelled)
 
     def judge(self, verdicts, pulls=None, event="schedule", gh=None, inputs=None, stopped=(), cancelled=False,
@@ -2268,7 +2488,7 @@ class StandInAnswers(unittest.TestCase):
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
 class PrivateWorkflowShape(unittest.TestCase):
     """What must stay true of held-content-private.yml, read as YAML: its jobs and the `if:` of each, its events, its
-    concurrency group, the permissions of each job, the steps that hold the secret, what it checks out and runs, the
+    concurrency group, the permissions of each job, the steps that take the variable, what it checks out and runs, the
     repositories that its text names, its actions, and how long its artifacts stay."""
 
     JOBS = ["find", "scan", "report", "demonstrate"]
@@ -2374,14 +2594,18 @@ class PrivateWorkflowShape(unittest.TestCase):
             "report": {"contents": "read", "issues": "write"}, "demonstrate": {"contents": "read"}})
         self.assertNotIn("id-token", self.text)
 
-    def test_the_secret_is_the_only_secret_and_three_steps_alone_hold_it(self):
-        named = {where: text for where, text in strings(self.workflow) if "secrets" in text}
-        places = {("jobs", name, "steps", at, "env", "HELD_CONTENT_RULES")
-                  for name, wanted in (("find", PATTERNS), ("scan", API_SCAN), ("demonstrate", PLANT_ALL))
+    def test_three_steps_alone_take_the_variable_and_no_step_takes_a_secret(self):
+        # the reads of the vars and the secrets contexts, by context_reads
+        reads = {}
+        for where, read in context_reads(self.workflow):
+            reads.setdefault(where, []).append(read)
+        places = {(name, at) for name, wanted in (("find", PATTERNS), ("scan", API_SCAN), ("demonstrate", PLANT_ALL))
                   for at, step in enumerate(self.jobs[name]["steps"]) if step.get("name") == wanted}
         self.assertEqual(len(places), 3)
-        self.assertEqual(named, dict.fromkeys(places, "${{ secrets.HELD_CONTENT_RULES }}"))
-        self.assertEqual(set(re.findall(r"secrets[.][A-Za-z_]+", self.text)), {"secrets.HELD_CONTENT_RULES"})
+        self.assertEqual(reads, {"jobs.%s.steps[%d].env.HELD_CONTENT_RULES" % place: ["vars.held_content_rules"]
+                                 for place in places})
+        self.assertEqual({(job, at): self.jobs[job]["steps"][at]["env"]["HELD_CONTENT_RULES"] for job, at in places},
+                         dict.fromkeys(places, "${{ vars.HELD_CONTENT_RULES }}"))
         # every token is the GITHUB_TOKEN of the run, and no step makes another
         tokens = {where: text for where, text in strings(self.workflow) if where[-1] == "GH_TOKEN"}
         self.assertEqual({where[1] for where in tokens}, {"find", "scan", "report"})
@@ -2601,21 +2825,21 @@ class PrivateFind(Private):
         self.assertEqual([c["endpoint"] for c in run.find.calls if "/actions/" in c["endpoint"]], [])
         self.assertEqual(self.comments(), [RUN_FAULT % (run_url(run), LIST)])
 
-    def test_a_missing_secret_a_secret_that_differs_from_its_pin_or_a_failed_self_test_is_a_run_fault_and_scans_nothing(
-            self):
+    def test_a_missing_variable_a_variable_that_differs_from_its_pin_or_a_failed_self_test_is_a_run_fault(self):
+        # and scans nothing
         scanner, head = load_scanner(), made_up_head(1)
         # a row that misses its own sample, in a table whose pin matches it
         failing = PRIVATE_TABLE + "made-up-w\tmade-up-kind\t-\t\\bqzvw[0-9]{20}\tqzvw{4:hex}\n"
-        for at, (why, secret, table, fault) in enumerate((
-                ("a missing secret", "", PRIVATE_TABLE, scanner.SECRET),
-                ("a secret that differs from its pin", PRIVATE_TABLE.replace("{12}", "{13}", 1), PRIVATE_TABLE,
-                 scanner.SECRET),
+        for at, (why, rules, table, fault) in enumerate((
+                ("a missing variable", "", PRIVATE_TABLE, scanner.VARIABLE),
+                ("a variable that differs from its pin", PRIVATE_TABLE.replace("{12}", "{13}", 1), PRIVATE_TABLE,
+                 scanner.VARIABLE),
                 ("a failed self-test", failing, failing, scanner.SELF_TEST))):
             with self.subTest(cause=why):
                 self.repository(table=table, name="repository-%d" % at)
                 gh = install_gh(os.path.join(self.root, "gh-%d" % at),
                                 {"pulls": [{"number": 7, "head": head}], "git": self.origin.bare})
-                run = self.run_workflow(secret=secret, gh=gh)
+                run = self.run_workflow(rules=rules, gh=gh)
                 self.assertEqual(run.find.outputs(), {"fault": fault, "count": "0", "matrix": "[]", "record": "",
                                                       "changed": "", "report": "true"}, run.output())
                 self.assertFalse(run.find.failed())
@@ -2654,9 +2878,9 @@ class PrivateFind(Private):
                 self.repository(table=table, name="repository-%d" % at)
                 gh = install_gh(os.path.join(self.root, "gh-%d" % at),
                                 {"pulls": [{"number": 7, "head": head}], "git": self.origin.bare})
-                run = self.run_workflow(secret=table, gh=gh)
+                run = self.run_workflow(rules=table, gh=gh)
                 out = run.output()
-                self.assertIn("private row %d" % (len(ROWS) + 3), out)      # the line of the row in the secret
+                self.assertIn("private row %d" % (len(ROWS) + 3), out)      # the line of the row in the variable
                 for withheld in ("made-up-", "qzv"):
                     self.assertNotIn(withheld, out)
                 self.assertEqual((run.find.outputs()["fault"], run.scans), (scanner.SELF_TEST, []), out)
@@ -3609,10 +3833,10 @@ class PrivateErrorHeads(Private):
         second = dict(limit, status=429, message="You have exceeded a secondary rate limit.")
         scan_step = next(s["run"] for s in load_workflow(PRIVATE)["jobs"]["scan"]["steps"]
                          if s.get("name") == API_SCAN)
-        no_secret = {"edits": {API_SCAN: "unset HELD_CONTENT_RULES\n" + scan_step}}
+        no_variable = {"edits": {API_SCAN: "unset HELD_CONTENT_RULES\n" + scan_step}}
         by_hand = {"event": "workflow_dispatch", "inputs": {"demonstrate_pull_request": "7"}}
         return (
-            ("a secret that the scan job does not get", scanner.SECRET, {}, no_secret, no_secret, True),
+            ("a variable that the scan job does not get", scanner.VARIABLE, {}, no_variable, no_variable, True),
             ("a folder listing cut short", scanner.LISTING, {"cut_listings": True}, {}, {}, True),
             ("a rate-limit answer", scanner.FLOOR, {"refuse": [limit]}, {}, {}, True),
             ("a secondary rate-limit answer", scanner.FLOOR, {"refuse": [second]}, {}, {}, True),
@@ -3942,8 +4166,8 @@ class PrivateDemonstration(Private):
         self.assertEqual((gh_calls(self.gh), self.comments()), ([], []))
         self.assertNotIn("qzv", run.output())
 
-    def test_without_the_secret_it_ends_red_before_it_plants(self):
-        run, step = self.demonstrate(secret="")
+    def test_without_the_variable_it_ends_red_before_it_plants(self):
+        run, step = self.demonstrate(rules="")
         self.assertEqual(step["outcome"], "failure", run.output())
         self.assertIn("HELD_CONTENT_RULES is not set", step["stderr"])
         self.assertNotIn("The scan of the planted commit", step["stdout"])
@@ -4434,7 +4658,10 @@ class ScannerArguments(Private):
         super().setUp()
         self.repository()
         self.path = os.path.join(self.origin.src, ".github", "held", "held_content_scan.py")
-        self.scanner = load_scanner(self.path)
+        # No bytecode beside the scratch origin's copy: commit() adds each new file of src, and a .pyc there would be a
+        # path of the change, which shifts the number K of each `path K` of the scan.
+        with mock.patch.object(sys, "dont_write_bytecode", True):
+            self.scanner = load_scanner(self.path)
         environment = mock.patch.dict(os.environ, {"GITHUB_API_URL": api_server(self, self.gh, TOKEN),
                                                    "GH_TOKEN": TOKEN, "HELD_CONTENT_RULES": PRIVATE_TABLE,
                                                    "HELD_CONTENT_REQUEST_GAP": "0"})
@@ -4583,19 +4810,19 @@ class ScannerArguments(Private):
                     " Pull request %d: %s, %d place(s)." % (e["number"], e["state"], len(e.get("places", [])))
                     for e in entries)
                 self.assertIn(line, out.split("\n"))
-        # Without the secret, the self-test stops the scan before its first read, and each number gets that fault.
+        # Without the variable, the self-test stops the scan before its first read, and each number gets that fault.
         with mock.patch.dict(os.environ):
             del os.environ["HELD_CONTENT_RULES"]
             seen = len(gh_calls(self.gh))
             status, verdict, out = self.scan("--pull-request", PUBLIC, head, "7", "8", "--verdict", self.verdict)
-        secret = [error(7, scanner.SECRET), error(8, scanner.SECRET)]
+        missing = [error(7, scanner.VARIABLE), error(8, scanner.VARIABLE)]
         self.assertEqual((status, verdict), (0, {"head": head, "state": "error", "demonstration": False,
-                                                 "pull_requests": secret}), out)
+                                                 "pull_requests": missing}), out)
         self.assertEqual(gh_calls(self.gh)[seen:], [])
 
     def test_faults_lists_each_fixed_cause(self):
         scanner = self.scanner
-        self.assertEqual(scanner.FAULTS, (scanner.SECRET, scanner.SELF_TEST, scanner.LISTING, scanner.FLOOR,
+        self.assertEqual(scanner.FAULTS, (scanner.VARIABLE, scanner.SELF_TEST, scanner.LISTING, scanner.FLOOR,
                                           scanner.TOO_LARGE, scanner.INCOMPLETE, scanner.READ, scanner.TIME,
                                           scanner.PLANTED))
         self.assertEqual(len(set(scanner.FAULTS)), 9)
@@ -4659,7 +4886,7 @@ class ReleasedTexts(unittest.TestCase):
 
     def released_texts(self):
         """(name, paragraphs) of each of the six texts of R8 of Dispatch issue OSSV-925, and of the message for a missing
-        secret."""
+        variable."""
         with open(HELD_CONTENT, encoding="utf-8") as f:
             workflow = f.read().split("\n")
         # the comment lines before `on:`, and the comment above the `name:` of the job
@@ -4671,8 +4898,8 @@ class ReleasedTexts(unittest.TestCase):
                                                       + self.comments(workflow[above:job_name])))]
         scanner = load_scanner()
         texts.append(("the docstring of held_content_scan.py", self.paragraphs(scanner.__doc__.split("\n"))))
-        # The message for a secret that differs from its pin: a scratch copy of .github/held whose pin names a made-up
-        # table, and another made-up table in the secret.
+        # The message for a variable that differs from its pin: a scratch copy of .github/held whose pin names a
+        # made-up table, and another made-up table in the variable.
         held = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, held)
         for path in HELD_FILES:
@@ -4683,7 +4910,7 @@ class ReleasedTexts(unittest.TestCase):
         with mock.patch.dict(os.environ, {"HELD_CONTENT_RULES": PRIVATE_TABLE}), \
                 self.assertRaises(copy.Stop) as differs:
             copy.load_detectors()
-        texts.append(("the message for a secret that differs from its pin",
+        texts.append(("the message for a variable that differs from its pin",
                       self.paragraphs([differs.exception.message])))
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(scanner.main(["--self-test", "--public-only"]), 0)
@@ -4691,7 +4918,7 @@ class ReleasedTexts(unittest.TestCase):
         without = {name: value for name, value in os.environ.items() if name != "HELD_CONTENT_RULES"}
         with mock.patch.dict(os.environ, without, clear=True), self.assertRaises(scanner.Stop) as missing:
             scanner.load_detectors()
-        texts.append(("the message for a missing secret", self.paragraphs([missing.exception.message])))
+        texts.append(("the message for a missing variable", self.paragraphs([missing.exception.message])))
         for path in (DETECTORS, os.path.join(HELD, "private-detectors.sha256")):
             with open(path, encoding="utf-8") as f:
                 texts.append((os.path.basename(path), self.paragraphs(self.comments(f.read().split("\n")))))
@@ -4709,10 +4936,91 @@ class ReleasedTexts(unittest.TestCase):
                     self.assertNotIn(refused.lower(), whole, refused)
 
 
+class ContextReads(unittest.TestCase):
+    """context_reads itself, on made-up workflows: what reads nothing, and what each read form gives.  The cases are the
+    mutants of #5774 and of the reviews of it (Dispatch issue OSSV-591), each as the smallest workflow that holds it."""
+
+    @staticmethod
+    def step(**step):
+        return {"jobs": {"j": {"runs-on": "ubuntu-24.04", "steps": [dict(step, run=step.get("run", "true"))]}}}
+
+    def reads(self, workflow):
+        return [read for _, read in context_reads(workflow)]
+
+    def test_a_plain_word_or_a_string_reads_nothing(self):
+        step = self.step
+        for label, workflow in (
+                ("a word in a run script", step(run="echo the job exports two env vars  # and secrets")),
+                ("a step named for secrets", step(name="Redact secrets")),
+                ("Python's vars() in a script", step(run="python3 -c 'print(vars())'")),
+                ("a shell variable and an index in a script", step(run="echo \"$vars secrets vars['x']\"")),
+                ("the words in a string", {"run-name": "${{ format('{0} vars and secrets', github.ref) }}"}),
+                ("a string that ends in vars[", {"run-name": "${{ 'vars[' }}"}),
+                ("a word in an if's string", step(**{"if": "github.ref == 'refs/heads/vars'"})),
+                ("a read outside any ${{ }}", step(env={"A": "vars.X and secrets.Y"})),
+                ("the key If, which is no condition", step(**{"If": "vars.X"})),
+                ("${{ }} and vars inside a string", {"run-name": "${{ format('${{ x }} vars', 'y') }}"}),
+                ("'' next to }} and secrets in a string",
+                 {"run-name": "${{ format('{0}''}} secrets', github.ref) }}"})):
+            with self.subTest(label):
+                self.assertEqual(self.reads(workflow), [])
+
+    def test_each_read_form_gives_its_read(self):
+        step = self.step
+        for label, workflow, want in (
+                ("vars.NAME", {"run-name": "${{ vars.X }}"}, ["vars.x"]),
+                ("in upper case", {"run-name": "${{ VARS.X }}"}, ["vars.x"]),
+                ("Secrets", {"run-name": "${{ Secrets.X }}"}, ["secrets.x"]),
+                ("the whole context", {"run-name": "${{ toJSON(vars) }}"}, ["vars"]),
+                ("the object filter", {"run-name": "${{ vars.* }}"}, ["vars"]),
+                ("a property of the whole context", {"run-name": "${{ fromJSON(toJSON(vars)).X }}"}, ["vars"]),
+                ("an index", {"run-name": "${{ vars['HELD_CONTENT_RULES'] }}"}, ["vars.held_content_rules"]),
+                ("an index with spaces and a quote", {"run-name": "${{ secrets [ 'it''s' ] }}"}, ["secrets.it's"]),
+                ("an if with no ${{ }}", step(**{"if": "vars.X == 'a'"}), ["vars.x"]),
+                ("an if in ${{ }}", step(**{"if": "${{ vars.X }}"}), ["vars.x"]),
+                ("a key", step(env={"${{ vars.X }}": "v"}), ["vars.x"]),
+                ("a }} in a string first", {"run-name": "${{ format('}}', vars.X) }}"}, ["vars.x"]),
+                ("a quote '' and a }} in a string first", {"run-name": "${{ format('it''s }}', secrets.X) }}"},
+                 ["secrets.x"]),
+                ("a YAML escape", yamlio.load('run-name: "${{ \\x76ars.X }}"\n'), ["vars.x"]),
+                ("a string that ends in vars[ before a read",
+                 {"run-name": "${{ 'vars[' && vars.HELD_CONTENT_RULES || ']' }}"}, ["vars.held_content_rules"]),
+                ("a string that ends in secrets[ before a read",
+                 {"run-name": "${{ 'secrets[' && secrets.DEPLOY_KEY || ']' }}"}, ["secrets.deploy_key"]),
+                ("a whole read between strings", {"run-name": "${{ format('{0}{1}vars[', toJSON(vars), ']') }}"},
+                 ["vars"]),
+                ("an if of one string literal, which is the condition",
+                 step(**{"if": "${{ 'vars.HELD_CONTENT_RULES != ''''' }}"}), ["vars.held_content_rules"]),
+                ("a job's secrets: inherit",
+                 {"jobs": {"j": {"uses": "./.github/workflows/x.yml", "secrets": "inherit"}}}, ["secrets"]),
+                ("a text the grammar does not know", {"run-name": "${{ vars.X @ 1 }}"}, ["vars.x", "unparsed: @ 1"]),
+                ("a quote left open to the end, which GitHub refuses", {"run-name": "${{ format('abc, vars.X }}"},
+                 ["unparsed: 'abc, vars.X }}"]),
+                ("'' next to }}", {"run-name": "${{ format('{0}''}}', vars.HELD_CONTENT_RULES) }}"},
+                 ["vars.held_content_rules"]),
+                ("a string of quotes and }}", {"run-name": "${{ format('''}}''', vars.HELD_CONTENT_RULES) }}"},
+                 ["vars.held_content_rules"]),
+                ("${{ inside a string", {"run-name": "${{ format('${{', vars.X) }}"}, ["vars.x"]),
+                ("two on one line", {"run-name": "${{ format('}}', github.ref) }} ${{ vars.HELD_CONTENT_RULES }}"},
+                 ["vars.held_content_rules"]),
+                ("two with no space", {"run-name": "${{ 'a' }}${{ toJSON(vars) }}"}, ["vars"]),
+                ("quotes outside the ${{ }}", {"run-name": "'${{ vars.X }}'"}, ["vars.x"]),
+                ("an if with a }} in a string", step(**{"if": "format('}}', vars.HELD_CONTENT_RULES) != ''"}),
+                 ["vars.held_content_rules"])):
+            with self.subTest(label):
+                self.assertEqual(self.reads(workflow), want)
+
+    def test_a_read_has_the_path_of_its_value_its_key_or_its_if(self):
+        workflow = self.step(env={"${{ vars.A }}": "${{ vars.B }}"}, **{"if": "vars.C"})
+        self.assertEqual(sorted(context_reads(workflow)), [("jobs.j.steps[0].env.${{ vars.A }}", "vars.a"),
+                                                           ("jobs.j.steps[0].env.${{ vars.A }}", "vars.b"),
+                                                           ("jobs.j.steps[0].if", "vars.c")])
+
+
 @unittest.skipIf(PUBLIC_WORKFLOWS_ABSENT, PUBLIC_WORKFLOWS_ABSENT)
 class PublicWorkflowInvariants(unittest.TestCase):
     """What must stay true of the three workflows of the public checks that a release carries, read as YAML
-    (OSSV-553): a job that starts on pull_request may only read, no workflow but the private one names the secret, and
+    (OSSV-553): a job that starts on pull_request may only read, no workflow but the private one names the variable, and
     no workflow sets the variables of the scanner's clock.  These tests run when the private workflow is absent, as in a
     release."""
 
@@ -4729,15 +5037,33 @@ class PublicWorkflowInvariants(unittest.TestCase):
                     self.assertIsInstance(job["permissions"], dict)
                     self.assertLessEqual(set(job["permissions"].values()), {"read"})
                 with open(path, encoding="utf-8") as f:
-                    text = f.read()
-                for refused in ("secrets.", "id-token"):
-                    self.assertNotIn(refused, text)
+                    self.assertNotIn("id-token", f.read())
+                # no read of the vars or the secrets context, by context_reads
+                self.assertEqual(list(context_reads(workflow)), [])
 
-    def test_no_workflow_but_the_private_one_names_the_secret(self):
+    def test_no_workflow_but_the_private_one_names_the_variable_or_reads_the_whole_vars_context(self):
+        """No workflow of .github/workflows but the private one reads HELD_CONTENT_RULES from the vars or the secrets
+        context, or reads the whole vars context, which holds the variable, by context_reads; nor holds an expression
+        that the grammar does not know.  The one exception is the `if:` of gh-aw's step 'Log runtime features' in
+        review.lock.yml, exactly as below: that condition gives the step one boolean, whether the context's text holds
+        the name GH_AW_RUNTIME_FEATURES, and puts no value of the context into the step."""
+        runtime = "${{ contains(toJSON(vars), '\"GH_AW_RUNTIME_FEATURES\":') }}"
         for name in sorted(os.listdir(WORKFLOWS)):
-            if os.path.join(WORKFLOWS, name) != PRIVATE:
-                with open(os.path.join(WORKFLOWS, name), encoding="utf-8") as f:
-                    self.assertNotIn("secrets.HELD_CONTENT_RULES", inline_scripts(f.read()), name)
+            path = os.path.join(WORKFLOWS, name)
+            if path == PRIVATE or not name.endswith((".yml", ".yaml")):
+                continue
+            workflow = yamlio.load_file(path)
+            allowed = set()
+            if name == "review.lock.yml":
+                steps = [("jobs.%s.steps[%d].if" % (job, at), step.get("if")) for job, body in workflow["jobs"].items()
+                         for at, step in enumerate(body.get("steps") or [])
+                         if step.get("name") == "Log runtime features"]
+                self.assertEqual([condition for _, condition in steps], [runtime])
+                allowed = {where for where, _ in steps}
+            refused = [(where, read) for where, read in context_reads(workflow) if where not in allowed
+                       and (read in ("vars", "vars.held_content_rules", "secrets.held_content_rules")
+                            or read.startswith("unparsed: "))]
+            self.assertEqual(refused, [], name)
 
     def test_no_workflow_sets_the_variables_that_change_the_scanner_s_clock(self):
         # the variables with which the tests change the scanner's spacing and its clock

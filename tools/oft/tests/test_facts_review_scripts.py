@@ -3,8 +3,8 @@ and the fresh reader that trims the review, .github/facts-review/trim.py, agains
 local repository that git fetches from in place of GitHub, the review agent's command, which answers what a test wrote,
 a model service for the fresh reader, and commands that fail when a test says so.
 
-The workflow, CODEOWNERS, the skill and .github/facts-review/ are in the internal repository only (`oft release-tree`
-removes them), so the tests that read them skip where they are not."""
+The facts-review workflow, internal CODEOWNERS, the skill and .github/facts-review/ are removed by `oft release-tree`,
+so the tests that read them skip where they are not."""
 import contextlib
 import email.message
 import functools
@@ -5168,17 +5168,14 @@ class WorkflowTest(unittest.TestCase):
             self.assertIn(path, sparse)
 
 
-# The agent files' patterns: each AGENTS.md, CLAUDE.md and SKILL.md and every file under a skills/ directory, at any
-# depth. Both teams own them. Only CODEOWNERS' owned line follows these four lines.
+# The owned patterns of the internal repository, in the order of its CODEOWNERS: what every proof claims and may assume
+# (theories/ and the allowed axioms, which #1949 kept owned), then the agent files, .legion/ and CODEOWNERS.
+CLAIMS = ("/theories/", "/toolchain/allowed-axioms.txt")
 AGENT_FILES = ("**/AGENTS.md", "**/CLAUDE.md", "**/SKILL.md", "skills/")
-# Every owned line names engineering first and research last.
+OWNED_PATTERNS = (*CLAIMS, *AGENT_FILES, "/.legion/", "/.github/CODEOWNERS")
 TEAM = "@theorem-labs/engineering"
-# Every owned line names research too, so a member of either team can approve a change to an owned path (OSSV-286, ask
-# 69bd1597-737b-4647-b8a5-a1ce8816f4da; the ruling: OSSV-1203, comment c9254ff4-ad2b-426d-8969-1d63307d28dd).
 RESEARCH = "@theorem-labs/research"
-# Every owned line, the agent-file lines and CODEOWNERS' own line included, names both teams and no person.
 AGENT_TEAMS = f"{TEAM} {RESEARCH}"
-# agent files at the root and further down, a fuzz target's source copy, folders of lines with no owner and theories/
 AGENT_PATHS = ("AGENTS.md", "CLAUDE.md", f"projects/zlib/fz/source/{INSTRUCTIONS}", "projects/zlib/fz/source/AGENTS.md",
                ".claude/skills/review-facts/SKILL.md", ".claude/skills/porting-released-proofs/references/asan-kit.md",
                "dev/stream/agents/example/skill/variant-checklist/SKILL.md", "tools/enroll/AGENTS.md",
@@ -5189,175 +5186,51 @@ AGENT_PATHS = ("AGENTS.md", "CLAUDE.md", f"projects/zlib/fz/source/{INSTRUCTIONS
                      "no .github/CODEOWNERS or review.md: the internal repository alone has them")
 class CodeOwnersTest(unittest.TestCase):
     def owned_lines(self, text):
-        """Hold the owned lines of CODEOWNERS `text` as the test below says, and return the statement templates' lines
-        and the lines of claims.py, shapes.py and render.py.
-        No subTest here: a failure raises, so that the
-        controls (test_dropping_an_agent_file_line_fails_the_check and
-        test_an_owned_line_that_names_engineering_alone_fails_the_check) see it."""
-        patterns = [line.split("#", 1)[0].split() for line in text.splitlines()]
-        patterns = [" ".join(p) for p in patterns if p]
-        owned = [p for p in patterns if len(p.split()) > 1]
-        owners = {p.split(None, 1)[1] for p in owned}
-        # every owned line names engineering and then research, and no one else
-        self.assertEqual(owners, {AGENT_TEAMS})
-        kept = [f"/theories/ {AGENT_TEAMS}", f"/toolchain/allowed-axioms.txt {AGENT_TEAMS}",
-                f"/toolchain/checker.Dockerfile {AGENT_TEAMS}",
-                f"/toolchain/lps-core.paths {AGENT_TEAMS}", f"/tools/oft/model.yaml {AGENT_TEAMS}"]
-        agent = [f"{pattern} {AGENT_TEAMS}" for pattern in AGENT_FILES]
-        templates = [f"/tools/oft/templates/{name} {AGENT_TEAMS}"
-                     for name in ("*.v.tmpl", "images-dune.tmpl", "proof-dune.tmpl", "harness-dune.tmpl")]
-        claims = [f"/tools/oft/claims.py {AGENT_TEAMS}", f"/tools/oft/shapes.py {AGENT_TEAMS}",
-                  f"/tools/oft/render.py {AGENT_TEAMS}"]
-        last = [f"/review.md {AGENT_TEAMS}", f"/.github/review/review.md {AGENT_TEAMS}",
-                f"/.github/review/review-answer.md {AGENT_TEAMS}", *agent, f"/.github/CODEOWNERS {AGENT_TEAMS}"]
-        # Only CODEOWNERS' own line follows the agent-file lines. The agent-file lines follow /theories/,
-        # so they decide the owners of agent files there.
-        self.assertEqual(owned, kept + templates + claims + last)
-        # Only review.md, .github/review/review.md, .github/review/review-answer.md and the five lines for the agent
-        # files and CODEOWNERS follow the templates and modules.
-        # None matches a template or module.
-        suffix = templates + claims + last
-        self.assertEqual(patterns[-len(suffix):], suffix)
-        # Every owned line follows every line with no owner.
-        self.assertEqual(patterns[-len(owned):], owned)
-        for path in AGENT_PATHS:
+        """Check every rule, including ownerless rules; each allowed pattern names exactly both teams."""
+        rules = [" ".join(line.split("#", 1)[0].split()) for line in text.splitlines()]
+        rules = [line for line in rules if line]
+        self.assertEqual(rules, [f"{pattern} {AGENT_TEAMS}" for pattern in OWNED_PATTERNS])
+        for path in (*AGENT_PATHS, ".legion/roles/reviewer.md", ".github/CODEOWNERS", "theories/Core.v",
+                     "toolchain/allowed-axioms.txt"):
             self.assertEqual(owners_of(text, path), AGENT_TEAMS.split(), path)
-        return templates, claims
 
-    def test_theories_the_axioms_review_md_and_codeowners_are_the_owned_paths(self):
-        """review.md says what the facts review checks, .github/review/review.md and .github/review/review-answer.md
-        what the public review checks and how it answers, fixes and drafts, and CODEOWNERS says who may approve a
-        change to CODEOWNERS. Only a person may approve a change to any of these files. Engineering and research own
-        review.md, .github/review/review.md and .github/review/review-answer.md. Both engineering and research own
-        CODEOWNERS, whose owned line is
-        last. Main's branch rule requires a code owner's approval. Every owned line names engineering and research, so
-        that the approval of a member of either team meets that rule on its paths. No owned line names a person.
-        /theories/ and /toolchain/allowed-axioms.txt also name engineering.
-        The OSSV-129 replay found an agent reviewer catches a change to what a statement claims at most 1 time
-        in 5, and never under the final rules. The stream owner's answer on that issue
-        (OSSV-129/comment/111bc5d4-f81f-48f6-a9a7-48d6e07a8c79) reads "I don't think we should be
-        widening allowed axioms without approval". Only the agent-file lines override /theories/, and no later
-        line matches the allowed axioms. toolchain/checker.Dockerfile and toolchain/lps-core.paths are owned too:
-        they define the image every proof is checked in, with its Rocq and the process model that gives a statement's
-        words their meaning. tools/oft/model.yaml is owned too: it
-        pins, by the hash of its files, each model a project.yaml or a harness.yaml may name in place of release.yaml's
-        (OSSV-769), as the Dockerfile pins release.yaml's (OSSV-688, ask 58c43963-f2d9-403a-b8f5-beb9e6e5e8d3).
-        The statement templates (tools/oft/templates/*.v.tmpl,
-        images-dune.tmpl, proof-dune.tmpl and harness-dune.tmpl) are owned too, by both teams: a
-        template sets the text of each statement, in every fuzz target, one added later included, so a change to a
-        template waits for a code owner (OSSV-688, comment bbfa8cfc-1426-4491-b972-4eb899c48208); the folder's other
-        templates, of the documentation and dune-project.tmpl, have no owner. claims.py, shapes.py and render.py,
-        which write the Rocq of a statement file, are owned too
-        (OSSV-688, ask 4b3eecb2-e37d-42a3-8873-ff64d9c4e9fd). After the templates and these modules come only
-        review.md, .github/review/review.md, .github/review/review-answer.md, the agent-file lines and CODEOWNERS.
-        None matches a template or module.
-        Both teams own the agent files. The agent-file lines decide the owners even under theories/ or in a fuzz
-        target's source copy. A fuzz target's statement files
-        (harness.yaml, Statements.v, Images.v, images/dune, Distribution.v) have no owner.
-        No other path has an owner, approvals.yaml and the publishing paths included: a code owner is a user or a
-        team, never an App, so naming people there left an agent no way to approve a release but the stream owner's
-        admin token, which reaches him as an approval card, while R12 of OSSV-122's spec lets an agent approve a
-        release in his name (CODEOWNERS' header)."""
-        templates, claims = self.owned_lines(read(CODEOWNERS))
-        # each of these lines names what is there, so that a rename cannot leave a template or a module unowned
-        folder = os.path.join(REPO, "tools", "oft", "templates")
-        self.assertTrue([n for n in os.listdir(folder) if n.endswith(".v.tmpl")], folder)
-        for line in templates[1:] + claims:
-            with self.subTest(line=line):
-                self.assertTrue(os.path.exists(os.path.join(REPO, line.split()[0].strip("/"))), line)
-        for path in ("theories/X.v", "toolchain/allowed-axioms.txt", "toolchain/checker.Dockerfile",
-                     "toolchain/lps-core.paths", "tools/oft/model.yaml",
-                     "tools/oft/templates/Statements.v.tmpl", "tools/oft/templates/Images.v.tmpl",
-                     "tools/oft/templates/New.v.tmpl", "tools/oft/templates/images-dune.tmpl",
-                     "tools/oft/templates/proof-dune.tmpl", "tools/oft/templates/harness-dune.tmpl",
+    def test_only_claims_agent_files_legion_and_codeowners_have_owners(self):
+        text = read(CODEOWNERS)
+        self.owned_lines(text)
+        for path in ("toolchain/checker.Dockerfile",
+                     "toolchain/lps-core.paths", "tools/oft/model.yaml", "tools/oft/templates/Statements.v.tmpl",
                      "tools/oft/claims.py", "tools/oft/shapes.py", "tools/oft/render.py", "review.md",
-                     ".github/review/review.md", ".github/review/review-answer.md"):
+                     ".github/review/review.md", "projects/zlib/fz/harness.yaml", "projects/zlib/fz/source/fz.c",
+                     "docs/facts.md", "tools/oft/lint-exceptions.yaml", "approvals.yaml", "tools/publish/release"):
             with self.subTest(path=path):
-                self.assertEqual(owners_of(read(CODEOWNERS), path), AGENT_TEAMS.split())
-        self.assertEqual(owners_of(read(CODEOWNERS), ".github/CODEOWNERS"), AGENT_TEAMS.split())
-        # the folder's other files are no statement template, and a .v.tmpl one folder down or in a folder whose name
-        # only begins as the templates' does is none either: on no line
-        for path in ("tools/oft/templates/README.md.tmpl", "tools/oft/templates/harness-README.md.tmpl",
-                     "tools/oft/templates/dune-project.tmpl", "tools/oft/templates/sub/x.v.tmpl",
-                     "tools/oft/templatesX/a.v.tmpl"):
-            with self.subTest(path=path):
-                self.assertIsNone(owners_of(read(CODEOWNERS), path))
-        # a fuzz target's files request no one's review: its harness.yaml, Distribution.v and source copy are listed
-        # with the facts, with no owner, and its other statement files and its proofs are on no line
-        for path in ("projects/zlib/fz/harness.yaml", "projects/zlib/fz/Distribution.v",
-                     "projects/zlib/fz/source/fz.c"):
-            with self.subTest(path=path):
-                self.assertEqual(owners_of(read(CODEOWNERS), path), [])
-        for path in ("projects/zlib/fz/Statements.v", "projects/zlib/fz/Images.v", "projects/zlib/fz/images/dune",
-                     "projects/zlib/fz/proofs/p/Proof.v"):
-            with self.subTest(path=path):
-                self.assertIsNone(owners_of(read(CODEOWNERS), path))
+                self.assertIsNone(owners_of(text, path), path)
 
-    def test_dropping_an_agent_file_line_fails_the_check(self):
-        """The control of the check above: the file as it is passes it, and a copy with any one agent-file line taken
-        out fails it, so a change that drops one turns this class red."""
+    def test_dropping_any_owned_line_fails_the_check(self):
         text = read(CODEOWNERS)
         self.owned_lines(text)
         lines = text.splitlines(keepends=True)
-        for pattern in AGENT_FILES:
+        for pattern in OWNED_PATTERNS:
             with self.subTest(dropped=pattern):
                 kept = [line for line in lines if line.split("#", 1)[0].split()[:1] != [pattern]]
                 self.assertEqual(len(kept), len(lines) - 1, pattern)
-                with self.assertRaises(AssertionError) as raised:
+                with self.assertRaises(AssertionError):
                     self.owned_lines("".join(kept))
-                self.assertIn(pattern, str(raised.exception))
 
-    def test_an_owned_line_that_names_engineering_alone_fails_the_check(self):
-        """The control of the check that every owned line names research too: the file as it is passes it, and a copy
-        in which any one owned line names engineering alone fails it, so a change that leaves engineering alone on one
-        owned line turns this class red."""
+    def test_wrong_owners_or_an_extra_rule_fail_the_check(self):
         text = read(CODEOWNERS)
         self.owned_lines(text)
         lines = text.splitlines(keepends=True)
-        fields = [line.split("#", 1)[0].split() for line in lines]
-        copies = 0
         for i, line in enumerate(lines):
-            if len(fields[i]) < 2:
+            fields = line.split("#", 1)[0].split()
+            if not fields:
                 continue
-            copies += 1
-            with self.subTest(line=line.strip()):
-                copy = lines[:i] + [f"{fields[i][0]} {TEAM}\n"] + lines[i + 1:]
+            with self.subTest(pattern=fields[0]):
+                copy = lines[:i] + [f"{fields[0]} {TEAM}\n"] + lines[i + 1:]
                 with self.assertRaises(AssertionError):
                     self.owned_lines("".join(copy))
-        # a copy for each owned line: the lines that name engineering, as every owned line does
-        self.assertEqual(copies, sum(TEAM in f for f in fields))
-
-    def test_the_review_criteria_are_listed_with_the_facts(self):
-        """The docs review.md reads as main's are its criteria, so CODEOWNERS lists them as files that need
-        judgement, with the same owners as the facts (none). So is .github/facts-review/, whose trim.py runs with the
-        model credential. GitHub takes the last line whose pattern matches a path, so that line is checked. The review's
-        skill, the copies of the writing skills that the review agent loads (.github/review/skills/) and an
-        instruction file in a fuzz target's source copy are agent files, so the agent-file lines give them both
-        engineering and research."""
-        docs = ["docs/facts.md", "docs/statements.md", "docs/building.md", "docs/running.md"]
-        review = [".github/workflows/facts-review.yml", "tools/oft/requirements.txt", ".github/facts-review/trim.py",
-                  ".github/facts-review/fixtures/review-trim/README.md"]
-        review += [f"tools/oft/ci/facts-review-{n}" for n in ("gather", "run", "comment", "gate")]
-        codeowners = read(CODEOWNERS)
-        facts_owners = owners_of(codeowners, "projects/zlib/project.yaml")
-        self.assertIsNotNone(facts_owners, "CODEOWNERS does not list the facts")
-        for path in docs + review:
-            with self.subTest(path=path):
-                self.assertEqual(owners_of(codeowners, path), facts_owners)
-        for path in (".claude/skills/review-facts/SKILL.md", f"projects/zlib/fz/source/{INSTRUCTIONS}",
-                     ".github/review/skills/asd-ste100/SKILL.md", ".github/review/skills/ce-noslop/SKILL.md",
-                     ".github/review/skills/ce-noslop/references/patterns.md"):
-            with self.subTest(path=path):
-                self.assertEqual(owners_of(codeowners, path), AGENT_TEAMS.split())
-
-    def test_lint_exceptions_are_listed_with_the_tools(self):
-        """Each entry of tools/oft/lint-exceptions.yaml is a reviewed decision, so CODEOWNERS lists the file, with the
-        owners its other lines give the tools' files (none: a pattern with no owner documents the file)."""
-        codeowners = read(CODEOWNERS)
-        self.assertIn("/tools/oft/lint-exceptions.yaml", [line.split("#", 1)[0].strip()
-                                                          for line in codeowners.splitlines()])
-        self.assertEqual(owners_of(codeowners, "tools/oft/lint-exceptions.yaml"),
-                         owners_of(codeowners, "tools/oft/requirements.txt"))
+        for extra in ("/docs/facts.md\n", "/theories/ @someone\n"):
+            with self.subTest(extra=extra), self.assertRaises(AssertionError):
+                self.owned_lines(text + extra)
 
     def test_a_later_line_decides(self):
         """The check above reads CODEOWNERS as GitHub does: a broader line after a doc's own line takes it over."""
@@ -5392,7 +5265,7 @@ def owners_of(text, path):
 
 @unittest.skipUnless(os.path.isfile(RULES_MD), "no .github/review/review.md beside tools/oft")
 class ReviewRulesTest(unittest.TestCase):
-    """.github/review/review.md, the rules of the public review, whose owners CodeOwnersTest checks."""
+    """The public review's rules in .github/review/review.md."""
 
     def test_the_soundness_section_links_the_three_rocq_issues_and_names_them_in_the_question(self):
         """The section "The soundness of a Rocq proof" names rocq-prover/rocq#22651, #22760 and #22772, each as a link

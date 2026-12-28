@@ -160,7 +160,7 @@ import tokenize
 
 import yaml
 
-from . import deviation, disclosure, facts, generate, layout, lint, pack, paths, rules, schema, yamlio
+from . import deviation, disclosure, facts, generate, layout, lint, names, pack, paths, proofrule, rules, schema, yamlio
 
 # a project's folder name, as the facts' schema allows it: the first column of each row of failure_handlers.tsv
 PROJECT_NAME = re.compile(schema.SCALARS["project-name"])
@@ -277,7 +277,9 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # as a private host name), which names the build service's instance, its header and its pools, buck2/internal/, the CI
 # workflow's commands, its reports and its token's route (one folder whose name no released test joins through:
 # ReleasedTests), and the two workflows .github/workflows/ci.yml and .github/workflows/ci-reentry.yml: no release
-# carries them.  They come after branch-references.yml and before .legion/.
+# carries them.  They come after branch-references.yml and before tools/oft/tests/test_zlib_shared.py.
+# tools/oft/tests/test_zlib_shared.py, of lint.LINT_ONLY_INTERNAL, could fail on a release that is right
+# (tools/oft/README.md, ZLIB'S SHARED CONTRACTS, says how).  It comes before .legion/.
 # .legion/, the last entry of lint.LINT_ONLY_INTERNAL, holds Legion's role files for this repository's work: no release
 # carries them, so the cut removes the directory whole, and it comes before approvals.yaml, the first entry of the
 # INTERNAL of paths.py.
@@ -312,6 +314,7 @@ INTERNAL = (
     ".github/workflows/dequeued.yml",
     ".github/workflows/enroll-push.yml",
     ".github/README.md",
+    ".github/workflows/ossv-maintainer.yml",
     ".github/actions/arc-check/action.yml",
     ".github/actions/arc-check/arc-check.sh",
     ".github/workflows/candidate.yml",
@@ -323,6 +326,7 @@ INTERNAL = (
     "buck2/internal/",
     ".github/workflows/ci.yml",
     ".github/workflows/ci-reentry.yml",
+    "tools/oft/tests/test_zlib_shared.py",
     ".legion/",
     "approvals.yaml",
     ".github/CODEOWNERS",
@@ -2117,8 +2121,9 @@ def _plan(tree, keep, held=(), unjudged=()):
     target's proofs folder is read through the facts, in the layout they are in: kept and removed list a statement's
     proof directory, or the whole proofs folder when it keeps none of its proofs.  A proofs folder that keeps none of
     its proofs, of a fuzz target not in held, keeps part of its provenance/ (OSSV-768 R7).  When it holds the fuzz
-    target's build record (tree.records_at) and nothing but provenance/ and its generated dune file (no statement
-    folder, shipped or not), it keeps the entries of RECORD_KEEP (PROVENANCE.yaml, PROVENANCE.md, port/, LICENSES/
+    target's build record (tree.records_at) and nothing but provenance/, its generated dune file and the marker of
+    the shared proof library (layout.COMMON_MARKER) (no statement folder, shipped or not), it keeps the entries of
+    RECORD_KEEP (PROVENANCE.yaml, PROVENANCE.md, port/, LICENSES/
     and recipe/, each when present), since the release publishes that fuzz target's binaries and the record is how
     the gates check them.  When its harness.yaml names a deviation, it also keeps the TLS scans that lint's deviation
     rule reads (_deviation_scans: evidence/deviation/<build>.tls.tsv), and nothing else of evidence/.  One with a
@@ -2132,8 +2137,13 @@ def _plan(tree, keep, held=(), unjudged=()):
     of the build record (_provenance_records), and none at or under a path that it lists already.  The cut's facts
     (facts.cut) still leave such a kept record out, and the cut's own lint reads it and its scans from the files; run
     gives it the edits for the held fuzz targets that the records of the cut's facts get.
+    A folder that keeps proofs keeps its marker of the shared proof library only while a .v file it keeps (its lib/ and
+    the directories of the proofs that ship) requires the library in a form oft check counts
+    (proofrule.requires_in); else removed lists the marker too, so the release's oft check does not refuse every proof
+    of the fuzz target for it.
     partial lists each fuzz target whose lib/ is kept while some of its statement directories are removed.  stray lists
-    every file where only a directory belongs: beside the statement directories (a generated file aside), and anywhere
+    every file where only a directory belongs: beside the statement directories (a generated file and a regular file
+    named layout.COMMON_MARKER aside), and anywhere
     under the old layout's proofs/ outside a fuzz target's proofs folder (proofs/lib/ among it, which no row admits);
     and anything in a kept statement directory that is not a file of STATEMENT_FILES or a witness record
     (_statement_file).  A folder of UNJUDGED (--kept-public) holds public main's bytes, whose only check is that
@@ -2154,8 +2164,12 @@ def _plan(tree, keep, held=(), unjudged=()):
             kept += [tree.proofs[sid].path for sid in shipped]
             continue
         entries = sorted(os.listdir(tree.path(d)))
+        # beside the statement directories: a generated file, and the marker of proofs that use the shared proof
+        # library (layout.COMMON_MARKER), which goes with what the folder keeps, as its generated dune files do
         bad = [os.path.join(d, e) for e in entries
-               if not os.path.isdir(tree.path(d, e)) and not paths.is_gen(os.path.join(d, e))]
+               if not os.path.isdir(tree.path(d, e)) and not paths.is_gen(os.path.join(d, e))
+               and not (e == layout.COMMON_MARKER and os.path.isfile(tree.path(d, e))
+                        and not os.path.islink(tree.path(d, e)))]
         if bad:
             stray += bad
             continue
@@ -2165,8 +2179,8 @@ def _plan(tree, keep, held=(), unjudged=()):
             if (p, h) in tree.records_at:
                 # only a folder of its build record alone, beside its generated dune file, and the TLS scans that
                 # lint reads of it
-                part = RECORD_KEEP if all(e == "provenance" or paths.is_gen(os.path.join(d, e)) for e in entries) \
-                    else ()
+                part = RECORD_KEEP if all(e in ("provenance", layout.COMMON_MARKER)
+                                          or paths.is_gen(os.path.join(d, e)) for e in entries) else ()
                 scans = _deviation_scans(tree, p, h) if part else []
             else:
                 part = ("recipe",) if _has_recipe_target(tree, os.path.join(provenance, "recipe")) else ()
@@ -2190,6 +2204,13 @@ def _plan(tree, keep, held=(), unjudged=()):
         removed += cut
         if cut and unit in tree.proof_libs:
             partial.append(unit)
+        # the marker of the shared proof library stays only while a .v file the folder keeps requires the library, as
+        # oft check reads one (proofrule.requires_in): a cut that removes the only proof that requires it, while the
+        # library and the other proofs do not, would leave a marker that check refuses for every proof of the unit
+        marker = layout.common_marker(p, h, tree.unit_layout(unit))
+        if os.path.lexists(tree.path(marker)) and proofrule.requires_in(
+                tree.root, d, names.rocq_common(tree.namespace), skip=cut) is None:
+            removed.append(marker)
         # and the process records under its provenance/
         removed += _provenance_records(tree, os.path.join(d, "provenance"), removed)
     # the old layout's proofs/ holds only fuzz targets' proofs folders, proofs/<project>/<harness>/

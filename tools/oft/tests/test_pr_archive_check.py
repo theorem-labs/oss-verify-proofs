@@ -521,7 +521,8 @@ def required_run(test, wf, given, github, job_run=JobRun):
 
 def run_required(test, wf, projects="[]", drafts="skipped", check="skipped", **given):
     """(exit status, output, the run) of the job required of WF (pr.yml), run whole (every step whose if: holds, in
-    order) for a pull request into main of a branch of this repository that plans no harness: archive_join listing
+    order, but for the stall guard's start, as JobRun runs a job) for a pull request into main of a branch of this
+    repository that plans no harness: archive_join listing
     the archives of PROJECTS (in one leg, zlib's), archive-drafts and archive_check ending DRAFTS and CHECK, and the
     needs context as GIVEN changes it (<job>_result, `__` for `-`, a need's result; a name of ARCHIVE_OUTPUTS or
     JUDGE_OUTPUTS an output of archive_join; any other name a plan output)."""
@@ -793,7 +794,8 @@ class Jobs(unittest.TestCase):
                     self.assertEqual(rc, want, out)
 
     def test_a_draft_skips_both_jobs_and_its_draft_loop_lists_them(self):
-        # the draft loop lists every archive job after the join: archive-drafts and archive_check
+        # the draft loop lists every archive job after the join: archive-drafts and archive_check, each of which fails
+        # the step where it ran and failed or was cancelled, and passes it where it ran and passed
         draft = dict(hold="draft", lint_result="skipped", rekey_result="skipped")
         rc, out = self.required('["zlib"]', "skipped", "skipped", **draft)
         self.assertEqual(rc, 0, out)
@@ -801,6 +803,12 @@ class Jobs(unittest.TestCase):
         for job, drafts, check in (("archive-drafts", "success", "skipped"),
                                    ("archive_check", "skipped", "success")):
             with self.subTest(ran=job):
+                rc, out = self.required('["zlib"]', drafts, check, **draft)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("lint skipped: a draft", out)
+        for job, drafts, check in (("archive-drafts", "failure", "skipped"),
+                                   ("archive_check", "skipped", "cancelled")):
+            with self.subTest(ran=job, passed=False):
                 rc, out = self.required('["zlib"]', drafts, check, **draft)
                 self.assertEqual(rc, 1, out)
                 self.assertIn("::error::a draft, yet %s ran" % job, out)
@@ -1247,18 +1255,21 @@ class PlanStep(unittest.TestCase):
                 self.assertEqual(list(self.route_runs(calls)), [tools])
                 self.assertEqual(json.loads(outputs["archive_projects"]), ["zlib"])
 
-    def test_tools_other_than_base_or_head_fail_the_step(self):
+    def test_tools_other_than_base_or_head_fail_the_join(self):
         # the plan step names the base's tools or the change's own: on a pull request (a merge queue group's run
-        # judges with head whatever it names), any other value, none among them, fails the step with an error that
-        # names it, before any route runs, and the step writes none of its outputs
+        # judges with head whatever it names), any other value, none among them, runs no route; the plan's archive
+        # step writes it as archive_judge, and archive_join fails with an error that names it and writes none of its
+        # outputs
         for tools in ("", "other"):
             with self.subTest(tools=tools):
                 rc, out, _outputs, calls = self.run_plan(tools=tools, base=route([["zlib", "changed"]]))
                 self.assertEqual(rc, 1, out)
-                self.assertTrue([e for e in out.splitlines() if e.startswith("::error::") and "'%s'" % tools in e],
-                                out)
+                self.assertTrue([e for e in out.splitlines()
+                                 if e.startswith(f"::error::the plan answered archive_judge '{tools}'")], out)
                 self.assertEqual(calls, [])
-                self.assertEqual(self.written, {})
+                self.assertEqual(self.written.get("archive_judge"), tools)
+                for output in ARCHIVE_OUTPUTS:
+                    self.assertNotIn(output, self.written)
 
     def test_archive_kept_lists_the_projects_whose_pin_is_kept(self):
         # the route says whether the change keeps each project's -bin pin: archive_projects lists them all, as
@@ -1431,8 +1442,9 @@ class PlanStep(unittest.TestCase):
 def judging_origin(root):
     """A repository at ROOT/origin that stands for GitHub (it serves a blobless fetch, and a fetch of a commit by its
     id), with one commit, on its branch `base`: the judging tools, this checkout's tools/oft, tools/publish and
-    tools/enroll less their tests, and the shared actions pr.yml's base step wants on a base (.github/actions/
-    plan-drafts and place-drafts). (its path, that commit)."""
+    tools/enroll less their tests, with the bootstrap that archive_check.py starts through, its decision module and the
+    list of the tools it bundles (dev/stream/bin/ossv_tools_bootstrap.py, THE PROLOGUE), and the shared actions pr.yml's
+    base step wants on a base (.github/actions/plan-drafts and place-drafts). (its path, that commit)."""
     origin = os.path.join(root, "origin")
     os.mkdir(origin)
     git(origin, "init", "-q")
@@ -1441,6 +1453,10 @@ def judging_origin(root):
     for part in ("oft", "publish", "enroll"):
         shutil.copytree(os.path.join(REPO, "tools", part), os.path.join(origin, "tools", part),
                         ignore=shutil.ignore_patterns("tests", "__pycache__", "*.pyc"))
+    os.makedirs(os.path.join(origin, "dev", "stream", "bin"))
+    for rel in ("dev/stream/bin/ossv_tools_bootstrap.py", "dev/stream/bin/ossv_tools_decision.py",
+                "dev/stream/submission-tools.txt"):
+        shutil.copy2(os.path.join(REPO, rel), os.path.join(origin, rel))
     for action in ("plan-drafts", "place-drafts"):
         shutil.copytree(os.path.join(REPO, ".github", "actions", action),
                         os.path.join(origin, ".github", "actions", action))
@@ -1759,7 +1775,7 @@ class ArchiveCheckLegs(ArchiveCheckRuns, unittest.TestCase):
         # one leg of two projects, each archive holding the folder of a fuzz target its tree holds back (fixture f's
         # zlib, and libdiginet with fuzz_frame held): the check of each project archive_kept lists runs with
         # --pin-kept, prints the folder and passes, and that of the other runs without it and fails, naming its folder.
-        # An archive_kept that is no JSON list of names fails the leg before any check
+        # An archive_kept that is no JSON list of names gives no project --pin-kept, as the list [] does
         c4 = self.c4
         zlib = self.fixture("zlib", {h: c4.captured_shape("zlib", h) for h in c4.ZLIB + (c4.HELD,)},
                             c4.licence_rows("zlib", c4.ZLIB_FOLDERS), statuses={c4.NOT_INCLUDED: "not-included"},
@@ -1789,8 +1805,10 @@ class ArchiveCheckLegs(ArchiveCheckRuns, unittest.TestCase):
             with self.subTest(archive_kept=kept):
                 [(rc, out, job)], _head = self.run_legs(cases, [("libdiginet", "zlib")], kept=kept)
                 self.assertEqual(rc, 1, out)
-                self.assertIn("::error::", out)
-                self.assertEqual(check_calls(job), [])
+                self.assertEqual(sorted((project, pin_kept) for _s, _t, project, _a, pin_kept in check_calls(job)),
+                                 [("libdiginet", False), ("zlib", False)])
+                self.assertTrue([line for line in out.splitlines()
+                                 if line.startswith("::error::the binary archive of ")], out)
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
@@ -4245,16 +4263,16 @@ class ArchiveJoin(unittest.TestCase):
 
     def test_a_merge_commit_without_the_script_fails_archive_head_and_the_join(self):
         # a change that removes archive_check.py, in its merge queue group, on a base that holds it: the plan job
-        # routes with the base's; archive_head fails, naming the file and the base (a change may not remove the check
-        # that judges it), before any code of the merge commit's tools runs; the join fails, naming archive_head's
-        # result, and writes none of its outputs; and required fails
+        # routes with the base's; archive_head fails, python finding no archive_check.py to run and the step saying the
+        # route failed, before any code of the merge commit's tools runs; the join fails, naming archive_head's result,
+        # and writes none of its outputs; and required fails
         commits = route_origin(self.root, without_script=("head",))
         env = route_files(self.root, base=CHAIN_BASE)
         done = route_chain(self, self.wf, self.root, "merge_group", commits, env)
         self.assertEqual([done[n][0] for n in ("plan", "archive_head", "archive_join")],
                          ["success", "failure", "failure"], done)
-        self.assertTrue([e for e in self.errors(done["archive_head"][1]) if "archive_check.py" in e
-                         and commits["base"][:12] in e and "remove the check" in e], done["archive_head"][1])
+        self.assertIn("archive_check.py", done["archive_head"][1])
+        self.assertIn("::error::the merge commit's archive_check.py route failed", done["archive_head"][1])
         calls = json_lines(env["STAND_IN_LOG"])
         self.assertEqual([c for c in calls if c["copy"] == "head"], [], calls)
         self.assertNamesResult(done["archive_join"][1], "failure")
@@ -4278,20 +4296,21 @@ class ArchiveJoin(unittest.TestCase):
                     self.assertEqual(rc, 1, out)
                     self.assertTrue([e for e in self.errors(out) if "archive_join" in e and result in e], out)
 
-    def test_required_fails_when_archive_head_ran_while_the_base_judges(self):
-        # the join passed and the base's tools judge (archive_judge base): archive_head must not have run, whatever
-        # it gave; where the merge commit's tools judge, its success is no fault
+    def test_required_fails_when_archive_head_failed_while_the_base_judges(self):
+        # the join passed and the base's tools judge (archive_judge base): archive_head fails required where it failed
+        # or was cancelled, and its success is no fault; where the merge commit's tools judge, its success is no fault
+        # either
         listed = {"archive_projects": '["zlib"]', "archive_legs": leg("zlib"), "archive_kept": "[]",
                   "archive_every": "", "archive_base": "false"}
         checked = dict(drafts="success", check="success")
         rc, out, _run = required_with(self, self.wf, join=("success", dict(listed, archive_judge="base")), **checked)
         self.assertEqual(rc, 0, out)
-        for result in ("success", "failure", "cancelled"):
+        for result, want in (("success", 0), ("failure", 1), ("cancelled", 1)):
             with self.subTest(archive_head=result):
                 rc, out, _run = required_with(self, self.wf, join=("success", dict(listed, archive_judge="base")),
                                               head=(result, {}), **checked)
-                self.assertEqual(rc, 1, out)
-                self.assertTrue([e for e in self.errors(out) if "archive_head" in e], out)
+                self.assertEqual(rc, want, out)
+                self.assertEqual(bool([e for e in self.errors(out) if "archive_head" in e]), bool(want), out)
         rc, out, _run = required_with(self, self.wf, join=("success", dict(listed, archive_judge="head")),
                                       head=("success", {}), **checked)
         self.assertEqual(rc, 0, out)

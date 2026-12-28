@@ -7,18 +7,10 @@ This module is not the checker (keys.NOT_THE_CHECKER): no check reads a contract
 import collections
 import hashlib
 import json
-import re
 import subprocess
 import sys
 
-from . import keys, layout, lint, names, rocq, symbols
-
-# A Require command in a Rocq file with its comments and strings blanked (rocq.strip): the prefix From names, if it has
-# one, and what follows Require up to the full stop that ends the sentence, a `.` before a blank or the end.
-_REQUIRE = re.compile(r"(?<![\w'.])(?:From\s+([^\W\d][\w'.]*?)\s+)?Require(?![\w'])(.*?)\.(?=\s|\Z)", re.S)
-# a qualified name in a Require command, and an import category in parentheses, which names no library
-_QUALID = re.compile(r"(?<![\w'.])[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
-_CATEGORY = re.compile(r"\([^()]*\)")
+from . import keys, layout, lint, names, proofrule, rocq, symbols
 
 
 def blobs(repo, oids):
@@ -43,16 +35,6 @@ def blobs(repo, oids):
     return out
 
 
-def _requires(stripped):
-    """(match, words, libraries) of each Require command of stripped, a Rocq text with its comments and strings blanked
-    (rocq.strip), in order: its _REQUIRE match, the qualified names after Require with each import category left out,
-    and those of them that name a library, all but Import and Export.  _read_rocq and lint's rule model-import read a
-    Require with it."""
-    for m in _REQUIRE.finditer(stripped):
-        words = _QUALID.findall(_CATEGORY.sub(" ", m.group(2)))
-        yield m, words, [q for q in words if q not in ("Import", "Export")]
-
-
 def _read_rocq(data):
     """What a contract key reads of a Rocq file, data its bytes, its comments and strings blanked: ([(From prefix or
     None, library)] of the libraries its Require commands load; {(module, path): (line, name as written)} of the first
@@ -67,7 +49,7 @@ def _read_rocq(data):
     text = data.decode("utf-8", "replace")
     stripped = rocq.strip(text)
     requires, spans, imports_symbols = [], [], False
-    for m, words, libraries in _requires(stripped):
+    for m, words, libraries in proofrule.requires(stripped):
         spans.append(m.span())
         requires += [(m.group(1), q) for q in libraries]
         imports_symbols |= words[:1] in (["Import"], ["Export"]) and any(q.rsplit(".", 1)[-1] == "Symbols"

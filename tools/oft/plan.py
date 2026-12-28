@@ -907,7 +907,8 @@ def paths_a_check_reads(changed):
     service's release-test workflow (BUILD_SERVICE_WORKFLOW), which `oft check` does not open; and a fuzz target's or
     a project's generated README.md, which no key holds and no check opens (_generated_readme), and which a proof
     re-renders with its statement's new status.
-    Everything else counts, a statement, theories/,
+    Everything else counts, a statement, theories/, the shared proof library common/ (a change brings it, but it is
+    no unit's own: every unit that opts in to it reads it),
     toolchain/, .github/, release.yaml, dune-project, a counterexample, a finding and a projects/<p>/unpatched.yaml
     among them: a counterexamples or findings part is checked in CI, and no VM evidence line records its key.
 

@@ -92,6 +92,11 @@ constructors and indices actually present, with declaration evidence.
 | FwSafety | `Fw/Safety`, `star_cfg` through `star_a`, `syscall_spec_ns` | None | Configuration fixed by Refusable |
 | ITree | `impl` / `implM` / `tree_ok` | Not applicable | Bridge route, **not** a twin |
 
+A carrier is found by its file's name alone. A larger file can hold a carrier file whole, as a module of the
+file's name (`Module ShapeAlg.` to `End ShapeAlg.`): `detect` does not find that one, and can then say ITree or
+another family. The index also resolves no name through a module of a file (`rocqparse.Index`), so a census
+over such a library can leave out twins.
+
 Corrections to the initial table, from this repository tree:
 
 - `libreac/fuzz_knock/proofs/lib/Reusable/YK15.v:209` has `rz_cut` at :222

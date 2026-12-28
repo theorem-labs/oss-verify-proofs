@@ -22,7 +22,7 @@ from unittest import mock
 
 import yaml
 
-from oft import contracts, facts, lint, names, schema, unitmodel, yamlio
+from oft import facts, names, proofrule, schema, unitmodel, yamlio
 from oft.tests import helpers
 from oft.tests.helpers import B_CHECKER, B_COMMIT, FIXTURE, REPO, git_commit, git_repo
 
@@ -89,8 +89,8 @@ def write_pub(write):
 def core_requires():
     """{file: (theories/<M>.v, ...)} of the repository (REPO): of each projects/<p>/<h>/Statements.v and each
     theories/*.v, the file of each module of the theory of theories/ (names.rocq_core of release.yaml's namespace)
-    that it requires.  Each Require is read as lint's model-import reads one (lint._require_text, then
-    contracts._requires), its From prefix joined to each library name, so `From OSSVerify.Core Require Import Shapes
+    that it requires.  Each Require is read as lint's model-import reads one (proofrule.require_text, then
+    proofrule.requires), its From prefix joined to each library name, so `From OSSVerify.Core Require Import Shapes
     ClassifierShapes.`, `Require Import OSSVerify.Core.Shapes.` and `From OSSVerify Require Core.Shapes.` each name
     theories/Shapes.v."""
     with open(os.path.join(REPO, "release.yaml"), encoding="utf-8") as f:
@@ -99,9 +99,9 @@ def core_requires():
     for path in sorted(glob.glob(os.path.join(REPO, "projects", "*", "*", "Statements.v"))
                        + glob.glob(os.path.join(REPO, "theories", "*.v"))):
         with open(path, "rb") as f:
-            stripped = lint._require_text(f.read().decode("utf-8", "replace"))
+            stripped = proofrule.require_text(f.read().decode("utf-8", "replace"))
         full = [library if m.group(1) is None else m.group(1) + "." + library
-                for m, _words, libraries in contracts._requires(stripped or "") for library in libraries]
+                for m, _words, libraries in proofrule.requires(stripped or "") for library in libraries]
         out[os.path.relpath(path, REPO).replace(os.sep, "/")] = tuple(
             "theories/" + name[len(theory):] + ".v" for name in full if name.startswith(theory))
     return out
@@ -871,7 +871,7 @@ READERS = tuple(Reader(*row) for row in (
     ("tools/oft/facts.py",
      "tools/oft/tests/test_generate.py", "Fingerprints", "test_a_statement_hashes_the_version_of_its_harness_s_model"),
     ("tools/oft/keys.py",
-     "tools/oft/tests/test_keys.py", "Keys", "test_a_harness_s_own_checker_keys_its_build_parts"),
+     "tools/oft/tests/test_keys.py", "KeysModelsAndImages", "test_a_harness_s_own_checker_keys_its_build_parts"),
     ("tools/oft/unitpaths.py",
      "tools/oft/tests/test_fetch_check.py", "Check", "test_a_sibling_at_its_own_model_is_mounted_as_its_filtered_copy"),
     ("tools/oft/contracts.py",
@@ -974,14 +974,15 @@ READERS = tuple(Reader(*row) for row in (
     ("dev/stream/bin/ossv-verdicts",
      "dev/stream/tests/test_ossv_verdicts.py", "PrInputsTest",
      "test_a_harness_at_its_own_model_is_checked_in_its_checker_and_its_sibling_in_its_project_s"),
-    # the stream tools whose messages name the file --json's "where" names (D2)
-    ("dev/stream/bin/ossv-check-of-record",
+    # the stream tools whose messages name the file --json's "where" names (D2); a program whose code is its body (THE
+    # BODY of dev/stream/bin/ossv_tools_bootstrap.py) reads a unit's model in that body
+    ("dev/stream/bin/ossv_check_of_record_body.py",
      "dev/stream/tests/test_ossv_check_of_record.py", "ClusterRequestProjectChecker",
      "test_a_job_of_a_harness_at_its_own_checker_counts_and_a_refusal_names_its_harness_yaml"),
     ("dev/stream/bin/ossv-cuts",
      "dev/stream/bin/test_ossv_cuts_key.py", "TestCheckerImageOwnModel",
      "test_a_harness_s_own_checker_names_its_harness_yaml"),
-    ("dev/stream/bin/ossv-declined-calls",
+    ("dev/stream/bin/ossv_declined_calls_body.py",
      "dev/stream/tests/test_ossv_declined_calls.py", None,
      "test_a_harness_whose_harness_yaml_names_its_own_model_needs_lps"),
     ("dev/stream/bin/ossv-unit-rows",
@@ -993,7 +994,7 @@ READERS = tuple(Reader(*row) for row in (
      "dev/evals/paired-run/tests/test_ship_cluster.py", "SubmitLabels",
      "test_a_harness_at_its_own_model_runs_in_its_checker_and_its_sibling_in_release_yaml_s"),
     # R2 (D7, D8), which OSSV-798 keeps in ossv-gate publish alone
-    ("dev/stream/bin/ossv-gate",
+    ("dev/stream/bin/ossv_gate_body.py",
      "dev/stream/bin/test_ossv_gate_publish_child.py", "PublishModels",
      "test_a_harness_at_its_own_model_is_refused_before_any_commit"),
     # OSSV-798: the release reads each unit's model through B's resolver, each in a process of its own

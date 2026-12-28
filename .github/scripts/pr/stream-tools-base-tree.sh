@@ -8,12 +8,10 @@ if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
   base="${parents[0]}"
 fi
 case "$base" in ''|0000000000000000000000000000000000000000)
-  echo "this run has no base to compare the counts with"
+  echo "this run has no base, so no worktree of it is made"
   echo "tree=" >> "$GITHUB_OUTPUT"
   exit 0 ;;
 esac
-# A base this clone does not hold is this step's failure and not a comparison quietly skipped: without it
-# the next step has no floor, and a run that prints one count where two are the answer says nothing.
 git cat-file -e "$base^{commit}" 2>/dev/null ||
   git fetch --filter=blob:none --no-tags --depth=1 origin "$base"
 git worktree add --no-checkout --detach "$RUNNER_TEMP/base" "$base"

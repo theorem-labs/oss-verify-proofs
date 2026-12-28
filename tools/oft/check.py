@@ -148,8 +148,8 @@ import time
 
 import yaml
 
-from . import (binary_code, dependencies, facts, fetch, layout, lemmas, names, render, rules, schema, shapes,
-               unitmodel, yamlio)
+from . import (binary_code, dependencies, facts, fetch, layout, lemmas, names, proofrule, render, rules, schema,
+               shapes, unitmodel, yamlio)
 
 # VOID is not a verdict. Elsewhere 0, 1, 2, 124, 134, 137, 139, 141, 143 and 255 are in use;
 # 3 and 4 are the n6 pod's own "nothing was checked" codes, which it writes today.  The n6 pod and
@@ -709,6 +709,19 @@ def render_dependencies(root, h, out):
             print("%s: written as this oft generate renders it" % dependencies.dune_path(dep), file=out)
 
 
+def _common_loadpath(build, h):
+    """The -Q mapping of the shared proof library, common/ (names.rocq_common), as dune built it in a _build/default
+    tree, for what loads a proof or a proof library of h when h's proofs opt in to it (facts.Tree.uses_common: the
+    marker layout.COMMON_MARKER), which _common_use holds to a Require of it: the wrappers of the proofs, of the
+    top lemmas and of the instances, and rocqchk over the proofs and the top lemmas.  Never in _loadpath, which the
+    statements' checks use: no statement depends on it.  [] for a fuzz target that does not opt in, and when dune
+    made no folder of it."""
+    d = os.path.join(build, layout.COMMON_DIR)
+    if not h.tree.uses_common("%s/%s" % (h.project.name, h.name)) or not os.path.isdir(d):
+        return []
+    return ["-Q", d, names.rocq_common(h.tree.namespace)]
+
+
 def _rocqchk(root, qargs, modules, allowed, log):
     open(log, "w").close()
     # without its bytecode machine: stock rocqchk 9.2.0 refuses every library that
@@ -990,6 +1003,9 @@ def compile_lib(root, h, work, libs, out, compilation=None):
         return []
     try:
         render_dependencies(root, h, out)
+        # the shared proof library, before the library that may depend on it: a refusal fails the library step, as the
+        # library's own guard's does (without a library, _proof_dir_targets refuses each proof directory instead)
+        _common_use(root, h, libs)
         targets = _lib_targets(root, h, rel, out)
         slog = _unit_log(work, h, "statements")
         rc = _build_statement_side(root, h, work, slog, compilation)
@@ -1024,7 +1040,8 @@ def _lib_targets(root, h, rel, out):
     per-project layout puts above it, which must be exactly what oft generate renders: the barrier dune of the proofs
     folder, which shuts that folder out of the statement theory, and the statement folder's dune, which is that theory.
     Writes lib/dune as this oft generate renders it, so the rule dune runs is this tool's, whichever tools rendered the
-    tree."""
+    tree.  The shared proof library, which the library's theory depends on when h's proofs opt in to it, is
+    _common_use's, which compile_lib runs just before."""
     from . import generate
     _guard_above(root, h, rel, "a proof library")
     src = os.path.join(root, rel)
@@ -1042,7 +1059,8 @@ def _lib_targets(root, h, rel, out):
     if not targets:
         raise CheckError("%s: holds no .v file" % rel)
     dune = os.path.join(src, "dune")
-    want = generate.proof_lib_dune(h.tree.namespace, h.tree.opam_stem, h.project.name, h.name, _dependencies(h))
+    want = generate.proof_lib_dune(h.tree.namespace, h.tree.opam_stem, h.project.name, h.name, _dependencies(h),
+                                   common=h.tree.uses_common("%s/%s" % (h.project.name, h.name)))
     if not os.path.isfile(dune) or facts.read(dune) != want:
         with open(dune, "w", encoding="utf-8") as f:
             f.write(want)
@@ -1076,6 +1094,118 @@ def _guard_above(root, h, rel, what):
         if not d:
             break
         d = os.path.dirname(d)
+
+
+# The shared proof library, common/ (layout.COMMON_DIR): the proof theories and the proof library of a fuzz target that
+# opts in (the marker layout.COMMON_MARKER at the top of its proofs folder) depend on its theory
+# (generate.theory_deps), so dune builds what such a proof or library requires of it, with the rules of common/dune and
+# of every directory under it ((include_subdirs qualified) takes their stanzas too).  So, as for a proof library,
+# common/dune must be exactly what oft generate renders, and no other build file and no symbolic link may stand in
+# common/: every .vo of it is `rocq compile` of its own .v files.  The root above it is _guard_above's.
+def _common_use(root, h, libs):
+    """Whether h's proofs opt in to the shared proof library (facts.Tree.uses_common: the marker layout.COMMON_MARKER
+    at the top of its proofs folder), held to the proofs: CheckError for a marker that is not a regular file, for a
+    marker with no Rocq file of the proofs folder that requires a module of the library in one of the two forms that
+    can name nothing else (proofrule.requires_in and requires_under: `From <namespace>.Common Require ... X.` and
+    `Require ... <namespace>.Common.X.`), and for such a file with no marker.  Its name alone decides what the keys hold
+    (keys.keys reads a commit's listing, with no blob), so a marker no proof needs would key common/ for nothing, and a
+    Require with no marker would not compile: the library is neither on the theory's list nor in the view, so that
+    refusal only says why more clearly.  For a fuzz target that opts in, common/ is held to _guard_common too.  The
+    answer, or the refusal, is kept in libs, the run's, so the proofs folder is read once per harness and run."""
+    key = ("common-use", h.dir)
+    if key not in libs:
+        try:
+            libs[key] = _common_use_now(root, h)
+        except CheckError as e:
+            libs[key] = e
+    if isinstance(libs[key], CheckError):
+        raise CheckError(str(libs[key]))
+    return libs[key]
+
+
+def _common_use_now(root, h):
+    """_common_use's answer, read from root."""
+    from . import generate
+    p, hn = h.project.name, h.name
+    unit = "%s/%s" % (p, hn)
+    lay = h.tree.unit_layout(unit)
+    folder, marker = layout.proofs_dir(p, hn, lay), layout.common_marker(p, hn, lay)
+    theory = names.rocq_common(h.tree.namespace)
+    uses = h.tree.uses_common(unit)
+    path = os.path.join(root, marker)
+    if uses and (os.path.islink(path) or not os.path.isfile(path)):
+        raise CheckError("%s: not a regular file (the marker of a fuzz target whose proofs use %s)" % (marker, theory))
+    found = proofrule.requires_in(root, folder, theory)
+    if uses and found is None:
+        raise CheckError("%s: no Rocq file of %s requires a module of %s, the shared proof library, as `From %s Require "
+                         "...` or `Require %s.<module>` does: delete it and run ./oft generate, or require the library "
+                         "in one of those forms" % (marker, folder, theory, theory, theory))
+    if found is not None and not uses:
+        raise CheckError("%s:%d requires %s, a module of %s, the shared proof library: add the empty file %s and run "
+                         "./oft generate" % (found + (theory, marker)))
+    if uses:
+        _guard_common(root, generate.common_dune(h.tree.namespace, h.tree.opam_stem))
+    return uses
+
+
+# What _guard_common quotes of the proofs rule's findings in common/ at most, in its one refusal
+COMMON_FINDINGS_SHOWN = 10
+
+
+def _guard_common(root, want):
+    """Refuse (CheckError) the shared proof library unless common/ is a directory, not a symbolic link, that holds no
+    symbolic link and no build file (layout.DUNE_FILES) but common/dune, whose bytes are want, its rendering
+    (generate.common_dune), that holds a .v file (oft generate renders common/dune only then, facts.Tree.has_common),
+    and whose every .v file passes the proofs rule (proofrule.scan_proof), read as text within
+    its cap (proofrule.read_text, facts.file_cap).  `oft lint` and the stream gate's proof split (its lint_proofs step)
+    apply that scan to a fuzz target's own proofs: neither gate's split runs lint on common/, so without it a unit's job
+    could pass a proof that compiles a `Declare ML Module`, a `Load`, a `Redirect` or an `Extraction "f"` of a file of
+    common/.  Lint's rule `proofs` refuses one thing more, the option of Theorem's fork of Rocq that skips the kernel's
+    check of a proof at Qed (lint.scan_skip_qed).  That part is lint's own and is not applied here: `oft lint` alone
+    refuses the option in common/.  No exception of lint-exceptions.yaml applies here (keys leave that file out of every
+    key), so a file of common/ needs none.  Nothing is written: a build reads the tree's own common/dune,
+    which pr.yml renders with the base's tools and lint holds to its rendering, and in a view
+    (tools/oft/ci/check-units.sh) common/ is read-only."""
+    top = layout.COMMON_DIR
+    src = os.path.join(root, top)
+    if os.path.islink(src) or not os.path.isdir(src):
+        raise CheckError("%s: %s (run ./oft generate)"
+                         % (top, "a symbolic link, not the shared proof library" if os.path.islink(src) else "missing"))
+    rocq_files = []
+    for dp, dn, fn in os.walk(src):
+        dn.sort()
+        for f in sorted(dn + fn):
+            if os.path.islink(os.path.join(dp, f)):
+                raise CheckError("%s: the shared proof library holds no symbolic link"
+                                 % os.path.relpath(os.path.join(dp, f), root))
+        for f in sorted(fn):
+            path = os.path.relpath(os.path.join(dp, f), root)
+            if f in layout.DUNE_FILES and path != os.path.join(top, "dune"):
+                raise CheckError("%s: the shared proof library holds no build file but %s/dune" % (path, top))
+            if f.endswith(".v"):
+                rocq_files.append(path)
+    if not rocq_files:
+        # oft generate renders common/dune and the library's package only while common/ holds a .v file
+        # (facts.Tree.has_common), so there is no library to use
+        raise CheckError("%s: holds no .v file, so the shared proof library is empty and no proof can use it" % top)
+    dune = os.path.join(top, "dune")
+    if not _holds_exactly(os.path.join(root, dune), want):
+        raise CheckError("%s: %s (run ./oft generate)" % (dune, "differs from its rendering"
+                                                          if os.path.lexists(os.path.join(root, dune)) else "missing"))
+    found = []
+    for path in rocq_files:
+        text = proofrule.read_text(os.path.join(root, path), facts.file_cap(path))
+        if text is None:
+            raise CheckError("%s: a Rocq file of the shared proof library that is not read as text (it holds a NUL byte, "
+                             "or it is not a regular file of at most its cap) is not allowed (oft lint's proofs rule)"
+                             % path)
+        found += proofrule.scan_proof(text, path)
+    if found:
+        shown = "; ".join("%s: %s" % (f.where, f.msg) for f in found[:COMMON_FINDINGS_SHOWN])
+        more = len(found) - COMMON_FINDINGS_SHOWN
+        raise CheckError("%s (the scan of oft lint's proofs rule, which oft check runs on every .v file of the shared "
+                         "proof library %s/)%s"
+                         % (shown, top, "; and %d more finding(s)" % more if more > 0 else ""))
 
 
 # The flags dune 3.23.0 gives `rocq compile` for a rocq.theory whose dune file sets none, as oft generate's proof
@@ -1137,13 +1267,15 @@ def bad_proof_flags(argv):
     return bad
 
 
-def _proof_dir_targets(root, h, rel, sid):
+def _proof_dir_targets(root, h, rel, sid, libs=None):
     """The _build/default .vo of each .v of the proof directory rel of statement sid.  Refuses what _lib_targets
     refuses of a library: a symbolic link in it or on the way to it, a build file above it (_guard_above), any build
     file in it but its own dune, which must be exactly oft generate's; and a .v below its top, for which the generated
-    dune file (no include_subdirs) gives dune no rule."""
+    dune file (no include_subdirs) gives dune no rule.  The shared proof library, which its theory depends on when h's
+    proofs opt in to it, is _common_use's (libs: the run's, where its answer is kept for h)."""
     from . import generate
     _guard_above(root, h, rel, "a proof directory")
+    _common_use(root, h, {} if libs is None else libs)
     src = os.path.join(root, rel)
     if os.path.islink(src) or not os.path.isdir(src):
         raise CheckError("%s: not a directory" % rel)
@@ -1248,7 +1380,7 @@ def build_proof_dirs(root, h, work, out, dirs, libs=None, *, deadline_s=None, co
             got[d] = "%s: no statement of %s has this proof directory" % (d, h.dir)
             continue
         try:
-            targets[d] = _proof_dir_targets(root, h, d, sid[d])
+            targets[d] = _proof_dir_targets(root, h, d, sid[d], libs)
         except CheckError as e:
             got[d] = str(e)
             compilation.refused += 1
@@ -1354,7 +1486,7 @@ def check_proof(root, st, pd, allowed, work, out, libs, rocqchk=False, compilati
                 if not os.path.isfile(os.path.join(base, vo)):
                     raise CheckError("%s: dune built no %s" % (pd.path, vo))
     d = tempfile.mkdtemp(prefix="proof-", dir=work)
-    q = _loadpath(base, h) + libq + ["-Q", pbuild, proof_mod]
+    q = _loadpath(base, h) + _common_loadpath(base, h) + libq + ["-Q", pbuild, proof_mod]
     args = wrapper_args(st, pd)
     theorem = "%s_%s" % (s, "refuted" if pd.refutes else "holds")
     wdir = os.path.join(d, "wrap")
@@ -1378,7 +1510,8 @@ def check_proof(root, st, pd, allowed, work, out, libs, rocqchk=False, compilati
         return None
     # rocqchk runs once per harness, over the wrappers of all its proofs (rocqchk_proofs): their closures share the
     # harness's library, which one run checks once.
-    return {"base": _loadpath(base, h) + libq, "own": ["-Q", pbuild, proof_mod, "-Q", wdir, wrap],
+    return {"base": _loadpath(base, h) + _common_loadpath(base, h) + libq,
+            "own": ["-Q", pbuild, proof_mod, "-Q", wdir, wrap],
             "module": wrap + ".Wrapper"}
 
 
@@ -1438,6 +1571,7 @@ def check_lemmas(root, h, allowed, work, out, libs, rocqchk=False, compilation=N
         raise CheckError("%s: %s" % (listed, "; ".join("line %d: %s" % r for r in refused)))
     libq = compile_lib(root, h, work, libs, out, compilation=compilation)
     base = os.path.join(root, "_build", "default")
+    q = _loadpath(base, h) + _common_loadpath(base, h) + libq
     prefix = names.rocq_proof(h.tree.namespace, h.project.name, h.name, "lib")
     modules = lemmas.modules([name for _n, name in found])
     why = []
@@ -1449,7 +1583,7 @@ def check_lemmas(root, h, allowed, work, out, libs, rocqchk=False, compilation=N
         log = os.path.join(d, "wrapper.log")
         failed = None    # the refusal of a wrapper that does not compile, after those of the lemmas it read
         read = mlemmas
-        rc = compilation.run(["rocq", "compile", "-w", "-all"] + _loadpath(base, h) + libq
+        rc = compilation.run(["rocq", "compile", "-w", "-all"] + q
                              + ["-Q", d, "OftLemmas", os.path.join(d, "Wrapper.v")], d, log)
         if rc != 0:
             stops = _failed_why(log, rc, work)
@@ -1485,7 +1619,7 @@ def check_lemmas(root, h, allowed, work, out, libs, rocqchk=False, compilation=N
         print(passed, file=out)
         return
     log = os.path.join(work, names.ident(h.project.name) + "." + names.ident(h.name) + ".lemmas.rocqchk.log")
-    n = _rocqchk(root, _loadpath(base, h) + libq, ["%s.%s" % (prefix, module) for module, _ in modules], allowed, log)
+    n = _rocqchk(root, q, ["%s.%s" % (prefix, module) for module, _ in modules], allowed, log)
     print("%s; rocqchk over the %d module(s) of the list: %d axioms, all allowed" % (passed, len(modules), n), file=out)
 
 
@@ -1508,10 +1642,15 @@ def check_instance(root, st, allowed, work, out, libs, compilation=None):
     p, hn, s = st.id.split("/")
     lemma = st.instance_lemma()
     base = os.path.join(root, "_build", "default")
+
+    def loadpath():
+        # the library first: its build is what makes the shared proof library's folder in _build (_common_loadpath)
+        lib = compile_lib(root, h, work, libs, out, compilation=compilation)
+        return _loadpath(base, h) + _common_loadpath(base, h) + lib
+
     audit_instance(st, h.dir, os.path.join(root, layout.instance_path(p, hn, h.tree.unit_layout("%s/%s" % (p, hn)),
                                                                       st.data["instance"]["file"])),
-                   os.path.join(root, lemma), lemma,
-                   lambda: _loadpath(base, h) + compile_lib(root, h, work, libs, out, compilation=compilation),
+                   os.path.join(root, lemma), lemma, loadpath,
                    names.rocq_proof(h.tree.namespace, p, hn, "lib") + ".Instances." + s,
                    names.rocq_core(h.tree.namespace), shapes.REQUIRED, allowed, work, out, compilation=compilation)
 

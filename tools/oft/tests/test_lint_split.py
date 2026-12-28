@@ -60,6 +60,7 @@ CF_RECORD = "proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml"
 AD_RECORD = "proofs/zlib/api-driver/provenance/PROVENANCE.yaml"
 JSON_RECORD = "proofs/json/fuzzer-parse_bjdata/provenance/PROVENANCE.yaml"
 JSON_HARNESS = "projects/json/fuzzer-parse_bjdata/harness.yaml"
+AD_MARKER = layout.common_marker("zlib", "api-driver", layout.OLD)
 ZLIB_LIB, AD_LIB, JSON_LIB = ("proofs/%s/lib/" % u for u in ("zlib/checksum_fuzzer", "zlib/api-driver",
                                                              "json/fuzzer-parse_bjdata"))
 PORT_FIX = b"--- a/zutil.c\n+++ b/zutil.c\n@@ -1 +1 @@\n-a stand-in line\n+a stand-in fix of it\n"
@@ -148,6 +149,7 @@ def plant_main(t):
     # source copy, a .c file of plain C) calls assert and no macro that the file defines
     edit(t, "projects/zlib/checksum_fuzzer/harness.yaml",
          lambda y: y["checks"][0].update(stops_with="trap", live="code"))
+    t.write(AD_MARKER, "")   # check_common_marker: a marker of the shared proof library that no file of its folder needs
     # json's harness: a deviation with no recipe to read, an instance whose file is not there, a withheld build that
     # shows its pins, and an original it publishes while NOTICE lacks the sentence on them
     edit(t, JSON_HARNESS, lambda y: y.update(deviation=deviation_record(library_commit="9f" * 20)))
@@ -315,7 +317,7 @@ def whole_program_dependencies_tree(t):
     (check_dependency_modules)."""
     helpers.program_tree(t, "shapes")
     t.write(helpers.program_lib(t) + "/dependencies.yaml",
-            "schema: oss-fuzz-theorems/dependencies/1\ndependencies: [dev/stream]\n")
+            "schema: oss-fuzz-theorems/dependencies/1\ndependencies: [docs]\n")
     t.write(helpers.PROGRAM_MODEL + "/Out.v", 'Extraction "out.ml" nat.\n')
     return dict(today=TODAY)
 
@@ -355,6 +357,7 @@ INVENTORY = [
     row("check_trap_checks", "zlib", "schema", "projects/zlib/checksum_fuzzer/harness.yaml",
         'checks[0]: live: code needs a trap macro in its source copy (docs/facts.md, "A check"): the range calls no '
         "macro defined once as do { if (!(c)) __builtin_trap(); } while (0)"),
+    row("check_common_marker", "zlib", "proofs", AD_MARKER, "and no Rocq file of proofs/zlib/api-driver requires"),
     row("check_deviation", "json", "schema", JSON_HARNESS, "deviation: the build record cannot be read"),
     row("check_instances", "json", "schema", JSON_HARNESS, "statements.plain_halts.instance.file: "),
     row("check_whole_program_private", "toy", "whole-program-private", helpers.PROGRAM_HARNESS,
@@ -362,7 +365,7 @@ INVENTORY = [
     row("check_top_lemmas", "toy", "top-lemmas", "proofs/toy/prog/lib",
         "lists its top lemmas, which `oft check --parts lemmas` compiles and audits", tree="program-library"),
     row("check_dependencies", "toy", "dependencies", "proofs/toy/prog/lib/dependencies.yaml",
-        "names 'dev/stream', which is no dependency a proof may read", tree="program-dependencies"),
+        "names 'docs', which is no dependency a proof may read", tree="program-dependencies"),
     row("check_disclosure", "json", "withheld", JSON_HARNESS, "builds.asan is withheld but shows"),
     row("check_enrolled", "zlib", "schema", "projects/zlib/project.yaml",
         "names no primary_contact, so remove `enrolled`"),

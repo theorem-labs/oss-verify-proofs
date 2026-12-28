@@ -122,12 +122,18 @@ Read `dev/stream/docs/lean-build.md` first. Then do these steps:
    the review App. Then the build of step 3 refuses the commit, and its message gives the
    command that pushes the commit with the token of the implement App. Run that command, then
    do step 3 again.
-3. From the top of a checkout of this repository, run this command. Give the names of the
-   seven witness modules as targets:
+3. From the top of a checkout of this repository, run the script of a new main clone, made with
+   the command in `dev/stream/docs/ci-jobs.md`. Give the names of the seven witness modules as
+   targets:
 
    ```sh
-   dev/stream/bin/ossv-lean-build --project libreac --commit <sha> <the seven modules>
+   "$d/dev/stream/bin/ossv-lean-build" --project libreac --commit <sha> <the seven modules>
    ```
+
+   The build cluster refuses tools that are not a clean copy of a main commit. For a test of the tools
+   themselves, use the copy under test with `--tools-test-reason WHY` first, before `--project`.
+   WHY is one line, not blank; each submit records it. It never permits a copy whose checkout
+   cannot be read (`dev/stream/docs/lean-build.md`, "The commands").
 
 Give no size. The build cluster sizes the run, and the script gives its first-run size only
 when the build cluster refuses to size it. `control/libreac/RESULTS.md` records the source ref,

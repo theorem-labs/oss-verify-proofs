@@ -1255,9 +1255,10 @@ class Checks(unittest.TestCase):
         RecursionError and wrote no directory, which --cluster-run refuses. #4023's fetch reads it through bucket_record
         and copies it: the record must read as the build cluster reads it, as none, so the run is still refused and
         nothing is recorded."""
-        # The build cluster tool's file, its name in two parts: the release carries this file, and its name scan flags
-        # the name written whole. The release cut removes dev/stream, so a release tree skips this case.
-        cluster_file = os.path.join(REPO, "dev", "stream", "bin", "ossv" + "-job-cluster")
+        # The build cluster tool's code, the module beside its entry, its name in two parts: the release carries this
+        # file, and its name scan flags the name written whole. The release cut removes dev/stream, so a release tree
+        # skips this case.
+        cluster_file = os.path.join(REPO, "dev", "stream", "bin", "ossv" + "_job_cluster.py")
         if not os.path.isfile(cluster_file):
             self.skipTest("no build cluster tool in dev/stream/bin/ in this clone: the release cut removes dev/stream")
         run_id = "20261201t000000z-abcdef"
@@ -1275,8 +1276,10 @@ class Checks(unittest.TestCase):
                 with open(path, "w") as f:
                     f.write(text)
             fetched = os.path.join(d, "fetched")
+            # the module imports the tools bootstrap and gcs_key.py from beside itself
             with unittest.mock.patch.dict(os.environ, {"OSSV_CLUSTER_BUCKET": "gs" + "://theorem-ossv-runs",
-                                                       "OSSV_CLUSTER_STORAGE_API": "http" + "://127.0.0.1:9"}):
+                                                       "OSSV_CLUSTER_STORAGE_API": "http" + "://127.0.0.1:9"}), \
+                    unittest.mock.patch.object(sys, "path", [os.path.dirname(cluster_file), *sys.path]):
                 loader = importlib.machinery.SourceFileLoader("change_ledger_real_fetch_cluster", cluster_file)
                 cluster = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
                 loader.exec_module(cluster)

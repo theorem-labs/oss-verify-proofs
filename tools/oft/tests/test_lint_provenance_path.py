@@ -27,12 +27,13 @@ import contextlib
 import io
 import os
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
 from unittest import mock
 
-from oft import layout, lint, port
+from oft import keys, layout, lint, port
 from oft.tests.helpers import HERE, Tree, add_findings, build_record, git, git_commit, git_repo
 
 RULE = "provenance-path"
@@ -180,6 +181,53 @@ def fixture_lines(name):
 class Judged(Trees, unittest.TestCase):
     """The lines the rule judges, the path each names, what holds, and what exempts a line."""
 
+    @unittest.skipUnless(shutil.which("jj") and keys.checkout_command(".", "ls-files")[0] != "git",
+                         "needs jj and the internal checkout reader")
+    def test_an_untracked_provenance_source_is_refused_in_git_and_jj(self):
+        t = self.tree()
+        source = LIB + "Untracked.v"
+        borrowed = LIB + "Borrowed.v"
+        ignored_path = LIB + "Ignored.v"
+        tracked_ignored_path = LIB + "TrackedIgnored.v"
+        t.write(borrowed, proof(copied("lib/Untracked.v")))
+        with open(t.path(".gitignore"), "a") as ignored:
+            ignored.write("\n/" + ignored_path + "\n/" + tracked_ignored_path + "\n")
+        git_repo(t.root)
+        t.write(tracked_ignored_path, proof())
+        git(t.root, "add", "-f", tracked_ignored_path)
+        git(t.root, "commit", "-qm", "Track an ignored source")
+        with tempfile.TemporaryDirectory() as temp:
+            workspace = os.path.join(temp, "jj")
+            subprocess.run(["jj", "git", "clone", "--no-colocate", t.root, workspace],
+                           capture_output=True, check=True)
+            self.assertTrue(os.path.isdir(os.path.join(workspace, ".jj")))
+            self.assertFalse(os.path.lexists(os.path.join(workspace, ".git")))
+            for root in (t.root, workspace):
+                with self.subTest(root=root):
+                    with open(os.path.join(root, source), "w") as f:
+                        f.write(proof())
+                    with open(os.path.join(root, ignored_path), "w") as f:
+                        f.write(proof())
+                    walked = lint.walk(root)
+                    self.assertIn(source, walked)
+                    self.assertIn(tracked_ignored_path, walked)
+                    self.assertNotIn(ignored_path, walked)
+                    findings = lint.run(root, jobs=1)
+                    self.assertFalse([str(f) for f in findings if f.where.startswith(".jj/")])
+                    found = [f for f in findings if f.rule == RULE and f.where == borrowed + ":3"]
+                    self.assertEqual(len(found), 1, [str(f) for f in found])
+                    self.assertIn(source + ", which is neither a file nor a folder of git's index", found[0].msg)
+            subprocess.run(["jj", "-R", workspace, "status"], capture_output=True, check=True)
+            self.assertIn(source, lint.index_files(workspace))
+            self.assertNotIn(ignored_path, lint.index_files(workspace))
+
+    def test_a_broken_jj_workspace_refuses_before_judging_the_tree(self):
+        t = self.tree()
+        os.mkdir(t.path(".jj"))
+        findings = lint.run(t.root, jobs=1)
+        self.assertTrue(any(f.rule == "paths" and f.where == t.root and "nothing was examined" in f.msg
+                            for f in findings), findings)
+
     def verb_files(self, t):
         """One file of the fuzz target zlib/checksum_fuzzer for each verb and each form of path, whose line 3 says it
         was made from a path that no file holds: {where of the line: (word, path read)}."""
@@ -215,6 +263,33 @@ class Judged(Trees, unittest.TestCase):
         self.assertEqual(wheres(found), [LIB + "Gone.v:3"], [str(f) for f in found])
         self.assertIn(json + "A/Gone.v", found[0].msg)
         self.assertNotIn(LIB + "A/Gone.v", found[0].msg)
+
+    def test_a_file_of_the_shared_proof_library_is_judged_with_no_fuzz_target_of_its_own(self):
+        """A file of common/ (layout.COMMON_DIR), at its top or deeper, is a proof file of no fuzz target: a path of a
+        fuzz target's proofs folder, in either layout's form, is judged as in any proof file, and a path relative to
+        the file's own proofs folder (`lib/<rest>`, and derive_y.py's) is read below common/.  A line that it carries
+        byte for byte from its source passes there."""
+        t = self.tree()
+        t.write(LIB + "Held.v", "Definition held := 0.\n")
+        t.write(LIB + "Source.v", proof(copied("lib/Held.v")))
+        t.write("common/A/Held.v", proof(copied(LIB + "Held.v"), copied("proofs/zlib/checksum_fuzzer/lib/Held.v"),
+                                         copied("zlib/checksum_fuzzer lib/Held.v", "made")))
+        t.write("common/Carried.v", proof(copied(LIB + "Source.v"), copied("lib/Held.v")))
+        t.write("common/Gone.v", proof(copied(LIB + "Gone.v"), copied("lib/Held.v"),
+                                       "(* derived from A/Gone.v of this library by derive_y.py *)",
+                                       "(* derived from A/Held.v of this library by derive_y.py *)"))
+        self.assertEqual(t.generate(), 0, t.last_output)
+        for only in (None, git_repo(t.root)):
+            with self.subTest(changed_only=only is not None):
+                if only is not None:   # an edit of each file, so that the run compares it with the base's copy
+                    for rel in ("common/A/Held.v", "common/Carried.v", "common/Gone.v"):
+                        t.write(rel, t.read(rel) + "Definition y := 0.\n")
+                found = judged(t, changed_only=only)
+                self.assertEqual(wheres(found), ["common/Gone.v:%d" % n for n in (3, 4, 5)],
+                                 [str(f) for f in found])
+                for f, read in zip(sorted(found, key=lambda f: f.where),
+                                   (LIB + "Gone.v", "common/lib/Held.v", "common/A/Gone.v")):
+                    self.assertIn("read as %s, which is neither a file nor a folder of git's index" % read, f.msg)
 
     def test_a_line_at_line_11_gives_none(self):
         """Line 10 is the last line of the head: a line there is judged, one at line 11 is not."""
@@ -1298,7 +1373,7 @@ class Carried(Trees, unittest.TestCase):
         t.write(second, self.copy_of(middle))
         t.write(control, proof(copied("lib/Nowhere.v")))
         git(t.root, "add", first, second, control)   # git's index holds them, as in the commit CI checks out
-        absent = mock.patch.object(lint, "_head_blobs", side_effect=lambda root, rels, links=True: ({}, sorted(rels)))
+        absent = mock.patch.object(lint, "_head_blobs", side_effect=lambda root, rels, **kw: ({}, sorted(rels)))
         found = judged(t, changed_only=base)
         self.assertEqual(wheres(found), [control + ":3"], [str(f) for f in found])
         with absent:
@@ -1316,9 +1391,11 @@ class Carried(Trees, unittest.TestCase):
         os.remove(t.path(first))
         calls, real = [], lint._head_blobs
 
-        def spy(root, rels, links=True):
-            calls.append(list(rels))
-            return real(root, rels, links)
+        # the reads that ask for paths: _head_blobs runs no git for none
+        def spy(root, rels, links=True, **kw):
+            if rels:
+                calls.append(list(rels))
+            return real(root, rels, links, **kw)
         with mock.patch.object(lint, "_head_blobs", spy):
             found = judged(t, changed_only=base)
         self.assertEqual(wheres(found), [control + ":3"], [str(f) for f in found])
@@ -1342,16 +1419,16 @@ class Carried(Trees, unittest.TestCase):
         git(t.root, "add", self.COPY, control)   # git's index holds them, as in the commit CI checks out
         calls, real = [], lint._head_blobs
 
-        def spy(root, rels, links=True):
+        def spy(root, rels, links=True, **kw):
             calls.append(list(rels))
-            return real(root, rels, links)
+            return real(root, rels, links, **kw)
         with mock.patch.object(lint, "_head_blobs", spy):
             found = judged(t, changed_only=base)
         self.assertEqual(wheres(found), sorted([control + ":3", self.COPY + ":3"]), [str(f) for f in found])
         self.assertIn([self.SOURCE], calls)
         msg = [f for f in found if f.where == self.COPY + ":3"][0].msg
         self.assertIn("%s needs its own entry of rule %s for the line %r" % (self.COPY, RULE, self.LINE), msg)
-        absent = mock.patch.object(lint, "_head_blobs", side_effect=lambda root, rels, links=True: ({}, sorted(rels)))
+        absent = mock.patch.object(lint, "_head_blobs", side_effect=lambda root, rels, **kw: ({}, sorted(rels)))
         with absent:
             found = judged(t, changed_only=base)
         self.assertEqual(wheres(found), sorted([control + ":3", self.COPY + ":3"]), [str(f) for f in found])
@@ -1380,14 +1457,14 @@ class Carried(Trees, unittest.TestCase):
         kw = {"changed": [self.COPY, control, lint.EXCEPTIONS], "pending_base": checkout}
         calls, real = [], lint._head_blobs
 
-        def spy(root, rels, links=True):
+        def spy(root, rels, links=True, **kw):
             calls.append(list(rels))
-            return real(root, rels, links)
+            return real(root, rels, links, **kw)
         with mock.patch.object(lint, "_head_blobs", spy):
             found = judged(t, **kw)
         self.assertEqual(wheres(found), [control + ":3"], [str(f) for f in found])
         self.assertIn([middle], calls)   # settle reads MIDDLE, which no entry names, for the search
-        absent = mock.patch.object(lint, "_head_blobs", side_effect=lambda root, rels, links=True: ({}, sorted(rels)))
+        absent = mock.patch.object(lint, "_head_blobs", side_effect=lambda root, rels, **kw: ({}, sorted(rels)))
         with absent:
             found = judged(t, **kw)
         self.assertEqual(wheres(found), sorted([control + ":3", lint.EXCEPTIONS]), [str(f) for f in found])

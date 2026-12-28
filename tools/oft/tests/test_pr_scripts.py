@@ -118,14 +118,20 @@ def takes_the_scripts(cone, patterns):
     return takes(cone, patterns, ".github/scripts/pr/a.sh")
 
 
+def base_sets(run):
+    """The words after `set` of each `git -C base sparse-checkout set` of the shell text RUN, with the lines of the
+    here-document it reads them from (helpers.sparse_set_words), split as the shell splits the command: a line that
+    ends in a backslash goes on in the next."""
+    return helpers.sparse_set_words(run.replace("\\\n", " "), "git -C base sparse-checkout set")
+
+
 def base_holds_the_scripts(steps):
     """Whether, after these steps, base/ holds the base's .github/scripts/pr/: the last of them that makes base/ is
     an actions/checkout of the plan's base into it (no other repository) or a step's `git ... worktree add` of it, and
-    its sparse patterns take the scripts (every `git -C base sparse-checkout set` of that step, with the lines of the
-    here-document it reads them from, helpers.sparse_set_words; a worktree with no sparse set holds every file).  A
-    set that reads the lines of the base's own `pr_checkout.py patterns plan` (a here-string) is the plan patterns,
-    helpers.PLAN_CHECKOUT, and the set of /tools/publish/ alone that puts that script there before it is no set the
-    step leaves."""
+    its sparse patterns take the scripts (every `git -C base sparse-checkout set` of that step, base_sets; a worktree
+    with no sparse set holds every file).  A set that reads the lines of the base's own `pr_checkout.py patterns plan`
+    (a here-string) is the plan patterns, helpers.PLAN_CHECKOUT, and the set of /tools/publish/ alone that puts that
+    script there before it is no set the step leaves."""
     held = False
     for s in steps:
         with_ = s.get("with") or {}
@@ -135,7 +141,7 @@ def base_holds_the_scripts(steps):
             held = with_.get("ref") == PLAN_BASE and "repository" not in with_ and takes_the_scripts(cone, patterns)
         run = str(s.get("run") or "")
         if re.search(r'worktree add [^\n]*"\$GITHUB_WORKSPACE/base"', run):
-            sets = helpers.sparse_set_words(run, "git -C base sparse-checkout set")
+            sets = base_sets(run)
             if "base/tools/publish/pr_checkout.py patterns plan" in run:
                 sets = [["--no-cone", *helpers.PLAN_CHECKOUT] if "<<<" in words else words for words in sets
                         if [w for w in words if not w.startswith("--")] != ["/tools/publish/"]]
@@ -554,7 +560,8 @@ class ScriptCalls(unittest.TestCase):
 
     # The call's pattern is written again where helpers cannot be imported: the tests of dev/licence/, dev/stream/,
     # tools/publish/ and tools/enroll/, the reach step of pr.yml itself, the release gate's publicci
-    # (dev/stream/bin/ossv-gate), and the rehearsal script, whose check reads no workflow (ReadNoWorkflow.COPIES); the
+    # (dev/stream/bin/ossv_gate_body.py, ossv-gate's code: THE BODY of dev/stream/bin/ossv_tools_bootstrap.py), and the
+    # rehearsal script, whose check reads no workflow (ReadNoWorkflow.COPIES); the
     # lane's merge-evidence tool held one too, until OSSV-665 deleted it with the lane.  A change to the call changes
     # each of these, and helpers.SCRIPT_CALL.  A release has no internal copy (paths.is_internal): the cut removes it,
     # so a release's tree skips each of those, and the internal tree reads every copy.  pr.yml's copy is read from its
@@ -563,7 +570,7 @@ class ScriptCalls(unittest.TestCase):
     # a copy missing from a folder that is there fails (copy_holds_the_call).
     COPIES = ("dev/licence/test_made_from.py", "dev/stream/tests/test_repo_checks.py",
               "tools/publish/tests/test_workflows.py", "tools/enroll/tests/test_ci.py", ".github/workflows/pr.yml",
-              "dev/stream/bin/ossv-gate")
+              "dev/stream/bin/ossv_gate_body.py")
 
     def test_each_copy_of_the_call_s_pattern_reads_the_same_call(self):
         # helpers.SCRIPT_CALL and the copy under tools/oft/ are ReadNoWorkflow's, whose checks read no workflow
@@ -1345,14 +1352,26 @@ class SparsePatterns(unittest.TestCase):
             with self.subTest(cone=cone, patterns=patterns):
                 self.assertIs(takes_the_scripts(cone, patterns), want)
 
+    def test_a_set_that_goes_on_in_the_next_line_is_read_whole(self):
+        """base_holds_the_scripts reads a set whose line ends in a backslash as the shell runs it, with the patterns of
+        the next line: one there that leaves .github/ out leaves the scripts out of base/."""
+        run = ('git -C head worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$base"\n'
+               "git -C base sparse-checkout set --no-cone '/*' \\\n  %s\n"
+               'git -C base checkout --detach "$base"\n')
+        for pattern, want in (("'/tools/'", True), ("'!/.github/'", False)):
+            with self.subTest(next_line=pattern):
+                self.assertIs(base_holds_the_scripts([{"run": run % pattern}]), want)
+
 
 class ReleaseBase(unittest.TestCase):
     """The plan and keys jobs' base worktree when KIND is release, as it is for every merge queue group and every push
     (the run job's kind).  The keys job's elsewhere step (plan-elsewhere.sh) holds a pinned tree's deferral to the pass
     rows of the base's dev/stream/data/corpus-checks.tsv, so the worktree's sparse set must take that file, or each
-    queued pinned tree answers that the base has no table, defers nothing and runs every check job.  The patterns are
-    the release branch's own `git -C base sparse-checkout set` line of each job's base step; a proof library is the
-    control, which they leave out."""
+    queued pinned tree answers that the base has no table, defers nothing and runs every check job.  The plan job's
+    archive step runs the base's archive_check.py, which starts through the tools bootstrap, so the set takes the
+    bootstrap, its decision module and the list it reads too, and the keys job makes its base as the plan job does.  The
+    patterns are the release branch's own `git -C base sparse-checkout set` command of each job's base step
+    (base_sets); a proof library is the control, which they leave out."""
 
     def test_the_release_kind_base_worktree_takes_the_corpus_check_table(self):
         if not os.path.isdir(WORKFLOWS):
@@ -1362,14 +1381,17 @@ class ReleaseBase(unittest.TestCase):
                           ("keys", lambda s: str(s.get("name", "")).startswith("the base worktree"))):
             [run] = [s["run"] for s in doc["jobs"][job]["steps"] if made(s)]
             release = run.split('if [ "$KIND" = release ]; then\n', 1)[1].split("\nelse\n", 1)[0]
-            sets = [shlex.split(line) for line in release.splitlines() if "git -C base sparse-checkout set" in line]
+            sets = base_sets(release)
             self.assertEqual(len(sets), 1, release)
             words = sets[0]
             cone = "--no-cone" not in words
-            patterns = [w for w in words[words.index("set") + 1:] if not w.startswith("--")]
+            patterns = [w for w in words if not w.startswith("--")]
             for path, want in (("dev/stream/data/corpus-checks.tsv", True),
                                (".github/scripts/pr/plan-elsewhere.sh", True),
-                               ("tools/oft/pack.py", True), ("control: projects/p/h/proofs/lib/A.v", False)):
+                               ("tools/oft/pack.py", True), ("dev/stream/bin/ossv_tools_bootstrap.py", True),
+                               ("dev/stream/bin/ossv_tools_decision.py", True),
+                               ("dev/stream/submission-tools.txt", True),
+                               ("control: projects/p/h/proofs/lib/A.v", False)):
                 with self.subTest(job=job, path=path):
                     self.assertIs(takes(cone, patterns, path.split(": ")[-1]), want, patterns)
 
@@ -1665,9 +1687,9 @@ class Comments(unittest.TestCase):
     """The comments of plan-elsewhere.sh and release-check.yml, and the header of tools/oft/migration-pin.yaml, state
     the rule (spec v99 R5, check c34): where the tree whose pin is read lists no corpus check table
     (theorem-labs/oss-verify-proofs, whose release cut removes dev/stream/), a deferred pin with a check_of_record line
-    defers on that line, and the code owner's approval of the pull request that sets the pin is the safeguard; where
-    the tree lists the table, the deferral holds only on its rows or on passed merge queue runs.  No sentence of them
-    says that a deferred pin defers nothing on theorem-labs/oss-verify-proofs, as the pin's header did.  A negative
+    defers on that line, and the pin is not code-owned; where the tree lists the table, the deferral holds only on its
+    rows or on passed merge queue runs. No sentence of them says that a deferred pin defers nothing on the public
+    repository, as the pin's header did. A negative
     control names another copy of a file in OFT_PLAN_ELSEWHERE, OFT_RELEASE_CHECK_YML or OFT_MIGRATION_PIN."""
 
     FILES = (("plan-elsewhere.sh", "OFT_PLAN_ELSEWHERE", os.path.join(SCRIPTS, "plan-elsewhere.sh")),
@@ -1693,8 +1715,8 @@ class Comments(unittest.TestCase):
                 # where the tree lists no table: theorem-labs/oss-verify-proofs, and the pin's check_of_record line
                 public = [s for s in sentences if "theorem-labs/oss-verify-proofs" in s and re.search(r"lists? no", s)]
                 self.assertTrue(any("check_of_record line" in s for s in public), public or text)
-                # and the safeguard there
-                self.assertRegex(text, r"code owner's approval of the pull request that sets? the pin is the safeguard")
+                # The pin is not owned; the check-of-record line remains the basis of public deferral.
+                self.assertRegex(text, r"pin itself has no code owner|pin alone does not require a code owner's approval")
                 # where it lists the table: the rows (plan-elsewhere.sh) or the passed merge queue runs
                 self.assertRegex(text, r"lists (the|a) (corpus check )?table")
                 if name == "migration-pin.yaml":
@@ -1752,16 +1774,17 @@ class BaseFromPlan(unittest.TestCase):
     """The inventory of the steps that make base/ (Dispatch issue OSSV-299, R10), in every workflow: an
     actions/checkout into base/, or a run whose `git ... worktree add` makes base/ (a step that calls a script is read
     as the script's text, helpers.with_scripts).  Each takes the plan's base, needs.plan.outputs.base (in
-    release-check.yml it may take github.sha, the commit that workflow checks), but the plan job's base step, which
-    chooses the base itself.  Each refuses a value that is not a commit id, so that it never checks out the event's own
-    commit in place of the base: a run step tests the value itself, and an actions/checkout, which given an empty `ref`
-    checks out the run's own commit (its src/input-helper.ts then takes github.context.ref and github.context.sha),
-    comes right after BASE_GUARD, which tests it.  A step that makes base/ and is not in INVENTORY fails here, and so
-    does one whose test lets such a value through.  The test runs as GitHub runs a step, with the values GitHub would
-    give it and STUB_GIT for git: '', 'main' and 39 hex digits fail it with the plan's error, before any git call that
-    names the value or adds a worktree; 40 hex digits pass it (the control).  A release's pr.yml is the cut of this one
-    (release_tree.strip_internal_blocks), which strips the jobs of CUT_JOBS with its marked blocks: its inventory is
-    INVENTORY without their rows, in either tree."""
+    release-check.yml it may take github.sha, the commit that workflow checks; workflow-size.yml, which has no plan
+    job, takes the base rule's own for its event, step b's for a pull request and the group's base_sha in a group),
+    but the plan job's base step, which chooses the base itself.  Each refuses a value that is not a commit id, so that
+    it never checks out the event's own commit in place of the base: a run step tests the value itself, and an
+    actions/checkout, which given an empty `ref` checks out the run's own commit (its src/input-helper.ts then takes
+    github.context.ref and github.context.sha), comes right after BASE_GUARD, which tests it.  A step that makes base/
+    and is not in INVENTORY fails here, and so does one whose test lets such a value through.  The test runs as GitHub
+    runs a step, with the values GitHub would give it and STUB_GIT for git: '', 'main' and 39 hex digits fail it with
+    the plan's error, before any git call that names the value or adds a worktree; 40 hex digits pass it (the
+    control).  A release's pr.yml is the cut of this one (release_tree.strip_internal_blocks), which strips the jobs of
+    CUT_JOBS with its marked blocks: its inventory is INVENTORY without their rows, in either tree."""
 
     # (workflow, job, step, where its commit comes from), in the order of the workflows' text
     INVENTORY = (
@@ -1789,11 +1812,14 @@ class BaseFromPlan(unittest.TestCase):
         ("pr.yml", "unread_tables", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "required", "the base's tools, as the plan job takes them", FROM_THE_PLAN),
         ("release-check.yml", "lps_pin", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
+        ("workflow-size.yml", "workflow-size", CHECKOUT_INTO_BASE,
+         "steps.b.outputs.s || github.event.merge_group.base_sha"),
     )
     # (workflow, job) of each job of INVENTORY that lies in a marked block of pr.yml, which the cut strips
     CUT_JOBS = (("pr.yml", "check_route"), ("pr.yml", "check_route_restarts"))
     # (workflow, source): the sources a workflow's steps may take base/ from, besides FROM_THE_PLAN
-    ALSO = (("release-check.yml", "github.sha"),)
+    ALSO = (("release-check.yml", "github.sha"),
+            ("workflow-size.yml", "steps.b.outputs.s || github.event.merge_group.base_sha"))
     COMMIT = "0123456789abcdef0123456789abcdef01234567"
     REFUSED = "::error::the plan named no base"
 

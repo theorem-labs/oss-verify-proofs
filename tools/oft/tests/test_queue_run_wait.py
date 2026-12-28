@@ -61,12 +61,14 @@ def load(test, workflow):
 
 
 def check_of_record():
-    """The check-of-record tool as a module.  The folder it puts first on sys.path, to import its neighbours, is taken
-    off again."""
+    """The check-of-record tool as a module, with sys.path as its bundle's run mode gives it: its own bin/ first, which
+    holds the bootstrap and the neighbours it imports, then src/ (the bootstrap's IMPORT_ROOTS).  sys.path is as it was
+    again after."""
     path = list(sys.path)
     loader = importlib.machinery.SourceFileLoader("check_of_record", CHECK_OF_RECORD)
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader("check_of_record", loader))
     try:
+        sys.path[:0] = [STREAM_BIN, os.path.join(os.path.dirname(STREAM_BIN), "src")]
         loader.exec_module(module)
     finally:
         sys.path[:] = path

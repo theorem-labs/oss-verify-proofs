@@ -27,6 +27,7 @@ from oft.tests import test_check_job_isolation
 # folder two levels above it is the root whose local actions its steps call
 from oft.tests.helpers import NO_WORKFLOWS, WORKFLOWS, folded, gh_tree
 from oft.tests.test_check_job_isolation import CALL, RESTORE, SAVE, label
+from oft.tests.test_facts_review_gate import evaluate
 
 # GitHub's four values of cache-mode; those a workflow's top may set (R1); those that let a job save.
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax (cache-mode)
@@ -721,6 +722,28 @@ class CacheModeTest(unittest.TestCase):
         other values in it are (the reader of T6)."""
         self.assert_none(self.workflows.writer_problems(), "jobs that set cache-mode write outside a branch's own "
                                                            "push, schedule or run by hand")
+
+    def test_main_cache_writer_runner_legs_keep_the_push_gate(self):
+        """Both backends can save from a checked internal main push; only the hosted leg runs in the release."""
+        doc = self.workflows.docs["pr.yml"]
+        job = jobs(doc)["cache_in_main"]
+        self.assertEqual(mode(doc, job), "write")
+        for repository_id, runners in (
+                (test_check_job_isolation.INTERNAL_ID, ["ubuntu-slim", "linux-16cpu-microvm"]),
+                (test_check_job_isolation.PUBLIC_ID, ["ubuntu-slim"])):
+            github = {"repository_id": repository_id, "event_name": "push", "ref": "refs/heads/main"}
+            with self.subTest(repository=repository_id):
+                self.assertCountEqual(test_check_job_isolation.cache_runner_legs(job, github), runners)
+                self.assertIs(job["strategy"]["fail-fast"], False)
+                for event, ref, lint, plan, wanted in (
+                        ("push", "refs/heads/main", "success", "success", True),
+                        ("push", "refs/heads/main", "skipped", "skipped", True),
+                        ("push", "refs/heads/main", "failure", "success", False),
+                        ("push", "refs/heads/branch", "success", "success", False),
+                        ("pull_request", "refs/pull/1/merge", "success", "success", False),
+                        ("merge_group", test_check_job_isolation.QUEUE_REF, "success", "success", False)):
+                    needs = {"lint": {"result": lint}, "plan": {"result": plan}}
+                    self.assertIs(evaluate(job["if"], needs, github=dict(github, event_name=event, ref=ref)), wanted)
 
     def test_each_called_workflow_asks_for_no_more_than_its_caller_allows(self):
         """T5 (R1): GitHub starts no run whose called workflow asks for more than its caller allows.  For each call of

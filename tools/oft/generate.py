@@ -602,14 +602,28 @@ def symbols_v(h):
               modules="\n\n".join(modules)) + "\n"
 
 
-def theory_deps(namespace, proof=False, deps=()):
+def theory_deps(namespace, proof=False, deps=(), common=False):
     """The theories a harness's dune file depends on, and a proof's, which may also use Ltac2: Rocq installs Ltac2 as
     its own theory, and dune finds a theory only when it is listed.  With them, the theory of each dependency of deps
     (dependencies.REGISTRY): the model a harness's statement folder needs (harness_dune), or each dependency a unit's
-    dependency file names (dependencies.of_lib)."""
+    dependency file names (dependencies.of_lib).  A proof's, when its fuzz target opts in (common: its proofs folder
+    holds layout.COMMON_MARKER, facts.Tree.uses_common), also names the shared proof library, common/
+    (names.rocq_common).  A statement's theory never depends on common/: the statements and what they trust stay
+    as they were."""
     out = "Stdlib stdpp ReadFile Flocq LinuxProcessSemantics " + names.rocq_core(namespace) + "".join(
         " " + dependencies.REGISTRY[d]["theory"] for d in deps)
-    return out + " Ltac2" if proof else out
+    if not proof:
+        return out
+    return out + " Ltac2" + (" " + names.rocq_common(namespace) if common else "")
+
+
+# The theories the shared proof library depends on: the core's, and Ltac2, as a proof's.  Never a harness's theory or
+# a proof's: common/ is no fuzz target's, so dune's theory graph has no cycle and no statement reaches it.  common/dune
+# is rendered only while common/ holds a .v file (facts.Tree.has_common, render_all), whether or not a fuzz target
+# opts in: with no theory that depends on it, dune builds nothing of it in a view, which holds common/ only for a fuzz
+# target that opts in (unitpaths.view).
+def common_theory_deps(namespace):
+    return "Stdlib stdpp ReadFile Flocq LinuxProcessSemantics %s Ltac2" % names.rocq_core(namespace)
 
 
 def harness_dune(h):
@@ -637,17 +651,19 @@ def proof_dune(tree, sid, deps=None):
         deps = dependencies.of_lib(tree.root, tree.proof_libs[unit]) if unit in tree.proof_libs else ()
     return _t("proof-dune.tmpl", "file", rocq=names.rocq_proof(ns, p, hn, s),
               package=names.opam_package(tree.opam_stem, p) + "-proofs",
-              theories=theory_deps(ns, proof=True, deps=deps) + " " + names.rocq_harness(ns, p, hn) + lib) + "\n"
+              theories=theory_deps(ns, proof=True, deps=deps, common=tree.uses_common(unit)) + " "
+              + names.rocq_harness(ns, p, hn) + lib) + "\n"
 
 
-def proof_lib_dune(namespace, opam_stem, p, hn, deps=()):
+def proof_lib_dune(namespace, opam_stem, p, hn, deps=(), common=False):
     """The dune file of unit p/hn's proof library, under the release's names (Tree.namespace, Tree.opam_stem),
     with the theory of each dependency its dependency file names (deps: dependencies.of_lib): check.py and
-    check-units.sh render it too, from a tree they do not load whole."""
+    check-units.sh render it too, from a tree they do not load whole.  common: whether the unit's proofs folder
+    holds layout.COMMON_MARKER (facts.Tree.uses_common), so that its library depends on the shared proof library."""
     return _t("proof-dune.tmpl", "lib", rocq=names.rocq_proof(namespace, p, hn, "lib"),
               package=names.opam_package(opam_stem, p) + "-proofs",
-              theories=theory_deps(namespace, proof=True, deps=deps) + " " + names.rocq_harness(namespace, p, hn)) \
-        + "\n"
+              theories=theory_deps(namespace, proof=True, deps=deps, common=common) + " "
+              + names.rocq_harness(namespace, p, hn)) + "\n"
 
 
 def dependency_dune(dep, opam_stem):
@@ -661,6 +677,16 @@ def barrier_dune():
     """The dune file of each per-project proofs and counterexamples folder: it shuts the folder out of the statement
     theory of the folder above, whose (include_subdirs qualified) would take it."""
     return _t("proof-dune.tmpl", "barrier") + "\n"
+
+
+def common_dune(namespace, opam_stem):
+    """The dune file of the shared proof library, common/dune (layout.COMMON_DIR), under the release's names: the
+    theory names.rocq_common, every .v file below at any depth, in its own package.  render_all writes it only while
+    common/ holds a .v file (facts.Tree.has_common).  check.py renders it too, to hold the tree's copy to it
+    (check._guard_common)."""
+    return _t("proof-dune.tmpl", "common", rocq=names.rocq_common(namespace),
+              package=names.opam_package(opam_stem, layout.COMMON_DIR),
+              theories=common_theory_deps(namespace)) + "\n"
 
 
 def dune_project(tree):
@@ -677,13 +703,26 @@ def dune_project(tree):
     with_proofs = sorted({p.name for p in tree.available() if "assets" in p.data}
                          | {sid.split("/")[0] for sid in tree.proofs}
                          | {u.split("/")[0] for u in tree.proof_libs})
+    # The shared proof library's package is declared only while common/ holds a .v file (facts.Tree.has_common), as
+    # common/dune, which names it, is rendered (render_all): before its first file dune-project is what it was before
+    # the library, byte for byte.  Then a proofs package depends on it only when a fuzz target of its project opts in
+    # (layout.COMMON_MARKER), so a project's units read its stanza only then (unitpaths.dune_project_forms) and the
+    # library's first files re-key no other project's units.  dune builds without the depend (it is opam's), so a view
+    # whose dune-project is the base's, before the first such fuzz target, builds too (dune 3.23 in the checker image,
+    # 2026-12-03).
+    library = tree.has_common()
+    package = names.opam_package(tree.opam_stem, layout.COMMON_DIR)
+    common = {u.split("/")[0] for u in tree.unit_layouts if tree.uses_common(u)} if library else set()
     for p in with_proofs:
         pk.append(_t(T, "proofs_package", name=names.opam_package(tree.opam_stem, p) + "-proofs",
-                     opam_stem=tree.opam_stem,
+                     opam_stem=tree.opam_stem, common=(" " + package) if p in common else "",
                      synopsis="Proofs of statements about %s's %s" % (p, _project_subject(tree.projects[p]))))
     r = tree.release
     return _t(T, "file", packages=("\n" + "\n\n".join(pk)) if pk else "", **_rocq_bound(r),
-              lps_name=r["semantics"]["name"], opam_stem=tree.opam_stem) + "\n"
+              lps_name=r["semantics"]["name"], opam_stem=tree.opam_stem,
+              parts="core, the shared proof library and a meta package" if library else "core and a meta package",
+              common_package=("\n%s\n" % _t(T, "common_package", name=package, opam_stem=tree.opam_stem))
+              if library else "") + "\n"
 
 
 def _rocq_bound(release):
@@ -1834,6 +1873,9 @@ def private_harnesses_txt(tree, hold=None):
 
 def render_all(tree):
     out = {"README.md": readme(tree), "dune-project": dune_project(tree)}
+    # the shared proof library's dune file, while the library holds a .v file (dune_project says why)
+    if tree.has_common():
+        out[os.path.join(layout.COMMON_DIR, "dune")] = common_dune(tree.namespace, tree.opam_stem)
     out.update(index_files(tree))
     for proj in tree.projects.values():
         out[os.path.join(proj.dir, "README.md")] = project_readme(tree, proj)
@@ -1873,7 +1915,8 @@ def render_all(tree):
         out[os.path.join(pd.path, "dune")] = proof_dune(tree, sid, deps_of(unit) if unit in tree.proof_libs else ())
     for unit, lib in tree.proof_libs.items():
         p, _, hn = unit.partition("/")
-        out[os.path.join(lib, "dune")] = proof_lib_dune(tree.namespace, tree.opam_stem, p, hn, deps_of(unit))
+        out[os.path.join(lib, "dune")] = proof_lib_dune(tree.namespace, tree.opam_stem, p, hn, deps_of(unit),
+                                                        common=tree.uses_common(unit))
     # each per-project proofs and counterexamples folder that holds anything is shut out of the statement theory
     for unit, lay in tree.unit_layouts.items():
         p, _, hn = unit.partition("/")

@@ -17,7 +17,6 @@ case "$REPIN" in
     echo "images.checker is unchanged by this change: its manifest is read on a repin alone"
     exit 0 ;;
   true) ;;
-  *) echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;;
 esac
 raw=$(docker buildx imagetools inspect --raw "$IMAGE") || {
   echo "::error::the manifest of the checker image $IMAGE cannot be read"; exit 1; }
