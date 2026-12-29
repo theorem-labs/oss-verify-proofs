@@ -15,10 +15,8 @@
 # model commit descends from it.  A commit on several lines takes the line whose `commit` is that commit when there is
 # one, and else the first line that holds it.  A commit on no line takes `other`.
 #
-# A project or a harness may name only a model that is the `commit` of a line here, and lint and lps_pin hold the cut
-# of that commit to the line's hash, as the Dockerfile's hash holds release.yaml's model.  So this file is code-owned
-# (.github/CODEOWNERS): a change to it, which adds or moves a model a project or a harness may name, waits for a code
-# owner.
+# A project or a harness may name only a model that is the `commit` of a line here. Lint and lps_pin hold the cut
+# of that commit to the line's hash, as the Dockerfile's hash holds release.yaml's model.
 lines:
 - # the model of linux-process-semantics #2049 (OSSV-545), as public rocq-linux-process-semantics #153 holds it: the
   # files toolchain/lps-core.paths lists, inline, so that a later change to that file leaves this line's cut as it is

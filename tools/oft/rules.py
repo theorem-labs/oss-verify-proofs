@@ -342,6 +342,9 @@ def _project(tree, proj):
     d, where = proj.data, os.path.join(proj.dir, "project.yaml")
     if d["project"] != proj.name:
         tree.err(where, "project is %r but the directory is %r" % (d["project"], proj.name))
+    if proj.name in names.RESERVED_PROJECT_NAMES:
+        tree.err(where, "%r is a reserved name: its opam package would be the shared proof library's, %s"
+                 % (proj.name, names.opam_package(tree.opam_stem, proj.name)))
     if "oss_fuzz" in d and d["oss_fuzz"]["path"] != "projects/" + proj.name:
         tree.err(where, "oss_fuzz.path must be projects/%s" % proj.name)
     if facts.port(proj) and facts.port(proj)["path"] != "projects/" + proj.name:

@@ -145,6 +145,22 @@ class Tree:
         """The layout a fuzz target's proofs, counterexamples and findings are in: NEW when it has none."""
         return self.unit_layouts.get(unit, layout.NEW)
 
+    def uses_common(self, unit):
+        """Whether the proofs of fuzz target unit ("<project>/<harness>") use the shared proof library, common/: whether
+        its proofs folder, in the layout it is in (unit_layout), holds the marker layout.COMMON_MARKER."""
+        p, _, h = unit.partition("/")
+        return os.path.lexists(self.path(layout.common_marker(p, h, self.unit_layout(unit))))
+
+    def has_common(self):
+        """Whether the shared proof library, common/ (layout.COMMON_DIR), holds a .v file at any depth: a directory,
+        not a symbolic link, with a file whose name ends in .v below it, symbolic links to folders not followed.  Only
+        then does oft generate render common/dune and the library's package stanza in dune-project
+        (generate.render_all, generate.dune_project), so a tree with no file of the library has neither."""
+        top = self.path(layout.COMMON_DIR)
+        if os.path.islink(top) or not os.path.isdir(top):
+            return False
+        return any(f.endswith(".v") for _dp, _dn, fn in os.walk(top) for f in fn)
+
     @property
     def layout(self):
         """OLD while any fuzz target's proofs, counterexamples or findings, or any project's unpatched.yaml, is in the

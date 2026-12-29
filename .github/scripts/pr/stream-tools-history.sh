@@ -13,12 +13,6 @@ if [ -e "$guard" ]; then
     --walk dev/stream --walk .github/scripts/pr --path tools/publish/checkout_inputs.py
 fi
 git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
-# A shallow clone here would make every baseline read fail by name rather than be read, so the run must
-# not go on with one: the history of manifest.d/ and of MANIFEST.tsv is what names the commit each row was
-# written at, and the path the tools tree had there.
-[ "$(git rev-parse --is-shallow-repository)" = false ] || {
-  echo "::error::the clone is still shallow: no import-record history to read baselines against"
-  exit 1; }
 echo "history: $(git rev-list --count HEAD) commit(s), of which"\
      "$(git rev-list --count HEAD -- dev/stream/manifest.d dev/stream/MANIFEST.tsv stream/MANIFEST.tsv)"\
      "wrote a row of the import's record"

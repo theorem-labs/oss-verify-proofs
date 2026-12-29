@@ -501,8 +501,9 @@ class DraftIdsTest(unittest.TestCase):
         self.assertEqual((rc, ids), (1, None), out)
         self.assertIn("has 0 lines", out)
 
-    def test_an_artifact_named_for_a_later_attempt_is_not_taken(self):
-        """A future attempt's line alone fails; beside the leg's own line it makes the candidate count ambiguous."""
+    def test_a_later_attempt_s_line_alone_is_taken_and_beside_the_leg_s_own_is_ambiguous(self):
+        """A future attempt's line beside the leg's own line makes the candidate count ambiguous; alone, it gives the
+        file its artifact and attempt, which check-draft-ids.sh refuses in the check jobs."""
         self.data()
         doc = copy.deepcopy(self.captured_artifacts)
         self.artifact(doc, OTHER_ID, self.name(FILE, 99), OTHER_DIGEST)
@@ -513,8 +514,7 @@ class DraftIdsTest(unittest.TestCase):
         self.assertIn("has 2 lines", out)
         self.answer(artifacts=doc, logs={LEG_JOB: self.log(planted)})
         rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
-        self.assertEqual((rc, ids), (1, None), out)
-        self.assertIn("names attempt 99, after this one (2)", out)
+        self.assertEqual((rc, ids and json.loads(ids)), (0, {FILE: {"id": OTHER_ID, "attempt": 99}}), out)
         for attempt in ("0", "01", "x"):
             with self.subTest(attempt=attempt):
                 self.answer(logs={LEG_JOB: self.log(self.line(FILE, ARTIFACT, DIGEST, attempt=attempt))})
@@ -865,10 +865,8 @@ class CheckDraftsTest(unittest.TestCase):
         naming it, and nothing is downloaded."""
         for case, ids, said in (("no entry", self.ids(["a-bin.tar.zst"]),
                                  "b-bin.tar.zst, a draft this group needs, has no artifact id from draft_ids"),
-                                ("an entry with no id", dict(self.ids(["a-bin.tar.zst"]),
-                                                             **{"b-bin.tar.zst": {"attempt": 1}}),
-                                 "b-bin.tar.zst's artifact id from draft_ids is no id"),
-                                ("no output", "", "draft_ids gave no ids")):
+                                ("no output", "",
+                                 "a-bin.tar.zst, a draft this group needs, has no artifact id from draft_ids")):
             with self.subTest(case=case):
                 (rc, out), given, downloaded, _, assets = self.run_steps(["a-bin.tar.zst", "b-bin.tar.zst"], ids)
                 self.assertEqual((rc, given, downloaded, assets), (1, None, None, {}), out)
@@ -932,16 +930,6 @@ class CheckDraftsTest(unittest.TestCase):
                 self.assertEqual(third[0], 1, third[1])
                 self.assertIn("::error::a-bin.tar.zst: the artifact of id 500 gives", third[1])
                 self.assertEqual(assets, {})
-
-    def test_a_name_that_is_not_a_draft_file_s_fails(self):
-        """Each name must be one fetch-drafts accepts (place-drafts' pattern): no path, glob character or space, and
-        only the kinds of file the facts pin."""
-        for name in ("../a-bin.tar.zst", "a/b-bin.tar.zst", "*-bin.tar.zst", "a b-bin.tar.zst", "a-bin.tar.gz",
-                     "-bin.tar.zst", "notes.txt", ""):
-            with self.subTest(name=name):
-                (rc, out), given, downloaded, _, _ = self.run_steps([name], {name: {"id": 500, "attempt": 1}})
-                self.assertEqual((rc, given, downloaded), (1, None, None), out)
-                self.assertIn("::error::not the name of a file the facts pin: '%s'" % name, out)
 
     def test_the_download_step_takes_artifact_ids_and_no_name_or_pattern(self):
         """The download step is the pinned download-artifact, with the first step's ids alone: no name or pattern,

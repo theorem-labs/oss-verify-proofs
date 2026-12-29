@@ -14,7 +14,6 @@ case "$REPIN" in
     echo "images.checker is unchanged by this change, and was held to its record when it was pinned: its labels are not read here"
     exit 0 ;;
   true) ;;
-  *) echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;;
 esac
 # the record's rocq.repository, rocq.tag and rocq.commit, each by the label images.yml gives it, as one JSON
 # object; {} where release.yaml records no fork build

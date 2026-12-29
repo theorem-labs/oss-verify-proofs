@@ -210,12 +210,32 @@ def stop_guards(log):
         raise AssertionError("a guard did not end on SIGTERM to its supervisor:\n" + read(log))
 
 
-def port_closed(port):
-    try:
-        socket.create_connection(("127.0.0.1", port), timeout=1).close()
-        return False
-    except OSError:
-        return True
+def relay_closed(log):
+    """Whether no process of the guard that writes log holds a socket any more.  The supervisor and its relays hold
+    the relay's listening socket and its connections, and each of them holds log open.  The start holds the socket and
+    log too, until it has forked the supervisor and closes both (out.close() and listener.close() in stall-guard.py's
+    start); each check here runs after that.  A connect to the relay's port cannot tell this: once the socket is
+    closed, any process, such as another test that binds port 0, can take that port's number."""
+    log_stat = os.stat(log)
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        fds = "/proc/%s/fd" % pid
+        try:
+            names = os.listdir(fds)
+        except OSError:  # another user's process (EACCES), or one that has ended since the listing (ENOENT)
+            continue
+        holds_log = holds_socket = False
+        for n in names:
+            path = os.path.join(fds, n)
+            try:
+                if os.readlink(path).startswith("socket:"):
+                    holds_socket = True
+                elif os.path.samestat(os.stat(path), log_stat):
+                    holds_log = True
+            except OSError:  # the descriptor was closed after the listing
+                continue
+        if holds_log and holds_socket:
+            return False
+    return True
 
 
 def state(pid):
@@ -794,8 +814,7 @@ class Ending(Guarded):
         self.assertNotIn(self.relay_pids()[-1], first)
         self.assertEqual(self.proxy_setting(), relay)
         self.make_the_supervisor_give_up()
-        relay_port = int(relay.rsplit(":", 1)[1])
-        self.assertTrue(wait_for(lambda: port_closed(relay_port), within=5))
+        self.assertTrue(wait_for(lambda: relay_closed(self.log), within=5))
         self.assertIn(ENDS + "its include line is taken away\n", self.read_log())
         r = run(["git", "config", "--get-urlmatch", "http.proxy", "https://%s/" % site], self.d, self.env)
         self.assertEqual((r.returncode, r.stdout), (1, ""))
@@ -832,7 +851,7 @@ class Ending(Guarded):
         git a direct path."""
         upstream = Upstream()
         self.addCleanup(upstream.close)
-        url = self.start_guard(upstream.port)
+        self.start_guard(upstream.port)
         [supervisor] = SUPERVISOR.findall(self.read_log())
         os.kill(int(supervisor), signal.SIGTERM)
         self.assertTrue(wait_for(lambda: ENDS in self.read_log(), within=UNSET_S + TERM_S + 5), self.read_log())
@@ -840,7 +859,7 @@ class Ending(Guarded):
                       self.read_log())
         self.assertIn(ENDS + "its include line is taken away\n", self.read_log())
         self.assertEqual((self.proxy_setting(), self.include_paths()), ("", []))
-        self.assertTrue(wait_for(lambda: port_closed(int(url.rsplit(":", 1)[1])), within=5))
+        self.assertTrue(wait_for(lambda: relay_closed(self.log), within=5))
 
     def test_a_second_start_while_the_relay_answers_starts_nothing(self):
         """A second start, as a job with two guard steps would make: it names the running relay and starts no other,
@@ -908,12 +927,12 @@ class Ending(Guarded):
         """A SIGKILL of the supervisor alone leaves it no time to withdraw its setting or take its line away: the relay
         serves on, but the include's path ends with the supervisor, so git connects directly."""
         port, site, url, commit = self.git_server()
-        relay = self.start_guard(port, target=site)
+        self.start_guard(port, target=site)
         [supervisor] = map(int, SUPERVISOR.findall(self.read_log()))
         os.kill(supervisor, signal.SIGKILL)
         self.after_exit(supervisor)
         self.assert_direct(url, commit, self.env)
-        self.assertFalse(port_closed(int(relay.rsplit(":", 1)[1])))
+        self.assertFalse(relay_closed(self.log))
         r = run(["git", "config", "--get-urlmatch", "http.proxy", "https://%s/" % site], self.d, self.env)
         self.assertEqual((r.returncode, r.stdout), (1, ""))
 
@@ -992,12 +1011,12 @@ class GivingUp(Guarded):
 
     def assert_gave_up(self, how, became):
         """See the start's last line say how its supervisor ended and what became of its include line, see nothing
-        named, and see the relay's port closed."""
+        named, and see the relay closed."""
         m = re.search(r"the start gave up on the relay at %s: its supervisor \(pid \d+\) %s; %s\n\Z"
-                      % (re.escape(RELAY_URL).replace("%d", r"(\d+)"), how, re.escape(became)), self.read_log())
+                      % (RELAY_URL_RE, how, re.escape(became)), self.read_log())
         self.assertTrue(m, self.read_log())
         self.assertEqual((self.proxy_setting(), self.include_paths()), ("", []))
-        self.assertTrue(port_closed(int(m.group(1))))
+        self.assertTrue(relay_closed(self.log))
 
     def test_a_start_that_gives_up_ends_the_supervisor_and_its_relay_and_names_nothing(self):
         """The start waits 1 s (--ready-s), then ends the supervisor's session by SIGTERM: the git config that was
@@ -1069,8 +1088,8 @@ class GivingUp(Guarded):
                                           r"does not start again; its setting is withdrawn\n.*%sits include line is "
                                           r"taken away\n" % ENDS)
         self.assertEqual((self.proxy_setting(), self.include_paths()), ("", []))
-        [url] = re.findall(r"listens on (%s)," % RELAY_URL_RE, self.read_log())
-        self.assertTrue(wait_for(lambda: port_closed(int(url.rsplit(":", 1)[1])), within=5))
+        self.assertEqual(len(re.findall(r"listens on %s," % RELAY_URL_RE, self.read_log())), 1, self.read_log())
+        self.assertTrue(wait_for(lambda: relay_closed(self.log), within=5))
 
     def test_a_write_that_reaches_its_time_after_it_wrote_the_line_leaves_no_line(self):
         """A supervisor whose start no longer waits (killed while it waits) and whose write of the include line wrote
@@ -1248,9 +1267,9 @@ class Refused(Guarded):
         self.assert_refused(r, re.escape("git config --global could not name the relay (log: %s)" % self.log))
         self.assertEqual(read(self.config), "[broken\n")
         m = re.search(r"git config --global --add include\.path /proc/\d+/\S+ exited \d+: the setting is withdrawn and "
-                      r"the relay at %s ends\n" % re.escape(RELAY_URL).replace("%d", r"(\d+)"), self.read_log())
+                      r"the relay at %s ends\n" % RELAY_URL_RE, self.read_log())
         self.assertTrue(m, self.read_log())
-        self.assertTrue(wait_for(lambda: port_closed(int(m.group(1))), within=5))
+        self.assertTrue(wait_for(lambda: relay_closed(self.log), within=5))
 
     def test_a_descriptor_the_supervisor_cannot_hold_is_a_warning_and_ends_the_relay(self):
         """The fd form taken without the probe (--form fd) under a hard RLIMIT_NOFILE of 1024: the supervisor cannot
@@ -1265,10 +1284,10 @@ class Refused(Guarded):
         self.assert_refused(r, re.escape("git config --global could not name the relay (log: %s)" % self.log))
         m = re.search(r"the setting's file could not be made \(the hard RLIMIT_NOFILE, 1024, leaves no descriptor of "
                       r"1024 or more\): the relay at %s ends\n.*%sthe relay is not named\n"
-                      % (re.escape(RELAY_URL).replace("%d", r"(\d+)"), ENDS), self.read_log())
+                      % (RELAY_URL_RE, ENDS), self.read_log())
         self.assertTrue(m, self.read_log())
         self.assertEqual((self.proxy_setting(), self.include_paths()), ("", []))
-        self.assertTrue(wait_for(lambda: port_closed(int(m.group(1))), within=5))
+        self.assertTrue(wait_for(lambda: relay_closed(self.log), within=5))
 
     def test_a_later_setting_that_hides_the_include_is_a_warning_and_leaves_the_file_as_it_was(self):
         """git config --add puts the include line at the end of the file's last [include] section, so a setting of a
@@ -1285,10 +1304,9 @@ class Refused(Guarded):
         self.assert_refused(r, re.escape("git config --global could not name the relay (log: %s)" % self.log))
         self.assertEqual(read(self.config), text)
         m = re.search(r"the self-check read '' as %s, not %s: the setting is withdrawn and the relay ends\n.*%sits "
-                      r"include line is taken away\n" % (re.escape(KEY), re.escape(RELAY_URL).replace("%d", r"(\d+)"),
-                                                         ENDS), self.read_log())
+                      r"include line is taken away\n" % (re.escape(KEY), RELAY_URL_RE, ENDS), self.read_log())
         self.assertTrue(m, self.read_log())
-        self.assertTrue(wait_for(lambda: port_closed(int(m.group(1))), within=5))
+        self.assertTrue(wait_for(lambda: relay_closed(self.log), within=5))
 
     def test_a_proxy_another_step_named_stops_the_start(self):
         """Another step's proxy for github.com, here in a file that git's global configuration includes: the start

@@ -8,7 +8,6 @@ only inside a stop-commands block whose token it draws then, with the step's own
 what it prints still holds each line the job log's readers read.
 
 The workflows are in a checkout only, so these tests skip in tools/oft alone (the runner image's copy)."""
-import hashlib
 import importlib.machinery
 import importlib.util
 import os
@@ -22,7 +21,7 @@ import unittest
 
 from oft import yamlio
 from oft.tests.helpers import (HAVE_WORKFLOWS, NO_WORKFLOWS, REPO, SCRIPT_CALL, WORKFLOWS, gh_truthy, gh_value,
-                               with_scripts)
+                               hash_files, with_scripts)
 from oft.tests.test_workflow_verdicts import stop_command_blocks
 
 ERROR = 'File "proofs/zlib/checksum_fuzzer/lib/Lib.v", line 42, characters 0-10:\nError: The reference foo was not found.\n'
@@ -177,29 +176,6 @@ SWEEP_IF = {"pr.yml": "(failure() || cancelled()) && hashFiles('base/.github/scr
             "release-check.yml": "failure() || cancelled()"}
 
 
-def hash_files(workspace):
-    """GitHub's hashFiles() over WORKSPACE, the job's GITHUB_WORKSPACE, for the literal paths the conditions here name:
-    the hex sha256 over each matched file's sha256, as the runner's expression function gives it, or '' when no file
-    matches.  The runner reads each path from GITHUB_WORKSPACE and takes a file under it alone; a directory matches
-    nothing.  https://docs.github.com/en/actions/reference/workflows-and-actions/expressions (hashFiles)"""
-    root = os.path.normpath(workspace)
-
-    def given(*patterns):
-        digest, matched = hashlib.sha256(), False
-        for pattern in patterns:
-            if re.search(r"[*?\[]", pattern):
-                raise ValueError(f"the stand-in hashFiles reads a literal path, not the pattern {pattern!r}")
-            path = os.path.normpath(os.path.join(root, pattern))
-            if path.startswith(root + os.sep) and os.path.isfile(path):
-                with open(path, "rb") as f:
-                    digest.update(hashlib.sha256(f.read()).digest())
-                matched = True
-        return digest.hexdigest() if matched else ""
-    return given
-
-
-
-
 def check_job(workflow):
     return with_scripts(yamlio.load_file(os.path.join(WORKFLOWS, workflow)))["jobs"]["check"]
 
@@ -254,12 +230,14 @@ def files_under(folder):
 
 
 def check_of_record():
-    """The check-of-record tool as a module.  The folder it puts first on sys.path, to import its neighbours, is taken
-    off again."""
+    """The check-of-record tool as a module, with sys.path as its bundle's run mode gives it: its own bin/ first, which
+    holds the bootstrap and the neighbours it imports, then src/ (the bootstrap's IMPORT_ROOTS).  sys.path is as it was
+    again after."""
     path = list(sys.path)
     loader = importlib.machinery.SourceFileLoader("check_of_record", CHECK_OF_RECORD)
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader("check_of_record", loader))
     try:
+        sys.path[:0] = [STREAM_BIN, os.path.join(os.path.dirname(STREAM_BIN), "src")]
         loader.exec_module(module)
     finally:
         sys.path[:] = path

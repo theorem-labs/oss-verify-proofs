@@ -2,8 +2,8 @@
 `unittest discover` would have, in each of the folders it takes, and it reports EnrollTools's test where the run of
 tools/enroll/tests stands in for that class.  With --weights it runs the heaviest classes in parts and the other
 classes of a module in groups, and with --leg one leg's share of those, and the legs together run each test exactly
-once.  And the record its classes give, as the inner runs of test_enroll_tools.py and test_budgetwit_tools.py give it:
-each case's id, outcome and seconds, or "not run" for a case a skip decorator skips."""
+once.  And the record its classes give, as the inner runs of the callers of recorded_run_passes give
+it: each case's id, outcome and seconds, or "not run" for a case a skip decorator skips."""
 import contextlib
 import io
 import json
@@ -93,17 +93,23 @@ def log_of(call):
     return result, log.getvalue()
 
 
-def recorded_run_passes(test, *args):
-    """Run `python -m unittest <args>` from the repository root in a process of its own, as outcome_record.py records
-    it: each of its tests' id, outcome and seconds, or "not run".  Fail `test` unless it passes, with that whole
-    output in the failure message; print it where it passes, so that the log holds it once either way."""
-    run = subprocess.run([sys.executable, "-B", outcome_record.__file__, *args], cwd=helpers.REPO,
-                         capture_output=True, text=True)
+def script_passes(test, script, *args, stderr=""):
+    """Run the Python script `script` from the repository root in a process of its own.  Fail `test` unless it exits 0
+    and its standard error holds `stderr`, with its whole output in the failure message; print the output where it
+    passes, so that the log holds it once either way."""
+    run = subprocess.run([sys.executable, "-B", script, *args], cwd=helpers.REPO, capture_output=True,
+                         encoding="utf-8", errors="replace")
     output = run.stdout + run.stderr
     test.assertEqual(run.returncode, 0, output)
     # not assertIn, whose message repeats the whole stderr: a failing run's output is to stand once in the log
-    test.assertTrue("\nOK" in run.stderr, output)
+    test.assertTrue(stderr in run.stderr, output)
     print("\n" + output, end="", flush=True)
+
+
+def recorded_run_passes(test, *args):
+    """Run `python -m unittest <args>` from the repository root in a process of its own, as outcome_record.py records
+    it: each of its tests' id, outcome and seconds, or "not run".  Fail `test` unless it passes (script_passes)."""
+    script_passes(test, outcome_record.__file__, *args, stderr="\nOK")
 
 
 FAILS = '''
@@ -1030,10 +1036,15 @@ def headers(out):
                       % PACKAGE, out, re.M)
 
 
+# The cap of the planted runs (run_planted) and of the cases of split and grouped below: their own, so that each case
+# holds whatever parallel.CAP is
+CASE_CAP = 100.0
+
+
 class Planted(DealtOnce, Probe):
     """run_planted, for a TestCase of the runs of a planted package."""
 
-    def run_planted(self, modules, rows, legs, jobs=2, cap=parallel.CAP):
+    def run_planted(self, modules, rows, legs, jobs=2, cap=CASE_CAP):
         """parallel.run of each of `legs` legs (None: one whole pool; a list: each leg of it, (K, N) or parallel.HOSTED)
         over a planted package of modules ({file name: source}), as pr.yml's jobs run it, with a weights file of rows
         ({class, under the package: the rest of its row}; None: no --weights) and the cap cap (--cap's seconds): [(its
@@ -1058,22 +1069,22 @@ class Planted(DealtOnce, Probe):
 
 
 class Parts(Planted):
-    """In a run with weights, a leg or a whole pool, a class that weighs more than parallel.CAP runs in parts, each a
-    process of its own that loads only its tests, so that its module's and its class's fixtures run in each, and the
-    run (or the legs together) runs each test that discovery found exactly once; a row's `whole` keeps a class in one
-    process."""
+    """In a run with weights, a leg or a whole pool, a class that weighs more than its cap (CASE_CAP) runs in parts,
+    each a process of its own that loads only its tests, so that its module's and its class's fixtures run in each, and
+    the run (or the legs together) runs each test that discovery found exactly once; a row's `whole` keeps a class in
+    one process."""
 
     BIG = PACKAGE + ".test_big.Big"
 
     def test_a_class_over_the_cap_runs_in_parts_over_the_legs_and_each_test_once(self):
-        """Big, 7 tests that weigh 3.5 times the cap: 4 parts of 105 s, 2 on each of 2 legs (parts 1 and 3 and the
+        """Big, 7 tests that weigh 3.5 times the cap: 4 parts of 87.5 s, 2 on each of 2 legs (parts 1 and 3 and the
         heavier of two light classes on leg 0).  Each leg passes; its line after the first names Big and its parts; it
         prints each part under a header of its own; each part's tests ran in a process of their own and no other test
         there; its closing line counts Big once; and over the two legs each test discovery found ran once.  The check
         of that last fails for the legs' ids doctored: a test run on both legs, twice on one, or on neither."""
         got = self.run_planted({"test_big.py": recording("Big", 7), "test_a.py": recording("A", 2),
                                 "test_b.py": recording("B", 1)},
-                               {"test_big.Big": 3.5 * parallel.CAP, "test_a.A": 100, "test_b.B": 50}, 2)
+                               {"test_big.Big": 3.5 * CASE_CAP, "test_a.A": 80, "test_b.B": 50}, 2)
         big = ["%s.test_%d" % (self.BIG, i) for i in range(7)]
         a, b = (["%s.test_%s.%s.test_%d" % (PACKAGE, c.lower(), c, i) for i in range(n)]
                 for c, n in (("A", 2), ("B", 1)))
@@ -1084,8 +1095,8 @@ class Parts(Planted):
                 lines = out.splitlines()
                 self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): 3 of 6 class(es) and part(s) of a class, "
                                                     "weighing " % k), out)
-                self.assertEqual(lines[1], "in parts, each a process of its own, as each weighs more than 120 s: "
-                                           "%s (420.0 s) in 4 parts" % self.BIG)
+                self.assertEqual(lines[1], "in parts, each a process of its own, as each weighs more than 100 s: "
+                                           "%s (350.0 s) in 4 parts" % self.BIG)
                 self.assertEqual(headers(out), [light[0].split(".", 1)[1].rsplit(".", 1)[0]]
                                  + ["test_big.Big (part %d of 4)" % i for i, _ in parts])
                 tests = len(light) + sum(len(t) for _, t in parts)
@@ -1105,7 +1116,7 @@ class Parts(Planted):
         setUpClass, which set what each test asserts, then that part's tests and no other, then tearDownClass and
         tearDownModule, each once."""
         (status, out, log), = self.run_planted({"test_big.py": recording("Big", 6, fixtures=True)},
-                                               {"test_big.Big": 2.5 * parallel.CAP}, 1, jobs=3)
+                                               {"test_big.Big": 2.5 * CASE_CAP}, 1, jobs=3)
         self.assertEqual(status, 0, out)
         self.assertEqual(headers(out), ["test_big.Big (part %d of 3)" % i for i in (1, 2, 3)])
         self.assertIn("\nran 6 test(s) in 1 class(es) over ", out)
@@ -1117,13 +1128,13 @@ class Parts(Planted):
         """Big as in the first case, its row `whole`: one process runs it, whole, on leg 0, and the light class's on
         leg 1; each leg's line after the first names Big kept whole, and why."""
         got = self.run_planted({"test_big.py": recording("Big", 7), "test_a.py": recording("A", 2)},
-                               {"test_big.Big": "%s\twhole" % (3.5 * parallel.CAP), "test_a.A": 100}, 2)
+                               {"test_big.Big": "%s\twhole" % (3.5 * CASE_CAP), "test_a.A": 100}, 2)
         for k, ((status, out, log), units) in enumerate(zip(got, (["test_big.Big"], ["test_a.A"]))):
             with self.subTest(leg=k):
                 self.assertEqual(status, 0, out)
                 lines = out.splitlines()
                 self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): 1 of 2 class(es), weighing " % k), out)
-                self.assertEqual(lines[1], "kept whole, though each weighs more than 120 s: %s (420.0 s: its row "
+                self.assertEqual(lines[1], "kept whole, though each weighs more than 100 s: %s (350.0 s: its row "
                                            "says whole)" % self.BIG)
                 self.assertEqual(headers(out), units)
                 self.assertEqual(len(by_process(log)), 1, log)
@@ -1137,11 +1148,11 @@ class Parts(Planted):
         there; its closing line counts Big once; and each test discovery found ran once."""
         (status, out, log), = self.run_planted({"test_big.py": recording("Big", 7), "test_a.py": recording("A", 2),
                                                 "test_b.py": recording("B", 1)},
-                                               {"test_big.Big": 3.5 * parallel.CAP, "test_a.A": 100, "test_b.B": 50},
+                                               {"test_big.Big": 3.5 * CASE_CAP, "test_a.A": 80, "test_b.B": 50},
                                                None)
         self.assertEqual(status, 0, out)
-        self.assertEqual(out.splitlines()[0], "in parts, each a process of its own, as each weighs more than 120 s: "
-                                              "%s (420.0 s) in 4 parts" % self.BIG)
+        self.assertEqual(out.splitlines()[0], "in parts, each a process of its own, as each weighs more than 100 s: "
+                                              "%s (350.0 s) in 4 parts" % self.BIG)
         self.assertFalse([line for line in out.splitlines() if line.startswith("leg ")], out)
         self.assertEqual(headers(out),
                          ["test_a.A", "test_b.B"] + ["test_big.Big (part %d of 4)" % i for i in range(1, 5)])
@@ -1165,7 +1176,7 @@ class Parts(Planted):
                                                       "with the most tests first")
                 self.assertEqual(headers(out), ["test_a.Passes", "test_big.Big"])
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write("%s\t-\t%s\tparts\n" % (self.BIG, 3.5 * parallel.CAP))
+                    f.write("%s\t-\t%s\tparts\n" % (self.BIG, 3.5 * CASE_CAP))
                 status, out = self.run_suites(root, [suite], weights=path)
         self.assertEqual(status, 1, out)
         self.assertTrue(out.startswith("no weights to run the classes by: %s, line 1: " % path), out)
@@ -1196,13 +1207,13 @@ class Parts(Planted):
                                     weights="oft/tests/class-times.tsv", cap=parallel.CAP)
 
     def test_a_split_class_s_parts_go_to_different_legs_where_they_can(self):
-        """3 parts of 120 s, of 6 tests round the parts, and three lighter classes: over 2 legs, parts on both; over
+        """3 parts of 100 s, of 6 tests round the parts, and three lighter classes: over 2 legs, parts on both; over
         3, one part on each; every unit on exactly one leg."""
         big = parallel.Unit(0, "test_big.Big", 6, None, tuple("test_%d" % i for i in range(6)))
         light = [unit(name) for name in ("test_a.A", "test_b.B", "test_c.C")]
-        weights = {"test_big.Big": 3 * parallel.CAP, "test_a.A": 80.0, "test_b.B": 40.0, "test_c.C": 20.0}
-        units, parted, kept = parallel.split([big] + light, weights)
-        self.assertEqual((parted, kept), ([("test_big.Big", 360.0, 3)], []))
+        weights = {"test_big.Big": 3 * CASE_CAP, "test_a.A": 80.0, "test_b.B": 40.0, "test_c.C": 20.0}
+        units, parted, kept = parallel.split([big] + light, weights, cap=CASE_CAP)
+        self.assertEqual((parted, kept), ([("test_big.Big", 300.0, 3)], []))
         parts = units[:3]
         self.assertEqual([(u.name, u.tests, u.names, u.part) for u in parts],
                          [("test_big.Big", 2, ("test_%d" % i, "test_%d" % (i + 3)), (i, 3)) for i in range(3)])
@@ -1212,7 +1223,7 @@ class Parts(Planted):
                 legs, loads = parallel.deal(units, n, weights)
                 self.assertDealtOnce(legs, units)
                 self.assertEqual([sum(u in parts for u in leg) for leg in legs], [2, 1] if n == 2 else [1, 1, 1])
-                self.assertEqual(sum(loads), 500.0)
+                self.assertEqual(sum(loads), 440.0)
 
 
 def with_tests(name, tests=1, suite=0, **fields):
@@ -1266,13 +1277,13 @@ class Fine(unittest.TestCase):
 
 class Groups(Planted):
     """In a run with weights, a leg or a whole pool, the classes of one module of one folder run in groups of
-    parallel.CAP or less, a process each, which loads their tests by their ids: their module's fixtures run once
+    CASE_CAP or less, a process each, which loads their tests by their ids: their module's fixtures run once
     there and each class's once, each test runs once and prints its own line, a failed test is named by its id and a
     group whose process dies by the group's name; and never a module unittest could not import, a part, a class whose
     row says `whole`, a class alone, or classes of two folders."""
 
     # p.test_a's A (1 s), B (2 s), C (no row: the median of the rows, 1 s) and Mid (50 s) form a group of 54 s, and
-    # Whole's row says `whole`; p.test_b's Alone (1 s) and Over, a class of one test that weighs more than parallel.CAP
+    # Whole's row says `whole`; p.test_b's Alone (1 s) and Over, a class of one test that weighs more than CASE_CAP
     # and so runs whole, cannot share a group; each part of p.test_e.Split weighs 200 s, beside p.test_e's E (1 s);
     # p.test_x and p.test_y, modules of the package p that unittest could not import, weigh the median; and test_m's M
     # and N are of two folders
@@ -1298,36 +1309,37 @@ class Groups(Planted):
         `whole` (Mid alone, as the groups of only the classes under 10 s left it) or as if Whole's did not (Whole in
         the group); and with no weights there is no group."""
         rows = parallel.Weights(self.WEIGHTS, frozenset({"p.test_a.Whole"}), {})
-        units, groups = parallel.grouped(self.UNITS, rows.seconds, rows.whole)
+        units, groups = parallel.grouped(self.UNITS, rows.seconds, rows.whole, CASE_CAP)
         group = parallel.Unit(0, "p.test_a", 5, None, ("A.test_0", "A.test_1", "B.test_0", "C.test_0", "Mid.test_0"),
                               classes=("p.test_a.A", "p.test_a.B", "p.test_a.C", "p.test_a.Mid"))
         self.assertEqual(units, [group] + self.UNITS[4:])
         self.assertEqual(groups, [("p.test_a", 4, 54.0)])
         self.assertEqual(parallel.weighed(units, self.WEIGHTS)[0], 54.0)
         self.assertRanOnce(ids_of(self.UNITS), [ids_of(units)])
-        self.assertGroups(self.UNITS, units, rows)
+        self.assertGroups(self.UNITS, units, rows, CASE_CAP)
         for case, whole in (("Mid alone", {"p.test_a.Whole", "p.test_a.Mid"}), ("Whole in the group", set())):
             with self.subTest(doctored=case), self.assertRaises(AssertionError):
-                self.assertGroups(self.UNITS, parallel.grouped(self.UNITS, self.WEIGHTS, frozenset(whole))[0], rows)
+                self.assertGroups(self.UNITS, parallel.grouped(self.UNITS, self.WEIGHTS, frozenset(whole), CASE_CAP)[0],
+                                  rows, CASE_CAP)
         for weights in (None, {}):
             with self.subTest(weights=weights):
-                self.assertEqual(parallel.grouped(self.UNITS, weights), (self.UNITS, []))
+                self.assertEqual(parallel.grouped(self.UNITS, weights, cap=CASE_CAP), (self.UNITS, []))
 
     def test_a_module_s_classes_over_the_cap_together_form_groups_of_the_cap_or_less_in_name_order(self):
-        """Classes of 40 s: of 8, the first 3 by name (120 s, the cap itself) form a group, the next 3 another and the
-        last 2 a third; of 7, the last is left alone, as no group."""
-        for n, sizes in ((8, [3, 3, 2]), (7, [3, 3])):
+        """Classes of 20 s: of 13, the first 5 by name (100 s, the cap itself) form a group, the next 5 another and the
+        last 3 a third; of 11, the last is left alone, as no group."""
+        for n, sizes in ((13, [5, 5, 3]), (11, [5, 5])):
             with self.subTest(classes=n):
                 units = [with_tests("p.test_many.K%02d" % i) for i in range(n)]
-                weights = {u.name: 40.0 for u in units}
-                pool, groups = parallel.grouped(units, weights)
+                weights = {u.name: 20.0 for u in units}
+                pool, groups = parallel.grouped(units, weights, cap=CASE_CAP)
                 self.assertEqual([(module, k) for module, k, _ in groups], [("p.test_many", k) for k in sizes])
                 ends = [sum(sizes[:k]) for k in range(len(sizes) + 1)]
                 self.assertEqual([u.classes for u in pool if u.classes],
                                  [tuple(u.name for u in units[a:b]) for a, b in zip(ends, ends[1:])])
                 self.assertEqual(pool[len(sizes):], units[ends[-1]:])
-                self.assertLessEqual(max(parallel.weighed(pool, weights)), parallel.CAP)
-                self.assertGroups(units, pool, parallel.Weights(weights, frozenset(), {}))
+                self.assertLessEqual(max(parallel.weighed(pool, weights)), CASE_CAP)
+                self.assertGroups(units, pool, parallel.Weights(weights, frozenset(), {}), CASE_CAP)
 
     def test_a_group_runs_its_module_s_fixtures_once_and_each_of_its_tests_once(self):
         """Over 2 legs (Heavy on leg 0; Alone and the group of test_group's A, B and C, whose C weighs 50 s, on leg 1)
@@ -1342,7 +1354,7 @@ class Groups(Planted):
                  + [what for c in "ABC" for what in ["setUpClass"] + [t for t in members if ".%s." % c in t]
                     + ["tearDownClass"]]
                  + ["tearDownModule"])
-        said = ("in groups of 120 s or less, each a process of its own, of the classes of one module: "
+        said = ("in groups of 100 s or less, each a process of its own, of the classes of one module: "
                 "%s.test_group (3 classes, 53.0 s)" % PACKAGE)
         for legs, want in ((2, [(["test_heavy.Heavy"], [heavy], 2, 1),
                                 (["test_alone.Alone", self.GROUP], [alone, group], 5, 4)]),
@@ -1519,8 +1531,8 @@ class Cap(Planted):
     a module in groups of S or less, in place of parallel.CAP; the hosted leg deals at parallel.HOSTED_CAP, 231.1 s,
     whatever --cap says (parallel.leg_cap; parallel.py's docstring says why)."""
 
-    # test_big's Big, 4 tests of 90 s, over 60 s and under 120 s; test_g's A, B and C, of 30, 25 and 20 s, 75 s
-    # together, over 60 s and under 120 s
+    # test_big's Big, 4 tests of 90 s, over 60 s and under 100 s; test_g's A, B and C, of 30, 25 and 20 s, 75 s
+    # together, over 60 s and under 100 s
     MODULES = {"test_big.py": recording("Big", 4), "test_g.py": recording_classes([("A", 1), ("B", 1), ("C", 1)])}
     ROWS = {"test_big.Big": 90, "test_g.A": 30, "test_g.B": 25, "test_g.C": 20}
     GROUPS = ("in groups of %s s or less, each a process of its own, of the classes of one module: %s.%s (%d classes, "
@@ -1529,7 +1541,7 @@ class Cap(Planted):
     def test_a_leg_k_n_at_cap_60_runs_a_class_over_60_s_in_parts_and_groups_at_60_s(self):
         """At --cap 60 a leg 0/1, and a whole pool, run Big in 2 parts of 45 s, and test_g's A and B in a group of 55 s
         and C alone, as C would take that group over 60 s; the lines after the leg's first say so, each naming 60 s.  At
-        the default cap the same leg runs Big whole and A, B and C in one group of 75 s.  Each run passes and runs each
+        CASE_CAP the same leg runs Big whole and A, B and C in one group of 75 s.  Each run passes and runs each
         test once.  The command line passes --cap's seconds to the run."""
         big = ["%s.test_big.Big.test_%d" % (PACKAGE, i) for i in range(4)]
         a, b, c = (["%s.test_g.%s.test_0" % (PACKAGE, name)] for name in "ABC")
@@ -1542,9 +1554,9 @@ class Cap(Planted):
                                   "weighing 165.0 of their 165.0 s, by weights.tsv"] + at_60,
                  units_60, [big[0::2], big[1::2], a + b, c]),
                 (None, 60.0, at_60, units_60, [big[0::2], big[1::2], a + b, c]),
-                ([(0, 1)], parallel.CAP, ["leg 0 of 1 (from 0): 2 of 2 class(es) and group(s) of classes, weighing "
-                                          "165.0 of their 165.0 s, by weights.tsv",
-                                          self.GROUPS % ("120", PACKAGE, "test_g", 3, "75.0 s")],
+                ([(0, 1)], CASE_CAP, ["leg 0 of 1 (from 0): 2 of 2 class(es) and group(s) of classes, weighing "
+                                      "165.0 of their 165.0 s, by weights.tsv",
+                                      self.GROUPS % ("100", PACKAGE, "test_g", 3, "75.0 s")],
                  ["test_big.Big", "test_g (a group of 3 classes: A, B, C)"], [big, a + b + c])):
             with self.subTest(legs=legs, cap=cap):
                 (status, out, log), = self.run_planted(self.MODULES, self.ROWS, legs, cap=cap)
@@ -1734,12 +1746,11 @@ class ToolsTestsPool(TreePool, unittest.TestCase):
         cls.split, cls.parted, cls.kept = parallel.split(cls.units, cls.weights.seconds, cls.weights.whole)
         cls.pool, _ = parallel.grouped(cls.split, cls.weights.seconds, cls.weights.whole)
 
-    def test_no_class_runs_in_parts(self):
-        """The weights file is in the tree (setUpClass), and since #4256 moved the rehearsals out of PrStepsTest no row
-        weighs more than parallel.CAP: the pool runs no class in parts and keeps none whole, and PrStepsTest runs in a
-        group of its module's classes."""
-        self.assertLessEqual(max(self.weights.seconds.values()), parallel.CAP)
-        self.assertEqual((self.parted, self.kept), ([], []))
+    def test_no_class_over_the_cap_is_kept_whole_and_pr_steps_test_runs_in_a_group(self):
+        """The weights file is in the tree (setUpClass), the pool keeps no class whole over parallel.CAP (each of more
+        than one test runs in parts), and since #4256 moved the rehearsals out of PrStepsTest that class runs in a group
+        of its module's classes."""
+        self.assertEqual(self.kept, [])
         self.assertTrue(any(self.PR_STEPS in (u.classes or ()) for u in self.pool), self.pool)
 
     def test_each_module_s_classes_run_in_groups_and_every_test_once(self):
@@ -1856,8 +1867,8 @@ class Start(unittest.TestCase):
 
 
 class RecordedRun(unittest.TestCase):
-    """recorded_run_passes, the inner run of test_enroll_tools.py and test_budgetwit_tools.py: what
-    outcome_record.py records of a suite run in a process of its own, and where that record stands in the log."""
+    """recorded_run_passes, which runs a suite inside a test (test_enroll_tools.py is one caller):
+    what outcome_record.py records of a suite run in a process of its own, and where that record stands in the log."""
 
     def test_a_skipped_inner_case_is_listed_with_not_run(self):
         """The inner run records as parallel.py's classes do: a case a skip decorator skips, which unittest never

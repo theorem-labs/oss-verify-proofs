@@ -19,9 +19,9 @@ from oft import (check, claims, facts, fetch, generate, layout, names, paths, po
 from oft.tests import test_classifier_images as ci
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, HERE, NEW_NAMESPACE, OWN, OWN_YAML,
                                PROGRAM_DIR, PROGRAM_FACT, PROGRAM_HARNESS, PROGRAM_MODEL, PROGRAM_MODEL_FILES,
-                               PROGRAM_SHAPE, PROGRAM_SHAPE_FILES, PUB_YAML, REPO, SIB, assert_rocq_bound, edit, git,
-                               git_repo, load_whole, name_harness_model, name_project_model, program_tree, pub_fixture,
-                               put_program_fact, recipe_built_zlib, rename_namespace, tree)
+                               PROGRAM_SHAPE, PROGRAM_SHAPE_FILES, PUB_YAML, REPO, SIB, assert_rocq_bound, edit,
+                               errors, git, git_repo, load_whole, name_harness_model, name_project_model,
+                               program_tree, pub_fixture, put_program_fact, recipe_built_zlib, rename_namespace, tree)
 from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, OWN_COMMIT, Tools, make_release, name_own_model,
                                         run as run_oft)
 from oft.tests.test_layout import old_layout_tree
@@ -1447,9 +1447,9 @@ class Fingerprints(unittest.TestCase):
                 self.assertEqual({k: v for k, v in after.items() if k not in self.TOY_UNTIL},
                                  {k: v for k, v in before.items() if k not in self.TOY_UNTIL})
 
-    # Each statement's fingerprint as main's tools at #4002's merge give it (`git archive` of that merge's tools, run
-    # on 2026-11-28 over the fixture tree helpers.tree() writes, with test_classifier_images.with_images): one of each
-    # kind of main.  A withheld statement has none.
+    # Each statement's fingerprint as main's tools before the whole-program change give it (`git archive` of main's
+    # tools, run on 2026-11-28 over the fixture tree helpers.tree() writes, with test_classifier_images.with_images):
+    # one of each kind of main.  A withheld statement has none.
     GOLDEN = {
         "json/fuzzer-parse_bjdata/asan_agrees": "b8ba449c10cb82d872d90c541456110d3536dad4ebdee6f6b813426186eb0386",
         "json/fuzzer-parse_bjdata/plain_halts": "6b34a3e6ee550fdd7443eddd336c7ccddeb25681bab7cd06b816725d80f8cca5",
@@ -2513,6 +2513,20 @@ STDIN_SET = re.compile(r'git -C base sparse-checkout set --no-cone --stdin <<< "
 _WHOLE = "whole directories in cone mode, so each proof library is in the checkout whole or not at all"
 _FOLDERS = ("whole folders in or out, none inside a proof library, so each proof library is in the checkout whole or "
             "not at all")
+# The tools prologue (dev/stream/bin/ossv_tools_bootstrap.py, THE PROLOGUE), which each entry program of the submission
+# tools starts with, prints the command that makes a new main clone when a copy has no bootstrap beside it, and makes
+# no checkout: in the Python form the line of the command that names its set; in the shell form its printf, which
+# partial_checkouts reads as one line, or, in the shell form that the bootstrap's docstring shows, the line that ends
+# with the set.
+PROLOGUE_CLONE_LINE = '\'"$d" sparse-checkout set dev/evals/paired-run dev/stream tools/enroll tools/oft tools/publish, and \''
+PROLOGUE_SHELL_CLONE_END = '"$d" && git -C "$d" sparse-checkout set \' \\'
+PROLOGUE_REFUSAL = "so it is no copy of the tools and creates nothing"
+
+
+def prologue_line(text):
+    return text == PROLOGUE_CLONE_LINE or text.endswith(PROLOGUE_SHELL_CLONE_END) or PROLOGUE_REFUSAL in text
+
+
 # Each line that partial_checkouts finds and cannot read, by (file, the line with its indent removed): a partial
 # checkout whose patterns it cannot read, or a line that names one in another way; and why it makes no tree that keeps
 # a proof library's lib/dune without its other sources.  A new such line, or a changed one, fails InstanceList until a
@@ -2520,17 +2534,17 @@ _FOLDERS = ("whole folders in or out, none inside a proof library, so each proof
 UNREAD = {
     (".github/workflows/pr.yml",
      "${{ matrix.leg != 'hosted' && needs.plan.outputs.checkout_enroll_publish_tests || '/*' }}\n"
-     "!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/"):
+     "/dev/stream/submission-tools.txt\n!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/"):
         "enroll_publish_tests: either sparse set is followed by both whole-library exclusions, so no lib/dune remains",
     (".github/scripts/pr/unread-tables-touched.sh", 'git -C head sparse-checkout add "${dirs[@]}"'):
         "the touched step of pr.yml's unread_tables job (#3566): the folders /projects/<p>/<h>/ of the fuzz targets "
         "the change touches, added to the job's non-cone set /dev/stream/: " + _FOLDERS,
     (".github/workflows/pr.yml", 'git -C base sparse-checkout set --no-cone "${paths[@]}"'):
-        "the release_window job's DRIFT_PATHS (/tools/ /theories/ /toolchain/ /tests/ /dune-project /release.yaml "
-        ".gitattributes), which platform_drift reads: no file of a proof library",
+        "the release_window job's DRIFT_PATHS (/tools/ /theories/ /common/ /toolchain/ /tests/ /dune-project "
+        "/release.yaml .gitattributes), which platform_drift reads: no file of a fuzz target's proof library",
     (".github/workflows/pr.yml", 'git -C head sparse-checkout set --no-cone "${paths[@]}"'):
-        "the release_window job's DRIFT_PATHS (/tools/ /theories/ /toolchain/ /tests/ /dune-project /release.yaml "
-        ".gitattributes), which platform_drift reads: no file of a proof library",
+        "the release_window job's DRIFT_PATHS (/tools/ /theories/ /common/ /toolchain/ /tests/ /dune-project "
+        "/release.yaml .gitattributes), which platform_drift reads: no file of a fuzz target's proof library",
     (".github/workflows/publish-gate.yml", "${{ inputs.platform && '/tools/publish/' || '' }}"):
         "lint-base's and lint-own's checkout of work/ (OSSV-1072), which keep the whole cut: on the platform route "
         "/tools/publish/ alone in non-cone mode, and the step right after it, s-copy whole, fetches every other blob "
@@ -2567,6 +2581,16 @@ UNREAD = {
         "names, with no lib/dune, so no library",
     (".github/workflows/publish.yml", "${{ needs.cut.result != 'success' && 'tools/publish' || '' }}"):
         "tools/publish in cone mode, or no sparse checkout: no library, or each one whole",
+    ("dev/stream/bin/ossv-gittree",
+     'g sparse-checkout set --cone --sparse-index -- "${folders[@]}" && g checkout -q --detach "$commit"'):
+        "a Git tree of a role's workspace, for the blocks of dev/stream/docs/remote-build.md, which name theories, "
+        "common, tools/oft and the unit's own folder: " + _WHOLE,
+    ("dev/stream/bin/ossv-gittree",
+     '{ [ ${#add[@]} -eq 0 ] || g sparse-checkout add -- "${add[@]}"; } && g checkout -q --detach "$commit" ||'):
+        "the same tree, which takes the folders of a later block: " + _WHOLE,
+    ("dev/stream/bin/ossv-gittree",
+     'rm -f -- "$t/.git/index.lock" "$t/.git/HEAD.lock" "$t/.git/info/sparse-checkout.lock" &&'):
+        "the locks that a killed run of the same script left, which it removes: no checkout",
     ("dev/stream/bin/ossv-measure-clone", 'git "${cred[@]}" sparse-checkout add "proofs/$t1" checker-image vendor'):
         "added to the cone of `git clone --sparse`: " + _WHOLE,
     ("dev/stream/bin/ossv-measure-clone", 'git "${cred[@]}" sparse-checkout add "proofs/$t2"'):
@@ -2579,14 +2603,24 @@ UNREAD = {
     ("dev/stream/bin/ossv-queue-check", '`info/sparse-checkout`, and each checkout of `base/` applies it with'):
         "docstring text, which makes no checkout: it names the base worktree's pattern /tools/, no file of a proof "
         "library",
-    ("dev/stream/bin/ossv-queue-check",
+    ("dev/stream/bin/ossv_queue_check_body.py",
      'patterns = Path(path, git(path, "rev-parse", "--git-path", "info/sparse-checkout", what="the sparse checkout"))'):
         "the base worktree's own sparse-checkout file, which worktree() fills with the one pattern /tools/ (each "
         "caller gives sparse=\"tools\"): no file of a proof library",
-    ("dev/stream/bin/ossv-queue-check",
+    ("dev/stream/bin/ossv_queue_check_body.py",
      'f\'      https://github.com/{REPO} "$d" && git -C "$d" sparse-checkout set {stream} {oft}\\n\''):
         "a command line that --help prints, which makes no checkout here; the clone it names takes dev/stream and "
         "tools/oft in cone mode: no file of a proof library",
+    ("dev/stream/bin/ossv_tools_decision.py",
+     'f\'https://github.com/{TOOLS_REPO} "$d" && git -C "$d" sparse-checkout set \''):
+        "TOOLS_CLONE, the command a refusal of the tools decision prints, which makes no checkout here; the clone it "
+        "names takes, in cone mode, each directory that holds a member of the submission-tool set, on the next line: no "
+        "file of a proof library",
+    ("dev/stream/bin/ossv_tools_bootstrap.py",
+     'f\'https://github.com/{TOOLS_REPO} "$d" && git -C "$d" sparse-checkout set \''):
+        "TOOLS_CLONE, the command a refusal of the tools bootstrap prints, the decision module's word for word, which "
+        "makes no checkout here; the clone it names takes, in cone mode, each directory that holds a member of the "
+        "submission-tool set, on the next line: no file of a proof library",
     ("dev/stream/bin/ossv-wt-add",
      '${sparse_lock[@]+"${sparse_lock[@]}"} git -C "$destination" sparse-checkout set --cone -- "${sparse[@]}"'):
         "top-level directories, proofs/lib and the folders of the projects in the lane: " + _WHOLE,
@@ -2597,6 +2631,9 @@ UNREAD = {
         "the base's worktree of the name scan, in Python inside the step's script: SPARSE, the patterns of pr.yml's "
         "lint checkout without the proof libraries (lib/dune and Instances/ kept), which this test reads in pr.yml; "
         "test_workflow_verdicts' SparseCheckoutTest holds the two equal",
+    ("dev/stream/ci/name-scan.sh", 'git -C "$s/head" sparse-checkout set --no-cone --stdin < "$s/sparse"'):
+        "the guide's name scan uses the same lint-binscan.sh SPARSE patterns for the head that the step uses for the "
+        "base: lib/dune and lib/Instances/ stay, and the lint checkout's patterns are checked in pr.yml",
     ("tools/oft/ci/pr-steps.sh",
      "printf '/*\\n!/proofs/*/*/lib/\\n!/projects/*/*/proofs/lib/\\n' > \"$checkout/.git/info/sparse-checkout\""):
         "release-check.yml's plan set (test_workflow_verdicts holds them equal): no library, dune included",
@@ -3015,7 +3052,8 @@ class InstanceList(unittest.TestCase):
         layouts, and never applied to this repository's own index.  A value that holds two path parts (in the cb
         scripts, `$u` is `P/H`) reads as one `*`, which matches one part."""
         checkouts, unread = partial_checkouts()
-        self.assertEqual(["%s: %s" % (where, text) for where, rel, text in unread if (rel, text) not in UNREAD], [],
+        self.assertEqual(["%s: %s" % (where, text) for where, rel, text in unread
+                          if (rel, text) not in UNREAD and not prologue_line(text)], [],
                          "partial checkouts whose patterns this test cannot read: give each one literal patterns, or "
                          "add it to UNREAD with the reason that it keeps no proof library without its sources")
         found = {(rel, text) for _where, rel, text in unread}
@@ -4147,8 +4185,10 @@ class DuneProject(unittest.TestCase):
     def test_every_statements_package_has_a_proofs_package(self):
         with tree() as t:
             text = t.read("dune-project")
+            # the meta package, the core's and the shared proof library's are no project's
             names_ = [n for n in self.packages(text)
-                      if n not in ("rocq-oss-fuzz-theorems", "rocq-oss-fuzz-theorems-core")
+                      if n not in ("rocq-oss-fuzz-theorems", "rocq-oss-fuzz-theorems-core",
+                                   "rocq-oss-fuzz-theorems-common")
                       and not n.endswith("-proofs")]
             self.assertTrue(names_)
             stanzas = {}
@@ -4180,6 +4220,207 @@ class DuneProject(unittest.TestCase):
                 edit(t, "release.yaml", lambda y: y["rocq"].update(version=version))
                 self.assertEqual(t.generate(), 0, t.last_output)
                 assert_rocq_bound(self, t, low, high)
+
+    @staticmethod
+    def stanzas(text):
+        return {re.search(r"\(name ([^\s()]+)\)", b).group(1): b for b in text.split("\n\n")
+                if re.search(r"\(name rocq-[^\s()]+\)", b)}
+
+    COMMON = "rocq-oss-fuzz-theorems-common"
+    HEADER = "; Per available project one package for its statements and one for its proofs, the\n; %s.\n"
+
+    def test_the_shared_proof_library_has_its_own_package_that_only_an_opted_in_project_depends_on(self):
+        """common/dune names the package rocq-<stem>-common, which dune refuses unless dune-project
+        declares it, so dune-project declares it, and its header names the library, while common/ holds a .v file
+        (facts.Tree.has_common), as common/dune is rendered; it depends on the core (allow_empty, as every package
+        here).  Before the library's first file, and after its last, dune-project is byte for byte the text it was
+        before the library, the marker of a fuzz target notwithstanding.  A project's proofs package depends on it
+        only while the library has a file and one of the project's fuzz targets opts in (layout.COMMON_MARKER); no
+        statements package does, and no other project's proofs package."""
+        with tree() as t:
+            text = t.read("dune-project")
+            before = self.stanzas(text)
+            self.assertNotIn(self.COMMON, text)
+            self.assertIn(self.HEADER % "core and a meta package", text)
+            self.assertTrue([n for n in before if n.endswith("-proofs")])
+            # the marker alone, with no library: nothing changes
+            t.write("proofs/zlib/checksum_fuzzer/uses-common", "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read("dune-project"), text)
+            os.remove(t.path("proofs/zlib/checksum_fuzzer/uses-common"))
+            # the library's first file: its stanza after the core's, and the header names it
+            t.write("common/Tiny.v", "Definition tiny := 0.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            library_text = t.read("dune-project")
+            library = self.stanzas(library_text)
+            self.assertIn(self.HEADER % "core, the shared proof library and a meta package", library_text)
+            self.assertEqual(library[self.COMMON],
+                             "(package\n (name %s)\n (synopsis \"The shared proof library of oss-fuzz-theorems, in "
+                             "Rocq\")\n (license MIT)\n (depends rocq-oss-fuzz-theorems-core)\n (allow_empty))"
+                             % self.COMMON)
+            self.assertEqual(list(library), [list(before)[0], self.COMMON] + list(before)[1:])
+            self.assertEqual({n: b for n, b in library.items() if n != self.COMMON}, before)
+            # the text is the old one with the header line and the stanza, a blank line on each side
+            self.assertEqual(library_text.replace("\n\n" + library[self.COMMON], "").replace(
+                "core, the shared proof library and a meta package", "core and a meta package"), text)
+            # a marker: the depend of its project's proofs package alone
+            t.write("proofs/zlib/checksum_fuzzer/uses-common", "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            after = self.stanzas(t.read("dune-project"))
+            self.assertIn("(depends rocq-oss-fuzz-theorems-core %s)" % self.COMMON,
+                          after["rocq-oss-fuzz-theorems-zlib-proofs"])
+            for n in after:
+                with self.subTest(package=n):
+                    self.assertEqual(self.COMMON in after[n],
+                                     n in (self.COMMON, "rocq-oss-fuzz-theorems-zlib-proofs"), after[n])
+            self.assertEqual({n: b for n, b in after.items() if n != "rocq-oss-fuzz-theorems-zlib-proofs"},
+                             {n: b for n, b in library.items() if n != "rocq-oss-fuzz-theorems-zlib-proofs"})
+            os.remove(t.path("proofs/zlib/checksum_fuzzer/uses-common"))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read("dune-project"), library_text)
+            # the library's last file gone (and its stale common/dune with it): the text before the library
+            os.remove(t.path("common/Tiny.v"))
+            os.remove(t.path("common/dune"))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read("dune-project"), text)
+
+
+class SharedProofLibrary(unittest.TestCase):
+    """common/ (layout.COMMON_DIR), the theory <namespace>.Common: oft generate renders common/dune, and
+    the proof theories and the proof library of a fuzz target that opts in (layout.COMMON_MARKER) depend on the
+    theory; no other theory does, a statement's never."""
+
+    COMMON_DUNE = ("; generated by oft generate; do not edit.\n"
+                   "; The shared proof library: every .v file below, at any depth.  The proofs of a fuzz target whose "
+                   "proofs\n; folder holds a file uses-common may use it; no statement does.  It has a package of its "
+                   "own.  This file is\n; written while common/ holds a .v file.\n"
+                   "(include_subdirs qualified)\n(rocq.theory\n (name OSSVerify.Common)\n"
+                   " (package rocq-oss-verify-common)\n"
+                   " (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2))\n")
+
+    def test_common_dune_is_rendered_with_the_tree_s_names(self):
+        self.assertEqual(generate.common_dune("OSSVerify", "oss-verify"), self.COMMON_DUNE)
+        with tree() as t:
+            t.write("common/A/Deep.v", "Definition deep := 0.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            tr = facts.load(t.root)
+            self.assertEqual(generate.render_all(tr)["common/dune"], generate.common_dune(tr.namespace, tr.opam_stem))
+            self.assertEqual(t.read("common/dune"), generate.common_dune(tr.namespace, tr.opam_stem))
+            self.assertIn("(name %s.Common)" % tr.namespace, t.read("common/dune"))
+        self.assertEqual(names.rocq_common("X.Y"), "X.Y.Common")
+
+    def test_common_dune_is_rendered_only_while_common_holds_a_v_file(self):
+        """The two-step merge: the tools that know common/ merge with no file of it, so their tree has no
+        common/dune (and dune-project no stanza of its package, DuneProject); the first .v file, at any depth, brings
+        both, and a common/dune with no .v file left is stale, as any generated file the facts no longer produce."""
+        with tree() as t:
+            self.assertFalse(os.path.lexists(t.path("common")))
+            self.assertFalse(facts.load(t.root).has_common())
+            self.assertNotIn("common/dune", generate.render_all(facts.load(t.root)))
+            self.assertEqual(t.generate(check=True), 0, t.last_output)
+            # a folder with no .v file, or a file whose name only holds .v, is no library
+            t.write("common/notes.txt", "x\n")
+            t.write("common/A/x.vo", "x\n")
+            self.assertFalse(facts.load(t.root).has_common())
+            self.assertEqual(t.generate(check=True), 0, t.last_output)
+            t.write("common/A/B/Deep.v", "Definition deep := 0.\n")
+            self.assertTrue(facts.load(t.root).has_common())
+            self.assertEqual(t.generate(check=True), 1, t.last_output)
+            self.assertIn("common/dune: missing", t.last_output)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.generate(check=True), 0, t.last_output)
+            os.remove(t.path("common/A/B/Deep.v"))
+            self.assertEqual(t.generate(check=True), 1, t.last_output)
+            self.assertIn("common/dune: generated file that the facts no longer produce; remove it", t.last_output)
+
+    def test_a_symbolic_link_is_no_library(self):
+        """common/ as a link to a folder of .v files, or a .v file only under a linked folder, renders nothing of the
+        library (oft check refuses a link there, check._guard_common)."""
+        with tree() as t:
+            t.write("elsewhere/Lemmas.v", "Definition one := 1.\n")
+            os.symlink("elsewhere", t.path("common"))
+            self.assertFalse(facts.load(t.root).has_common())
+            os.remove(t.path("common"))
+            os.makedirs(t.path("common"))
+            os.symlink("../elsewhere", t.path("common", "linked"))
+            self.assertFalse(facts.load(t.root).has_common())
+
+    DUNE_FILES = ("projects/zlib/checksum_fuzzer/dune", "proofs/zlib/checksum_fuzzer/lib/dune",
+                  "proofs/zlib/checksum_fuzzer/plain_halts/dune")
+
+    def _proofs(self, t):
+        """A proof library and one proof for zlib/checksum_fuzzer, in the old layout, as the fixture holds it."""
+        t.write("proofs/zlib/checksum_fuzzer/lib/A.v", "Definition a := 0.\n")
+        st = next(s for s in facts.load(t.root).statements() if s.id == "zlib/checksum_fuzzer/plain_halts")
+        t.put_yaml("proofs/zlib/checksum_fuzzer/plain_halts/proof.yaml", {
+            "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
+        t.write("proofs/zlib/checksum_fuzzer/plain_halts/Proof.v",
+                "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n")
+
+    def _theories(self, t):
+        return {rel: re.search(r"\(theories ([^()]*)\)", t.read(rel)).group(1).split() for rel in self.DUNE_FILES}
+
+    def test_a_proof_and_a_proof_library_that_opt_in_depend_on_it_and_a_statement_does_not(self):
+        with tree() as t:
+            self._proofs(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            before = {rel: t.read(rel) for rel in self.DUNE_FILES}
+            ns = facts.load(t.root).namespace
+            common = names.rocq_common(ns)
+            for rel, deps in self._theories(t).items():
+                with self.subTest(rel=rel, marker=False):
+                    self.assertNotIn(common, deps)
+            t.write("proofs/zlib/checksum_fuzzer/uses-common", "")
+            self.assertTrue(facts.load(t.root).uses_common("zlib/checksum_fuzzer"))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            theories = self._theories(t)
+            self.assertEqual(t.read(self.DUNE_FILES[0]), before[self.DUNE_FILES[0]])
+            for rel in self.DUNE_FILES[1:]:
+                with self.subTest(rel=rel, marker=True):
+                    self.assertIn(common, theories[rel])
+                    # after the core and Ltac2, before the harness's theory
+                    self.assertLess(theories[rel].index("Ltac2"), theories[rel].index(common))
+                    # the one change: the theory, listed
+                    self.assertEqual(t.read(rel).replace(" " + common, ""), before[rel])
+            # what check.py and check-units.sh render (the keyword says it) is oft generate's
+            self.assertEqual(generate.proof_lib_dune(ns, facts.load(t.root).opam_stem, "zlib", "checksum_fuzzer",
+                                                     common=True), t.read(self.DUNE_FILES[1]))
+            self.assertEqual(generate.proof_lib_dune(ns, facts.load(t.root).opam_stem, "zlib", "checksum_fuzzer"),
+                             before[self.DUNE_FILES[1]])
+        self.assertEqual(generate.theory_deps(ns), "Stdlib stdpp ReadFile Flocq LinuxProcessSemantics %s.Core" % ns)
+        self.assertEqual(generate.theory_deps(ns, proof=True), generate.theory_deps(ns) + " Ltac2")
+        self.assertEqual(generate.theory_deps(ns, proof=True, common=True), generate.theory_deps(ns) + " Ltac2 " + common)
+        self.assertEqual(generate.theory_deps(ns, common=True), generate.theory_deps(ns))
+        # a whole program's library that names a dependency and opts in lists the theory of each
+        self.assertEqual(generate.theory_deps(ns, proof=True, deps=("dev/gateway-model",), common=True),
+                         generate.theory_deps(ns) + " GatewayModel Ltac2 " + common)
+
+    def test_a_marker_in_one_fuzz_target_lists_it_for_that_one_alone(self):
+        """A sibling of the same project, and another project, keep their dune files byte for byte."""
+        with tree() as t:
+            self._proofs(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            before = {rel: t.read(rel) for rel in t.files() if rel.endswith("/dune") or rel.endswith("/dune-file")}
+            t.write("proofs/zlib/checksum_fuzzer/uses-common", "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            after = {rel: t.read(rel) for rel in before}
+        self.assertEqual(sorted(rel for rel in before if before[rel] != after[rel]), list(self.DUNE_FILES[1:]))
+
+    def test_a_project_may_not_be_called_common(self):
+        """Its statements package would be rocq-<stem>-common, the shared proof library's
+        (names.RESERVED_PROJECT_NAMES)."""
+        with tree() as t:
+            y = t.yaml("projects/abseil-py/project.yaml")
+            y["project"] = "common"
+            if "oss_fuzz" in y:
+                y["oss_fuzz"]["path"] = "projects/common"
+            t.put_yaml("projects/common/project.yaml", y)
+            found = errors(t)
+        self.assertEqual([e for e in found if "reserved name" in e],
+                         ["projects/common/project.yaml: 'common' is a reserved name: its opam package would be the "
+                          "shared proof library's, rocq-oss-fuzz-theorems-common"])
+
+
 # The barrier: generated in each per-project proofs and counterexamples folder, byte for byte the text
 # measured in the checker image (dune 3.23, Rocq 9.2) on the ported ossv/recipes tree.
 BARRIER = ("; generated by oft generate; do not edit.\n"

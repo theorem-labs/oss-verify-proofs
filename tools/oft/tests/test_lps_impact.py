@@ -814,6 +814,7 @@ class Flags(unittest.TestCase):
         from oft import __main__ as entry
         got = {}
         with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", d], check=True, capture_output=True)
             with mock.patch.object(lps_impact, "run", lambda *a, **kw: got.update(kw) or 0):
                 rc = entry.main(["--root", d, "lps-impact", "--commit", "c", "--checker-image", "i",
                                  "--shard", "2/3", "--jobs", "3", "--out", os.path.join(d, "out")])
@@ -821,6 +822,29 @@ class Flags(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(got["shard_spec"], (2, 3))
         self.assertEqual(got["jobs"], 3)
+
+
+    def test_the_git_only_commands_refuse_only_in_a_jj_only_workspace(self):
+        from oft import __main__ as entry
+
+        for markers in ((), (".jj",), (".git", ".jj")):
+            with tempfile.TemporaryDirectory() as root:
+                for marker in markers:
+                    os.mkdir(os.path.join(root, marker))
+                for command, args in (
+                    ("release-tree", []),
+                    ("lps-impact", ["--commit", "c", "--checker-image", "i", "--out", os.path.join(root, "out")]),
+                ):
+                    with self.subTest(markers=markers, command=command), \
+                            contextlib.redirect_stderr(io.StringIO()) as error, \
+                            mock.patch("oft.release_tree.run", return_value=0) as release, \
+                            mock.patch("oft.lps_impact.run", return_value=0) as impact:
+                        refused = markers == (".jj",)
+                        self.assertEqual(entry.main(["--root", root, command, *args]), int(refused))
+                        self.assertEqual(release.call_count, int(command == "release-tree" and not refused))
+                        self.assertEqual(impact.call_count, int(command == "lps-impact" and not refused))
+                        self.assertEqual(error.getvalue(), "oft %s: run this in a git checkout\n" % command
+                                         if refused else "")
 
 
 class Checker(unittest.TestCase):

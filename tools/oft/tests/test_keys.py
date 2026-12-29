@@ -263,6 +263,202 @@ class Keys(PreparedTrees, unittest.TestCase):
             wanted = set(keys.wanted(facts.load(t.root)))
             self.assertLessEqual({(UNIT, "build"), (UNIT, "findings"), (CX_UNIT, "counterexamples")}, wanted)
 
+    def test_the_version_names_the_formula_of_the_key(self):
+        """Each raise of it changed what a key reads or how it is computed, so that no key of an earlier formula
+        equals one of this one: 2 for the first step of the layout move (a component is the entries of a folder and
+        the attributes of its files by their paths in it), 3 for the dune files of the build path (the lead's ruling
+        of 2026-10-30), 4 for the licence evidence a proofs component leaves out (the lead's ruling of
+        2026-11-05, unitpaths.PROOFS_DROP), 5 for the index of the record's evidence directory, which no check opens,
+        which a licence-only change rewrites where a script writes it, and which that drop now names too, 6 for a
+        Statements.v keyed by its Rocq code (OSSV-537, R10), 7 for the shared proof library, the component `common`
+        of the build of a unit whose proofs opt in to it, and its package stanza in the dune-project component of a
+        project whose proofs package depends on it (OSSV-1031)."""
+        with self.repo_copy() as (t, head):
+            got = keys.keys(t.root, keys.wanted(facts.load(t.root)), head, head, head)
+            self.assertEqual({c["version"] for _k, c in got.values()}, {"7"})
+
+    def test_a_component_reads_only_a_path_its_commit_s_listing_covers(self):
+        """Attributes lists some paths of a commit once and serves every component from that listing: a path
+        outside it raises instead of reading as "-", which would give a tree that holds the file the key of one
+        that does not."""
+        with self.repo_copy() as (t, head):
+            at = keys.Attributes(t.root, head, ("projects",))
+            self.assertNotEqual(at.id("projects/%s" % UNIT), "-")
+            with self.assertRaisesRegex(ValueError, "^theories: no path of the listing"):
+                at.id("theories")
+
+    def test_a_test_repository_runs_no_background_git(self):
+        """git's automatic maintenance after a commit could write into .git/objects while tree() deletes it."""
+        with self.repo_copy() as (t, _first):
+            for key, value in (("maintenance.auto", "false"), ("gc.auto", "0")):
+                with self.subTest(key=key):
+                    self.assertEqual(git(t, "config", "--get", key), value)
+
+    def test_a_change_to_the_checker_changes_every_key(self):
+        """The checker is every file of tools/ a check job puts on PYTHONPATH, with its checkout attributes."""
+        changes = {"tools/oft/check.py": ("tools/oft/check.py", "check, changed\n"),
+                   "a module beside oft/": ("tools/sitecustomize.py", "import os\n"),
+                   "an attribute of a checker file": (".gitattributes",
+                                                      "* text=auto eol=lf\ntools/oft/check.py -text\n"),
+                   # oft check renders a statement folder's dune file and a proof library's with these templates
+                   "the statement dune template": ("tools/oft/templates/harness-dune.tmpl", "@@ file\n"),
+                   "the proof dune template": ("tools/oft/templates/proof-dune.tmpl", "@@ file\n")}
+        for name, (path, text) in changes.items():
+            with self.subTest(change=name), self.repo_copy() as (t, first):
+                t.write(path, text)
+                second = commit(t)
+                before, after = all_keys(t, first), all_keys(t, second)
+                self.assertEqual(changed(before, after), sorted(before))
+
+    def test_a_proof_changes_the_build_of_its_unit_alone(self):
+        with self.repo_copy() as (t, first):
+            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
+            second = commit(t)
+            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [(UNIT, "build")])
+
+    def test_a_file_under_proofs_lib_changes_no_key(self):
+        """proofs/lib/ has no place in either layout (no row admits a file there, and oft port-layout refuses one),
+        and no build reads it: no proof's dune file names a theory there."""
+        with self.repo_copy() as (t, first):
+            t.write("proofs/lib/Common.v", "Definition zero := 0.\n")
+            self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
+
+    def test_dune_project_changes_the_builds_whose_bytes_of_it_change(self):
+        """dune-project is the one file of a build path that dune_path_files leaves out: dune_project keys every
+        byte of it a build reads, so a comment or another project's stanzas re-check no build, a project's own
+        stanza re-checks that project's builds, and a form every build reads re-checks them all."""
+        with self.repo_copy() as (t, first):
+            before, before_comps = all_keys(t, first), all_comps(t, first)
+            builds = sorted(up for up in before if up[1] == "build")
+            text = t.read("dune-project")
+            t.write("dune-project", text + '\n(package\n (name rocq-oss-fuzz-theorems-newproj)\n'
+                                           ' (synopsis "Theorem statements about newproj (a project)")\n'
+                                           ' (depends rocq-oss-fuzz-theorems-core))\n; a comment with a ( in it\n')
+            self.assertEqual(changed(before, all_keys(t, commit(t))), [])
+            t.write("dune-project", text + "; a comment, and nothing else, changed\n")
+            self.assertEqual(changed(before, all_keys(t, commit(t))), [])
+            self.assertIn("(name rocq-oss-fuzz-theorems-zlib)", text)
+            t.write("dune-project", text.replace("(name rocq-oss-fuzz-theorems-zlib)",
+                                                 "(name rocq-oss-fuzz-theorems-zlib)\n (tags (zlib))"))
+            now = commit(t)
+            zlib_builds = parts_of(builds, ("build",), "zlib/")
+            self.assertEqual(changed(before, all_keys(t, now)), zlib_builds)
+            zlib = all_comps(t, now)
+            self.assertEqual(sorted(up for up in before_comps
+                                    if before_comps[up].get("dune-project") != zlib[up].get("dune-project")),
+                             zlib_builds)
+            t.write("dune-project", text.replace("(using rocq", "(using  rocq", 1))
+            self.assertEqual(changed(before, all_keys(t, commit(t))), builds)
+
+    def test_a_counterexample_and_a_finding_change_their_own_part(self):
+        with self.repo_copy() as (t, first):
+            cx = next(os.path.join(dp, f) for dp, _d, fs in os.walk(t.path("counterexamples", CX_UNIT))
+                      for f in fs if f.endswith(".yaml"))
+            with open(cx, "a") as f:
+                f.write("# x\n")
+            second = commit(t)
+            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [(CX_UNIT, "counterexamples")])
+            t.write("findings/zlib/unpatched.yaml", t.read("findings/zlib/unpatched.yaml") + "# x\n")
+            third = commit(t)
+            self.assertEqual(changed(all_keys(t, second), all_keys(t, third)), [(UNIT, "findings")])
+
+    def test_a_harness_yaml_changes_every_part_of_its_project_alone(self):
+        """`oft fetch` unpacks a project's archive only when every harness's builds are in it."""
+        with self.repo_copy() as (t, first):
+            t.write("projects/zlib/api-driver/harness.yaml", t.read("projects/zlib/api-driver/harness.yaml") + "#\n")
+            second = commit(t)
+            before = all_keys(t, first)
+            self.assertEqual(changed(before, all_keys(t, second)),
+                             sorted(up for up in before if up[0].startswith("zlib/")))
+
+    def test_a_project_s_generated_files_change_no_key_and_its_facts_change_its_parts(self):
+        """A proof re-renders projects/<p>/README.md; no check reads it."""
+        with self.repo_copy() as (t, first):
+            t.write("projects/zlib/README.md", t.read("projects/zlib/README.md") + "\nchanged\n")
+            second = commit(t)
+            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [])
+            t.write("projects/zlib/project.yaml", t.read("projects/zlib/project.yaml") + "# x\n")
+            before = all_keys(t, second)
+            self.assertEqual(changed(before, all_keys(t, commit(t))),
+                             sorted(up for up in before if up[0].startswith("zlib/")))
+
+    def test_an_attribute_that_changes_the_bytes_of_one_units_files_changes_that_unit_alone(self):
+        """release/libreac's case: a .gitattributes line that gives one harness's files another attribute leaves
+        every blob as it was."""
+        with tree() as t:
+            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
+            first = repo(t)
+            t.write(".gitattributes", "* text=auto eol=lf\nproofs/%s/** -text\n" % UNIT)
+            second = commit(t)
+            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [(UNIT, "build")])
+
+    def test_project_of_names_the_project_of_a_file_a_key_reads_outside_its_harness_folders(self):
+        """keys.project_of: p for projects/<p>/project.yaml, for p's unpatched.yaml in either layout and for a dune
+        file directly in projects/<p>/ or proofs/<p>/, the files of p outside its harness folders that a key reads;
+        None for a file of p that no key reads (its README.md, an opam file), for a file of a harness folder, for a
+        dune file above p's folders or in a folder of p's that no build reads, and for a path outside a project."""
+        for path, want in (("projects/zlib/project.yaml", "zlib"),
+                           ("projects/zlib/unpatched.yaml", "zlib"),
+                           ("findings/zlib/unpatched.yaml", "zlib"),
+                           ("projects/zlib/dune", "zlib"),
+                           ("proofs/zlib/dune", "zlib"),
+                           ("projects/zlib/dune-workspace", "zlib"),
+                           ("proofs/zlib/dune-file", "zlib"),
+                           ("projects/zlib/README.md", None),
+                           ("projects/zlib/rocq-oss-verify-zlib.opam", None),
+                           ("projects/zlib/checksum_fuzzer/harness.yaml", None),
+                           ("projects/zlib/checksum_fuzzer/dune", None),
+                           ("projects/zlib/checksum_fuzzer/project.yaml", None),
+                           ("projects/zlib/checksum_fuzzer/findings/stand-in-abort/finding.yaml", None),
+                           ("findings/zlib/checksum_fuzzer/unpatched.yaml", None),
+                           ("proofs/zlib/checksum_fuzzer/plain_halts/Proof.v", None),
+                           ("proofs/zlib/project.yaml", None),
+                           ("counterexamples/zlib/dune", None),
+                           ("projects/dune", None),
+                           ("dune", None),
+                           ("dune-project", None),
+                           ("theories/Images.v", None),
+                           ("release.yaml", None),
+                           ("project.yaml", None)):
+            with self.subTest(path=path):
+                self.assertEqual(keys.project_of(path), want)
+        # the unpatched component of a findings key, in either layout, and the project file every key holds
+        for lay in layout.LAYOUTS:
+            self.assertEqual(keys.project_of(unitpaths.own(UNIT, "findings", lay)["unpatched"]), "zlib")
+        self.assertEqual(keys.project_of(unitpaths.project_files("zlib", ["checksum_fuzzer"])[0]), "zlib")
+
+    def test_project_of_owns_what_every_unit_s_keys_read_directly_in_its_project_s_own_folders(self):
+        """keys.project_of held to the keys of every unit of the fixture tree: p owns each path of
+        dune_path_files(p, h) that lies directly in a folder of p's own (three path parts, p the second), its
+        project.yaml (unitpaths.project_files) and its unpatched.yaml in either layout; and no project owns a path of
+        a harness folder, neither a path of dune_path_files that names the harness nor a file of the tree that
+        layout.unit_of gives a unit."""
+        with tree() as t:
+            add_findings(t)
+            units = sorted({unit for unit, _part in keys.wanted(facts.load(t.root))})
+            self.assertLessEqual({UNIT, CX_UNIT}, set(units))
+            files = t.files()
+            for unit in units:
+                p, h = unit.split("/")
+                with self.subTest(unit=unit):
+                    dune = keys.dune_path_files(p, h)
+                    read = [rel for rel in dune if len(rel.split("/")) == 3 and rel.split("/")[1] == p]
+                    self.assertTrue(read)
+                    read += [unitpaths.project_files(p, ())[0]] + [layout.unpatched_path(p, lay)
+                                                                   for lay in layout.LAYOUTS]
+                    self.assertEqual({rel: keys.project_of(rel) for rel in read}, {rel: p for rel in read})
+                    harness = [rel for rel in dune if h in rel.split("/")]
+                    harness += [rel for rel in files if layout.unit_of(rel) == unit]
+                    self.assertTrue(harness)
+                    self.assertEqual([rel for rel in harness if keys.project_of(rel) is not None], [])
+
+
+class KeysFilesNoCheckOpens(PreparedTrees, unittest.TestCase):
+    """Keys's cases of the files that no check opens, which move no key (the shared generated files, the planner and
+    its packer, the release cut's text search, the lists of internal paths, the enrollment scripts, the witness
+    generator and port-layout), in a class of their own for their time: with them Keys took over the 60 s a class has
+    alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395; class-times.tsv's header has the seconds)."""
+
     def test_the_shared_generated_files_are_in_no_key(self):
         """The rule for the shared generated files rests on this: a commit that renders only them re-keys
         nothing, so a render of them, in a checkout or in a release, voids no check."""
@@ -395,90 +591,12 @@ class Keys(PreparedTrees, unittest.TestCase):
                 t.write(rel, "port, changed\n")
             self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
 
-    def test_the_version_names_the_formula_of_the_key(self):
-        """Each raise of it changed what a key reads or how it is computed, so that no key of an earlier formula
-        equals one of this one: 2 for the first step of the layout move (a component is the entries of a folder and
-        the attributes of its files by their paths in it), 3 for the dune files of the build path (the lead's ruling
-        of 2026-10-30), 4 for the licence evidence a proofs component leaves out (the lead's ruling of
-        2026-11-05, unitpaths.PROOFS_DROP), 5 for the index of the record's evidence directory, which no check opens,
-        which a licence-only change rewrites where a script writes it, and which that drop now names too, 6 for a
-        Statements.v keyed by its Rocq code (OSSV-537, R10)."""
-        with self.repo_copy() as (t, head):
-            got = keys.keys(t.root, keys.wanted(facts.load(t.root)), head, head, head)
-            self.assertEqual({c["version"] for _k, c in got.values()}, {"6"})
 
-    def test_a_component_reads_only_a_path_its_commit_s_listing_covers(self):
-        """Attributes lists some paths of a commit once and serves every component from that listing: a path
-        outside it raises instead of reading as "-", which would give a tree that holds the file the key of one
-        that does not."""
-        with self.repo_copy() as (t, head):
-            at = keys.Attributes(t.root, head, ("projects",))
-            self.assertNotEqual(at.id("projects/%s" % UNIT), "-")
-            with self.assertRaisesRegex(ValueError, "^theories: no path of the listing"):
-                at.id("theories")
-
-    def test_a_test_repository_runs_no_background_git(self):
-        """git's automatic maintenance after a commit could write into .git/objects while tree() deletes it."""
-        with self.repo_copy() as (t, _first):
-            for key, value in (("maintenance.auto", "false"), ("gc.auto", "0")):
-                with self.subTest(key=key):
-                    self.assertEqual(git(t, "config", "--get", key), value)
-
-    def test_a_change_to_the_checker_changes_every_key(self):
-        """The checker is every file of tools/ a check job puts on PYTHONPATH, with its checkout attributes."""
-        changes = {"tools/oft/check.py": ("tools/oft/check.py", "check, changed\n"),
-                   "a module beside oft/": ("tools/sitecustomize.py", "import os\n"),
-                   "an attribute of a checker file": (".gitattributes",
-                                                      "* text=auto eol=lf\ntools/oft/check.py -text\n"),
-                   # oft check renders a statement folder's dune file and a proof library's with these templates
-                   "the statement dune template": ("tools/oft/templates/harness-dune.tmpl", "@@ file\n"),
-                   "the proof dune template": ("tools/oft/templates/proof-dune.tmpl", "@@ file\n")}
-        for name, (path, text) in changes.items():
-            with self.subTest(change=name), self.repo_copy() as (t, first):
-                t.write(path, text)
-                second = commit(t)
-                before, after = all_keys(t, first), all_keys(t, second)
-                self.assertEqual(changed(before, after), sorted(before))
-
-    def test_a_proof_changes_the_build_of_its_unit_alone(self):
-        with self.repo_copy() as (t, first):
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
-            second = commit(t)
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [(UNIT, "build")])
-
-    def test_a_file_under_proofs_lib_changes_no_key(self):
-        """proofs/lib/ has no place in either layout (no row admits a file there, and oft port-layout refuses one),
-        and no build reads it: no proof's dune file names a theory there."""
-        with self.repo_copy() as (t, first):
-            t.write("proofs/lib/Common.v", "Definition zero := 0.\n")
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
-
-    def test_dune_project_changes_the_builds_whose_bytes_of_it_change(self):
-        """dune-project is the one file of a build path that dune_path_files leaves out: dune_project keys every
-        byte of it a build reads, so a comment or another project's stanzas re-check no build, a project's own
-        stanza re-checks that project's builds, and a form every build reads re-checks them all."""
-        with self.repo_copy() as (t, first):
-            before, before_comps = all_keys(t, first), all_comps(t, first)
-            builds = sorted(up for up in before if up[1] == "build")
-            text = t.read("dune-project")
-            t.write("dune-project", text + '\n(package\n (name rocq-oss-fuzz-theorems-newproj)\n'
-                                           ' (synopsis "Theorem statements about newproj (a project)")\n'
-                                           ' (depends rocq-oss-fuzz-theorems-core))\n; a comment with a ( in it\n')
-            self.assertEqual(changed(before, all_keys(t, commit(t))), [])
-            t.write("dune-project", text + "; a comment, and nothing else, changed\n")
-            self.assertEqual(changed(before, all_keys(t, commit(t))), [])
-            self.assertIn("(name rocq-oss-fuzz-theorems-zlib)", text)
-            t.write("dune-project", text.replace("(name rocq-oss-fuzz-theorems-zlib)",
-                                                 "(name rocq-oss-fuzz-theorems-zlib)\n (tags (zlib))"))
-            now = commit(t)
-            zlib_builds = parts_of(builds, ("build",), "zlib/")
-            self.assertEqual(changed(before, all_keys(t, now)), zlib_builds)
-            zlib = all_comps(t, now)
-            self.assertEqual(sorted(up for up in before_comps
-                                    if before_comps[up].get("dune-project") != zlib[up].get("dune-project")),
-                             zlib_builds)
-            t.write("dune-project", text.replace("(using rocq", "(using  rocq", 1))
-            self.assertEqual(changed(before, all_keys(t, commit(t))), builds)
+class KeysDune(PreparedTrees, unittest.TestCase):
+    """Keys's cases of the dune files of a build path in the old layout, of the opam stem's dune-project stanzas and of
+    what a hand-written dune file may hold, in a class of their own for their time: with them Keys took over the 60 s
+    a class has alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395; class-times.tsv's header has the
+    seconds)."""
 
     def test_dune_project_ids_follow_the_opam_stem(self):
         """In a tree whose release.yaml names another opam stem, a build reads the stanzas of the packages that stem
@@ -560,37 +678,11 @@ class Keys(PreparedTrees, unittest.TestCase):
             with self.assertRaisesRegex(keys.NoKey, "^theories/dune: a hand-written dune file with a rule stanza"):
                 all_keys(t, commit(t))
 
-    def test_a_counterexample_and_a_finding_change_their_own_part(self):
-        with self.repo_copy() as (t, first):
-            cx = next(os.path.join(dp, f) for dp, _d, fs in os.walk(t.path("counterexamples", CX_UNIT))
-                      for f in fs if f.endswith(".yaml"))
-            with open(cx, "a") as f:
-                f.write("# x\n")
-            second = commit(t)
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [(CX_UNIT, "counterexamples")])
-            t.write("findings/zlib/unpatched.yaml", t.read("findings/zlib/unpatched.yaml") + "# x\n")
-            third = commit(t)
-            self.assertEqual(changed(all_keys(t, second), all_keys(t, third)), [(UNIT, "findings")])
 
-    def test_a_harness_yaml_changes_every_part_of_its_project_alone(self):
-        """`oft fetch` unpacks a project's archive only when every harness's builds are in it."""
-        with self.repo_copy() as (t, first):
-            t.write("projects/zlib/api-driver/harness.yaml", t.read("projects/zlib/api-driver/harness.yaml") + "#\n")
-            second = commit(t)
-            before = all_keys(t, first)
-            self.assertEqual(changed(before, all_keys(t, second)),
-                             sorted(up for up in before if up[0].startswith("zlib/")))
-
-    def test_a_project_s_generated_files_change_no_key_and_its_facts_change_its_parts(self):
-        """A proof re-renders projects/<p>/README.md; no check reads it."""
-        with self.repo_copy() as (t, first):
-            t.write("projects/zlib/README.md", t.read("projects/zlib/README.md") + "\nchanged\n")
-            second = commit(t)
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [])
-            t.write("projects/zlib/project.yaml", t.read("projects/zlib/project.yaml") + "# x\n")
-            before = all_keys(t, second)
-            self.assertEqual(changed(before, all_keys(t, commit(t))),
-                             sorted(up for up in before if up[0].startswith("zlib/")))
+class KeysModelsAndImages(PreparedTrees, unittest.TestCase):
+    """Keys's cases of what every build reads (theories/, the toolchain, the images, rocqchk) and of a project's and a
+    harness's own model and checker, in a class of their own for their time: with them Keys took over the 60 s a class
+    has alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395; class-times.tsv's header has the seconds)."""
 
     def test_theories_and_the_toolchain_change_every_build_and_nothing_else(self):
         for path, text in (("theories/Extra.v", "Definition x := 0.\n"),
@@ -814,118 +906,74 @@ class Keys(PreparedTrees, unittest.TestCase):
             checked = {up: k for up, (k, _c) in keys.keys(t.root, wanted, head, head, head, rocqchk=True).items()}
             self.assertEqual(changed(plain, checked), sorted(up for up in plain if up[1] == "build"))
 
-    def test_an_attribute_that_changes_the_bytes_of_one_units_files_changes_that_unit_alone(self):
-        """release/libreac's case: a .gitattributes line that gives one harness's files another attribute leaves
-        every blob as it was."""
-        with tree() as t:
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
-            first = repo(t)
-            t.write(".gitattributes", "* text=auto eol=lf\nproofs/%s/** -text\n" % UNIT)
-            second = commit(t)
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [(UNIT, "build")])
 
-    def test_project_of_names_the_project_of_a_file_a_key_reads_outside_its_harness_folders(self):
-        """keys.project_of: p for projects/<p>/project.yaml, for p's unpatched.yaml in either layout and for a dune
-        file directly in projects/<p>/ or proofs/<p>/, the files of p outside its harness folders that a key reads;
-        None for a file of p that no key reads (its README.md, an opam file), for a file of a harness folder, for a
-        dune file above p's folders or in a folder of p's that no build reads, and for a path outside a project."""
-        for path, want in (("projects/zlib/project.yaml", "zlib"),
-                           ("projects/zlib/unpatched.yaml", "zlib"),
-                           ("findings/zlib/unpatched.yaml", "zlib"),
-                           ("projects/zlib/dune", "zlib"),
-                           ("proofs/zlib/dune", "zlib"),
-                           ("projects/zlib/dune-workspace", "zlib"),
-                           ("proofs/zlib/dune-file", "zlib"),
-                           ("projects/zlib/README.md", None),
-                           ("projects/zlib/rocq-oss-verify-zlib.opam", None),
-                           ("projects/zlib/checksum_fuzzer/harness.yaml", None),
-                           ("projects/zlib/checksum_fuzzer/dune", None),
-                           ("projects/zlib/checksum_fuzzer/project.yaml", None),
-                           ("projects/zlib/checksum_fuzzer/findings/stand-in-abort/finding.yaml", None),
-                           ("findings/zlib/checksum_fuzzer/unpatched.yaml", None),
-                           ("proofs/zlib/checksum_fuzzer/plain_halts/Proof.v", None),
-                           ("proofs/zlib/project.yaml", None),
-                           ("counterexamples/zlib/dune", None),
-                           ("projects/dune", None),
-                           ("dune", None),
-                           ("dune-project", None),
-                           ("theories/Images.v", None),
-                           ("release.yaml", None),
-                           ("project.yaml", None)):
-            with self.subTest(path=path):
-                self.assertEqual(keys.project_of(path), want)
-        # the unpatched component of a findings key, in either layout, and the project file every key holds
-        for lay in layout.LAYOUTS:
-            self.assertEqual(keys.project_of(unitpaths.own(UNIT, "findings", lay)["unpatched"]), "zlib")
-        self.assertEqual(keys.project_of(unitpaths.project_files("zlib", ["checksum_fuzzer"])[0]), "zlib")
+class KeysShadowDune(PreparedTrees):
+    """A hand-written dune file that could shadow a theory gives no key (keys.NoKey).  A dune file oft generate does
+    not write, wherever lint admits one, could declare a theory a build finds before the installed one, or bring in
+    what this reader cannot see.  So could one under projects/<p>/bin/, which lint never reads (paths.IGNORED_PATTERNS)
+    and a pattern of two name segments would take for a harness's generated dune file: it is refused once it is
+    tracked.  It is no test class itself: its 99 cases, each of the PATHS of KeysShadowDuneTop, KeysShadowDuneUnit and
+    KeysShadowDuneLicencesAndBin with each of TEXTS on a copy of the class's repository (repo_copy), took over the 60 s
+    a class has on the pool's 16-CPU runner in one test, so each of those three classes, a class of its own for its
+    time, runs the test on its own three PATHS, and between them every case runs once (Dispatch issue OSSV-1395;
+    class-times.tsv's header has the seconds)."""
 
-    def test_project_of_owns_what_every_unit_s_keys_read_directly_in_its_project_s_own_folders(self):
-        """keys.project_of held to the keys of every unit of the fixture tree: p owns each path of
-        dune_path_files(p, h) that lies directly in a folder of p's own (three path parts, p the second), its
-        project.yaml (unitpaths.project_files) and its unpatched.yaml in either layout; and no project owns a path of
-        a harness folder, neither a path of dune_path_files that names the harness nor a file of the tree that
-        layout.unit_of gives a unit."""
-        with tree() as t:
-            add_findings(t)
-            units = sorted({unit for unit, _part in keys.wanted(facts.load(t.root))})
-            self.assertLessEqual({UNIT, CX_UNIT}, set(units))
-            files = t.files()
-            for unit in units:
-                p, h = unit.split("/")
-                with self.subTest(unit=unit):
-                    dune = keys.dune_path_files(p, h)
-                    read = [rel for rel in dune if len(rel.split("/")) == 3 and rel.split("/")[1] == p]
-                    self.assertTrue(read)
-                    read += [unitpaths.project_files(p, ())[0]] + [layout.unpatched_path(p, lay)
-                                                                   for lay in layout.LAYOUTS]
-                    self.assertEqual({rel: keys.project_of(rel) for rel in read}, {rel: p for rel in read})
-                    harness = [rel for rel in dune if h in rel.split("/")]
-                    harness += [rel for rel in files if layout.unit_of(rel) == unit]
-                    self.assertTrue(harness)
-                    self.assertEqual([rel for rel in harness if keys.project_of(rel) is not None], [])
-
-
-class KeysHandWrittenDune(PreparedTrees, unittest.TestCase):
-    """A hand-written dune file that could shadow a theory gives no key (keys.NoKey).  The test was Keys's, and is a
-    class of its own for its time: its 99 subtests (9 paths and 11 texts), each on a copy of the class's repository
-    (repo_copy), took 16 to 26 s on CI's runner, and Keys with it 43 to 56 s, near the 60 s a class has there
-    (Dispatch issue OSSV-1033)."""
+    TEXTS = {"a shadow of the model": "(rocq.theory (name LinuxProcessSemantics))\n",
+             "a shadow of the core": "(coq.theory (name OssFuzzTheorems.Core))\n",
+             "a theory with no name": "(rocq.theory (theories Stdlib))\n",
+             "an include": "(include ../shadow.inc)\n",
+             "a subdir": "(subdir s (rocq.theory (name LinuxProcessSemantics)))\n",
+             "a library": "(library (name zarith))\n",
+             "the tests' name in a line comment": "(rocq.theory ; (name OssFuzzTheorems.Tests)\n"
+                                                  " (name LinuxProcessSemantics))\n",
+             # '#|' is not a comment to dune: its atoms around a stanza hide nothing
+             "a theory between '#|' and '|#' atoms": "(rule (alias hide) (action (echo #|)))\n"
+                                                     "(rocq.theory (name LinuxProcessSemantics))\n"
+                                                     "(rule (alias hide2) (action (echo |#)))\n",
+             # a block string runs to the end of its line, so the stanza after it is live
+             "a theory after a block string": '(rule (alias hide) (action (echo "\\| x\n)))\n'
+                                              "(rocq.theory (name LinuxProcessSemantics))\n"
+                                              '; ")))\n',
+             "the tests' name in a string": '(rocq.theory (synopsis "(name OssFuzzTheorems.Tests)")'
+                                            ' (name LinuxProcessSemantics))\n',
+             "two names": "(rocq.theory (name OssFuzzTheorems.Tests) (name LinuxProcessSemantics))\n"}
 
     def test_a_hand_written_dune_file_that_could_shadow_a_theory_gives_no_key(self):
-        """A dune file oft generate does not write, wherever lint admits one, could declare a theory a build finds
-        before the installed one, or bring in what this reader cannot see.  So could one under projects/<p>/bin/,
-        which lint never reads (paths.IGNORED_PATTERNS) and a pattern of two name segments would take for a
-        harness's generated dune file: it is refused once it is tracked."""
-        paths = ("tests/shadow/dune", "docs/dune", "counterexamples/dune", "projects/%s/source/dune" % UNIT,
-                 "proofs/%s/plain_halts/classifier/dune" % UNIT, "proofs/%s/provenance/recipe/dune" % UNIT,
-                 "proofs/%s/provenance/LICENSES/dune" % UNIT, "projects/zlib/bin/dune",
-                 "projects/zlib/bin/images/dune")
-        texts = {"a shadow of the model": "(rocq.theory (name LinuxProcessSemantics))\n",
-                 "a shadow of the core": "(coq.theory (name OssFuzzTheorems.Core))\n",
-                 "a theory with no name": "(rocq.theory (theories Stdlib))\n",
-                 "an include": "(include ../shadow.inc)\n",
-                 "a subdir": "(subdir s (rocq.theory (name LinuxProcessSemantics)))\n",
-                 "a library": "(library (name zarith))\n",
-                 "the tests' name in a line comment": "(rocq.theory ; (name OssFuzzTheorems.Tests)\n"
-                                                      " (name LinuxProcessSemantics))\n",
-                 # '#|' is not a comment to dune: its atoms around a stanza hide nothing
-                 "a theory between '#|' and '|#' atoms": "(rule (alias hide) (action (echo #|)))\n"
-                                                         "(rocq.theory (name LinuxProcessSemantics))\n"
-                                                         "(rule (alias hide2) (action (echo |#)))\n",
-                 # a block string runs to the end of its line, so the stanza after it is live
-                 "a theory after a block string": '(rule (alias hide) (action (echo "\\| x\n)))\n'
-                                                  "(rocq.theory (name LinuxProcessSemantics))\n"
-                                                  '; ")))\n',
-                 "the tests' name in a string": '(rocq.theory (synopsis "(name OssFuzzTheorems.Tests)")'
-                                                ' (name LinuxProcessSemantics))\n',
-                 "two names": "(rocq.theory (name OssFuzzTheorems.Tests) (name LinuxProcessSemantics))\n"}
-        for path in paths:
-            for what, text in texts.items():
+        """Each of the class's PATHS, with each of TEXTS, tracked in a copy of the class's repository, gives no key."""
+        for path in self.PATHS:
+            for what, text in self.TEXTS.items():
                 with self.subTest(path=path, what=what), self.repo_copy() as (t, _first):
                     t.write(path, text)
                     git(t, "add", "-f", path)
                     with self.assertRaisesRegex(keys.NoKey, "^%s: a hand-written dune file" % path):
                         all_keys(t, commit(t))
+
+
+class KeysShadowDuneTop(KeysShadowDune, unittest.TestCase):
+    """KeysShadowDune's cases in folders of the repository's top level, in a class of their own for their time
+    (KeysShadowDune says why)."""
+
+    PATHS = ("tests/shadow/dune", "docs/dune", "counterexamples/dune")
+
+
+class KeysShadowDuneUnit(KeysShadowDune, unittest.TestCase):
+    """KeysShadowDune's cases in a fuzz target's source and proofs folders, in a class of their own for their time
+    (KeysShadowDune says why)."""
+
+    PATHS = ("projects/%s/source/dune" % UNIT, "proofs/%s/plain_halts/classifier/dune" % UNIT,
+             "proofs/%s/provenance/recipe/dune" % UNIT)
+
+
+class KeysShadowDuneLicencesAndBin(KeysShadowDune, unittest.TestCase):
+    """KeysShadowDune's cases in a provenance folder's LICENSES/ and in a project's bin/, in a class of their own for
+    their time (KeysShadowDune says why)."""
+
+    PATHS = ("proofs/%s/provenance/LICENSES/dune" % UNIT, "projects/zlib/bin/dune", "projects/zlib/bin/images/dune")
+
+
+class KeysModelDune(PreparedTrees, unittest.TestCase):
+    """The model's and a dependency folder's hand-written dune files, refused, and the model's rendered stanza, in no
+    key; KeysShadowDune's classes hold the dune files elsewhere that could shadow a theory."""
 
     def test_a_hand_written_model_dune_file_that_declares_the_theory_is_still_refused(self):
         """The model keeps no dune file (OSSV-980, R5): oft check writes its stanza, untracked, and a tracked one -- the
@@ -988,7 +1036,10 @@ class KeysHandWrittenDune(PreparedTrees, unittest.TestCase):
             self.assertEqual(all_keys(t, second), before)
 
 
-class StatementCode(PreparedTrees, unittest.TestCase):
+class StatementCodeCase(PreparedTrees):
+    """The helpers of the statement-code rule's tests, which StatementCode and StatementCodeShapesAndBatches share.  It
+    is no test class itself."""
+
     @staticmethod
     def byte_cases():
         clean = b"Definition x := 0.\n"
@@ -1022,6 +1073,42 @@ class StatementCode(PreparedTrees, unittest.TestCase):
             self.assertEqual(changed(a, b), [(UNIT, "build"), (UNIT, "findings")] if moves else [])
             return a, b
 
+    @contextlib.contextmanager
+    def partial(self, origin="origin"):
+        with self.repo_copy() as (source, base), tempfile.TemporaryDirectory() as d:
+            wanted = keys.wanted(facts.load(source.root))
+            expected = keys.keys(source.root, wanted, base, base, base)
+            oids = []
+            for unit in sorted({u for u, _p in wanted}):
+                rel = "projects/%s/Statements.v" % unit
+                oids.append(git(source, "rev-parse", "%s:%s" % (base, rel)))
+                source.write(rel, source.read(rel) + "(* head of %s *)\n" % unit)
+            head = commit(source)
+            git(source, "config", "uploadpack.allowFilter", "true")
+            git(source, "config", "uploadpack.allowAnySHA1InWant", "true")
+            clone = SimpleNamespace(root=os.path.join(d, "clone"))
+            done = subprocess.run(GIT + ["clone", "-q", "--depth=1", "--filter=blob:none", "--origin", origin,
+                                         "file://" + source.root, clone.root], env=GIT_ENV, capture_output=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            git(clone, "fetch", "-q", "--no-tags", "--depth=1", origin, base)
+            inventory = git(clone, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)").splitlines()
+            self.assertEqual(set(oids) & set(inventory), set())
+            self.assertEqual(len(set(oids)), 3)
+            trace = os.path.join(d, "trace")
+            yield clone, base, head, wanted, expected, sorted(oids), trace
+
+    def traced(self, clone, base, wanted, trace):
+        with mock.patch.dict(os.environ, GIT_TRACE=trace):
+            return keys.keys(clone.root, wanted, base, base, base)
+
+    def trace_counts(self, trace):
+        with open(trace) as f:
+            text = f.read()
+        return (text.count("built-in: git cat-file --batch-all-objects"),
+                len(re.findall(r"built-in: git fetch ", text)))
+
+
+class StatementCode(StatementCodeCase, unittest.TestCase):
     def test_a_comment_only_change_moves_no_key(self):
         self.compare(b"Definition x := 0. (* one *)\n", b"Definition x := 0. (* two *)\n", False)
 
@@ -1036,13 +1123,6 @@ class StatementCode(PreparedTrees, unittest.TestCase):
 
     def test_a_comment_marker_in_a_string_literal_stays_code(self):
         self.compare(b'Definition s := "(* x *)".\n', b'Definition s := "(* y *)".\n', True)
-
-    def test_each_byte_read_shape_keeps_the_bytes(self):
-        for i, (shape, data, clean) in enumerate(self.byte_cases()):
-            with self.subTest(shape=shape, row=i):
-                self.assertEqual(keys.byte_read_shape(data), shape)
-                self.assertIsNone(keys.byte_read_shape(clean))
-                self.compare(b"(* one *)\n" + data, b"(* two *)\n" + data, True)
 
     def test_the_byte_read_shapes_have_exactly_the_cases_of_the_rule(self):
         self.assertEqual({name for name, _test in keys.BYTE_READ_SHAPES},
@@ -1112,50 +1192,6 @@ class StatementCode(PreparedTrees, unittest.TestCase):
             for text in matched:
                 self.assertIn("imeout", pattern.search(text).group(), pattern.pattern)
 
-    @contextlib.contextmanager
-    def partial(self, origin="origin"):
-        with self.repo_copy() as (source, base), tempfile.TemporaryDirectory() as d:
-            wanted = keys.wanted(facts.load(source.root))
-            expected = keys.keys(source.root, wanted, base, base, base)
-            oids = []
-            for unit in sorted({u for u, _p in wanted}):
-                rel = "projects/%s/Statements.v" % unit
-                oids.append(git(source, "rev-parse", "%s:%s" % (base, rel)))
-                source.write(rel, source.read(rel) + "(* head of %s *)\n" % unit)
-            head = commit(source)
-            git(source, "config", "uploadpack.allowFilter", "true")
-            git(source, "config", "uploadpack.allowAnySHA1InWant", "true")
-            clone = SimpleNamespace(root=os.path.join(d, "clone"))
-            done = subprocess.run(GIT + ["clone", "-q", "--depth=1", "--filter=blob:none", "--origin", origin,
-                                         "file://" + source.root, clone.root], env=GIT_ENV, capture_output=True)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            git(clone, "fetch", "-q", "--no-tags", "--depth=1", origin, base)
-            inventory = git(clone, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)").splitlines()
-            self.assertEqual(set(oids) & set(inventory), set())
-            self.assertEqual(len(set(oids)), 3)
-            trace = os.path.join(d, "trace")
-            yield clone, base, head, wanted, expected, sorted(oids), trace
-
-    def traced(self, clone, base, wanted, trace):
-        with mock.patch.dict(os.environ, GIT_TRACE=trace):
-            return keys.keys(clone.root, wanted, base, base, base)
-
-    def trace_counts(self, trace):
-        with open(trace) as f:
-            text = f.read()
-        return (text.count("built-in: git cat-file --batch-all-objects"),
-                len(re.findall(r"built-in: git fetch ", text)))
-
-    def test_a_blobless_clone_fetches_the_missing_statements_in_batches(self):
-        for batch, fetches in ((1000, 1), (2, 2)):
-            with self.subTest(batch=batch), self.partial() as (clone, base, _head, wanted, expected, _oids, trace):
-                with mock.patch.object(keys, "FETCH_BATCH", batch):
-                    self.assertEqual(self.traced(clone, base, wanted, trace), expected)
-                self.assertEqual(self.trace_counts(trace), (2, fetches))
-                os.remove(trace)
-                self.assertEqual(self.traced(clone, base, wanted, trace), expected)
-                self.assertEqual(self.trace_counts(trace), (1, 0))
-
     def test_a_full_clone_lists_no_inventory_and_fetches_nothing(self):
         with self.repo_copy() as (t, base), tempfile.TemporaryDirectory() as d:
             wanted = keys.wanted(facts.load(t.root))
@@ -1212,6 +1248,30 @@ class StatementCode(PreparedTrees, unittest.TestCase):
             git(clone, "config", "remote.upstream.promisor", "false")
             git(clone, "config", "extensions.partialClone", "upstream")
             self.assertEqual(keys.promisor_remote(clone.root), "upstream")
+
+
+class StatementCodeShapesAndBatches(StatementCodeCase, unittest.TestCase):
+    """Two of the statement-code rule's tests, in a class of their own for their time: each byte-read shape's case on a
+    copy of the class's repository (compare), and the batched fetches of a blobless clone (partial).  With them
+    StatementCode took over the 60 s a class has alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395;
+    class-times.tsv's header has the seconds)."""
+
+    def test_each_byte_read_shape_keeps_the_bytes(self):
+        for i, (shape, data, clean) in enumerate(self.byte_cases()):
+            with self.subTest(shape=shape, row=i):
+                self.assertEqual(keys.byte_read_shape(data), shape)
+                self.assertIsNone(keys.byte_read_shape(clean))
+                self.compare(b"(* one *)\n" + data, b"(* two *)\n" + data, True)
+
+    def test_a_blobless_clone_fetches_the_missing_statements_in_batches(self):
+        for batch, fetches in ((1000, 1), (2, 2)):
+            with self.subTest(batch=batch), self.partial() as (clone, base, _head, wanted, expected, _oids, trace):
+                with mock.patch.object(keys, "FETCH_BATCH", batch):
+                    self.assertEqual(self.traced(clone, base, wanted, trace), expected)
+                self.assertEqual(self.trace_counts(trace), (2, fetches))
+                os.remove(trace)
+                self.assertEqual(self.traced(clone, base, wanted, trace), expected)
+                self.assertEqual(self.trace_counts(trace), (1, 0))
 
 
 class View(unittest.TestCase):
@@ -1287,6 +1347,7 @@ class View(unittest.TestCase):
             self.assertIn("projects/%s/harness.yaml" % UNIT, statement)
             self.assertTrue(os.path.exists(t.path("projects", UNIT, "README.md")))
             common = statement + ["projects/zlib/project.yaml"] + harnesses
+            # the unit's proofs do not opt in to the shared proof library, so no view of it holds common/
             self.assertEqual(unitpaths.view(t.root, UNIT, "build"), sorted(common + [
                 "projects/zlib/bin/checksum_fuzzer", "proofs/zlib/checksum_fuzzer", "theories",
                 "toolchain/allowed-axioms.txt"]))
@@ -1433,6 +1494,256 @@ class View(unittest.TestCase):
             os.remove(t.path(helpers.program_lib(t), "dependencies.yaml"))
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertFalse([p for p in unitpaths.view(t.root, PROGRAM_UNIT, "build") if p.startswith("dev/")])
+
+
+class Common(unittest.TestCase):
+    """The shared proof library common/ (layout.COMMON_DIR) is the component `common` of the build of each
+    unit whose proofs opt in to it (unitpaths.uses_common: the marker layout.COMMON_MARKER at the top of its proofs
+    folder, in either layout), read at the change commit, and the view of that build holds it whole.  No other part
+    holds it, nor the build of any other unit, with or without a proofs folder: its theories list no theory of it."""
+
+    MARKER = layout.common_marker(*UNIT.split("/"), layout.OLD)
+
+    def proofs_repo(self, t, opt_in=True):
+        """t as repo() makes it, with a proof of UNIT, the one unit of the fixture with a proofs folder, and with
+        opt_in the marker in its proofs folder, and a shared proof library of one file, common/Base.v, with the
+        common/dune oft generate renders for it (generate.common_dune): its first commit.  The fixture has no file of
+        common/, so it renders no common/dune (facts.Tree.has_common)."""
+        self.assertFalse(os.path.lexists(t.path("common")))
+        t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "(* stand-in *)\n")
+        if opt_in:
+            t.write(self.MARKER, "")
+        t.write("common/Base.v", "Definition zero := 0.\n")
+        loaded = facts.load(t.root)
+        t.write("common/dune", generate.common_dune(loaded.namespace, loaded.opam_stem))
+        return repo(t)
+
+    def test_only_the_build_of_a_unit_that_opts_in_holds_common(self):
+        for opt_in in (False, True):
+            with self.subTest(opt_in=opt_in), tree() as t:
+                head = self.proofs_repo(t, opt_in)
+                comps = all_comps(t, head)
+                self.assertEqual(sorted(up for up, c in comps.items() if "common" in c),
+                                 [(UNIT, "build")] if opt_in else [])
+                # the fixture has a build with no proofs folder, and parts of other kinds
+                self.assertGreater(len([up for up in comps if up[1] == "build"]), 1)
+                self.assertGreater(len([up for up in comps if up[1] != "build"]), 1)
+                if opt_in:
+                    self.assertNotEqual(comps[(UNIT, "build")]["common"], "-")
+                for up in comps:
+                    with self.subTest(unit=up[0], part=up[1]):
+                        self.assertEqual("common" in unitpaths.view(t.root, *up), opt_in and up == (UNIT, "build"))
+
+    def test_a_change_to_common_re_keys_the_build_of_each_unit_that_opts_in_alone(self):
+        """A new file, a file at any depth, a changed file and the generated dune file of common/; with no unit that
+        opts in, none of them re-keys any part.  A unit that gains the marker gains the component, its proofs
+        component moves with it, and no other unit's key moves."""
+        for opt_in in (False, True):
+            with self.subTest(opt_in=opt_in), tree() as t:
+                before = all_keys(t, self.proofs_repo(t, opt_in))
+                steps = (("common/Lemmas.v", "Definition one := 1.\n"),
+                         ("common/Sub/Deep.v", "Definition two := 2.\n"),
+                         ("common/Lemmas.v", "Definition one := 1.\nDefinition three := 3.\n"),
+                         ("common/dune", t.read("common/dune") + "; a comment\n"))
+                for rel, text in steps:
+                    with self.subTest(rel=rel):
+                        t.write(rel, text)
+                        after = all_keys(t, commit(t))
+                        self.assertEqual(changed(before, after), [(UNIT, "build")] if opt_in else [])
+                        before = after
+                if not opt_in:
+                    t.write(self.MARKER, "")
+                    after = all_keys(t, commit(t))
+                    self.assertEqual(changed(before, after), [(UNIT, "build")])
+                    comps = all_comps(t, commit(t))[(UNIT, "build")]
+                    self.assertNotEqual(comps["common"], "-")
+
+    def test_the_marker_counts_in_either_layout_and_only_as_its_own_name(self):
+        """unitpaths.uses_common reads the marker's path alone, in the layout the unit is in; another name in the same
+        place, or the marker in a statement directory or in lib/, opts nothing in."""
+        p, h = UNIT.split("/")
+        for lay in layout.LAYOUTS:
+            here = {layout.common_marker(p, h, lay)}
+            self.assertTrue(unitpaths.uses_common(UNIT, "build", here.__contains__))
+            for part in ("counterexamples", "findings"):
+                self.assertFalse(unitpaths.uses_common(UNIT, part, here.__contains__))
+        for rel in (layout.proofs_dir(p, h, layout.NEW) + "/uses_common",
+                    layout.proof_dir(p, h, "plain_halts", layout.NEW) + "/uses-common",
+                    layout.proof_lib_dir(p, h, layout.OLD) + "/uses-common"):
+            with self.subTest(rel=rel):
+                self.assertFalse(unitpaths.uses_common(UNIT, "build", {rel}.__contains__))
+        with tree() as t:
+            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "(* stand-in *)\n")
+            t.write(layout.proof_dir(p, h, "plain_halts", layout.OLD) + "/uses-common", "")
+            self.assertNotIn("common", all_comps(t, repo(t))[(UNIT, "build")])
+
+    def test_common_is_read_at_the_change_commit(self):
+        """As the proofs are: the change brings it (layout.is_change), and the statements' commit does not."""
+        with tree() as t:
+            base = self.proofs_repo(t)
+            t.write("common/Lemmas.v", "Definition one := 1.\n")
+            head = commit(t)
+            at = {(f, c): all_comps(t, f, change=c)[(UNIT, "build")]["common"]
+                  for f in (base, head) for c in (base, head)}
+            self.assertNotEqual(at[(base, base)], at[(head, head)])
+            self.assertEqual(at[(base, head)], at[(head, head)])
+            self.assertEqual(at[(head, base)], at[(base, base)])
+
+    def test_a_hand_written_dune_file_under_common_gives_no_key(self):
+        """common/dune is generated (paths.py's gen row), and check.py holds it to its rendering; any other dune file
+        under common/ that declares a theory is a hand-written one, read at the change (keys.check_hand_dune)."""
+        with tree() as t:
+            self.proofs_repo(t)
+            t.write("common/Sub/dune", "(rocq.theory (name OSSVerify.Common.Sub))\n")
+            head = commit(t)
+            with self.assertRaisesRegex(keys.NoKey, "common/Sub/dune: a hand-written dune file declares"):
+                all_keys(t, head)
+
+
+class CommonFirstFiles(unittest.TestCase):
+    """The two-step merge: the tools that know common/ merge first, with no file of it, so their tree has no
+    common/dune and no package stanza of the library in dune-project (oft generate renders both only while common/
+    holds a .v file, facts.Tree.has_common).  The first library pull request then adds the library's files, the
+    marker of each fuzz target that opts in, and what oft generate renders for them.  Each test names exactly which
+    keys, and which components of each, that second step moves: the units that opt in, and the other builds of their
+    projects by their dune-project component alone, and no other part."""
+
+    OPTED = UNIT                                      # zlib/checksum_fuzzer
+    MARKER = layout.common_marker(*UNIT.split("/"), layout.OLD)
+    LIBRARY = ("common/Tiny.v", "Definition tiny := 0.\n")
+
+    def first_step(self, t):
+        """t, rendered, with a proof of OPTED that does not opt in, as a repository: the commit of the first step."""
+        st = next(s for s in facts.load(t.root).statements() if s.id == self.OPTED + "/plain_halts")
+        t.put_yaml("proofs/%s/plain_halts/proof.yaml" % self.OPTED, {
+            "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
+        t.write("proofs/%s/plain_halts/Proof.v" % self.OPTED, "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n")
+        self.assertEqual(t.generate(), 0, t.last_output)
+        self.assertFalse(os.path.lexists(t.path("common")))
+        self.assertNotIn("-common", t.read("dune-project"))
+        return repo(t)
+
+    def render(self, t):
+        self.assertEqual(t.generate(), 0, t.last_output)
+        self.assertEqual(t.generate(check=True), 0, t.last_output)
+        return commit(t)
+
+    @staticmethod
+    def moved(t, before, after, change=None):
+        """{(unit, part): the names of its components that differ} for each part whose key differs; a component one
+        side lacks differs."""
+        a = all_comps(t, before, change=change and change[0])
+        b = all_comps(t, after, change=change and change[1])
+        out = {}
+        for up in sorted(a):
+            names_ = sorted(n for n in set(a[up]) | set(b[up]) if a[up].get(n) != b[up].get(n))
+            if names_:
+                out[up] = names_
+        return out
+
+    def zlib_builds(self, t, commit_):
+        builds = sorted(up for up in all_keys(t, commit_) if up[1] == "build" and up[0].startswith("zlib/"))
+        # the project has a build besides OPTED's, and another project has builds too
+        self.assertIn((self.OPTED, "build"), builds)
+        self.assertGreater(len(builds), 1, builds)
+        self.assertTrue([up for up in all_keys(t, commit_) if up[1] == "build" and not up[0].startswith("zlib/")])
+        return builds
+
+    def test_the_first_step_s_tree_renders_as_before_the_library(self):
+        """No common/dune, and dune-project byte for byte the text it was before the library: what main's tools render
+        (the header names no library, and no stanza names its package)."""
+        with tree() as t:
+            self.first_step(t)
+            text = t.read("dune-project")
+            self.assertIn("; Per available project one package for its statements and one for its proofs, the\n"
+                          "; core and a meta package.\n", text)
+            self.assertNotIn("rocq-oss-fuzz-theorems-common", text)
+            self.assertNotIn("shared proof library", text)
+            self.assertNotIn("common/dune", generate.render_all(facts.load(t.root)))
+
+    def test_the_library_s_first_files_with_an_opted_in_unit_re_key_its_project_s_builds_alone(self):
+        """The first library pull request as one commit: common/Tiny.v, the marker of OPTED, and the rendering
+        (common/dune, the library's stanza, the header line, the proofs package's depend and OPTED's proof dune
+        file).  At the second commit against the first, as a release or a push to main compares them: OPTED's build
+        moves by its proofs, its new component common and its dune-project; each other build of zlib by its
+        dune-project alone (zlib's proofs package now depends on the library's, and the library's stanza is in what
+        zlib's builds read); no part of another project, and no counterexamples or findings part, moves."""
+        with tree() as t:
+            first = self.first_step(t)
+            builds = self.zlib_builds(t, first)
+            t.write(*self.LIBRARY)
+            t.write(self.MARKER, "")
+            second = self.render(t)
+            self.assertTrue(os.path.isfile(t.path("common", "dune")))
+            self.assertIn("(name rocq-oss-fuzz-theorems-common)", t.read("dune-project"))
+            want = {up: ["dune-project"] for up in builds}
+            want[(self.OPTED, "build")] = ["common", "dune-project", "proofs"]
+            self.assertEqual(self.moved(t, first, second), want)
+            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), builds)
+
+    def test_a_library_no_unit_opts_in_to_re_keys_nothing_and_the_first_marker_re_keys_its_project_s_builds(self):
+        """The same two changes apart.  The library's files and their rendering alone (common/dune, the stanza, the
+        header) move no key: no proofs package depends on the library, so no project's builds read its stanza, and no
+        view holds common/.  The marker of OPTED, rendered, then moves exactly what the one-commit case moves."""
+        with tree() as t:
+            first = self.first_step(t)
+            builds = self.zlib_builds(t, first)
+            text = t.read("dune-project")
+            t.write(*self.LIBRARY)
+            library = self.render(t)
+            self.assertTrue(os.path.isfile(t.path("common", "dune")))
+            self.assertIn("(name rocq-oss-fuzz-theorems-common)", t.read("dune-project"))
+            self.assertIn("; core, the shared proof library and a meta package.\n", t.read("dune-project"))
+            self.assertNotEqual(t.read("dune-project"), text)
+            self.assertEqual(self.moved(t, first, library), {})
+            t.write(self.MARKER, "")
+            opted = self.render(t)
+            want = {up: ["dune-project"] for up in builds}
+            want[(self.OPTED, "build")] = ["common", "dune-project", "proofs"]
+            self.assertEqual(self.moved(t, library, opted), want)
+
+    def test_the_first_library_pull_request_plans_the_opted_in_unit_alone(self):
+        """As pr.yml's plan keys that pull request: the base's statements (facts, the first step) with the change's
+        proofs and common/ (the second).  dune-project is read at the facts, so only OPTED's build moves, by its
+        proofs and its common; the check job's work tree renders the library's stanza from those two (the work step
+        copies common/, and the base's tools then render it), and both are in that key."""
+        with tree() as t:
+            first = self.first_step(t)
+            t.write(*self.LIBRARY)
+            t.write(self.MARKER, "")
+            second = self.render(t)
+            self.assertEqual(self.moved(t, first, first, change=(first, second)),
+                             {(self.OPTED, "build"): ["common", "proofs"]})
+
+    def test_a_build_reads_the_library_s_stanza_only_where_its_project_s_proofs_package_depends_on_it(self):
+        """unitpaths.proofs_use_common reads the depend from the proofs package's (depends ...) field as an atom, and
+        the key (keys.dune_project) and the view (dune_project_forms) keep the library's stanza by that answer alone."""
+        with tree() as t:
+            self.first_step(t)
+            t.write(*self.LIBRARY)
+            t.write(self.MARKER, "")
+            self.render(t)
+            parsed = unitpaths.forms(t.read("dune-project"))
+            stem = names.OPAM_STEM_DEFAULT
+            common = names.opam_package(stem, layout.COMMON_DIR)
+            projects = sorted(facts.load(t.root).projects)
+            self.assertEqual([p for p in projects if unitpaths.proofs_use_common(parsed, p, stem)], ["zlib"])
+            for p in projects:
+                with self.subTest(project=p):
+                    package = unitpaths.dune_project_forms(parsed, p, stem)[1]
+                    self.assertEqual(common in package, p == "zlib")
+        stanza = ("(package\n (name rocq-s-zlib-proofs)\n (synopsis \"Proofs of rocq-s-common's (depends)\")\n"
+                  " (license MIT)\n (depends %s)\n (allow_empty))")
+        for depends, want in (("rocq-s-core rocq-s-common", True), ("rocq-s-core\n  (rocq-s-common (>= 1))", True),
+                              ("rocq-s-core rocq-s-commons", False), ("rocq-s-core", False),
+                              ('rocq-s-core "rocq-s-common"', False)):
+            with self.subTest(depends=depends):
+                self.assertEqual(unitpaths.proofs_use_common(unitpaths.forms(stanza % depends), "zlib", "s"), want)
+        self.assertFalse(unitpaths.proofs_use_common([], "zlib", "s"))
+        self.assertEqual(unitpaths.dune_packages("zlib", "s"), ["rocq-s-core", "rocq-s", "rocq-s-zlib",
+                                                                "rocq-s-zlib-proofs"])
+        self.assertEqual(unitpaths.dune_packages("zlib", "s", True), ["rocq-s-core", "rocq-s-common", "rocq-s",
+                                                                      "rocq-s-zlib", "rocq-s-zlib-proofs"])
 
 
 class AnotherModel(unittest.TestCase):
@@ -1934,13 +2245,14 @@ class Checker(unittest.TestCase):
     def test_the_migration_pin_and_the_ci_helpers_are_not_the_checker(self):
         """The pin is read only by pr.yml's plan step and release-check's, from the base; ci/pr-steps.sh and
         ci/pin-digests.sh are run by hand on a clone; ci/project-models/ is the lps_pin job's action, and
+        ci/project-models/tests-image.py both plan steps' and verify-pins' reader of the test image's pin;
         ci/model-projects.py the plan's comparison of each project.yaml with the base's; ci/model-cut.sh is run by
         images.yml's line_model step and weekly.yml's determinism job; tools/publish/ is the publishing workflow's,
         which no check opens (plan D8): a change to any of them leaves keys.checker as it was, so setting or emptying
         the pin, these scripts and the publishing tools re-key nothing.  A change to a file of the checker still moves
         it."""
         for name in ("migration-pin.yaml", "ci/pr-steps.sh", "ci/pin-digests.sh", "ci/project-models/action.yml",
-                     "ci/model-projects.py", "ci/model-cut.sh"):
+                     "ci/project-models/tests-image.py", "ci/model-projects.py", "ci/model-cut.sh"):
             self.assertTrue(keys.not_the_checker("tools/oft/" + name), name)
         self.assertTrue(keys.not_the_checker("tools/publish/release.py"))
         with tree() as t:
@@ -1949,6 +2261,7 @@ class Checker(unittest.TestCase):
             t.write("tools/oft/ci/pin-digests.sh", "#!/bin/bash\n")
             t.write("tools/oft/ci/pr-steps.sh", "#!/bin/bash\n")
             t.write("tools/oft/ci/project-models/action.yml", "name: project-models\n")
+            t.write("tools/oft/ci/project-models/tests-image.py", "print('tests_repin=false')\n")
             t.write("tools/oft/ci/model-projects.py", "print('[]')\n")
             t.write("tools/oft/ci/model-cut.sh", "#!/bin/bash\n")
             t.write("tools/publish/publish.py", "print('publish')\n")
@@ -2046,6 +2359,135 @@ class Layout(unittest.TestCase):
     finding into the per-project layout leaves every key as it was, but for the barrier dune files the move writes
     into a unit's build path (the lead's ruling of 2026-10-30)."""
 
+    def test_a_statement_folder_without_a_barrier_has_another_build_key(self):
+        """`oft generate` writes the barrier of a per-project proofs and counterexamples folder, and the folder's id
+        leaves it out, so that the layout move carries that id: the unit's build key holds each barrier as a file of
+        its build path instead, since the statement folder's id drops those folders (layout.CHANGE_NAMES) and the
+        statement theory would take them.  A tree whose folder has no barrier has another build key, that unit's
+        alone, and the folder's own component is the same on both sides."""
+        for unit, part, folder in ((UNIT, "build", "proofs"), (CX_UNIT, "counterexamples", "counterexamples")):
+            with self.subTest(folder=folder), tree() as t:
+                old_layout_repo(t)
+                with_barrier = port_layout(t)
+                rel = "projects/%s/%s/dune" % (unit, folder)
+                text = t.read(rel)
+                os.remove(t.path(rel))
+                without = commit(t)
+                self.assertEqual(changed(all_keys(t, with_barrier), all_keys(t, without)), [(unit, "build")])
+                comps = (all_comps(t, with_barrier)[(unit, part)], all_comps(t, without)[(unit, part)])
+                self.assertEqual(comps[0][folder], comps[1][folder])
+                build = (all_comps(t, with_barrier)[(unit, "build")], all_comps(t, without)[(unit, "build")])
+                self.assertNotEqual(build[0]["dune-path"], build[1]["dune-path"])
+                t.write(rel, text)
+                self.assertEqual(changed(all_keys(t, with_barrier), all_keys(t, commit(t))), [])
+
+    def test_a_harness_readme_changes_no_key(self):
+        """No check reads a fuzz target's README.md (Checker says so), and oft generate renders it again when its
+        proofs move or change: it is in no key, in either layout."""
+        for ported in (False, True):
+            with self.subTest(ported=ported), tree() as t:
+                first = old_layout_repo(t)
+                if ported:
+                    first = port_layout(t)
+                rel = "projects/%s/README.md" % UNIT
+                t.write(rel, t.read(rel) + "\nchanged\n")
+                self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
+
+    def test_statements_come_from_facts_and_proofs_from_change_in_the_new_layout(self):
+        """A change that is not a release is checked on the base's statements and its own proofs (D6), also when
+        both lie in one statement folder."""
+        with tree() as t:
+            old_layout_repo(t)
+            f = port_layout(t)
+            want = [(UNIT, "build")]
+            t.write("projects/%s/Statements.v" % UNIT,
+                    t.read("projects/%s/Statements.v" % UNIT) + "Definition key_probe := 0.\n")
+            t.write("projects/%s/proofs/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
+            c = commit(t)
+            base, mixed, own = (keys.keys(t.root, want, x, y, f)[want[0]][1] for x, y in ((f, f), (f, c), (c, c)))
+            self.assertEqual(mixed["harness"], base["harness"])
+            self.assertNotEqual(own["harness"], base["harness"])
+            self.assertNotEqual(mixed["proofs"], base["proofs"])
+            self.assertEqual(mixed["proofs"], own["proofs"])
+
+    def test_a_unit_in_both_layouts_has_no_key(self):
+        """facts.load refuses such a unit and loads neither copy; a key would read only one of them."""
+        cases = {"proofs": ("proofs/%s/plain_halts" % UNIT, "projects/%s/proofs/plain_halts" % UNIT, (UNIT, "build")),
+                 "counterexamples": ("counterexamples/%s/plain_halts" % CX_UNIT,
+                                     "projects/%s/counterexamples/plain_halts" % CX_UNIT, (CX_UNIT, "counterexamples")),
+                 "findings": ("findings/%s/stand-in-abort" % UNIT, "projects/%s/findings/stand-in-abort" % UNIT,
+                              (UNIT, "findings")),
+                 "unpatched": ("findings/zlib/unpatched.yaml", "projects/zlib/unpatched.yaml", (UNIT, "findings"))}
+        for name, (old, new, up) in cases.items():
+            with self.subTest(copy=name), tree() as t:
+                old_layout_repo(t)
+                (shutil.copytree if os.path.isdir(t.path(old)) else shutil.copy)(t.path(old), t.path(new))
+                c = commit(t)
+                with self.assertRaisesRegex(keys.NoKey, "^%s: in both layouts$" % up[0]):
+                    keys.keys(t.root, [up], c, c, c)
+
+    def test_a_harness_a_change_enrols_keys_against_a_base_that_has_it_not(self):
+        """The other side of the refusal: a pull request that enrols a fuzz target is planned on the base's
+        statements, where its harness folder is not yet, and it often brings no proofs, so both components read "-"
+        and the key stands.  1,346 of the 2,216 units main's enrolling commits add read "-" for both at their base,
+        so the refusal asks where the harness folder is, not what the components say."""
+        with tree() as t:
+            base = old_layout_repo(t)
+            shutil.copytree(t.path("projects/zlib/api-driver"), t.path("projects/zlib/enrolled_fuzzer"))
+            head = commit(t)
+            up = ("zlib/enrolled_fuzzer", "build")
+            key, comp = keys.keys(t.root, [up], base, head, base)[up]
+            self.assertRegex(key, "^[0-9a-f]{64}$")
+            self.assertEqual((comp["harness"], comp["proofs"]), ("-", "-"))
+            # the same unit, keyed over commits that have it not, is still refused, and the refusal names both
+            with self.assertRaisesRegex(keys.NoKey, "^no unit zlib/enrolled_fuzzer: projects/zlib/enrolled_fuzzer "
+                                        "is no fuzz target's statement folder at %s$" % base):
+                keys.keys(t.root, [up], base, base, base)
+            bad = ("zlib/enrolled-fuzzer", "build")
+            with self.assertRaisesRegex(keys.NoKey, "^no unit zlib/enrolled-fuzzer: projects/zlib/enrolled-fuzzer "
+                                        "is no fuzz target's statement folder at %s or %s$" % (base, head)):
+                keys.keys(t.root, [bad], base, head, base)
+
+    def test_a_real_units_absent_proofs_and_allowed_axioms_still_key(self):
+        """The inputs of a real unit that are legitimately absent are no refusal: a fuzz target with no proofs (2,084
+        of the 2,191 parts of main on 2026-11-09) and a tree with no toolchain/allowed-axioms.txt keep their keys."""
+        with tree() as t:
+            c = repo(t)
+            comps = all_comps(t, c)
+            self.assertEqual(comps[(UNIT, "build")]["proofs"], "-")
+            self.assertEqual(comps[(UNIT, "build")]["allowed-axioms"], "-")
+            self.assertEqual(sorted(all_keys(t, c)), sorted(keys.wanted(facts.load(t.root))))
+
+    def test_a_hand_written_dune_file_in_a_changes_new_layout_proofs_gives_no_key(self):
+        """A dune file under projects/<p>/<h>/proofs/ is the change's, as one under proofs/<p>/<h>/ is: the plan
+        reads it from the change, not from the base."""
+        with tree() as t:
+            old_layout_repo(t)
+            base = port_layout(t)
+            path = "projects/%s/proofs/plain_halts/classifier/dune" % UNIT
+            t.write(path, "(rocq.theory (name LinuxProcessSemantics))\n")
+            git(t, "add", "-f", path)
+            head = commit(t)
+            with self.assertRaisesRegex(keys.NoKey, "^%s: a hand-written dune file" % path):
+                keys.keys(t.root, [(UNIT, "build")], base, head, base)
+
+    def test_a_projects_first_patch_changes_no_key(self):
+        """No check reads a project's patches (disclosure and release-tree do), in either layout; projects/<p>/patches/
+        is no fuzz target's folder, so it adds no harness.yaml to the project's id."""
+        for ported in (False, True):
+            with self.subTest(ported=ported), tree() as t:
+                first = old_layout_repo(t)
+                if ported:
+                    first = port_layout(t)
+                t.write(layout.patches_dir("json", layout.NEW if ported else layout.OLD) + "/0001-x.patch", "x\n")
+                self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
+
+
+class LayoutBuildPath(unittest.TestCase):
+    """Layout's cases of a unit's build path and build key in the per-project layout, in a class of their own for their
+    time: with them Layout took over the 60 s a class has alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395;
+    class-times.tsv's header has the seconds).  Layout says what a key holds."""
+
     def test_port_layout_changes_the_build_key_of_each_unit_that_gains_a_barrier(self):
         """The L2 invariant, as the lead's ruling of 2026-10-30 leaves it: `oft port-layout` and `oft generate` move
         every file of the fixture (a proof library, a fuzz target with only a build record, a counterexample and a
@@ -2113,28 +2555,6 @@ class Layout(unittest.TestCase):
                 with self.subTest(rel=rel):
                     dune_case(self, t, before, rel, want)
 
-    def test_a_statement_folder_without_a_barrier_has_another_build_key(self):
-        """`oft generate` writes the barrier of a per-project proofs and counterexamples folder, and the folder's id
-        leaves it out, so that the layout move carries that id: the unit's build key holds each barrier as a file of
-        its build path instead, since the statement folder's id drops those folders (layout.CHANGE_NAMES) and the
-        statement theory would take them.  A tree whose folder has no barrier has another build key, that unit's
-        alone, and the folder's own component is the same on both sides."""
-        for unit, part, folder in ((UNIT, "build", "proofs"), (CX_UNIT, "counterexamples", "counterexamples")):
-            with self.subTest(folder=folder), tree() as t:
-                old_layout_repo(t)
-                with_barrier = port_layout(t)
-                rel = "projects/%s/%s/dune" % (unit, folder)
-                text = t.read(rel)
-                os.remove(t.path(rel))
-                without = commit(t)
-                self.assertEqual(changed(all_keys(t, with_barrier), all_keys(t, without)), [(unit, "build")])
-                comps = (all_comps(t, with_barrier)[(unit, part)], all_comps(t, without)[(unit, part)])
-                self.assertEqual(comps[0][folder], comps[1][folder])
-                build = (all_comps(t, with_barrier)[(unit, "build")], all_comps(t, without)[(unit, "build")])
-                self.assertNotEqual(build[0]["dune-path"], build[1]["dune-path"])
-                t.write(rel, text)
-                self.assertEqual(changed(all_keys(t, with_barrier), all_keys(t, commit(t))), [])
-
     def test_the_build_path_reads_a_proofs_folder_s_dune_from_the_change_and_the_rest_from_the_facts(self):
         """A pull request that is not a release is checked on the base's statements with its own proofs (D6).  A
         dune file of a proofs folder is the change's, as check_hand_dune reads it; one above the folder is the
@@ -2161,50 +2581,11 @@ class Layout(unittest.TestCase):
             t.write("projects/%s/proofs/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
             self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [(UNIT, "build")])
 
-    def test_a_harness_readme_changes_no_key(self):
-        """No check reads a fuzz target's README.md (Checker says so), and oft generate renders it again when its
-        proofs move or change: it is in no key, in either layout."""
-        for ported in (False, True):
-            with self.subTest(ported=ported), tree() as t:
-                first = old_layout_repo(t)
-                if ported:
-                    first = port_layout(t)
-                rel = "projects/%s/README.md" % UNIT
-                t.write(rel, t.read(rel) + "\nchanged\n")
-                self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
 
-    def test_statements_come_from_facts_and_proofs_from_change_in_the_new_layout(self):
-        """A change that is not a release is checked on the base's statements and its own proofs (D6), also when
-        both lie in one statement folder."""
-        with tree() as t:
-            old_layout_repo(t)
-            f = port_layout(t)
-            want = [(UNIT, "build")]
-            t.write("projects/%s/Statements.v" % UNIT,
-                    t.read("projects/%s/Statements.v" % UNIT) + "Definition key_probe := 0.\n")
-            t.write("projects/%s/proofs/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
-            c = commit(t)
-            base, mixed, own = (keys.keys(t.root, want, x, y, f)[want[0]][1] for x, y in ((f, f), (f, c), (c, c)))
-            self.assertEqual(mixed["harness"], base["harness"])
-            self.assertNotEqual(own["harness"], base["harness"])
-            self.assertNotEqual(mixed["proofs"], base["proofs"])
-            self.assertEqual(mixed["proofs"], own["proofs"])
-
-    def test_a_unit_in_both_layouts_has_no_key(self):
-        """facts.load refuses such a unit and loads neither copy; a key would read only one of them."""
-        cases = {"proofs": ("proofs/%s/plain_halts" % UNIT, "projects/%s/proofs/plain_halts" % UNIT, (UNIT, "build")),
-                 "counterexamples": ("counterexamples/%s/plain_halts" % CX_UNIT,
-                                     "projects/%s/counterexamples/plain_halts" % CX_UNIT, (CX_UNIT, "counterexamples")),
-                 "findings": ("findings/%s/stand-in-abort" % UNIT, "projects/%s/findings/stand-in-abort" % UNIT,
-                              (UNIT, "findings")),
-                 "unpatched": ("findings/zlib/unpatched.yaml", "projects/zlib/unpatched.yaml", (UNIT, "findings"))}
-        for name, (old, new, up) in cases.items():
-            with self.subTest(copy=name), tree() as t:
-                old_layout_repo(t)
-                (shutil.copytree if os.path.isdir(t.path(old)) else shutil.copy)(t.path(old), t.path(new))
-                c = commit(t)
-                with self.assertRaisesRegex(keys.NoKey, "^%s: in both layouts$" % up[0]):
-                    keys.keys(t.root, [up], c, c, c)
+class LayoutNoFuzzTarget(unittest.TestCase):
+    """Layout's case of the names that name no fuzz target, in each part and in either layout, in a class of its own
+    for its time: with it Layout took over the 60 s a class has alone on the pool's 16-CPU runner (Dispatch issue
+    OSSV-1395; class-times.tsv's header has the seconds).  Layout says what a key holds."""
 
     def test_a_name_that_is_no_fuzz_target_has_no_key(self):
         """A name that names no fuzz target is refused, in every part and in either layout: its statement folder is
@@ -2241,62 +2622,6 @@ class Layout(unittest.TestCase):
                         want = "^no unit %s: a unit name is <project>/<harness>$" % re.escape(repr(unit))
                         with self.assertRaisesRegex(keys.NoKey, want):
                             keys.keys(t.root, [(unit, "build")], c, c, c)
-
-    def test_a_harness_a_change_enrols_keys_against_a_base_that_has_it_not(self):
-        """The other side of the refusal: a pull request that enrols a fuzz target is planned on the base's
-        statements, where its harness folder is not yet, and it often brings no proofs, so both components read "-"
-        and the key stands.  1,346 of the 2,216 units main's enrolling commits add read "-" for both at their base,
-        so the refusal asks where the harness folder is, not what the components say."""
-        with tree() as t:
-            base = old_layout_repo(t)
-            shutil.copytree(t.path("projects/zlib/api-driver"), t.path("projects/zlib/enrolled_fuzzer"))
-            head = commit(t)
-            up = ("zlib/enrolled_fuzzer", "build")
-            key, comp = keys.keys(t.root, [up], base, head, base)[up]
-            self.assertRegex(key, "^[0-9a-f]{64}$")
-            self.assertEqual((comp["harness"], comp["proofs"]), ("-", "-"))
-            # the same unit, keyed over commits that have it not, is still refused, and the refusal names both
-            with self.assertRaisesRegex(keys.NoKey, "^no unit zlib/enrolled_fuzzer: projects/zlib/enrolled_fuzzer "
-                                        "is no fuzz target's statement folder at %s$" % base):
-                keys.keys(t.root, [up], base, base, base)
-            bad = ("zlib/enrolled-fuzzer", "build")
-            with self.assertRaisesRegex(keys.NoKey, "^no unit zlib/enrolled-fuzzer: projects/zlib/enrolled-fuzzer "
-                                        "is no fuzz target's statement folder at %s or %s$" % (base, head)):
-                keys.keys(t.root, [bad], base, head, base)
-
-    def test_a_real_units_absent_proofs_and_allowed_axioms_still_key(self):
-        """The inputs of a real unit that are legitimately absent are no refusal: a fuzz target with no proofs (2,084
-        of the 2,191 parts of main on 2026-11-09) and a tree with no toolchain/allowed-axioms.txt keep their keys."""
-        with tree() as t:
-            c = repo(t)
-            comps = all_comps(t, c)
-            self.assertEqual(comps[(UNIT, "build")]["proofs"], "-")
-            self.assertEqual(comps[(UNIT, "build")]["allowed-axioms"], "-")
-            self.assertEqual(sorted(all_keys(t, c)), sorted(keys.wanted(facts.load(t.root))))
-
-    def test_a_hand_written_dune_file_in_a_changes_new_layout_proofs_gives_no_key(self):
-        """A dune file under projects/<p>/<h>/proofs/ is the change's, as one under proofs/<p>/<h>/ is: the plan
-        reads it from the change, not from the base."""
-        with tree() as t:
-            old_layout_repo(t)
-            base = port_layout(t)
-            path = "projects/%s/proofs/plain_halts/classifier/dune" % UNIT
-            t.write(path, "(rocq.theory (name LinuxProcessSemantics))\n")
-            git(t, "add", "-f", path)
-            head = commit(t)
-            with self.assertRaisesRegex(keys.NoKey, "^%s: a hand-written dune file" % path):
-                keys.keys(t.root, [(UNIT, "build")], base, head, base)
-
-    def test_a_projects_first_patch_changes_no_key(self):
-        """No check reads a project's patches (disclosure and release-tree do), in either layout; projects/<p>/patches/
-        is no fuzz target's folder, so it adds no harness.yaml to the project's id."""
-        for ported in (False, True):
-            with self.subTest(ported=ported), tree() as t:
-                first = old_layout_repo(t)
-                if ported:
-                    first = port_layout(t)
-                t.write(layout.patches_dir("json", layout.NEW if ported else layout.OLD) + "/0001-x.patch", "x\n")
-                self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
 
 
 @functools.cache
@@ -4099,7 +4424,8 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
     def test_the_lint_job_takes_the_plan_job_s_base_and_lists_the_same_paths(self):
         """Both lint jobs use the plan's base, routing and path listing, with their trusted base read set.
         Full-head lint takes its prefetched store; left-out lint and lint_records can still fetch in place.
-        Neither re-routes a change. Missing or malformed plan answers and an unavailable base stop either job."""
+        Neither re-routes a change. A missing base, a base it cannot fetch, and a base it does not fetch (routed not
+        true) that the clone lacks stop either job."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
             self.skipTest("no .github/workflows/pr.yml beside tools/oft")
@@ -4154,10 +4480,12 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
         with self.released_copy() as (t, base):
             t.write("proofs/%s/plain_halts/Proof.v" % CX_UNIT, "(* another stand-in *)\n")
             head = commit(t)
+            # routed anything but true fetches no base, so git's worktree add finds none in this clone
+            missing = "fatal: invalid reference: " + base
             for name, plan_base, routed, said in (("no base", "", "true", "the plan named no base"),
-                                                  ("routed left unset", base, "", "neither true nor false"),
-                                                  ("routed of another word", base, "yes", "neither true nor false"),
-                                                  ("not routed, yet a base", base, "false", "the plan routed nothing"),
+                                                  ("routed left unset", base, "", missing),
+                                                  ("routed of another word", base, "yes", missing),
+                                                  ("not routed, yet a base", base, "false", missing),
                                                   ("a base the remote does not have", "1" * 40, "true",
                                                    "cannot be fetched")):
                 for job, prefetch in variants:
@@ -5190,15 +5518,32 @@ class PlanReleaseCheckPinTable(PlanCase, unittest.TestCase):
     table, where it lists one, and where git cannot list that tree."""
 
 
+@runs("test_a_plan_on_the_plan_job_s_sparse_checkout_lists_the_same_lemma_units",
+      "test_a_lemma_library_is_packed_and_sized_as_a_proof_library",
+      "test_a_job_lists_its_whole_programs_with_a_list_of_top_lemmas",
+      "test_the_plan_lists_a_whole_program_with_no_statement_as_a_build_part",
+      "test_a_lemma_library_with_a_long_cluster_reading_is_routed_to_the_cluster",
+      "test_a_job_of_two_checker_images_names_each_sorted_by_image",
+      "test_a_harness_at_its_own_checker_changes_no_job_but_its_checkers",
+      "test_a_job_holding_paintcmap_gets_the_8_cpus_the_table_gives_it",
+      "test_the_plan_names_each_planned_unit_whose_verdict_comes_from_the_build_cluster",
+      "test_a_job_with_no_build_unit_names_no_checker",
+      "test_a_job_of_one_checker_image_names_it_with_its_check_units",
+      "test_each_job_lists_its_units_with_a_proof",
+      "test_a_limited_unit_without_a_proof_leaves_its_job_at_every_cpu")
+class PlanJobs(PlanCase, unittest.TestCase):
+    """The jobs of a plan, in this process: each job's units, checkers and CPUs, the lemma units it lists and packs, and
+    the units it leaves to the build cluster.  With them Plan took over the 60 s a class has alone on the pool's 16-CPU
+    runner (Dispatch issue OSSV-1395; class-times.tsv's header has the seconds)."""
+
+
 @runs(*sorted(name for name in dir(PlanCase) if name.startswith("test") and name not in RUNS))
 class Plan(PlanCase, unittest.TestCase):
     """The tests of PlanCase that no class above runs: the plan itself, in this process, and plan-drop."""
 
 
-class PlanDeferred(unittest.TestCase):
-    """`oft plan --corpus-checks FILE` (plan.corpus_passes, and rows' `deferred`), on synthetic tables: a build part
-    with a `pass` row at its own key, among the rows after those the table held when the corpus_rows job came
-    (plan.CORPUS_BEFORE_JOB), is not checked and is in no job; every other part is checked as it would be."""
+class PlanDeferredCase:
+    """The tables, plans and runs of PlanDeferred's and PlanDeferredRunCommits' tests.  It is no test class itself."""
 
     RUN = "qc-test-r1"
     # the job of each row of RUN: a build-cluster run, cluster/<run>, as the table's writer names one
@@ -5251,6 +5596,71 @@ class PlanDeferred(unittest.TestCase):
         in_jobs = {u for j in p["jobs"] for u in j["check_units"].split()}
         self.assertEqual(in_jobs & set(deferred), set())
         self.assertEqual(sorted(in_jobs), sorted(u for u, r in builds.items() if r["check"]))
+
+    def oft(self, *args, before=None):
+        """`oft ARGS` in a process of its own, with plan.CORPUS_BEFORE_JOB the count and sha256 `before`
+        (before_job), unless None, in place of those of the rows the real table held when the corpus_rows job came."""
+        code = "import sys\nfrom oft import plan\n"
+        if before is not None:
+            code += "plan.CORPUS_BEFORE_JOB = (%d, %r)\n" % before
+        code += "from oft.__main__ import run\nsys.exit(run(sys.argv[1:]))\n"
+        return subprocess.run([sys.executable, "-B", "-c", code, *args], capture_output=True, text=True,
+                              env=dict(os.environ, PYTHONPATH=TOOLS))
+
+    def plans_at_run_commits(self, t, head, run_commits):
+        """{name: the `oft plan --corpus-checks` run of head} for each {name: run_commit} of run_commits: a table whose
+        one row after the rows from before the corpus_rows job is a `pass` of UNIT at the key its build has here, with
+        that run_commit."""
+        key = self.builds(Plan.plan(self, t, change=head))[UNIT]["key"]
+        out = {}
+        with tempfile.TemporaryDirectory() as d:
+            table = os.path.join(d, "table.tsv")
+            for name, run_commit in run_commits.items():
+                with open(table, "w") as f:
+                    f.write(self.table([(UNIT, key, "pass")], run_commit, before_commit=head))
+                out[name] = self.oft("--root", t.root, "plan", "--change", head, "--corpus-checks", table,
+                                     before=self.before_job(head))
+        return out
+
+    def assertOnlyTheCommitDefers(self, runs, run_commits):
+        """Of runs (plans_at_run_commits'), the one named `control: ...` defers UNIT's build; each other checks it, and
+        oft plan names that run's run_commit as one that is no commit here."""
+        self.assertEqual(len([name for name in runs if name.startswith("control: ")]), 1)
+        for name, run in runs.items():
+            with self.subTest(run_commit=name):
+                self.assertEqual(run.returncode, 0, run.stderr)
+                # the table was read: it begins with its rows from before the corpus_rows job
+                self.assertNotIn("%s defers nothing" % plan.CORPUS_TABLE, run.stderr)
+                row = self.builds(json.loads(run.stdout))[UNIT]
+                if name.startswith("control: "):
+                    self.assertEqual(row["why"], plan.DEFERRED_WHY + self.RUN)
+                    self.assertNotIn(plan.UNHELD_WHY, run.stderr)
+                    continue
+                self.assertTrue(row["check"], row["why"])
+                self.assertRegex(run.stderr, r"(?m)^plan: %s: .*%s: %s$" % (
+                    re.escape(plan.CORPUS_TABLE), re.escape(plan.UNHELD_WHY), re.escape(run_commits[name])))
+
+    def two_commit_origin(self, d):
+        """(run, origin, first): run(where, *args) runs git in where and gives its output, stripped, and a failure
+        fails the test; origin is a repository at d/origin whose branch main holds a commit "first" and after it a
+        commit "main"; first is the first one's id."""
+        def run(where, *args):
+            done = subprocess.run(GIT + ["-C", where, *args], env=GIT_ENV, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout.strip()
+        origin = os.path.join(d, "origin")
+        os.mkdir(origin)
+        run(origin, "init", "-q", "-b", "main")
+        run(origin, "commit", "-q", "--allow-empty", "-m", "first")
+        first = run(origin, "rev-parse", "HEAD")
+        run(origin, "commit", "-q", "--allow-empty", "-m", "main")
+        return run, origin, first
+
+
+class PlanDeferred(PlanDeferredCase, unittest.TestCase):
+    """`oft plan --corpus-checks FILE` (plan.corpus_passes, and rows' `deferred`), on synthetic tables: a build part
+    with a `pass` row at its own key, among the rows after those the table held when the corpus_rows job came
+    (plan.CORPUS_BEFORE_JOB), is not checked and is in no job; every other part is checked as it would be."""
 
     def test_a_pass_row_at_each_planned_key_defers_every_build_and_without_one_row_that_unit_is_checked(self):
         """Every build part with a pass row at its key is deferred; with one row taken out, exactly that unit is
@@ -5374,41 +5784,6 @@ class PlanDeferred(unittest.TestCase):
         self.assertIn(UNIT, control["units"])
         self.assertEqual(len([j for j in control["jobs"] if UNIT in j["units"].split()]), 1)
 
-    def oft(self, *args, before=None):
-        """`oft ARGS` in a process of its own, with plan.CORPUS_BEFORE_JOB the count and sha256 `before`
-        (before_job), unless None, in place of those of the rows the real table held when the corpus_rows job came."""
-        code = "import sys\nfrom oft import plan\n"
-        if before is not None:
-            code += "plan.CORPUS_BEFORE_JOB = (%d, %r)\n" % before
-        code += "from oft.__main__ import run\nsys.exit(run(sys.argv[1:]))\n"
-        return subprocess.run([sys.executable, "-B", "-c", code, *args], capture_output=True, text=True,
-                              env=dict(os.environ, PYTHONPATH=TOOLS))
-
-    def test_the_command_line(self):
-        """A table that cannot be read, or does not begin with the rows from before the job, defers nothing, says so,
-        and the plan goes on: one whose first rows are not those the count and sha256 name, and one with fewer rows
-        than plan.CORPUS_BEFORE_JOB's own count, which oft plan holds a table to unless told otherwise.  The control:
-        a table that begins with the rows they name defers its part."""
-        with tree() as t, tempfile.TemporaryDirectory() as d:
-            head = repo(t)
-            first = Plan.plan(self, t, change=head)
-            table = os.path.join(d, "table.tsv")
-            with open(table, "w") as f:
-                f.write(self.table([(UNIT, self.builds(first)[UNIT]["key"], "pass")], head))
-            common = ("--root", t.root, "plan", "--change", head, "--corpus-checks")
-            done = self.oft(*common, table, before=self.before_job(head))
-            unread = self.oft(*common, table + ".missing", before=self.before_job(head))
-            moved = self.oft(*common, table, before=self.before_job(head, [("old/fuzz_old", "e" * 64, "pass")]))
-            real = self.oft(*common, table)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(self.builds(json.loads(done.stdout))[UNIT]["why"], plan.DEFERRED_WHY + self.RUN)
-        for run, says in ((unread, "No such file"), (moved, "does not begin with the 1 row"),
-                          (real, "does not begin with the %d row" % plan.CORPUS_BEFORE_JOB[0])):
-            self.assertEqual(run.returncode, 0, run.stderr)
-            self.assertTrue(self.builds(json.loads(run.stdout))[UNIT]["check"])
-            self.assertIn("plan: %s defers nothing: " % plan.CORPUS_TABLE, run.stderr)
-            self.assertIn(says, run.stderr)
-
     def test_explain_says_a_build_the_table_defers_is_not_checked(self):
         """`oft plan --explain U` with the table says what the plan does with U's parts: cmd_plan hands explain the
         same deferral as the plan, so a build part with a `pass` row at its own key is not checked, and its why names
@@ -5439,38 +5814,36 @@ class PlanDeferred(unittest.TestCase):
         self.assertEqual(said["at its key"]["build"][1], "not checked, " + plan.DEFERRED_WHY + self.RUN)
         self.assertEqual(said["control: at another key"]["build"][1], "checked, no recorded pass")
 
-    def plans_at_run_commits(self, t, head, run_commits):
-        """{name: the `oft plan --corpus-checks` run of head} for each {name: run_commit} of run_commits: a table whose
-        one row after the rows from before the corpus_rows job is a `pass` of UNIT at the key its build has here, with
-        that run_commit."""
-        key = self.builds(Plan.plan(self, t, change=head))[UNIT]["key"]
-        out = {}
-        with tempfile.TemporaryDirectory() as d:
-            table = os.path.join(d, "table.tsv")
-            for name, run_commit in run_commits.items():
-                with open(table, "w") as f:
-                    f.write(self.table([(UNIT, key, "pass")], run_commit, before_commit=head))
-                out[name] = self.oft("--root", t.root, "plan", "--change", head, "--corpus-checks", table,
-                                     before=self.before_job(head))
-        return out
 
-    def assertOnlyTheCommitDefers(self, runs, run_commits):
-        """Of runs (plans_at_run_commits'), the one named `control: ...` defers UNIT's build; each other checks it, and
-        oft plan names that run's run_commit as one that is no commit here."""
-        self.assertEqual(len([name for name in runs if name.startswith("control: ")]), 1)
-        for name, run in runs.items():
-            with self.subTest(run_commit=name):
-                self.assertEqual(run.returncode, 0, run.stderr)
-                # the table was read: it begins with its rows from before the corpus_rows job
-                self.assertNotIn("%s defers nothing" % plan.CORPUS_TABLE, run.stderr)
-                row = self.builds(json.loads(run.stdout))[UNIT]
-                if name.startswith("control: "):
-                    self.assertEqual(row["why"], plan.DEFERRED_WHY + self.RUN)
-                    self.assertNotIn(plan.UNHELD_WHY, run.stderr)
-                    continue
-                self.assertTrue(row["check"], row["why"])
-                self.assertRegex(run.stderr, r"(?m)^plan: %s: .*%s: %s$" % (
-                    re.escape(plan.CORPUS_TABLE), re.escape(plan.UNHELD_WHY), re.escape(run_commits[name])))
+class PlanDeferredRunCommits(PlanDeferredCase, unittest.TestCase):
+    """PlanDeferred's command line, and its cases of a `pass` row's run_commit and of the fetches from origin
+    (plan.held_commits), in a class of their own for their time: with them PlanDeferred took over the 60 s a class has
+    alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395; class-times.tsv's header has the seconds)."""
+
+    def test_the_command_line(self):
+        """A table that cannot be read, or does not begin with the rows from before the job, defers nothing, says so,
+        and the plan goes on: one whose first rows are not those the count and sha256 name, and one with fewer rows
+        than plan.CORPUS_BEFORE_JOB's own count, which oft plan holds a table to unless told otherwise.  The control:
+        a table that begins with the rows they name defers its part."""
+        with tree() as t, tempfile.TemporaryDirectory() as d:
+            head = repo(t)
+            first = Plan.plan(self, t, change=head)
+            table = os.path.join(d, "table.tsv")
+            with open(table, "w") as f:
+                f.write(self.table([(UNIT, self.builds(first)[UNIT]["key"], "pass")], head))
+            common = ("--root", t.root, "plan", "--change", head, "--corpus-checks")
+            done = self.oft(*common, table, before=self.before_job(head))
+            unread = self.oft(*common, table + ".missing", before=self.before_job(head))
+            moved = self.oft(*common, table, before=self.before_job(head, [("old/fuzz_old", "e" * 64, "pass")]))
+            real = self.oft(*common, table)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.builds(json.loads(done.stdout))[UNIT]["why"], plan.DEFERRED_WHY + self.RUN)
+        for run, says in ((unread, "No such file"), (moved, "does not begin with the 1 row"),
+                          (real, "does not begin with the %d row" % plan.CORPUS_BEFORE_JOB[0])):
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertTrue(self.builds(json.loads(run.stdout))[UNIT]["check"])
+            self.assertIn("plan: %s defers nothing: " % plan.CORPUS_TABLE, run.stderr)
+            self.assertIn(says, run.stderr)
 
     def test_a_pass_row_whose_run_commit_names_no_commit_is_checked(self):
         """A `pass` row at the part's own key, after the rows from before the corpus_rows job, counts only when its
@@ -5596,22 +5969,6 @@ class PlanDeferred(unittest.TestCase):
                     self.assertEqual(holds(clone, first), shallow == "false")
                     self.assertEqual(run(clone, "rev-parse", "--is-shallow-repository"), shallow)
 
-    def two_commit_origin(self, d):
-        """(run, origin, first): run(where, *args) runs git in where and gives its output, stripped, and a failure
-        fails the test; origin is a repository at d/origin whose branch main holds a commit "first" and after it a
-        commit "main"; first is the first one's id."""
-        def run(where, *args):
-            done = subprocess.run(GIT + ["-C", where, *args], env=GIT_ENV, capture_output=True, text=True)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            return done.stdout.strip()
-        origin = os.path.join(d, "origin")
-        os.mkdir(origin)
-        run(origin, "init", "-q", "-b", "main")
-        run(origin, "commit", "-q", "--allow-empty", "-m", "first")
-        first = run(origin, "rev-parse", "HEAD")
-        run(origin, "commit", "-q", "--allow-empty", "-m", "main")
-        return run, origin, first
-
     def test_a_blobless_clone_looks_a_commit_up_without_fetching_it(self):
         """plan.held_commits looks each id up with git's lazy fetch off (GIT_NO_LAZY_FETCH), as pr.yml's plan job checks
         out head/ blobless (--filter=blob:none): in such a partial clone, git fetches an object it lacks from origin the
@@ -5708,25 +6065,41 @@ class LayoutWorkflows(PreparedTrees, unittest.TestCase):
     workflow_doc = PlanCase.workflow_doc
     tools_at, child_env, plan_trees = PlanCase.tools_at, PlanCase.child_env, PlanCase.plan_trees
 
-    def work_step(self, t, d, base):
+    def work_step(self, t, d, base, script=None):
         """pr.yml's check-job step 'statements from the base; proofs, counterexamples and findings from this change',
         run as GitHub runs it for a maintainer's change in the workspace d: head/ a clone of t's last commit, `base`
-        the plan job's base.  (its exit status, its output); d/base is the tree the check reads."""
+        the plan job's base.  With script, a file of the repository that holds the step's text after its worktree of
+        the base (check_route's .github/scripts/pr/check-work.sh), the step's lines up to that worktree run first, and
+        then the script, as check_route's work step runs it.  (its exit status, its output); d/base is the tree the
+        check reads."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
             self.skipTest("no .github/workflows/pr.yml beside tools/oft")
         step = next(s for s in yamlio.load_file(path)["jobs"]["check"]["steps"] if s.get("id") == "work")
         self.assertEqual(step["env"], {"BASE": "${{ needs.plan.outputs.base }}"})
         self.assertNotIn("${{", step["run"])
+        texts = [step["run"]]
+        if script is not None:
+            lines = step["run"].splitlines(keepends=True)
+            cut = [i for i, line in enumerate(lines) if line.startswith("git -C head worktree add ")]
+            self.assertEqual(len(cut), 1, step["run"])
+            with open(os.path.join(REPO, script)) as f:
+                texts = ["".join(lines[:cut[0] + 1]), f.read()]
         self.workflow(t, d)
         runner = tempfile.mkdtemp(dir=d)
-        with open(os.path.join(runner, "work.sh"), "w") as f:
-            f.write(step["run"])
         env = dict(GIT_ENV, GITHUB_WORKSPACE=d, GITHUB_OUTPUT=os.path.join(runner, "output"), KIND="maintainer",
                    BASE=base)
-        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", os.path.join(runner, "work.sh")],
-                           cwd=d, env=env, capture_output=True, text=True)
-        return r.returncode, r.stdout + r.stderr
+        out = ""
+        for i, text in enumerate(texts):
+            sh = os.path.join(runner, "work%d.sh" % i)
+            with open(sh, "w") as f:
+                f.write(text)
+            r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", sh],
+                               cwd=d, env=env, capture_output=True, text=True)
+            out += r.stdout + r.stderr
+            if r.returncode:
+                break
+        return r.returncode, out
 
     def test_a_pull_request_that_changes_only_new_layout_proofs_is_checked_against_the_base_statements(self):
         """D6.  Base: the ported fixture.  Head: Statements.v of zlib/checksum_fuzzer edited and a Proof.v under
@@ -5791,6 +6164,57 @@ class LayoutWorkflows(PreparedTrees, unittest.TestCase):
             with open(os.path.join(d, "base", "projects", "zlib", "unpatched.yaml")) as f:
                 self.assertTrue(f.read().endswith("# edited\n"))
             self.assertFalse(os.path.exists(os.path.join(d, "base", "projects", UNIT, "findings")))
+
+    def test_the_overlay_takes_the_change_s_shared_proof_library(self):
+        """common/ is a file a change brings (layout.is_change), so the check reads the change's: a new
+        file of it, at any depth, and a file the change deleted is gone, in either layout."""
+        for new in (True, False):
+            with self.subTest(new=new), tree() as t, tempfile.TemporaryDirectory() as d:
+                t.write("common/Gone.v", "Definition gone := 0.\n")
+                base = layout_repo(t, new)
+                os.remove(t.path("common/Gone.v"))
+                t.write("common/A/Lemmas.v", "Definition one := 1.\n")
+                commit(t)
+                rc, out = self.work_step(t, d, base)
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(files_under(os.path.join(d, "base", "common")),
+                                 files_under(os.path.join(d, "head", "common")))
+                self.assertIn("A/Lemmas.v", files_under(os.path.join(d, "base", "common")))
+                self.assertNotIn("Gone.v", files_under(os.path.join(d, "base", "common")))
+
+    def test_check_route_s_work_step_takes_the_change_s_shared_proof_library_too(self):
+        """check_route runs .github/scripts/pr/check-work.sh, the text of check's work step after its worktree of the
+        base: there too the check reads the change's common/, a new file of it in and a file the change deleted gone,
+        in either layout."""
+        for new in (True, False):
+            with self.subTest(new=new), tree() as t, tempfile.TemporaryDirectory() as d:
+                t.write("common/Gone.v", "Definition gone := 0.\n")
+                base = layout_repo(t, new)
+                os.remove(t.path("common/Gone.v"))
+                t.write("common/A/Lemmas.v", "Definition one := 1.\n")
+                commit(t)
+                rc, out = self.work_step(t, d, base, script=os.path.join(".github", "scripts", "pr", "check-work.sh"))
+                self.assertEqual(rc, 0, out)
+                got = files_under(os.path.join(d, "base", "common"))
+                self.assertEqual(got, files_under(os.path.join(d, "head", "common")))
+                self.assertIn("A/Lemmas.v", got)
+                self.assertNotIn("Gone.v", got)
+
+    def test_the_overlay_refuses_a_symbolic_link_in_or_as_the_shared_proof_library(self):
+        for link, target in (("common/Link.v", "../theories/Shapes.v"), ("common", "theories")):
+            with self.subTest(link), tree() as t, tempfile.TemporaryDirectory() as d:
+                # a library of one file, which layout_repo renders (common/dune)
+                t.write("common/Tiny.v", "Definition tiny := 0.\n")
+                base = layout_repo(t)
+                self.assertTrue(os.path.isfile(t.path("common", "dune")))
+                if os.path.isdir(t.path(link)) and not os.path.islink(t.path(link)):
+                    shutil.rmtree(t.path(link))
+                os.symlink(target, t.path(link))
+                commit(t)
+                rc, out = self.work_step(t, d, base)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("::error::symbolic links", out)
+                self.assertIn("head/" + link, out)
 
     def test_the_overlay_refuses_a_symbolic_link_in_or_on_the_way_to_a_new_layout_folder(self):
         """The next step writes the tree's generated files, and a link would carry a write out of the tree; a link at
@@ -6341,7 +6765,7 @@ class Dependencies(unittest.TestCase):
     def test_a_path_outside_the_registry_is_refused(self):
         """A proof pull request names no other directory of the tree: the parse refuses it, and so do the key and the
         view of a unit whose file names one, so no check reads it."""
-        for path in ("dev/stream", "theories", "dev/gateway-model/theories", "dev/gateway-model/", "../x", "/etc"):
+        for path in ("docs", "theories", "dev/gateway-model/theories", "dev/gateway-model/", "../x", "/etc"):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(dependencies.DependencyError,
                                             "names %s, which is no dependency a proof may read"
@@ -6350,11 +6774,11 @@ class Dependencies(unittest.TestCase):
         with tree() as t:
             program_tree(t, "shapes")
             rel = helpers.program_lib(t) + "/" + dependencies.FILE
-            t.write(rel, "schema: %s\ndependencies: [dev/stream]\n" % dependencies.SCHEMA)
+            t.write(rel, "schema: %s\ndependencies: [docs]\n" % dependencies.SCHEMA)
             head = repo(t)
-            with self.assertRaisesRegex(keys.NoKey, "^%s at %s does not read: .*'dev/stream'" % (re.escape(rel), head)):
+            with self.assertRaisesRegex(keys.NoKey, "^%s at %s does not read: .*'docs'" % (re.escape(rel), head)):
                 all_keys(t, head)
-            with self.assertRaisesRegex(ValueError, "'dev/stream', which is no dependency a proof may read"):
+            with self.assertRaisesRegex(ValueError, "'docs', which is no dependency a proof may read"):
                 unitpaths.view(t.root, PROGRAM_UNIT, "build")
 
     def test_a_unit_that_names_the_model_holds_its_theories_in_its_key(self):
@@ -6369,6 +6793,22 @@ class Dependencies(unittest.TestCase):
             row = next(r for r, _c, _o in plan.rows(t.root, [(PROGRAM_UNIT, "build")], head)
                        if r["unit"] == PROGRAM_UNIT)
             self.assertEqual(row["key"], keys.key_of(comp))
+
+    def test_a_unit_that_names_the_model_and_opts_in_to_the_shared_proof_library_holds_both(self):
+        """The toy with the marker layout.COMMON_MARKER too: its build key holds the model's component and `common`,
+        each the id of its folder at the change, and its view holds both folders."""
+        with tree() as t:
+            program_tree(t, "shapes")
+            t.write("common/Base.v", "Definition zero := 0.\n")
+            t.write(layout.common_marker(*PROGRAM_UNIT.split("/"), facts.load(t.root).unit_layout(PROGRAM_UNIT)), "")
+            head = repo(t)
+            comp = all_comps(t, head)[(PROGRAM_UNIT, "build")]
+            view = unitpaths.view(t.root, PROGRAM_UNIT, "build")
+            for name, rel in ((self.COMPONENT, self.MODEL), ("common", layout.COMMON_DIR)):
+                with self.subTest(component=name):
+                    self.assertNotEqual(comp[name], "-")
+                    self.assertEqual(comp[name], keys.Attributes(t.root, head, (rel,)).id(rel))
+                    self.assertIn(rel, view)
 
     def test_a_unit_that_does_not_name_it_holds_nothing_of_it(self):
         """No component of any other part holds the model, whether the tree has it or not: a fuzz target's keys are

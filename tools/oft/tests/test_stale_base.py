@@ -245,6 +245,11 @@ class BaseMovedUnderTheChecks(Case):
     def test_a_base_moved_by_the_licence_record_generator_fails(self):
         self.fails([{"dev/licence/made_from.py": "made_from\n"}], "dev/licence/made_from.py", "the tools")
 
+    def test_a_base_moved_by_the_shared_proof_library_fails(self):
+        """Another change's common/ is a file a change brings, but the build key of every unit that opts
+        in to it holds it, and a path does not say which units those are, so it is under this run's checks."""
+        self.fails([{"common/Lemmas.v": "Definition one := 1.\n"}], "common/Lemmas.v", "the shared proof library")
+
     def test_a_base_moved_by_the_workflow_fails(self):
         self.fails([{".github/workflows/pr.yml": "name: pr\non: push\n"}], ".github/workflows/pr.yml",
                    "the workflows")
@@ -476,9 +481,15 @@ class TheRule(unittest.TestCase):
                 ("dune-project", "the statements"),
                 ("theories/dune", "the statements"),
                 (".gitattributes", "the checkout attributes"),
-                ("proofs/.gitattributes", "the checkout attributes")):
+                ("proofs/.gitattributes", "the checkout attributes"),
+                # a file a change brings (layout.is_change) that the build key of every unit that opts
+                # in to it reads, so another change's move of it is read by this run's checks
+                ("common/Lemmas.v", "the shared proof library"),
+                ("common/A/B.v", "the shared proof library"),
+                ("common/dune", "the shared proof library")):
             with self.subTest(path=path):
                 self.assertEqual(stale_base.feeds_the_checks(path), what)
+                self.assertEqual(stale_base.feeds_the_checks(path, whole_tree=True), what)
 
     # The facts of one fuzz target and the files of one project: read by that fuzz target's check alone, so a move
     # of the base in them is read only by a run that touches them itself or that read the whole tree.

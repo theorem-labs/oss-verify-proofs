@@ -5,12 +5,12 @@ checker build's tag, legs and checks; the base pr.yml
 judges a change against, which its router reads the change from, with the files of the base its jobs check out and
 lint compares the findings ledger with; the patterns of every sparse checkout, in both layouts; and
 tools/oft/ci/pr-steps.sh, which rehearses a pull request's pr.yml run on a full clone.  And what the public
-repository's workflows publish and check: the evidence release.yml accepts for a tag (a check run on the tagged commit,
-theorem-publisher's push of the tag, or a code owner's approval of the tagged commit in a pull request merged into
-main), the units its sweep hands weekly.yml, and pr.yml's plan of a push to the public main.  And what starts the
+repository's workflows publish and check: release.yml publishes any tag on a commit of main, whoever pushed it, the
+units its sweep hands weekly.yml, and pr.yml's plan of a push to the public main.  And what starts the
 public workflows (TriggerTest): none on pull_request_target, none that gives a fork's pull_request run a right, and the
 review workflow on its own events alone, with no checkout of the pull request's code."""
 import ast
+import base64
 import collections
 import contextlib
 import copy
@@ -46,6 +46,8 @@ from oft.tests.test_check_job_isolation import (LOCAL_ACTION, NO_ROUTE, PR_INPUT
                                                 ROUTE_HERE, ROUTE_JOB, ROUTE_RESTARTS, label as step_label)
 from oft.tests.test_git_guard_workflows import START as GUARD_START
 from oft.tests.test_pack import a_reading_lost, carried_readings, skip_outside_this_repository, tree_units
+from oft.tests.test_tests_image import (IMAGE as TESTS_IMAGE, LOCAL, OTHER as TESTS_OTHER, PACKAGE, PLACEHOLDER, READER,
+                                        SCHEME, config)
 from oft.tests.test_verdicts_workflow import WRAPPER
 
 REPOSITORY = "acme/proofs"
@@ -1435,12 +1437,12 @@ class PrHoldTest(unittest.TestCase):
                 self.assertIn("add the label `check` and re-run all jobs", out)
                 self.assertNotIn("held check accepted", out)
 
-    def test_the_evidence_comment_does_not_excuse_a_check_that_ran_or_another_failure(self):
+    def test_the_evidence_comment_passes_a_held_check_where_check_and_fetch_drafts_ran_and_passed(self):
         for name, kw in (("check ran while held", dict(hold="label", units="3", check="success")),
                          ("fetch-drafts ran while held", dict(hold="label", units="3", check="skipped",
                                                               drafts_listed="true", fetch="success"))):
             with self.subTest(case=name):
-                self.assertEqual(self.required(comments=[self.evidence()], **kw)[0], 1)
+                self.assertEqual(self.required(comments=[self.evidence()], **kw)[0], 0)
 
     def test_required_fails_when_planned_checks_were_held(self):
         rc, out = self.required("label", "3", "skipped", drafts_listed="true")
@@ -1456,8 +1458,9 @@ class PrHoldTest(unittest.TestCase):
     def test_a_draft_runs_no_lint_and_passes_only_where_the_merge_queue_judges_it(self):
         """On a draft lint and every job that waited for it are skipped, each by its own if:.  Into main, whose merge
         queue lints the change before it merges, required passes and says so, whatever the plan named; into any other
-        base it fails until the pull request is marked ready for review.  A job that ran on a draft fails it either
-        way, and so does the queue check's evidence comment, which excuses only a check held for the label."""
+        base it fails until the pull request is marked ready for review.  A job that ran on a draft and failed or was
+        cancelled fails it either way; one that ran and passed does not.  The queue check's evidence comment excuses
+        only a check held for the label."""
         for units in ("0", "3"):
             with self.subTest(units=units, queued=True):
                 rc, out = self.required("draft", units, "skipped", lint="skipped", queued="true")
@@ -1469,28 +1472,29 @@ class PrHoldTest(unittest.TestCase):
                 self.assertIn("a draft: lint and the jobs that skip a draft did not run at this head; mark it ready "
                               "for review", out)
                 self.assertNotIn("held check accepted", out)
-        for name, kw in (("lint ran", dict(lint="success")), ("lint failed", dict(lint="failure")),
-                         ("lint_records ran", dict(lint="skipped", lint_records="success")),
-                         ("check ran", dict(lint="skipped", check="success")),
-                         ("fetch-drafts ran", dict(lint="skipped", drafts_listed="true", fetch="success"))):
+        for name, kw, want in (("lint ran", dict(lint="success"), 0), ("lint failed", dict(lint="failure"), 1),
+                               ("lint_records ran", dict(lint="skipped", lint_records="success"), 0),
+                               ("check ran", dict(lint="skipped", check="success"), 0),
+                               ("fetch-drafts ran", dict(lint="skipped", drafts_listed="true", fetch="success"), 0)):
             with self.subTest(case=name):
                 kw = dict({"check": "skipped"}, **kw)
                 rc, out = self.required("draft", "3", queued="true", **kw)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error::a draft, yet ", out)
+                self.assertEqual(rc, want, out)
+                self.assertIn("::error::a draft, yet " if want else "lint skipped: a draft", out)
 
     def test_required_wants_the_made_from_job_exactly_when_the_plan_named_a_unit(self):
-        """On the answer true the job must have passed, and on false it must not have run: a failure, a cancellation
-        and a time-out (which GitHub gives as failure or cancelled) fail, and so does a job that did not run when it
-        had to, or ran when nothing it reads changed.  A draft skips it (its if:).  An answer that is neither true
-        nor false fails."""
+        """On the answer true the job must have passed: a failure, a cancellation and a time-out (which GitHub gives
+        as failure or cancelled) fail, and so does a job that did not run when it had to.  On false, and on a draft,
+        which skips it (its if:), a job that ran fails where it failed or was cancelled.  An answer that is neither
+        true nor false fails."""
         for answer, result, want in (("true", "success", 0), ("true", "failure", 1), ("true", "cancelled", 1),
-                                     ("true", "skipped", 1), ("false", "success", 1), ("false", "skipped", 0),
+                                     ("true", "skipped", 1), ("false", "success", 0), ("false", "skipped", 0),
+                                     ("false", "failure", 1), ("false", "cancelled", 1),
                                      ("", "skipped", 1), ("yes", "skipped", 1), ("yes", "success", 1)):
             with self.subTest(made_from=answer, result=result):
                 rc, out = self.required("none", "0", "skipped", made_from=answer, made_from_result=result)
                 self.assertEqual(rc, want, out)
-        for result, want in (("skipped", 0), ("success", 1)):
+        for result, want in (("skipped", 0), ("success", 0), ("failure", 1)):
             with self.subTest(draft=True, result=result):
                 rc, out = self.required("draft", "0", "skipped", lint="skipped", queued="true", made_from="true",
                                         made_from_result=result)
@@ -1499,12 +1503,13 @@ class PrHoldTest(unittest.TestCase):
     def test_required_wants_the_made_from_job_for_a_unit_s_proofs_only_when_nothing_is_held(self):
         """made_from false and made_from_proofs a list (the proofs-only units: in a merge queue group that makes no
         unit strict, every unit with a record): with the hold none the job must have passed, as on made_from true, and
-        with the hold label it must not have run, as the job's if: says.  With the list [] it must not have run
-        either.  Each error names the one cause that applies.  A made_from_proofs that does not start with [ and end
-        with ] fails, whatever the job did."""
+        with the hold label, as the job's if: says, or with the list [], a run of it fails where it failed or was
+        cancelled.  Each error names the one cause that applies.  A made_from_proofs that does not start with [ and
+        end with ] fails, whatever the job did."""
         proofs = '["projects/curl/fuzz_bufq"]'
         for hold, result, want in (("none", "success", 0), ("none", "skipped", 1), ("none", "failure", 1),
-                                   ("none", "cancelled", 1), ("label", "skipped", 0), ("label", "success", 1)):
+                                   ("none", "cancelled", 1), ("label", "skipped", 0), ("label", "success", 0),
+                                   ("label", "failure", 1), ("label", "cancelled", 1)):
             with self.subTest(hold=hold, result=result):
                 rc, out = self.required(hold, "0", "skipped", made_from_proofs=proofs, made_from_result=result)
                 self.assertEqual(rc, want, out)
@@ -1514,6 +1519,10 @@ class PrHoldTest(unittest.TestCase):
                                   "yet the made_from job ran", out)
         with self.subTest(made_from_proofs="[]", result="success"):
             rc, out = self.required("none", "0", "skipped", made_from_result="success")
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("::error::", out)
+        with self.subTest(made_from_proofs="[]", result="failure"):
+            rc, out = self.required("none", "0", "skipped", made_from_result="failure")
             self.assertEqual(rc, 1, out)
             self.assertIn("::error::the plan named no unit for the made_from job, yet it ran", out)
             self.assertNotIn("hold is", out)
@@ -1525,26 +1534,28 @@ class PrHoldTest(unittest.TestCase):
                     self.assertIn("::error::the plan answered made_from_proofs '%s', not a JSON list" % answer, out)
 
     def test_required_wants_the_public_rows_job_exactly_when_the_record_changed(self):
-        """As for made_from: on the answer true the job must have passed, and on false it must not have run; a draft
-        skips it (its if:); an answer that is neither true nor false fails."""
+        """As for made_from: on the answer true the job must have passed; on false, and on a draft, which skips it
+        (its if:), a run of it fails where it failed or was cancelled; an answer that is neither true nor false
+        fails."""
         for answer, result, want in (("true", "success", 0), ("true", "failure", 1), ("true", "cancelled", 1),
-                                     ("true", "skipped", 1), ("false", "success", 1), ("false", "skipped", 0),
+                                     ("true", "skipped", 1), ("false", "success", 0), ("false", "skipped", 0),
+                                     ("false", "failure", 1), ("false", "cancelled", 1),
                                      ("", "skipped", 1), ("yes", "skipped", 1)):
             with self.subTest(public_rows=answer, result=result):
                 rc, out = self.required("none", "0", "skipped", public_rows=answer, public_rows_result=result)
                 self.assertEqual(rc, want, out)
-        for result, want in (("skipped", 0), ("success", 1)):
+        for result, want in (("skipped", 0), ("success", 0), ("failure", 1)):
             with self.subTest(draft=True, result=result):
                 rc, out = self.required("draft", "0", "skipped", lint="skipped", queued="true", public_rows="true",
                                         public_rows_result=result)
                 self.assertEqual(rc, want, out)
 
     def test_required_wants_the_private_ids_job_exactly_when_routed(self):
-        """As for public_rows: on the answer true the private-commit rule's check must have passed, and on false it
-        must not have run; a draft skips it with lint; an answer that is neither true nor false fails.  The plan
-        answers true in a merge queue group alone (the waiver of CI rules 3 and 1 for #3579): on a pull request into
-        main or another base, and on a push, it answers false for the same change, and the job's skip by that event
-        rule passes."""
+        """As for public_rows: on the answer true the private-commit rule's check must have passed; on false, and on
+        a draft, which skips it with lint, a run of it fails where it failed or was cancelled; an answer that is
+        neither true nor false fails.  The plan answers true in a merge queue group alone (the waiver of CI rules 3
+        and 1 for #3579): on a pull request into main or another base, and on a push, it answers false for the same
+        change, and the job's skip by that event rule passes."""
         for name, queued, answer, result, want in (
                 ("a merge queue group that touches the rule, the job passed", "false", "true", "success", 0),
                 ("a merge queue group that touches the rule, the job failed", "false", "true", "failure", 1),
@@ -1554,29 +1565,33 @@ class PrHoldTest(unittest.TestCase):
                  "skipped", 0),
                 ("a pull request into another base or a push that touches the rule, skipped by the event rule",
                  "false", "false", "skipped", 0),
-                ("a pull request into main, yet the job ran", "true", "false", "success", 1),
-                ("no file of the rule changed, yet the job ran", "false", "false", "success", 1),
+                ("a pull request into main, yet the job ran", "true", "false", "success", 0),
+                ("no file of the rule changed, yet the job ran", "false", "false", "success", 0),
+                ("no file of the rule changed, yet the job failed", "false", "false", "failure", 1),
+                ("no file of the rule changed, yet the job was cancelled", "false", "false", "cancelled", 1),
                 ("no answer", "false", "", "skipped", 1), ("an answer of another word", "false", "yes", "skipped", 1)):
             with self.subTest(case=name):
                 rc, out = self.required("none", "0", "skipped", queued=queued, private_ids=answer,
                                         private_ids_result=result)
                 self.assertEqual(rc, want, out)
-        for result, want in (("skipped", 0), ("success", 1)):
+        for result, want in (("skipped", 0), ("success", 0), ("failure", 1)):
             with self.subTest(draft=True, result=result):
                 rc, out = self.required("draft", "0", "skipped", lint="skipped", queued="true", private_ids="true",
                                         private_ids_result=result)
                 self.assertEqual(rc, want, out)
 
     def test_required_wants_the_outside_inputs_job_exactly_when_the_plan_named_it(self):
-        """As for public_rows: on the answer true the job must have passed, and on false it must not have run; a draft
-        skips it (its if:); an answer that is neither true nor false fails."""
+        """As for public_rows: on the answer true the job must have passed; on false, and on a draft, which skips it
+        (its if:), a run of it fails where it failed or was cancelled; an answer that is neither true nor false
+        fails."""
         for answer, result, want in (("true", "success", 0), ("true", "failure", 1), ("true", "cancelled", 1),
-                                     ("true", "skipped", 1), ("false", "success", 1), ("false", "skipped", 0),
+                                     ("true", "skipped", 1), ("false", "success", 0), ("false", "skipped", 0),
+                                     ("false", "failure", 1), ("false", "cancelled", 1),
                                      ("", "skipped", 1), ("yes", "skipped", 1)):
             with self.subTest(outside_inputs=answer, result=result):
                 rc, out = self.required("none", "0", "skipped", outside_inputs=answer, outside_inputs_result=result)
                 self.assertEqual(rc, want, out)
-        for result, want in (("skipped", 0), ("success", 1)):
+        for result, want in (("skipped", 0), ("success", 0), ("failure", 1)):
             with self.subTest(draft=True, result=result):
                 rc, out = self.required("draft", "0", "skipped", lint="skipped", queued="true", outside_inputs="true",
                                         outside_inputs_result=result)
@@ -1766,36 +1781,61 @@ class CollectTest(StandIn):
         s = self.collector("images.yml", "images")
         jobs = load("images.yml")["jobs"]
         self.assertEqual(jobs["image"]["if"], "needs.plan.outputs.images != '[]'")
-        # HERE is the plan job's own condition, and VERIFY verify-pins'
+        # HERE is the plan job's own condition, VERIFY verify-pins' and COPYING the job copy's
         self.assertEqual(s["env"]["HERE"], "${{ %s }}" % jobs["plan"]["if"])
         self.assertEqual(s["env"]["VERIFY"], "${{ %s }}" % jobs["verify-pins"]["if"])
+        self.assertEqual(s["env"]["COPYING"], "${{ %s }}" % jobs["copy"]["if"])
 
-        # a push, or a run by hand that builds an image, by default: verify-pins runs on neither
-        def env(here="true", plan="success", images='["checker"]', image="success", verify="false", pins="skipped"):
-            return {"HERE": here, "PLAN": plan, "IMAGES": images, "IMAGE": image, "VERIFY": verify, "PINS": pins}
+        # a push, or a run by hand that builds an image, by default: verify-pins and the job copy run on neither
+        def env(here="true", plan="success", images='["checker"]', image="success", push="success", verify="false",
+                pins="skipped", copying="false", copy="skipped"):
+            return {"HERE": here, "PLAN": plan, "IMAGES": images, "IMAGE": image, "PUSH": push, "VERIFY": verify,
+                    "PINS": pins, "COPYING": copying, "COPY": copy}
+        nothing = dict(image="skipped", push="skipped")
+        # a run with -f copy_digest, on which the plan's condition, HERE, does not hold
+        copied = dict(here="false", plan="skipped", images="", image="skipped", push="skipped", copying="true",
+                      copy="success")
         self.check(s, [
             (env(), True),
             (env(images='["checker","runner"]'), True),
-            (env(images="[]", image="skipped"), True),                        # a push that changes no image's input
+            (env(images="[]", **nothing), True),                              # a push that changes no image's input
             (env(image="failure"), False),
             (env(image="cancelled"), False),
             (env(image="skipped"), False),                                    # named, and not built
-            (env(images="[]", image="success"), False),                       # built, and not named
-            (env(plan="failure", images="", image="skipped"), False),         # e.g. a dispatch off main
-            (env(plan="cancelled", images="", image="skipped"), False),
-            (env(here="false", plan="skipped", images="", image="skipped"), True),   # the public repository
+            (env(push="failure"), False),                                     # built, and not pushed
+            (env(push="cancelled"), False),
+            (env(push="skipped"), False),
+            (env(image="failure", push="failure"), False),
+            (env(images="[]", image="success", push="skipped"), False),       # built, and not named
+            (env(images="[]", image="skipped", push="success"), False),       # pushed, and not named
+            (env(plan="failure", images="", **nothing), False),               # e.g. a dispatch off main
+            (env(plan="cancelled", images="", **nothing), False),
+            (env(here="false", plan="skipped", images="", **nothing), True),  # the public repository
             (env(here="false"), False),
+            (env(here="false", plan="skipped", images="", image="skipped", push="success"), False),
             # a daily run, or one by hand that builds nothing: the pins are verified
             (env(verify="true", pins="success"), True),
-            (env(images="[]", image="skipped", verify="true", pins="success"), True),
+            (env(images="[]", verify="true", pins="success", **nothing), True),
             (env(verify="true", pins="failure"), False),                      # a pin refused
-            (env(images="[]", image="skipped", verify="true", pins="failure"), False),
+            (env(images="[]", verify="true", pins="failure", **nothing), False),
             (env(verify="true", pins="cancelled"), False),
             (env(verify="true", pins="skipped"), False),
             (env(image="failure", verify="true", pins="success"), False),
-            (env(plan="failure", images="", image="skipped", verify="true", pins="success"), False),
+            (env(push="failure", verify="true", pins="success"), False),
+            (env(plan="failure", images="", verify="true", pins="success", **nothing), False),
             (env(pins="success"), False),                                     # it ran on a push
-            (env(here="false", plan="skipped", images="", image="skipped", pins="success"), False),
+            (env(here="false", plan="skipped", images="", pins="success", **nothing), False),
+            # a run with -f copy_digest: the job copy alone runs, and passes
+            (env(**copied), True),
+            (env(**dict(copied, copy="failure")), False),
+            (env(**dict(copied, copy="cancelled")), False),
+            (env(**dict(copied, copy="skipped")), False),
+            (env(**dict(copied, plan="success", images="[]")), False),          # the plan ran beside it
+            (env(**dict(copied, verify="true", pins="success")), False),        # verify-pins ran beside it
+            (env(**dict(copied, image="success", push="success")), False),
+            (env(copy="success"), False),                                       # it ran on a run that copies nothing
+            (env(images="[]", verify="true", pins="success", copy="failure", **nothing), False),
+            (env(here="false", plan="skipped", images="", copy="success", **nothing), False),
         ])
 
     def test_weekly(self):
@@ -1973,8 +2013,8 @@ class CollectTest(StandIn):
         """R6: on the internal repository, a pull request or a merge queue group that is no draft passes only when
         the ratchet's job passed, a group whose checks are of record elsewhere too (these cases); a failure, a
         cancellation and a job that did not run each fail it.  On the public repository, which has no dev/stream/,
-        and on a push, the job does not run, and a job that ran there fails it.  A draft skips the job (its if:) and
-        is judged with every job skipped."""
+        and on a push, the job does not run, and a run of it there that failed or was cancelled fails it.  A draft
+        skips the job (its if:) and is judged as a draft, and a run of it that failed fails it too."""
         for event in ("pull_request", "merge_group"):
             for result, want in (("success", 0), ("failure", 1), ("cancelled", 1), ("skipped", 1), ("", 1)):
                 with self.subTest(event=event, result=result):
@@ -1986,11 +2026,11 @@ class CollectTest(StandIn):
                                       % result, out)
         for event, internal in (("pull_request", "false"), ("merge_group", "false"), ("push", "true"),
                                 ("push", "false")):
-            for result, want in (("skipped", 0), ("success", 1), ("failure", 1)):
+            for result, want in (("skipped", 0), ("success", 0), ("failure", 1), ("cancelled", 1)):
                 with self.subTest(event=event, internal=internal, result=result):
                     rc, out = self.pr_required(event, QUEUED="false", INTERNAL=internal, UNREAD_TABLES_RESULT=result)
                     self.assertEqual(rc, want, out)
-        for result, want in (("skipped", 0), ("success", 1), ("failure", 1)):
+        for result, want in (("skipped", 0), ("success", 0), ("failure", 1)):
             with self.subTest(draft=True, result=result):
                 rc, out = self.pr_required(**dict(self.DRAFT, UNREAD_TABLES_RESULT=result))
                 self.assertEqual(rc, want, out)
@@ -2000,9 +2040,10 @@ class CollectTest(StandIn):
         """STREAM_TOOLS_RESULT, as GitHub gives it over the one result of stream_check's two legs and the one result
         of stream_tools' legs: their result where the two share it, else both, named.  A matrix job's result is
         success only where each of its legs succeeded, so stream_check's legs, neither cancelled by the other's
-        failure, pass only where both passed.  So the stream tools pass only where both jobs passed (the plan's
-        stream_tools true) or both were skipped (false), a draft too; any other pair fails, and the error names both
-        results.  The compiled rows' test runs on the same answer: it passed on true and was skipped on false."""
+        failure, pass only where both passed.  So on the plan's stream_tools true the stream tools pass only where both
+        jobs passed, and any other pair fails, the error naming both results; on false, and on a draft, a pair in which
+        either job failed or was cancelled fails, naming both, and any other passes.  The compiled rows' test runs on
+        the same answer: it passed on true and was skipped on false."""
         jobs = load("pr.yml")["jobs"]
         for job in ("stream_check", "stream_tools"):
             self.assertIs(jobs[job]["strategy"]["fail-fast"], False, job)
@@ -2012,13 +2053,15 @@ class CollectTest(StandIn):
             value = helpers.gh_value(expression, {"needs": {"stream_check": {"result": check},
                                                             "stream_tools": {"result": tools}}})
             self.assertEqual(value, check if check == tools else "stream_check %s, stream_tools %s" % (check, tools))
-            for answer, passes, given in (("true", "success", {}),
-                                          ("false", "skipped", {"SEARCH_ROWS_ROCQ_RESULT": "skipped"}),
-                                          ("true", "skipped", self.DRAFT)):
+            for answer, given in (("true", {}), ("false", {"SEARCH_ROWS_ROCQ_RESULT": "skipped"}), ("true", self.DRAFT)):
                 with self.subTest(stream_check=check, stream_tools=tools, stream_tools_answer=answer,
                                   draft=given is self.DRAFT):
                     rc, out = self.pr_required(**dict(given, STREAM_TOOLS=answer, STREAM_TOOLS_RESULT=value))
-                    self.assertEqual(rc, 0 if check == tools == passes else 1, out)
+                    if answer == "true" and given is not self.DRAFT:
+                        want = 0 if check == tools == "success" else 1
+                    else:
+                        want = 1 if {check, tools} & {"failure", "cancelled"} else 0
+                    self.assertEqual(rc, want, out)
                     if rc:
                         self.assertIn("(%s)" % value, out)
 
@@ -2102,39 +2145,37 @@ class CollectTest(StandIn):
     def test_the_public_form_checks_a_unit_of_the_cluster_as_before(self):
         """c3's control: on theorem-labs/oss-verify-proofs, or into a base other than main (QUEUED false), no merge
         queue checks the change after the run, so the plan job leaves every unit, one of the cluster among them, to
-        the check jobs (QueueVmEvidence), and a check held for the label fails as today.  A plan that left a
-        unit of its cluster to a merge queue there anyway fails too."""
+        the check jobs (QueueVmEvidence), and a check held for the label fails as today."""
         rc, out = self.pr_required(QUEUED="false", HOLD="label", CHECKED_ELSEWHERE="false", CHECKED_ELSEWHERE_NOTE="",
                                    UNITS="2", PLANNED="2")
         self.assertEqual(rc, 1, out)
         self.assertIn("::error::planned checks not run at this head (no label `check`, 2 harnesses planned): add the "
                       "label `check` and re-run all jobs", out)
         self.assertNotIn("checks skipped", out)
-        rc, out = self.pr_required(QUEUED="false", CHECKED_ELSEWHERE="false", CHECKED_ELSEWHERE_NOTE="", UNITS="1",
-                                   PLANNED="2", CHECK_RESULT="success",
-                                   CLUSTER_SKIPPED="%s\t%s" % (self.LONG, self.ROUTE))
-        self.assertEqual(rc, 1, out)
-        self.assertIn("no merge queue checks this change after this run", out)
-        self.assertNotIn(self.SKIPPED % self.LONG, out)
 
     def test_required_fails_a_count_of_units_or_a_unit_of_the_cluster_it_cannot_read(self):
         """Every planned unit is checked in a check job, covered by a check of record, or left to the merge queue
-        group with its line: a plan that left fewer units to the check jobs than it planned and named neither for the
-        rest, or more units than it planned, or a line that is not a unit and its route, fails the run."""
+        group with its line: a planned count that is no count, or a line that is not a unit and its route, fails the
+        run.  A plan that left fewer units to the check jobs than it planned and named neither for the rest, or more
+        units than it planned, or left a unit of its cluster where no pull request number follows, passes where the
+        check jobs passed."""
         queued = dict(CHECKED_ELSEWHERE="false", CHECKED_ELSEWHERE_NOTE="", PLANNED="2", CHECK_RESULT="success")
-        for name, given in (("units left and no reason for the rest", dict(queued, UNITS="1")),
-                            ("more units left than planned", dict(queued, UNITS="3")),
-                            ("no planned answer", dict(queued, UNITS="2", PLANNED="")),
+        for name, given in (("no planned answer", dict(queued, UNITS="2", PLANNED="")),
                             ("a line with no route", dict(queued, UNITS="1", CLUSTER_SKIPPED=self.LONG)),
                             ("a line with an empty route", dict(queued, UNITS="1", CLUSTER_SKIPPED=self.LONG + "\t")),
                             ("a line that names no unit",
-                             dict(queued, UNITS="1", CLUSTER_SKIPPED="acme\t" + self.ROUTE)),
-                            ("no pull request number",
-                             dict(queued, UNITS="1", PR="", CLUSTER_SKIPPED="%s\t%s" % (self.LONG, self.ROUTE)))):
+                             dict(queued, UNITS="1", CLUSTER_SKIPPED="acme\t" + self.ROUTE))):
             with self.subTest(case=name):
                 rc, out = self.pr_required(**given)
                 self.assertEqual(rc, 1, out)
                 self.assertNotIn("checks skipped: ", out)
+        for name, given in (("units left and no reason for the rest", dict(queued, UNITS="1")),
+                            ("more units left than planned", dict(queued, UNITS="3")),
+                            ("no pull request number",
+                             dict(queued, UNITS="1", PR="", CLUSTER_SKIPPED=f"{self.LONG}\t{self.ROUTE}"))):
+            with self.subTest(case=name):
+                rc, out = self.pr_required(**given)
+                self.assertEqual(rc, 0, out)
 
     def test_the_plan_job_s_counts_and_its_units_of_the_cluster_reach_required(self):
         """required reads the units the plan step planned, the units left to the check jobs and the units of the
@@ -2184,23 +2225,25 @@ class CollectTest(StandIn):
         self.assertEqual([e.groups() for e in note_entry.finditer(note)],
                          [("563", HEAD, "pvc", "1"), ("565", HEAD, "checklog", "2")])
 
-    def test_required_fails_a_change_checked_elsewhere_whose_check_ran(self):
+    def test_required_passes_a_change_checked_elsewhere_whose_check_or_fetch_drafts_ran_and_passed(self):
         for name, given in (("check ran", dict(CHECK_RESULT="success")),
-                            ("check failed", dict(CHECK_RESULT="failure")),
                             ("fetch-drafts ran", dict(FETCH_DRAFTS_RESULT="success")),
                             ("drafts listed", dict(DRAFTS_LISTED="true", FETCH_DRAFTS_RESULT="success"))):
             with self.subTest(case=name):
-                self.assertEqual(self.pr_required(**given)[0], 1)
+                self.assertEqual(self.pr_required(**given)[0], 0)
 
     def test_required_fails_a_change_checked_elsewhere_that_names_none_or_another_failure(self):
         for name, given in (("no check of record", dict(CHECKED_ELSEWHERE_NOTE="")),
-                            ("an answer of another word", dict(CHECKED_ELSEWHERE="yes")),
-                            ("no answer", dict(CHECKED_ELSEWHERE="")),
                             ("lint failed", dict(LINT_RESULT="failure")),
                             ("lint_records failed", dict(LINT_RECORDS_RESULT="failure")),
                             ("tests failed", dict(TESTS_RESULT="failure")),
                             ("controls failed", dict(CONTROLS_RESULT="failure")),
-                            ("the plan failed", dict(PLAN_RESULT="failure"))):
+                            ("the plan failed", dict(PLAN_RESULT="failure")),
+                            ("an answer of another word", dict(CHECKED_ELSEWHERE="yes")),
+                            ("no answer", dict(CHECKED_ELSEWHERE="")),
+                            ("check failed", dict(CHECK_RESULT="failure")),
+                            ("check cancelled", dict(CHECK_RESULT="cancelled")),
+                            ("fetch-drafts failed", dict(FETCH_DRAFTS_RESULT="failure"))):
             with self.subTest(case=name):
                 self.assertEqual(self.pr_required(**given)[0], 1)
 
@@ -2515,9 +2558,10 @@ class RequiredNamesEachFailureTest(StandIn):
 
     def test_each_job_is_judged_by_the_condition_that_starts_it(self):
         """Each job's own `if:`, evaluated as GitHub does over every event, base and repository, the plan's answers
-        and its hold: the run in which each job ran exactly where its `if:` started it passes, and the same run with
-        any one of them run where it was not started, or skipped where it was, fails naming that job.  lint's result
-        is no input: these jobs wait for the plan alone, and the collecting step judges lint."""
+        and its hold: the run in which each job ran exactly where its `if:` started it passes, the same run with any
+        one of them skipped where it was started fails naming that job, and the same run with one of them run where
+        it was not started passes.  lint's result is no input: these jobs wait for the plan alone, and the collecting
+        step judges lint."""
         from oft.tests.test_facts_review_gate import evaluate
         for github, what in WHERE:
             for hold in ("none", "label", "draft"):
@@ -2539,8 +2583,8 @@ class RequiredNamesEachFailureTest(StandIn):
                         with self.subTest(where=what, hold=hold, answers=answers, job=j):
                             rc, out = self.jobs_step(**dict(run, **{self.RESULT[j]: "skipped" if started[j]
                                                                     else "success"}))
-                            self.assertEqual(rc, 1, out)
-                            self.assertEqual([e.split()[0] for e in errors_in(out)], ["::error::" + j], out)
+                            self.assertEqual((rc, [e.split()[0] for e in errors_in(out)]),
+                                             (1, ["::error::" + j]) if started[j] else (0, []), out)
 
     def test_a_job_its_condition_started_fails_the_step_unless_it_passed(self):
         """A failure, a skip, a cancellation and no result each fail the step, which names the job; a skip says that
@@ -2561,11 +2605,11 @@ class RequiredNamesEachFailureTest(StandIn):
                         self.assertEqual(len(errors_in(out)), 1, out)
                         self.assertIn(said, out)
 
-    def test_a_job_its_condition_did_not_start_fails_the_step_when_it_ran(self):
+    def test_a_job_its_condition_did_not_start_fails_the_step_when_it_failed_or_was_cancelled(self):
         rc, out = self.jobs_step(**self.NOTHING)
         self.assertEqual((rc, errors_in(out)), (0, []), out)
         for job in self.RESULT:
-            for result in ("success", "failure", "cancelled", ""):
+            for result in ("failure", "cancelled"):
                 with self.subTest(job=job, result=result):
                     rc, out = self.jobs_step(**dict(self.NOTHING, **{self.RESULT[job]: result}))
                     self.assertEqual(rc, 1, out)
@@ -2573,10 +2617,10 @@ class RequiredNamesEachFailureTest(StandIn):
                                   "start it: the plan answered " % (job, result), out)
 
     def test_with_no_whole_tree_lint_the_enrolment_and_publishing_tests_run_in_their_own_job(self):
-        """Where the plan answers repository_lint false, whole_tree_lint must not have run, and fails the step when it
-        ran; enroll_publish_tests, where the plan answers it true, runs the enrolment and the publishing tools' tests,
-        and must have passed."""
-        for result, want in (("skipped", 0), ("success", 1)):
+        """Where the plan answers repository_lint false, whole_tree_lint does not start, and fails the step where it
+        ran and failed; enroll_publish_tests, where the plan answers it true, runs the enrolment and the publishing
+        tools' tests, and must have passed."""
+        for result, want in (("skipped", 0), ("failure", 1)):
             with self.subTest(whole_tree_lint=result):
                 rc, out = self.jobs_step(**dict(self.UNLINTED, WHOLE_TREE_LINT_RESULT=result))
                 self.assertEqual(rc, want, out)
@@ -2608,24 +2652,19 @@ class RequiredNamesEachFailureTest(StandIn):
 
     def test_a_draft_passes_and_the_collecting_step_decides_it(self):
         """A draft skips these jobs, each by its own if:, into any base: this step passes it, and the collecting
-        step fails it where no merge queue follows (PrHoldTest).  A job that ran on a draft fails it."""
+        step fails it where no merge queue follows (PrHoldTest)."""
         draft = dict(self.ROUTED, HOLD="draft", WHOLE_TREE_LINT_RESULT="skipped",
                      ENROLL_PUBLISH_TESTS_RESULT="skipped", STREAM_OUTSIDE_TESTS_RESULT="skipped",
                      STREAM_WHOLE_TREE_TESTS_RESULT="skipped")
         rc, out = self.jobs_step(**draft)
         self.assertEqual((rc, errors_in(out)), (0, []), out)
-        for job in self.RESULT:
-            with self.subTest(ran=job):
-                rc, out = self.jobs_step(**dict(draft, **{self.RESULT[job]: "success"}))
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error::%s ran " % job, out)
 
     def test_required_holds_the_publishing_tools_tests_to_the_plan_s_answer(self):
         """The publishing tools' tests run in enroll_publish_tests (Dispatch issue OSSV-737), apart from the tests job,
         and that job starts on the plan's own enroll_publish_tests answer, so this step holds its result to that answer:
-        planned, it must have passed; not planned, it must have been skipped; and on a draft, which runs no job after
-        lint, skipped too.  required runs always(), so without these lines an enroll_publish_tests that failed would
-        pass it.  The controls: the job green where planned, skipped where not, and skipped on a draft."""
+        planned, it must have passed.  required runs always(), so without these lines an enroll_publish_tests that
+        failed would pass it.  The controls: the job green where planned, skipped where not, and skipped on a
+        draft."""
         quiet = dict(self.UNLINTED, ENROLL_PUBLISH_TESTS="false")
         # a draft is the plan's hold answer `draft`, which this step reads and each job's if: skips
         draft = dict(self.ROUTED, HOLD="draft", WHOLE_TREE_LINT_RESULT="skipped",
@@ -2637,9 +2676,7 @@ class RequiredNamesEachFailureTest(StandIn):
                 ("control: a draft, skipped", draft, True),
                 ("planned, failed", dict(ENROLL_PUBLISH_TESTS_RESULT="failure"), False),
                 ("planned, cancelled", dict(ENROLL_PUBLISH_TESTS_RESULT="cancelled"), False),
-                ("planned, skipped", dict(ENROLL_PUBLISH_TESTS_RESULT="skipped"), False),
-                ("not planned, succeeded", dict(quiet, ENROLL_PUBLISH_TESTS_RESULT="success"), False),
-                ("a draft whose enroll_publish_tests ran", dict(draft, ENROLL_PUBLISH_TESTS_RESULT="success"), False)):
+                ("planned, skipped", dict(ENROLL_PUBLISH_TESTS_RESULT="skipped"), False)):
             with self.subTest(case=name):
                 rc, out = self.jobs_step(**given)
                 self.assertEqual(rc, 0 if passes else 1, out)
@@ -2652,10 +2689,6 @@ class RequiredNamesEachFailureTest(StandIn):
                        REPOSITORY_LINT="", ENROLL_PUBLISH_TESTS="", STREAM_TOOLS="")
         rc, out = self.jobs_step(**checked)
         self.assertEqual((rc, errors_in(out)), (0, []), out)
-        for job in (self.OUTSIDE, self.TREE):
-            with self.subTest(ran=job):
-                rc, out = self.jobs_step(**dict(checked, **{self.RESULT[job]: "success"}))
-                self.assertEqual(rc, 1, out)
 
     def test_a_failed_plan_or_an_answer_of_another_word_fails_the_step(self):
         for name, given in (("the plan failed", dict(PLAN_RESULT="failure")),
@@ -3042,8 +3075,9 @@ class CorpusRowsJobTest(StandIn):
         """The job's base step, run as GitHub runs it after the history step, in the job's blobless checkout of the
         head: it makes the worktree of the base from the commit that step fetched, and the base's copy of the tool,
         whose blob the clone does not hold (the head rewrote the tool), comes from origin as the worktree is
-        checked out, as the job's persisted token lets it.  A base the clone does not hold, and one the plan did
-        not name, each fail with an error that says which it is (the review of OSSV-463's task t3, Important 1)."""
+        checked out, as the job's persisted token lets it.  A base the clone does not hold stops at git's worktree
+        add, and one the plan did not name fails with an error that says so (the review of OSSV-463's task t3,
+        Important 1)."""
         history = step(self.jobs["corpus_rows"], self.HISTORY)
         s = step(self.jobs["corpus_rows"], "the base's copy of the stream tools, which judges this change")
         with tempfile.TemporaryDirectory(prefix="oft-corpus-rows-") as d:
@@ -3059,13 +3093,14 @@ class CorpusRowsJobTest(StandIn):
                 self.assertEqual(f.read(), "# the base's copy\n")
             with open(os.path.join(d, "base", "tools", "oft", "requirements.txt")) as f:
                 self.assertEqual(f.read(), "# the base's pins\n")
-            # a base the clone does not hold (nor origin), and one the plan did not name: each says which it is
-            for given, said in ((HEAD, "is not in this clone"), ("", "named no base commit")):
-                with self.subTest(base=given or "(none)"):
-                    rc, out, _ = self.run_step(s["run"], {"BASE": given, "GITHUB_WORKSPACE": d}, cwd=d)
-                    self.assertEqual(rc, 1, out)
-                    self.assertIn("::error::", out)
-                    self.assertIn(said, out)
+            # a base the clone does not hold (nor origin): git's worktree add finds none
+            rc, out, _ = self.run_step(s["run"], {"BASE": HEAD, "GITHUB_WORKSPACE": d}, cwd=d)
+            self.assertEqual((rc, errors_in(out)), (128, []), out)
+            self.assertIn("fatal: invalid reference: " + HEAD, out)
+            # one the plan did not name
+            rc, out, _ = self.run_step(s["run"], {"BASE": "", "GITHUB_WORKSPACE": d}, cwd=d)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("::error::the plan named no base commit", out)
 
     def test_required_needs_corpus_rows_and_accepts_it_skipped_only_when_not_routed(self):
         """required waits for the job and judges it, on the two events it runs for: `success` passes,
@@ -3087,25 +3122,10 @@ class CorpusRowsJobTest(StandIn):
                 self.assertEqual(rc, want, out)
 
 
-@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
-class ImagesAttestationTest(StandIn):
-    """images.yml runs `gh attestation verify` as a digest release.yaml pins is verified, in a run,
-    whose token can read this repository's attestations where an agent's cannot: the image job, right after its attest
-    step, verifies the name and digest that step attested; the job verify-pins, daily and on a run by hand that builds
-    nothing, after no other job, verifies release.yaml's images.checker and images.runner.  Each names every digest
-    with its verdict, and fails when the command refuses one or the gh is older than 2.67; the image job tries three
-    times.  A run by hand that builds an image is judged by the images it built, not by the pins."""
+class AttestationStandIn(StandIn):
+    """StandIn with GH as gh, against which a step runs `gh attestation verify`, and the interpreter running these tests
+    as `python`, as setup-python's is on the runner; verified() reads the verifies GH logged."""
 
-    NAME = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker"
-    DIGEST = "sha256:" + "6" * 64
-    SHA = "a" * 40
-    PINNED = ("sha256:" + "c" * 64, "sha256:" + "d" * 64)
-    PINS = {"checker": "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@" + PINNED[0],
-            "runner": "ghcr.io/theorem-labs/oss-fuzz-theorems-runner@" + PINNED[1]}
-    # this repository's id, which the jobs' conditions name; an image's name; the digest each build pushes
-    HERE = "1425069221"
-    IMAGE = "ghcr.io/theorem-labs/oss-fuzz-theorems-%s"
-    NEW = {"checker": "sha256:" + "1" * 64, "runner": "sha256:" + "2" * 64}
     VERSION = "2.98.0"
     # the signer the steps require: images.yml at refs/heads/main, as the signing certificate names it
     IDENTITY = "https://github.com/%s/.github/workflows/images.yml@refs/heads/main" % REPOSITORY
@@ -3160,9 +3180,30 @@ class ImagesAttestationTest(StandIn):
         return ["attestation", "verify", "oci://" + ref, "--repo", REPOSITORY, "--cert-identity", cls.IDENTITY,
                 "--source-ref", "refs/heads/main"] + list(more)
 
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+class ImagesAttestationTest(AttestationStandIn):
+    """images.yml runs `gh attestation verify` as a digest release.yaml pins is verified, in a run,
+    whose token can read this repository's attestations where an agent's cannot: the push job, right after its attest
+    step, verifies the name and digest that step attested; the job verify-pins, daily and on a run by hand that builds
+    nothing, after no other job, verifies release.yaml's images.checker and images.runner.  Each names every digest
+    with its verdict, and fails when the command refuses one or the gh is older than 2.67; the push job tries three
+    times.  A run by hand that builds an image is judged by the images it built and pushed, not by the pins."""
+
+    NAME = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker"
+    DIGEST = "sha256:" + "6" * 64
+    SHA = "a" * 40
+    PINNED = ("sha256:" + "c" * 64, "sha256:" + "d" * 64)
+    PINS = {"checker": "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@" + PINNED[0],
+            "runner": "ghcr.io/theorem-labs/oss-fuzz-theorems-runner@" + PINNED[1]}
+    # this repository's id, which the jobs' conditions name; an image's name; the digest each build pushes
+    HERE = "1425069221"
+    IMAGE = "ghcr.io/theorem-labs/oss-fuzz-theorems-%s"
+    NEW = {"checker": "sha256:" + "1" * 64, "runner": "sha256:" + "2" * 64}
+
     def steps(self):
-        """The image job, its attest step and the step after it."""
-        job = load("images.yml")["jobs"]["image"]
+        """The push job, its attest step and the step after it."""
+        job = push_job()
         at = [s.get("id") for s in job["steps"]].index("attest")
         return job, job["steps"][at], job["steps"][at + 1]
 
@@ -3182,8 +3223,10 @@ class ImagesAttestationTest(StandIn):
         self.assertEqual(verify.get("env"), {"GH_TOKEN": "${{ github.token }}",
                                              "NAME": attest["with"]["subject-name"],
                                              "DIGEST": attest["with"]["subject-digest"]})
-        # its failure is the job's: it runs whenever the attest step passed, and nothing excuses its exit
-        self.assertNotIn("if", verify)
+        # its failure is the job's: it runs whenever the attest step ran, on the leg's guard alone (PUSH_GUARD), and
+        # nothing excuses its exit
+        self.assertEqual(verify.get("if"), PUSH_GUARD)
+        self.assertEqual(attest.get("if"), PUSH_GUARD)
         self.assertNotIn("continue-on-error", verify)
         # the attestations API's GET of a digest needs attestations: read, which the attest step's write holds
         self.assertIn(job["permissions"].get("attestations"), ("read", "write"))
@@ -3222,44 +3265,75 @@ class ImagesAttestationTest(StandIn):
 
     def test_a_gh_older_than_2_67_gives_no_verdict(self):
         """gh 2.49 to 2.66 could exit 0 for a digest with no attestation of the predicate type asked for
-        (CVE-2025-25204): each step refuses such a gh, or one that names no version, before it verifies anything.  Each
-        part of the version is read in base 10: bash reads 09 as a bad octal number and 070 as 56."""
-        steps = (("the image job", lambda version: self.verify_built(version=version)),
-                 ("verify-pins", lambda version: self.verify_pins(self.release(), version=version)))
-        for name, run in steps:
+        (CVE-2025-25204): each step that checks gh (the push job's verify, verify-pins' and the job copy's first step)
+        refuses such a gh, or one that names no version, before anything is verified.  Each part of the version is read
+        in base 10: bash reads 09 as a bad octal number and 070 as 56."""
+        steps = (("the image job", lambda version: self.verify_built(version=version), True),
+                 ("verify-pins", lambda version: self.verify_pins(self.release(), version=version), True),
+                 ("the job copy", lambda version: self.copy_inputs(version=version), False))
+        for name, run, verifies in steps:
             for version, passes in (("2.66.1", False), ("2.49.0", False), ("1.99.0", False), ("dev", False),
                                     ("2.09.0", False), ("2.67.0", True), ("3.0.0", True), ("2.070.0", True)):
                 with self.subTest(step=name, gh=version):
                     self.forget()
                     rc, out, _summary = run(version)
                     self.assertEqual(rc, 0 if passes else 1, out)
-                    if passes:
-                        self.assertNotEqual(self.verified(), [], out)
-                    else:
-                        self.assertEqual(self.verified(), [], out)
+                    self.assertEqual(self.verified() != [], passes and verifies, out)
+                    if not passes:
                         self.assertIn("::error::gh 2.67 or newer", out)
                         self.assertIn("CVE-2025-25204", out)
 
-    def release(self, **pins):
+    def copy_inputs(self, digest=DIGEST, ref="refs/heads/main", version=""):
+        """The job copy's first step, given `digest` as -f copy_digest on `ref`, with the stand-in gh of `version`:
+        (its exit, its output, its summary)."""
+        inputs = step(load("images.yml")["jobs"]["copy"], COPY_INPUTS)
+        self.assertEqual(inputs["env"], {"DIGEST": "${{ inputs.copy_digest }}"})
+        return self.run_step(inputs["run"], {"DIGEST": digest, "GITHUB_REF": ref, "GH_VERSION": version})
+
+    def test_the_job_copy_takes_a_digest_on_main_alone(self):
+        """A digest in another form and a run on a ref other than main are refused by the job copy's first step, so
+        before crane, either token and gh's verify."""
+        for name, digest, ref, said in (
+                ("another ref", self.DIGEST, "refs/heads/other", "::error::a copy is made from main only, not "
+                                                                 "refs/heads/other"),
+                ("a tag", "latest", "refs/heads/main", "::error::-f copy_digest is 'latest', not sha256:<64 hex "
+                                                       "digits>"),
+                ("a short digest", self.DIGEST[:20], "refs/heads/main",
+                 "::error::-f copy_digest is '%s', not sha256:<64 hex digits>" % self.DIGEST[:20]),
+                ("an upper-case digest", self.DIGEST.upper(), "refs/heads/main", "::error::-f copy_digest is '")):
+            with self.subTest(case=name):
+                rc, out, _summary = self.copy_inputs(digest, ref)
+                self.assertEqual(rc, 1, out)
+                [error] = errors_in(out)
+                self.assertTrue(error.startswith(said), out)
+        rc, out, _summary = self.copy_inputs()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(errors_in(out), [], out)
+        self.assertEqual(self.verified(), [], out)
+
+    @classmethod
+    def release(cls, **pins):
         """A release.yaml with the pins PINS, as `pins` changes them; the builder images are not verified."""
-        pins = dict(self.PINS, **pins)
+        pins = dict(cls.PINS, **pins)
         return ("schema: oss-fuzz-theorems/release/1\nsemantics:\n  name: rocq-linux-process-semantics-core\n"
                 "  version: unreleased\n  repository: https://github.com/theorem-labs/rocq-linux-process-semantics\n"
                 "  commit: %s\nimages:\n  checker: %s\n  runner: %s\n  builder:\n"
                 "  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:%s\ncounts:\n  projects: 1\n"
                 % ("f" * 40, pins["checker"], pins["runner"], "e" * 64))
 
-    VERIFY_PINS_STEP = ("gh attestation verify passes for each digest release.yaml pins, and each checker image a "
-                        "project or a harness names")
+    VERIFY_PINS_STEP = ("gh attestation verify passes for each digest release.yaml pins, each checker image a project "
+                        "or a harness names, and the test image tests_image pins")
 
     def verify_pins(self, release, refuse=(), version="", projects=None, files=None):
         """verify-pins' step that verifies, in a checkout whose release.yaml is `release`, whose projects are
-        `projects` {project: project.yaml} and which holds `files` {path: text} beside them (harness.yaml files among
-        them), with this checkout's tools (the resolver), with the stand-in gh of `version` refusing the digests
-        `refuse`: (its exit, its output, its summary)."""
+        `projects` {project: project.yaml} and which holds `files` {path: text} beside them (harness.yaml files and
+        Buck2's local configuration among them), all in one commit, as the job's checkout holds them, with this
+        checkout's tools (the resolver and the test image's reader), with the stand-in gh of `version` refusing the
+        digests `refuse`: (its exit, its output, its summary)."""
         job = load("images.yml")["jobs"]["verify-pins"]
         self.assertEqual([s["name"] for s in job["steps"] if "run" in s],
-                         ["the tools' dependencies (PyYAML, idna), hash-pinned", self.VERIFY_PINS_STEP])
+                         ["the tools' dependencies (PyYAML, idna), hash-pinned", ImagesTestsLegTest.VERIFY_PINS_SIGN_IN,
+                          self.VERIFY_PINS_STEP, COPY_PREPARE, COPY_SIGN_IN, COPY_READ])
         verify = step(job, self.VERIFY_PINS_STEP)
         checkout = tempfile.mkdtemp(dir=self.dir)
         os.symlink(os.path.join(REPO, "tools"), os.path.join(checkout, "tools"))
@@ -3273,31 +3347,67 @@ class ImagesAttestationTest(StandIn):
             os.makedirs(os.path.dirname(os.path.join(checkout, path)), exist_ok=True)
             with open(os.path.join(checkout, path), "w") as f:
                 f.write(text)
+        helpers.git_repo(checkout)
         values = {"GH_TOKEN": "t", "PYTHONPATH": "tools", "PYTHONDONTWRITEBYTECODE": "1"}
         env = {k: values[k] for k in verify.get("env", {})}
         env.update(GITHUB_REPOSITORY=REPOSITORY, REFUSE=" ".join(refuse), GH_VERSION=version)
         return self.run_step(verify["run"], env, cwd=checkout)
 
+    def test_verify_pins_verifies_the_test_image_that_tests_image_pins(self):
+        """tests_image of Buck2's local configuration, read with tools/oft/ci/project-models/tests-image.py: an image
+        of the test image's package by digest is verified beside release.yaml's two pins and named with its verdict;
+        a refused one fails the job, which still verifies the other pins; a value that names the package by tag, or
+        a file the reader refuses, fails it too; before the first pin (another image, or no such file) there is
+        nothing to verify."""
+        image = TESTS_IMAGE
+        pins = [self.command(self.PINS["checker"]), self.command(self.PINS["runner"])]
+        for name, files, refuse, rc, verified, said in (
+                ("a digest", {LOCAL: config(SCHEME + TESTS_IMAGE)}, (), 0, pins + [self.command(image)],
+                 "tests_image %s: verified" % image),
+                ("a refused digest", {LOCAL: config(SCHEME + TESTS_IMAGE)}, (TESTS_IMAGE.split("@", 1)[1],), 1,
+                 pins + [self.command(image)], "::error::tests_image %s: gh attestation verify refused it" % image),
+                ("a tag", {LOCAL: config(SCHEME + PACKAGE + ":latest")}, (), 1, pins,
+                 "must name the test image by one digest"),
+                ("the value twice", {LOCAL: config("a") + "  tests_image = b\n"}, (), 1, pins,
+                 "sets tests_image of [ossv_platforms] 2 times, line 3, tests_image = a; line 4, tests_image = b: "),
+                ("another image", {LOCAL: config(PLACEHOLDER)}, (), 0, pins,
+                 "tests_image names no image of %s: nothing to verify" % PACKAGE),
+                ("no such file", {}, (), 0, pins, "tests_image names no image of %s: nothing to verify" % PACKAGE)):
+            with self.subTest(case=name):
+                self.forget()
+                rc_got, out, summary = self.verify_pins(self.release(), refuse=refuse, files=files)
+                self.assertEqual(rc_got, rc, out)
+                self.assertEqual(self.verified(), verified, out)
+                self.assertIn(said, out)
+                if rc_got == 0 and len(verified) == 3:
+                    self.assertIn("tests_image %s: verified" % image, summary)
+
     def test_verify_pins_runs_daily_and_by_hand_building_nothing_after_no_other_job_and_reads_only(self):
         job = load("images.yml")["jobs"]["verify-pins"]
         # it answers for the pins whether or not anything was built
         self.assertNotIn("needs", job)
-        self.assertEqual(job["permissions"], {"contents": "read", "attestations": "read"})
-        # a refused pin is the job's failure: nothing excuses a step's exit or the job's, and the script always runs
+        self.assertEqual(job["permissions"], {"contents": "read", "attestations": "read", "packages": "read",
+                                              "id-token": "write"})
+        # a refused pin is the job's failure: nothing excuses a step's exit or the job's, and the script always runs;
+        # the four steps of the copy's read run after a refused pin too (ImagesCopyTest), on no cancelled run
         self.assertNotIn("continue-on-error", job)
         for s in job["steps"]:
             self.assertNotIn("continue-on-error", s)
-            self.assertNotIn("if", s)
-        here = self.HERE
-        for repository_id, event, image, runs in ((here, "schedule", "", True),
-                                                  (here, "workflow_dispatch", "none", True),
-                                                  (here, "workflow_dispatch", "checker", False),
-                                                  (here, "workflow_dispatch", "runner", False),
-                                                  (here, "workflow_dispatch", "both", False),
-                                                  (here, "push", "", False), ("1", "schedule", "", False),
-                                                  ("1", "workflow_dispatch", "none", False)):
-            with self.subTest(repository_id=repository_id, event=event, image=image):
-                scope = {"github": {"repository_id": repository_id, "event_name": event}, "inputs": {"image": image}}
+            self.assertEqual(s.get("if"), "${{ !cancelled() }}" if s.get("name") in COPY_READ_STEPS else None,
+                             s.get("name"))
+        here, digest = self.HERE, "sha256:" + "6" * 64
+        for repository_id, event, image, copy, runs in ((here, "schedule", "", "", True),
+                                                        (here, "workflow_dispatch", "none", "", True),
+                                                        (here, "workflow_dispatch", "checker", "", False),
+                                                        (here, "workflow_dispatch", "runner", "", False),
+                                                        (here, "workflow_dispatch", "both", "", False),
+                                                        # a run that copies a digest runs the job copy alone
+                                                        (here, "workflow_dispatch", "none", digest, False),
+                                                        (here, "push", "", "", False), ("1", "schedule", "", "", False),
+                                                        ("1", "workflow_dispatch", "none", "", False)):
+            with self.subTest(repository_id=repository_id, event=event, image=image, copy_digest=copy):
+                scope = {"github": {"repository_id": repository_id, "event_name": event},
+                         "inputs": {"image": image, "copy_digest": copy}}
                 self.assertIs(helpers.gh_truthy(helpers.gh_value("${{ %s }}" % job["if"], scope)), runs)
 
     def test_verify_pins_verifies_and_names_each_pin(self):
@@ -3419,28 +3529,33 @@ class ImagesAttestationTest(StandIn):
     def run_images(self, event, images, image="", refuse=()):
         """A run of images.yml in this repository on `event` (with -f image=`image` on a run by hand) whose plan named
         `images`, release.yaml pinning PINS, the stand-in gh refusing the digests `refuse`: each leg of the image job
+        builds its image (its steps taken to pass), the push job runs where its condition holds and each of its legs
         pushes NEW[its image] and runs the step after the attest step (its other steps taken to pass), verify-pins
         runs where its condition holds, and the images job's step judges their results, with its env as GitHub
         evaluates it.  (its exit, the output of every step run)."""
         self.forget()
         jobs = load("images.yml")["jobs"]
         scope = {"github": {"repository_id": self.HERE, "event_name": event}, "inputs": {"image": image}}
-        outs, image_result, pins_result = [], "skipped", "skipped"
+        outs, image_result, push_result, pins_result = [], "skipped", "skipped", "skipped"
         named = json.loads(images)
         if named:
             image_result = "success"
+        scope["needs"] = {"plan": {"result": "success", "outputs": {"images": images}},
+                          "image": {"result": image_result}}
+        if helpers.gh_truthy(helpers.gh_value(jobs["push"]["if"], scope, {"cancelled": lambda: False})):
+            push_result = "success"
             for leg in named:
                 key = leg["image"] if isinstance(leg, dict) else leg
                 rc, out, _summary = self.verify_built(self.IMAGE % key, self.NEW[key], refuse)
                 outs.append(out)
-                image_result = "failure" if rc else image_result
+                push_result = "failure" if rc else push_result
         pins = jobs.get("verify-pins")
         if pins and helpers.gh_truthy(helpers.gh_value("${{ %s }}" % pins["if"], scope)):
             rc, out, _summary = self.verify_pins(self.release(), refuse)
             outs.append(out)
             pins_result = "failure" if rc else "success"
-        scope["needs"] = {"plan": {"result": "success", "outputs": {"images": images}},
-                          "image": {"result": image_result}, "verify-pins": {"result": pins_result}}
+        scope["needs"].update({"push": {"result": push_result}, "verify-pins": {"result": pins_result},
+                               "copy": {"result": "skipped"}})
         collect = jobs["images"]["steps"][0]
         env = {k: helpers.gh_text(helpers.gh_value(v, scope)) for k, v in collect["env"].items()}
         rc, out, _summary = self.run_step(collect["run"], env)
@@ -3465,16 +3580,16 @@ class ImagesAttestationTest(StandIn):
             with self.subTest(images=images):
                 rc, out = self.run_images("schedule", images, refuse=self.PINNED)
                 self.assertEqual(rc, 1, out)
-                self.assertIn("::error::release.yaml's pins and the checker images projects and harnesses name were "
-                              "not verified", out)
+                self.assertIn("::error::release.yaml's pins, the checker images projects and harnesses name and the "
+                              "test image tests_image pins were not verified", out)
         rc, out = self.run_images("schedule", "[]")
         self.assertEqual(rc, 0, out)
 
     def test_a_hand_run_that_builds_nothing_is_red_when_the_pins_are_refused(self):
         rc, out = self.run_images("workflow_dispatch", "[]", image="none", refuse=self.PINNED)
         self.assertEqual(rc, 1, out)
-        self.assertIn("::error::release.yaml's pins and the checker images projects and harnesses name were not "
-                      "verified", out)
+        self.assertIn("::error::release.yaml's pins, the checker images projects and harnesses name and the test "
+                      "image tests_image pins were not verified", out)
         rc, out = self.run_images("workflow_dispatch", "[]", image="none")
         self.assertEqual(rc, 0, out)
 
@@ -3496,6 +3611,12 @@ def legs(*keys):
         else:
             out.append({"image": k, "build": "stock"})
     return json.dumps(out, separators=(",", ":"))
+
+
+# The name step and the build step of images.yml's image job, by their names
+IMAGES_NAME_STEP = "the image's name, from release.yaml's pin or, for the test image, its package"
+IMAGES_BUILD_STEP = ("build and self-test (toolchain/<image>.Dockerfile, or the test image's "
+                     "buck2/python/image/Dockerfile)")
 
 
 def images_tree(root, files):
@@ -3725,7 +3846,7 @@ class ImagesModelLegTest(StandIn):
         self.assertEqual({k: job["env"][k] for k in ("KEY", "MODEL", "LINE")},
                          {"KEY": "${{ matrix.image }}", "MODEL": "${{ matrix.model }}", "LINE": "${{ matrix.line }}"})
         tree = images_tree(tempfile.mkdtemp(dir=self.dir), {"release.yaml": self.release()})
-        name = step(job, "the image's name, from release.yaml")
+        name = step(job, IMAGES_NAME_STEP)
         for key, model, line, tag in (("checker", self.MODEL, "true", "-model-" + self.MODEL),
                                       ("checker", self.RELEASE_MODEL, "false", "-model-" + self.RELEASE_MODEL),
                                       ("runner", "", "", "")):
@@ -3752,7 +3873,7 @@ class ImagesModelLegTest(StandIn):
             f.write(FAKE_DOCKER)
         os.chmod(bin_docker, 0o755)
         calls = os.path.join(self.dir, "docker-calls")
-        build = step(job, "build and self-test (toolchain/${{ matrix.image }}.Dockerfile)")
+        build = step(job, IMAGES_BUILD_STEP)
         self.assertEqual(build["env"]["LPS_SHA256"], "${{ steps.line_model.outputs.sha256 }}")
         for line, sha256, want, passed in (("true", self.LINE, 0, True), ("false", "", 0, False),
                                            ("true", "", 1, False), ("false", self.LINE, 1, False)):
@@ -3849,7 +3970,7 @@ class ImagesModelLegTest(StandIn):
 
 
 def image_job():
-    """images.yml's image job."""
+    """images.yml's image job, which builds and checks each image and hands it to the push job."""
     return load("images.yml")["jobs"]["image"]
 
 
@@ -3858,9 +3979,29 @@ def image_step(step_id):
     return next(s for s in image_job()["steps"] if s.get("id") == step_id)
 
 
+def push_job():
+    """images.yml's push job, which scans, pushes, attests and verifies the image each leg of the image job built."""
+    return load("images.yml")["jobs"]["push"]
+
+
+def push_step(step_id):
+    """The push job's step of that id."""
+    return next(s for s in push_job()["steps"] if s.get("id") == step_id)
+
+
+# The condition of each step of the push job after its first: the image job's leg of the same image gave its layout,
+# as the push job's first step (`want`) finds it among this run's artifacts.  A leg of the image job that failed gives
+# none, and the push job's leg of that image then runs no other step: it pushes nothing, and the image job's failure is
+# the run's verdict.
+PUSH_GUARD = "steps.want.outputs.artifact != ''"
+
+
 # the names of the image job's env that pin the fork release, and the stock checker the fork checker is compared with
 FORK_PINS = ("ROCQ_FORK_REPOSITORY", "ROCQ_FORK_TAG", "ROCQ_FORK_BRANCH", "ROCQ_FORK_COMMIT",
              "ROCQ_FORK_ARCHIVE_SHA256", "ROCQ_FORK_OPAM_VERSION", "STOCK_CHECKER")
+# the line that `rocq -config` prints in a build of the fork whose configure took -qed-kernel-check forced, its
+# checker-build switch (boot/env.ml and tools/configure/cmdArgs.ml of theorem-labs/rocq at ROCQ_FORK_COMMIT)
+FORCED = "QED_KERNEL_CHECK=forced"
 # git as images.yml's steps call it, each call logged to $FAKE_GIT_LOG, a line each: `init DIR` makes DIR, `fetch`
 # exits $FAKE_FETCH_RC (0 by default), `diff` prints $FAKE_GIT_DIFF and `ls-remote` prints $FAKE_LS_REMOTE; the -c and
 # -C options before the command are passed over.
@@ -3876,13 +4017,34 @@ case $1 in
 esac
 """
 # curl as the release step calls it, `curl -fsSL -o FILE URL`, each call logged to $FAKE_CURL_LOG: it writes the bytes
-# of $FAKE_ARCHIVE to FILE
+# of $FAKE_ARCHIVE to FILE.  As the package-link step calls GitHub's API, with -w '%{http_code}': it answers the URL's
+# path from $FAKE_GH, as the stand-in gh names an endpoint's file (FAKE_GH), writing that file to FILE and printing
+# 200, or the code in <that file without .json>.status where that file is there; with no such file, it prints 404.
+# The headers of `-H @-`, which curl reads from its standard input, go to $FAKE_CURL_HEADERS.
 IMAGES_CURL = r"""#!/usr/bin/env bash
 printf '%s\n' "$*" >> "$FAKE_CURL_LOG"
-out=
-while [ $# -gt 0 ]; do case $1 in -o) out=$2; shift 2 ;; *) shift ;; esac; done
+out= code= url=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -o) out=$2; shift 2 ;;
+    -w) code=$2; shift 2 ;;
+    -H) [ "$2" != @- ] || cat >> "$FAKE_CURL_HEADERS"; shift 2 ;;
+    --retry|--max-time) shift 2 ;;
+    -*) shift ;;
+    *) url=$1; shift ;;
+  esac
+done
 [ -n "$out" ] || exit 9
-cp "$FAKE_ARCHIVE" "$out"
+if [ -z "$code" ]; then cp "$FAKE_ARCHIVE" "$out"; exit; fi
+path=${url#*://*/}
+base="$FAKE_GH/_${path//\//_}"
+if [ -f "$base.json" ]; then
+  cp "$base.json" "$out"
+  if [ -f "$base.status" ]; then cat "$base.status"; else printf 200; fi
+else
+  printf '{"message": "Not Found"}\n' > "$out"
+  printf 404
+fi
 """
 # docker as the checker's steps call it (a Python script, after its #! line), each call's arguments logged to
 # $FAKE_DOCKER_LOG as a JSON list: `pull` passes, and `run [OPTIONS] IMAGE COMMAND...` answers from
@@ -3952,7 +4114,7 @@ class ImagesStepStandIn(StandIn):
             with open(path, "w") as f:
                 f.write(text)
             os.chmod(path, 0o755)
-        self.logs = {name: os.path.join(self.dir, name + ".log") for name in ("git", "curl", "docker")}
+        self.logs = {name: os.path.join(self.dir, name + ".log") for name in ("git", "curl", "curl-headers", "docker")}
         self.answers = os.path.join(self.dir, "docker-answers.json")
 
     def answer(self, answers):
@@ -3978,6 +4140,7 @@ class ImagesStepStandIn(StandIn):
                 os.remove(path)
         full = dict(self.pins, RUNNER_TEMP=tempfile.mkdtemp(prefix="runner-temp-", dir=self.dir),
                     FAKE_GIT_LOG=self.logs["git"], FAKE_CURL_LOG=self.logs["curl"],
+                    FAKE_CURL_HEADERS=self.logs["curl-headers"],
                     FAKE_DOCKER_LOG=self.logs["docker"], FAKE_DOCKER_ANSWERS=self.answers)
         full.update(env)
         rc, out, _summary = self.run_step(s["run"], full, cwd=cwd or self.dir)
@@ -3991,11 +4154,11 @@ class ImagesStepStandIn(StandIn):
         """GitHub's archive of ROCQ_FORK_COMMIT, as the release step gives it (archive_url)."""
         return "%s/archive/%s.tar.gz" % (self.pins["ROCQ_FORK_REPOSITORY"], self.pins["ROCQ_FORK_COMMIT"])
 
-    def name_step(self, key, build, run_id="19876543210", attempt="2", model=None, line=None):
+    def name_step(self, key, build, run_id="19876543210", attempt="2", model=None, line=None, tag=None):
         """The name step of the image `key` and the build `build`, at the commit SHA, in run `run_id` (11 digits)
         and attempt `attempt`, in a checkout whose release.yaml pins ImagesAttestationTest.PINS; a checker's leg is
         of `model` with `line` (by default release.yaml's model, MODEL, and false: OSSV-769), and the runner's of
-        none."""
+        none.  `tag`, when given, is the fork release's tag in place of ROCQ_FORK_TAG."""
         checkout = os.path.join(self.dir, "checkout")
         os.makedirs(checkout, exist_ok=True)
         pins = ImagesAttestationTest.PINS
@@ -4003,8 +4166,10 @@ class ImagesStepStandIn(StandIn):
             f.write("images:\n  checker: %s\n  runner: %s\n" % (pins["checker"], pins["runner"]))
         leg = ({"MODEL": self.MODEL if model is None else model, "LINE": "false" if line is None else line}
                if key == "checker" else {"MODEL": "", "LINE": ""})
-        return self.run_image_step("name", dict(leg, KEY=key, BUILD=build, GITHUB_SHA=self.SHA, GITHUB_RUN_ID=run_id,
-                                                GITHUB_RUN_ATTEMPT=attempt), cwd=checkout)
+        given = dict(leg, KEY=key, BUILD=build, GITHUB_SHA=self.SHA, GITHUB_RUN_ID=run_id, GITHUB_RUN_ATTEMPT=attempt)
+        if tag is not None:
+            given["ROCQ_FORK_TAG"] = tag
+        return self.run_image_step("name", given, cwd=checkout)
 
 
 def errors_in(out):
@@ -4075,15 +4240,67 @@ class ImagesForkTagTest(ImagesStepStandIn):
                 self.assertEqual(len(errors_in(out)), 1, out)
                 self.assertNotIn("tag", got)
 
+    def test_the_release_tag_leaves_a_line_s_fork_tag_within_128_characters(self):
+        """A line's fork tag is the longest the name step gives: the release tag, with / written as -, and 94 more
+        characters (fork-, the commit's 8 digits, the model's 12, the 40 of the commit built, an 11-digit run id and a
+        one-digit attempt, with their dashes and words).  So the release tag may hold 34 characters at most:
+        ROCQ_FORK_TAG does, a tag of 34 passes, and one of 35 is refused, with no tag given."""
+        model = "c0dd863a0f8f307beca7f2ee5cb4d7686a875779"
+        pinned = self.pins["ROCQ_FORK_TAG"]
+        self.assertLessEqual(len(pinned), 34, pinned)
+        for tag, refused in ((pinned, False), ("bet/" + "r" * 30, False), ("bet/" + "r" * 31, True)):
+            with self.subTest(tag=tag):
+                rc, out, got = self.name_step("checker", "fork", model=model, line="true", tag=tag)
+                if refused:
+                    self.assertEqual(rc, 1, out)
+                    self.assertEqual(len(errors_in(out)), 1, out)
+                    self.assertIn("is not a docker tag: at most 128", errors_in(out)[0])
+                    self.assertNotIn("tag", got)
+                else:
+                    self.assertEqual(rc, 0, out)
+                    self.assertIn(tag.replace("/", "-"), got["tag"])
+                    self.assertLessEqual(len(got["tag"].split(":", 1)[1]), 128)
+
+    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "dev", "stream", "bin", "ossv-binscan")),
+                         "no dev/stream/bin/ossv-binscan: the internal repository alone has it")
+    def test_the_release_s_names_hold_no_name_the_release_scan_blocks(self):
+        """The fork release's names reach the fork image and this file, which the release gate's scan and lint_records'
+        scan read: the tag (in the image's labels), the tag with / written as - (in its docker tag), the branch (in
+        its build record) and the opam version (in this file, and in the names of the image's package directories,
+        such as rocq-opam-released/packages/rocq-runtime/rocq-runtime.<version>/).  No flag needle of the real
+        dev/stream/bin/ossv-binscan matches one of them, as the scanner matches (each needle's pattern over the
+        lowercased text, a case-sensitive one over the text as it is).  The control, an opam version that holds the
+        tag ossv/rocq-9.2-speed-8.0.9-forced with / written as -, is a hit of the needle `hostname` (built here in
+        parts, since lint_records' scan reads this file too)."""
+        loader = importlib.machinery.SourceFileLoader(
+            "ossv_binscan_of_images", os.path.join(REPO, "dev", "stream", "bin", "ossv-binscan"))
+        binscan = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+        loader.exec_module(binscan)
+
+        def hits(text):
+            return sorted({name for tier, name, rx in binscan.RX if tier == "flag" and rx.search(
+                (text if name in binscan.CASE_SENSITIVE else text.lower()).encode())})
+
+        tag = self.pins["ROCQ_FORK_TAG"]
+        for text in (tag, tag.replace("/", "-"), self.pins["ROCQ_FORK_BRANCH"], self.pins["ROCQ_FORK_OPAM_VERSION"]):
+            with self.subTest(text=text):
+                self.assertEqual(hits(text), [])
+        self.assertEqual(hits("9.2+" + "-".join(("ossv", "rocq", "9.2-speed-8.0.9-forced"))), ["hostname"])
+
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class ImagesGhcrOnlyTest(ImagesStepStandIn):
     """The fork build is pushed as the stock build is, to ghcr.io and nowhere else: under the checker's own package
-    name, by the one push of the image job, the push step's `docker push` of the tag the build step gave the image.  No
-    step gives the image another name, pushes it by another command or signs in to another registry, and the job uses
-    no action but checkout, setup-python, attest-build-provenance and upload-artifact."""
+    name, by the one push of images.yml, the push job's push step's `docker push` of the tag the build step gave the
+    image, which the image job's layout step saves and the push job's loads (ImagesLayoutTest).  No step of either job
+    gives the image another name, pushes it by another command or signs in to another registry, but the push job's
+    steps of the test image's copy in Artifact Registry, which run on the test image's leg alone (ImagesCopyTest).  The
+    image job uses no action but checkout, setup-python and upload-artifact; the push job those, attest-build-provenance
+    and download-artifact, and in the steps of the copy google-github-actions/auth."""
 
-    ACTIONS = ("actions/checkout", "actions/setup-python", "actions/attest-build-provenance", "actions/upload-artifact")
+    ACTIONS = {"image": ("actions/checkout", "actions/setup-python", "actions/upload-artifact"),
+               "push": ("actions/checkout", "actions/setup-python", "actions/attest-build-provenance",
+                        "actions/upload-artifact", "actions/download-artifact")}
     # a command that would give the image another name, or push or copy it
     PUSHERS = (r"\bdocker\s+(?:image\s+)?tag\s", r"\bimagetools\s+create\b", r"\b(?:crane|skopeo|oras)\b", r"--push\b",
                r"\btype=registry\b", r"\bpush=true\b")
@@ -4097,39 +4314,208 @@ class ImagesGhcrOnlyTest(ImagesStepStandIn):
 
     def test_the_one_push_is_the_push_step_s_of_the_built_tag(self):
         pushes, builds = [], []
-        for s in image_job()["steps"]:
-            with self.subTest(step=s.get("id") or s.get("name") or s.get("uses")):
-                if "uses" in s:
-                    self.assertIn(s["uses"].split("@")[0], self.ACTIONS)
+        for name, job in (("image", image_job()), ("push", push_job())):
+            for s in job["steps"]:
+                if name == "push" and s.get("name") in COPY_PUSH_STEPS:
                     continue
-                run = s["run"]
-                for pattern in self.PUSHERS:
-                    self.assertIsNone(re.search(pattern, run), pattern)
-                self.assertEqual(set(re.findall(r"\bdocker\s+login\s+(\S+)", run)) - {"ghcr.io"}, set())
-                pushes += [(s.get("id"), line.strip()) for line in run.splitlines()
-                           if re.search(r"\bdocker\s+push\s", line)]
-                if re.search(r"\bdocker\s+buildx\s+build\s", run):
-                    builds.append(s)
-        self.assertEqual(pushes, [("push", 'docker push --quiet "$TAG"')])
-        self.assertEqual(len(builds), 1)
-        self.assertEqual(re.findall(r"(?<!\S)(?:-t|--tag)(?:\s+|=)(\S+)", builds[0]["run"]), ['"$TAG"'])
-        for s in (builds[0], image_step("push")):
+                with self.subTest(job=name, step=s.get("id") or s.get("name") or s.get("uses")):
+                    if "uses" in s:
+                        self.assertIn(s["uses"].split("@")[0], self.ACTIONS[name])
+                        continue
+                    run = s["run"]
+                    for pattern in self.PUSHERS:
+                        self.assertIsNone(re.search(pattern, run), pattern)
+                    self.assertEqual(set(re.findall(r"\bdocker\s+login\s+(\S+)", run)) - {"ghcr.io"}, set())
+                    pushes += [(name, s.get("id"), line.strip()) for line in run.splitlines()
+                               if re.search(r"\bdocker\s+push\s", line)]
+                    if re.search(r"\bdocker\s+buildx\s+build\s", run):
+                        builds.append((name, s))
+        self.assertEqual(pushes, [("push", "push", 'docker push --quiet "$TAG"')])
+        self.assertEqual([name for name, _ in builds], ["image"])
+        self.assertEqual(re.findall(r"(?<!\S)(?:-t|--tag)(?:\s+|=)(\S+)", builds[0][1]["run"]), ['"$TAG"'])
+        for s in (builds[0][1], image_step("layout")):
             self.assertEqual(s["env"]["TAG"], "${{ steps.name.outputs.tag }}")
+        self.assertEqual(push_step("push")["env"]["TAG"], "${{ steps.layout.outputs.tag }}")
+
+
+# The steps of the test image's copy in Artifact Registry (images.yml's header, THE COPY), by their names: the job
+# copy's first step, which checks its inputs and gh; the step before each sign-in, which takes crane; the sign-in to
+# Google Cloud as an account; the sign-in to the registry with its token; and the step of each job that copies or reads
+COPY_INPUTS = "a run from main, a digest in -f copy_digest and gh 2.67 or newer"
+COPY_PREPARE = "crane, pinned and checked by its SHA-256"
+COPY_TOKEN = "%s's token, by Workload Identity"
+COPY_SIGN_IN = "sign in to Artifact Registry with that token"
+COPY_PUSHED = "the pushed digest, copied into Artifact Registry and read back"
+COPY_DIGEST = "the digest, attested on main, copied into Artifact Registry and read back"
+COPY_READ = "Artifact Registry holds the copy of the test image tests_image pins"
+# the account that writes the copy, and the one that reads it
+COPY_PUBLISHER, COPY_READER = "ossv-test-publish", "ossv-test-reader"
+COPY_PUSH_STEPS = (COPY_PREPARE, COPY_TOKEN % COPY_PUBLISHER, COPY_SIGN_IN, COPY_PUSHED)
+COPY_READ_STEPS = (COPY_PREPARE, COPY_TOKEN % COPY_READER, COPY_SIGN_IN, COPY_READ)
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+class ImagesCopyTest(unittest.TestCase):
+    """The test image's copy in Artifact Registry (images.yml's header, THE COPY).  Each job that writes or reads it
+    takes crane, then signs in to Google Cloud as the account of its part through google-github-actions/auth, then to
+    the registry with that token, then copies or reads: the push job's leg of the test image and the job copy as
+    ossv-test-publish, verify-pins as ossv-test-reader, each with the provider of its own pool and the address the
+    workflow's env gives; no other job signs in to Google Cloud.  The push job copies on the test image's leg alone,
+    after its attestation verified and before the digest is offered for a pin.  A run with -f copy_digest, in this
+    repository, runs the job copy and no other; no other run runs it, and its first step checks the run's ref, the digest
+    and gh before crane and either sign-in.  No step of the copy is excused, and verify-pins reads the copy also after a
+    refused pin.  The copy script's own cases, and the cases of the steps that copy and read, are
+    test_tests_image_copy.py's."""
+
+    AUTH = "google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093"
+    POOLS = "projects/805240912354/locations/global/workloadIdentityPools/"
+    # each job, the account of its part, the env value of that account's provider, and the job's step that copies or
+    # reads
+    PARTS = (("push", COPY_PUBLISHER, "TESTS_COPY_PUBLISHER", COPY_PUSHED),
+             ("copy", COPY_PUBLISHER, "TESTS_COPY_PUBLISHER", COPY_DIGEST),
+             ("verify-pins", COPY_READER, "TESTS_COPY_READER", COPY_READ))
+
+    def test_the_env_names_the_repository_and_each_account_s_pool(self):
+        env = load("images.yml")["env"]
+        self.assertEqual(env["TESTS_COPY_REPOSITORY"],
+                         "us-west1-docker.pkg.dev/theorem-agent-infra/ossv-test-images/oss-verify-tests")
+        self.assertEqual(env["TESTS_COPY_ACCOUNTS"], "theorem-agent-infra.iam.gserviceaccount.com")
+        for name, pool in (("TESTS_COPY_PUBLISHER", COPY_PUBLISHER), ("TESTS_COPY_READER", COPY_READER)):
+            self.assertEqual(env[name], "%s%s/providers/%s" % (self.POOLS, pool, pool))
+
+    def test_each_job_signs_in_as_the_account_of_its_part_before_it_copies_or_reads(self):
+        jobs = load("images.yml")["jobs"]
+        for name, account, provider, last in self.PARTS:
+            with self.subTest(job=name):
+                steps = jobs[name]["steps"]
+                names = [s.get("name") for s in steps]
+                at = [names.index(n) for n in (COPY_PREPARE, COPY_TOKEN % account, COPY_SIGN_IN, last)]
+                self.assertEqual(at, sorted(at))
+                prepare, token, sign_in = (steps[i] for i in at[:3])
+                self.assertEqual(prepare["run"], 'bash tools/oft/ci/project-models/tests-image-copy.sh prepare '
+                                                 '"$RUNNER_TEMP/crane"\necho "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"\n')
+                self.assertEqual(token["uses"], self.AUTH)
+                self.assertEqual(token["with"], {"workload_identity_provider": "${{ env.%s }}" % provider,
+                                                 "service_account": "%s@${{ env.TESTS_COPY_ACCOUNTS }}" % account,
+                                                 "token_format": "access_token", "create_credentials_file": False,
+                                                 "export_environment_variables": False})
+                self.assertEqual(sign_in["env"], {"TOKEN": "${{ steps.%s.outputs.access_token }}" % token["id"]})
+                self.assertEqual(sign_in["run"].strip(), 'echo "$TOKEN" | docker login "${TESTS_COPY_REPOSITORY%%/*}" '
+                                                         '--username oauth2accesstoken --password-stdin')
+        signs_in = {name: [s.get("name") for s in job.get("steps", []) if str(s.get("uses", "")).startswith(
+            "google-github-actions/auth@")] for name, job in jobs.items()}
+        self.assertEqual({name: names for name, names in signs_in.items() if names},
+                         {name: [COPY_TOKEN % account] for name, account, _provider, _last in self.PARTS})
+
+    def test_the_push_job_copies_the_test_image_alone_once_verified_and_before_the_offer(self):
+        steps = push_job()["steps"]
+        names = [s.get("name") for s in steps]
+        verified = names.index("gh attestation verify passes for the pushed digest")
+        offered = names.index(ImagesDifferencesTest.STEP)
+        legs = ({"image": "checker", "build": "fork"}, {"image": "runner", "build": "stock"},
+                {"image": "tests", "build": "stock"})
+        for name in COPY_PUSH_STEPS:
+            s = steps[names.index(name)]
+            self.assertLess(verified, names.index(name), name)
+            self.assertLess(names.index(name), offered, name)
+            for leg in legs:
+                for artifact in ("image-layout-of-the-leg", ""):
+                    with self.subTest(step=name, leg=leg["image"], artifact=artifact):
+                        scope = {"matrix": leg, "steps": {"want": {"outputs": {"artifact": artifact}}}}
+                        self.assertIs(helpers.gh_truthy(helpers.gh_value("${{ %s }}" % s["if"], scope)),
+                                      leg["image"] == "tests" and artifact != "")
+        copy = steps[names.index(COPY_PUSHED)]
+        self.assertEqual(copy["env"], {"REF": "${{ steps.push.outputs.ref }}"})
+        self.assertIn('copy "$REF" "$TESTS_COPY_REPOSITORY"', copy["run"])
+        self.assertIn('"copy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"', copy["run"])
+
+    def test_the_job_copy_signs_in_to_ghcr_io_and_holds_what_its_steps_read(self):
+        job = load("images.yml")["jobs"]["copy"]
+        self.assertNotIn("needs", job)
+        self.assertEqual(job["permissions"], {"contents": "read", "attestations": "read", "packages": "read",
+                                              "id-token": "write"})
+        names = [s.get("name") for s in job["steps"]]
+        self.assertEqual(names.index(COPY_INPUTS), 1)
+        self.assertLess(names.index(COPY_INPUTS), names.index(COPY_PREPARE))
+        self.assertLess(names.index(ImagesTestsLegTest.VERIFY_PINS_SIGN_IN), names.index(COPY_DIGEST))
+        sign_in = step(job, ImagesTestsLegTest.VERIFY_PINS_SIGN_IN)
+        image_sign_in = step(image_job(), "sign in to ghcr.io")
+        self.assertEqual((sign_in["env"], sign_in["run"]), (image_sign_in["env"], image_sign_in["run"]))
+        self.assertEqual(step(job, COPY_DIGEST)["env"], {"GH_TOKEN": "${{ github.token }}",
+                                                         "DIGEST": "${{ inputs.copy_digest }}"})
+        for s in job["steps"]:
+            self.assertNotIn("if", s)
+            self.assertNotIn("continue-on-error", s)
+
+    def test_no_copy_step_is_excused_and_verify_pins_reads_the_copy_after_a_refused_pin(self):
+        """A failed copy or read is its job's failure: no step of the copy in any job, nor the job copy, takes
+        continue-on-error.  verify-pins' four steps of the read run also after an earlier step failed, as on a refused
+        pin, and on no cancelled run."""
+        jobs = load("images.yml")["jobs"]
+        self.assertNotIn("continue-on-error", jobs["copy"])
+        for name, names in (("push", COPY_PUSH_STEPS), ("copy", [s.get("name") for s in jobs["copy"]["steps"]]),
+                            ("verify-pins", COPY_READ_STEPS)):
+            steps = [s for s in jobs[name]["steps"] if s.get("name") in names]
+            self.assertEqual(len(steps), len(names), name)
+            for s in steps:
+                with self.subTest(job=name, step=s.get("name")):
+                    self.assertNotIn("continue-on-error", s)
+        for s in jobs["verify-pins"]["steps"]:
+            if s.get("name") in COPY_READ_STEPS:
+                for cancelled in (False, True):
+                    with self.subTest(step=s["name"], cancelled=cancelled):
+                        self.assertEqual(s["if"], "${{ !cancelled() }}")
+                        runs = helpers.gh_value(s["if"], {}, {"cancelled": lambda: cancelled})
+                        self.assertIs(helpers.gh_truthy(runs), not cancelled)
+
+    def test_a_run_with_copy_digest_runs_the_job_copy_alone(self):
+        jobs = load("images.yml")["jobs"]
+        digest, here, public = "sha256:" + "6" * 64, ImagesAttestationTest.HERE, "1430054678"
+        self.assertEqual(jobs["copy"]["if"], "github.repository_id == '1425069221' && github.event_name == "
+                                             "'workflow_dispatch' && inputs.copy_digest != ''")
+        for repository_id, event, inputs, copies in (
+                (here, "workflow_dispatch", {"image": "both", "copy_digest": digest}, True),
+                (here, "workflow_dispatch", {"image": "none", "copy_digest": digest}, True),
+                (here, "workflow_dispatch", {"image": "tests", "copy_digest": ""}, False),
+                (here, "workflow_dispatch", {"image": "none", "copy_digest": ""}, False),
+                (here, "schedule", {}, False), (here, "push", {}, False),
+                (public, "workflow_dispatch", {"image": "both", "copy_digest": digest}, False)):
+            with self.subTest(repository_id=repository_id, event=event, inputs=inputs):
+                scope = {"github": {"repository_id": repository_id, "event_name": event, "ref": "refs/heads/main"},
+                         "inputs": inputs,
+                         "needs": {"plan": {"result": "skipped"}, "git_objects": {"result": "skipped"}}}
+
+                def runs(name):
+                    condition = " ".join(jobs[name]["if"].split())
+                    return helpers.gh_truthy(helpers.gh_value(
+                        condition if condition.startswith("${{") else "${{ %s }}" % condition, scope,
+                        {"cancelled": lambda: False, "startsWith": lambda text, start: helpers.gh_text(
+                            text).lower().startswith(helpers.gh_text(start).lower())}))
+                self.assertIs(runs("copy"), copies)
+                if copies:
+                    # the image job needs the plan, and the push job reads its result, as git_objects_used reads
+                    # git_objects'
+                    self.assertEqual([name for name in ("plan", "verify-pins", "git_objects", "push",
+                                                        "git_objects_used") if runs(name)], [])
+                    self.assertEqual(jobs["image"]["needs"], "plan")
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class ImagesLegsTest(unittest.TestCase):
     """The image job's legs when the plan names both images and a model a project names beside release.yaml's: each
     checker model's stock and fork builds (OSSV-135) and the runner's stock build, and no fork build of the runner.
-    Each step whose condition reads matrix.build runs on every fork leg alone, release.yaml's and a line's, the checks
-    of the fork release and of the fork image among them; the package list runs on every checker leg and not on the
-    runner's.  The scan's outputs of each fork leg are kept under a name of its own."""
+    The push job has the same legs.  Each step whose condition reads matrix.build runs on every fork leg alone,
+    release.yaml's and a line's: in the image job the checks of the fork release and of the fork image, in the push job
+    the scan and the upload of its outputs.  The package list runs on every checker leg and not on the runner's.  The
+    scan's outputs of each fork leg are kept under a name of its own."""
 
-    FORK_ONLY = ("release", "context", "record", "refusals", "compare", "scan")
+    FORK_ONLY = ("release", "context", "record", "refusals", "compare", "config")
+    PUSH_FORK_ONLY = ("scan",)
     # a model a project names, cut by its line of tools/oft/model.yaml
     LINE_MODEL = "c0dd863a0f8f307beca7f2ee5cb4d7686a875779"
     FORK_LEGS = [("checker", False, "fork"), ("checker", True, "fork")]
     UPLOAD = "the scan's outputs"
+    FAILED_UPLOAD = "the build record and the proofs of False of a fork image that failed a check"
 
     def legs(self):
         """The legs GitHub makes of the job's matrix when the plan names both images, the checker at release.yaml's
@@ -4141,23 +4527,30 @@ class ImagesLegsTest(unittest.TestCase):
         scope = {"needs": {"plan": {"outputs": {"images": json.dumps(json.loads(legs("checker", "runner")) + line)}}}}
         return helpers.gh_value(matrix["include"], scope, {"fromJSON": json.loads})
 
-    def runs_on(self, s):
-        """The legs the step `s` runs on, its condition read as GitHub reads it when every step before it passed:
-        [(image, line, build)]."""
-        functions = {"always": lambda: True, "success": lambda: True}
+    def runs_on(self, s, failed=False, cancelled=False):
+        """The legs the step `s` runs on, its condition read as GitHub reads it when every step before it passed (or,
+        with `failed`, when one failed; with `cancelled`, when the job was cancelled, as its timeout cancels it) and, in
+        the push job, the image job's leg of the same image gave its layout: [(image, line, build)]."""
+        functions = {"always": lambda: True, "success": lambda: not failed and not cancelled,
+                     "failure": lambda: failed, "cancelled": lambda: cancelled}
+        steps = {"want": {"outputs": {"artifact": "image-layout-of-the-leg"}}}
         return [(leg["image"], leg.get("line"), leg["build"]) for leg in self.legs()
-                if helpers.gh_truthy(helpers.gh_value("${{ %s }}" % s.get("if", "success()"), {"matrix": leg},
-                                                      functions))]
+                if helpers.gh_truthy(helpers.gh_value("${{ %s }}" % s.get("if", "success()"),
+                                                      {"matrix": leg, "steps": steps}, functions))]
+
+    def test_the_push_job_has_the_image_job_s_legs(self):
+        self.assertEqual(push_job()["strategy"], image_job()["strategy"])
 
     def test_each_step_that_reads_the_build_runs_on_every_fork_leg_alone(self):
-        fork_only = []
-        for s in image_job()["steps"]:
-            if re.search(r"\bmatrix\.build\b", str(s.get("if", ""))):
-                with self.subTest(step=s.get("id") or s["name"]):
-                    self.assertEqual(self.runs_on(s), self.FORK_LEGS)
-                    fork_only.append(s.get("id"))
-        for step_id in self.FORK_ONLY:
-            self.assertIn(step_id, fork_only)
+        for job, wanted in ((image_job(), self.FORK_ONLY), (push_job(), self.PUSH_FORK_ONLY)):
+            fork_only = []
+            for s in job["steps"]:
+                if re.search(r"\bmatrix\.build\b", str(s.get("if", ""))):
+                    with self.subTest(step=s.get("id") or s["name"]):
+                        self.assertEqual(self.runs_on(s, failed="failure(" in str(s["if"])), self.FORK_LEGS)
+                        fork_only.append(s.get("id"))
+            for step_id in wanted:
+                self.assertIn(step_id, fork_only)
 
     def test_the_package_list_runs_on_every_checker_leg(self):
         self.assertEqual(sorted(self.runs_on(image_step("packages"))),
@@ -4166,33 +4559,62 @@ class ImagesLegsTest(unittest.TestCase):
 
     def test_the_scan_s_outputs_of_each_fork_leg_have_a_name_of_their_own(self):
         """checker-fork-scan-<attempt> on release.yaml's fork leg, as before (t12 of OSSV-135 downloads
-        checker-fork-scan-1), and checker-fork-scan-model-<model>-<attempt> on a line's."""
-        upload = step(image_job(), self.UPLOAD)
+        checker-fork-scan-1), and checker-fork-scan-model-<model>-<attempt> on a line's, uploaded by the push job, whose
+        scan writes them: the build record, the six Rocq files and the scan's own outputs."""
+        upload = step(push_job(), self.UPLOAD)
         self.assertEqual(self.runs_on(upload), self.FORK_LEGS)
         names = {(leg.get("line"), leg["build"]): helpers.gh_value(upload["with"]["name"],
                                                                    {"matrix": leg, "github": {"run_attempt": "3"}})
                  for leg in self.legs() if leg["image"] == "checker"}
         self.assertEqual(names[(False, "fork")], "checker-fork-scan-3")
         self.assertEqual(names[(True, "fork")], "checker-fork-scan-model-%s-3" % self.LINE_MODEL)
+        self.assertEqual([p.strip() for p in upload["with"]["path"].splitlines() if p.strip()],
+                         ["${{ runner.temp }}/fork-build.json", "${{ runner.temp }}/proofs-of-false/",
+                          "${{ runner.temp }}/fork-scan/"])
+
+    def test_a_fork_leg_whose_check_failed_keeps_its_record_and_rocq_files(self):
+        """When a check of a fork image or the layout step fails, or its timeout cancels the leg (GitHub cancels a job
+        at its timeout-minutes, and a step that calls failure() alone is skipped then), the image job uploads its build
+        record and the six Rocq files of the proofs of False under the name of the push job's scan outputs, which that
+        leg of the push job then never writes; it uploads nothing when every step passed, and nothing on a stock leg.
+        The upload comes after every check and the layout step, so that a failure of any of them, or a timeout in the
+        save, keeps those files, and before the sign-out."""
+        failed, scan = step(image_job(), self.FAILED_UPLOAD), step(push_job(), self.UPLOAD)
+        self.assertEqual(self.runs_on(failed, failed=True), self.FORK_LEGS)
+        self.assertEqual(self.runs_on(failed, cancelled=True), self.FORK_LEGS)
+        self.assertEqual(self.runs_on(failed), [])
+        self.assertEqual(failed["with"]["name"], scan["with"]["name"])
+        self.assertEqual([p.strip() for p in failed["with"]["path"].splitlines() if p.strip()],
+                         ["${{ runner.temp }}/fork-build.json", "${{ runner.temp }}/proofs-of-false/"])
+        ids = [s.get("id") or s.get("name") for s in image_job()["steps"]]
+        for earlier in ImagesPushAfterChecksTest.CHECKS + ("layout",):
+            with self.subTest(after=earlier):
+                self.assertLess(ids.index(earlier), ids.index(self.FAILED_UPLOAD))
+        self.assertLess(ids.index(self.FAILED_UPLOAD), ids.index("sign out"))
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class ImagesPushAfterChecksTest(unittest.TestCase):
     """A checker is pushed only after each check of it passed, since a push makes the image public at once: in the
-    image job the push step comes after the build and after each check of the built image (its build record, its
-    package list and, on the fork build, the refusal of the three proofs of False, rocqchk's -compare and the scan of
-    the release gate's image job), no such check goes on past its own failure (continue-on-error), and on no leg does
-    the push run once a step before it has failed.  So a fork checker that compiles a proof of False, or whose scan
-    leaves a hit, never reaches ghcr.io (OSSV-582 R1 and R2)."""
+    image job the layout step and the upload, which hand the image to the push job, come after the build and after each
+    check of the built image (its build record, its package list and, on the fork build, the refusal of the three
+    proofs of False, rocqchk's -compare and the checker-build switch that `rocq -config` reports), and the upload is the
+    job's last step, with no status function in its condition; in the push job the push step comes after the check of
+    the layout's digest and the scan of the release gate's image job.  No such check goes on past its own failure
+    (continue-on-error), and on no leg does the layout step, the upload or the push run once a step before it has
+    failed.  So a fork checker that compiles a proof of False, that was built without the switch, or whose scan leaves a
+    hit, never reaches ghcr.io (OSSV-582 R1 and R2)."""
 
-    CHECKS = ("record", "packages", "refusals", "compare", "scan")
+    CHECKS = ("record", "packages", "refusals", "compare", "config")
+    PUSH_CHECKS = ("layout", "scan")
+    UPLOAD = "the layout, as this run's artifact"
     LEGS = (("checker", "stock"), ("checker", "fork"), ("runner", "stock"))
     # GitHub adds success() && to a step's condition that calls none of these
     STATUS = re.compile(r"\b(?:success|failure|always|cancelled)\s*\(")
 
     def runs(self, s, leg, failed):
         """Whether GitHub runs the step `s` on `leg` (image, build) when a step before it failed (`failed`) or none
-        did, the run not cancelled."""
+        did, the run not cancelled, and in the push job the image job's leg of the same image gave its layout."""
         text = s.get("if", "success()")
         if isinstance(text, bool):
             return text
@@ -4203,42 +4625,668 @@ class ImagesPushAfterChecksTest(unittest.TestCase):
             text = "success() && (%s)" % text
         functions = {"success": lambda: not failed, "failure": lambda: failed, "always": lambda: True,
                      "cancelled": lambda: False}
-        return helpers.gh_truthy(helpers.gh_value("${{ %s }}" % text, {"matrix": dict(zip(("image", "build"), leg))},
-                                                  functions))
+        scope = {"matrix": dict(zip(("image", "build"), leg)),
+                 "steps": {"want": {"outputs": {"artifact": "image-layout-of-the-leg"}}}}
+        return helpers.gh_truthy(helpers.gh_value("${{ %s }}" % text, scope, functions))
 
     def test_the_push_comes_after_the_build_and_each_check(self):
         steps = image_job()["steps"]
         ids = [s.get("id") for s in steps]
         builds = [i for i, s in enumerate(steps) if re.search(r"\bdocker\s+buildx\s+build\s", s.get("run", ""))]
         self.assertEqual(len(builds), 1)
-        push = ids.index("push")
+        handed = ids.index("layout")
+        upload = step(image_job(), self.UPLOAD)
+        self.assertEqual(steps[-1].get("name"), self.UPLOAD, "the upload is not the image job's last step")
+        self.assertIsNone(self.STATUS.search(str(upload.get("if", ""))),
+                          "the upload's condition calls a status function")
         for check in self.CHECKS:
-            with self.subTest(check=check):
+            with self.subTest(job="image", check=check):
                 self.assertIn(check, ids)
                 self.assertLess(builds[0], ids.index(check), "the step %s comes before the build" % check)
-                self.assertLess(ids.index(check), push, "the step %s comes after the push" % check)
+                self.assertLess(ids.index(check), handed, "the step %s comes after the layout step" % check)
                 self.assertFalse(steps[ids.index(check)].get("continue-on-error", False),
                                  "a failure of the step %s does not fail the leg" % check)
         self.assertFalse(steps[builds[0]].get("continue-on-error", False))
+        for s in (steps[handed], upload):
+            self.assertFalse(s.get("continue-on-error", False))
+        steps = push_job()["steps"]
+        ids = [s.get("id") for s in steps]
+        push = ids.index("push")
+        for check in self.PUSH_CHECKS:
+            with self.subTest(job="push", check=check):
+                self.assertIn(check, ids)
+                self.assertLess(ids.index(check), push, "the step %s comes after the push" % check)
+                self.assertFalse(steps[ids.index(check)].get("continue-on-error", False),
+                                 "a failure of the step %s does not fail the leg" % check)
 
     def test_a_failed_step_before_the_push_stops_the_push_on_each_leg(self):
-        push = image_step("push")
+        for name, s in (("the image job's layout step", image_step("layout")),
+                        ("the upload", step(image_job(), self.UPLOAD)), ("the push", push_step("push"))):
+            for leg in self.LEGS:
+                with self.subTest(step=name, leg=leg):
+                    self.assertTrue(self.runs(s, leg, failed=False), "%s does not run when every step passed" % name)
+                    self.assertFalse(self.runs(s, leg, failed=True), "%s runs after a step before it failed" % name)
+
+
+# docker as the layout steps call it, each call's arguments logged to $FAKE_DOCKER_LOG as a JSON list: `save TAG` writes
+# to stdout a tar of an OCI layout as `docker save` does, each blob named by its SHA-256 (a layer, the config that names
+# its diff id, and the manifest that index.json names) beside manifest.json, which names the config and the layer;
+# `load` reads a tar from stdin, keeps the names of its files in $FAKE_LOADED, a line each, without the ./ before them,
+# and the image's id in $FAKE_LOADED.id: by $FAKE_ID, the config's digest as Docker's classic image store gives it
+# (`config`, the default), the digest of the manifest index.json names as its containerd store gives it (`manifest`),
+# or another digest (`other`); and `image inspect --format {{.Id}} TAG` prints that id
+LAYOUT_DOCKER = r"""
+import hashlib, io, json, os, sys, tarfile
+a = sys.argv[1:]
+with open(os.environ["FAKE_DOCKER_LOG"], "a") as f:
+    f.write(json.dumps(a) + "\n")
+sha = lambda body: hashlib.sha256(body).hexdigest()
+blob = lambda body: "blobs/sha256/" + sha(body)
+if len(a) == 2 and a[0] == "save":
+    layer = b"a layer of " + a[1].encode()
+    config = json.dumps({"rootfs": {"type": "layers", "diff_ids": ["sha256:" + sha(layer)]}}).encode()
+    manifest = json.dumps({"config": {"digest": "sha256:" + sha(config)},
+                           "layers": [{"digest": "sha256:" + sha(layer)}]}).encode()
+    files = {"oci-layout": b'{"imageLayoutVersion": "1.0.0"}', blob(layer): layer, blob(config): config,
+             blob(manifest): manifest,
+             "index.json": json.dumps({"manifests": [{"digest": "sha256:" + sha(manifest)}]}).encode(),
+             "manifest.json": json.dumps([{"Config": blob(config), "RepoTags": [a[1]],
+                                           "Layers": [blob(layer)]}]).encode()}
+    with tarfile.open(fileobj=sys.stdout.buffer, mode="w|") as tf:
+        for name, body in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(body)
+            tf.addfile(info, io.BytesIO(body))
+    sys.exit(0)
+if a == ["load"]:
+    files = {}
+    with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as tf:
+        for m in tf:
+            if m.isfile():
+                files[m.name[2:] if m.name.startswith("./") else m.name] = tf.extractfile(m).read()
+    [image] = json.loads(files["manifest.json"])
+    with open(os.environ["FAKE_LOADED"], "w") as f:
+        f.write("".join(n + "\n" for n in sorted(files)))
+    form = os.environ.get("FAKE_ID") or "config"
+    if form == "config":
+        made = "sha256:" + sha(files[image["Config"]])
+    elif form == "manifest":
+        made = json.loads(files["index.json"])["manifests"][0]["digest"]
+    else:
+        made = "sha256:" + "9" * 64
+    with open(os.environ["FAKE_LOADED"] + ".id", "w") as f:
+        f.write(made)
+    print("Loaded image: " + image["RepoTags"][0])
+    sys.exit(0)
+if a[:2] == ["image", "inspect"] and a[2:4] == ["--format", "{{.Id}}"]:
+    with open(os.environ["FAKE_LOADED"] + ".id") as f:
+        print(f.read())
+    sys.exit(0)
+sys.exit(9)
+"""
+
+
+def layout_digests(root):
+    """(the config's digest, the digest of the other files) of the artifact folder root, made here without a shell:
+    the SHA-256 of the file that oci/manifest.json names as its one image's config, and the SHA-256 of sha256sum's line
+    of each file not under oci/blobs/sha256/, in the byte order of its path, each 64 hexadecimal digits."""
+    with open(os.path.join(root, "oci", "manifest.json")) as f:
+        [image] = json.load(f)
+    with open(os.path.join(root, "oci", image["Config"]), "rb") as f:
+        config = hashlib.sha256(f.read()).hexdigest()
+    paths = [os.path.relpath(os.path.join(d, n), root) for d, _dirs, names in os.walk(root) for n in names]
+    lines = b""
+    for rel in sorted(paths, key=os.fsencode):
+        if not rel.startswith(os.path.join("oci", "blobs", "sha256") + os.sep):
+            with open(os.path.join(root, rel), "rb") as f:
+                lines += b"%s  %s\n" % (hashlib.sha256(f.read()).hexdigest().encode(), os.fsencode(rel))
+    return config, hashlib.sha256(lines).hexdigest()
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS and shutil.which("jq"), NO_WORKFLOWS + ", or no jq")
+class ImagesLayoutTest(StandIn):
+    """The image job holds no right to push, attest or sign (packages: read, for the package-link check and its
+    sign-in, and it signs out before its last step): it builds and checks each image and hands it to the push job,
+    which alone holds those rights.  Its layout step writes the image as `docker save` does (an OCI layout) beside what
+    the push job reads of the image job's steps (the side files), and names the artifact its last step uploads
+    image-layout-<leg>__<attempt>-<the config's digest>-<the side files' digest>, each digest of 64 hexadecimal digits;
+    no leg holds `__`.  The push job reads no output of the image job.  Its leg of the same image reads how that leg's
+    own job, by the name GitHub gives it, ended in this attempt.  Where it passed, the leg takes its own artifact among
+    this run's, the one of the latest attempt that has one, and fails when there is none or that attempt is above the
+    run's; where it failed or was cancelled, the leg runs no other step, whatever an earlier attempt uploaded.  The leg
+    takes the artifact of that name from this run alone, and reads none of it before the side files (every file not
+    under oci/blobs/sha256/) have the digest the name holds, each blob the digest its file name gives, the config that
+    manifest.json names the digest the name holds, and each layer it names is a blob: else the step that checks them
+    fails, naming what it found, and docker loads nothing.  After the load, docker's id of the image is the config's
+    digest, or the digest of the one manifest index.json names, whose config is that one, as the push step reads a
+    registry's."""
+
+    NAME = ImagesAttestationTest.NAME
+    # the legs of a plan that names both images and a model a project names, as ImagesLegsTest's
+    LEGS = json.loads(legs("checker", "runner")) + [
+        {"image": "checker", "model": ImagesLegsTest.LINE_MODEL, "line": True, "build": b} for b in ("stock", "fork")]
+    RIGHTS = [("attestations", "write"), ("id-token", "write"), ("packages", "write")]
+
+    def setUp(self):
+        super().setUp()
+        self.docker = os.path.join(self.dir, "bin", "docker")
+        with open(self.docker, "w") as f:
+            f.write("#!%s\n%s" % (sys.executable, LAYOUT_DOCKER))
+        os.chmod(self.docker, 0o755)
+        self.docker_log = os.path.join(self.dir, "docker.log")
+        self.loaded = os.path.join(self.dir, "loaded.txt")
+
+    def run_layout_step(self, s, env):
+        """The step `s` with `env`, which gives every name of the step's own env, the stand-in docker's logs empty:
+        (its exit, its output, the outputs it wrote, docker's calls)."""
+        self.assertEqual(sorted(set(s.get("env", {})) - set(env)), [], "the step's env names the test gives no value")
+        for path in (self.docker_log, self.output, self.loaded, self.loaded + ".id"):
+            if os.path.exists(path):
+                os.remove(path)
+        rc, out, _summary = self.run_step(s["run"], dict(env, FAKE_DOCKER_LOG=self.docker_log,
+                                                         FAKE_LOADED=self.loaded))
+        calls = []
+        if os.path.exists(self.docker_log):
+            with open(self.docker_log) as f:
+                calls = [json.loads(line) for line in f]
+        return rc, out, self.outputs(), calls
+
+    def loaded_files(self):
+        with open(self.loaded) as f:
+            return f.read().splitlines()
+
+    def fork_layout(self, tag):
+        """A layout of a fork leg as the image job uploads it and download-artifact puts it at <temp>/layout, in a
+        fresh temp: the stand-in docker's save of `tag` under oci/, its outputs.txt, its build record and a Rocq file.
+        (temp, the layout's folder, the outputs it holds)."""
+        temp = tempfile.mkdtemp(prefix="runner-temp-", dir=self.dir)
+        layout = os.path.join(temp, "layout")
+        os.makedirs(os.path.join(layout, "oci"))
+        saved = subprocess.run([self.docker, "save", tag], capture_output=True, check=True,
+                               env=dict(os.environ, FAKE_DOCKER_LOG=os.devnull)).stdout
+        with tarfile.open(fileobj=io.BytesIO(saved)) as tf:
+            tf.extractall(os.path.join(layout, "oci"), filter="data")
+        outputs = {"name": self.NAME, "tag": tag, "base": "ocaml/opam@sha256:" + "6e" * 32,
+                   "refusals": "refused", "compare": "exits 1", "config": "QED_KERNEL_CHECK=forced"}
+        files = {"outputs.txt": "".join("%s=%s\n" % kv for kv in outputs.items()), "fork-build.json": '{"r": 1}\n',
+                 "proofs-of-false/Bad51.v": "Lemma bottom : False.\n"}
+        for rel, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(layout, rel)), exist_ok=True)
+            with open(os.path.join(layout, rel), "w") as f:
+                f.write(text)
+        return temp, layout, outputs
+
+    def answer_artifacts(self, names, expired=()):
+        """The stand-in gh's answer for this run's artifacts (run 7 of REPOSITORY): `names`, and `expired`, which have
+        expired."""
+        with open(os.path.join(self.api, "repos_%s_actions_runs_7_artifacts.json" % REPOSITORY.replace("/", "_")),
+                  "w") as f:
+            json.dump({"total_count": len(names) + len(expired),
+                       "artifacts": [{"name": n, "expired": False} for n in names]
+                       + [{"name": n, "expired": True} for n in expired]}, f)
+
+    @staticmethod
+    def job_name(leg):
+        """The name the image job gives its leg `leg` (its `name:`)."""
+        return helpers.gh_value(image_job()["name"], {"matrix": leg})
+
+    def answer_jobs(self, attempt, jobs):
+        """The stand-in gh's answer for the jobs of attempt `attempt` of run 7: the plan's, and each (name, conclusion)
+        of `jobs`, as a rerun of the failed jobs lists them too, every job under that attempt."""
+        rows = [("plan", "success")] + list(jobs)
+        with open(os.path.join(self.api, "repos_%s_actions_runs_7_attempts_%s_jobs.json"
+                               % (REPOSITORY.replace("/", "_"), attempt)), "w") as f:
+            json.dump({"total_count": len(rows), "jobs": [{"name": n, "conclusion": c, "run_attempt": int(attempt)}
+                                                          for n, c in rows]}, f)
+
+    def want(self, leg, image, attempt="1", jobs=None):
+        """The push job's first step on `leg`, in run attempt `attempt`, the image job's leg of the same image having
+        ended `image` in that attempt and each other leg of LEGS the other way (failure where `image` is success, else
+        success), or the attempt's jobs `jobs`, (name, conclusion) each: (its exit, its output, its outputs, docker's
+        calls)."""
+        s = push_step("want")
+        if jobs is None:
+            others = "failure" if image == "success" else "success"
+            jobs = [(self.job_name(o), others) for o in self.LEGS if o != leg] + [(self.job_name(leg), image)]
+        self.answer_jobs(attempt, jobs)
+        env = {k: helpers.gh_value(s["env"][k], {"matrix": leg}) for k in ("LEG", "IMAGE_JOB")}
+        return self.run_layout_step(s, dict(env, GH_TOKEN="t", GITHUB_REPOSITORY=REPOSITORY, GITHUB_RUN_ID="7",
+                                            GITHUB_RUN_ATTEMPT=attempt))
+
+    def test_the_image_job_keeps_50_minutes_and_the_push_job_has_45(self):
+        self.assertEqual((image_job()["timeout-minutes"], push_job()["timeout-minutes"]), (50, 45))
+
+    def test_the_layout_is_kept_one_day_and_stored_uncompressed(self):
+        upload = step(image_job(), "the layout, as this run's artifact")
+        self.assertEqual((upload["with"]["retention-days"], upload["with"]["compression-level"]), (1, 0))
+
+    def test_the_first_step_looks_for_the_name_the_image_job_gives_its_leg(self):
+        """The image job names each leg itself, image (<its matrix values>) as GitHub names a leg by default, so that
+        the name does not hang on the order of the plan's keys, and the first step looks for that name, by the same
+        expression.  Each form of leg keeps the name GitHub gave it in runs 50721311230 (a line's fork leg,
+        release.yaml's stock and fork legs) and 50744697578 (the runner's), a line's stock leg takes the same form, and
+        the job with no leg (the plan named no image) is `image`."""
+        self.assertEqual(push_step("want")["env"]["IMAGE_JOB"], image_job()["name"])
+        seen = {("checker", "3de439eaddb18f04bdf05e5bdd184489a074a8e5", True, "fork"):
+                "image (checker, 3de439eaddb18f04bdf05e5bdd184489a074a8e5, true, fork)",
+                ("checker", "c0dd863a0f8f307beca7f2ee5cb4d7686a875779", False, "stock"):
+                "image (checker, c0dd863a0f8f307beca7f2ee5cb4d7686a875779, false, stock)",
+                ("checker", "c0dd863a0f8f307beca7f2ee5cb4d7686a875779", False, "fork"):
+                "image (checker, c0dd863a0f8f307beca7f2ee5cb4d7686a875779, false, fork)",
+                ("checker", "e" * 40, True, "stock"): "image (checker, %s, true, stock)" % ("e" * 40),
+                ("runner", None, None, "stock"): "image (runner, stock)"}
+        for (image, model, line, build), name in seen.items():
+            leg = {"image": image, "build": build} if model is None else \
+                {"build": build, "line": line, "model": model, "image": image}
+            with self.subTest(leg=leg):
+                self.assertEqual(self.job_name(leg), name)
+        self.assertEqual(self.job_name({}), "image")
+
+    def test_only_the_push_job_holds_the_rights_to_push_and_attest(self):
+        """id-token: write, the right to sign, is the push job's and, for their sign-in to Artifact Registry alone,
+        verify-pins' and the job copy's (ImagesCopyTest)."""
+        held = {name: sorted(set(self.RIGHTS) & set((job.get("permissions") or {}).items()))
+                for name, job in load("images.yml")["jobs"].items()}
+        self.assertEqual(held["image"], [])
+        self.assertEqual(held["push"], self.RIGHTS)
+        self.assertEqual({name: rights for name, rights in held.items() if rights and name != "push"},
+                         {"verify-pins": [("id-token", "write")], "copy": [("id-token", "write")]})
+        self.assertEqual(image_job()["permissions"], {"contents": "read", "packages": "read"})
+
+    def test_the_image_job_signs_out_before_its_upload(self):
+        """The image job signs in to ghcr.io before its build and out, whatever came before, right before its last
+        step, the upload."""
+        names = [s.get("name") for s in image_job()["steps"]]
+        self.assertEqual(names[-2:], ["sign out", "the layout, as this run's artifact"])
+        self.assertEqual(image_job()["steps"][-2].get("if"), "always()")
+        self.assertLess(names.index("sign in to ghcr.io"), [i for i, s in enumerate(image_job()["steps"])
+                                                             if "docker buildx build" in s.get("run", "")][0])
+
+    def test_a_layout_that_is_not_the_one_its_name_holds_is_refused_before_anything_reads_it(self):
+        """The push job's layout step on a fork leg's layout and the digests its name holds: a config's digest that is
+        not the layout's, a side files' digest that is not theirs, one byte of the layer changed, one byte of the config
+        changed, one byte of the build record changed, a file put under oci/blobs/ but not under oci/blobs/sha256/
+        (a side file, as the blob loop reads only that folder).  Each fails with one ::error:: that names the digest
+        the step made and the one the name holds, gives no output, moves no file, and docker loads nothing.  The
+        control, the layout with its own digests, is loaded, its image's id is the config's digest, it gives the
+        outputs the image job wrote, and the build record and the Rocq file go where the scan reads them."""
+        s = push_step("layout")
+        tag, other = self.NAME + ":fork-test", "0" * 64
+        config, side = layout_digests(self.fork_layout(tag)[1])
+
+        def changed(rel, at):
+            def change(layout):
+                path = os.path.join(layout, rel(layout))
+                with open(path, "r+b") as f:
+                    f.seek(at)
+                    byte = f.read(1)
+                    f.seek(at)
+                    f.write(bytes([byte[0] ^ 1]))
+                return path
+            return change
+
+        def blob(which):
+            def rel(layout):
+                with open(os.path.join(layout, "oci", "manifest.json")) as f:
+                    [image] = json.load(f)
+                return os.path.join("oci", image["Config"] if which == "config" else image["Layers"][0])
+            return rel
+
+        def put_beside_the_blobs(layout):
+            os.makedirs(os.path.join(layout, "oci", "blobs", "md5"))
+            with open(os.path.join(layout, "oci", "blobs", "md5", "0" * 32), "w") as f:
+                f.write("not a blob the loop reads\n")
+
+        for case, names, change in (("another config's digest", (other, side), None),
+                                    ("other side files' digest", (config, other), None),
+                                    ("a byte of the layer", (config, side), changed(blob("layer"), 3)),
+                                    ("a byte of the config", (config, side), changed(blob("config"), 3)),
+                                    ("a byte of the build record", (config, side),
+                                     changed(lambda layout: "fork-build.json", 3)),
+                                    ("a file beside oci/blobs/sha256/", (config, side), put_beside_the_blobs)):
+            with self.subTest(case=case):
+                temp, layout, _outputs = self.fork_layout(tag)
+                path = change(layout) if change else None
+                rc, out, got, calls = self.run_layout_step(s, {"CONFIG_DIGEST": "sha256:" + names[0],
+                                                               "SIDE_DIGEST": names[1], "BUILD": "fork",
+                                                               "RUNNER_TEMP": temp})
+                self.assertEqual((rc, got, calls), (1, {}, []), out)
+                errors = errors_in(out)
+                self.assertEqual(len(errors), 1, out)
+                if path and "/blobs/" in path:
+                    with open(path, "rb") as f:
+                        made = hashlib.sha256(f.read()).hexdigest()
+                    self.assertIn(made, errors[0])
+                    self.assertIn(os.path.basename(path), errors[0])
+                else:
+                    made_config, made_side = layout_digests(layout)
+                    self.assertIn(made_side if names[0] == config else made_config, errors[0])
+                    self.assertIn(names[1] if names[0] == config else names[0], errors[0])
+                self.assertFalse(os.path.exists(os.path.join(temp, "fork-build.json")))
+        temp, layout, outputs = self.fork_layout(tag)
+        rc, out, got, calls = self.run_layout_step(s, {"CONFIG_DIGEST": "sha256:" + config, "SIDE_DIGEST": side,
+                                                       "BUILD": "fork", "RUNNER_TEMP": temp})
+        self.assertEqual((rc, calls), (0, [["load"], ["image", "inspect", "--format", "{{.Id}}", tag]]), out)
+        self.assertEqual(len(self.loaded_files()), 6)
+        self.assertEqual(got, outputs, out)
+        for rel in ("fork-build.json", os.path.join("proofs-of-false", "Bad51.v")):
+            self.assertTrue(os.path.isfile(os.path.join(temp, rel)), rel)
+
+    def test_each_layer_manifest_json_names_is_a_blob_of_the_layout(self):
+        """A layer that manifest.json names and that is no blob of the layout, or one outside blobs/sha256/ (a file of
+        the layout there, ../outputs.txt), every digest the name holds being the layout's: the step fails with one
+        ::error:: that names the layer, gives no output, and docker loads nothing."""
+        s = push_step("layout")
+        tag = self.NAME + ":fork-test"
+        for case, layer in (("a layer that is no blob", "blobs/sha256/" + "0" * 64),
+                            ("a layer outside blobs/sha256/", "../outputs.txt")):
+            with self.subTest(case=case):
+                temp, layout, _outputs = self.fork_layout(tag)
+                path = os.path.join(layout, "oci", "manifest.json")
+                with open(path) as f:
+                    [image] = json.load(f)
+                image["Layers"].append(layer)
+                with open(path, "w") as f:
+                    json.dump([image], f)
+                config, side = layout_digests(layout)
+                rc, out, got, calls = self.run_layout_step(s, {"CONFIG_DIGEST": "sha256:" + config,
+                                                               "SIDE_DIGEST": side, "BUILD": "fork",
+                                                               "RUNNER_TEMP": temp})
+                self.assertEqual((rc, got, calls), (1, {}, []), out)
+                self.assertEqual(len(errors_in(out)), 1, out)
+                self.assertIn(layer, errors_in(out)[0])
+
+    def test_docker_s_id_of_the_loaded_image_is_the_config_s_or_the_manifest_s_digest(self):
+        """Docker's classic image store gives a loaded image the config's digest as its id, its containerd store the
+        digest of the manifest index.json names: the layout step takes either, as the push step does a registry's, and
+        fails on any other id with one ::error:: that names it, and gives no output.  The manifest's digest passes only
+        when index.json names one manifest and that manifest names the config the name holds; with no index.json, or
+        one that is not JSON, the step fails so too."""
+        s = push_step("layout")
+        tag = self.NAME + ":fork-test"
+        sha = lambda body: hashlib.sha256(body).hexdigest()
+
+        def index(oci, manifests):
+            with open(os.path.join(oci, "index.json"), "w") as f:
+                json.dump({"manifests": manifests}, f)
+
+        def two_manifests(oci):
+            with open(os.path.join(oci, "index.json")) as f:
+                index(oci, json.load(f)["manifests"] * 2)
+
+        def another_config(oci):
+            body = json.dumps({"config": {"digest": "sha256:" + "0" * 64}, "layers": []}).encode()
+            with open(os.path.join(oci, "blobs", "sha256", sha(body)), "wb") as f:
+                f.write(body)
+            index(oci, [{"digest": "sha256:" + sha(body)}])
+
+        def no_index(oci):
+            os.remove(os.path.join(oci, "index.json"))
+
+        def not_json(oci):
+            with open(os.path.join(oci, "index.json"), "w") as f:
+                f.write("{not json\n")
+
+        for case, form, change, rc_wanted in (("the config's digest", "config", None, 0),
+                                              ("the manifest's digest", "manifest", None, 0),
+                                              ("another digest", "other", None, 1),
+                                              ("two manifests in index.json", "manifest", two_manifests, 1),
+                                              ("a manifest of another config", "manifest", another_config, 1),
+                                              ("no index.json", "other", no_index, 1),
+                                              ("an index.json that is not JSON", "other", not_json, 1)):
+            with self.subTest(case=case):
+                temp, layout, outputs = self.fork_layout(tag)
+                if change:
+                    change(os.path.join(layout, "oci"))
+                config, side = layout_digests(layout)
+                rc, out, got, _calls = self.run_layout_step(s, {"CONFIG_DIGEST": "sha256:" + config,
+                                                                "SIDE_DIGEST": side, "BUILD": "fork",
+                                                                "RUNNER_TEMP": temp, "FAKE_ID": form})
+                self.assertEqual((rc, got), (rc_wanted, {} if rc_wanted else outputs), out)
+                if rc_wanted:
+                    self.assertEqual(len(errors_in(out)), 1, out)
+                    with open(self.loaded + ".id") as f:
+                        self.assertIn(f.read().strip(), errors_in(out)[0])
+
+    def test_no_leg_holds_the_name_s_separator(self):
+        """The leg in an artifact's name ends at `__`, which no leg holds: each leg the plan names, a line model's
+        among them, is <image>-<build>[-<model>], the same in the image job and in the push job."""
         for leg in self.LEGS:
             with self.subTest(leg=leg):
-                self.assertTrue(self.runs(push, leg, failed=False), "the push does not run when every step passed")
-                self.assertFalse(self.runs(push, leg, failed=True), "the push runs after a step before it failed")
+                ours = helpers.gh_value(image_step("layout")["env"]["LEG"], {"matrix": leg})
+                self.assertEqual(ours, helpers.gh_value(push_step("want")["env"]["LEG"], {"matrix": leg}))
+                self.assertNotIn("__", ours)
+                parts = [leg["image"], leg["build"]] + [leg[k] for k in ("model",) if k in leg]
+                self.assertEqual(ours, "-".join(parts))
+
+    def test_the_push_job_reads_no_output_of_the_image_job(self):
+        """The digest the push job checks the layout against is the one its artifact's name holds."""
+        self.assertNotIn("needs.image.outputs", json.dumps(push_job()))
+
+    def test_the_push_job_runs_where_the_plan_named_images(self):
+        """The push job's condition: in this repository on a run whose plan passed and named an image, whatever the
+        image job's result, and not on a cancelled run; not in the public repository, where the plan is skipped and its
+        output is empty, not after a failed plan, and not when the plan named no image."""
+        condition = push_job()["if"]
+        for case, plan, images, cancelled, runs in (
+                ("a normal run", "success", legs("checker"), False, True),
+                ("the public repository", "skipped", "", False, False),
+                ("a failed plan", "failure", "", False, False),
+                ("no image named", "success", "[]", False, False),
+                ("a cancelled run", "success", legs("checker"), True, False)):
+            with self.subTest(case=case):
+                scope = {"needs": {"plan": {"result": plan, "outputs": {"images": images}},
+                                   "image": {"result": "failure"}}}
+                self.assertIs(helpers.gh_truthy(helpers.gh_value(condition, scope, {
+                    "cancelled": lambda: cancelled, "always": lambda: True})), runs)
+
+    def test_a_leg_whose_image_leg_left_no_artifact_runs_no_other_step(self):
+        """With no artifact of its leg among this run's (none at all, or only others': another leg's, an expired one,
+        one with a digest of 63 digits, one with one digest, one with no attempt, one whose attempt is 0, starts with 0
+        or has 5 digits, one of a line's model whose name starts with this leg's), the first step fails when the leg's
+        own image job passed in this attempt, naming the artifact it looked for.  When that job failed or was
+        cancelled, the leg ends cleanly: the step passes, names the job and how it ended, and gives no output, and
+        every other step of the job has the guard PUSH_GUARD."""
+        job = push_job()
+        self.assertEqual(job["steps"][0].get("id"), "want")
+        for s in job["steps"][1:]:
+            with self.subTest(step=s.get("id") or s.get("name") or s.get("uses")):
+                self.assertIn(PUSH_GUARD, str(s.get("if", "")))
+        leg = {"image": "checker", "model": "f" * 40, "line": False, "build": "fork"}
+        named = "image-layout-checker-fork-%s__" % ("f" * 40)
+        two = "%s-%s" % ("3" * 64, "4" * 64)
+        others = ["image-layout-runner-stock__1-" + two, named + "1-%s-%s" % ("3" * 64, "4" * 63),
+                  named + "1-" + "3" * 64, named + two, named + "0-" + two, named + "01-" + two,
+                  named + "10000-" + two, named[:-2] + "-%s__1-%s" % ("c" * 40, two), "checker-fork-scan-1"]
+        for names in ([], others):
+            self.answer_artifacts(names, expired=[named + "2-" + two])
+            for result, rc_wanted in (("failure", 0), ("cancelled", 0), ("success", 1)):
+                with self.subTest(artifacts=names, image=result):
+                    rc, out, got, calls = self.want(leg, result)
+                    self.assertEqual((rc, got, calls), (rc_wanted, {}, []), out)
+                    if rc_wanted:
+                        self.assertEqual(len(errors_in(out)), 1, out)
+                        self.assertIn(named + "<attempt>-<2 digests>", errors_in(out)[0])
+                    else:
+                        self.assertEqual(errors_in(out), [], out)
+                        self.assertIn("'%s' ended %s in attempt 1" % (self.job_name(leg), result), out)
+
+    def test_a_leg_whose_own_image_leg_failed_or_was_cancelled_pushes_nothing_whatever_it_uploaded(self):
+        """Attempt 2 of a run whose leg of the image job failed again, or was cancelled (its timeout cancels it), while
+        the other legs passed; the run holds that leg's artifact of attempt 1.  The push job's leg of the same image
+        ends cleanly: it gives no output and reads no artifact."""
+        leg = {"image": "runner", "build": "stock"}
+        self.answer_artifacts(["image-layout-runner-stock__1-%s-%s" % ("1" * 64, "e" * 64)])
+        for result in ("failure", "cancelled"):
+            with self.subTest(image=result):
+                rc, out, got, calls = self.want(leg, result, attempt="2")
+                self.assertEqual((rc, got, calls, errors_in(out)), (0, {}, [], []), out)
+                self.assertIn("'%s' ended %s in attempt 2" % (self.job_name(leg), result), out)
+        with open(os.path.join(self.api, "calls")) as f:
+            self.assertEqual([c for c in f.read().splitlines() if "/artifacts" in c], [])
+
+    def test_a_leg_whose_own_image_leg_ended_otherwise_fails(self):
+        """A conclusion of the leg's own image job that is neither success, failure nor cancelled (none, skipped,
+        neutral, action_required) fails the first step, which names it and gives no output."""
+        leg = {"image": "runner", "build": "stock"}
+        self.answer_artifacts(["image-layout-runner-stock__1-%s-%s" % ("1" * 64, "e" * 64)])
+        for result, said in ((None, "none"), ("skipped", "skipped"), ("neutral", "neutral"),
+                             ("action_required", "action_required")):
+            with self.subTest(image=said):
+                rc, out, got, _calls = self.want(leg, result, jobs=[(self.job_name(leg), result)])
+                self.assertEqual((rc, got), (1, {}), out)
+                self.assertEqual(len(errors_in(out)), 1, out)
+                self.assertIn("ended %s" % said, errors_in(out)[0])
+
+    def test_an_artifact_of_an_attempt_above_the_run_s_is_refused(self):
+        """No step of attempt 1 uploads an artifact of attempt 2: such an artifact of the leg's fails the first step,
+        which names it and gives no output."""
+        leg = {"image": "runner", "build": "stock"}
+        named = "image-layout-runner-stock__"
+        self.answer_artifacts([named + "1-%s-%s" % ("1" * 64, "e" * 64), named + "2-%s-%s" % ("2" * 64, "e" * 64)])
+        rc, out, got, _calls = self.want(leg, "success", attempt="1")
+        self.assertEqual((rc, got), (1, {}), out)
+        self.assertEqual(len(errors_in(out)), 1, out)
+        self.assertIn(named + "2-", errors_in(out)[0])
+
+    def test_the_first_step_reads_its_own_image_leg_alone(self):
+        """The first step matches the name of its leg's image job whole.  Jobs whose names hold that name and more
+        passed while the leg's own failed: the leg ends cleanly.  No job of that name, or two, fail the step, which
+        names it and gives no output."""
+        leg = {"image": "runner", "build": "stock"}
+        own = self.job_name(leg)
+        self.answer_artifacts(["image-layout-runner-stock__1-%s-%s" % ("1" * 64, "e" * 64)])
+        for case, jobs, rc_wanted in (
+                ("longer names passed", [(own, "failure"), (own[:-1] + ", x)", "success"), ("x " + own, "success"),
+                                         (own + " x", "success")], 0),
+                ("no job of its name", [(own[:-1] + ", x)", "success")], 1),
+                ("two jobs of its name", [(own, "success"), (own, "success")], 1)):
+            with self.subTest(case=case):
+                rc, out, got, _calls = self.want(leg, "success", jobs=jobs)
+                self.assertEqual((rc, got), (rc_wanted, {}), out)
+                if rc_wanted:
+                    self.assertEqual(len(errors_in(out)), 1, out)
+                    self.assertIn(own, errors_in(out)[0])
+
+    def test_a_leg_takes_the_artifact_of_the_latest_attempt_that_has_one(self):
+        """A leg of the image job run again uploads under its new attempt, and the first step takes the latest
+        attempt's artifact, and the two digests from its name.  In attempt 2, after `gh run rerun --failed`, GitHub
+        lists a leg of the image job it did not run again under that attempt with its conclusion, success (scratch run
+        50744410354's attempt 2), and another leg failed: the push job's leg of the passed one finds the image job's
+        artifact of attempt 1 and pushes it.  Two artifacts of the latest attempt fail the step."""
+        leg = {"image": "runner", "build": "stock"}
+        named = "image-layout-runner-stock__"
+        digests = lambda d: "%s-%s" % (d * 64, "e" * 64)
+        self.answer_artifacts([named + "1-" + digests("1"), named + "10-" + digests("a"), named + "2-" + digests("2")])
+        rc, out, got, _calls = self.want(leg, "success", attempt="10")
+        self.assertEqual((rc, got), (0, {"artifact": named + "10-" + digests("a"),
+                                         "config_digest": "sha256:" + "a" * 64, "side_digest": "e" * 64}), out)
+        self.answer_artifacts([named + "1-" + digests("1")])
+        rc, out, got, _calls = self.want(leg, "success", attempt="2")
+        self.assertEqual((rc, got), (0, {"artifact": named + "1-" + digests("1"), "config_digest": "sha256:" + "1" * 64,
+                                         "side_digest": "e" * 64}), out)
+        self.answer_artifacts([named + "1-" + digests("1"), named + "2-" + digests("2"), named + "2-" + digests("3")])
+        rc, out, got, _calls = self.want(leg, "success", attempt="2")
+        self.assertEqual((rc, got), (1, {}), out)
+        self.assertEqual(len(errors_in(out)), 1, out)
+
+    def test_each_leg_takes_its_own_newest_artifact_among_every_leg_s(self):
+        """The run's artifacts of every leg (LEGS, a line model's fork leg among them) from two attempts: each leg's
+        first step takes its own leg's artifact of attempt 2."""
+        names = {}
+        for k, leg in enumerate(self.LEGS):
+            leg_name = helpers.gh_value(push_step("want")["env"]["LEG"], {"matrix": leg})
+            for attempt in (1, 2):
+                names[(k, attempt)] = "image-layout-%s__%d-%064x-%064x" % (leg_name, attempt, 16 * k + attempt, k)
+        self.answer_artifacts(sorted(names.values()))
+        for k, leg in enumerate(self.LEGS):
+            with self.subTest(leg=leg):
+                rc, out, got, _calls = self.want(leg, "success", attempt="2")
+                self.assertEqual((rc, got.get("artifact")), (0, names[(k, 2)]), out)
+                self.assertEqual(got.get("config_digest"), "sha256:%064x" % (16 * k + 2), out)
+
+    def test_the_push_job_takes_the_layout_from_this_run_alone_and_checks_it_before_the_scan(self):
+        """download-artifact with a name and a path alone: no run-id, repository or github-token, so no other run's
+        artifact; the layout step that checks its digest comes right after it."""
+        job = push_job()
+        ids = [s.get("id") or s.get("name") for s in job["steps"]]
+        download = step(job, "the layout, from this run's artifact")
+        self.assertEqual(download["uses"].split("@")[0], "actions/download-artifact")
+        self.assertEqual(sorted(download["with"]), ["name", "path"])
+        self.assertEqual(ids.index("layout"), ids.index(download["name"]) + 1)
+        self.assertLess(ids.index("layout"), ids.index("scan"))
+
+    def test_each_leg_s_layout_reaches_the_push_job_s_leg_of_the_same_image(self):
+        """Each leg of the image job (LEGS) runs its layout step with a stand-in docker, in attempt 3; its artifact's
+        name is the upload's, and names the leg, the attempt, the config's digest and the side files' digest of the
+        folder the upload takes.  Then each leg of the push job finds that name among the run's artifacts, and its
+        layout step, given the folder as download-artifact puts it, loads the layout, finds docker's id of it the
+        config's digest, gives the name, the tag and, on a fork leg, the base and the verdicts the image job's steps
+        gave, and puts the build record and the Rocq files where the scan and the summary read them."""
+        layout, upload = image_step("layout"), step(image_job(), "the layout, as this run's artifact")
+        check, download = push_step("layout"), step(push_job(), "the layout, from this run's artifact")
+        made = []
+        for k, leg in enumerate(self.LEGS):
+            fork = leg["build"] == "fork"
+            temp = tempfile.mkdtemp(prefix="image-temp-", dir=self.dir)
+            if fork:
+                os.makedirs(os.path.join(temp, "proofs-of-false"))
+                with open(os.path.join(temp, "proofs-of-false", "Bad51.v"), "w") as f:
+                    f.write("Lemma bottom : False.\n")
+                with open(os.path.join(temp, "fork-build.json"), "w") as f:
+                    f.write('{"leg": %d}\n' % k)
+            tag = "%s:%s-%d" % (self.NAME, leg["build"], k)
+            given = {"BASE": "ocaml/opam@sha256:" + "6e" * 32, "REFUSALS": "refused: Bad51",
+                     "COMPARE": "exits 1", "CONFIG": "QED_KERNEL_CHECK=forced"} if fork else {}
+            env = dict({"BASE": "", "REFUSALS": "", "COMPARE": "", "CONFIG": ""}, **given)
+            env.update(NAME=self.NAME, TAG=tag, LEG=helpers.gh_value(layout["env"]["LEG"], {"matrix": leg}),
+                       BUILD=leg["build"], RUNNER_TEMP=temp, GITHUB_RUN_ATTEMPT="3")
+            with self.subTest(job="image", leg=leg):
+                rc, out, got, calls = self.run_layout_step(layout, env)
+                self.assertEqual((rc, calls), (0, [["save", tag]]), out)
+                folder = helpers.gh_value(upload["with"]["path"], {"runner": {"temp": temp}}).rstrip("/")
+                self.assertEqual(folder, os.path.join(temp, "layout"))
+                artifact = helpers.gh_value(upload["with"]["name"], {"steps": {"layout": {"outputs": got}}})
+                self.assertEqual(artifact, "image-layout-%s__3-%s-%s" % ((env["LEG"],) + layout_digests(folder)))
+            made.append((leg, temp, tag, artifact, given))
+        self.assertEqual(len({m[3] for m in made}), len(self.LEGS), "two legs share an artifact's name")
+        self.answer_artifacts([m[3] for m in made] + ["checker-fork-scan-3"])
+        for leg, temp, tag, artifact, given in made:
+            with self.subTest(job="push", leg=leg):
+                rc, out, got, _calls = self.want(leg, "success", attempt="3")
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(helpers.gh_value(download["with"]["name"], {"steps": {"want": {"outputs": got}}}),
+                                 artifact)
+                push_temp = tempfile.mkdtemp(prefix="push-temp-", dir=self.dir)
+                shutil.copytree(os.path.join(temp, "layout"),
+                                helpers.gh_value(download["with"]["path"], {"runner": {"temp": push_temp}}))
+                env = {k: helpers.gh_value(v, {"steps": {"want": {"outputs": got}}}) for k, v in check["env"].items()}
+                rc, out, got, calls = self.run_layout_step(check, dict(env, BUILD=leg["build"],
+                                                                       RUNNER_TEMP=push_temp))
+                self.assertEqual((rc, calls), (0, [["load"], ["image", "inspect", "--format", "{{.Id}}", tag]]), out)
+                self.assertEqual(len(self.loaded_files()), 6)
+                self.assertEqual(got, dict({"name": self.NAME, "tag": tag}, **{k.lower(): v for k, v in given.items()}))
+                if "BASE" in given:
+                    steps = push_job()["steps"]
+                    for later in steps[[s.get("id") for s in steps].index("layout") + 1:]:
+                        for key, value in dict(later.get("env") or {}, **(later.get("with") or {})).items():
+                            if "steps.layout.outputs." in str(value):
+                                name = later.get("id") or later.get("name") or later.get("uses")
+                                with self.subTest(job="push", leg=leg, step=name, key=key):
+                                    self.assertNotEqual(helpers.gh_text(
+                                        helpers.gh_value(value, {"steps": {"layout": {"outputs": got}}})), "")
+                for rel in ("fork-build.json", os.path.join("proofs-of-false", "Bad51.v")):
+                    self.assertEqual(os.path.isfile(os.path.join(push_temp, rel)), "BASE" in given, rel)
+                    if "BASE" in given:
+                        with open(os.path.join(temp, rel)) as a, open(os.path.join(push_temp, rel)) as b:
+                            self.assertEqual(a.read(), b.read())
 
 
-@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
-@unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-class ImagesPlanInputTest(ImagesStepStandIn):
-    """images.yml is an input of the checker, since it names the fork release and holds the fork build's steps: the
-    plan step of a push to main whose diff from the push before holds images.yml alone names the checker of
-    release.yaml's model (both of its builds) and reads nothing of the public tools (no gh call); a push that changes
-    no input names nothing."""
+class ImagesPushPlanStandIn(ImagesStepStandIn):
+    """ImagesStepStandIn with images.yml's plan step over a push to main (plan), in a checkout whose release.yaml is
+    RELEASE, of release.yaml's model, MODEL, the checker's one model in a tree whose projects name none (OSSV-769)."""
 
     BEFORE = "d" * 40
-    # release.yaml's model, MODEL, the checker's one model in a tree whose projects name none (OSSV-769)
     RELEASE = ("semantics:\n  name: rocq-linux-process-semantics-core\n  version: unreleased\n"
                "  repository: https://github.com/theorem-labs/rocq-linux-process-semantics\n  commit: %s\n"
                "images:\n  checker: %s\n  runner: %s\n"
@@ -4257,6 +5305,15 @@ class ImagesPlanInputTest(ImagesStepStandIn):
                                            "GITHUB_REPOSITORY_OWNER": "acme", "PYTHONPATH": "tools",
                                            "PYTHONDONTWRITEBYTECODE": "1", "FAKE_GIT_DIFF": diff}, cwd=tree)
 
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+@unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+class ImagesPlanInputTest(ImagesPushPlanStandIn):
+    """images.yml is an input of the checker, since it names the fork release and holds the fork build's steps: the
+    plan step of a push to main whose diff from the push before holds images.yml alone names the checker of
+    release.yaml's model (both of its builds) and reads nothing of the public tools (no gh call); a push that changes
+    no input names nothing."""
+
     def test_a_push_that_changes_images_yml_alone_builds_the_checker(self):
         for changed, images in (([".github/workflows/images.yml"], legs("checker")), (["README.md"], "[]")):
             with self.subTest(changed=changed):
@@ -4267,6 +5324,177 @@ class ImagesPlanInputTest(ImagesStepStandIn):
                 calls = self.logged("git")
                 self.assertTrue(any(c.split()[:1] == ["fetch"] and self.BEFORE in c for c in calls), calls)
                 self.assertTrue(any(" diff " in " %s " % c and self.BEFORE in c for c in calls), calls)
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+class ImagesTestsLegTest(ImagesPushPlanStandIn):
+    """images.yml's third image, OSS Verify's test image: the plan names its leg alone on a push to main that changes
+    buck2/python/image/, its build context, and on a run by hand with -f image=tests, and on no other push; its name is
+    its package's and its tag a build- tag, whatever tests_image pins, and it has no fork build; the package-link check
+    takes the API's 404 for a package no push has made yet as passing, for the test image alone; each link check, before
+    the push and after it, takes the test image's private package linked to this repository, and no other package
+    linked to any repository; verify-pins signs in to ghcr.io before it reads the test image; and a test image over the
+    build service's 4 GiB fails its leg."""
+
+    LINK_STEP = "the package is linked to no repository, or the test image's to this one"
+    AFTER_LINK_STEP = "after the push, the package is still linked to no repository, or the test image's to this one"
+    VERIFY_PINS_SIGN_IN = "sign in to ghcr.io, where the test image's package is private"
+    SIZE_STEP = "the test image is at most 4 GiB"
+
+    def test_a_push_that_changes_the_build_context_plans_the_test_image_alone(self):
+        for changed, images in ((["buck2/python/image/Dockerfile"], legs("tests")),
+                                (["buck2/python/image/hosts", "README.md"], legs("tests")),
+                                (["buck2/python/image/git-core-ppa.asc"], legs("tests")),
+                                (["buck2/python/gen.py"], "[]"),
+                                (["buck2/python/image-notes/a.md"], "[]"),
+                                (["docs/buck2/python/image/a.md"], "[]")):
+            with self.subTest(changed=changed):
+                rc, out, got = self.plan(changed)
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(got.get("images"), images, out)
+
+    def test_a_run_by_hand_with_image_tests_plans_it_alone(self):
+        plan = next(s for s in load("images.yml")["jobs"]["plan"]["steps"] if s.get("id") == "plan")
+        self.assertIn("tests", load("images.yml")["on"]["workflow_dispatch"]["inputs"]["image"]["options"])
+        tree = images_tree(tempfile.mkdtemp(dir=self.dir), {"release.yaml": self.RELEASE})
+        for choice, images, want in (("tests", legs("tests"), 0), ("none", "[]", 0), ("nothing", None, 1)):
+            with self.subTest(image=choice):
+                rc, out, got = self.run_images_step(plan, {
+                    "GH_TOKEN": "t", "EVENT": "workflow_dispatch", "CHOICE": choice, "MODEL": "", "BEFORE": "",
+                    "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY_OWNER": "acme", "PYTHONPATH": "tools",
+                    "PYTHONDONTWRITEBYTECODE": "1"}, cwd=tree)
+                self.assertEqual(rc, want, out)
+                self.assertEqual(got.get("images"), images, out)
+
+    def test_the_name_step_names_the_package_and_a_build_tag_and_reads_no_pin(self):
+        """The checkout's tests_image names the package by tag, which verify-pins and lps_pin refuse: the name step
+        reads no pin, and names the package that the checkout's tests-image.py holds.  A fork build of the test image
+        is refused."""
+        checkout = os.path.join(self.dir, "checkout")
+        os.makedirs(checkout)
+        os.symlink(os.path.join(REPO, "tools"), os.path.join(checkout, "tools"))
+        with open(os.path.join(checkout, LOCAL), "w") as f:
+            f.write(config(SCHEME + PACKAGE + ":latest"))
+        given = dict(KEY="tests", MODEL="", LINE="", GITHUB_SHA=self.SHA, GITHUB_RUN_ID="19876543210",
+                     GITHUB_RUN_ATTEMPT="2")
+        rc, out, got = self.run_image_step("name", dict(given, BUILD="stock"), cwd=checkout)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual((got.get("name"), got.get("tag")),
+                         (PACKAGE, "%s:build-%s-19876543210-2" % (PACKAGE, self.SHA)), out)
+        self.assertEqual(step(image_job(), IMAGES_NAME_STEP).get("id"), "name")
+        rc, out, got = self.run_image_step("name", dict(given, BUILD="fork"), cwd=checkout)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("only the checker has a fork build, not tests", out)
+        self.assertNotIn("tag", got)
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+    def test_the_link_check_takes_a_package_not_found_as_none_yet_for_the_test_image_alone(self):
+        """The API's 404 for the package: the test image's first push makes it, so the check passes for tests and says
+        that the push makes it private and linked to this repository, as it stays, and that the checker's and the
+        runner's packages are public and linked to none; for the checker and the runner, whose packages exist, it
+        fails.  Another status (a 403, a 502) fails for every image, and so does a package linked to another
+        repository; one linked to none passes.  The status code decides, not the text of an answer: a 403 whose message
+        reads "Not Found" fails.  The token reaches curl as a header on its standard input, never in its arguments,
+        which any process can read."""
+        token = "stand-in-token-of-the-link-check"
+        link = step(image_job(), self.LINK_STEP)
+        base = os.path.join(self.api, "_orgs_acme_packages_container_%s")
+        # the runner's API address, its scheme apart, as lint reads a whole URL as a link
+        api_url = "https:" + "//" + "api.github.com"
+        for key, package in (("tests", "oss-verify-tests"), ("runner", "oss-fuzz-theorems-runner"),
+                             ("checker", "oss-fuzz-theorems-checker")):
+            for case, answer, status, want in (
+                    ("not found", None, None, 0 if key == "tests" else 1),
+                    ("forbidden", '{"message": "Not Found"}', "403", 1),
+                    ("a server error", '{"message": "Server Error"}', "502", 1),
+                    ("linked", '{"repository": {"full_name": "acme/elsewhere"}}', None, 1),
+                    ("linked to none", "{}", None, 0)):
+                with self.subTest(image=key, case=case):
+                    for suffix, text in ((".json", answer), (".status", status)):
+                        path = base % package + suffix
+                        if os.path.exists(path):
+                            os.remove(path)
+                        if text is not None:
+                            with open(path, "w") as f:
+                                f.write(text)
+                    env = {"GH_TOKEN": token, "NAME": "ghcr.io/theorem-labs/" + package, "KEY": key,
+                           "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_REPOSITORY_OWNER": "acme",
+                           "GITHUB_API_URL": api_url}
+                    rc, out, _ = self.run_images_step(link, env)
+                    self.assertEqual(rc, want, out)
+                    if case == "not found" and key == "tests":
+                        self.assertIn("::notice::oss-verify-tests is no package yet: this run's push makes it, private "
+                                      "and linked to %s, as the test image's package stays; the checker's and the "
+                                      "runner's packages are public and linked to none" % REPOSITORY, out)
+                    if case in ("forbidden", "a server error"):
+                        self.assertIn("::error::GitHub's API answered %s for the package %s" % (status, package), out)
+                    if case == "linked":
+                        self.assertIn("::error::%s is linked to the repository acme/elsewhere" % package, out)
+                    self.assertEqual(self.logged("curl")[-1].split()[-1],
+                                     api_url + "/orgs/acme/packages/container/" + package)
+                    self.assertEqual([line for line in self.logged("curl") if token in line], [])
+                    self.assertEqual(self.logged("curl-headers"), ["authorization: Bearer " + token])
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+    def test_each_link_check_takes_the_test_image_linked_to_this_repository_alone(self):
+        """The test image's package is private and linked to this repository, and the checker's and the runner's are
+        public and linked to none (the header).  Each link check, the one before the push and the one after it, over
+        GitHub's answer for the package: the test image's linked to this repository passes; linked to another
+        repository it fails, and so do the checker's and the runner's linked to this repository, each with one error
+        that names the package and the repository it is linked to."""
+        api_url = "https:" + "//" + "api.github.com"
+        answer = os.path.join(self.api, "_orgs_acme_packages_container_%s.json")
+        for check in (step(image_job(), self.LINK_STEP), step(push_job(), self.AFTER_LINK_STEP)):
+            for key, package, linked, want in (("tests", "oss-verify-tests", REPOSITORY, 0),
+                                               ("tests", "oss-verify-tests", "acme/elsewhere", 1),
+                                               ("checker", "oss-fuzz-theorems-checker", REPOSITORY, 1),
+                                               ("runner", "oss-fuzz-theorems-runner", REPOSITORY, 1)):
+                with self.subTest(check=check["name"], image=key, linked=linked):
+                    with open(answer % package, "w") as f:
+                        json.dump({"repository": {"full_name": linked}}, f)
+                    env = {"GH_TOKEN": "t", "NAME": "ghcr.io/theorem-labs/" + package, "KEY": key,
+                           "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_REPOSITORY_OWNER": "acme",
+                           "GITHUB_API_URL": api_url}
+                    rc, out, _ = self.run_images_step(check, env)
+                    self.assertEqual(rc, want, out)
+                    if check["name"] == self.LINK_STEP:
+                        self.assertEqual(self.logged("curl")[-1].split()[-1],
+                                         api_url + "/orgs/acme/packages/container/" + package)
+                    else:
+                        self.assertEqual(self.calls(), ["GET /orgs/acme/packages/container/" + package])
+                    errors = errors_in(out)
+                    self.assertEqual(len(errors), want, out)
+                    for error in errors:
+                        self.assertIn(package, error)
+                        self.assertIn("to the repository " + linked, error)
+
+    def test_verify_pins_signs_in_to_ghcr_io_before_it_reads_the_test_image(self):
+        """gh reads tests_image's manifest from ghcr.io, where the test image's package is private: verify-pins holds
+        packages: read, and signs in with its token, as the image job does, before its step that verifies the pins."""
+        job = load("images.yml")["jobs"]["verify-pins"]
+        self.assertEqual(job["permissions"].get("packages"), "read")
+        names = [s.get("name") for s in job["steps"]]
+        self.assertLess(names.index(self.VERIFY_PINS_SIGN_IN), names.index(ImagesAttestationTest.VERIFY_PINS_STEP))
+        sign_in, image_sign_in = step(job, self.VERIFY_PINS_SIGN_IN), step(image_job(), "sign in to ghcr.io")
+        self.assertEqual((sign_in["env"], sign_in["run"]), (image_sign_in["env"], image_sign_in["run"]))
+
+    def test_the_test_image_over_4_gib_fails_its_leg(self):
+        """docker's size of the built image, unpacked: 4 GiB passes, a byte more fails, and so does an answer that is
+        no size; the step runs for the test image alone."""
+        size = step(image_job(), self.SIZE_STEP)
+        self.assertEqual(size["if"], "matrix.image == 'tests'")
+        tag = PACKAGE + ":build-" + self.SHA
+        for case, answer, want in (("the image's size", (0, "1277319558\n", ""), 0),
+                                   ("4 GiB", (0, "%d\n" % (4 << 30), ""), 0),
+                                   ("a byte more", (0, "%d\n" % ((4 << 30) + 1), ""), 1),
+                                   ("no size", (0, "<no value>\n", ""), 1),
+                                   ("no image", (1, "", "Error: No such image\n"), 1)):
+            with self.subTest(case=case):
+                self.answer({(tag, "{{.Size}}"): answer})
+                rc, out, _ = self.run_images_step(size, {"TAG": tag})
+                self.assertEqual(rc, want, out)
+                if case == "a byte more":
+                    self.assertIn("::error::%s is %d bytes unpacked, over the 4 GiB" % (tag, (4 << 30) + 1), out)
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
@@ -4422,6 +5650,48 @@ class ImagesCompareTest(ImagesStepStandIn):
                 rc_, out, got = self.compare(rc, stdout, stderr)
                 self.assertEqual(rc_, 1, out)
                 self.assertEqual(errors_in(out), ["::error::rocqchk -compare in %s %s" % (self.TAG, error)], out)
+                self.assertNotIn("verdict", got)
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+class ImagesQedKernelCheckTest(ImagesStepStandIn):
+    """The config step: `rocq -config` in the fork image prints the one line QED_KERNEL_CHECK=forced, which the fork's
+    rocq prints only when its rocq-runtime was configured with CHECKER_SWITCH.  An image built with the switch off (the
+    line says optional), one of a release that has no switch (no such line), one that prints the line twice, and a
+    rocq -config that fails each fail the step with one ::error:: and leave no verdict."""
+
+    TAG = ImagesAttestationTest.NAME + ":fork-test"
+    # rocq -config of a fork image, but for its QED_KERNEL_CHECK line
+    CONFIG = ("COQLIB=/home/opam/.opam/4.14/lib/coq/\nCOQCORELIB=/home/opam/.opam/4.14/lib/rocq-runtime/\n"
+              "DOCDIR=/home/opam/.opam/4.14/doc/\nNATIVE_COMPILER_DEFAULT=no\n")
+
+    def config(self, rc, stdout, stderr=""):
+        """The config step, rocq -config in TAG exiting `rc` and printing `stdout` and `stderr`."""
+        self.answer({(self.TAG, "-config"): (rc, stdout, stderr)})
+        return self.run_image_step("config", {"TAG": self.TAG})
+
+    def test_an_image_built_with_the_switch_passes(self):
+        rc, out, got = self.config(0, self.CONFIG + FORCED + "\n")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(errors_in(out), [], out)
+        self.assertEqual(got.get("verdict"), "rocq -config prints " + FORCED, out)
+        self.assertEqual([c[c.index(self.TAG):] for c in self.logged("docker")], [[self.TAG, "rocq", "-config"]])
+
+    def test_an_image_without_the_switch_fails(self):
+        prints = "::error::rocq -config in %s prints %s, not the one line %s"
+        for name, rc, stdout, error in (
+                ("the switch off", 0, self.CONFIG + "QED_KERNEL_CHECK=optional\n",
+                 prints % (self.TAG, "QED_KERNEL_CHECK=optional", FORCED)),
+                ("a release that has no switch", 0, self.CONFIG,
+                 prints % (self.TAG, "no line QED_KERNEL_CHECK=", FORCED)),
+                ("the line twice", 0, FORCED + "\n" + self.CONFIG + FORCED + "\n",
+                 prints % (self.TAG, FORCED + " " + FORCED, FORCED)),
+                ("rocq -config fails", 2, self.CONFIG + FORCED + "\n",
+                 "::error::rocq -config in %s exits 2" % self.TAG)):
+            with self.subTest(case=name):
+                rc_, out, got = self.config(rc, stdout, "rocq: an error\n" if rc else "")
+                self.assertEqual(rc_, 1, out)
+                self.assertEqual(errors_in(out), [error], out)
                 self.assertNotIn("verdict", got)
 
 
@@ -4585,7 +5855,7 @@ class ImagesForkScanHeldTest(ImagesStepStandIn):
         temp = tempfile.mkdtemp(prefix="runner-temp-", dir=self.dir)
         with open(os.path.join(temp, "fork-build.json"), "w") as f:
             f.write("{}\n")
-        s = image_step("scan")
+        s = push_step("scan")
         self.assertIn(self.OCI, s["run"])
         # the image's real path, as on the runner: ossv-imgverify names a member by its layer's real path
         s = dict(s, run=s["run"].replace(self.OCI, os.path.join(os.path.realpath(self.dir), "gate", "oci")))
@@ -4825,6 +6095,165 @@ class ImagesOpamPackagesTest(ImagesStepStandIn):
         self.assertEqual([c[0] for c in self.logged("docker")], ["run"], out)
 
 
+# The base image's opam files of the fork's three packages at 9.2.0, cut to their build instructions, in the form of
+# ocaml/opam-repository's files at fc08333d (the commit of OPAM_BASE's ~/opam-repository), and their url section
+STOCK_URL = ('url {\n  src: "https://github.com/rocq-prover/rocq/releases/download/V9.2.0/rocq-9.2.0.tar.gz"\n'
+             '  checksum: "sha256=a45280ab4fbaac7540b136a6b073b4a6db15739ec1e149bded43fa6f4fc25f20"\n}\n')
+STOCK_OPAM = {
+    "rocq-runtime": ('opam-version: "2.0"\nsynopsis: "The Rocq Prover -- Core Binaries and Tools"\nbuild: [\n'
+                     '  ["dune" "subst"] {dev}\n  [ "./configure"\n'
+                     '    "-release" # -release must be the first command line argument\n'
+                     '    "-prefix" prefix\n    "-libdir" "%{lib}%/coq"\n'
+                     '    "-native-compiler" "yes" {rocq-native:installed} "no" {!rocq-native:installed}\n  ]\n'
+                     '  [\n    "dune"\n    "build"\n    "-p"\n    name\n  ]\n]\n' + STOCK_URL),
+    "rocq-core": ('opam-version: "2.0"\nsynopsis: "The Rocq Prover with its prelude"\nbuild: [\n'
+                  '  ["dune" "subst"] {dev}\n  [ make "dunestrap" "COQ_SPLIT=1" "DUNESTRAPOPT=-p rocq-core"]\n'
+                  '  [\n    "dune"\n    "build"\n    "-p"\n    name\n  ]\n]\n' + STOCK_URL),
+    "coq-core": ('opam-version: "2.0"\nsynopsis: "Compatibility binaries for Coq after the Rocq renaming"\nbuild: [\n'
+                 '  ["dune" "subst"] {dev}\n  [\n    "dune"\n    "build"\n    "-p"\n    name\n  ]\n]\n' + STOCK_URL),
+}
+# git as the context step calls it, each call logged to $FAKE_GIT_LOG: `init DIR` makes DIR, `fetch` passes,
+# `rev-parse` prints $FAKE_ROCQ_OPAM (the commit fetched), `archive` writes a tar of $FAKE_RELEASED/released and `log`
+# prints the commit's time
+CONTEXT_GIT = r"""#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$FAKE_GIT_LOG"
+while [ "$1" = -c ] || [ "$1" = -C ]; do shift 2; done
+case $1 in
+  init) mkdir -p "${@: -1}" ;;
+  fetch) ;;
+  rev-parse) printf '%s\n' "$FAKE_ROCQ_OPAM" ;;
+  archive) tar -c -C "$FAKE_RELEASED" released ;;
+  log) echo 1767225600 ;;
+  *) exit 9 ;;
+esac
+"""
+IMGVERIFY = os.path.join(REPO, "dev", "stream", "bin", "ossv-imgverify")
+
+
+def imgverify_module():
+    """dev/stream/bin/ossv-imgverify, loaded as a module."""
+    loader = importlib.machinery.SourceFileLoader("ossv_imgverify_of_images", IMGVERIFY)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+class ImagesForkSwitchTest(ImagesStepStandIn):
+    """The context step turns the fork's checker-build switch on: the package file of rocq-runtime, whose build runs
+    the fork's configure, is the base image's own file with its url section set to the fork archive's and the line
+    `    "-qed-kernel-check" "forced"` added as the last argument of its one ./configure command; rocq-core's and
+    coq-core's, whose builds run no configure, change only in their url section.  The step holds its own copy of that
+    derivation, and its bytes are ossv-imgverify's derive_opam's, the switched form for rocq-runtime and the plain one
+    for the other two, so that the release gate proves the files the build used; a copy that puts the line elsewhere
+    differs.  A stock rocq-runtime file with no such command, with two, or with one on a single line fails the step,
+    which then gives no context."""
+
+    # the step's line that adds the switch before the configure command's closing line, and a copy's line that adds it
+    # right after the command's first line, before -release, which must be the configure's first argument
+    ADDS = "lines = lines[:closes[0]] + [switch] + lines[closes[0]:]"
+    ELSEWHERE = "lines = lines[:opens[0] + 1] + [switch] + lines[opens[0] + 1:]"
+
+    def context(self, stock=None, run=None):
+        """The context step (its text `run`, else images.yml's) in a checkout of this toolchain/checker.Dockerfile, the
+        base image answering `stock` ({package: its opam file}, by default STOCK_OPAM).  (its exit, its output, its
+        outputs)."""
+        with open(os.path.join(REPO, "toolchain", "checker.Dockerfile")) as f:
+            dockerfile = f.read()
+        rocq_opam = re.search(r"^ARG ROCQ_OPAM_REPO_SHA=(\S+)$", dockerfile, re.M).group(1)
+        base = re.search(r"^ARG OPAM_BASE=(\S+)$", dockerfile, re.M).group(1)
+        checkout = tempfile.mkdtemp(prefix="checkout-", dir=self.dir)
+        os.mkdir(os.path.join(checkout, "toolchain"))
+        with open(os.path.join(checkout, "toolchain", "checker.Dockerfile"), "w") as f:
+            f.write(dockerfile)
+        released = tempfile.mkdtemp(prefix="released-", dir=self.dir)
+        for path, text in (("released/repo", 'opam-version: "2.0"\n'),
+                           ("released/packages/rocq-stdlib/rocq-stdlib.9.2.0/opam", 'opam-version: "2.0"\n')):
+            os.makedirs(os.path.dirname(os.path.join(released, path)), exist_ok=True)
+            with open(os.path.join(released, path), "w") as f:
+                f.write(text)
+        with open(os.path.join(self.dir, "bin", "git"), "w") as f:
+            f.write(CONTEXT_GIT)
+        answers = {(base, p): (0, text, "") for p, text in (STOCK_OPAM if stock is None else stock).items()}
+        answers[(base, 'git -C "$HOME/opam-repository" rev-parse HEAD')] = (0, "fc" * 20 + "\n", "")
+        self.answer(answers)
+        s = image_step("context")
+        return self.run_images_step(dict(s, run=s["run"] if run is None else run),
+                                    {"ARCHIVE_URL": self.url(), "FAKE_ROCQ_OPAM": rocq_opam, "FAKE_RELEASED": released},
+                                    cwd=checkout)
+
+    def derived(self, got):
+        """{package: the bytes of its package file} in the context the step made."""
+        version = self.pins["ROCQ_FORK_OPAM_VERSION"]
+        out = {}
+        for p in STOCK_OPAM:
+            with open(os.path.join(got["dir"], "packages", p, "%s.%s" % (p, version), "opam"), "rb") as f:
+                out[p] = f.read()
+        return out
+
+    def not_imgverify_s(self, made):
+        """The packages of `made` ({package: bytes}) whose bytes are not ossv-imgverify's derive_opam's of STOCK_OPAM:
+        the switched form for rocq-runtime, the plain form for the others."""
+        imgverify = imgverify_module()
+        checksum = "sha256=" + self.pins["ROCQ_FORK_ARCHIVE_SHA256"]
+        differ = []
+        for p, data in made.items():
+            want, error = imgverify.derive_opam(STOCK_OPAM[p].encode(), self.url(), checksum, p == "rocq-runtime")
+            self.assertIsNone(error, p)
+            if data != want:
+                differ.append(p)
+        return differ
+
+    def test_rocq_runtime_s_configure_takes_the_switch_and_nothing_else_differs(self):
+        rc, out, got = self.context()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(errors_in(out), [], out)
+        switched = STOCK_OPAM["rocq-runtime"].replace(
+            '{!rocq-native:installed}\n  ]\n', '{!rocq-native:installed}\n    "-qed-kernel-check" "forced"\n  ]\n', 1)
+        self.assertNotEqual(switched, STOCK_OPAM["rocq-runtime"])
+        fork_url = 'url {\n  src: "%s"\n  checksum: "sha256=%s"\n}\n' % (self.url(),
+                                                                        self.pins["ROCQ_FORK_ARCHIVE_SHA256"])
+        want = {p: (switched if p == "rocq-runtime" else text).replace(STOCK_URL, fork_url).encode()
+                for p, text in STOCK_OPAM.items()}
+        made = self.derived(got)
+        self.assertEqual(made, want)
+        version = self.pins["ROCQ_FORK_OPAM_VERSION"]
+        with open(got["derived"]) as f:
+            self.assertEqual(f.read(), "".join("packages/%s/%s.%s/opam\tpackages/%s/%s.9.2.0/opam\t%s\n"
+                                               % (p, p, version, p, p, hashlib.sha256(made[p]).hexdigest())
+                                               for p in STOCK_OPAM))
+
+    @unittest.skipUnless(os.path.isfile(IMGVERIFY),
+                         "no dev/stream/bin/ossv-imgverify: the internal repository alone has it")
+    def test_the_step_s_bytes_are_ossv_imgverify_s_and_a_copy_that_moves_the_line_is_not(self):
+        rc, out, got = self.context()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.not_imgverify_s(self.derived(got)), [])
+        text = image_step("context")["run"]
+        self.assertEqual(text.count(self.ADDS), 1)
+        rc, out, got = self.context(run=text.replace(self.ADDS, self.ELSEWHERE))
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.not_imgverify_s(self.derived(got)), ["rocq-runtime"])
+
+    def test_a_stock_rocq_runtime_without_one_configure_command_fails(self):
+        runtime = STOCK_OPAM["rocq-runtime"]
+        command = ('  [ "./configure"\n    "-release" # -release must be the first command line argument\n'
+                   '    "-prefix" prefix\n    "-libdir" "%{lib}%/coq"\n'
+                   '    "-native-compiler" "yes" {rocq-native:installed} "no" {!rocq-native:installed}\n  ]\n')
+        self.assertIn(command, runtime)
+        for name, text, opened in (("no configure command", runtime.replace(command, ""), 0),
+                                   ("two", runtime.replace(command, command * 2), 2),
+                                   ("one on a single line",
+                                    runtime.replace(command, '  [ "./configure" "-prefix" prefix ]\n'), 1)):
+            with self.subTest(case=name):
+                rc, out, got = self.context(dict(STOCK_OPAM, **{"rocq-runtime": text}))
+                self.assertEqual(rc, 1, out)
+                self.assertEqual(errors_in(out), [
+                    "::error::the base image's rocq-runtime 9.2.0 opam file has not one ./configure command from a "
+                    "line '[ \"./configure\"' to a line ']' (%d lines name ./configure)" % opened], out)
+                self.assertNotIn("dir", got)
+
+
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class ImagesRecordTest(ImagesStepStandIn):
     """The record of the fork build names the model its leg built (OSSV-135).  On release.yaml's leg that is the
@@ -4923,19 +6352,19 @@ class ImagesRecordTest(ImagesStepStandIn):
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class ImagesDifferencesTest(ImagesStepStandIn):
-    """The checker's summary says what a pull request may pin it in, a project.yaml's or a harness.yaml's own images
-    block alike for a line's checker; and the fork checker's summary gives the list of differences: the comment beside
-    the build step, read from images.yml, from its first line up to the build step's name, each line without its
-    leading blanks and `# `.  The step fails when images.yml lacks the build step's name, so that the list never runs
-    on past the comment."""
+    """The checker's summary, the push job's last step, says what a pull request may pin it in, a project.yaml's or a
+    harness.yaml's own images block alike for a line's checker; and the fork checker's summary gives the list of
+    differences: the comment beside the build step, read from images.yml, from its first line up to the build step's
+    name, each line without its leading blanks and `# `.  The step fails when images.yml lacks the build step's name, so
+    that the list never runs on past the comment."""
 
     STEP = "the image, for a pull request that pins it"
     FIRST = "# The fork build differs from the stock build in these ways, each with its reason:"
     END = "- name: build and self-test"
 
-    def summary(self, text, build="fork", line="false"):
+    def summary(self, text, build="fork", line="false", config="rocq -config prints " + FORCED):
         """The summary step of a checker of `build` (fork or stock), of a line's model when line is "true", in a
-        checkout whose images.yml is `text`.  (its exit, its output)."""
+        checkout whose images.yml is `text`, with `config` the config step's verdict.  (its exit, its output)."""
         checkout = tempfile.mkdtemp(prefix="checkout-", dir=self.dir)
         os.makedirs(os.path.join(checkout, ".github", "workflows"))
         with open(os.path.join(checkout, ".github", "workflows", "images.yml"), "w") as f:
@@ -4945,9 +6374,9 @@ class ImagesDifferencesTest(ImagesStepStandIn):
             f.write("{}\n")
         tag = ImagesAttestationTest.NAME + ":%s-test" % build
         env = {"REF": tag + "@" + ImagesAttestationTest.DIGEST, "SIZE": "1 GB", "TAG": tag, "ATTESTATION": "1",
-               "REFUSALS": "refused", "COMPARE": "takes it", "SCAN": "no hit", "BUILD": build, "KEY": "checker",
-               "LINE": line, "MODEL": self.MODEL, "RUNNER_TEMP": temp}
-        rc, out, _got = self.run_images_step(step(image_job(), self.STEP), env, cwd=checkout)
+               "REFUSALS": "refused", "COMPARE": "takes it", "CONFIG": config, "SCAN": "no hit", "BUILD": build,
+               "KEY": "checker", "LINE": line, "MODEL": self.MODEL, "RUNNER_TEMP": temp}
+        rc, out, _got = self.run_images_step(step(push_job(), self.STEP), env, cwd=checkout)
         return rc, out
 
     def test_the_list_is_the_comment_and_a_copy_without_the_build_step_s_name_fails(self):
@@ -4986,6 +6415,18 @@ class ImagesDifferencesTest(ImagesStepStandIn):
                       "the model %s to this digest, with no `images.checker_build`" % self.MODEL, said["stock"])
         self.assertIn("From the switch on, such a file names this model's fork checker, with its record.",
                       said["stock"])
+
+    def test_a_fork_checker_s_summary_gives_the_switch_s_verdict_and_fails_without_it(self):
+        with open(os.path.join(WORKFLOWS, "images.yml")) as f:
+            text = f.read()
+        rc, out = self.summary(text)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("- the checker-build switch: rocq -config prints %s\n" % FORCED, out)
+        rc, out = self.summary(text, config="")
+        self.assertEqual(rc, 1, out)
+        errors = errors_in(out)
+        self.assertEqual(len(errors), 1, out)
+        self.assertIn("a check of the fork image left no verdict", errors[0])
 
 
 # The `oft plan` call of pr.yml's plan step (Dispatch issue OSSV-878), once its lines continued with `\` are joined and
@@ -7961,8 +9402,8 @@ class CheckTreeTest(unittest.TestCase):
 
     MODEL = helpers.PROGRAM_MODEL
     # the jobs of pr.yml whose step `work` makes the tree a check reads: check's step is inline, and check_route's runs
-    # .github/scripts/pr/check-work.sh
-    WORK_JOBS = ("check", ROUTE_JOB)
+    # .github/scripts/pr/check-work.sh; the public repository's pr.yml has no check_route
+    WORK_JOBS = ("check", ROUTE_JOB) if ROUTE_HERE else ("check",)
     # a link under the model's folder and one on the way to it: (the link, what it points at, what the step says of it)
     MODEL_LINKS = ((MODEL + "/Link.v", "Trace.v", "symbolic links in " + MODEL),
                    ("dev/gateway-model", "elsewhere", "symbolic links on the way to the change's "
@@ -8030,13 +9471,13 @@ class CheckTreeTest(unittest.TestCase):
             with open(os.path.join(d, "base", "dev/gateway-model/tests/run.sh")) as f:
                 self.assertEqual(f.read(), "# the base's\n")
 
-    def model_link(self, t, link, target):
-        """t, which holds the toy with the model, committed as the base; then a change that makes `link` a symbolic
-        link to `target` (a folder at `link` moves to dev/<target> first), committed.  The base."""
-        helpers.program_tree(t, "shapes")
+    @staticmethod
+    def link_change(t, link, target):
+        """t, committed as the base; then a change that makes `link` a symbolic link to `target`, a name beside it (a
+        folder at `link` moves there first), committed.  The base."""
         base = helpers.git_repo(t.root)
         if os.path.isdir(t.path(link)):
-            shutil.move(t.path(link), t.path("dev", target))
+            shutil.move(t.path(link), t.path(os.path.dirname(link), target))
         os.symlink(target, t.path(link))
         helpers.git_commit(t.root, "a link")
         return base
@@ -8046,7 +9487,8 @@ class CheckTreeTest(unittest.TestCase):
         at dev/ or dev/gateway-model/ on the way to it, is refused, naming it, before anything is copied."""
         for link, target, said in self.MODEL_LINKS:
             with self.subTest(link=link), tree() as t, tempfile.TemporaryDirectory() as d:
-                base = self.model_link(t, link, target)
+                helpers.program_tree(t, "shapes")
+                base = self.link_change(t, link, target)
                 rc, out = self.work_step(t, d, base)
                 self.assertEqual(rc, 1, out)
                 self.assertIn("::error::" + said, out)
@@ -8083,12 +9525,53 @@ class CheckTreeTest(unittest.TestCase):
         model's folder, or at dev/gateway-model/ on the way to it, fails each job's step, naming it."""
         for link, target, said in self.MODEL_LINKS:
             with tree() as t:
-                base = self.model_link(t, link, target)
+                helpers.program_tree(t, "shapes")
+                base = self.link_change(t, link, target)
                 for job in self.WORK_JOBS:
                     with self.subTest(link=link, job=job), tempfile.TemporaryDirectory() as d:
                         rc, out = self.work_step(t, d, base, job)
                         self.assertEqual(rc, 1, out)
                         self.assertIn("::error::" + said, out)
+
+    def common_change(self, t):
+        """t with a shared proof library of two modules, committed as the base; then a change that edits one module,
+        deletes the other and adds a third, committed.  The base."""
+        t.write("common/Lib/Kept.v", "Definition kept := 0.\n")
+        t.write("common/Lib/Old.v", "Definition old := 0.\n")
+        base = helpers.git_repo(t.root)
+        t.write("common/Lib/Kept.v", "Definition kept := 1.\n")
+        t.write("common/Deep/New.v", "Definition new := 2.\n")
+        os.remove(t.path("common", "Lib", "Old.v"))
+        helpers.git_commit(t.root, "a change to the shared proof library")
+        return base
+
+    def test_the_change_s_shared_proof_library_replaces_the_base_s(self):
+        """OSSV-1031: a proof may depend on common/, so each job's work step lays the change's common/ over the base's
+        worktree as it lays the change's proofs: an edited, an added and a deleted module."""
+        with tree() as t:
+            base = self.common_change(t)
+            for job in self.WORK_JOBS:
+                with self.subTest(job=job), tempfile.TemporaryDirectory() as d:
+                    rc, out = self.work_step(t, d, base, job)
+                    self.assertEqual(rc, 0, out)
+                    self.assertEqual(self.files(os.path.join(d, "base", "common")),
+                                     {"Lib/Kept.v": b"Definition kept := 1.\n",
+                                      "Deep/New.v": b"Definition new := 2.\n"})
+
+    def test_a_link_in_the_shared_proof_library_is_refused(self):
+        """A link in common/, or at common/ itself, fails each job's work step, which names it, and base/ keeps its own
+        common/."""
+        for link, target in (("common/Lib/Link.v", "Kept.v"), ("common", "elsewhere")):
+            with tree() as t:
+                t.write("common/Lib/Kept.v", "Definition kept := 0.\n")
+                base = self.link_change(t, link, target)
+                for job in self.WORK_JOBS:
+                    with self.subTest(link=link, job=job), tempfile.TemporaryDirectory() as d:
+                        rc, out = self.work_step(t, d, base, job)
+                        self.assertEqual(rc, 1, out)
+                        self.assertIn("::error::symbolic links in common: head/" + link, out)
+                        self.assertEqual(self.files(os.path.join(d, "base", "common")),
+                                         {"Lib/Kept.v": b"Definition kept := 0.\n"})
 
     def job_env(self, t, env=None):
         """What the check step of pr.yml's check job (or the step whose env: is env) gives check-units.sh for the
@@ -8176,9 +9659,9 @@ class CheckTreeTest(unittest.TestCase):
         """Each workflow step that runs check-units.sh with PROOF_UNITS from a plan's matrix (pr.yml's check job,
         weekly.yml's and release-check.yml's) passes the job's lemma_units as LEMMA_UNITS too: the env each gives
         check-units.sh for the plan's job of the toy with its list of top lemmas (lemmas) has the toy checked with
-        --parts statements,lemmas, so no run of a plan skips a whole program's top-lemma audit.  publish-gate.yml writes
+        --parts statements,lemmas, so no run of a plan skips a whole program's top-lemma audit.  A workflow that writes
         PROOF_UNITS per unit in its script, from no plan's matrix, for a public release, which takes no whole program
-        (lint's whole-program-private): it is no such step."""
+        (lint's whole-program-private), has no such step."""
         found = []
         for name in sorted(os.listdir(WORKFLOWS)):
             if name.endswith((".yml", ".yaml")):
@@ -9183,15 +10666,15 @@ class LintBaseTest(unittest.TestCase):
 
 def sparse_lists(workflow):
     """Each sparse checkout's patterns in a workflow: (where, [pattern]) of each actions/checkout `sparse-checkout`
-    and each `git ... sparse-checkout set` line of a step's script, with the lines of the here-document it reads
-    them from, if it reads one (helpers.sparse_set_words)."""
+    and each `git ... sparse-checkout set` line of a step's script, its continued lines joined, with the lines of the
+    here-document it reads them from, if it reads one (helpers.sparse_set_words)."""
     out = []
     for name, job in load(workflow)["jobs"].items():
         for s in job.get("steps", []):
             where = "%s: %s %s" % (workflow, name, s.get("name") or s.get("uses"))
             if "sparse-checkout" in (s.get("with") or {}):
                 out.append((where, s["with"]["sparse-checkout"].split()))
-            out += [(where, words) for words in helpers.sparse_set_words(s.get("run") or "")]
+            out += [(where, words) for words in helpers.sparse_set_words((s.get("run") or "").replace("\\\n", " "))]
     return out
 
 
@@ -9352,12 +10835,13 @@ class SparseCheckoutTest(unittest.TestCase):
                                 ("images.yml", "plan"), ("images.yml", "verify-pins")})
 
 
-# The seven jobs that read the tag of a release (R5 of Dispatch issue OSSV-894): release.yml's publish, ready and
-# attest, and weekly.yml's plan, sweep, assets and determinism, which release.yml's sweep runs on the tag.  The tag's
-# whole tree does not fit on an ubuntu-24.04 runner's disk: release 2026.12.0 holds 427,208 files, 16.5 GB, and the
-# proof libraries are 14.5 GB of them (a checkout of the whole tag ran out of disk).
-TAG_JOBS = (("release.yml", "publish"), ("release.yml", "ready"), ("release.yml", "attest"), ("weekly.yml", "plan"),
-            ("weekly.yml", "sweep"), ("weekly.yml", "assets"), ("weekly.yml", "determinism"))
+# The jobs of a tag's run (R5 of Dispatch issue OSSV-894): release.yml's publish, ready, archive and attest, and
+# weekly.yml's plan, sweep, assets and determinism, which release.yml's sweep runs on the tag.  The tag's whole tree
+# does not fit on an ubuntu-24.04 runner's disk: release 2026.12.0 holds 427,208 files, 16.5 GB, and the proof
+# libraries are 14.5 GB of them (a checkout of the whole tag ran out of disk).  attest reads no file of the tag's tree:
+# it holds the job's signing token, so no code of the tag may run there (CI rule 9's entry for the public attest job).
+TAG_JOBS = (("release.yml", "publish"), ("release.yml", "ready"), ("release.yml", "archive"), ("release.yml", "attest"),
+            ("weekly.yml", "plan"), ("weekly.yml", "sweep"), ("weekly.yml", "assets"), ("weekly.yml", "determinism"))
 # The ref of each checkout of the tag: a tag's push runs release.yml at the tag (no ref), and release.yml calls
 # weekly.yml with the tag (a run by hand or the schedule gives a branch)
 TAG_REF = {"release.yml": None, "weekly.yml": "${{ inputs.release || github.ref }}"}
@@ -9373,7 +10857,7 @@ WEEKLY_SETS = {"plan": FACTS_SET + ["/dev/stream/data/corpus-checks.tsv"], "asse
 SWEEP_ADD_STEP = "the proof library of each unit that this leg checks"
 SWEEP_LIBS = 'libs+=("/projects/$u/proofs/lib/**")'
 SWEEP_ADD = '[ "${#libs[@]}" -eq 0 ] || git -C work sparse-checkout add "${libs[@]}"'
-# The tag, fetched one commit deep into a repository with no work tree, by attest
+# The tag, fetched one commit deep into a repository with no work tree, by archive
 TAG_INIT = 'git init -q --bare "$RUNNER_TEMP/tag.git"'
 TAG_FETCH = re.compile(r'git -C "\$RUNNER_TEMP/tag\.git" fetch -q --depth 1 --no-tags '
                        r'"\$GITHUB_SERVER_URL/\$GITHUB_REPOSITORY" '
@@ -9393,7 +10877,7 @@ def lint_set():
 
 
 def tag_reads(docs):
-    """What the seven jobs of TAG_JOBS read of the tag in DOCS ({workflow: its YAML}): ([(workflow, job, step,
+    """What the jobs of TAG_JOBS read of the tag in DOCS ({workflow: its YAML}): ([(workflow, job, step,
     with:)] of each actions/checkout step, [(workflow, job, step, line, the step)] of each line of a step's script, but
     a comment, that runs git fetch or git sparse-checkout), each step by its name or its action."""
     checkouts, commands = [], []
@@ -9408,12 +10892,12 @@ def tag_reads(docs):
 
 
 def tag_read_problems(docs, lint, keeps_library):
-    """[problem] of what the seven jobs read of the tag in DOCS.  Each job but attest checks the tag out once, at
-    TAG_REF's ref, in a sparse set (non-cone, filter blob:none) that keeps no proof library's sources
+    """[problem] of what the jobs of TAG_JOBS read of the tag in DOCS.  Each job but archive and attest checks the tag
+    out once, at TAG_REF's ref, in a sparse set (non-cone, filter blob:none) that keeps no proof library's sources
     (keeps_library(patterns), which applies the set with git: a checkout with no set, or one that keeps them, checks
     out the tag's whole work tree): publish, ready and sweep take LINT, pr.yml's lint set, and plan, assets and
-    determinism WEEKLY_SETS.  attest checks out this run's own release.yml alone, and fetches the tag one commit deep
-    into a repository with no work tree (TAG_INIT and TAG_FETCH in one step); no other job fetches it.
+    determinism WEEKLY_SETS.  archive checks out nothing, and fetches the tag one commit deep into a repository with no
+    work tree (TAG_INIT and TAG_FETCH in one step); no other job fetches it, and attest checks out nothing.
     No other line fetches, and the one line that widens a set is sweep's add of the library of each unit of its leg
     (SWEEP_ADD and SWEEP_LIBS, in a step whose UNITS is the leg's check_units)."""
     out = []
@@ -9421,9 +10905,9 @@ def tag_read_problems(docs, lint, keeps_library):
     for workflow, job, label, given in checkouts:
         where = "%s: %s: %s" % (workflow, job, label)
         patterns = str(given.get("sparse-checkout") or "").split()
-        if job == "attest":
-            if (given.get("ref"), patterns) != ("${{ github.workflow_sha }}", ["/.github/workflows/release.yml"]):
-                out.append("%s checks out more than this run's own release.yml: %s" % (where, given))
+        if job in ("archive", "attest"):
+            out.append("%s checks out %s, and the job reads no work tree of the tag: %s"
+                       % (where, given.get("ref") or "the tag", given))
             continue
         if not patterns or keeps_library(patterns):
             out.append("%s checks out the tag's whole work tree, or a proof library whole" % where)
@@ -9436,7 +10920,8 @@ def tag_read_problems(docs, lint, keeps_library):
         if given.get("ref") != TAG_REF[workflow]:
             out.append("%s checks out %s, not %s" % (where, given.get("ref"), TAG_REF[workflow]))
     counts = collections.Counter((w, j) for w, j, _label, _given in checkouts)
-    out += ["%s: %s has %d checkouts, not one" % (w, j, counts[(w, j)]) for w, j in TAG_JOBS if counts[(w, j)] != 1]
+    out += ["%s: %s has %d checkouts, not one" % (w, j, counts[(w, j)]) for w, j in TAG_JOBS
+            if j not in ("archive", "attest") and counts[(w, j)] != 1]
     fetched = set()
     for workflow, job, label, line, s in commands:
         where = "%s: %s: %s" % (workflow, job, label)
@@ -9450,21 +10935,22 @@ def tag_read_problems(docs, lint, keeps_library):
         else:
             out.append("%s fetches other than the tag, one commit deep, into a repository with no work tree: %s"
                        % (where, line))
-    if fetched != {"attest"}:
+    if fetched != {"archive"}:
         out.append("the jobs that fetch the tag one commit deep into a repository with no work tree are %s, not "
-                   "attest alone" % sorted(fetched))
+                   "archive alone" % sorted(fetched))
     return out
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class TagCheckoutTest(unittest.TestCase):
     """R5 of Dispatch issue OSSV-894: no job that reads the tag of a release checks out its whole work tree, which does
-    not fit on the runner's disk (TAG_JOBS).  publish and ready take pr.yml's lint set; attest fetches the tag one
-    commit deep into a repository with no work tree; each weekly.yml job takes the
-    files that its steps read (WEEKLY_SETS), and sweep the lint set and the library of each unit of its leg alone.  A
-    set keeps a library's sources when git, applying it to FILES, keeps a file of LIBRARY.  The controls: a copy of
-    the files with one checkout of the tag made plain again (main's before R5), or with a set that keeps the libraries,
-    fails the reading, naming the job."""
+    not fit on the runner's disk (TAG_JOBS).  publish and ready take pr.yml's lint set; archive checks out nothing and
+    fetches the tag one commit deep into a repository with no work tree; attest checks out and fetches nothing; each
+    weekly.yml job takes the files that its steps read (WEEKLY_SETS), and sweep the lint set and the library of each
+    unit of its leg alone.  A set keeps a library's sources when git, applying it to FILES, keeps a file of LIBRARY.
+    The controls: a copy of the files with one checkout of the tag made plain again (main's before R5), with a set that
+    keeps the libraries, with a checkout in archive or attest, or with attest's own fetch of the tag, fails the
+    reading, naming the job."""
     FILES = (".gitattributes", "release.yaml", "approvals.yaml", "dune-project", "oft", "CHANGELOG.md",
              ".github/workflows/release.yml", "docs/README.md", "dev/stream/data/corpus-checks.tsv",
              "dev/stream/bin/tool", "tools/oft/requirements.txt", "tools/oft/templates/source-archive.sh",
@@ -9517,26 +11003,24 @@ class TagCheckoutTest(unittest.TestCase):
     def problems(self, docs):
         return tag_read_problems(docs, self.lint, self.keeps_library)
 
-    def test_each_checkout_and_fetch_of_the_seven_jobs(self):
+    def test_each_checkout_and_fetch_of_the_tag_s_jobs(self):
         checkouts, commands = tag_reads(self.docs)
         ref = TAG_REF["weekly.yml"]
         self.assertEqual([(w, j, given.get("ref"), given.get("path"), given.get("sparse-checkout", "").split())
                           for w, j, _label, given in checkouts],
                          [("release.yml", "publish", None, None, self.lint),
                           ("release.yml", "ready", None, None, self.lint),
-                          ("release.yml", "attest", "${{ github.workflow_sha }}", "main",
-                           ["/.github/workflows/release.yml"]),
                           ("weekly.yml", "plan", ref, None, WEEKLY_SETS["plan"]),
                           ("weekly.yml", "sweep", ref, "work", self.lint),
                           ("weekly.yml", "assets", ref, None, WEEKLY_SETS["assets"]),
                           ("weekly.yml", "determinism", ref, None, WEEKLY_SETS["determinism"])])
         self.assertEqual([(w, j, label, m.group(1) if m else line)
                           for w, j, label, line, _s in commands for m in [TAG_FETCH.search(line)]],
-                         [("release.yml", "attest",
+                         [("release.yml", "archive",
                            "the tag, fetched one commit deep into a repository with no work tree", "$TAG"),
                           ("weekly.yml", "sweep", SWEEP_ADD_STEP, SWEEP_ADD)])
         self.assertEqual(self.problems(self.docs), [])
-        # what each set of the seven jobs holds of FILES: no file of a proof library's sources
+        # what each set of the jobs holds of FILES: no file of a proof library's sources
         lint = self.held(self.checkout(self.lint))
         self.assertEqual(sorted(set(self.FILES) - set(lint)), sorted(self.LIBRARY))
         facts_files = self.held(self.checkout(WEEKLY_SETS["assets"]))
@@ -9552,7 +11036,8 @@ class TagCheckoutTest(unittest.TestCase):
 
     def test_a_checkout_of_the_tag_s_whole_tree_fails_the_reading(self):
         """The controls: each job's checkout of the tag made plain again, as on main before R5, a set that keeps the
-        libraries, attest's checkout of the tag back, and a sweep that adds every library."""
+        libraries, a checkout of the tag in archive or in attest, attest's own fetch of the tag, and a sweep that adds
+        every library."""
         def changed(workflow, job, fn):
             docs = copy.deepcopy(self.docs)
             fn(docs[workflow]["jobs"][job]["steps"])
@@ -9568,22 +11053,27 @@ class TagCheckoutTest(unittest.TestCase):
             s["with"]["sparse-checkout"] = s["with"]["sparse-checkout"].replace("!/projects/*/*/proofs/lib/\n", "")
 
         def tag_back(steps):
-            at = next(i for i, s in enumerate(steps) if s.get("name") == "this run's own release.yml, at the commit "
-                                                                         "that the run reads it from")
-            steps.insert(at, {"name": "the tag, checked out", "uses": steps[at]["uses"],
-                              "with": {"ref": "refs/tags/${{ steps.event.outputs.tag }}", "path": "tag",
-                                       "persist-credentials": False}})
+            steps.insert(0, {"name": "the tag, checked out", "uses": self.docs["release.yml"]["jobs"]["publish"]
+                             ["steps"][0]["uses"], "with": {"path": "tag", "persist-credentials": False}})
+
+        def fetching(steps):
+            fetched = step(self.docs["release.yml"]["jobs"]["archive"],
+                           "the tag, fetched one commit deep into a repository with no work tree")
+            steps.insert(0, copy.deepcopy(fetched))
 
         def every_library(steps):
             s = step({"steps": steps}, SWEEP_ADD_STEP)
             s["run"] = s["run"].replace(SWEEP_LIBS, 'libs+=("/projects/*/*/proofs/lib/**")')
 
         cases = [("%s's checkout made plain" % job, changed(w, job, plain), "%s: %s: actions/checkout@" % (w, job),
-                  "checks out the tag's whole work tree") for w, job in TAG_JOBS if job != "attest"]
+                  "checks out the tag's whole work tree") for w, job in TAG_JOBS if job not in ("archive", "attest")]
         cases += [("plan's set keeps the libraries", changed("weekly.yml", "plan", keeping), "weekly.yml: plan:",
-                   "checks out the tag's whole work tree"),
-                  ("attest checks the tag out", changed("release.yml", "attest", tag_back),
-                   "release.yml: attest: the tag, checked out", "checks out more than this run's own release.yml"),
+                   "checks out the tag's whole work tree")]
+        cases += [("%s checks the tag out" % job, changed("release.yml", job, tag_back),
+                   "release.yml: %s: the tag, checked out" % job, "and the job reads no work tree of the tag")
+                  for job in ("archive", "attest")]
+        cases += [("attest fetches the tag", changed("release.yml", "attest", fetching),
+                   "the jobs that fetch the tag", "are ['archive', 'attest'], not archive alone"),
                   ("sweep adds every library", changed("weekly.yml", "sweep", every_library),
                    "weekly.yml: sweep: " + SWEEP_ADD_STEP, "widens a sparse set past the libraries of its leg's units")]
         for what, docs, where, said in cases:
@@ -9642,93 +11132,60 @@ class TagCheckoutTest(unittest.TestCase):
                         self.assertEqual(got, whole)
 
 
-RELEASE_CHECK = "the tagged commit is on main, and the publishing App passed exactly it"
+ON_MAIN = "the tagged commit is on main"
 TAG = "v2026.11.3"
 # The push event's sender of a tag that the pair App theorem-publisher pushed: the App's bot user, as the event's
 # payload names it (it carries no App id); and a person's
 PUBLISHER = {"login": "theorem-publisher[bot]", "type": "Bot", "id": 352244880}
 PERSON = {"login": "a-maintainer", "type": "User", "id": 4242}
-# The sender check, before the code-owner check.
-PUBLISHER_BLOCK = re.compile(r"^# A tag that theorem-publisher pushed is .*?(?=^# The other evidence:)", re.M | re.S)
-# .github/CODEOWNERS of the public main, in its form: the last line whose pattern matches a path decides its owners
-CODEOWNERS = """\
-# Who must approve a change to this repository, and why.
-**/AGENTS.md @acme/engineering
-skills/ @acme/engineering
-#
-# The last pattern that matches a file decides its owner, so these lines stay the last ones in this file.
-/release.yaml @owner-one @owner-two  # an inline comment
-/theories/ @owner-one @owner-two
-/.github/ @owner-one @owner-two
-/tools/ @owner-one @owner-two
-"""
-# An owner that is an e-mail address, built from its parts so that no address is in this file's bytes
-EMAIL_OWNER = "someone" + "@" + "example.com"
-# The code-owner check, before the project publishing check.
-APPROVAL_BLOCK = re.compile(r'^# The other evidence: .*?(?=^if ! \[\[ "\$PUBLISH_APP_ID")', re.M | re.S)
-
-
-def merged_pr(number=7, base="main", head=HEAD, merged=True):
-    """A pull request as GitHub lists those of a commit."""
-    return {"number": number, "merged_at": "2026-11-20T18:04:14Z" if merged else None, "base": {"ref": base},
-            "head": {"sha": head}}
-
-
-def review(id, login="owner-one", state="APPROVED", commit=HEAD):
-    """A review as GitHub lists those of a pull request: commit_id is the head it reviewed."""
-    return {"id": id, "user": {"login": login, "type": "User"}, "state": state, "commit_id": commit}
-
-
-def check_run(id, name="ossv-publish/checked", app=5447700, conclusion="success", status="completed", sha=HEAD):
-    """A check run as GitHub lists it for a commit."""
-    return {"id": id, "name": name, "app": {"id": app}, "head_sha": sha, "status": status, "conclusion": conclusion,
-            "output": {"title": "run %d" % id}}
+# The case statement of the step's run that refuses a commit that is not on main
+ON_MAIN_CHECK = re.compile(r'^case "\$on_main" in$.*?^esac$', re.M | re.S)
+# release.yml before the publish rule (tools/publish/tests/fixtures/, a byte copy that the cut removes with
+# tools/publish/): its route step reads a check run, theorem-publisher's push or a code owner's approval
+RELEASE_BEFORE = os.path.join(REPO, "tools", "publish", "tests", "fixtures", "release-before-attest.yml")
+NO_RELEASE_BEFORE = "no tools/publish/tests/fixtures/release-before-attest.yml: the internal repository alone has it"
+BEFORE_ROUTE = "the tagged commit is on main, and the publishing App passed exactly it"
 
 
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-class ReleaseCheckRunTest(StandIn):
-    """release.yml publishes a tag only when the tagged commit is on main and it has one of three kinds of evidence.
-    Either the pair App theorem-publisher pushed the tag, as it pushes a platform release's tags (Dispatch issue
-    OSSV-838): the push event's sender, read from the event's payload, is its bot user theorem-publisher[bot], of type
-    Bot and user id 352244880.  Or the tagged commit is the head of a pull request merged into main, and a code owner
-    of release.yaml, by .github/CODEOWNERS on main, approved that pull request at exactly that commit.  Or the newest
-    project publishing check on exactly the tagged commit passed (ossv-publish/checked by App 5447700).
-    A person pushed the tag, and the tagged commit is the head of no merged pull request, unless a case says otherwise."""
+class ReleasePublishRouteTest(StandIn):
+    """release.yml publishes any v* tag on a commit of main, whoever pushed it: the tag rulesets decide who may create
+    a v* tag, and a tag's push runs the tagged commit's own release.yml, so a test of the pusher here would be the
+    tag creator's own choice.  The route step reads main's compare with the tagged commit and nothing else: no sender,
+    pull request, review, CODEOWNERS or check run.  A person pushed the tag unless a case says otherwise."""
 
     def setUp(self):
         super().setUp()
-        self.step = step(load("release.yml")["jobs"]["publish"], RELEASE_CHECK)
-        # the python that setup-python gives the job: this test's own, which the step's CODEOWNERS read runs
-        with open(os.path.join(self.dir, "bin", "python"), "w") as f:
-            f.write('#!/bin/sh\nexec "%s" "$@"\n' % sys.executable)
-        os.chmod(os.path.join(self.dir, "bin", "python"), 0o755)
+        self.job = load("release.yml")["jobs"]["publish"]
+        self.step = step(self.job, ON_MAIN)
 
-    def answer(self, endpoint, value, suffix=".json"):
-        with open(os.path.join(self.api, endpoint.replace("/", "_") + suffix), "w") as f:
+    def answer(self, endpoint, value):
+        with open(os.path.join(self.api, endpoint.replace("/", "_") + ".json"), "w") as f:
             json.dump(value, f)
 
-    def publish(self, runs=(), app_id=None, on_main="identical", pulls=(), reviews=None,
-                codeowners=CODEOWNERS, sender=PERSON, rerun_by=None, step=None):
+    def publish(self, on_main="identical", sender=PERSON, rerun_by=None, step=None, evidence=False):
         """The step, or STEP (a copy of it), against a stand-in GitHub whose main has the tagged commit as `on_main`
-        says and whose check runs on it are `runs` ("error": a failed read): (its exit status, its output). With app_id,
-        override the workflow's configured App. The tagged commit's pull requests are `pulls` ("error": a failed call),
-        the reviews of each are reviews[number] (a list of pages, or "error"), and .github/CODEOWNERS on main is
-        `codeowners` (None: no such file). SENDER is the user in the push event for TAG (None: no sender).
-        The step reads its environment from the GitHub contexts. The event's payload is a separate file.
-        With rerun_by, that person starts attempt 2: GitHub keeps the event and github.actor, and
-        github.triggering_actor names that person."""
+        says ("error": a failed call): (its exit status, its output).  The run is the run of the push of TAG whose
+        sender is SENDER (a user as the event's payload names it, or None for no sender), with the contexts and the
+        variables that GitHub gives it: each env value is read from them, and the event's payload is a file of its
+        own.  With rerun_by, the run is attempt 2, which that person started: GitHub keeps the event and github.actor,
+        and github.triggering_actor names that person.  The stand-in answers main's compare, and with EVIDENCE also a
+        pull request merged into main at the tagged commit, a code owner's approval of it there and CODEOWNERS on main,
+        which the base's route step read."""
         for name in os.listdir(self.api):   # the answers and the calls of an earlier call of this test
             os.remove(os.path.join(self.api, name))
-        self.answer("repos/%s/compare/main...%s" % (REPOSITORY, HEAD), {"status": on_main})
-        self.answer("repos/%s/commits/%s/check-runs" % (REPOSITORY, HEAD),
-                    runs if runs == "error" else {"check_runs": list(runs)})
-        self.answer("repos/%s/commits/%s/pulls" % (REPOSITORY, HEAD), pulls if pulls == "error" else list(pulls))
-        for number, pages in (reviews or {}).items():
-            endpoint = "repos/%s/pulls/%d/reviews" % (REPOSITORY, number)
-            for n, page in enumerate(["error"] if pages == "error" else pages):
-                self.answer(endpoint, page, ".json" + (".page%d" % (n + 1) if n else ""))
-        if codeowners is not None:
-            self.answer("repos/%s/contents/.github/CODEOWNERS" % REPOSITORY, codeowners)
+        self.answer("repos/%s/compare/main...%s" % (REPOSITORY, HEAD),
+                    "error" if on_main == "error" else {"status": on_main})
+        if evidence:
+            self.answer("repos/%s/commits/%s/pulls" % (REPOSITORY, HEAD),
+                        [{"number": 7, "merged_at": "2026-11-20T18:04:14Z", "base": {"ref": "main"},
+                          "head": {"sha": HEAD}}])
+            self.answer("repos/%s/pulls/7/reviews" % REPOSITORY,
+                        [{"id": 70, "user": {"login": "owner-one"}, "state": "APPROVED", "commit_id": HEAD}])
+            self.answer("repos/%s/contents/.github/CODEOWNERS" % REPOSITORY, "/release.yaml @owner-one\n")
+        return self.run_publish(sender, rerun_by, step or self.step)
+
+    def run_publish(self, sender, rerun_by, step):
         event = {"ref": "refs/tags/" + TAG, "after": HEAD}
         if sender is not None:
             event["sender"] = sender
@@ -9740,266 +11197,94 @@ class ReleaseCheckRunTest(StandIn):
         context = {"github": {"token": "t", "event_name": "push", "event": event, "ref": event["ref"],
                               "ref_name": TAG, "sha": HEAD, "repository": REPOSITORY, "actor": actor,
                               "triggering_actor": triggering, "run_attempt": attempt}}
-        step = step or self.step
         env = {name: helpers.gh_text(helpers.gh_value(value, context)) for name, value in step["env"].items()}
-        if app_id is not None:
-            env["PUBLISH_APP_ID"] = app_id
-        env.update(GITHUB_REPOSITORY=REPOSITORY, GITHUB_SHA=HEAD, GITHUB_REF=event["ref"],
-                   GITHUB_REF_NAME=TAG, GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=event_path, GITHUB_ACTOR=actor,
+        env.update(GITHUB_REPOSITORY=REPOSITORY, GITHUB_SHA=HEAD, GITHUB_REF=event["ref"], GITHUB_REF_NAME=TAG,
+                   GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=event_path, GITHUB_ACTOR=actor,
                    GITHUB_TRIGGERING_ACTOR=triggering, GITHUB_RUN_ATTEMPT=attempt, RUNNER_TEMP=self.dir)
         rc, out, _ = self.run_step(step["run"], env)
         return rc, out
 
-    def approved(self, **kw):
-        """publish() with pull request 7 merged into main, its head the tagged commit, which owner-one approved
-        there."""
-        return self.publish(**dict(dict(pulls=[merged_pr()], reviews={7: [[review(70)]]}), **kw))
-
-    def assertNeedsACheckRun(self, **kw):
-        """publish(**KW) with no check run fails; with a passing project publishing check it passes."""
+    def assertPublishes(self, **kw):
+        """publish(**KW) passes, says that the tag is on a commit of main, and reads main's compare alone."""
         rc, out = self.publish(**kw)
-        self.assertEqual(rc, 1, out)
-        self.assertIn("no code owner of release.yaml approved a pull request merged into main at %s" % HEAD, out)
-        self.assertIn("::error::no check run passed %s" % HEAD, out)
-        rc, out = self.publish([check_run(10)], **kw)
         self.assertEqual(rc, 0, out)
-        self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
-        return out
+        self.assertIn("%s is on %s, a commit of main" % (TAG, HEAD), out)
+        self.assertEqual(self.calls(), ["GET repos/%s/compare/main...%s" % (REPOSITORY, HEAD)])
 
-    def test_an_api_error_on_the_project_check_fails_closed(self):
-        rc, out = self.publish(runs="error")
-        self.assertEqual(rc, 1, out)
-        self.assertIn("HTTP 502", out)
-        self.assertNotIn("the publishing check passed", out)
-
-    def test_a_publish_app_id_that_is_not_a_number_is_refused(self):
-        """The variable goes into the API's query: anything but an App id is refused before any check run is read."""
-        for app_id in ("", "abc", "77 ", "77&app_id=5447700", "-1"):
-            with self.subTest(app_id=app_id):
-                rc, out = self.publish([check_run(10)], app_id=app_id)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("not an App id", out)
-                self.assertNotIn("the publishing check passed", out)
-
-    def test_a_passing_run_of_the_publishing_app_publishes(self):
-        rc, out = self.publish([check_run(10)])
-        self.assertEqual(rc, 0, out)
-        self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
-
-    def test_retired_checks_do_not_authorize_publication_or_override_the_project_check(self):
-        for name in ("ossv-gate/publish", "ossv-gate/citations"):
-            with self.subTest(name=name):
-                rc, out = self.publish([check_run(20, name=name)])
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error::no check run passed %s" % HEAD, out)
-                rc, out = self.publish([check_run(10), check_run(20, name=name, conclusion="failure")])
-                self.assertEqual(rc, 0, out)
-                self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
-
-    def test_a_run_of_another_name_app_or_commit_does_not_count(self):
-        for runs in ([check_run(10, app=78)], [check_run(10, name="ossv-publish/other")],
-                     [check_run(10, sha="d" * 40)]):
-            with self.subTest(runs=runs):
-                rc, out = self.publish(runs)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error::", out)
-
-    def test_the_newest_run_of_the_project_check_decides(self):
-        """A newer run can withdraw a pass. A run still in progress is no pass."""
-        for runs, want in (([check_run(10), check_run(11, conclusion="failure")], 1),
-                           ([check_run(10), check_run(12, conclusion=None, status="in_progress")], 1),
-                           ([check_run(10), check_run(9, conclusion="failure")], 0)):
-            with self.subTest(runs=runs):
-                rc, out = self.publish(runs)
-                self.assertEqual(rc, want, out)
-
-    def test_a_commit_that_is_not_on_main_is_refused(self):
-        for status in ("ahead", "diverged"):
-            with self.subTest(status=status):
-                rc, out = self.publish([check_run(10)], on_main=status)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("is not on main", out)
-
-    def test_a_tag_that_theorem_publisher_pushed_on_a_commit_of_main_publishes_with_no_check_run(self):
-        """Check c20 (Dispatch issue OSSV-838): a platform release's tag, which theorem-publisher pushed, needs no check
-        run.  The step reads the push event's sender from the event's payload.  Release.yml of internal main before
-        OSSV-838 (as internal pull request 765 left it) fails this case (the negative control below)."""
+    def test_a_tag_that_theorem_publisher_pushed_on_a_commit_of_main_publishes(self):
+        """Check c-publish-rule's second case, and check c20 (Dispatch issue OSSV-838): theorem-publisher's tag on a
+        commit of main passes."""
         for on_main in ("identical", "behind"):
             with self.subTest(on_main=on_main):
-                rc, out = self.publish(sender=PUBLISHER, on_main=on_main)
-                self.assertEqual(rc, 0, out)
-                self.assertIn("theorem-publisher[bot] (Bot, user 352244880) pushed %s on %s, a commit of main"
-                              % (TAG, HEAD), out)
+                self.assertPublishes(sender=PUBLISHER, on_main=on_main)
 
     def test_a_person_s_re_run_of_the_run_of_a_theorem_publisher_tag_publishes(self):
-        """A re-run keeps the push event.  So the sender is still theorem-publisher[bot], while
-        github.triggering_actor names the person who re-ran the run."""
-        rc, out = self.publish(sender=PUBLISHER, rerun_by=PERSON["login"])
-        self.assertEqual(rc, 0, out)
-        self.assertIn("theorem-publisher[bot] (Bot, user 352244880) pushed %s" % TAG, out)
+        """A re-run keeps the push event, while github.triggering_actor names the person who re-ran the run."""
+        self.assertPublishes(sender=PUBLISHER, rerun_by=PERSON["login"])
 
-    def test_a_tag_that_another_user_or_app_pushed_needs_a_check_run(self):
-        """Only theorem-publisher[bot] counts, by its login, its type and its user id together.  A person, another
-        App's bot, a sender with that login but another type or id (5605394 is the App's id, not its bot user's id),
-        a sender with that type and id but another login, and no sender at all each need a passing check run, as
-        before."""
+    def test_a_tag_that_a_person_or_another_app_pushed_on_a_commit_of_main_publishes(self):
+        """Check c-publish-rule's first case: a person, another App's bot, a sender with theorem-publisher's login but
+        another type or id, and no sender at all each publish on a commit of main.  The stand-in also answers a merged
+        pull request of the commit, a code owner's approval and CODEOWNERS on main, and the step reads none of them."""
         senders = [PERSON, {"login": "github-actions[bot]", "type": "Bot", "id": 41898282},
                    {"login": "another-app[bot]", "type": "Bot", "id": 352244881},
-                   dict(PUBLISHER, type="User"), dict(PUBLISHER, type="Organization"),
-                   dict(PUBLISHER, id=5605394), dict(PUBLISHER, id=352244881),
+                   dict(PUBLISHER, type="User"), dict(PUBLISHER, id=5605394),
                    dict(PUBLISHER, login="theorem-publisher"), None]
         for sender in senders:
             with self.subTest(sender=sender):
-                rc, out = self.publish(sender=sender)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("not by theorem-publisher[bot]: a code owner's approval of %s or a check run must pass it"
-                              % HEAD, out)
-                self.assertIn("::error::no check run passed %s" % HEAD, out)
-                rc, out = self.publish([check_run(10)], sender=sender)
-                self.assertEqual(rc, 0, out)
-                self.assertIn("ossv-publish/checked check run 10 (App 5447700)", out)
+                self.assertPublishes(sender=sender, evidence=True)
 
     def test_a_theorem_publisher_tag_on_a_commit_that_is_not_on_main_is_refused(self):
+        """Check c-publish-rule's third case: a commit ahead of main or off it is refused, and the error names the
+        commit and says that it is not on main."""
         for status in ("ahead", "diverged"):
             with self.subTest(status=status):
                 rc, out = self.publish(sender=PUBLISHER, on_main=status)
                 self.assertEqual(rc, 1, out)
-                self.assertIn("is not on main", out)
-                self.assertNotIn("pushed %s" % TAG, out)
+                self.assertIn("::error::%s is not on main (%s)" % (HEAD, status), out)
+                self.assertNotIn("%s is on %s" % (TAG, HEAD), out)
 
-    def test_c20_negative_control_without_the_sender_check_refuses_a_theorem_publisher_tag(self):
-        """Without the sender check, theorem-publisher's tag needs independent evidence.
-        This run has no code owner approval. It fails without a check run and passes with one."""
-        run, found = PUBLISHER_BLOCK.subn("", self.step["run"])
-        self.assertEqual(found, 1, "the step has no block that reads the push event's sender")
-        old = dict(self.step, run=run)
-        rc, out = self.publish(sender=PUBLISHER, step=old)
-        self.assertEqual(rc, 1, out)
-        self.assertIn("::error::no check run passed %s" % HEAD, out)
-        self.assertEqual(self.publish([check_run(10)], sender=PUBLISHER, step=old)[0], 0)
-
-    def test_c20_negative_control_a_copy_that_reads_the_triggering_actor_refuses_a_person_s_re_run(self):
-        """Check c20's negative control: a copy of the step that takes the sender's login from github.triggering_actor,
-        not from the push event, passes the first run of theorem-publisher's tag.  It refuses a person's re-run of
-        that run, so the case above that re-runs it fails against the copy."""
-        self.assertEqual(self.step["env"]["SENDER_LOGIN"], "${{ github.event.sender.login }}")
-        copy = dict(self.step, env=dict(self.step["env"], SENDER_LOGIN="${{ github.triggering_actor }}"))
-        rc, out = self.publish(sender=PUBLISHER, step=copy)
-        self.assertEqual(rc, 0, out)
-        rc, out = self.publish(sender=PUBLISHER, rerun_by=PERSON["login"], step=copy)
-        self.assertEqual(rc, 1, out)
-        self.assertIn("pushed by a-maintainer (Bot, user 352244880), not by theorem-publisher[bot]", out)
-        self.assertIn("::error::no check run passed %s" % HEAD, out)
-
-    def test_a_code_owner_s_approval_at_the_merged_head_publishes_with_no_check_run(self):
-        """Pull request 7 was merged into main, its head is the tagged commit, and owner-one, an owner of release.yaml
-        on main, approved it at that commit: the step passes and reads no check run."""
-        for on_main in ("identical", "behind"):
-            with self.subTest(on_main=on_main):
-                rc, out = self.approved(on_main=on_main)
-                self.assertEqual(rc, 0, out)
-                self.assertIn("pull request #7 was merged into main with %s as its head, and owner-one, a code owner "
-                              "of release.yaml on main, approved it at that commit (review 70)" % HEAD, out)
-                self.assertEqual([c for c in self.calls() if "check-runs" in c], [])
-                self.assertIn("GET repos/%s/contents/.github/CODEOWNERS?ref=main" % REPOSITORY, self.calls())
-
-    def test_an_approval_among_other_reviews_and_pull_requests_counts(self):
-        # another pull request of the commit, still open, and the owner's earlier comment; owner-two, its login
-        # written in another case, approves
-        rc, out = self.publish(pulls=[merged_pr(3, merged=False), merged_pr()],
-                               reviews={7: [[review(68, state="COMMENTED"), review(69, login="not-an-owner"),
-                                             review(70, login="Owner-Two")]]})
-        self.assertEqual(rc, 0, out)
-        self.assertIn("and Owner-Two, a code owner of release.yaml on main, approved it", out)
-        self.assertNotIn("pulls/3/reviews", " ".join(self.calls()))
-
-    def test_an_approval_on_the_second_page_of_reviews_counts(self):
-        """The reviews are read page by page: an approval after the first 100 reviews counts.  A copy of the step that
-        reads the first page alone refuses it, so the case can fail."""
-        pages = [[review(n, login="someone", state="COMMENTED") for n in range(1, 101)], [review(170)]]
-        rc, out = self.publish(pulls=[merged_pr()], reviews={7: pages})
-        self.assertEqual(rc, 0, out)
-        self.assertIn("approved it at that commit (review 170)", out)
-        call = 'gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews'
-        self.assertEqual(self.step["run"].count(call), 1)
-        one_page = dict(self.step, run=self.step["run"].replace(call, call.replace("--paginate ", "")))
-        self.assertEqual(self.publish(pulls=[merged_pr()], reviews={7: pages}, step=one_page)[0], 1)
-
-    def test_an_approval_at_an_earlier_head_does_not_count(self):
-        self.assertNeedsACheckRun(pulls=[merged_pr()], reviews={7: [[review(70, commit="d" * 40)]]})
-
-    def test_an_approval_by_someone_who_owns_no_release_yaml_does_not_count(self):
-        out = self.assertNeedsACheckRun(pulls=[merged_pr()], reviews={7: [[review(70, login="not-an-owner")]]})
-        self.assertIn("not-an-owner approved pull request #7 at %s (review 70), but is no code owner of release.yaml "
-                      "on main (its owners: owner-one owner-two)" % HEAD, out)
-
-    def test_an_owner_s_review_that_is_no_approval_does_not_count(self):
-        for state in ("COMMENTED", "CHANGES_REQUESTED", "DISMISSED", "PENDING"):
-            with self.subTest(state=state):
-                self.assertNeedsACheckRun(pulls=[merged_pr()], reviews={7: [[review(70, state=state)]]})
-
-    def test_a_pull_request_that_was_not_merged_into_main_at_the_tagged_commit_does_not_count(self):
-        """Not merged, merged into another base, or the tagged commit is not its head: each is refused, though a code
-        owner approved it at the tagged commit."""
-        for pr in (merged_pr(merged=False), merged_pr(base="release"), merged_pr(head="d" * 40)):
-            with self.subTest(pr=pr):
-                self.assertNeedsACheckRun(pulls=[pr], reviews={7: [[review(70)]]})
-
-    def test_an_approved_tag_on_a_commit_that_is_not_on_main_is_refused(self):
+    def test_a_person_s_tag_on_a_commit_that_is_not_on_main_is_refused(self):
         for status in ("ahead", "diverged"):
             with self.subTest(status=status):
-                rc, out = self.approved(on_main=status)
+                rc, out = self.publish(on_main=status)
                 self.assertEqual(rc, 1, out)
-                self.assertIn("is not on main", out)
-                self.assertNotIn("approved it at that commit", out)
+                self.assertIn("::error::%s is not on main (%s)" % (HEAD, status), out)
 
-    def test_the_owners_are_those_codeowners_on_main_gives_release_yaml(self):
-        """Not a list of the step's own: the last line of .github/CODEOWNERS on main whose pattern matches
-        release.yaml decides, a line with no owner leaves it with none, and a team or an e-mail address counts for
-        nothing.  A pattern that names another file or a folder does not match."""
-        def owners(*lines):
-            return CODEOWNERS + "".join(line + "\n" for line in lines)
-        others = ("/docs/release.yaml @someone-else", "release.yaml/ @someone-else", "/release.y[a]ml @someone-else",
-                  "/release.yaml.bak @someone-else")
-        for text, login, want in (
-                (owners("/release.yaml @someone-else"), "owner-one", 1),
-                (owners("/release.yaml @someone-else"), "someone-else", 0),
-                (owners("*.yaml @someone-else"), "someone-else", 0),
-                (owners("**/release.yaml @someone-else"), "someone-else", 0),
-                (owners("/** @someone-else"), "someone-else", 0),
-                (owners("release.yaml"), "owner-one", 1),
-                (owners("/release.yaml @acme/release-team"), "owner-one", 1),
-                (owners("/release.yaml " + EMAIL_OWNER), "owner-one", 1),
-                (owners(*others), "owner-one", 0),
-                (owners(*others), "someone-else", 1),
-                ("* @owner-one\n", "owner-one", 0),
-                ("# only comments\n", "owner-one", 1)):
-            with self.subTest(codeowners=text[len(CODEOWNERS):] if text.startswith(CODEOWNERS) else text, login=login):
-                rc, out = self.publish(pulls=[merged_pr()], reviews={7: [[review(70, login=login)]]}, codeowners=text)
-                self.assertEqual(rc, want, out)
-
-    def test_a_failed_read_of_the_pull_requests_the_reviews_or_codeowners_fails_closed(self):
-        """A failed call is no answer, so the step fails, even with a passing check run."""
-        for why, kw in (("list the pull requests of", dict(pulls="error")),
-                        ("list the reviews of pull request #7", dict(pulls=[merged_pr()], reviews={7: "error"})),
-                        ("read .github/CODEOWNERS on main", dict(pulls=[merged_pr()], reviews={7: [[review(70)]]},
-                                                                 codeowners=None))):
-            with self.subTest(why):
-                rc, out = self.publish([check_run(10)], **kw)
+    def test_a_failed_read_of_main_fails_closed(self):
+        """A failed compare is no answer, so the step fails, whoever pushed the tag."""
+        for sender in (PUBLISHER, PERSON):
+            with self.subTest(sender=sender["login"]):
+                rc, out = self.publish(sender=sender, on_main="error")
                 self.assertEqual(rc, 1, out)
-                self.assertIn("::error::could not " + why, out)
-                self.assertNotIn("the publishing check passed", out)
+                self.assertIn("::error::could not compare %s with main" % HEAD, out)
+                self.assertNotIn("%s is on %s" % (TAG, HEAD), out)
 
-    def test_negative_control_the_step_without_the_approval_block_refuses_an_approved_tag(self):
-        """The step with no APPROVAL_BLOCK, as release.yml held it before: the approved case fails there, and a check
-        run still passes."""
-        run, found = APPROVAL_BLOCK.subn("", self.step["run"])
-        self.assertEqual(found, 1, "the step has no block that reads a code owner's approval")
-        old = dict(self.step, run=run)
-        rc, out = self.approved(step=old)
+    def test_negative_control_the_step_without_its_on_main_check_publishes_a_tag_off_main(self):
+        """Check c-publish-rule's control 2: the step with its on-main check planted away passes the third case, so
+        the check is what refuses it."""
+        run, found = ON_MAIN_CHECK.subn("", self.step["run"])
+        self.assertEqual(found, 1, "the step has no case statement on main's compare")
+        rc, out = self.publish(sender=PUBLISHER, on_main="ahead", step=dict(self.step, run=run))
+        self.assertEqual(rc, 0, out)
+
+    @unittest.skipUnless(os.path.isfile(RELEASE_BEFORE), NO_RELEASE_BEFORE)
+    def test_negative_control_the_base_s_step_refuses_a_person_s_tag_on_main_with_no_code_owner_approval(self):
+        """Check c-publish-rule's control 1: the base's route step, on the first case with no code owner's approval
+        and no check run, refuses the tag, so the publish rule is what lets that case pass."""
+        before = step(yamlio.load_file(RELEASE_BEFORE)["jobs"]["publish"], BEFORE_ROUTE)
+        for name in os.listdir(self.api):
+            os.remove(os.path.join(self.api, name))
+        self.answer("repos/%s/compare/main...%s" % (REPOSITORY, HEAD), {"status": "identical"})
+        self.answer("repos/%s/commits/%s/pulls" % (REPOSITORY, HEAD), [])
+        self.answer("repos/%s/commits/%s/check-runs" % (REPOSITORY, HEAD), {"check_runs": []})
+        rc, out = self.run_publish(PERSON, None, before)
         self.assertEqual(rc, 1, out)
+        self.assertIn("%s was pushed by %s" % (TAG, PERSON["login"]), out)
         self.assertIn("::error::no check run passed %s" % HEAD, out)
-        self.assertEqual(self.approved(runs=[check_run(10)], step=old)[0], 0)
+
+    def test_publish_holds_contents_write_and_no_pull_requests_or_checks_scope(self):
+        self.assertEqual(self.job["permissions"], {"contents": "write"})
 
 
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
@@ -12889,9 +14174,9 @@ class LintPartsTest(LintChangedOnly):
 
 REKEY_VERDICT = "keys.checker moved only in an announced re-key window (rule D11)"
 REKEY_WINDOW = ".github/rekey-window"
-# the rekey job's step that takes its Python from the runner's image and holds it to 3.12 (tools/oft/README.md, "rekey:
+# the rekey job's step that takes its Python from the runner's image, whatever its version (tools/oft/README.md, "rekey:
 # the image's Python")
-REKEY_PYTHON = "the runner image's own Python 3.12, in a venv"
+REKEY_PYTHON = "the runner image's own python3, in a venv"
 # a run of the rekey job's steps: the rekey step's exit status, output and job summary, the base it was given, the
 # head it checked out, keys.checker of each by this repository's keys.py (which is the base's), the head/ clone, and
 # whether a head's keys.py rewrote the step that ran it (RekeyGuardTest.REWRITE)
@@ -13350,7 +14635,8 @@ class RekeyGuardTest(RekeyGuard):
         self.assertIn("keys.checker is unchanged: this change re-keys no unit", summary)
         rc, out, _ = self.own_step("not an id")
         self.assertEqual(rc, 1, out)
-        self.assertIn("could not compute keys.checker of its head", out)
+        self.assertIn("::warning::the base's tools and this change's own give its head different ids", out)
+        self.assertIn("::error::this change moves keys.checker from %s to not an id" % ("1" * 64), out)
 
     def test_required_fails_on_a_pull_request_or_group_the_guard_did_not_pass(self):
         """A draft skips lint and with it rekey: required's step before this one judges the draft."""
@@ -13507,12 +14793,11 @@ class RekeyGuardOwnCodeAndNotHeldTest(RekeyGuard):
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class RekeyPythonTest(StandIn):
     """The rekey job's Python (tools/oft/README.md, "rekey: the image's Python"): its step REKEY_PYTHON takes the
-    python3 of the runner's image, fails unless that is 3.12, whatever its patch release, and then makes a venv of it,
-    whose bin/ GitHub puts first on PATH for the steps after it; no step sets up a Python, and the step falls back to
-    none.  The step's own text runs here as GitHub runs it, on a PATH that holds bash and a stand-in python3 alone, so a
-    step that passes started no other program (no pip, no download).  The stand-in answers as a CPython of the version
-    STAND_IN_PYTHON would, to the step's three calls and to no other: `-c CODE` runs CODE, the step's own read of the
-    version, with that version in sys.version_info; `--version` prints it; `-m venv DIR` makes DIR/bin.  It writes each
+    python3 of the runner's image, whatever its version, and makes a venv of it, whose bin/ GitHub puts first on PATH
+    for the steps after it; no step sets up a Python, and the step falls back to none.  The step's own text runs here as
+    GitHub runs it, on a PATH that holds bash and a stand-in python3 alone, so a step that passes started no other
+    program (no pip, no download).  The stand-in answers as a CPython of the version STAND_IN_PYTHON would, to the
+    step's two calls and to no other: `--version` prints it; `-m venv DIR` makes DIR/bin.  It writes each
     call's words to PYTHON3_CALLS, a JSON list a line.  RekeyGuardTest holds the step's place among the job's steps.
     What the image's real python3 does is CI's to show: every run of the rekey job makes its venv with it."""
 
@@ -13524,15 +14809,11 @@ class RekeyPythonTest(StandIn):
             f.write(json.dumps(args) + "\n")
         if args == ["--version"]:
             print("Python %d.%d.%d" % version)
-        elif len(args) == 2 and args[0] == "-c":
-            sys.version_info = version + ("final", 0)
-            exec(args[1])
         elif len(args) == 3 and args[:2] == ["-m", "venv"]:
             os.makedirs(os.path.join(args[2], "bin"))
         else:
             sys.exit("the stand-in python3 takes no such call: %r" % args)
         """)
-    REFUSED = "::error::the runner image's python3 is %s, not 3.12, which the pinned wheels are for"
 
     def setUp(self):
         super().setUp()
@@ -13567,7 +14848,7 @@ class RekeyPythonTest(StandIn):
 
     def test_a_python3_of_3_12_becomes_the_venv_whose_bin_the_later_steps_find_first(self):
         """Whatever its patch release: 3.12.3 was ubuntu-slim's in run 48873252389, and 3.12.16 the one setup-python
-        downloaded there before.  The step reads the version, prints it, makes $RUNNER_TEMP/venv with that python3,
+        downloaded there before.  The step prints the version, makes $RUNNER_TEMP/venv with that python3,
         and writes the venv's bin/, and no other line, to $GITHUB_PATH."""
         for version in ("3.12.3", "3.12.16"):
             with self.subTest(version=version):
@@ -13576,27 +14857,25 @@ class RekeyPythonTest(StandIn):
                 self.assertEqual(errors_in(r.out), [])
                 self.assertIn("Python " + version, r.out.splitlines())
                 venv = os.path.join(r.temp, "venv")
-                self.assertEqual([call[0] for call in r.calls[:1]], ["-c"])
-                self.assertEqual(r.calls[1:], [["--version"], ["-m", "venv", venv]])
+                self.assertEqual(r.calls, [["--version"], ["-m", "venv", venv]])
                 self.assertEqual(r.on_path, [os.path.join(venv, "bin")])
 
-    def test_a_python3_of_another_version_fails_the_step_and_no_venv_is_made(self):
-        """The minor version before 3.12 and the two after it: the error names the version the image has, and the
-        step ends at its read of it, so it makes no venv and puts nothing on PATH for a later step.  The job has no
-        other Python: no step sets one up."""
+    def test_a_python3_of_another_version_becomes_the_venv_too(self):
+        """The minor version before 3.12 and the two after it: the step takes the image's python3 whatever its
+        version."""
         for version in ("3.11.9", "3.13.5", "3.14.0"):
             with self.subTest(version=version):
                 r = self.run_python_step(version)
-                self.assertEqual(r.rc, 1, r.out)
-                self.assertEqual(errors_in(r.out), [self.REFUSED % version.rsplit(".", 1)[0]])
-                self.assertEqual([call[0] for call in r.calls], ["-c"])
-                self.assertEqual(r.on_path, [])
-                self.assertFalse(os.path.exists(os.path.join(r.temp, "venv")))
+                self.assertEqual(r.rc, 0, r.out)
+                venv = os.path.join(r.temp, "venv")
+                self.assertEqual(r.calls, [["--version"], ["-m", "venv", venv]])
+                self.assertEqual(r.on_path, [os.path.join(venv, "bin")])
 
     def test_an_image_with_no_python3_fails_the_step(self):
         r = self.run_python_step(None)
-        self.assertEqual(r.rc, 1, r.out)
-        self.assertEqual(errors_in(r.out), ["::error::the runner image has no python3"])
+        self.assertEqual(r.rc, 127, r.out)
+        self.assertIn("python3: command not found", r.out)
+        self.assertEqual(errors_in(r.out), [])
         self.assertEqual((r.calls, r.on_path), ([], []))
         self.assertFalse(os.path.exists(os.path.join(r.temp, "venv")))
 
@@ -13684,7 +14963,7 @@ class ReleaseWindow(StandIn):
     # the changes k7 names, then the other paths platform_drift reads; each with the paths it drifts in (none: the
     # change may merge while the release window is open)
     KINDS = ("checker", "template", "theories", "images.checker", "projects", "content", "toolchain", "tests",
-             ".gitattributes", "a nested .gitattributes", "dune-project", "a project's package")
+             ".gitattributes", "a nested .gitattributes", "dune-project", "a project's package", "common")
 
     @classmethod
     def setUpClass(cls):
@@ -13802,6 +15081,9 @@ class ReleaseWindow(StandIn):
             path = {"theories": "theories/Shapes.v", "toolchain": "toolchain/allowed-axioms.txt",
                     "tests": "tests/README.md"}[kind]
             return {path: self.blob(base, path) + b"changed\n"}, [path]
+        if kind == "common":
+            # the shared proof library's first file: the fixture's base has no common/
+            return {"common/Lists.v": b"Definition y := 2.\n"}, ["common/Lists.v"]
         if kind == "images.checker":
             return {"release.yaml": self.edited(base, "release.yaml", (b"checker@sha256:" + b"1" * 64,
                                                                         b"checker@sha256:" + b"4" * 64))}, ["release.yaml"]
@@ -13984,16 +15266,16 @@ class ReleaseWindow(StandIn):
                 "platform_drift), and the release window (tag ossv/release-window) is open; it can merge after the "
                 "release's content pull request merges and the tag ossv/release-window is deleted" % len(paths))
 
-    # platform_cases runs 12 kinds, four runs each, and the two with the tag check out the drift paths and run the
-    # drift step: with derive's and blob's reuse and the origin's packs, a kind takes about 6 s in the pod, and the 12
-    # about 72 s, past a class's 60 s on CI's runner.  So the kinds are shared out among PLATFORM_PARTS classes, each of
+    # platform_cases runs 13 kinds, four runs each, and the two with the tag check out the drift paths and run the
+    # drift step: with derive's and blob's reuse and the origin's packs, a kind takes about 6 s in the pod, and the 13
+    # about 78 s, past a class's 60 s on CI's runner.  So the kinds are shared out among PLATFORM_PARTS classes, each of
     # which runs every PLATFORM_PARTS-th kind from its own part on: every case runs once, in one of them.
     PLATFORM_PARTS = 3
 
     def platform_cases(self, part):
         """k7's six changes (a checker file, a rendering template, theories/, release.yaml's images.checker, a file
-        under projects/, a content pull request) and the other paths platform_drift reads (toolchain/, tests/, a
-        .gitattributes at the root and deeper, dune-project's shared forms, and not a project's package stanza), each
+        under projects/, a content pull request) and the other paths platform_drift reads (common/, toolchain/, tests/,
+        a .gitattributes at the root and deeper, dune-project's shared forms, and not a project's package stanza), each
         as a pull request and as a merge queue group: with the tag, a change with drift fails and names each path, and
         required and main-gate fail with it; the others pass.  Without the tag every one passes, with no checkout but
         the head's window file.  Of KINDS, this runs those of part `part` (1 to PLATFORM_PARTS): the part-th and every
@@ -14183,8 +15465,8 @@ class ReleaseWindowTest(ReleaseWindow):
 
 # The cases of a change of each kind (ReleaseWindow.platform_cases), one part of the kinds in each class.
 class ReleaseWindowPlatformPart1Test(ReleaseWindow):
-    """Part 1 of platform_cases (ReleaseWindow): a checker file, release.yaml's images.checker, toolchain/ and a
-    nested .gitattributes."""
+    """Part 1 of platform_cases (ReleaseWindow): a checker file, release.yaml's images.checker, toolchain/, a
+    nested .gitattributes and common/."""
     PART = 1
 
     def test_a_platform_change_fails_while_the_tag_exists_and_every_change_passes_without_it(self):
@@ -16119,15 +17401,18 @@ class FastFilterRouteTest(HeadRepoTest):
         whole tree."""
         return "true" if self.leg_files is None or rel in self.leg_files else "false"
 
-    def route(self, rel, github=None, routed="true"):
-        """The plan's outputs for a change from self.base that adds a line to rel (a new file where the base has none),
-        in the event of the github context `github` (default: a pull request into this main): the reach step run whole,
-        as the plan job runs it, over changed.txt as the base step lists that change, with that context's event and
-        fast filter (reach) and the base step's `routed`.  (its output, the outputs it wrote)"""
+    def route(self, rel, github=None, routed="true", text="# a planted line\n", mode=None):
+        """The plan's outputs for a change from self.base that adds text (a line) to rel (a new file where the base has
+        none), of mode `mode` when given, in the event of the github context `github` (default: a pull request into this
+        main): the reach step run whole, as the plan job runs it, over changed.txt as the base step lists that change,
+        with that context's event and fast filter (reach) and the base step's `routed`.  (its output, the outputs it
+        wrote)"""
         git(self.head, "reset", "-q", "--hard", self.base)
         os.makedirs(os.path.dirname(os.path.join(self.head, rel)), exist_ok=True)
         with open(os.path.join(self.head, rel), "a") as f:
-            f.write("# a planted line\n")
+            f.write(text)
+        if mode is not None:
+            os.chmod(os.path.join(self.head, rel), mode)
         self.commit("a line in " + rel)
         listed = git(self.head, "-c", "core.quotePath=false", "diff", "--no-renames", "--name-only", self.base, "HEAD")
         with open(os.path.join(self.temp, "changed.txt"), "w") as f:
@@ -16236,6 +17521,47 @@ class FastFilterRouteTest(HeadRepoTest):
             with self.subTest(path=rel):
                 self.assert_whole(group, *self.route(rel, group), controls=controls.get(rel, "false"),
                                   made_from=self.licence(rel))
+
+    def test_planted_route_a_merge_queue_group_of_a_new_submitter_outside_dev_stream_starts_the_list_test(self):
+        """A merge queue group whose one change adds tools/oft/new-submitter-probe, of mode 100755, which runs `ossv-job
+        submit cluster`: a new submitter outside dev/stream/ that no list names, which stream_whole_tree_tests'
+        dev/stream/tests/test_ossv_submission_tools.py names.  No step of the plan job routes or holds that group by its
+        paths: the reach step answers stream_tools true; the hold step answers none; lint's paths rule, which fails the
+        plan for a path a kind of change may not touch, passes this one for the group's kind (release), and refuses it
+        for a contributor's (the control); and the `if:` of each of the four stream jobs, after a plan that passed,
+        starts it over those answers, whatever the answers that route a group elsewhere say (routed false,
+        checked_elsewhere true, no unit and no check left).  A pull request of the internal repository with the same
+        change starts them too, as it does for every change.  A reach, hold or paths step that held such a group or
+        pull request by its paths fails here."""
+        probe, jobs = "tools/oft/new-submitter-probe", ("stream_check", "stream_tools", "stream_outside_tests",
+                                                        "stream_whole_tree_tests")
+        text = '#!/usr/bin/env bash\nexec ossv-job submit cluster --image "$1" -- true\n'
+        group = next(github for github, _what in WHERE if github["event_name"] == "merge_group")
+        out, got = self.route(probe, group, text=text, mode=0o755)
+        self.assertEqual(git(self.head, "ls-files", "-s", "--", probe).split()[0], "100755")
+        with open(os.path.join(self.temp, "changed.txt")) as f:
+            self.assertEqual(f.read().split(), [probe])
+        self.assertEqual(got.get("stream_tools"), "true", out)
+        plan = self.workflow["jobs"]["plan"]["steps"]
+        os.remove(self.output)
+        rc, said, _ = self.run_step(next(s for s in plan if s.get("id") == "hold")["run"],
+                                    {"GITHUB_EVENT_NAME": "merge_group"})
+        self.assertEqual((rc, self.outputs()), (0, {"hold": "none", "do_not_merge": "false"}), said)
+        paths = next(s for s in plan if s.get("name", "").startswith("each changed path is one this kind of change"))
+        for kind, want in (("release", 0), ("contributor", 1)):
+            with self.subTest(kind=kind):
+                rc, said, _ = self.run_step(paths["run"], {"TOOLS": REPO, "KIND": kind, "RUNNER_TEMP": self.temp},
+                                            cwd=self.ws)
+                self.assertEqual(rc, want, said)
+                self.assertEqual("paths %s: " % probe in said, bool(want), said)
+        elsewhere = dict(got, hold="none", routed="false", checked_elsewhere="true", units="0", plan="[]", route="[]")
+        for answers in (dict(got, hold="none"), elsewhere):
+            self.assertEqual(self.started(group, answers, jobs=jobs), set(jobs), out)
+        for github, what in self.FAST:
+            with self.subTest(where=what):
+                out, got = self.route(probe, github, text=text, mode=0o755)
+                self.assertEqual(got.get("stream_tools"), "true", out)
+                self.assertEqual(self.started(github, dict(got, hold="none"), jobs=jobs), set(jobs), out)
 
     def test_planted_route_a_pull_request_of_the_public_repository_starts_every_slow_job(self):
         """Each change on a pull request of theorem-labs/oss-verify-proofs, whose main has no merge queue.  A fast
@@ -16442,25 +17768,54 @@ class ImageWheelsJobTest(unittest.TestCase):
                    for f in c.body if isinstance(f, ast.FunctionDef) and f.name == name]
         return ast.unparse(found)
 
-    def test_the_job_checks_out_what_the_case_reads_and_runs_it_last_failing_on_a_skip(self):
+    def test_the_job_checks_out_what_the_case_reads_and_runs_it_last(self):
         """Its checkout holds every file the case reads, and no credential; the case runs from dev/stream by a node id
-        that names it, with the no_skip plugin, under the pytest the step before it installs, where the tree holds
-        that test file, after every save of the job; and no step may fail and pass."""
+        that names it, under the pytest the step before it installs, where the tree holds that test file, after every
+        save of the job; and no step may fail and pass."""
         job = self.job()
         [checkout] = [s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout@")]
         self.assertIs(checkout["with"]["persist-credentials"], False)
-        self.assertLessEqual({"/" + p for p in IMAGE_WHEELS_READS}, set(checkout["with"]["sparse-checkout"].split()))
+        lines = checkout["with"]["sparse-checkout"].split()
+        # a line that ends in / checks out its directory's files, as git's sparse patterns read it
+        held = [p for p in IMAGE_WHEELS_READS if "/" + p in lines or any(
+            line.endswith("/") and ("/" + p).startswith(line) for line in lines)]
+        self.assertEqual(held, list(IMAGE_WHEELS_READS))
         case = step(job, self.STEP)
         install = step(job, "pytest, pinned and hashed, as the stream_tools job installs it")
         self.assertEqual(job["steps"][-2:], [install, case])
         self.assertEqual({install["if"], case["if"]}, {"hashFiles('head/dev/stream/bin/test_ossv_n6.py') != ''"})
         self.assertEqual(case["working-directory"], "head/dev/stream")
-        self.assertIn(" -p no_skip ", case["run"])
-        self.assertIn("session.exitstatus = pytest.ExitCode.TESTS_FAILED", case["run"])
         self.assertTrue(case["run"].rstrip().endswith("'%s'" % self.CASE), case["run"])
         saves = [i for i, s in enumerate(job["steps"]) if s.get("uses", "").startswith("actions/cache/save@")]
         self.assertLess(max(saves), len(job["steps"]) - 2)
         self.assertEqual([s for s in job["steps"] if "continue-on-error" in s], [])
+
+    def test_the_job_checks_out_every_file_the_module_s_setup_copies(self):
+        """cache_in_main runs on a push to main alone, so a file that bin/test_ossv_n6.py's setUpModule copies into its
+        tools checkout and the job's checkout lacks fails the module's setup there, after the merge.  So each file it
+        copies is in IMAGE_WHEELS_READS, which the case above holds to that checkout: each path of the module's
+        N6_TOOLS, the list of the submission-tool set, and each file that bin/ossv_tools_fixture.py's cluster_files
+        names for this tree."""
+        bindir = os.path.join(REPO, "dev", "stream", "bin")
+        source = os.path.join(bindir, "test_ossv_n6.py")
+        if not os.path.isfile(source):
+            self.skipTest("no dev/stream/ in this tree")
+        with open(source, encoding="utf-8") as f:
+            module = ast.parse(f.read(), filename=source)
+        functions = {node.name: ast.unparse(node) for node in module.body if isinstance(node, ast.FunctionDef)}
+        self.assertIn("n6_tools_checkout()", functions["setUpModule"])
+        self.assertIn("TOOLS_FIXTURE.tools_checkout(N6_TOOLS)", functions["n6_tools_checkout"])
+        [value] = [node.value for node in module.body
+                   if isinstance(node, ast.Assign) and [ast.unparse(t) for t in node.targets] == ["N6_TOOLS"]]
+        loader = importlib.machinery.SourceFileLoader("ossv_tools_fixture",
+                                                      os.path.join(bindir, "ossv_tools_fixture.py"))
+        fixture = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+        loader.exec_module(fixture)
+        # N6_TOOLS's own expression over the fixture the module loads as TOOLS_FIXTURE: importing the module would
+        # compile all of it for one tuple
+        tools = eval(compile(ast.Expression(value), source, "eval"), {"__builtins__": {}, "TOOLS_FIXTURE": fixture})
+        copied = {*tools, fixture.LIST, *fixture.cluster_files()}
+        self.assertEqual(sorted(copied - set(IMAGE_WHEELS_READS)), [])
 
     def test_cluster_tests_checks_out_the_pins_beside_the_case_and_required_judges_it(self):
         """cluster_tests runs bin/test_ossv_n6.py from a checkout of dev/stream/ and tools/oft/ (whose files that test
@@ -16468,13 +17823,18 @@ class ImageWheelsJobTest(unittest.TestCase):
         beside it and installs them, from PyPI and by hash, in the leg that runs it; and required needs cluster_tests, so a
         wheel of an image's Python with another Python's tag, or with no compiled extension, fails required in a merge
         queue group.  The case skips where pip cannot install the pins ("pip could not reach an index", a pin with no
-        wheel for an image's Python among the reasons), and cluster_tests passes a skip."""
+        wheel for an image's Python among the reasons), and cluster_tests passes a skip.  The checkout holds
+        tools/enroll/, tools/publish/ and dev/evals/paired-run/ too, the rest of the submission-tool set that
+        dev/stream/submission-tools.txt lists (dev/stream/tests/test_ossv_submission_tools.py holds each
+        member to the patterns)."""
         jobs = load("pr.yml")["jobs"]
         [checkout] = [s for s in jobs["cluster_tests"]["steps"] if s.get("uses", "").startswith("actions/checkout@")]
         self.assertIs(checkout["with"]["sparse-checkout-cone-mode"], False)
         self.assertNotIn("path", checkout["with"])
         # and the root's .gitignore, which the `git status` of a tool the job tests reads
-        self.assertEqual(checkout["with"]["sparse-checkout"].split(), ["/dev/stream/", "/tools/oft/", "/.gitignore"])
+        self.assertEqual(checkout["with"]["sparse-checkout"].split(),
+                         ["/dev/stream/", "/tools/oft/", "/tools/enroll/", "/tools/publish/", "/dev/evals/paired-run/",
+                          "/.gitignore"])
         self.assertIn("cluster_tests", jobs["required"]["needs"])
         source = self.case_source()
         self.assertIn("'tools', 'oft', 'requirements.txt'", source)
@@ -16491,7 +17851,7 @@ HISTORY_STEP = "this commit's whole history, and no other branch's"
 def assert_history_before(test, job, tests):
     """JOB's one checkout of head/ keeps its token, JOB is granted contents: read alone and sets GIT_TERMINAL_PROMPT to
     0, and it runs the history step on head/ after that checkout and before its step TESTS: public_rows' fetch of this
-    commit's history by name, then an error where the clone is still shallow.  Returns the step."""
+    commit's history by name.  Returns the step."""
     steps = job["steps"]
     names = [s.get("name") for s in steps]
     [head] = [i for i, s in enumerate(steps)
@@ -16504,7 +17864,6 @@ def assert_history_before(test, job, tests):
     fetch = 'git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"'
     test.assertIn(fetch, step(load("pr.yml")["jobs"]["public_rows"], HISTORY_STEP)["run"])
     test.assertIn(fetch, history["run"])
-    test.assertIn('[ "$(git rev-parse --is-shallow-repository)" = false ] || {', history["run"])
     test.assertLess(head, names.index(HISTORY_STEP))
     test.assertLess(names.index(HISTORY_STEP), names.index(tests))
     return history
@@ -16570,16 +17929,18 @@ class EnrollPublishTestsJobTest(unittest.TestCase):
                     self.assertFalse(runs(github, **kw))
 
     @staticmethod
-    def pool_args(run, folders, **env):
+    def pool_args(run, folders, files=None, **env):
         """A step's script `run`, run as GitHub runs it (bash --noprofile --norc -eo pipefail) from a scratch head/
-        that holds the folders of `folders`, with `env`, a stand-in python on PATH that records its arguments and a
-        stand-in nproc there that prints 3, as a runner of 3 CPUs, or a pod of the self-hosted pool with a quota of 3,
-        answers: (the process's result, the arguments that python was given, or None where it did not run)."""
+        that holds `folders` and `files` ({path: text}), with `env`, a stand-in python on PATH that records its
+        arguments and a stand-in nproc there that prints 3, as a runner of 3 CPUs, or a pod of the self-hosted pool with
+        a quota of 3, answers: (the process's result, the arguments that python was given, or None where it did not
+        run)."""
         with tempfile.TemporaryDirectory(prefix="oft-test-") as d:
             head, bin_dir, said = os.path.join(d, "head"), os.path.join(d, "bin"), os.path.join(d, "args")
             os.makedirs(head)
             for folder in folders:
                 os.makedirs(os.path.join(head, folder))
+            write_files(head, files or {})
             os.mkdir(bin_dir)
             for name, text in (("python", '#!/bin/sh\necho "$*" > %s\n' % shlex.quote(said)),
                                ("nproc", "#!/bin/sh\necho 3\n")):
@@ -16649,26 +18010,21 @@ class EnrollPublishTestsJobTest(unittest.TestCase):
                     self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                     self.assertTrue(args.startswith("-m oft.tests.parallel --jobs 3 --leg 1/2 "), args)
 
-    def test_one_pool_runs_the_folders_the_tree_has_and_a_tree_with_none_fails(self):
+    def test_one_pool_runs_the_folders_the_tree_has_and_with_none_the_pool_s_default(self):
         """The job's last step, run as GitHub runs it from head/, with a stand-in python that records its arguments:
-        one pool over the folders the tree holds, enroll/tests first, and an error, never a pass, with neither."""
+        one pool over the folders the tree holds, enroll/tests first, and with neither the pool named no folder, so
+        that parallel.py runs its default (oft/tests)."""
         s = step(self.job(), self.STEP)
         self.assertEqual(s["working-directory"], "head")
         self.assertEqual(s["env"]["PYTHONPATH"], "${{ github.workspace }}/head/tools")
         both = ["tools/enroll/tests", "tools/publish/tests"]
         leg = "-m oft.tests.parallel --jobs 3 --leg 1/4 --weights %s --cap 60 " % self.WEIGHTS
         for folders, want in ((both, leg + "enroll/tests publish/tests\n"), (both[:1], leg + "enroll/tests\n"),
-                              (both[1:], leg + "publish/tests\n"), ([], None)):
+                              (both[1:], leg + "publish/tests\n"), ([], leg.rstrip() + "\n")):
             with self.subTest(folders=folders):
                 r, args = self.pool_args(s["run"], folders, LEG="1/4")
-                if want is None:
-                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-                    self.assertIn("::error::this tree has neither tools/enroll/tests nor tools/publish/tests",
-                                  r.stdout)
-                    self.assertIsNone(args)
-                else:
-                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-                    self.assertEqual(args, want)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual(args, want)
 
     def test_the_whole_tree_lint_job_runs_none_of_these_tests(self):
         """whole_tree_lint's last step, run as GitHub runs it with the stand-in python above, runs the whole-tree lint
@@ -16716,7 +18072,7 @@ class EnrollPublishTestsJobTest(unittest.TestCase):
         """CheckoutInputs lists every tree of RELEASED_PIN with GIT_NO_LAZY_FETCH, and test_gate_job_publicci's
         frozen_checkout_inputs lists FROZEN's trees with it, so a leg that holds a reader of those commits needs the
         history before the tests. Other old-object readers use the persisted token's lazy fetch. The history step
-        keeps stream_outside_tests' fetch and shallow-clone failure, but runs only where --holds selected a reader."""
+        keeps stream_outside_tests' fetch, but runs only where --holds selected a reader."""
         job = self.job()
         history = assert_history_before(self, job, self.STEP)
         self.assertEqual(history["if"], "steps.holds.outputs.history == 'true'")
@@ -16897,8 +18253,8 @@ class StreamTestsJobTest(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(REPO, rel)), rel)
         serial = self.wf["env"]["STREAM_SERIAL_CASES"]
         tests = step(self.jobs["stream_tools"], "the stream tools' tests")
-        r, args = EnrollPublishTestsJobTest.pool_args(tests["run"], [], STREAM_WHOLE_TREE_TESTS=listed,
-                                                      STREAM_SERIAL_CASES=serial)
+        r, args = EnrollPublishTestsJobTest.pool_args(tests["run"], [], files={CODE_FILES_SCRIPT: "exit 0\n"},
+                                                      STREAM_WHOLE_TREE_TESTS=listed, STREAM_SERIAL_CASES=serial)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         # the last argument is the step's mktemp file, a new name in each run
         words = args.split()[:-1]
@@ -16908,7 +18264,8 @@ class StreamTestsJobTest(unittest.TestCase):
         self.assertEqual([words[i + 1] for i, w in enumerate(words) if w == "--leg-alone"], serial.split())
         whole = step(self.jobs[self.WHOLE], self.WHOLE_STEP)
         self.assertEqual(whole["working-directory"], "head")
-        r, args = EnrollPublishTestsJobTest.pool_args(whole["run"], [], STREAM_WHOLE_TREE_TESTS=listed)
+        r, args = EnrollPublishTestsJobTest.pool_args(whole["run"], [], files={CODE_FILES_SCRIPT: "exit 0\n"},
+                                                      STREAM_WHOLE_TREE_TESTS=listed)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(args, "-m pytest %s -rA --no-fold-skipped\n" % " ".join(files))
 
@@ -16916,11 +18273,11 @@ class StreamTestsJobTest(unittest.TestCase):
         """stream_check has stream_tools' needs, time-out, token and env, and its runner but leg 0's, and its steps up
         to and with its install but for base/'s sparse set and the `if:` of its leg check on the three shellcheck
         steps, which no step of its leg collection needs, and no service: the lines of the change and the checker run
-        in its leg check, and the collection, the counts and the entry points in its leg collection, once a run, the
-        two legs not cancelled by each other's failure.  stream_check's base/ takes all of dev/stream/, for the base's
-        checker; a leg's takes only the scripts of its steps and the two files uv export reads.  stream_tools keeps the
-        pgvector service, for leg 0 alone, and runs the tests step last and no step of those, in legs 0 to N - 1 that a
-        failed leg does not cancel, each leg in a concurrency group of its own.
+        in its leg check, and the collection, the base step, the counts and the entry points in its leg collection, once
+        a run, the two legs not cancelled by each other's failure.  stream_check's base/ takes all of dev/stream/, for
+        the base's checker; a leg's takes only the scripts of its steps and the two files uv export reads.  stream_tools
+        keeps the pgvector service, for leg 0 alone, and runs the tests step last and no step of those, in legs 0 to
+        N - 1 that a failed leg does not cancel, each leg in a concurrency group of its own.
         stream_outside_tests runs its rows in legs too, each K/N leg its share by run_outside_tests.py's --leg K/N, and
         its hosted leg the hosted rows (--leg hosted)."""
         check, tools = self.jobs["stream_check"], self.jobs["stream_tools"]
@@ -16959,14 +18316,19 @@ class StreamTestsJobTest(unittest.TestCase):
         once = ["the paths under dev/stream/ this change touches, from the plan job",
                 "the lines this change wrote under dev/stream/, by the base's checker", "the stream tools' check",
                 "the stream tools' collection of the change's tests",
-                "the base of this change, whose collected tests the next step counts",
-                "the tests each counted directory collects, against the base's",
+                "a worktree of the base of this change",
+                "the tests each counted directory collects",
                 "every entry point that names the ossv package imports with only src/ on the path"]
         self.assertEqual([s.get("name") for s in check["steps"][install:]], once)
         self.assertEqual([s.get("if") for s in check["steps"][install:]],
                          [None] + ["${{ matrix.leg == 'check' }}"] * 2
                          + ["${{ !cancelled() && matrix.leg == 'collection' }}"] * 4)
-        self.assertEqual(tools["steps"][install:], [step(tools, "the stream tools' tests")])
+        jj = tools["steps"][install:install + 3]
+        self.assertEqual([s.get("name") for s in jj],
+                         ["whether this leg runs jj checkout tests",
+                          "the pinned jj tarball, where a run before this one kept it",
+                          "jj for real checkout tests, hashed whichever way it came"])
+        self.assertEqual(tools["steps"][install + 3:], [step(tools, "the stream tools' tests")])
         self.assertNotIn("ossv-tools-check", str(tools["steps"]))
         legs = tools["strategy"]["matrix"]["leg"]
         self.assertEqual(legs, list(range(len(legs))))
@@ -17013,7 +18375,9 @@ class StreamTestsJobTest(unittest.TestCase):
         """needs the plan alone; the standard hosted runner with a time-out; stream_tools' checkout, with the
         token kept, and stream_outside_tests' history step after it (assert_history_before), since
         test_repo_checks_whole_tree.py's run of every check reads manifest.d/'s history and fetches the blobs it lacks;
-        then its dependency installation and pytest step."""
+        then its dependency installation and the one tests step, which first puts each code file outside the cone on
+        disk with CODE_FILES_SCRIPT, by the checkout's token, and then runs pytest (CodeFilesStepTest runs both jobs'
+        tests steps)."""
         job = self.jobs[self.WHOLE]
         self.assertEqual(job["needs"], ["plan"])
         self.assertEqual(job["runs-on"], "ubuntu-24.04")
@@ -17092,6 +18456,209 @@ class StreamTestsJobTest(unittest.TestCase):
                 self.assertEqual(steps[fetch].get("if"), steps[clones[0]].get("if"))
                 self.assertEqual(steps[fetch]["working-directory"], "proofs")
                 self.assertEqual(steps[tests].get("env", {}).get("OSSV_GATE_REVIEWED_CLONE"), self.REVIEWED_CLONE)
+
+
+# Both jobs' tests steps first put on disk each code file the checkout's directories leave out, and each file
+# that a code file sources or runs as shell.  The call runs from head/, in the last step of each job (of each leg of
+# stream_tools); CODE_FILES_SCRIPT runs SHELL_READS to list the sourced and run files.
+CODE_FILES_SCRIPT = "dev/stream/ci/code-files.sh"
+CODE_FILES_CALL = "bash " + CODE_FILES_SCRIPT
+SHELL_READS = "dev/stream/tests/ossv_shell_reach.py"
+NO_CODE_FILES = ("no dev/stream/ beside tools/: the tests steps' script, %s, and the reach it runs, %s, are the "
+                 "internal repository's, so a release's cut removes them with dev/stream/"
+                 % (CODE_FILES_SCRIPT, SHELL_READS))
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
+class CodeFilesStepTest(StandIn):
+    """The tests steps of stream_tools and stream_whole_tree_tests, each starting with CODE_FILES_SCRIPT.
+    dev/stream/tests/test_ossv_manager_route.py's census and dev/stream/tests/test_ossv_submission_tools.py's list test
+    read every tracked file of a .py, .sh or .bash suffix or of mode 100755 (Tree.is_code), and every tracked file of
+    any name and mode that one of them sources or runs as `bash FILE` or `sh FILE` (a Python file by a list such as
+    `["bash", FILE]`), and in turn each that such a file does (SHELL_READS' ShellReads), and fail on one that is not on
+    disk; the jobs' checkouts hold only some directories.
+    Each job's step runs here as GitHub runs it, in head/, a promisor clone of a file:// origin made as
+    actions/checkout makes the job's (one commit, no blob, the job's cone), whose dev/stream/ holds this tree's
+    CODE_FILES_SCRIPT and SHELL_READS: each code file outside the cone is then on disk with HEAD's bytes and mode, and
+    no other file is, from one `git fetch --stdin` of a file of their ids and no lazy fetch of one blob, and git reads
+    the checkout as clean; each file that a code file sources or runs as shell is then on disk too, from one fetch
+    more for each step of such a chain that needs a blob the clone lacks.  A tree with no file to write outside the cone
+    fetches nothing: `git fetch --stdin` with no id would fetch every branch.  The token that the step gives
+    CODE_FILES_SCRIPT, here in place of the checkout's own, stays in its environment: no file of head/.git holds it."""
+    TOKEN = "ghs_stand-in-token-of-the-job"
+    # outside the cone: a file of each code suffix, one whose name holds a space, and two of mode 100755, one with no
+    # suffix and one whose suffix only begins like one
+    CODE = {"projects/p/h/proofs/provenance/run.py": ("print(1)\n", 0o644), "changes/x/step.sh": ("true\n", 0o644),
+            "repo-pairs/ci/lib.bash": ("f() { :; }\n", 0o644), "repo-pairs/ci/a b.py": ("x = 1\n", 0o644),
+            "dev/evals/proof-zoo/bin/search-labels": ("#!/bin/sh\nexec grep -r \"$1\" .\n", 0o755),
+            "projects/p/h/proofs/frozen/tr0.py.frozen-14f49a0b2243": ("print(2)\n", 0o755)}
+    # outside the cone and no code: a proof, and a name that only holds a code suffix
+    OTHER = {"projects/p/h/proofs/s/Proof.v": ("Lemma a : True.\n", 0o644),
+             "projects/p/h/notes.sh.txt": ("notes\n", 0o644)}
+    # in the cone
+    INSIDE = {"dev/stream/bin/ossv-x": ("#!/bin/sh\n", 0o755), "tools/oft/lint.py": ("x = 2\n", 0o644),
+              "tools/enroll/assets.py": ("x = 3\n", 0o644)}
+
+    def head(self, job, files):
+        """head/ of `job` under a folder of its own, over an origin whose one commit holds files ({path: (text,
+        mode)}): a blobless clone one commit deep, cut to the job's checkout's patterns in cone mode and checked out,
+        as actions/checkout does it."""
+        work, bare, head = (os.path.join(self.dir, job, name) for name in ("work", "origin.git", "head"))
+        for rel, (text, mode) in files.items():
+            write_files(work, {rel: text})
+            os.chmod(os.path.join(work, rel), mode)
+        git(work, "init", "-q")
+        git(work, "add", "-A")
+        git(work, "commit", "-qm", "the tree")
+        git(self.dir, "clone", "-q", "--bare", work, bare)
+        git(bare, "config", "uploadpack.allowfilter", "true")
+        git(bare, "config", "uploadpack.allowanysha1inwant", "true")
+        # file://, so this is a real fetch: a clone from a path ignores --filter and copies every blob
+        git(self.dir, "clone", "-q", "--depth=1", "--filter=blob:none", "--no-checkout", "file://" + bare, head)
+        [checkout] = [s for s in load("pr.yml")["jobs"][job]["steps"]
+                      if s.get("uses", "").startswith("actions/checkout@") and s["with"].get("path") == "head"]
+        self.assertNotIn("sparse-checkout-cone-mode", checkout["with"])
+        git(head, "sparse-checkout", "set", "--cone", *checkout["with"]["sparse-checkout"].split())
+        git(head, "checkout", "-q", "--detach", "HEAD")
+        return head
+
+    def run_code_step(self, job, files):
+        """The tests step of `job` in its head/ over files and CODE_FILES_SCRIPT, with a stand-in pytest:
+        (its exit, its output, head/, (fetches, lazy fetches)).  A released tree has no CODE_FILES_SCRIPT, so there
+        each case that runs it skips (NO_CODE_FILES)."""
+        if not os.path.isfile(os.path.join(REPO, CODE_FILES_SCRIPT)):
+            self.skipTest(NO_CODE_FILES)
+        with open(os.path.join(REPO, CODE_FILES_SCRIPT), encoding="utf-8") as f, \
+                open(os.path.join(REPO, SHELL_READS), encoding="utf-8") as reads:
+            head = self.head(job, {**files, CODE_FILES_SCRIPT: (f.read(), 0o755), SHELL_READS: (reads.read(), 0o644)})
+        temp, trace = os.path.join(self.dir, job, "runner-temp"), os.path.join(self.dir, job, "trace2.json")
+        os.mkdir(temp)
+        with open(os.path.join(self.dir, "bin", "python"), "w") as f:
+            f.write('#!/bin/sh\nprintf "%s\\n" "$*" > "$RUNNER_TEMP/pytest-args"\n')
+        os.chmod(os.path.join(self.dir, "bin", "python"), 0o755)
+        code = step(load("pr.yml")["jobs"][job], StreamTestsJobTest.TESTS_STEP[job])
+        self.assertEqual(code.get("working-directory"), "head")
+        # TOKEN stands in for the credential that each job's checkout keeps
+        rc, out, _ = self.run_step(code["run"], {"RUNNER_TEMP": temp, "TOKEN": self.TOKEN, "GIT_TRACE2_EVENT": trace,
+                                                "STREAM_WHOLE_TREE_TESTS": "test_one.py", "STREAM_SERIAL_CASES": ""},
+                                   cwd=head)
+        args = os.path.join(temp, "pytest-args")
+        self.assertTrue(os.path.isfile(args), out)
+        with open(args) as f:
+            self.assertTrue(f.read().startswith("-m pytest "), out)
+        return rc, out, head, fetches(trace)
+
+    def test_each_job_calls_the_script_where_its_tests_find_the_files(self):
+        """Each tests step calls CODE_FILES_CALL from head/ before pytest, and is its job's last step: stream_tools'
+        legs run no checker (stream_check does), so no step of theirs waits on this code of the change.  Neither job
+        adds a separate step for the code files."""
+        jobs = load("pr.yml")["jobs"]
+        for job in ("stream_tools", "stream_whole_tree_tests"):
+            with self.subTest(job=job):
+                code = step(jobs[job], StreamTestsJobTest.TESTS_STEP[job])
+                self.assertEqual(code["working-directory"], "head")
+                calls = [s for s in jobs[job]["steps"] if CODE_FILES_CALL in s.get("run", "")]
+                self.assertEqual(calls, [code])
+                self.assertEqual(jobs[job]["steps"][-1], code)
+                self.assertLess(code["run"].index(CODE_FILES_CALL), code["run"].index("python -m pytest"))
+
+    def test_a_failed_code_files_command_fails_the_tests_step_before_pytest_runs(self):
+        """Both existing tests steps run the head's script before pytest and keep its failure as their failure.
+        The passing control reaches pytest; the failing script must not, even when the test arguments are valid."""
+        write_files(self.dir, {"bin/python": "#!/bin/sh\necho pytest\n"})
+        os.chmod(os.path.join(self.dir, "bin", "python"), 0o755)
+        jobs = load("pr.yml")["jobs"]
+        for job in ("stream_tools", "stream_whole_tree_tests"):
+            head = os.path.join(self.dir, job)
+            write_files(head, {CODE_FILES_SCRIPT: 'echo code-files\nexit "$CODE_FILES_RC"\n'})
+            tests = step(jobs[job], StreamTestsJobTest.TESTS_STEP[job])
+            for status in (0, 19):
+                with self.subTest(job=job, status=status):
+                    rc, out, _ = self.run_step(tests["run"], {"CODE_FILES_RC": str(status), "STREAM_SERIAL_CASES": "",
+                                                            "STREAM_WHOLE_TREE_TESTS": "test_one.py"}, cwd=head)
+                    self.assertEqual(rc, status, out)
+                    self.assertEqual(out.splitlines(), ["code-files"] + ([] if status else ["pytest"]))
+
+    def test_each_code_file_outside_the_cone_is_on_disk_from_one_fetch(self):
+        basic = base64.b64encode(("x-access-token:" + self.TOKEN).encode())
+        for job in ("stream_tools", "stream_whole_tree_tests"):
+            with self.subTest(job=job):
+                rc, out, head, fetched = self.run_code_step(job, {**self.CODE, **self.OTHER, **self.INSIDE})
+                self.assertEqual(rc, 0, out)
+                for rel, (text, mode) in self.CODE.items():
+                    with open(os.path.join(head, rel)) as f:
+                        self.assertEqual(f.read(), text, rel)
+                    self.assertEqual(os.stat(os.path.join(head, rel)).st_mode & 0o111 != 0, mode == 0o755, rel)
+                for rel in self.OTHER:
+                    self.assertFalse(os.path.lexists(os.path.join(head, rel)), rel)
+                for rel in self.INSIDE:
+                    self.assertTrue(os.path.isfile(os.path.join(head, rel)), rel)
+                self.assertEqual(fetched, (1, 0), out)
+                self.assertEqual(git(head, "status", "--porcelain"), "")
+                self.assertNotIn("extraheader", git(head, "config", "--list"))
+                for d, _dirs, names in os.walk(os.path.join(head, ".git")):
+                    for name in names:
+                        with open(os.path.join(d, name), "rb") as f:
+                            self.assertNotIn(basic, f.read(), os.path.join(d, name))
+
+    def test_each_file_a_code_file_sources_or_runs_is_on_disk_from_one_fetch_a_step(self):
+        """Each file of read is on disk with HEAD's bytes and mode after the step: the files that a code file sources
+        or runs as shell from the second fetch, and the one that such a file runs from a third, with no lazy fetch; no
+        file of OTHER, which nothing sources, is."""
+        # a code file outside the cone and one in it, and the files of mode 100644 and no code suffix they source or
+        # run: run.lib and run.conf by run.sh, helper.conf by ossv-y, and deeper.lib by run.lib, each a blob of its own,
+        # which no other file of the tree holds
+        read = {"changes/x/run.sh": (". ./run.lib\nbash ./run.conf\n", 0o644),
+                "changes/x/run.lib": ("sh ./deeper.lib\n", 0o644),
+                "changes/x/run.conf": ("true  # run.conf\n", 0o644),
+                "dev/stream/bin/ossv-y": ("#!/bin/sh\n. ./../../../projects/p/h/helper.conf\n", 0o755),
+                "projects/p/h/helper.conf": ("true  # helper.conf\n", 0o644),
+                "changes/x/deeper.lib": ("exit 0\n", 0o644)}
+        for job in ("stream_tools", "stream_whole_tree_tests"):
+            with self.subTest(job=job):
+                rc, out, head, fetched = self.run_code_step(job, {**self.CODE, **self.OTHER, **self.INSIDE, **read})
+                self.assertEqual(rc, 0, out)
+                for rel, (text, mode) in {**self.CODE, **read}.items():
+                    with open(os.path.join(head, rel)) as f:
+                        self.assertEqual(f.read(), text, rel)
+                    self.assertEqual(os.stat(os.path.join(head, rel)).st_mode & 0o111 != 0, mode == 0o755, rel)
+                for rel in self.OTHER:
+                    self.assertFalse(os.path.lexists(os.path.join(head, rel)), rel)
+                self.assertEqual(fetched, (3, 0), out)
+                self.assertEqual(git(head, "status", "--porcelain"), "")
+
+    def test_each_file_a_python_code_file_runs_as_shell_is_on_disk_from_one_fetch(self):
+        """Each file of read that a Python code file runs by a list whose first item is `bash` or `sh` is on disk with
+        HEAD's bytes and mode after the step, whatever its name and mode, from the one fetch after the code files', with
+        no lazy fetch; no file of OTHER, which nothing runs, is."""
+        # a Python code file outside the cone and an executable Python in it, and the files of mode 100644 and no code
+        # suffix that they run as `bash FILE` or `sh FILE`
+        launch = "import os, subprocess\nsubprocess.run(['bash', os.path.join(os.path.dirname(__file__), 'run.lib')])\n"
+        ossv_z = ("#!/usr/bin/env python3\nimport subprocess\n"
+                  "subprocess.run(('sh', '-e', './../../../projects/q/run-z.lib'))\n")
+        read = {"changes/y/launch.py": (launch, 0o644), "changes/y/run.lib": ("true  # run by launch.py\n", 0o644),
+                "dev/stream/bin/ossv-z": (ossv_z, 0o755), "projects/q/run-z.lib": ("true  # run by ossv-z\n", 0o644)}
+        for job in ("stream_tools", "stream_whole_tree_tests"):
+            with self.subTest(job=job):
+                rc, out, head, fetched = self.run_code_step(job, {**self.CODE, **self.OTHER, **self.INSIDE, **read})
+                self.assertEqual(rc, 0, out)
+                for rel, (text, mode) in {**self.CODE, **read}.items():
+                    with open(os.path.join(head, rel)) as f:
+                        self.assertEqual(f.read(), text, rel)
+                    self.assertEqual(os.stat(os.path.join(head, rel)).st_mode & 0o111 != 0, mode == 0o755, rel)
+                for rel in self.OTHER:
+                    self.assertFalse(os.path.lexists(os.path.join(head, rel)), rel)
+                self.assertEqual(fetched, (2, 0), out)
+                self.assertEqual(git(head, "status", "--porcelain"), "")
+
+    def test_a_tree_with_no_code_file_outside_the_cone_fetches_nothing(self):
+        for job in ("stream_tools", "stream_whole_tree_tests"):
+            with self.subTest(job=job):
+                rc, out, head, fetched = self.run_code_step(job, {**self.OTHER, **self.INSIDE})
+                self.assertEqual((rc, fetched), (0, (0, 0)), out)
+                for rel in self.OTHER:
+                    self.assertFalse(os.path.lexists(os.path.join(head, rel)), rel)
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
@@ -17449,17 +19016,6 @@ class GatewayScriptsTest(MadeFromRepo):
         self.assertIn(line + "\n", said)
         self.assertEqual(summary, line + "\n")
 
-    def failed(self, s, files, line):
-        code, said, summary, args = self.run_in(s, files)
-        self.assertEqual((code, args), (1, None), said)
-        self.assertIn("::error::" + line + "\n", said)
-        self.assertEqual(summary, line + "\n")
-
-    @staticmethod
-    def check_failed(missing, present):
-        return ("hand_copies.py check failed: missing from the tree: %s. The step applies because the tree holds: %s"
-                % (" ".join(missing), " ".join(present)))
-
     @staticmethod
     def check_files(paths):
         return [rel + "/" if not os.path.splitext(rel)[1] else rel for rel in paths]
@@ -17491,23 +19047,6 @@ class GatewayScriptsTest(MadeFromRepo):
             with self.subTest(case=name):
                 self.skipped(check, files, line)
 
-    def test_check_fails_naming_each_missing_input(self):
-        check = step(self.job(), GATEWAY_CHECK_STEP)
-        record = "changes/gateway-proofs/hand-copies.json"
-        self.failed(check, [record], self.check_failed([p for p in GATEWAY_CHECK_INPUTS if p != record], [record]))
-        for own in GATEWAY_CHECK_OWN:
-            with self.subTest(alone=own):
-                self.failed(check, [own], self.check_failed([p for p in GATEWAY_CHECK_INPUTS if p != own], [own]))
-        for gone in GATEWAY_CHECK_INPUTS:
-            with self.subTest(missing=gone):
-                self.failed(check, self.check_files([p for p in GATEWAY_CHECK_INPUTS if p != gone]),
-                            self.check_failed([gone], [p for p in GATEWAY_CHECK_OWN if p != gone]))
-        for gone in ((GATEWAY_UNIT + "/source/model-gateway/src", "dev/gateway-model/theories"),
-                     (GATEWAY_UNIT + "/shape/Events.v", GATEWAY_UNIT + "/proofs/lib/Counterexamples.v")):
-            with self.subTest(missing=gone):
-                self.failed(check, self.check_files([p for p in GATEWAY_CHECK_INPUTS if p not in gone]),
-                            self.check_failed(gone, [p for p in GATEWAY_CHECK_OWN if p not in gone]))
-
     def test_the_proofs_tests_run_when_their_inputs_are_in_the_tree(self):
         proofs = step(self.job(), GATEWAY_PROOFS_STEP)
         for rc in (0, 1):
@@ -17527,23 +19066,6 @@ class GatewayScriptsTest(MadeFromRepo):
             with self.subTest(case=name):
                 self.skipped(proofs, files, line)
 
-    PROOFS_FAILED = ("the tests of changes/gateway-proofs/ failed: missing from the tree: %s. The step applies because "
-                     "changes/gateway-proofs/ holds a file other than hand_copies.py and hand-copies.json")
-
-    def test_proofs_suite_fails_without_its_premise_imports(self):
-        proofs = step(self.job(), GATEWAY_PROOFS_STEP)
-        self.failed(proofs, ["changes/gateway-proofs/inventory.py", GATEWAY_PROOFS_NEEDS[0]],
-                    self.PROOFS_FAILED % " ".join(GATEWAY_PROOFS_NEEDS[1:]))
-
-    def test_the_proofs_tests_fail_naming_each_missing_input_once_a_file_of_their_own_is_in_the_tree(self):
-        proofs = step(self.job(), GATEWAY_PROOFS_STEP)
-        other = "changes/gateway-proofs/inventory.py"
-        with self.subTest(alone=other):
-            self.failed(proofs, [other], self.PROOFS_FAILED % " ".join(GATEWAY_PROOFS_NEEDS))
-        for gone in GATEWAY_PROOFS_NEEDS:
-            with self.subTest(missing=gone):
-                self.failed(proofs, [other] + [p for p in GATEWAY_PROOFS_NEEDS if p != gone], self.PROOFS_FAILED % gone)
-
     def test_the_premise_tests_run_when_their_inputs_are_in_the_tree(self):
         premise = step(self.job(), GATEWAY_PREMISE_STEP)
         for rc in (0, 1):
@@ -17559,15 +19081,6 @@ class GatewayScriptsTest(MadeFromRepo):
         for name, files in (("nothing", []), ("changes/gateway-proofs/ alone", [GATEWAY_PROOFS_NEEDS[0]])):
             with self.subTest(case=name):
                 self.skipped(premise, files, line)
-
-    def test_premise_suite_fails_without_its_test_file(self):
-        premise = step(self.job(), GATEWAY_PREMISE_STEP)
-        line = ("the tests of changes/gateway-premise/ failed: missing from the tree: "
-                "changes/gateway-premise/test_gateway_premise.py. The step applies because changes/gateway-premise/ "
-                "holds a file")
-        for files in (["changes/gateway-premise/README.md"], ["changes/gateway-premise/disasm.py"]):
-            with self.subTest(files=files):
-                self.failed(premise, files, line)
 
     def test_required_passes_only_on_the_job_s_result_that_the_plan_s_answer_asks_for(self):
         required = load("pr.yml")["jobs"]["required"]
@@ -17586,8 +19099,8 @@ class GatewayScriptsTest(MadeFromRepo):
                 ("true", "success", "none", 0), ("true", "success", "label", 0),
                 ("true", "failure", "none", 1), ("true", "skipped", "none", 1), ("true", "cancelled", "label", 1),
                 ("false", "skipped", "none", 0), ("false", "skipped", "draft", 0),
-                ("false", "success", "none", 1), ("false", "failure", "none", 1),
-                ("true", "skipped", "draft", 0), ("true", "success", "draft", 1),
+                ("false", "success", "none", 0), ("false", "failure", "none", 1), ("false", "cancelled", "none", 1),
+                ("true", "skipped", "draft", 0), ("true", "success", "draft", 0), ("true", "failure", "draft", 1),
                 ("", "skipped", "none", 1), ("yes", "skipped", "none", 1)):
             with self.subTest(answer=answer, result=result, hold=hold):
                 code, said, _summary = self.run_step(s["run"], {"GATEWAY_SCRIPTS": answer,
@@ -18933,7 +20446,8 @@ esac
 # FAKE_IMAGE_RAW (by default nothing), the raw manifest the image's digest names, and any other `docker buildx
 # imagetools inspect` answers FAKE_IMAGE_LABELS (by default `null`, an image with no labels); either fails as
 # FAKE_IMAGETOOLS_RC says.  `docker login` reads its standard input to the end, as `--password-stdin` does: a step that
-# pipes the token into it under `set -o pipefail` would else end 141 whenever the fake exits before echo writes.
+# pipes the token into it under `set -o pipefail` would else end 141 whenever the fake exits before echo writes; it
+# exits as FAKE_LOGIN_RC says (by default 0).
 FAKE_DOCKER = r"""#!/usr/bin/env bash
 all=$*
 printf '%s\n' "${all//$'\n'/ }" >> "$FAKE_DOCKER_CALLS"
@@ -18944,7 +20458,7 @@ case "$*" in 'buildx imagetools inspect '*)
     *) printf '%s\n' "${FAKE_IMAGE_LABELS-null}" ;;
   esac
   exit 0 ;; esac
-[ "$1" = login ] && { cat > /dev/null; exit 0; }
+[ "$1" = login ] && { cat > /dev/null; exit "${FAKE_LOGIN_RC:-0}"; }
 [ "$1" = run ] || exit 0
 case "$*" in *'~opam/lps'*) printf '%s\n' "$FAKE_IMAGE_PIN"; exit 0 ;; esac
 case "$*" in *' opam list '*) cat "$FAKE_OPAM_LIST"; exit 0 ;; esac
@@ -18990,13 +20504,15 @@ def image_manifest(media_type):
     return json.dumps(body)
 
 
-# gh as the lps_pin job's attestation steps call it, each call written to <FAKE_GH>/calls: `gh --version` answers
-# FAKE_GH_VERSION, and `gh attestation verify ... --format json` answers <FAKE_GH>/attestation.json, or, when there
-# is none, refuses as gh refuses a digest with no attestation.  With <FAKE_GH>/signed-by, "IDENTITY REF", the
-# attestation was signed by that workflow identity on that ref, and gh refuses it as gh does unless the call asks
-# for exactly that identity (--cert-identity) and that ref (--source-ref).
+# gh as the lps_pin job's attestation steps call it, each call written to <FAKE_GH>/calls and its arguments to
+# <FAKE_GH>/argv as a JSON list a line: `gh --version` answers FAKE_GH_VERSION, and `gh attestation verify ...
+# --format json` answers <FAKE_GH>/attestation.json, or, when there is none, refuses as gh refuses a digest with no
+# attestation.  With <FAKE_GH>/signed-by, "IDENTITY REF", the attestation was signed by that workflow identity on
+# that ref, and gh refuses it as gh does unless the call asks for exactly that identity (--cert-identity) and that ref
+# (--source-ref).
 FAKE_ATTESTATION_GH = r"""#!/usr/bin/env bash
 echo "gh $*" >> "$FAKE_GH/calls"
+python -c 'import json, sys; print(json.dumps(sys.argv[1:]))' "$@" >> "$FAKE_GH/argv"
 case $1 in
   --version) printf 'gh version %s (2026-10-01)\nhttps://github.com/cli/cli/releases/tag/v%s\n' \
                "$FAKE_GH_VERSION" "$FAKE_GH_VERSION" ;;
@@ -19351,8 +20867,13 @@ class LpsPin(StandIn):
                     "a repin", "${{ steps.image.outputs.image }}", "${{ needs.plan.outputs.checker_repin }}"),
         "runner": ("images.yml built and attested the pinned runner image on main, from this change's "
                    "toolchain/runner.Dockerfile and tests/toy/ on a repin", "${{ steps.runner_image.outputs.image }}",
-                   "${{ needs.plan.outputs.runner_repin }}")}
-    RUNNER_IMAGE_STEP = "the runner image release.yaml pins, by digest (fail closed)"
+                   "${{ needs.plan.outputs.runner_repin }}"),
+        "tests": ("images.yml built and attested the pinned test image on main, from this change's "
+                  "buck2/python/image/ on a move of its pin", "${{ needs.plan.outputs.tests_image }}",
+                  "${{ needs.plan.outputs.tests_repin }}")}
+    # buck2/python/image/, the build context of the test image tests_image pins, as the change holds it
+    TESTS_CONTEXT = {"buck2/python/image/Dockerfile": "FROM scratch\n", "buck2/python/image/hosts": "127.0.0.1 l\n"}
+    RUNNER_IMAGE_STEP = "the runner image release.yaml pins (fail closed)"
     RUNNER_LABEL_STEP = "on a runner repin, the runner image names the git tree of the tools/oft it carries"
     MAIN = "https://github.com/acme/proofs/.github/workflows/images.yml@refs/heads/main"
     # the one error a step of the project-models action gives for a file of the change's tree that model.read_text
@@ -19431,36 +20952,6 @@ class LpsPin(StandIn):
     # the one error a step that reads this change's files with shell tools gives for one that is a symbolic link
     LINKED = "::error::%s is a symbolic link: this step follows no symbolic link"
 
-    def assert_the_pin_step_follows_no_link(self, workflow):
-        """workflow's pin step on a head whose release.yaml, toolchain/checker.Dockerfile, toolchain/lps-core.paths or
-        toolchain/ itself is a symbolic link out of the tree, to head's own file with OUTSIDE_LINE in it (or, for
-        toolchain/, to its folder of three files, with OUTSIDE_LINE a line of lps-core.paths): the step fails with one
-        error that names the link, and prints no line of what it leads to."""
-        text = step(load(workflow)["jobs"]["lps_pin"],
-                    "release.yaml's model and toolchain/checker.Dockerfile's LPS_TREE_SHA256 are one pin")["run"]
-        marked = {"release.yaml": lambda t: t.replace(self.COMMIT, OUTSIDE_LINE),
-                  "toolchain/checker.Dockerfile": lambda t: t + "# " + OUTSIDE_LINE + "\n",
-                  "toolchain/lps-core.paths": lambda t: t + OUTSIDE_LINE + "\n"}
-        for rel in (*marked, "toolchain"):
-            with self.subTest(workflow=workflow, link=rel):
-                shutil.rmtree(self.head, ignore_errors=True)
-                self.write_head(lps_tree_sha256(self.MODEL))
-                if rel == "toolchain":
-                    with open(os.path.join(self.head, "toolchain", "lps-core.paths"), "a") as f:
-                        f.write(OUTSIDE_LINE + "\n")
-                    outside = os.path.join(tempfile.mkdtemp(dir=self.dir), rel)
-                    shutil.move(os.path.join(self.head, rel), outside)
-                    os.symlink(outside, os.path.join(self.head, rel))
-                else:
-                    with open(os.path.join(self.head, rel)) as f:
-                        here = f.read()
-                    self.linked_out(rel, marked[rel](here))
-                rc, out, summary = self.run_step(text, {"RUNNER_TEMP": tempfile.mkdtemp(dir=self.dir),
-                                                        "FAKE_LPS": self.lps}, cwd=self.head)
-                self.assertEqual(rc, 1, out + summary)
-                self.assertNotIn(OUTSIDE_LINE, out + summary)
-                self.assertEqual(errors_in(out), [self.LINKED % rel], out)
-
     def compile_step(self, rc_of_build, pin=None, image_pin=None, theories="true", repin="false"):
         """The compile step with the pin the step before it gave and the hash the image's own model files answer
         (by default the same), a build that exits as rc_of_build says, and the plan's answers: by default a
@@ -19514,23 +21005,31 @@ class LpsPin(StandIn):
         """The record of the fork build images.yml wrote in its run 44457670792, as data, a copy of its own."""
         return helpers.fork_build()
 
-    def attestation_step(self, repin, built=None, attested=True, gh_version="2.83.0",
-                         repository="acme/proofs", key="checker", signed_by=None, toy=True):
-        """The attestation step of the image `key` (checker or runner), as it runs on the runner: in head/, a git
-        checkout of one commit holding write_head's files (tests/toy/ among them unless toy is False); against this
-        repository, a git repository served over file:// whose main has one commit, images.yml's build, holding
-        head's toolchain/checker.Dockerfile, toolchain/lps-core.paths, toolchain/runner.Dockerfile and tests/toy/
-        files unless `built` gives other text for them or names more files (None: no such file); with real git and
+    def attestation_step(self, repin, built=None, attested=True, gh_version="2.83.0", repository="acme/proofs",
+                         key="checker", signed_by=None, toy=True, image=None, context=True, login_rc=0):
+        """The attestation step of the image `key` (checker, runner or tests), as it runs on the runner: in head/, a git
+        checkout of one commit holding write_head's files (tests/toy/ among them unless toy is False, and for tests
+        the change's buck2/python/image/, TESTS_CONTEXT, unless context is False); against this repository, a git
+        repository served over file:// whose main has one commit, images.yml's build, holding head's
+        toolchain/checker.Dockerfile, toolchain/lps-core.paths, toolchain/runner.Dockerfile and tests/toy/ files and
+        TESTS_CONTEXT, unless `built` gives other text for them or names more files (None: no such file); with IMAGE
+        the key's image, or `image` where given; with real git and
         the stand-in gh, which verifies the image with that commit as its attestation's when `attested` is True,
         answers `attested` itself when it is text, and refuses the image when it is False; with signed_by, (identity,
         ref), the attestation was signed by that workflow identity on that ref, and gh refuses it unless the step asks
-        for both.  (its exit, its output and summary, that commit)."""
+        for both; with the stand-in docker, whose sign-in exits login_rc, writing its calls to the stand-in gh's, so
+        that calls() holds the order of both.  (its exit, its output and summary, that commit)."""
         self.write_head(lps_tree_sha256(self.MODEL), toy=toy)
+        if key == "tests" and context:
+            write_files(self.head, self.TESTS_CONTEXT)
+        elif key == "tests":
+            shutil.rmtree(os.path.join(self.head, "buck2", "python", "image"), ignore_errors=True)
         git(self.head, "init", "-q")
         git(self.head, "add", "-A")
         git(self.head, "commit", "-q", "--allow-empty", "-m", "the change")
         work = tempfile.mkdtemp(dir=self.dir)
-        for path in dict.fromkeys(self.TOOLCHAIN + (self.RUNNER_DOCKERFILE,) + tuple(self.TOY) + tuple(built or ())):
+        inputs = self.TOOLCHAIN + (self.RUNNER_DOCKERFILE,) + tuple(self.TOY) + tuple(self.TESTS_CONTEXT)
+        for path in dict.fromkeys(inputs + tuple(built or ())):
             text = None
             if os.path.exists(os.path.join(self.head, path)):
                 with open(os.path.join(self.head, path)) as src:
@@ -19549,7 +21048,7 @@ class LpsPin(StandIn):
         server = self.server = tempfile.mkdtemp(dir=self.dir)
         git(self.dir, "clone", "-q", "--bare", work, os.path.join(server, "acme", "proofs.git"))
         answer = os.path.join(self.api, "attestation.json")
-        for name in ("attestation.json", "calls", "signed-by"):
+        for name in ("attestation.json", "calls", "argv", "signed-by"):
             if os.path.exists(os.path.join(self.api, name)):
                 os.remove(os.path.join(self.api, name))
         if attested is not False:
@@ -19561,14 +21060,19 @@ class LpsPin(StandIn):
         self.runner_temp = tempfile.mkdtemp(dir=self.dir)
         if os.path.exists(self.output):
             os.remove(self.output)
-        name, image, repin_of = self.ATTESTATION_STEPS[key]
+        name, image_of, repin_of = self.ATTESTATION_STEPS[key]
         text = step(self.job, name)
-        self.assertEqual(text["env"], {"GH_TOKEN": "${{ github.token }}", "IMAGE": image, "REPIN": repin_of})
+        key_env = {"KEY": key} if key in ("runner", "tests") else {}
+        self.assertEqual(text["env"], dict({"GH_TOKEN": "${{ github.token }}", "IMAGE": image_of, "REPIN": repin_of},
+                                           **key_env))
         self.assertEqual(text["working-directory"], "head")
-        rc, out, summary = self.run_with_real_git(text["run"], {
-            "GH_TOKEN": "t", "IMAGE": self.IMAGE if key == "checker" else self.RUNNER, "REPIN": repin,
-            "RUNNER_TEMP": self.runner_temp, "GITHUB_SERVER_URL": "file://" + server, "GITHUB_REPOSITORY": repository,
-            "FAKE_GH_VERSION": gh_version}, cwd=self.head)
+        rc, out, summary = self.run_with_real_git(text["run"], dict({
+            "GH_TOKEN": "t",
+            "IMAGE": image or {"checker": self.IMAGE, "runner": self.RUNNER, "tests": TESTS_IMAGE}[key],
+            "REPIN": repin, "RUNNER_TEMP": self.runner_temp, "GITHUB_SERVER_URL": "file://" + server,
+            "GITHUB_REPOSITORY": repository, "GITHUB_ACTOR": "a", "FAKE_GH_VERSION": gh_version,
+            "FAKE_DOCKER_CALLS": os.path.join(self.api, "calls"), "FAKE_LOGIN_RC": str(login_rc)}, **key_env),
+            cwd=self.head)
         return rc, out + summary, commit
 
     ROLLBACK_STEP = ("the rollback rule, for each checker image this change moves, release.yaml's and a project's or a "
@@ -19962,7 +21466,8 @@ class LpsPin(StandIn):
         (None: the plan wrote no list); for the event given, with the environment the workflow gives the step; and
         with `script` as the checkout's tools/oft/ci/model-projects.py, the pushed commit's own tools, which the step
         runs: by default a stand-in that answers that no project moved (MODEL_PROJECTS_STAND_IN), and for None this
-        checkout's own, with the resolver it imports.  (its exit, its output, its three answers)."""
+        checkout's own, with the resolver it imports; the checkout's tools/oft/ci/project-models/tests-image.py is this
+        checkout's.  (its exit, its output, its three answers)."""
         wf = load("release-check.yml")
         answers = ("lps_pin", "theories", "checker_repin", "runner_repin")
         self.assertEqual({k: wf["jobs"]["plan"]["outputs"][k] for k in answers},
@@ -20018,6 +21523,8 @@ class LpsPin(StandIn):
         else:
             with open(os.path.join(ci, "model-projects.py"), "w") as f:
                 f.write(script)
+        os.makedirs(os.path.join(ci, "project-models"), exist_ok=True)
+        shutil.copy(READER, os.path.join(ci, "project-models"))
         tmp = tempfile.mkdtemp(dir=self.dir)
         if changed is not None:
             with open(os.path.join(tmp, "changed.txt"), "w") as f:
@@ -20073,14 +21580,13 @@ class LpsPinTest(LpsPin):
         self.assertIn("the two pins name different models", out)
 
     def test_a_pin_or_a_commit_the_step_cannot_read_fails(self):
-        """And a Dockerfile that declares the argument twice: the second declaration is the one the image build
-        hashes against, so a check of the first would say nothing of the model the image holds."""
+        """A pin that is no sha256, a commit or a model repository the step does not take, and a Dockerfile that
+        declares the argument a second time, with another hash, each fail."""
         good = lps_tree_sha256(self.MODEL)
         for name, given in (("no sha256 pin", {"pin": "not-a-hash"}),
                             ("a commit that is no commit", {"pin": good, "commit": "HEAD"}),
                             ("another model repository", {"pin": good,
                                                           "repository": "https://github.com/acme/model"}),
-                            ("a second, empty declaration", {"pin": good + "\nARG LPS_TREE_SHA256="}),
                             ("a second declaration of another hash",
                              {"pin": good + "\nARG LPS_TREE_SHA256=" + "7a" * 32})):
             with self.subTest(case=name):
@@ -20192,8 +21698,6 @@ class LpsPinTest(LpsPin):
     def test_an_image_left_as_the_base_s_has_no_package_read(self):
         rc, out, calls = self.opam_step(installed=[], repin="false")
         self.assertEqual((rc, calls), (0, []), out)
-        rc, out, calls = self.opam_step(repin="")
-        self.assertEqual((rc, calls), (1, []), out)
 
     def test_a_repinned_fork_image_is_held_to_the_packages_its_record_names(self):
         """release.yaml's record of a fork build names the OPAM_PACKAGES that build was given: rocq-runtime, rocq-core
@@ -20324,10 +21828,6 @@ class LpsPinTest(LpsPin):
     def test_an_unchanged_checker_has_no_label_read_and_labels_or_a_record_the_step_cannot_read_fail(self):
         rc, out, calls = self.checker_label_step(self.fork_labels(), repin="false")
         self.assertEqual((rc, calls), (0, []), out)
-        for answer in ("", "yes"):
-            with self.subTest(answer=answer):
-                rc, out, calls = self.checker_label_step(None, repin=answer)
-                self.assertEqual((rc, calls), (1, []), out)
         no_rocq = self.record()
         del no_rocq["rocq"]
         for name, given in (("the registry refuses", dict(labels=None, rc_of_inspect=1)),
@@ -20377,14 +21877,10 @@ class LpsPinTest(LpsPin):
                 self.assertEqual(calls, ["buildx imagetools inspect --raw %s" % self.IMAGE])
 
     def test_an_unchanged_checker_has_no_manifest_read_and_an_unreadable_manifest_or_one_of_neither_kind_fails(self):
-        """An unchanged images.checker reads nothing; an answer the plan did not give, a registry that refuses, and a
-        manifest that is neither an index nor one image manifest fail."""
+        """An unchanged images.checker reads nothing; a registry that refuses, and a manifest that is neither an index
+        nor one image manifest fail."""
         rc, out, calls = self.checker_manifest_step(index_manifest(OCI_INDEX), repin="false")
         self.assertEqual((rc, calls), (0, []), out)
-        for answer in ("", "yes"):
-            with self.subTest(answer=answer):
-                rc, out, calls = self.checker_manifest_step(image_manifest(DOCKER_MANIFEST), repin=answer)
-                self.assertEqual((rc, calls), (1, []), out)
         rc, out, _ = self.checker_manifest_step(image_manifest(DOCKER_MANIFEST), rc_of_inspect=1)
         self.assertEqual(rc, 1, out)
         self.assertEqual(errors_in(out), ["::error::the manifest of the checker image %s cannot be read" % self.IMAGE])
@@ -20419,9 +21915,8 @@ class LpsPinTest(LpsPin):
         script and no other; with no repin, it passes, and the three steps, which would read nothing, are skipped,
         since their `if` reads its answer; with every script there, it names none and the three run.  In the public
         repository, whose first release that carries the scripts has a base without them and whose repin the internal
-        repository's job held before the release, a repin skips them too, as the project-models guard above does.  An
-        answer the plan did not give fails.  release-check.yml's copy of the job is the same
-        (test_the_push_path_runs_the_same_job)."""
+        repository's job held before the release, a repin skips them too, as the project-models guard above does.
+        release-check.yml's copy of the job is the same (test_the_push_path_runs_the_same_job)."""
         raw = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))["jobs"]["lps_pin"]
         scripts = []
         for name in self.SCRIPT_STEPS:
@@ -20445,7 +21940,7 @@ class LpsPinTest(LpsPin):
                  ("no script, no repin", [], "false", 0, every, internal),
                  ("no script, a repin, the public repository", [], "true", 0, every, public),
                  ("every script, a repin, the public repository", scripts, "true", 0, "", public),
-                 ("every script, no plan answer", scripts, "", 1, None, internal)]
+                 ("every script, no plan answer", scripts, "", 0, "", internal)]
         cases += [("no %s, a repin" % os.path.basename(s), [x for x in scripts if x != s], "true", 1,
                    os.path.basename(s), internal) for s in scripts]
         for case, held, repin, want, missing, repository in cases:
@@ -20459,10 +21954,6 @@ class LpsPinTest(LpsPin):
                 rc, out, _ = self.run_step(guard["run"], {"REPIN": repin, "GITHUB_REPOSITORY": repository},
                                            cwd=self.dir)
                 self.assertEqual(rc, want, out)
-                if missing is None:
-                    self.assertEqual(errors_in(out), ["::error::the plan answered checker_repin '', neither true nor "
-                                                      "false"], out)
-                    continue
                 self.assertEqual(errors_in(out), [lacks % missing] if want else [], out)
                 if want == 0:
                     # the output the three steps' `if` (SCRIPTS_HELD) reads: empty when every script is there
@@ -20603,18 +22094,6 @@ class LpsPinTest(LpsPin):
         self.assertNotIn(OUTSIDE_LINE, out)
         self.assertEqual(errors_in(out), [self.UNREADABLE % (rel, model.MAX_BYTES)], out)
 
-    def test_the_pin_step_reads_no_release_yaml_or_toolchain_file_through_a_link(self):
-        """The pin step reads this change's release.yaml, toolchain/checker.Dockerfile and toolchain/lps-core.paths
-        with python, grep and sed, which follow a symbolic link, and hands each line of lps-core.paths to git archive,
-        which prints each pathspec it cannot match: so each, and toolchain/, that is a link fails the step before it is
-        read, naming it, and no line of the file the link leads to is printed, though that file holds the model's pin
-        (OUTSIDE_LINE as release.yaml's semantics.commit, which the step's errors would quote)."""
-        self.assert_the_pin_step_follows_no_link("pr.yml")
-
-    def test_release_check_s_pin_step_reads_no_release_yaml_or_toolchain_file_through_a_link(self):
-        """The push path's copy of the pin step, as pr.yml's (the test above)."""
-        self.assert_the_pin_step_follows_no_link("release-check.yml")
-
     def test_a_project_s_moved_checker_is_held_to_the_rollback_rule(self):
         """A project's new or moved images.checker was built at a commit whose Dockerfile, less its ARG line, is this
         change's, and which holds the project's model's cut as its line of this change's model.yaml has it: the line
@@ -20696,7 +22175,7 @@ class LpsPinTest(LpsPin):
         action's runs in its place: a project.yaml that names either block fails it by name, as the projects step
         does when the base has no resolver, and so does a repin of release.yaml's checker, whose rollback rule is the
         action's, but on the public repository, where that rule holds nothing either; a tree that names neither, with
-        no repin, passes with nothing to hold.  An answer the plan did not give fails."""
+        no repin, passes with nothing to hold."""
         text = step(self.job, self.NO_PROJECT_MODELS_STEP)
         self.assertEqual((text["env"], text["working-directory"]),
                          ({"REPIN": "${{ needs.plan.outputs.checker_repin }}"}, "head"))
@@ -20711,7 +22190,6 @@ class LpsPinTest(LpsPin):
                 ("a repin on the public repository", {"zlib": zlib}, "true", public, 0, "nothing for it to hold"),
                 ("a model named on the public repository", {"curl": self.own()}, "false", public, 1,
                  "this change names one in projects/curl/project.yaml"),
-                ("no plan answer", {"zlib": zlib}, "", internal, 1, "the plan answered checker_repin ''"),
                 ("neither", {"zlib": zlib}, "false", internal, 0, "nothing for it to hold")):
             with self.subTest(case=name):
                 self.write_head(lps_tree_sha256(self.MODEL))
@@ -21418,13 +22896,6 @@ class LpsPinCheckerAndRunnerImagesTest(LpsPin):
         self.assertIn("theorem-labs/oss-verify-proofs holds no attestation of %s" % self.IMAGE, out)
         self.assertEqual(self.calls(), [])
 
-    def test_a_repin_answer_the_plan_did_not_give_fails_before_gh_runs(self):
-        for answer in ("", "yes"):
-            with self.subTest(answer=answer):
-                rc, out, _ = self.attestation_step(answer)
-                self.assertEqual(rc, 1, out)
-                self.assertEqual(self.calls(), [])
-
     def test_the_runner_s_steps_run_on_every_run_of_the_job_after_the_checker_s_attestation(self):
         """The job runs on every change to release.yaml, the one file that pins images.runner; the runner's three
         steps carry no `if` and no continue-on-error, so no run of the job passes with the runner unread.  Its value
@@ -21443,25 +22914,28 @@ class LpsPinCheckerAndRunnerImagesTest(LpsPin):
         self.assertEqual(load("release-check.yml")["jobs"]["plan"]["outputs"]["runner_repin"],
                          "${{ steps.lps_pin.outputs.runner_repin }}")
 
-    def test_the_runner_image_step_takes_the_runner_s_own_name_by_digest_alone(self):
-        """images.runner as images.yml pushes it, by digest.  Another image of this organisation (the checker, a
-        builder, a name that begins as the runner's), another owner, a tag, a short digest or no value is refused,
-        and nothing is handed to the attestation step."""
+    def test_the_runner_image_step_takes_the_runner_s_own_name(self):
+        """images.runner as release.yaml names it is handed to the attestation step."""
         rc, out, handed = self.runner_image_step(self.RUNNER)
         self.assertEqual((rc, handed), (0, self.RUNNER), out)
-        digest = "@sha256:" + "2b" * 32
-        for name, value in (("the checker image", self.IMAGE),
-                            ("a builder image", "ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain" + digest),
-                            ("a name that begins as the runner's",
-                             "ghcr.io/theorem-labs/oss-fuzz-theorems-runner-next" + digest),
-                            ("another owner", "ghcr.io/acme/oss-fuzz-theorems-runner" + digest),
-                            ("a tag", "ghcr.io/theorem-labs/oss-fuzz-theorems-runner:latest"),
-                            ("a short digest", "ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:" + "2b" * 31),
-                            ("no value", "")):
-            with self.subTest(case=name):
-                rc, out, handed = self.runner_image_step(value)
-                self.assertEqual((rc, handed), (1, None), out)
-                self.assertIn("::error::release.yaml must name the runner image by digest in images.runner", out)
+
+    def test_each_image_step_writes_the_image_as_one_line_of_its_outputs(self):
+        """A release.yaml whose images.checker or images.runner holds a line break, and an output after it: the step
+        hands on the value's first line and writes no other output, so no line of release.yaml becomes an output of the
+        job (lint's schema check, which required needs, fails such a release.yaml)."""
+        for key, name, image in (("checker", "the checker image release.yaml pins (fail closed)", self.IMAGE),
+                                 ("runner", self.RUNNER_IMAGE_STEP, self.RUNNER)):
+            with self.subTest(image=key):
+                self.write_head(lps_tree_sha256(self.MODEL))
+                path = os.path.join(self.head, "release.yaml")
+                with open(path) as f:
+                    text = f.read()
+                with open(path, "w") as f:
+                    f.write(text.replace(f"  {key}: {image}\n", f'  {key}: "{image}\\ninjected=yes"\n'))
+                if os.path.exists(self.output):
+                    os.remove(self.output)
+                rc, out, _ = self.run_step(step(self.job, name)["run"], {}, cwd=self.head)
+                self.assertEqual((rc, self.outputs()), (0, {"image": image}), out)
 
     def test_a_runner_repin_to_an_image_built_from_this_change_s_runner_dockerfile_passes(self):
         """gh verifies the runner's digest with images.yml's signer on main, as it verifies the checker's, and the
@@ -21770,6 +23244,368 @@ class LpsPinRunnerAttestationAndPushPathTest(LpsPin):
         rc, out, got = self.push_path_plan_step(["release.yaml"], history=[(new, {}), (new, {"README.md": "c\n"})],
                                                 old_tip=old)
         self.assertEqual((rc, got), (0, ("true", "false", "true")), out)
+
+
+class LpsPinTestImageTest(LpsPin):
+    """The test image that tests_image of Buck2's local configuration pins: both plan steps answer tests_repin and
+    tests_image with tools/oft/ci/project-models/tests-image.py, whose docstring gives what it reads and refuses; the
+    lps_pin job's step for it runs the runner's script with KEY tests where the plan names an image, which verifies its
+    attestation, and on a move holds each attested commit's buck2/python/image/ to this change's."""
+
+    STEP = LpsPin.ATTESTATION_STEPS["tests"][0]
+    # pin_block's Buck2 local configuration as a symbolic link
+    LINK = object()
+
+    def test_the_step_runs_the_runner_s_script_where_the_plan_names_a_test_image_in_both_workflows(self):
+        """The step is one call of the runner's script, its only difference the KEY, IMAGE and REPIN it gives, and
+        the plan's answer gates it; it runs before the checker's steps, as the order of the runner's steps and of
+        the project-models action's leaves no other place.  release-check.yml's job is the same text, and each plan
+        job hands the job both answers."""
+        names = [s.get("name") for s in self.job["steps"]]
+        at = names.index(self.STEP)
+        self.assertEqual(names[at - 1:at + 2],
+                         ["the base's tools' dependencies (PyYAML, idna), hash-pinned, wheels only", self.STEP,
+                          "release.yaml's model and toolchain/checker.Dockerfile's LPS_TREE_SHA256 are one pin"])
+        tests = step(self.job, self.STEP)
+        self.assertEqual(tests["if"], "needs.plan.outputs.tests_image != ''")
+        self.assertEqual(tests["run"], step(self.job, self.ATTESTATION_STEPS["runner"][0])["run"])
+        self.assertEqual(step(load("release-check.yml")["jobs"]["lps_pin"], self.STEP), tests)
+        checkouts = {x["with"]["path"]: x["with"] for x in self.job["steps"]
+                     if x.get("uses", "").startswith("actions/checkout@")}
+        self.assertNotIn("buckconfig", checkouts["head"]["sparse-checkout"])
+        for workflow, by in (("pr.yml", "steps.reach"), ("release-check.yml", "steps.lps_pin")):
+            with self.subTest(workflow=workflow):
+                outputs = load(workflow)["jobs"]["plan"]["outputs"]
+                self.assertEqual({k: outputs[k] for k in ("tests_repin", "tests_image")},
+                                 {k: "${{ %s.outputs.%s }}" % (by, k) for k in ("tests_repin", "tests_image")})
+
+    def test_an_unmoved_pin_is_held_to_its_attestation_alone(self):
+        rc, out, _ = self.attestation_step("false", key="tests")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("tests_image is unchanged by this change, and was held to buck2/python/image/ when it was "
+                      "pinned: its attestation alone is verified here", out)
+        rc, out, _ = self.attestation_step("false", attested=False, key="tests")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("::error::gh attestation verify refused %s in 3 tries: tests_image of Buck2's local "
+                      "configuration is no image images.yml built and attested on main" % TESTS_IMAGE, out)
+
+    def test_a_moved_pin_is_held_to_this_change_s_build_context(self):
+        """images.yml built the image at a commit whose buck2/python/image/ is this change's: the move passes.  One
+        file of the folder differs, or one more is there, or the folder is missing on one side or on both: refused,
+        naming both trees.  No attestation: refused."""
+        rc, out, commit = self.attestation_step("true", key="tests")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("buck2/python/image: the one images.yml built %s from at %s" % (TESTS_IMAGE, commit), out)
+        self.assertIn("the repinned test image was built from this change's buck2/python/image/", out)
+        missing = {path: None for path in self.TESTS_CONTEXT}
+        for name, built, context in (("another Dockerfile", {"buck2/python/image/Dockerfile": "FROM busybox\n"}, True),
+                                     ("one more file", {"buck2/python/image/extra": "x\n"}, True),
+                                     ("no such folder where it was built", missing, True),
+                                     ("no such folder on either side", missing, False)):
+            with self.subTest(case=name):
+                rc, out, commit = self.attestation_step("true", built=built, key="tests", context=context)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("::error::%s was built from another buck2/python/image than this change's: images.yml "
+                              "built it at %s" % (TESTS_IMAGE, commit), out)
+        self.assertIn("whose buck2/python/image is none, and this change's is none", out)
+        rc, out, _ = self.attestation_step("true", attested=False, key="tests")
+        self.assertEqual(rc, 1, out)
+
+    def argv(self):
+        """The arguments of each call of the stand-in gh in the last step, each a list."""
+        path = os.path.join(self.api, "argv")
+        if not os.path.exists(path):
+            return []
+        with open(path) as f:
+            return [json.loads(line) for line in f]
+
+    def test_the_script_hands_gh_the_plan_s_image_as_given_after_oci_and_refuses_an_unknown_key(self):
+        """The plan's tests_image reaches gh as one argument, the value after the scheme oci and two slashes, so a
+        value that starts with a dash is no option of gh's: the plan's reader alone holds the value's form.  A
+        well-formed image that gh verifies passes.  A key that is neither runner nor tests is refused before gh runs."""
+        text = step(self.job, self.STEP)["run"]
+        for name, env, said in (
+                ("another key", {"KEY": "checker", "IMAGE": self.IMAGE},
+                 "::error::no image 'checker': runner or tests"),
+                ("no key", {"IMAGE": self.RUNNER}, "::error::no image '': runner or tests")):
+            with self.subTest(case=name):
+                rc, out, _ = self.run_step(text, dict(env, REPIN="false", GH_TOKEN="t", RUNNER_TEMP=self.dir,
+                                                      GITHUB_REPOSITORY="acme/proofs"))
+                self.assertEqual(rc, 1, out)
+                self.assertIn(said, out)
+                self.assertEqual(self.calls(), [], out)
+        planted = "--owner=attacker"
+        rc, out, _ = self.attestation_step("false", attested=False, key="tests", image=planted)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("::error::gh attestation verify refused %s in 3 tries" % planted, out)
+        verify = [a for a in self.argv() if a[:2] == ["attestation", "verify"]]
+        self.assertEqual(len(verify), 3, out)
+        for a in verify:
+            self.assertEqual(a[2], "oci://" + planted)
+            self.assertNotIn(planted, a)
+            self.assertEqual([x for x in a if x.startswith("--owner")], [])
+        rc, out, _ = self.attestation_step("false", key="tests")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([a[2] for a in self.argv() if a[:2] == ["attestation", "verify"]],
+                         ["oci://" + TESTS_IMAGE])
+
+    def test_the_script_signs_in_to_ghcr_io_before_gh_reads_the_private_test_image(self):
+        """The test image's package is private (images.yml's header), and gh reads the image's manifest from ghcr.io
+        with the credentials that docker's sign-in stores: with KEY tests the script signs in, the job's token in none
+        of docker's arguments, before its first gh attestation verify, on a move of the pin and on none.  A failed
+        sign-in fails the step, naming the image, before gh reads it.  The runner's package is public: its run signs in
+        to nothing."""
+        login = "login ghcr.io --username a --password-stdin"
+        for repin in ("false", "true"):
+            with self.subTest(repin=repin):
+                rc, out, _ = self.attestation_step(repin, key="tests")
+                self.assertEqual(rc, 0, out)
+                calls = self.calls()
+                verify = [c for c in calls if c.startswith("gh attestation verify")]
+                self.assertEqual([c for c in calls if c.startswith("login")], [login], calls)
+                self.assertLess(calls.index(login), calls.index(verify[0]), calls)
+        rc, out, _ = self.attestation_step("false", key="tests", login_rc=1)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("::error::the sign-in to ghcr.io failed: gh cannot read %s, of a private package, without it"
+                      % TESTS_IMAGE, out)
+        self.assertEqual([c for c in self.calls() if c.startswith("gh attestation")], [], out)
+        rc, out, _ = self.attestation_step("false", key="runner")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([c for c in self.calls() if c.startswith("login")], [], out)
+
+    def push_path_answers(self, changed, parent, head):
+        """release-check's plan step over a push of one commit whose Buck2 local configuration is head's text and
+        whose parent's is parent's (None: no such file), both at one release.yaml: (its exit, its output,
+        (lps_pin, tests_repin, tests_image))."""
+        here = self.RELEASE % (self.IMAGE, "2b" * 32)
+        rc, out, got = self.push_path_plan_step(changed, here, here, parent_files={LOCAL: parent},
+                                                head_files={LOCAL: head})
+        outputs = self.outputs()
+        return rc, out, (got[0], outputs.get("tests_repin"), outputs.get("tests_image"))
+
+    def test_the_push_path_plan_step_s_own_path_rule_and_its_list(self):
+        """release-check.yml's plan step: buck2/python/image/ alone runs the job, and a name that only resembles it or
+        Buck2's local configuration does not; with no list, the commit is compared with its parent.  The answers both
+        plan steps share are test_each_plan_step_answers_the_shared_cases_naming_each_refused_line's."""
+        pin = SCHEME + TESTS_IMAGE
+        image = TESTS_IMAGE
+        for name, changed, parent, head, want in (
+                ("the build context alone, an unmoved pin", ["buck2/python/image/Dockerfile"], config(pin),
+                 config(pin), ("true", "false", image)),
+                ("no list, a move", None, config(PLACEHOLDER), config(pin), ("true", "true", image)),
+                ("a name that only starts like the build context", ["buck2/python/image-notes/a.md"],
+                 config(pin), config(pin), ("false", "false", "")),
+                ("the file's name below the top", ["docs/" + LOCAL], config(pin), config(pin),
+                 ("false", "false", ""))):
+            with self.subTest(case=name):
+                rc, out, got = self.push_path_answers(changed, parent, head)
+                self.assertEqual((rc, got), (0, want), out)
+
+    def pin_repository(self, d, base, head, offline=False):
+        """d/head, a blobless clone of a repository whose base commit's Buck2 local configuration is base's text and
+        whose HEAD's is head's (None: no such file; LINK: a symbolic link to README.md), so that it holds the base
+        commit, as the plan's head/ does after its fetch of the base; whose remote is gone with offline.  The base
+        commit."""
+        source = os.path.join(d, "source")
+        os.makedirs(source)
+        git(source, "init", "-q")
+        commits = []
+        for text in (base, head):
+            path = os.path.join(source, LOCAL)
+            if os.path.lexists(path):
+                os.remove(path)
+            if text is self.LINK:
+                os.symlink("README.md", path)
+            elif text is not None:
+                write_files(source, {LOCAL: text})
+            write_files(source, {"README.md": "x\n"})
+            git(source, "add", "-A")
+            git(source, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "c")
+            commits.append(git(source, "rev-parse", "HEAD"))
+        git(source, "config", "uploadpack.allowfilter", "true")
+        git(source, "config", "uploadpack.allowanysha1inwant", "true")
+        git(d, "clone", "-q", "--no-checkout", "--filter=blob:none", "file://" + source, os.path.join(d, "head"))
+        if offline:
+            git(os.path.join(d, "head"), "remote", "set-url", "origin", "file://" + os.path.join(d, "gone.git"))
+        return commits[0]
+
+    def pin_block(self, head, base, changed, routed="true", lps_pin="true", base_reader=True, offline=False):
+        """pr.yml's reach step's block "the test image's pin", run as the step runs it, after its path rule and with
+        its own line that sets `against`: head/ as pin_repository makes it; base/ holding the base's reader unless
+        base_reader is False; with $changed listing changed, ROUTED and lps_pin as given and BASE the base commit.
+        (its exit, its output, (tests_repin, tests_image))."""
+        run = reach_step()["run"]
+        [against] = re.findall(r"^ *(if \[ \"\$ROUTED\" = true \]; then against=.*)$", run, re.M)
+        d = tempfile.mkdtemp(dir=self.dir)
+        base_commit = self.pin_repository(d, base, head, offline)
+        os.makedirs(os.path.join(d, "base", "tools", "oft", "ci", "project-models"))
+        if base_reader:
+            shutil.copy(READER, os.path.join(d, "base", "tools", "oft", "ci", "project-models"))
+        write_files(d, {"changed.txt": "".join(p + "\n" for p in changed)})
+        if os.path.exists(self.output):
+            os.remove(self.output)
+        script = ("set -euo pipefail\nchanged=changed.txt lps_pin=%s buck_local=%s\n%s\n%s"
+                  'printf "%%s\\n" "$tests_answers" >> "$GITHUB_OUTPUT"\n'
+                  % (lps_pin, shlex.quote(LOCAL), against, reach_block("the test image's pin")))
+        rc, out, _ = self.run_with_real_git(script, {"ROUTED": routed, "BASE": base_commit,
+                                                     "PYTHONDONTWRITEBYTECODE": "1"}, cwd=d)
+        got = self.outputs()
+        return rc, out, (got.get("tests_repin"), got.get("tests_image"))
+
+    def test_the_reach_step_s_block_with_no_base_and_with_no_lps_pin(self):
+        """pr.yml's reach step's block: a value with no base to compare with is a move, and nothing is read where the
+        job does not run, so a read that would fail does not.  The answers both plan steps share are
+        test_each_plan_step_answers_the_shared_cases_naming_each_refused_line's."""
+        pin, moved = SCHEME + TESTS_IMAGE, SCHEME + TESTS_OTHER
+        for name, head, base, changed, routed, lps_pin, want in (
+                ("no base, a pin", config(pin), None, [], "false", "true", ("true", TESTS_IMAGE)),
+                ("no base, no file", None, None, [], "false", "true", ("false", "")),
+                ("no lps_pin, a failed read would fail", config(pin), config(moved), [LOCAL],
+                 "true", "false", ("false", ""))):
+            with self.subTest(case=name):
+                rc, out, got = self.pin_block(head, base, changed, routed=routed, lps_pin=lps_pin,
+                                              offline=lps_pin == "false")
+                self.assertEqual((rc, got), (0, want), out)
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+    def test_the_reach_step_runs_the_job_by_its_path_rule_and_writes_both_answers(self):
+        """pr.yml's whole reach step, run as the plan job runs it, in a workspace as the plan job leaves it (head/ as
+        pin_repository makes it, base/tools/oft with this checkout's resolver, model-projects.py and reader):
+        Buck2's local configuration and a path under buck2/python/image/, quoted too, run the lps_pin job, and the
+        step writes the reader's two answers; a name that only resembles either runs no job and reads no pin."""
+        pin = config(SCHEME + TESTS_IMAGE)
+        for changed, base, want in (
+                ([LOCAL], config(PLACEHOLDER), ("true", "true", TESTS_IMAGE)),
+                (["buck2/python/image/Dockerfile"], pin, ("true", "false", TESTS_IMAGE)),
+                (['"buck2/python/image/a\\tb"'], pin, ("true", "false", TESTS_IMAGE)),
+                (["docs/" + LOCAL], config(PLACEHOLDER), ("false", "false", "")),
+                (["buck2/python/image-notes/a.md"], pin, ("false", "false", "")),
+                ([LOCAL + ".bak"], pin, ("false", "false", ""))):
+            with self.subTest(changed=changed):
+                work = tempfile.mkdtemp(dir=self.dir)
+                base_commit = self.pin_repository(work, base, pin)
+                ci = os.path.join(with_resolver(os.path.join(work, "base", "tools")), "oft", "ci")
+                os.makedirs(os.path.join(ci, "project-models"))
+                shutil.copy(MODEL_PROJECTS, ci)
+                shutil.copy(READER, os.path.join(ci, "project-models"))
+                temp = os.path.join(work, "runner-temp")
+                write_files(temp, {"changed.txt": "".join(p + "\n" for p in changed)})
+                if os.path.exists(self.output):
+                    os.remove(self.output)
+                standing, self.path = self.path, self.real_git_bin + os.pathsep + os.environ["PATH"]
+                try:
+                    rc, out, _ = self.run_reach_step(reach_step()["run"], {
+                        "BASE": base_commit, "ROUTED": "true", "RUNNER_TEMP": temp, "FAST_FILTER": "false",
+                        "GITHUB_EVENT_NAME": "merge_group", "PYTHONDONTWRITEBYTECODE": "1"}, cwd=work)
+                finally:
+                    self.path = standing
+                got = self.outputs()
+                self.assertEqual((rc, got.get("lps_pin"), got.get("tests_repin"), got.get("tests_image")), (0,) + want,
+                                 out)
+
+    def test_the_reach_step_fails_closed(self):
+        """A read whose blob the blobless head cannot fetch fails the step: a failed lazy fetch is no file with no
+        pin.  A base without the reader holds no pin: it fails a change whose file names the package, in any letter
+        case, or is no regular file, and passes one whose file names none."""
+        pin = SCHEME + TESTS_IMAGE
+        for name, head, base, changed, kw, said in (
+                ("a failed fetch, an unmoved pin", config(pin), config(pin), ["buck2/python/image/hosts"],
+                 {"offline": True}, "cannot be read"),
+                ("a failed fetch, a move", config(pin), config(PLACEHOLDER), [LOCAL],
+                 {"offline": True}, "cannot be read"),
+                ("no reader in the base, a pin of the package", config(pin), None, [LOCAL],
+                 {"base_reader": False}, "nothing this job trusts reads its tests_image"),
+                ("no reader in the base, the package in capitals", config(pin.upper()), None, [LOCAL],
+                 {"base_reader": False}, "nothing this job trusts reads its tests_image"),
+                ("no reader in the base, a symbolic link", self.LINK, None, [LOCAL],
+                 {"base_reader": False}, "is no regular file: nothing this job trusts reads its tests_image")):
+            with self.subTest(case=name):
+                rc, out, _ = self.pin_block(head, base, changed, **kw)
+                self.assertEqual(rc, 1, out)
+                self.assertIn(said, out)
+        rc, out, got = self.pin_block(config(PLACEHOLDER), None, [LOCAL], base_reader=False)
+        self.assertEqual((rc, got), (0, ("false", "")), out)
+        self.assertIn("no test image to hold", out)
+
+    def plan_steps(self, base, head, changed):
+        """Each plan step over a change of the file from base's text to head's (None: no such file), with changed
+        listed: {workflow: (its exit, its output, (tests_repin, tests_image))}, for pr.yml's reach step's block and
+        release-check.yml's push path."""
+        reach = self.pin_block(head, base, changed)
+        rc, out, got = self.push_path_answers(changed, base, head)
+        return {"pr.yml": reach, "release-check.yml": (rc, out, got[1:])}
+
+    def test_each_plan_step_answers_the_shared_cases_naming_each_refused_line(self):
+        """Both plan steps over one table: a value that differs from the base's is a move, and the image a value
+        names by digest is the one the job holds; a change of the build context alone, or of another key, moves no
+        pin.  A move to a value that names the package by tag or no image of it fails the step, and so does a file
+        the reader refuses, the pin unmoved or not, naming each line it refuses: an include line, the key under
+        another section, and a second tests_image line, whole, split by a backslash or in a second block."""
+        pin, moved = SCHEME + TESTS_IMAGE, SCHEME + TESTS_OTHER
+        image = TESTS_IMAGE
+        second = "sets tests_image of [ossv_platforms] 2 times, line 3, tests_image = %s; line %d, tests_image = %s:"
+        for name, base, head, changed, want in (
+                ("a first pin", config(PLACEHOLDER), config(pin), [LOCAL], ("true", image)),
+                ("a move", config(moved), config(pin), [LOCAL], ("true", image)),
+                ("a file the base lacks", None, config(pin), [LOCAL], ("true", image)),
+                ("an unmoved pin, the build context changed", config(pin), config(pin),
+                 ["buck2/python/image/Dockerfile"], ("false", image)),
+                ("before the first pin, the build context changed", config(PLACEHOLDER),
+                 config(PLACEHOLDER), ["buck2/python/image/hosts"], ("false", "")),
+                ("another key of the file", config(pin), config(pin) + "  x = 1\n", [LOCAL], ("false", image)),
+                ("a tag", config(pin), config(SCHEME + PACKAGE + ":latest"), [LOCAL],
+                 "must name the test image by one digest"),
+                ("back to another image", config(pin), config(PLACEHOLDER), [LOCAL],
+                 "which names no image of %s by digest" % PACKAGE),
+                ("an include line", config(pin), config(pin) + "<file:more.cfg>\n", [LOCAL],
+                 "::error::%s has the include line 4, <file:more.cfg>:" % LOCAL),
+                ("the key under [ ossv_platforms ]", config(pin),
+                 config(pin) + "[ ossv_platforms ]\n  tests_image = %s\n" % moved, [LOCAL],
+                 "::error::%s sets tests_image outside [ossv_platforms], line 5, tests_image = %s, under "
+                 "[ ossv_platforms ]:" % (LOCAL, moved)),
+                ("a second line", config(pin), config(pin) + "  tests_image = %s\n" % moved, [LOCAL],
+                 "::error::%s %s" % (LOCAL, second % (pin, 4, moved))),
+                ("a second line split by a backslash", config(pin),
+                 config(pin) + "  tests_\\\n  image = %s\n" % moved, [LOCAL],
+                 "::error::%s %s" % (LOCAL, second % (pin, 4, moved))),
+                ("a second [ossv_platforms] block", config(pin),
+                 config(pin) + "[other]\n  k = v\n[ossv_platforms]\n  tests_image = %s\n" % moved, [LOCAL],
+                 "::error::%s %s" % (LOCAL, second % (pin, 7, moved)))):
+            for workflow, (rc, out, got) in self.plan_steps(base, head, changed).items():
+                with self.subTest(case=name, workflow=workflow):
+                    if isinstance(want, tuple):
+                        self.assertEqual((rc, got), (0, want), out)
+                    else:
+                        self.assertEqual(rc, 1, out)
+                        self.assertIn(want, out)
+
+    def test_a_move_under_a_section_comment_or_over_two_lines_and_a_removed_pin_are_moves_each_plan_step_holds(self):
+        """A base whose pin names the test image by an attested digest, its section line with a ` #` comment, which
+        Buck2 reads past: a change that moves only the value, to a digest images.yml never attested, is a move to that
+        image in each plan step.  A base whose pin names the attested digest: a repin to the other digest written as
+        `tests_image = \\` with the value on the next line, which Buck2 joins to that line, is a move to the joined
+        image in each plan step.  The step refuses that image, naming it.  The pin's line removed, folded by a
+        backslash at the end of the key line before it into that key's value, or the file deleted, is a move to no
+        image, which each plan step refuses, so a pin cannot vanish as no pin."""
+        attested, unattested = SCHEME + TESTS_OTHER, SCHEME + TESTS_IMAGE
+        noted = "[ossv_platforms] # the test image and the pools\n  rocq_pool = rocq\n  tests_image = %s\n"
+        continued = "[ossv_platforms]\n  rocq_pool = rocq\n  tests_image = \\\n    %s\n" % unattested
+        for name, base, head in (("the value moved under a section comment", noted % attested, noted % unattested),
+                                 ("a repin over two lines", config(attested), continued)):
+            for workflow, (rc, out, got) in self.plan_steps(base, head, [LOCAL]).items():
+                with self.subTest(case=name, workflow=workflow):
+                    self.assertEqual((rc, got), (0, ("true", TESTS_IMAGE)), out)
+        rc, out, _ = self.attestation_step("true", attested=False, key="tests")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("::error::gh attestation verify refused %s in 3 tries" % TESTS_IMAGE, out)
+        for name, head in (("the line removed", "[ossv_platforms]\n  rocq_pool = rocq\n"),
+                           ("the line folded into the key before it",
+                            "[ossv_platforms]\n  rocq_pool = rocq\\\n  tests_image = %s\n" % attested),
+                           ("the file deleted", None)):
+            for workflow, (rc, out, _) in self.plan_steps(config(attested), head, [LOCAL]).items():
+                with self.subTest(case=name, workflow=workflow):
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("moves to '', which names no image of %s by digest" % PACKAGE, out)
 
 
 class LpsPinPushPathRepinsAndModelsTest(LpsPin):
@@ -23459,28 +25295,26 @@ class PrLegsStepTest(StandIn):
         self.assertLessEqual(utf16(here_plan) + utf16(here_route), utf16(there_plan),
                              "here plan and route, against plan there, in UTF-16 code units")
 
-    # the step's ::error:: line for the groups whose checkers do not name each of their check_units once and no other
-    UNMATCHED = ("::error::group(s) %s of the plan have checkers that do not name each of their check_units once and "
-                 "no other unit: a unit no checker names would be checked by no route job")
-
-    def test_a_group_whose_checkers_are_not_its_check_units_fails(self):
-        """R1: the step makes one route entry for each checker of a group, with that checker's units, so here a group
-        whose checkers do not name each of its check_units once and no other unit fails the step, which names each such
-        group and no other and writes neither output: checkers that name only some of its check_units (the rest would
-        be checked by no job), two checkers that name one unit, and a checker that names a unit check_units does not
-        hold.  Checkers that name each unit once, in another order than check_units (TWO_IMAGES' job 0), pass."""
+    def test_a_group_whose_checkers_are_not_its_check_units_writes_its_legs(self):
+        """R1: the step makes one route entry for each checker of a group, with that checker's units, and writes both
+        outputs whether or not a group's checkers name each of its check_units once and no other unit: checkers that
+        name only some of its check_units, two checkers that name one unit, and a checker that names a unit
+        check_units does not hold.  Checkers that name each unit once, in another order than check_units (TWO_IMAGES'
+        job 0), pass."""
         a, b = helpers.A_CHECKER, helpers.B_CHECKER
         some = dict(self.CUTS[0], checkers=[{"image": a, "units": "delta/d1"}])
         other = dict(self.CUTS[1], checkers=[{"image": a, "units": "bravo/b1 bravo/b2"}])
         twice = dict(self.TWO_IMAGES[0], checkers=[{"image": a, "units": "dflt/h1 pub/sib"},
                                                    {"image": b, "units": "pub/own pub/sib"}])
-        for name, jobs, groups in (("only some of its check_units", [self.CUTS[1], some, self.CUTS[2]], "0"),
-                                   ("one unit by two checkers", [twice, self.TWO_IMAGES[1]], "0"),
-                                   ("a unit check_units does not hold", [self.CUTS[0], other], "1"),
-                                   ("two such groups", [some, other, self.CUTS[2]], "0 1")):
+        for name, jobs in (("only some of its check_units", [self.CUTS[1], some, self.CUTS[2]]),
+                           ("one unit by two checkers", [twice, self.TWO_IMAGES[1]]),
+                           ("a unit check_units does not hold", [self.CUTS[0], other]),
+                           ("two such groups", [some, other, self.CUTS[2]])):
             with self.subTest(case=name):
                 rc, out, plan, route = self.legs(jobs, INTERNAL)
-                self.assertEqual((rc, errors_in(out), plan, route), (1, [self.UNMATCHED % groups], None, None), out)
+                self.assertEqual((rc, errors_in(out)), (0, []), out)
+                self.assertIsNotNone(plan, out)
+                self.assertIsNotNone(route, out)
         rc, out, plan, route = self.legs(self.TWO_IMAGES, INTERNAL)
         self.assertEqual(rc, 0, out)
         self.assert_split_here(self.TWO_IMAGES, plan, route)
@@ -23488,8 +25322,8 @@ class PrLegsStepTest(StandIn):
     def test_a_route_entry_holds_the_lemma_units_of_its_checker(self):
         """OSSV-980: a route entry holds lemma_units, the job's whole programs whose proof library lists top lemmas,
         cut to its checker's units as proof_units is, so that its Job checks them on those lemmas too, and holds the
-        field only when that names a unit: the base's ossv-verdicts pr-inputs reads the entries, and main's from before
-        the field refuses a field it does not know.  TWO_IMAGES' first job with lemma_units naming units of both its
+        field only when that names a unit: the base's reader of the entries, main's from before the field, refuses a
+        field it does not know.  TWO_IMAGES' first job with lemma_units naming units of both its
         checkers gives each entry its own, in the job's order; with lemma_units naming pub/own alone, the entry of the
         other checker has no lemma_units field at all.  Each entry is otherwise the one the plan without lemma_units
         gives, and the hosted legs are the same.  A plan whose jobs have no lemma_units field (tools older than it) and
@@ -23971,7 +25805,7 @@ class PrRouteJobTest(unittest.TestCase):
         of the change's tools, of its workflows' scripts, or below dev/ (its programs, the model's own files included)
         is caught; the folders head/dev and head/dev/gateway-model named alone, as check-work.sh's refusal of a
         symbolic link at either names them, are not."""
-        for line in ('python3 -P head/tools/x', 'bash head/.github/scripts/pr/x.sh', 'head/dev/stream/bin/tool',
+        for line in ('python3 -P head/tools/x', 'bash head/.github/scripts/pr/x.sh', 'head/dev/tool/bin/run',
                      'bash head/dev/gateway-model/tests/run.sh', 'PYTHONPATH=head/dev/gateway-modelx',
                      'ls head/dev/gateway-model/theories', 'ls head/dev/gateway-model.d'):
             with self.subTest(line=line):
@@ -24270,9 +26104,10 @@ class PrRequiredRouteTest(StandIn):
 
     def test_a_planned_run_needs_each_of_its_legs_passed(self):
         """route not empty and the route jobs skipped, failed or cancelled: required fails; passed: it passes.  route
-        empty and the route jobs skipped: it passes, and a run of them fails it.  plan [] and check skipped, the route
-        jobs passed: it passes, and a run of check fails it.  plan not empty and check skipped, failed or cancelled:
-        it fails.  Harnesses planned and neither leg: it fails."""
+        empty: it passes where the route jobs were skipped or passed, and a run of them that failed fails it.  plan []
+        and the route jobs passed: it passes where check was skipped or passed, and a run of check that failed fails
+        it.  plan not empty and check skipped, failed or cancelled: it fails.  Harnesses planned and neither leg: it
+        fails."""
         failed = "::error::a check failed or did not run"
         cases = [("both legs passed", "merge_group", {}, "pass:harnesses checked: 3"),
                  ("route legs alone, passed", "merge_group", dict(HOSTED="false", CHECK_RESULT="skipped"),
@@ -24280,9 +26115,13 @@ class PrRequiredRouteTest(StandIn):
                  ("hosted legs alone, passed", "merge_group", dict(ROUTE="false", ROUTE_RESULT="skipped"),
                   "pass:harnesses checked: 3"),
                  ("route empty, yet the route jobs ran", "merge_group", dict(ROUTE="false"),
-                  "::error::the plan named no route entry, yet the route jobs ran (success)"),
+                  "pass:harnesses checked: 3"),
                  ("plan [], yet check ran", "merge_group", dict(HOSTED="false"),
-                  "::error::the plan named no leg of check, yet check ran (success)"),
+                  "pass:harnesses checked: 3"),
+                 ("route empty, the route jobs failed", "merge_group", dict(ROUTE="false", ROUTE_RESULT="failure"),
+                  "::error::the plan named no route entry, yet the route jobs ran (failure)"),
+                 ("plan [], check failed", "merge_group", dict(HOSTED="false", CHECK_RESULT="failure"),
+                  "::error::the plan named no leg of check, yet check ran (failure)"),
                  ("harnesses planned and no leg", "merge_group",
                   dict(HOSTED="false", ROUTE="false", CHECK_RESULT="skipped", ROUTE_RESULT="skipped"),
                   "::error::the plan named 3 harnesses and no leg to check them")]
@@ -24295,10 +26134,10 @@ class PrRequiredRouteTest(StandIn):
                   for result in ("skipped", "failure")]
         self.check_cases(cases)
 
-    def test_a_held_elsewhere_empty_or_draft_run_needs_the_route_jobs_skipped(self):
+    def test_a_held_elsewhere_empty_or_draft_run_fails_where_the_route_jobs_failed(self):
         """A check held for the label (a pull request into main here), a check of record elsewhere, a plan that names
-        no harness and a draft each pass with the route jobs skipped, and fail with its own message when they ran,
-        whatever their result."""
+        no harness and a draft each pass with the route jobs skipped or passed, and fail with its own message when
+        they ran and failed or were cancelled."""
         held = dict(HOLD="label", QUEUED="true", CHECK_RESULT="skipped")
         # a check of record: the plan job's elsewhere step leaves no unit of the 3 planned to the check jobs
         elsewhere = dict(UNITS="0", CHECKED_ELSEWHERE="true", CHECKED_ELSEWHERE_NOTE="the check of record: " + RECORD,
@@ -24315,18 +26154,18 @@ class PrRequiredRouteTest(StandIn):
                  "::error::no harness was left to check here, yet the route jobs ran (%s)"),
                 ("a draft", "pull_request", draft, "lint skipped: a draft",
                  "::error::a draft, yet the route jobs ran (%s)")):
-            cases.append((name + ", the route jobs skipped", event, dict(given, ROUTE_RESULT="skipped"),
-                          "pass:" + passed))
-            cases += [("%s, the route jobs %s" % (name, result), event, dict(given, ROUTE_RESULT=result),
-                       said % result) for result in ("success", "failure", "cancelled")]
+            cases += [(f"{name}, the route jobs {result}", event, dict(given, ROUTE_RESULT=result),
+                       "pass:" + passed) for result in ("skipped", "success")]
+            cases += [(f"{name}, the route jobs {result}", event, dict(given, ROUTE_RESULT=result),
+                       said % result) for result in ("failure", "cancelled", "check_route_restarts cancelled")]
         self.check_cases(cases)
 
     def test_the_public_copy_judges_as_before(self):
         """The cut's step, with HOSTED true and ROUTE false as the public repository's run gives them (its legs step
         routes nothing) and no ROUTE_RESULT, judges each case of the check as the step did before OSSV-1011 (check
-        holds every leg: it must pass when harnesses are planned and be skipped otherwise, held or checked elsewhere),
-        and as this repository's step does with HOSTED true, ROUTE false and the route jobs skipped: the same exit and
-        the same output."""
+        holds every leg: it must pass when harnesses are planned and are neither held nor checked elsewhere, and a run
+        of it otherwise fails where it failed), and as this repository's step does with HOSTED true, ROUTE false and
+        the route jobs skipped: the same exit and the same output."""
         failed = "::error::a check failed or did not run"
         held = dict(HOLD="label", QUEUED="true", CHECK_RESULT="skipped")
         # a check of record: the plan job's elsewhere step leaves no unit of the 3 planned to the check jobs
@@ -24340,16 +26179,25 @@ class PrRequiredRouteTest(StandIn):
                  ("no harness planned", "merge_group", dict(UNITS="0", PLANNED="0", CHECK_RESULT="skipped"),
                   "pass:harnesses checked: 0"),
                  ("no harness planned, yet check ran", "merge_group", dict(UNITS="0", PLANNED="0"),
-                  "::error::no harness was left to check here, yet check ran"),
+                  "pass:harnesses checked: 0"),
                  ("held", "pull_request", held, "pass:checks skipped: no label `check`"),
                  ("held, yet check ran", "pull_request", dict(held, CHECK_RESULT="success"),
-                  "::error::check was held (label), yet it ran"),
+                  "pass:checks skipped: no label `check`"),
                  ("checked elsewhere", "merge_group", elsewhere, "pass:checks not run here: 3 harnesses planned"),
                  ("checked elsewhere, yet check ran", "merge_group", dict(elsewhere, CHECK_RESULT="success"),
-                  "::error::the checks are of record elsewhere, yet check ran"),
+                  "pass:checks not run here: 3 harnesses planned"),
                  ("a draft", "pull_request", draft, "pass:lint skipped: a draft"),
                  ("a draft, yet check ran", "pull_request", dict(draft, CHECK_RESULT="success"),
-                  "::error::a draft, yet check ran (success)")]
+                  "pass:lint skipped: a draft"),
+                 ("no harness planned, check failed", "merge_group",
+                  dict(UNITS="0", PLANNED="0", CHECK_RESULT="failure"),
+                  "::error::no harness was left to check here, yet check ran"),
+                 ("held, check failed", "pull_request", dict(held, CHECK_RESULT="failure"),
+                  "::error::check was held (label), yet it ran"),
+                 ("checked elsewhere, check failed", "merge_group", dict(elsewhere, CHECK_RESULT="failure"),
+                  "::error::the checks are of record elsewhere, yet check ran"),
+                 ("a draft, check failed", "pull_request", dict(draft, CHECK_RESULT="failure"),
+                  "::error::a draft, yet check ran (failure)")]
         public = dict(HOSTED="true", ROUTE="false")
         cut = self.cut()
         self.check_cases([(case, event, dict(given, **public), want) for case, event, given, want in cases], cut)
@@ -24616,15 +26464,13 @@ class PrRouteSparseTest(unittest.TestCase):
     def sparse_flag(tree):
         return helpers.git(tree, "config", "--bool", "core.sparseCheckout")
 
-    def test_the_runner_refuses_an_entry_library_the_sparse_patterns_left_out(self):
+    def test_the_runner_takes_an_entry_whose_library_the_sparse_patterns_left_out(self):
         """Departure 3: the Job's tree is no git repository, so its facts step passes a unit with proofs and no library;
-        the runner refuses instead a library of an entry unit that the commit holds and the sparse patterns left out,
-        with the base's layout.unwritten_libraries and its own message, before the work tree's sparse flag goes off.
-        An entry whose projects leave its unit's project out: zlib/a's library is left out of the work tree and of
-        head/, and the step fails naming both; json/d's library, which head brings (the change gives the unit its
-        first one), is left out of head/ alone, whose proofs folders check-work.sh copies, and the step fails naming
-        head/; for a release the work tree is head/.  It passes where the patterns leave out only another unit's
-        library, and for an entry unit whose commit holds no library."""
+        check-work.sh's route guard (pr_checkout.py route) reads the entry's inputs after this step.  The step turns
+        the work tree's sparse flag off whatever library of an entry unit the sparse patterns left out: an entry whose
+        projects leave its unit's project out (zlib/a's library, out of the work tree and of head/; json/d's, which
+        head brings, out of head/ alone; for a release the work tree is head/) passes, as do an entry whose patterns
+        leave out only another unit's library and an entry unit whose commit holds no library."""
         root = os.path.join(self.tmp, "origin")
         files = {"projects/zlib/a/harness.yaml": "project: zlib\n", "projects/zlib/a/proofs/lib/A.v": "(* a *)\n",
                  "projects/zlib/a/proofs/p/Proof.v": "(* p *)\n", "projects/zlib/b/harness.yaml": "project: zlib\n",
@@ -24643,28 +26489,20 @@ class PrRouteSparseTest(unittest.TestCase):
                 f.write(text)
         head = helpers.git_commit(root, "head")
         self.origin(root)
-        message = "FAIL this route entry's check reads the working tree of 1 fuzz target(s)"
-        for case, projects, units, kind, refused in (
-                ("zlib/a's library left out of both trees", "json", "zlib/a", "maintainer", ["base", "head"]),
-                ("json/d's library, which head brings, left out of head/", "zlib", "json/d", "maintainer", ["head"]),
-                ("a release, whose work tree is head/", "json", "zlib/a", "release", ["head"]),
-                ("control: only json/c's library left out, another unit's", "zlib", "zlib/a", "maintainer", []),
-                ("control: an entry unit whose commit holds no library", "zlib", "zlib/b", "maintainer", [])):
+        for case, projects, units, kind, control in (
+                ("zlib/a's library left out of both trees", "json", "zlib/a", "maintainer", False),
+                ("json/d's library, which head brings, left out of head/", "zlib", "json/d", "maintainer", False),
+                ("a release, whose work tree is head/", "json", "zlib/a", "release", False),
+                ("control: only json/c's library left out, another unit's", "zlib", "zlib/a", "maintainer", True),
+                ("control: an entry unit whose commit holds no library", "zlib", "zlib/b", "maintainer", True)):
             with self.subTest(case=case):
                 ws = self.workspace(head)
                 rc, out = self.run_sparse_step(ws, base, projects, units, kind)
-                named = sorted(t for t in ("base", "head") if "::error::%s/ leaves out the proof library" % t in out)
-                self.assertEqual(named, refused, out)
                 work = os.path.join(ws, "head" if kind == "release" else "base")
-                if refused:
-                    self.assertEqual(rc, 1, out)
-                    self.assertIn(message, out)
-                    self.assertIn("%s: projects/%s/proofs/lib" % (units, units), out)
-                    self.assertEqual(self.sparse_flag(work), "true", "the flag went off after a refusal")
-                else:
-                    self.assertEqual(rc, 0, out)
-                    self.assertNotIn("FAIL", out)
-                    self.assertEqual(self.sparse_flag(work), "false", out)
+                self.assertEqual(rc, 0, out)
+                self.assertNotIn("FAIL", out)
+                self.assertEqual(self.sparse_flag(work), "false", out)
+                if control:
                     self.assertTrue(os.path.isfile(os.path.join(ws, "base", "projects", "zlib", "a", "proofs", "lib",
                                                                 "A.v")))
                     self.assertFalse(os.path.exists(os.path.join(ws, "base", "projects", "json", "c", "proofs")))

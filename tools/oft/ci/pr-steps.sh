@@ -242,6 +242,12 @@
 # REPO: no ref, worktree or config.  Run it from a checkout of this repository (it reads the evaluator beside it); it
 # needs git 2.38 or later (merge-tree --write-tree), python3.12 with its venv module (and network to PyPI for the
 # venvs), jq and flock.
+#
+# REPO may be a jj workspace with no .git, as a Legion virtual workspace is.  Each git command here that reads REPO
+# reads or writes its objects and refs alone, never its files, so in a jj workspace it runs on the git directory that
+# holds the workspace's commits (`jj git root`), the checkout is a clone of that directory, and a HEAD or BASE that
+# starts with HEAD starts at the workspace's own HEAD, the first parent of its working-copy commit (git's HEAD in that
+# directory is no workspace's).  That needs jj on PATH.  A git checkout is read as before.
 set -uo pipefail
 
 # The steps run, one row each, tab-separated: workflow<TAB>job<TAB>short name<TAB>step id or name.  The short name
@@ -329,21 +335,43 @@ else
   [ -n "${WORK:-}" ] || usage "WORK: a directory for the run"
 fi
 [ -n "${REPO:-}" ] || usage "REPO: a full clone of the repository"
-prhead=$(git -C "$REPO" rev-parse --verify --quiet "$1^{commit}") || usage "HEAD: $1 is no commit of $REPO"
-base=$(git -C "$REPO" rev-parse --verify --quiet "$2^{commit}") || usage "BASE: $2 is no commit of $REPO"
+# repo_git: the repository each git command on REPO runs in, and repo_head: a jj workspace's HEAD (the header says why)
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_NAMESPACE GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM
+repo_git=$REPO repo_head=
+repo_boundary=$(cd -- "$REPO" && pwd -P) || usage "REPO: cannot read $REPO"
+while [ ! -e "$repo_boundary/.git" ] && [ ! -L "$repo_boundary/.git" ] &&
+      [ ! -e "$repo_boundary/.jj" ] && [ ! -L "$repo_boundary/.jj" ] && [ "$repo_boundary" != / ]; do
+  repo_boundary=${repo_boundary%/*}; repo_boundary=${repo_boundary:-/}
+done
+if { [ -e "$repo_boundary/.jj" ] || [ -L "$repo_boundary/.jj" ]; } &&
+   [ ! -e "$repo_boundary/.git" ] && [ ! -L "$repo_boundary/.git" ]; then
+  (cd "$REPO" && jj --ignore-working-copy root) > /dev/null || usage "REPO: cannot read jj workspace $REPO"
+  { repo_git=$(cd "$REPO" && jj --ignore-working-copy git root) &&
+      repo_head=$(cd "$REPO" && jj --ignore-working-copy log --no-graph -r 'first_parent(@)' -T 'self.commit_id()'); } ||
+    usage "REPO: jj names no git directory or no HEAD of the workspace $REPO"
+fi
+# named NAME: NAME as git reads it in repo_git, a leading HEAD being the jj workspace's
+named() {
+  case $1 in HEAD | HEAD[~^]*) [ -z "$repo_head" ] || { printf '%s\n' "$repo_head${1#HEAD}"; return; } ;; esac
+  printf '%s\n' "$1"
+}
+prhead=$(git -C "$repo_git" rev-parse --verify --quiet "$(named "$1")^{commit}") ||
+  usage "HEAD: $1 is no commit of $REPO"
+base=$(git -C "$repo_git" rev-parse --verify --quiet "$(named "$2")^{commit}") ||
+  usage "BASE: $2 is no commit of $REPO"
 
 # checked_out: the commit the run checks out (the header says which), on stdout.  The merge commit's dates are HEAD's,
 # so that the same HEAD and BASE give the same commit.
 checked_out() {
   local mt date
   case $event in push|workflow_dispatch) echo "$prhead"; return 0 ;; esac
-  mt=$(git -C "$REPO" merge-tree --write-tree --no-messages "$base" "$prhead") || {
+  mt=$(git -C "$repo_git" merge-tree --write-tree --no-messages "$base" "$prhead") || {
     echo "pr-steps.sh: HEAD ${prhead:0:10} conflicts with BASE ${base:0:10}: GitHub builds no merge commit" >&2
     return 1
   }
-  date=$(git -C "$REPO" log -1 --format=%cI "$prhead") || return 1
+  date=$(git -C "$repo_git" log -1 --format=%cI "$prhead") || return 1
   GIT_AUTHOR_DATE=$date GIT_COMMITTER_DATE=$date \
-    git -C "$REPO" -c user.name=pr-steps.sh -c user.email=pr-steps.sh@invalid commit-tree "${mt%%$'\n'*}" \
+    git -C "$repo_git" -c user.name=pr-steps.sh -c user.email=pr-steps.sh@invalid commit-tree "${mt%%$'\n'*}" \
     -p "$base" -p "$prhead" -m "Merge ${prhead:0:10} into ${base:0:10} (a pull request's merge commit, made by pr-steps.sh)"
 }
 if [ -n "$only" ]; then
@@ -354,7 +382,7 @@ fi
 BASE_BRANCH=${BASE_BRANCH:-main}
 repository=${GITHUB_REPOSITORY:-}
 if [ -z "$repository" ]; then
-  url=$(git -C "$REPO" remote get-url origin 2>/dev/null) || url=
+  url=$(git -C "$repo_git" remote get-url origin 2>/dev/null) || url=
   # https://, ssh:// or scp-like: what follows the host is owner/name
   case $url in *github.com[:/]*/*) repository=${url#*github.com[:/]}; repository=${repository%.git} ;; esac
 fi
@@ -368,7 +396,8 @@ case $repository in
   theorem-labs/oss-verify-proofs) repository_id=1430054678 ;;
   *) repository_id= ;;
 esac
-if ! { WORK=$(realpath -m -- "$WORK") && OUT=$(realpath -m -- "$OUT") && REPO=$(cd "$REPO" && pwd); }; then
+if ! { WORK=$(realpath -m -- "$WORK") && OUT=$(realpath -m -- "$OUT") && REPO=$(cd "$REPO" && pwd) &&
+       repo_git=$(cd "$repo_git" && pwd); }; then
   usage "WORK, OUT or REPO cannot be read"
 fi
 VENVS=${VENVS:-$WORK/venvs}
@@ -415,7 +444,7 @@ if [ "$event" = pull_request ] && [ "$repository" != theorem-labs/oss-verify-pro
 fi
 
 commit=$(checked_out 2>> "$OUT/setup.log") || setup_fail "the merge of HEAD ${prhead:0:10} into BASE ${base:0:10} (OUT/setup.log)"
-note "$workflow.yml, $event, kind $KIND: HEAD $prhead, BASE $base; checked out $commit (tree $(git -C "$REPO" rev-parse "$commit^{tree}")); $event_time"
+note "$workflow.yml, $event, kind $KIND: HEAD $prhead, BASE $base; checked out $commit (tree $(git -C "$repo_git" rev-parse "$commit^{tree}")); $event_time"
 [ -f "$TOOLS/oft/tests/test_facts_review_gate.py" ] ||
   setup_fail "$TOOLS/oft/tests/test_facts_review_gate.py is not there: run this script from a checkout of the repository"
 
@@ -449,7 +478,7 @@ if [ "$workflow" = pr ]; then
 else
   checkout=$W/plan wf=release-check.yml judged=$JUDGED_RC
 fi
-{ git clone -q --shared --no-checkout "$REPO" "$checkout" &&
+{ git clone -q --shared --no-checkout "$repo_git" "$checkout" &&
   if [ "$workflow" = release-check ]; then
     git -C "$checkout" config core.sparseCheckout true &&
       printf '/*\n!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/\n' > "$checkout/.git/info/sparse-checkout"
@@ -465,13 +494,13 @@ if [ "$workflow/$event" = pr/merge_group ] && [ "$BASE_BRANCH" = main ]; then
     2>> "$OUT/setup.log" || setup_fail "the write of BASE to the checkout's FETCH_HEAD (OUT/setup.log)"
 fi
 
-if ! { git -C "$REPO" show "$commit:tools/oft/requirements.txt" > "$W/head-requirements.txt" 2>> "$OUT/setup.log" &&
+if ! { git -C "$repo_git" show "$commit:tools/oft/requirements.txt" > "$W/head-requirements.txt" 2>> "$OUT/setup.log" &&
        hv=$(venv_for "$W/head-requirements.txt" 2>> "$OUT/setup.log"); }; then
   setup_fail "pip install of $commit's tools/oft/requirements.txt (OUT/setup.log)"
 fi
 bv=$hv
 if [ "$workflow" = pr ] &&
-   ! { git -C "$REPO" show "$base:tools/oft/requirements.txt" > "$W/base-requirements.txt" 2>> "$OUT/setup.log" &&
+   ! { git -C "$repo_git" show "$base:tools/oft/requirements.txt" > "$W/base-requirements.txt" 2>> "$OUT/setup.log" &&
        bv=$(venv_for "$W/base-requirements.txt" 2>> "$OUT/setup.log"); }; then
   setup_fail "pip install of BASE's tools/oft/requirements.txt (OUT/setup.log)"
 fi
@@ -486,11 +515,11 @@ PY=$hv/bin/python
 # whole `run:` is a call of a script of .github/scripts/pr/ (SCRIPT_CALL) runs that file of the base's checkout, which
 # holds the step's text byte for byte (Dispatch issue OSSV-841; the base's, as pr.yml's header says why): its script
 # here is that file's text, read from BASE, and the changes below are made to it as to any step's text.
-git -C "$REPO" show "$commit:.github/workflows/$wf" > "$W/workflow.yml" 2>> "$OUT/setup.log" ||
+git -C "$repo_git" show "$commit:.github/workflows/$wf" > "$W/workflow.yml" 2>> "$OUT/setup.log" ||
   setup_fail "$commit has no .github/workflows/$wf"
 read_rows=$STEPS
 [ -z "$plan_only" ] || read_rows=$(awk -F'\t' '$1 == "pr.yml" && ($2 == "plan" || $2 == "keys")' <<< "$STEPS")
-STEPS=$read_rows PLAN_ONLY=$plan_only "$PY" - "$W/workflow.yml" "$wf" "$W" "$REPO" "$base" <<'PY' 2>> "$OUT/setup.log" ||
+STEPS=$read_rows PLAN_ONLY=$plan_only "$PY" - "$W/workflow.yml" "$wf" "$W" "$repo_git" "$base" <<'PY' 2>> "$OUT/setup.log" ||
 import json, os, re, subprocess, sys, yaml
 path, name, w, repo, base = sys.argv[1:]
 out = os.path.join(w, "steps")

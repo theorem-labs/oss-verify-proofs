@@ -1911,8 +1911,27 @@ def first_added_git(top, layout):
     roots = []
     for unit in (layout.unit,) + tuple(tuple(d.split("/")) for d in layout.donors):
         roots += ["projects/%s/%s/proofs/" % unit, "proofs/%s/%s/" % unit]
-    r = subprocess.run(["git", "-C", top, "log", "--all", "--diff-filter=A", "--name-only", "--format=C %ct", "--"]
-                       + [x.rstrip("/") for x in roots], capture_output=True, text=True)
+    boundary = os.path.realpath(top)
+    while not any(os.path.lexists(os.path.join(boundary, marker)) for marker in (".git", ".jj")):
+        parent = os.path.dirname(boundary)
+        if parent == boundary:
+            break
+        boundary = parent
+    command, commits = ["git", "-C", top], None
+    if os.path.lexists(os.path.join(boundary, ".jj")) and not os.path.lexists(os.path.join(boundary, ".git")):
+        # This generator ships alone in public trees; read jj directly instead of importing internal tools.
+        jj = ["jj", "--ignore-working-copy", "--at-op", "@", "-R", boundary]
+        def read(*args):
+            result = subprocess.run([*jj, *args], capture_output=True, text=True)
+            if result.returncode:
+                sys.exit("made_from.py: jj read failed: %s" % result.stderr.strip())
+            return result.stdout.strip()
+        store = read("git", "root")
+        commits = read("log", "--no-graph", "-r", "all() ~ root()", "-T", 'self.commit_id() ++ "\\n"') + "\n"
+        command = ["git", "--git-dir=" + store]
+    r = subprocess.run([*command, "log", "--all", *(["--stdin"] if commits is not None else []),
+                        "--diff-filter=A", "--name-only", "--format=C %ct", "--",
+                        *[x.rstrip("/") for x in roots]], input=commits, capture_output=True, text=True)
     if r.returncode:
         sys.exit("made_from.py: git log failed: %s" % r.stderr.strip())
     born, t = {}, None

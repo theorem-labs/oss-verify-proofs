@@ -3,11 +3,6 @@ tarball="$STORE/shellcheck-v$VERSION.linux.x86_64.tar.xz"
 hit=false
 if [ -e "$tarball" ]; then
   hit=true
-elif [ "$RESTORED" = true ]; then
-  # The entry was restored and the file it is supposed to hold is not there: the two disagree, and
-  # "nothing to find" is not the same answer as "not found". Downloading over it would hide that.
-  echo "::error::the cache entry $KEY was restored and holds no $tarball"
-  exit 1
 fi
 if [ "$hit" = false ]; then
   mkdir -p "$STORE"

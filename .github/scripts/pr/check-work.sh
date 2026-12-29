@@ -15,7 +15,8 @@ if [ "$KIND" = release ]; then
 else
   # This change's proofs, counterexamples and findings replace the base's, in either layout: each folder
   # proofs/, counterexamples/, findings/, projects/<p>/<h>/proofs/, projects/<p>/<h>/counterexamples/ and
-  # projects/<p>/<h>/findings/, and each projects/<p>/unpatched.yaml, that head or base has.  So does the
+  # projects/<p>/<h>/findings/, and each projects/<p>/unpatched.yaml, that head or base has.  So does its
+  # shared proof library, common/, which a proof may depend on (tools/oft/layout.py is_change), and so does the
   # model's dev/gateway-model/theories/, which a whole program's proof library may name
   # (tools/oft/dependencies.py): the key of such a unit holds the change's model, so its check reads that.
   # What the change deleted is deleted.  Nothing else under projects/ is copied: the statements stay the
@@ -33,7 +34,7 @@ else
   shopt -s nullglob
   declare -A roots=()
   for side in head base; do
-    for r in "$side"/{proofs,counterexamples,findings} "$side"/projects/*/*/{proofs,counterexamples,findings} \
+    for r in "$side"/{proofs,counterexamples,findings,common} "$side"/projects/*/*/{proofs,counterexamples,findings} \
              "$side"/projects/*/unpatched.yaml "$side"/dev/gateway-model/theories; do
       if [ -e "$r" ] || [ -L "$r" ]; then roots["${r#"$side"/}"]=1; fi
     done

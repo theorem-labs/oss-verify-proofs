@@ -434,7 +434,7 @@ class Records(unittest.TestCase):
                 self.assertIn("%s: %s" % (PROGRAM_HARNESS, want), of(errors(t)))
 
     def test_a_whole_program_has_one_build_named_plain_with_any_file_name(self):
-        for name in ("toy", "model-gateway", "prog.plain", "a.b+c_d"):
+        for name in ("toy", "my-program", "prog.plain", "a.b+c_d"):
             with self.subTest(file=name), tree() as t:
                 program_tree(t)
                 edit(t, PROGRAM_HARNESS, lambda y: y["builds"]["plain"].update(file=name))

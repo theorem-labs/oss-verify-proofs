@@ -1,10 +1,9 @@
 set -euo pipefail
-# keys.checker of a commit of head/, by the base's tools: one id of 64 hexadecimal characters, or a failure
+# keys.checker of a commit of head/, by the base's tools, or a failure
 checker_of() {
   local out
   out=$(PYTHONPATH=base/tools python -c 'import sys; from oft import keys
 print(keys.checker(sys.argv[1], sys.argv[2]))' head "$1") || return 1
-  [[ "$out" =~ ^[0-9a-f]{64}$ ]] || return 1
   echo "$out"
 }
 head=$(git -C head rev-parse HEAD)

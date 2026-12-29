@@ -61,6 +61,8 @@ from .. import layout
 # `PYTHONPATH=base/tools` and the base's tools/oft/ci scripts, and each job runs the base's copy of
 # .github/actions/; the tools' tests read tools/ and .github/, and the controls theories/, tests/, toolchain/, every
 # dune file and release.yaml's image, and both run whole in each run that takes this step (pr.yml's fast filter);
+# one more of the tools' tests, which compares zlib's shared contracts, reads proof files, and no row here names
+# them: only the public repository's runs take this step, and no release carries that test (release_tree.INTERNAL);
 # the tools' tests themselves open .claude/skills/review-facts/SKILL.md (test_facts_review_scripts); and keys.py
 # holds the facts (projects/, theories/, toolchain/allowed-axioms.txt, dune-project), the images release.yaml
 # pins, the checker (tools/) and the checkout attributes of every file it keys.
@@ -126,7 +128,10 @@ THE_FACTS = (r"projects/", r"patches/")
 # What a move of the base may touch while this run's verdict still holds, read before FEEDS_THE_CHECKS:
 #
 #   the files a change brings, which layout.is_change names in both layouts -- another change's proofs,
-#   counterexamples, findings and a project's unpatched pins -- for a fuzz target this change does not itself touch.
+#   counterexamples, findings and a project's unpatched pins -- for a fuzz target this change does not itself touch;
+#   but not the shared proof library, common/, which a change brings too and which the proofs of each unit that opts
+#   in depend on: a path does not say which units those are, so a base that moved in it is read by every run
+#   (feeds_the_checks reads it first).
 #   Its own run checked them, and they are in no key of this change's parts.  Where the two meet, they are not: a
 #   part's key holds the unit's whole proofs folder (keys.py), so a base that took another change to a fuzz target
 #   this one also changes leaves the merged tree with a key neither run checked, and that is a failure
@@ -169,6 +174,10 @@ def feeds_the_checks(path, units=(), projects=(), whole_tree=False):
     """
     if ATTRIBUTES.match(path):
         return "the checkout attributes"
+    if layout.is_common(path):
+        # a change brings it (layout.is_change), but it is no fuzz target's: the proofs of every unit that opts in
+        # depend on it
+        return "the shared proof library"
     if layout.is_change(path):
         return owned_by_this_change(path, units, projects)
     if RENDERED_PAGES.match(path):

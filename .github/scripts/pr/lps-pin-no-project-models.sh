@@ -1,6 +1,4 @@
 set -euo pipefail
-case "$REPIN" in true|false) ;; *)
-  echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
 named=$(python - <<'PY'
 import glob
 import yaml

@@ -18,22 +18,22 @@ credential detectors, its fresh-canary self-test, its must-pass negative control
 exits.  What is ported is the DISCIPLINE, not the file: that check's own patterns name what they
 look for, so it cannot live in a public repository -- running it over itself refuses it.  Here the
 patterns a public file may carry are in `detectors.tsv` beside this script.  The rest are the
-private table: the Actions secret HELD_CONTENT_RULES, in the same format, pinned by row count and
+private table: the Actions variable HELD_CONTENT_RULES, in the same format, pinned by row count and
 sha256 in `private-detectors.sha256`.
 
 WHICH DETECTORS A RUN READS.  Without `--public-only`, a run reads both tables, and a private table
 that is missing or does not match its pin stops it with exit 2.  With `--public-only`, a run reads
 `detectors.tsv` alone and never reads HELD_CONTENT_RULES, and its first line of output says so.
-`.github/workflows/held-content.yml` runs on `pull_request`, where the change of a fork gets no
-secret, so it gives `--public-only`.  The private rows run in the private workflow,
+`.github/workflows/held-content.yml` runs on `pull_request` in a repository that holds no private
+table, so it gives `--public-only`.  The private rows run in the private workflow,
 `.github/workflows/held-content-private.yml`, a workflow that no release carries, and its output
-is not public.  It holds HELD_CONTENT_RULES as an Actions secret of the repository that runs it.
+is not public.  It reads HELD_CONTENT_RULES from an Actions variable of the repository that runs it.
 This script never changes to `--public-only` by itself.  The flag can stand anywhere among the
 arguments, so give a file with that name as `./--public-only`.
 
 TO CHANGE THE PRIVATE TABLE, change the pin on main first, in the repository that runs the private
-workflow.  Then set the new secret in that repository.  Until then the secret and the pin differ,
-and every run that reads the secret stops with exit 2.
+workflow.  Then set the new variable in that repository.  Until then the variable and the pin
+differ, and every run that reads the variable stops with exit 2.
 
 EXITS, in one place so a reader can see them together:
 
@@ -51,7 +51,7 @@ print the same thing.  So before any real text is read, every detector draws a f
 other row of the same category; and every line of `must-pass-lines.txt` -- real text already
 published in this repository -- must match NO detector.  Either failure is exit 2 with the detector
 named: a row of `detectors.tsv` by its name, and a private row as `private row N`, N being its line
-in the text of the secret.  The numbers go to the job log on every run, pass or fail.
+in the text of the variable.  The numbers go to the job log on every run, pass or fail.
 
 WHAT A PUBLIC LOG MAY SAY.  A refusal names its place by number and NOT the text that matched: the
 log of `held-content.yml` is public, and copying held content into it to complain about held
@@ -79,7 +79,7 @@ scans nothing.  `--leg K/N` can stand anywhere among the arguments, as `--public
 give a file named `--leg` to `--files` as `./--leg`.
 
 THE API MODE.  `--pull-request REPO HEAD NUMBER...` scans each pull request NUMBER of REPO whose
-head is the commit HEAD.  The private workflow runs it from main, with the secret.  It checks out
+head is the commit HEAD.  The private workflow runs it from main, with the variable.  It checks out
 nothing of a pull request and runs none of its files.  Every read is one GET of the GitHub API at
 GITHUB_API_URL, which the scan sends itself with Python's HTTP client:
 
@@ -239,7 +239,7 @@ FLOOR_MOST = 3000
 FLOOR_EVERY = 100
 # The fault of each cause of an `error` verdict.  Each is fixed text with no count, no time and no
 # run in it, so two runs with the same cause write the same bytes.
-SECRET = "the secret HELD_CONTENT_RULES is missing or differs from its pin"
+VARIABLE = "the variable HELD_CONTENT_RULES is missing or differs from its pin"
 SELF_TEST = "the self-test of the patterns failed"
 LISTING = "a folder listing came back cut short"
 FLOOR = "the request floor was reached, or GitHub answered with a rate limit"
@@ -249,7 +249,7 @@ READ = "a GitHub read failed"
 TIME = "the scan ran past its time"
 PLANTED = "a planted sample was not found"
 # The faults above, in this order.  A verdict gives no other fault.
-FAULTS = (SECRET, SELF_TEST, LISTING, FLOOR, TOO_LARGE, INCOMPLETE, READ, TIME, PLANTED)
+FAULTS = (VARIABLE, SELF_TEST, LISTING, FLOOR, TOO_LARGE, INCOMPLETE, READ, TIME, PLANTED)
 
 ALNUM = (b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
 # NUL is left out as well as the whitespace the detectors' own classes exclude: a canary written
@@ -311,7 +311,7 @@ def die(message, cause=None):
 
 
 class Detector:
-    """One row of a table.  `row` is the line of a private row in the text of the secret, and None
+    """One row of a table.  `row` is the line of a private row in the text of the variable, and None
     for a row of detectors.tsv.  `label` is how the messages of the table and of the self-test name
     the row: a public row by its name, a private row as `private row N` alone, because its name and
     its fields say what it looks for.  `hit` is how a hit line of report() names the row: a public
@@ -370,13 +370,13 @@ def parse_table(text, source, private=False):
 def load_detectors(public_only=False):
     """(public, private): the public table beside this script, then, unless public_only, the private
     table from HELD_CONTENT_RULES, which must match the row count and sha256 pinned in
-    private-detectors.sha256.  With public_only, private is empty and nothing of the secret is read.
+    private-detectors.sha256.  With public_only, private is empty and nothing of the variable is read.
 
-    The pin is why an absent secret cannot quietly halve the scan.  A secret that did not arrive
+    The pin is why an absent variable cannot quietly halve the scan.  A variable that did not arrive
     would otherwise turn the check into one that reads for credentials alone and says `clean`, so
-    without public_only it stops the run.  A `pull_request` run of a fork's change gets no secret:
-    held-content.yml gives `--public-only` and says so.  The private workflow, which no release
-    carries, reads the secret."""
+    without public_only it stops the run.  held-content.yml runs where no private table is, and
+    gives `--public-only` and says so.  The private workflow, which no release carries, reads the
+    variable."""
     public = parse_table(read_text(os.path.join(HERE, "detectors.tsv")), "detectors.tsv")
     if public_only:
         return public, []
@@ -384,17 +384,17 @@ def load_detectors(public_only=False):
     rows = [ln.split() for ln in pin.split("\n") if ln.strip() and not ln.lstrip().startswith("#")]
     if len(rows) != 1 or len(rows[0]) != 2 or not rows[0][1].isdigit():
         die("private-detectors.sha256 must hold one line `<sha256-hex> <row count>`",
-            cause=SECRET)
+            cause=VARIABLE)
     want_digest, want_rows = rows[0][0], int(rows[0][1])
     raw = os.environ.get("HELD_CONTENT_RULES")
     if not raw:
         die("HELD_CONTENT_RULES is not set, so %d of this check's detectors are missing. The "
-            "private table is an Actions secret of the repository that runs the private workflow, "
+            "private table is an Actions variable of the repository that runs the private workflow, "
             "a workflow that no release carries. The output of that workflow is not public. A job "
-            "without the secret scans less than this check claims to scan, so it stops here "
+            "without the variable scans less than this check claims to scan, so it stops here "
             "instead of reporting clean."
-            % want_rows, cause=SECRET)
-    # Normalised before hashing, so that a trailing newline GitHub's secret store keeps or drops
+            % want_rows, cause=VARIABLE)
+    # Normalised before hashing, so that a trailing newline GitHub's variable store keeps or drops
     # cannot turn a correct table into a pin mismatch: CRLF to LF, and exactly one final newline.
     raw = raw.replace("\r\n", "\n").rstrip("\n") + "\n"
     got = hashlib.sha256(raw.encode()).hexdigest()
@@ -402,12 +402,12 @@ def load_detectors(public_only=False):
         die("HELD_CONTENT_RULES does not match its pin in private-detectors.sha256 (sha256 %s, "
             "pinned %s). The private table runs in a workflow that no release carries, and its "
             "output is not public. To change the private table, change the pin on main first, in "
-            "the repository that runs that workflow. Then set the new secret in that repository."
-            % (got, want_digest), cause=SECRET)
+            "the repository that runs that workflow. Then set the new variable in that repository."
+            % (got, want_digest), cause=VARIABLE)
     private = parse_table(raw, "HELD_CONTENT_RULES", private=True)
     if len(private) != want_rows:
         die("HELD_CONTENT_RULES holds %d detectors; private-detectors.sha256 pins %d"
-            % (len(private), want_rows), cause=SECRET)
+            % (len(private), want_rows), cause=VARIABLE)
     names = {d.name for d in public}
     clash = [d.label for d in private if d.name in names]
     if clash:

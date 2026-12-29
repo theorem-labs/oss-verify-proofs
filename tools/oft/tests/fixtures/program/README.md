@@ -125,7 +125,7 @@ to `projects/toy/` and `projects/toy/prog/`, and the bytes of `toy.stripped` to 
   `Extraction` and writes `trace.ml` and `trace.mli`, as the model's own `Extract.v` writes `gwmodel.ml`: the
   registry's `exclude` names it, so no check builds it.  The three compile with the model's own command,
   `rocq compile -w -register-all,+comment-terminator-in-string -Q theories GatewayModel`, in the pod's Rocq 9.2.  The
-  real model is this tree's `dev/gateway-model/theories/` (pull request #2585); no test reads it.
+  real model is this tree's `dev/gateway-model/theories/`; no test reads it.
 - `shape/Shape.v`, `shape/Events.v` and `shape/TrustBase.v`: the unit's shape files, stand-ins of the definitions of an
   `until-stopped` statement's shape (OSSV-976's kind doc, sections 3(a) to 3(e)), which the variants `shapes` and
   `full` lay into `projects/toy/prog/shape/`: `Shape.v` defines `assumption`, `until_stopped : Z -> list assumption ->
@@ -167,33 +167,36 @@ cp -- "$S/tree/projects/toy/prog/symbols/plain.tsv" "$F/symbols/plain.tsv"
 what `oft symbols` writes (`Symbols.test_revision_4_round_trips`,
 `Symbols.test_a_fuzz_target_refuses_the_map_and_a_whole_program_needs_it`).
 
-## gateway-map-sample.txt
+## toy-lld20.map
 
-A second lld map, of another lld version: lines of the model gateway's link map for the functions of the shared
-names `mem_free`, `mem_init`, `parse_number`, `parse_value` and `read_file` and the 32 weak functions (`dummy` among
-them), in OpenSSL's archive members and musl's.  It comes from the file `changes/gateway-binary/map-sample.txt` of
-pull request #4010's head (OSSV-975's pull request; git blob
-`ca9dea8e77f0d9ab4a1271035a6ba979226a6158`, 749 lines, 55310 bytes, sha256
-`e1f03c45821393eb62bdd9e81c523ebdf7e1c3cd9f0cb92ed49507d5f838e385`), read in a clone of this repository (gh fills
-`{owner}/{repo}` from it) with:
+A second lld map, of another lld version: the toy's four sources compiled and linked again with LLVM 20.1.8, the
+objects in the folder `obj/` and the archive named by the absolute path `/tmp/toy/lib/libtoy.a`, so that the map names
+each input section by a path with folders, as a build in folders of its own does (`obj/a.o:(.text.dup)`,
+`/tmp/toy/lib/libtoy.a(c.o):(.text.c_entry)`).  `test_symbols.py` reads it beside `toy.map`: lld 20 writes the same
+columns as lld 18, and names each mapping symbol `$x` where lld 18 numbers them (`$x.0`, `$x.1`, `$x.2`).
+
+It was made on 2026-12-21 in a container of the C and C++ toolchain image that `tests/fixtures/elf/README.md` names
+(`ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b`),
+whose `clang --version` prints `Alpine clang version 20.1.8` and whose `ld.lld --version` prints
+`LLD 20.1.8 (compatible with GNU linkers)`, from a folder that holds a copy of the four sources:
 
 ```sh
-gh api 'repos/{owner}/{repo}/contents/changes/gateway-binary/map-sample.txt?ref=refs/pull/4010/head' \
-  -H 'Accept: application/vnd.github.raw' > gateway-map-sample.txt
+rm -rf /tmp/toy && mkdir -p /tmp/toy/obj /tmp/toy/lib
+cp a.c b.c c.c start.S /tmp/toy/ && cd /tmp/toy
+for f in a.c b.c c.c start.S; do
+    clang --target=riscv64-unknown-linux-musl -march=rv64g -mabi=lp64d -O2 -g0 -ffunction-sections \
+        -fno-asynchronous-unwind-tables -c "$f" -o "obj/${f%.*}.o"
+done
+llvm-ar rcs lib/libtoy.a obj/c.o
+ld.lld -static --gc-sections -Map=toy-lld20.map obj/start.o obj/a.o obj/b.o /tmp/toy/lib/libtoy.a -o toy-lld20
 ```
 
-From that file, each block of an input section of the gateway's own objects (`out/rv64/*.o`: 6 input-section lines
-and the 167 symbol lines under them) is taken out, and every other line is kept byte for byte, so that this folder,
-which a public release carries, holds nothing of the private program's own code.  The result has 576 lines,
-42907 bytes, sha256 `fb694ef04beda0ff82d24ecebb67b2d12662bfe85691aea41b2672881412e2a4`.
-The toy's map has the other form of an input section, a plain object (`a.o:(.text.dup)`).
-
-The map's header line is followed, for each address of those functions, by the input-section line that holds it and
-the symbol lines after it; `changes/gateway-binary/test_gateway_binary.py:76-94` of that pull request gives the
-command that cut it.  The gateway was linked in the C and C++ toolchain image, whose tools are LLVM 20.1.8 (that pull
-request's `changes/gateway-binary/README.md`, git blob `ff8987ab5241e217c344ed79408d3438293eac33`, 7562 bytes,
-lines 38-49).  Its lines differ from the toy's: lld 20 names the mapping symbol
-`$x` and writes `.L0 ` with a trailing space, where lld 18 writes `$x.0`.
+The commands ran twice, each time in a new `/tmp/toy`, and wrote the same map and the same ELF file, byte for byte.
+`toy-lld20.map` has 36 lines, 2615 bytes, sha256 `04253c066c2a340b07eda226887fec8788bc853c92885f79d3e3fff1addb584e`.
+No test reads the ELF file, so the folder does not keep it.  The compile flags are those of the toy, with clang's own
+target name and `-march=rv64g` in place of zig's `-target riscv64-linux-musl` and `-mcpu=baseline_rv64-c`: rv64g code
+with the lp64d ABI.  clang 20 gives other code than zig's clang 18, so the functions have other addresses: `c_entry`,
+still aligned to 16 bytes (Align `16`), is at `0x111f0` with 72 bytes.
 
 ## assumptions/
 

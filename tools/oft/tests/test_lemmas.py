@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from oft import check, facts, lemmas, yamlio
+from oft import check, facts, layout, lemmas, yamlio
 from oft.tests.helpers import PROGRAM, PROGRAM_LEMMA, PROGRAM_UNIT, REPO, program_lib, program_tree, tree
 from oft.tests.test_fetch_check import ASSUMPTIONS, lemma_tools, run
 
@@ -341,8 +341,32 @@ class Check(Stand):
             self.assertEqual(rc, 1, out)
             self.assertIn("FAIL lemmas: axioms outside the allowlist: Lib.L.outside\n", out)
 
+    def test_the_wrappers_and_rocqchk_load_the_shared_library_of_a_unit_that_opts_in(self):
+        """A library whose proofs folder opts in to the shared proof library, common/ (layout.COMMON_MARKER), holds
+        modules that require it, so Rocq loads it with them: the wrapper and rocqchk have its folder in _build on their
+        load path.  The control: without the marker neither has.  (The stand-in dune makes no folder of it.)"""
+        for opts_in in (True, False):
+            with self.subTest(opts_in=opts_in), tree() as t:
+                self.toy(t)
+                t.write("common/Tiny.v", "Definition tiny := 0.\n")
+                if opts_in:
+                    lib = program_lib(t)
+                    t.write(lib + "/UsesCommon.v", "From OssFuzzTheorems.Common Require Import Tiny.\n")
+                    t.write(os.path.join(os.path.dirname(lib), layout.COMMON_MARKER), "")
+                self.assertEqual(t.generate(), 0, t.last_output)
+                os.makedirs(t.path("_build", "default", "common"))
+                open(self.tl.log, "w").close()   # the calls of this tree's run alone
+                rc, out = self.check(t, rocqchk=True)
+                self.assertEqual(rc, 0, out)
+                calls = self.tl.calls().splitlines()
+                (wrapper,) = [c for c in calls if c.startswith("rocq compile") and c.endswith("Wrapper.v")]
+                (chk,) = [c for c in calls if c.startswith("rocqchk ")]
+                q = " -Q %s/_build/default/common OssFuzzTheorems.Common " % t.root
+                for call in (wrapper, chk):
+                    self.assertEqual(q in call, opts_in, call)
+
     def test_check_lemmas_takes_the_arguments_its_outside_callers_give_it(self):
-        """The two gate-job scripts call check_lemmas positionally, as they call check_proof, after compile_lib, with
+        """Two scripts outside oft call check_lemmas positionally, as they call check_proof, after compile_lib, with
         the library compile_lib built (libs); rocqchk follows libs and the compilation counter is a keyword with a
         default, as on check_proof (test_fetch_check's
         test_the_compile_helpers_keep_the_signatures_their_outside_callers_use)."""

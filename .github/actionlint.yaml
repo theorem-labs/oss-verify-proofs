@@ -1,8 +1,8 @@
 # actionlint's configuration: the labels of runners it cannot know.
 # Both are GitHub-hosted larger runners that an org admin created: ubuntu-24.04-16core (16 cores, 64 GB) runs the
 # proof checks on a hosted runner (in the internal repository pr.yml's proof checks run their counterexamples and
-# findings alone on it: there each build part is checked as a Job of the build cluster), pr.yml's whole_tree_lint job,
-# its lint job for every other change, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk) runs
+# findings alone on it: there each build part is checked as a Job of the build cluster), pr.yml's whole_tree_lint and
+# private_ids jobs, its lint job for every other change, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk) runs
 # pr.yml's single controls job, its lps_pin and search_rows_rocq jobs and its lint job when lint reads only the
 # changed files. pr.yml's runner_4cpu and runner_16cpu outputs select matching pool sets internally and these hosted
 # labels in the public repository. stream_tools' pgvector leg and enrollment's capability leg stay hosted-4core;

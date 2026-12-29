@@ -28,8 +28,8 @@ whose ninth column is a function's object file, as lld's link map of the build (
 holds its address: `<archive base name>(<member>)` or `<object base name>`, the build's folders left out (object_name),
 so that the functions of one name (a program's static functions of different files) are told apart, and Symbols.v
 names each of them (names.symbol_idents); a data object and a section have `-`.  write writes revision 2 for rows
-with no object, so a fuzz target's fact is what it always was.  Revision 3 is draft #2900's, which this module does
-not read.
+with no object, so a fuzz target's fact is what it always was.  Revision 3 is a number another change took, and this
+module does not read it.
 
 masked alone says too little: it is equal for two functions that call different functions or read different globals,
 since the call's displacement and the address halves are the bytes it zeroes.  targets holds what those zeroed
@@ -71,7 +71,7 @@ OBJECT_HEADER = "# oss-fuzz-theorems/symbols/4 sha256=%s"
 CAP = 5 << 20
 # the header of a fact this module reads: the revisions it writes (HEADER, 2, and OBJECT_HEADER, 4) and revision 1,
 # whose rows have no targets column, so that a tool of this revision reads a fact a commit before the column still has
-# (_row); revision 3 is draft #2900's
+# (_row); revision 3 is a number another change took
 _HEADER = re.compile(r"# oss-fuzz-theorems/symbols/([124]) sha256=([0-9a-f]{64})")
 # the columns of a row of each revision
 _FIELDS = {1: 7, 2: 8, 4: 9}
@@ -1354,8 +1354,7 @@ def source_lines(table, address, size):
 #
 # VMA, LMA and Size are hexadecimal and Align decimal: the toy's 16-aligned c_entry prints 16, in lld 18 as in lld 20
 # (fixtures/program/README.md).  An input section is `<path>:(<section>)`, its path `<object>` or
-# `<archive>(<member>)` as the link named the file, with its folders.  The map is read as #4010's
-# changes/gateway-binary/map-check.py reads the model gateway's, by VMA and Size alone.
+# `<archive>(<member>)` as the link named the file, with its folders.  The map is read by VMA and Size alone.
 MAP_HEADER = ("VMA", "LMA", "Size", "Align", "Out", "In", "Symbol")
 _MAP_LINE = re.compile(r" *([0-9a-f]+) +[0-9a-f]+ +([0-9a-f]+) +([0-9]+) ( *)(\S.*)")
 _MAP_COLUMNS = {0: "Out", 8: "In", 16: "Symbol"}
@@ -1427,8 +1426,8 @@ def objects_of(functions, inputs):
 def object_name(path):
     """The object file of an input section's path (InputSection.path) as a symbol fact records it: an archive member's
     `<archive>(<member>)` with the archive's base name, else the object's base name.  The folders are the build's
-    (out/openssl/src, /opt/musl-sysroot/usr/lib), which a rebuild in another folder or another sysroot moves, and the
-    names do not: out/openssl/src/libcrypto.a(libcrypto-lib-bss_mem.o) is libcrypto.a(libcrypto-lib-bss_mem.o)."""
+    (obj/, /tmp/toy/lib), which a rebuild in another folder moves, and the names do not:
+    /tmp/toy/lib/libtoy.a(c.o) is libtoy.a(c.o)."""
     m = _MEMBER.fullmatch(path)
     return m.group(1) if m else posixpath.basename(path)
 

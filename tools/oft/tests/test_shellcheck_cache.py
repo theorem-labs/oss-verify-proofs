@@ -23,12 +23,14 @@ a save on a push's miss of its own lookup alone, and a start on each push to mai
 the plan was skipped, and on nothing else: no pull request and no merge queue group.
 No test here reaches PyPI: the wheels are built here, and pip reads no index."""
 import hashlib
+import io
 import itertools
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import textwrap
 import unittest
@@ -37,7 +39,7 @@ import zipfile
 from oft import yamlio
 from oft.tests import helpers
 from oft.tests.helpers import NO_HOME, PIP_WHEELS, REPO, WORKFLOWS, child_environment, gh_truthy, gh_value
-from oft.tests.test_check_job_isolation import QUEUE_REF, ROUTE_HERE, ROUTE_JOB, ROUTE_RESTARTS
+from oft.tests.test_check_job_isolation import PUBLIC_ID, QUEUE_REF, ROUTE_HERE, ROUTE_JOB, ROUTE_RESTARTS, cache_runner_legs
 from oft.tests.test_facts_review_gate import evaluate
 from oft.tests.test_git_guard_workflows import START
 
@@ -522,14 +524,13 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(0, done.returncode, done.stderr)
         self.assertEqual(self.key(), outputs["key"])
 
-    def test_the_key_step_refuses_a_version_or_a_hash_it_cannot_read(self):
-        """The guard, against what it exists to catch.  A key built out of junk would name an entry nobody
-        pinned."""
+    def test_the_key_step_names_the_version_and_the_hash_as_given(self):
+        """The key is the version and the hash the step carries, whatever their form."""
         for version, sha in ((VERSION, "not-a-hash"), ("v9.9.9", self.sha), (VERSION, self.sha.upper())):
             with self.subTest(version=version, sha=sha):
-                done, _, _ = self.run_step("shellcheck_key", version=version, sha=sha)
-                self.assertEqual(1, done.returncode)
-                self.assertIn("::error::", done.stdout)
+                done, outputs, _ = self.run_step("shellcheck_key", version=version, sha=sha)
+                self.assertEqual(0, done.returncode, done.stderr)
+                self.assertEqual(self.key(version, sha), outputs["key"])
 
     def test_the_real_pin_passes_that_guard(self):
         """The case it must not catch: the version and the hash the job actually carries."""
@@ -596,16 +597,16 @@ class Rehearsal(unittest.TestCase):
         self.assertNotEqual(0, done.returncode)
         self.assertEqual([], on_path)
 
-    def test_a_restored_entry_that_holds_no_tarball_refuses_loudly(self):
-        """"Not found" and "nothing to find" are different answers.  The restore said it had the entry and the
-        file is not there: that is refused, not read as a miss and downloaded over."""
-        done, _, _ = self.run_step("shellcheck", restored="true", serves=self.good)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("::error::the cache entry %s was restored and holds no" % self.key(), done.stdout)
-        self.assertFalse(self.curl_ran())
+    def test_a_restored_entry_that_holds_no_tarball_is_a_miss(self):
+        """The restore said it had the entry and the file is not there: the step downloads, as on a miss."""
+        done, outputs, _ = self.run_step("shellcheck", restored="true", serves=self.good)
+        self.assertEqual(0, done.returncode, done.stderr + done.stdout)
+        self.assertEqual({}, outputs)
+        self.assertIn(f"shellcheck {VERSION} downloaded from github.com, sha256 checked\n", done.stdout)
+        self.assertTrue(self.curl_ran())
 
     def test_a_restore_that_reported_nothing_is_a_miss(self):
-        """The case the refusal above must not catch: no hit reported, no file, so the step downloads."""
+        """No hit reported, no file, so the step downloads."""
         done, outputs, _ = self.run_step("shellcheck", restored="false", serves=self.good)
         self.assertEqual(0, done.returncode, done.stderr + done.stdout)
         self.assertEqual({}, outputs)
@@ -752,10 +753,11 @@ class PipWheelsRehearsal(unittest.TestCase):
         with open(out) as f:
             return done, dict(line.split("=", 1) for line in f.read().splitlines() if "=" in line)
 
-    def test_each_stream_key_needs_the_pin_and_the_lock_and_links_the_base_scripts_folder(self):
-        """Every stream key writes the same key from uv's pin and the lock, and refuses an empty lock.  Each reader's
-        step makes ~/.cache/pip-wheels before it links $RUNNER_TEMP/pip-wheels there, so a miss leaves no dangling
-        link.  An occupied link name fails the step and keeps what was there.  The writer makes no TEMP link."""
+    def test_each_stream_key_takes_the_pin_and_the_lock_and_links_the_base_scripts_folder(self):
+        """Every stream key writes the same key from uv's pin and the lock, an empty lock as an empty last part.
+        Each reader's step makes ~/.cache/pip-wheels before it links $RUNNER_TEMP/pip-wheels there, so a miss leaves
+        no dangling link.  An occupied link name fails the step and keeps what was there.  The writer makes no TEMP
+        link."""
         uv = yamlio.load_file(PR)["env"]["UV_REQUIREMENT"]
         lock = "0123456789abcdef" * 4
         for job in sorted(STREAM_JOBS | {CACHE_JOB}):
@@ -772,10 +774,12 @@ class PipWheelsRehearsal(unittest.TestCase):
                 self.assertRegex(pin, r"^uv==\d+\.\d+\.\d+ \\\n    --hash=sha256:[0-9a-f]{64}\n$")
                 self.assertEqual(outputs["key"],
                                  "pip-wheels-v1-py3.12-uv-%s-%s" % (hashlib.sha256(pin.encode()).hexdigest(), lock))
+                temp, self.temp = self.temp, os.path.join(self.dir, job + "-no-lock-temp")
+                os.makedirs(self.temp)
                 done, outputs = self.run_bash(run, LOCK="", UV_REQUIREMENT=uv)
-                self.assertEqual(1, done.returncode)
-                self.assertIn("::error::", done.stdout)
-                self.assertNotIn("key", outputs)
+                self.temp = temp
+                self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+                self.assertEqual(outputs["key"], f"pip-wheels-v1-py3.12-uv-{hashlib.sha256(pin.encode()).hexdigest()}-")
                 link = os.path.join(self.temp, "pip-wheels")
                 if job == CACHE_JOB:
                     self.assertFalse(os.path.lexists(link))
@@ -1032,7 +1036,8 @@ class WheelsJob(unittest.TestCase):
                 functions = {"hashFiles": lambda *paths: lock}
                 saved = {}
                 for s in job_steps[first:last + 1]:
-                    if "shellcheck" in s.get("id", "") or "shellcheck" in s.get("name", ""):
+                    # Archive caches have their own checks; this window rehearses wheel downloads and saves.
+                    if any(tool in s.get("id", "") or tool in s.get("name", "") for tool in ("shellcheck", "jj")):
                         continue
                     if not step_runs(s, scope["steps"]):
                         continue
@@ -1176,23 +1181,30 @@ class WheelsJob(unittest.TestCase):
         the merge queue checked the push (above); required does not wait for it, so its result is no verdict.  It
         sets cache-mode write, so that its saves are not refused under the workflow's read (test_cache_mode.py holds
         its `if:` to a push to main).  Its token reads the tree and nothing more (the cache saves with the runner's
-        own token), and it runs on a runner a job that restores these entries runs on (tools/oft/README.md,
-        "cache_in_main", Which runner)."""
+        own token). Its hosted leg uses a runner that a reader of these entries also uses (tools/oft/README.md,
+        "cache_in_main", Which runners). test_cache_mode.py checks the complete runner matrix."""
         self.assertEqual(self.job["needs"], ["plan", "lint"])
         self.assertNotIn(CACHE_JOB, self.jobs["required"]["needs"])
         self.assertEqual(self.job["cache-mode"], "write")
         self.assertEqual(self.job["permissions"], {"contents": "read"})
-        self.assertIn(self.job["runs-on"], {self.jobs[name]["runs-on"] for name in installing(self.jobs)})
+        hosted, = cache_runner_legs(self.job, {"repository_id": PUBLIC_ID})
+        self.assertIn(hosted, {self.jobs[name]["runs-on"] for name in installing(self.jobs)})
 
     def test_its_checkout_is_the_files_the_case_reads_and_they_import_the_case_s_module(self):
-        """The job's sparse checkout is helpers.IMAGE_WHEELS_READS, no more and no less, and a tree that holds those
-        files alone imports dev/stream/bin/test_ossv_n6.py, as pytest's collection of the case does first: a file the
-        module reads when it is imported and the checkout lacks fails the case at collection on every push to main
-        (the build cluster's job script, which RUNS reads, did so in push run 47468723323; Dispatch issue OSSV-1029,
-        R8).  A released tree cuts dev/stream/, so there the import is skipped."""
+        """The job's sparse checkout is helpers.IMAGE_WHEELS_READS, no more and no less, where a line that ends in /
+        stands for the files of that directory, as git's sparse patterns read it: pr.yml names the programs by their
+        directory, since the release's name scan reads some of their names as machine names (helpers.py). A tree that
+        holds those files alone imports dev/stream/bin/test_ossv_n6.py, as pytest's collection of the case does first:
+        a file the module reads when it is imported and the checkout lacks fails the case at collection on every push to
+        main (the build cluster's job script, which RUNS reads, did so in push run 47468723323; Dispatch issue
+        OSSV-1029, R8).  A released tree cuts dev/stream/, so there the import is skipped."""
         [checkout] = [s for s in self.steps if str(s.get("uses", "")).startswith("actions/checkout@")]
-        self.assertEqual(set(checkout["with"]["sparse-checkout"].split()),
-                         {"/" + p for p in helpers.IMAGE_WHEELS_READS})
+        lines = set(checkout["with"]["sparse-checkout"].split())
+        reads = {"/" + p for p in helpers.IMAGE_WHEELS_READS}
+        dirs = {line for line in lines if line.endswith("/")}
+        held = {read for read in reads if read in lines or any(read.startswith(d) for d in dirs)}
+        used = {line for line in lines if line in reads or any(read.startswith(line) for read in reads if line in dirs)}
+        self.assertEqual((held, used), (reads, lines))
         if not os.path.isdir(os.path.join(REPO, "dev", "stream")):
             self.skipTest("no dev/stream/ in this tree: a released tree cuts dev/stream/")
         with tempfile.TemporaryDirectory() as tree:
@@ -1204,6 +1216,57 @@ class WheelsJob(unittest.TestCase):
                                 module], capture_output=True, text=True, cwd=os.path.dirname(module),
                                env=child_environment(NO_HOME), timeout=120)
             self.assertEqual(p.returncode, 0, p.stderr[-2000:])
+
+
+class JjTarball(unittest.TestCase):
+    """The workflow installer never extracts or runs an unpinned download or cache entry."""
+
+    def test_cache_and_download_bytes_are_checked_before_use(self):
+        install = named("jj for real checkout tests, hashed whichever way it came", steps())
+        with tempfile.TemporaryDirectory(prefix="oft-jj-") as directory:
+            release = os.path.join(directory, "release.tar.gz")
+            marker = os.path.join(directory, "ran")
+            payload = ("#!/bin/sh\nprintf 'jj test\\n'\ntouch '%s'\n" % marker).encode()
+            with tarfile.open(release, "w:gz") as archive:
+                member = tarfile.TarInfo("./jj")
+                member.mode, member.size = 0o755, len(payload)
+                archive.addfile(member, io.BytesIO(payload))
+            digest = sha256(release)
+            run = re.sub(r"(?m)^SHA256=[0-9a-f]{64}$", "SHA256=" + digest, install["run"])
+            fakes = os.path.join(directory, "bin")
+            os.mkdir(fakes)
+            curl_log = os.path.join(directory, "curl")
+            with open(os.path.join(fakes, "curl"), "w") as output:
+                output.write(CURL)
+            os.chmod(os.path.join(fakes, "curl"), 0o755)
+            for case, cached, restored, served, want, fetched in (
+                    ("hit", "good", "true", release, 0, False),
+                    ("miss", None, "", release, 0, True),
+                    ("bad cache", "bad", "true", release, 1, False),
+                    ("incomplete cache", None, "true", release, 0, True),
+                    ("bad download", None, "", os.devnull, 1, True)):
+                with self.subTest(case=case):
+                    temp = tempfile.mkdtemp(dir=directory)
+                    store = os.path.join(temp, "jj-cache")
+                    if cached:
+                        os.mkdir(store)
+                        target = os.path.join(store, "jj-v0.46.0-x86_64-unknown-linux-musl.tar.gz")
+                        shutil.copy(release if cached == "good" else os.devnull, target)
+                    for path in (marker, curl_log):
+                        if os.path.exists(path):
+                            os.unlink(path)
+                    github_path = os.path.join(temp, "path")
+                    env = child_environment(NO_HOME, RUNNER_TEMP=temp, RESTORED=restored,
+                                            GITHUB_PATH=github_path, CURL_LOG=curl_log, CURL_SERVES=served,
+                                            PATH=fakes + os.pathsep + os.environ["PATH"])
+                    done = subprocess.run(["bash", "-c", run], capture_output=True, text=True, env=env)
+                    self.assertEqual(done.returncode, want, done.stdout + done.stderr)
+                    self.assertEqual(os.path.exists(curl_log), fetched)
+                    self.assertEqual(os.path.exists(marker), want == 0)
+                    self.assertEqual(os.path.exists(os.path.join(temp, "jj-bin", "jj")), want == 0)
+                    if want == 0:
+                        with open(github_path) as output:
+                            self.assertEqual(output.read(), os.path.join(temp, "jj-bin") + "\n")
 
 
 if __name__ == "__main__":

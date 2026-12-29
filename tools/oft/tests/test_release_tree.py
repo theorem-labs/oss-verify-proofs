@@ -23,8 +23,8 @@ from unittest import mock
 
 import yaml
 
-from oft import (approvals, deviation, disclosure, facts, generate, layout, lint, pack, paths, port, release_tree,
-                 rules, schema, yamlio)
+from oft import (approvals, check, deviation, disclosure, facts, generate, layout, lint, names, pack, paths, port,
+                 release_tree, rules, schema, yamlio)
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, FIXTURE_RECIPE, HELD_PATCH,
                                OTHER_OWN_RECIPE, OWN, OWN_YAML, PUB, PUB_YAML, REPO, SIB, TEST_GIT_CONFIG, Tree,
                                TreeCopy, add_findings, align_unpatched_pins, archive_pins, build_record, edit, gh_value,
@@ -2375,6 +2375,22 @@ class ReleaseTree5(ReleaseTreeCase):
         for k in kept:
             self.assertTrue(os.path.isfile(self.t.path(k)), k)
 
+    def test_the_zlib_contracts_test_is_not_published(self):
+        """release_tree.INTERNAL names tools/oft/tests/test_zlib_shared.py (lint.LINT_ONLY_INTERNAL): tools/oft/README.md,
+        ZLIB'S SHARED CONTRACTS, says why no release carries it.  The cut removes that one file, and keeps tests/zlib/,
+        whose scripts it runs, and files with names near its name."""
+        rel = "tools/oft/tests/test_zlib_shared.py"
+        kept = ("tools/oft/tests/test_zlib_shared_x.py", "tests/zlib/shared.py", "tests/zlib/test_shared.py")
+        for path in (rel,) + kept:
+            self.t.write(path, "# a test\n")
+        approve(self.t, APPROVED)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(self.t.path(rel)))
+        self.assertIn(rel, out)
+        for k in kept:
+            self.assertTrue(os.path.isfile(self.t.path(k)), k)
+
     def test_legion_s_role_files_are_not_published(self):
         """release_tree.INTERNAL names .legion/ (lint.LINT_ONLY_INTERNAL), Legion's role files for this repository's
         work.  No release carries them.  The cut removes the directory whole: files with names near its name stay."""
@@ -3774,12 +3790,13 @@ NO_GATES = ("no tools/publish/verify or no dev/stream/bin/ossv-gate beside tools
 
 def load_script(path, name):
     """The Python program at PATH, a file with no .py name, loaded as the module NAME, as test_verify.load_verify and
-    test_ossv_gate_release_internal.py load the two gates.  Each program puts its own directory (the real path of the
-    file's) first on sys.path and imports its modules from there, and the two directories hold modules of one name
-    (release_pins): so sys.path stays as it was; a module of that name that an earlier test imported from elsewhere is
-    out of sys.modules while the program loads, so that the program imports its own, and is back after; and each module
-    imported from the program's directory leaves sys.modules again once the program has imported it (the program keeps
-    its own)."""
+    test_ossv_gate_release_internal.py load the two gates.  Each program imports its modules from its own directory (the
+    real path of the file's), which is first on sys.path while it loads, as its start puts it there (verify itself, and
+    ossv-gate's bundle, whose run mode puts the entry's directory first), and the two directories hold modules of one
+    name (release_pins): so sys.path is as it was again after; a module of that name that an earlier test imported from
+    elsewhere is out of sys.modules while the program loads, so that the program imports its own, and is back after; and
+    each module imported from the program's directory leaves sys.modules again once the program has imported it (the
+    program keeps its own)."""
     here = os.path.dirname(os.path.realpath(path))
 
     def elsewhere(m):
@@ -3790,7 +3807,7 @@ def load_script(path, name):
     loader = importlib.machinery.SourceFileLoader(name, path)
     mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
     try:
-        with mock.patch.object(sys, "path", list(sys.path)):
+        with mock.patch.object(sys, "path", [here, *sys.path]):
             loader.exec_module(mod)
     finally:
         for m in set(sys.modules) - before:
@@ -5571,7 +5588,7 @@ POOL_RUNNERS = {"runner_2cpu": ("linux-2cpu-ephemeral", "ubuntu-24.04"),
                 "runner_4cpu": ("linux-4cpu-ephemeral", "ubuntu-24.04-4core"),
                 "runner_16cpu": ("linux-16cpu-ephemeral", "ubuntu-24.04-16core")}
 POOL_JOBS = {"keys": "runner_2cpu", "lint_records": "runner_2cpu",
-             "tests": "runner_4cpu", "whole_tree_lint": "runner_16cpu", "enroll_publish_tests": "runner_4cpu",
+             "tests": "runner_16cpu", "whole_tree_lint": "runner_16cpu", "enroll_publish_tests": "runner_4cpu",
              "stream_check": "runner_4cpu", "stream_tools": "runner_4cpu", "stream_outside_tests": "runner_2cpu",
              "cluster_tests": "runner_4cpu", "made_from": "runner_4cpu", "unread_tables": "runner_4cpu"}
 # pr.yml's lint job runs on a set here by its arm, the plan's answers lint_files_left_out and lint_changed_only
@@ -6427,6 +6444,79 @@ class KeptPublic(unittest.TestCase):
                  if line.startswith("error: ")]
         self.assertIn("projects/zlib/README.md", named, out.getvalue())
         self.assertEqual([n for n in named if n.startswith("projects/%s/" % APPROVED)], [], out.getvalue())
+
+
+
+class SharedProofLibraryMarker(unittest.TestCase):
+    """A cut keeps a fuzz target's marker of the shared proof library (layout.COMMON_MARKER) only while a
+    .v file that its proofs folder keeps requires the library in a form oft check counts (release_tree._plan,
+    proofrule.requires_in): a cut that holds back the one proof that requires it would otherwise leave a marker that the
+    release's oft check refuses for every proof of the fuzz target (check._common_use)."""
+    UNIT = "zlib/checksum_fuzzer"
+    MARKER = "proofs/zlib/checksum_fuzzer/uses-common"
+    LIB = "proofs/zlib/checksum_fuzzer/lib/Shared.v"
+
+    def setUp(self):
+        self.t = Tree()
+        self.addCleanup(self.t.close)
+        loaded = facts.load(self.t.root)
+        self.a, self.b = sorted(st.id for st in loaded.statements() if st.id.startswith(self.UNIT + "/"))[:2]
+        self.theory = names.rocq_common(loaded.namespace)
+        add_proof(self.t, self.a)
+        add_proof(self.t, self.b)
+        # proof a requires the library, proof b and the library do not
+        self.t.write("proofs/%s/Proof.v" % self.a, "From %s Require Import Tiny.\nTheorem holds : True. Proof. exact "
+                     "I. Qed.\n" % self.theory)
+        self.t.write(self.LIB, "Definition shared := 0.\n")
+        self.t.write("common/Tiny.v", "Definition tiny := 0.\n")
+        self.t.write(self.MARKER, "")
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+
+    def cut(self, keep):
+        """The tree as the cut leaves it when it keeps the proofs of keep (each path _plan removes, removed), and
+        oft check's hold of the marker on it (check._common_use_now): whether the unit opts in, or the refusal."""
+        loaded = facts.load(self.t.root)
+        kept, removed, partial, stray = release_tree._plan(loaded, keep)
+        self.assertEqual(stray, [])
+        for rel in removed:
+            if os.path.isdir(self.t.path(rel)):
+                shutil.rmtree(self.t.path(rel))
+            else:
+                os.remove(self.t.path(rel))
+        cut = facts.load(self.t.root)
+        h = next(h for h in cut.harnesses() if "%s/%s" % (h.project.name, h.name) == self.UNIT)
+        try:
+            return removed, check._common_use_now(self.t.root, h)
+        except check.CheckError as e:
+            return removed, str(e)
+
+    def test_the_marker_goes_with_the_only_proof_that_requires_the_library(self):
+        removed, uses = self.cut({self.b})
+        self.assertIn(self.MARKER, removed)
+        self.assertIs(uses, False)
+
+    def test_the_marker_stays_while_a_kept_proof_requires_the_library(self):
+        for keep in ({self.a, self.b}, {self.a}):
+            with self.subTest(keep=sorted(keep)):
+                self.setUp()
+                removed, uses = self.cut(keep)
+                self.assertNotIn(self.MARKER, removed)
+                self.assertIs(uses, True)
+
+    def test_the_marker_stays_while_the_library_requires_it(self):
+        self.t.write(self.LIB, "Require %s.Tiny.\nDefinition shared := 0.\n" % self.theory)
+        removed, uses = self.cut({self.b})
+        self.assertNotIn(self.MARKER, removed)
+        self.assertIs(uses, True)
+
+    def test_a_require_that_names_a_prefix_above_the_library_keeps_no_marker(self):
+        """`From <namespace> Require Common.Tiny.` can name the fuzz target's own lib/Common/Tiny.v, so oft check
+        does not count it, nor does the cut."""
+        self.t.write(self.LIB, "From %s Require Import Common.Tiny.\nDefinition shared := 0.\n"
+                     % self.theory.rsplit(".", 1)[0])
+        removed, uses = self.cut({self.b})
+        self.assertIn(self.MARKER, removed)
+        self.assertIs(uses, False)
 
 
 # A kept file of the cut, a text of it that names the held fuzz target zlib/api-driver (private_harnesses of zlib), and

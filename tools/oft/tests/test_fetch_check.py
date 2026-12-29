@@ -18,8 +18,8 @@ import types
 import unittest
 from unittest import mock
 
-from oft import (check, dependencies, facts, fetch, generate, layout, names, plan, port, rules, schema, symbols,
-                 unitmodel, unitpaths, yamlio)
+from oft import (check, dependencies, facts, fetch, generate, layout, names, plan, port, proofrule, rules, schema,
+                 symbols, unitmodel, unitpaths, yamlio)
 from oft.tests import test_binary_code
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN, OWN_RECIPE,
                                OWN_YAML, PROGRAM, PROGRAM_HARNESS, PROGRAM_LEMMA, PROGRAM_MODEL, PROGRAM_MODEL_FILES,
@@ -1178,10 +1178,34 @@ class CheckCase:
         copy of it, on every proof's -Q path."""
         return t.path("_build", "default", self.NEW_LIB if ported else "proofs/zlib/checksum_fuzzer/lib")
 
-    def _refused_with(self, rel, text, ported=False, mode="w"):
+    # the shared proof library common/, whose theory the proof theories and the proof library of a fuzz
+    # target that opts in (layout.COMMON_MARKER) depend on (generate.theory_deps), and which a check of such a fuzz
+    # target holds as it holds a proof library (check._guard_common); the marker is held to a Require of it
+    # (check._common_use)
+    COMMON_MOD = "OssFuzzTheorems.Common"
+    MARKER = "proofs/zlib/checksum_fuzzer/uses-common"
+    USES = "proofs/zlib/checksum_fuzzer/lib/UsesCommon.v"
+
+    def _opt_in(self, t, where=None, require=None):
+        """zlib/checksum_fuzzer's proofs opt in to the shared proof library: a module of it, common/Tiny.v; a Rocq file
+        of its proofs folder (where, by default USES) that requires it with require (by default `From <its theory>
+        Require Import Tiny.`); and the marker; rendered again."""
+        t.write("common/Tiny.v", "Definition tiny := 0.\n")
+        t.write(where or self.USES, "%s\nDefinition uses := 0.\n"
+                % (require or "From %s Require Import Tiny." % self.COMMON_MOD))
+        t.write(self.MARKER, "")
+        self.assertEqual(t.generate(), 0, t.last_output)
+
+    def _refused_with(self, rel, text, ported=False, mode="w", common=False):
         """check's output for a harness library that also holds file rel (with ported, in the per-project layout),
-        written with text (with mode "a", text added to the file there); nothing is built."""
+        written with text (with mode "a", text added to the file there); nothing is built.  common: the harness's
+        proofs opt in to the shared proof library first (_opt_in, whose paths are the old layout's, so not with
+        ported)."""
+        if common and ported:
+            raise ValueError("_opt_in writes the old layout's paths")
         with self.prepared("ported" if ported else "library") as t:
+            if common:
+                self._opt_in(t)
             t.write(rel, text, mode)
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
@@ -1781,6 +1805,9 @@ class CheckStatements(CheckCase, unittest.TestCase):
         statements-only run, which passes; one in it is checked with its proofs."""
         with self.prepared("proof") as t:
             tl = self.tools()
+            # a shared proof library of one file, rendered (common/dune), which no unit's proofs opt in to
+            t.write("common/Tiny.v", "Definition tiny := 0.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
             # the plan, of a commit of this tree (a stand-in checker in tools/oft/, as keys.checker reads one)
             t.write("tools/oft/check.py", "check\n")
             git = ["git", "-C", t.root, "-c", "user.name=t", "-c", "user.email=t" + "@" + "example.invalid",
@@ -1815,8 +1842,10 @@ class CheckStatements(CheckCase, unittest.TestCase):
             # the statement folder by its entries, its README.md left out (unitpaths.HARNESS_DROP)
             work = ["projects/zlib/checksum_fuzzer/" + e for e in os.listdir(t.path("projects/zlib/checksum_fuzzer"))
                     if e not in unitpaths.HARNESS_DROP]
+            # and not the shared proof library common/, which the unit's proofs do not opt in to
             work += ["projects/zlib/project.yaml", "projects/zlib/bin/checksum_fuzzer", "proofs/zlib/checksum_fuzzer",
                      "theories", "toolchain/allowed-axioms.txt"]
+            self.assertTrue(os.path.isfile(t.path("common/dune")))
             work += ["projects/zlib/%s/harness.yaml" % d for d in others]
             self.assertTrue(all(os.path.exists(t.path(rel)) for rel in work))
             want = {"/work/%s:ro" % rel for rel in work} | {
@@ -2144,6 +2173,30 @@ class Check(CheckCase, unittest.TestCase):
             self.assertIn("dune build", tl.calls())
             self.assertIn("projects/zlib/checksum_fuzzer/proofs/plain_halts: proves zlib/checksum_fuzzer/"
                           "plain_halts", r.stdout)
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_check_units_mounts_the_shared_proof_library_for_a_unit_that_opts_in(self):
+        """The view of a unit whose proofs opt in to the shared proof library mounts common/, and
+        check-units.sh writes the unit's lib/dune with that library's theory before the view, as the check renders
+        it; the check in the view passes, its wrappers mapping the library."""
+        lib = "proofs/zlib/checksum_fuzzer/lib/dune"
+        with tree() as t:
+            self.ready(t)
+            self._two_proofs_and_a_library(t)
+            self._opt_in(t)
+            want = t.read(lib)
+            self.assertIn(" %s " % self.COMMON_MOD, want)
+            t.write(lib, want.replace(" " + self.COMMON_MOD, ""))
+            tl = self.tools()
+            r, calls = self._check_units(t, tl, UNITS="zlib/checksum_fuzzer", PROOF_UNITS='"zlib/checksum_fuzzer"')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("%s: written as these tools render it, before the view is made" % lib, r.stdout,
+                          r.stdout + r.stderr)
+            self.assertEqual(t.read(lib), want)
+            mounts = dict(reversed(m.split(":", 1)) for m in re.findall(r"-v (\S+)", next(
+                l for l in calls.splitlines() if "zlib/checksum_fuzzer --parts" in l)))
+            self.assertEqual(mounts.get("/work/common:ro"), os.path.join(os.path.realpath(t.root), "common"))
+            self.assertIn("proofs/zlib/checksum_fuzzer/plain_halts: proves zlib/checksum_fuzzer/plain_halts", r.stdout)
 
     def test_loadpath_maps_the_tree_s_core(self):
         """In a tree whose release.yaml names another namespace, the statements are loaded under it: the core as
@@ -2669,6 +2722,342 @@ class CheckProofs(CheckCase, unittest.TestCase):
                 out = self._refused_with(rel, "(subdir lib (rule (targets Base.vo) (action (copy x Base.vo))))\n",
                                          ported=True)
                 self.assertIn("%s: no directory above a proof library holds a build file" % rel, out)
+
+    COMMON_REFUSALS = {
+        "a changed dune file": ("common/dune", "; changed\n", "a",
+                                "common/dune: differs from its rendering (run ./oft generate)"),
+        "a build file below it": ("common/Sub/dune", "(rule (targets X.vo) (action (copy x X.vo)))\n", "w",
+                                  "common/Sub/dune: the shared proof library holds no build file but common/dune"),
+        "a dune file variant": ("common/dune-file", "(rule)\n", "w",
+                                "common/dune-file: the shared proof library holds no build file but common/dune"),
+    }
+
+    # what the scan of lint's proofs rule refuses in a .v file of common/, which oft check runs on each one for a fuzz
+    # target that opts in (check._guard_common, proofrule.scan_proof): the cases of the mlmodule probe, and a file that
+    # is not text.  Each refusal but the last ends with RULE_NOTE.
+    RULE_NOTE = (" (the scan of oft lint's proofs rule, which oft check runs on every .v file of the shared proof "
+                 "library common/)")
+    COMMON_RULE_REFUSALS = {
+        "a plugin": ("common/Tiny.v", 'Declare ML Module "rocq-runtime.plugins.ltac".\n', "a",
+                     "common/Tiny.v:2: 'Declare ML Module' is not allowed in a proof"),
+        "a Load in a folder below": ("common/Sub/L.v", 'Load "x".\n', "w",
+                                     "common/Sub/L.v:1: 'Load' is not allowed in a proof"),
+        "a Redirect": ("common/Tiny.v", 'Redirect "out" Print tiny.\n', "a",
+                       "common/Tiny.v:2: 'Redirect' is not allowed in a proof"),
+        "an Extraction to a file": ("common/Tiny.v", 'Extraction "out" tiny.\n', "a",
+                                    "common/Tiny.v:2: 'Extraction' is not allowed in a proof"),
+        "an Add LoadPath": ("common/Tiny.v", 'Add LoadPath "x" as X.\n', "a",
+                            "common/Tiny.v:2: 'Add LoadPath' is not allowed in a proof"),
+        "a ReadFileBytes": ("common/Tiny.v", 'Definition b := ReadFileBytes "x".\n', "a",
+                            "common/Tiny.v:2: 'ReadFileBytes' is not allowed in a proof"),
+        "a file that is not text": ("common/Bin.v", "Definition z := 0.\0\n", "w",
+                                    "common/Bin.v: a Rocq file of the shared proof library that is not read as text"),
+    }
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_library_build_refuses_a_shared_proof_library_with_another_build_file(self):
+        for case, (rel, text, mode, want) in self.COMMON_REFUSALS.items():
+            with self.subTest(case=case):
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                self.assertIn(want, self._refused_with(rel, text, mode=mode, common=True))
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_library_build_holds_each_file_of_the_shared_proof_library_to_the_proofs_rule(self):
+        """No gate's proof split runs lint on common/, so oft check runs the scan of lint's proofs rule on each of its
+        .v files for a fuzz target that opts in: a plugin, a file effect or a file that is not text there voids the
+        library's build, as its guard's other refusals do, and nothing is built.  Every finding is named, in one
+        refusal."""
+        for case, (rel, text, mode, want) in self.COMMON_RULE_REFUSALS.items():
+            with self.subTest(case=case):
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                out = self._refused_with(rel, text, mode=mode, common=True)
+                self.assertIn(want, out)
+                if case != "a file that is not text":
+                    self.assertIn(want + self.RULE_NOTE, out)
+        self.d.cleanup()
+        self.d = tempfile.TemporaryDirectory()
+        with tree() as t:
+            self.ready(t)
+            self._two_proofs_and_a_library(t)
+            self._opt_in(t)
+            for i in range(check.COMMON_FINDINGS_SHOWN + 2):
+                t.write("common/Many%02d.v" % i, "Axiom a%d : False.\n" % i)
+            self.tools()
+            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
+            self.assert_void(rc, out, "COMPILED 0")
+            self.assertIn("common/Many00.v:1: 'Axiom' is not allowed in a proof; common/Many01.v:1:", out)
+            self.assertIn(self.RULE_NOTE + "; and 2 more finding(s)", out)
+            self.assertNotIn("common/Many10.v", out)
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_proof_directory_build_holds_each_file_of_the_shared_proof_library_to_the_proofs_rule(self):
+        """With no proof library, the proofs rule's refusal in common/ is each proof's FAIL, never VOID."""
+        pd = "proofs/zlib/checksum_fuzzer/plain_halts"
+        rel, text, mode, want = self.COMMON_RULE_REFUSALS["a plugin"]
+        with tree() as t, self.four_cpus():
+            self.ready(t)
+            self._proof(t)
+            self._opt_in(t, where=pd + "/Helper.v")
+            t.write(rel, text, mode)
+            tl = self.tools()
+            rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs", statements=["plain_halts"])
+            self._assert_guard_fail(rc, out, tl, [(pd, want + self.RULE_NOTE)])
+
+    def _common_changes(self):
+        """(change of a tree, what check says of it) for each way common/ can be missing or linked."""
+        def linked_file(t):
+            os.symlink(os.path.join("..", "theories", "Shapes.v"), t.path("common", "Link.v"))
+
+        def linked_folder(t):
+            shutil.rmtree(t.path("common"))
+            os.symlink("theories", t.path("common"))
+        return ((lambda t: shutil.rmtree(t.path("common")), "common: missing (run ./oft generate)"),
+                (lambda t: os.remove(t.path("common", "dune")), "common/dune: missing (run ./oft generate)"),
+                (linked_file, "common/Link.v: the shared proof library holds no symbolic link"),
+                (linked_folder, "common: a symbolic link, not the shared proof library (run ./oft generate)"),
+                # oft generate renders common/dune only while common/ holds a .v file (facts.Tree.has_common)
+                (lambda t: os.remove(t.path("common", "Tiny.v")),
+                 "common: holds no .v file, so the shared proof library is empty and no proof can use it"))
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_library_build_refuses_a_missing_or_linked_shared_proof_library(self):
+        for change, want in self._common_changes():
+            with self.subTest(want=want), tree() as t:
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                self.ready(t)
+                self._two_proofs_and_a_library(t)
+                self._opt_in(t)
+                change(t)
+                tl = self.tools()
+                rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
+                self.assert_void(rc, out, "COMPILED 0")
+                self.assertIn(want, out)
+                self.assertNotIn("dune build", tl.calls())
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_unit_that_does_not_opt_in_reads_nothing_of_the_shared_proof_library(self):
+        """Without the marker, no check of a unit reads common/: a build file below it, a changed common/dune, a
+        missing, linked or empty common/ refuse nothing, and its lib/dune and the proofs' load path name no theory of
+        it.  Each case changes a library of one file, common/Tiny.v, rendered."""
+        changes = [(lambda t, r=rel, x=text, m=mode: t.write(r, x, m), case)
+                   for case, (rel, text, mode, _want) in list(self.COMMON_REFUSALS.items())
+                   + list(self.COMMON_RULE_REFUSALS.items())]
+        changes += [(change, want) for change, want in self._common_changes()]
+        for change, case in changes:
+            with self.subTest(case=case), tree() as t:
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                self.ready(t)
+                self._two_proofs_and_a_library(t)
+                t.write("common/Tiny.v", "Definition tiny := 0.\n")
+                self.assertEqual(t.generate(), 0, t.last_output)
+                self.assertTrue(os.path.isfile(t.path("common", "dune")))
+                change(t)
+                tl = self.tools()
+                rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs")
+                self.assertEqual(rc, 0, out)
+                self.assertNotIn(self.COMMON_MOD, t.read("proofs/zlib/checksum_fuzzer/lib/dune"))
+                self.assertEqual([c for c in tl.calls().splitlines() if self.COMMON_MOD in c], [])
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_proof_directory_build_refuses_a_shared_proof_library_with_another_build_file(self):
+        """With no proof library, the proof directories' build is the one that reads common/: the refusal is each
+        proof's FAIL, never VOID, as the proof directory guard's is."""
+        pd = "proofs/zlib/checksum_fuzzer/plain_halts"
+        rel, text, mode, want = self.COMMON_REFUSALS["a build file below it"]
+        with tree() as t, self.four_cpus():
+            self.ready(t)
+            self._proof(t)
+            self._opt_in(t, where=pd + "/Helper.v")
+            t.write(rel, text, mode)
+            tl = self.tools()
+            rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs", statements=["plain_halts"])
+            self._assert_guard_fail(rc, out, tl, [(pd, want)])
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_wrapper_loads_the_shared_proof_library_when_the_unit_opts_in_and_dune_made_it(self):
+        """A proof's wrapper maps the shared proof library under <namespace>.Common from root's _build when the unit's
+        proofs opt in to it and dune made its folder there (a build that required a file of it; the stand-in dune
+        makes none); a unit that does not opt in never maps it, and no statement's compile does."""
+        for opted, made in ((False, False), (False, True), (True, False), (True, True)):
+            with self.subTest(opted=opted, made=made), tree() as t:
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                self.ready(t)
+                self._two_proofs_and_a_library(t)
+                if opted:
+                    self._opt_in(t)
+                if made:
+                    os.makedirs(t.path("_build", "default", "common"))
+                tl = self.tools()
+                rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs")
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(self.COMMON_MOD in t.read("proofs/zlib/checksum_fuzzer/lib/dune"), opted)
+                calls = tl.calls().splitlines()
+                mapping = "-Q %s %s" % (t.path("_build", "default", "common"), self.COMMON_MOD)
+                users = [c for c in calls if c.startswith("rocq compile") and c.endswith(("/Proof.v", "/Wrapper.v"))]
+                self.assertEqual(len(users), 2, calls)
+                for c in users:
+                    self.assertEqual(mapping in c, opted and made, c)
+                self.assertEqual([c for c in calls if c.startswith("rocq") and c not in users
+                                  and self.COMMON_MOD in c], [])
+
+    MARKER_REFUSALS = {
+        "a marker no file needs": (
+            lambda self, t: t.write(self.MARKER, ""),
+            "proofs/zlib/checksum_fuzzer/uses-common: no Rocq file of proofs/zlib/checksum_fuzzer requires a module of "
+            "OssFuzzTheorems.Common, the shared proof library, as `From OssFuzzTheorems.Common Require ...` or "
+            "`Require OssFuzzTheorems.Common.<module>` does: delete it and run ./oft generate, or require the library "
+            "in one of those forms"),
+        # a From prefix above the library's theory can name the fuzz target's own lib/Common/Tiny.v, so it is no use
+        "a marker whose only Require names a prefix above the library": (
+            lambda self, t: self._opt_in(t, require="From OssFuzzTheorems Require Import Common.Tiny."),
+            "proofs/zlib/checksum_fuzzer/uses-common: no Rocq file of proofs/zlib/checksum_fuzzer requires a module of "
+            "OssFuzzTheorems.Common, the shared proof library, as `From OssFuzzTheorems.Common Require ...`"),
+        "a Require with no marker": (
+            lambda self, t: (self._opt_in(t), os.remove(t.path(self.MARKER))),
+            "%s:1 requires OssFuzzTheorems.Common.Tiny, a module of OssFuzzTheorems.Common, the shared proof "
+            "library: add the empty file proofs/zlib/checksum_fuzzer/uses-common and run ./oft generate"),
+        "a marker that is a link": (
+            lambda self, t: (self._opt_in(t), os.remove(t.path(self.MARKER)),
+                             os.symlink(os.path.join("plain_halts", "proof.yaml"), t.path(self.MARKER))),
+            "proofs/zlib/checksum_fuzzer/uses-common: not a regular file (the marker of a fuzz target whose proofs "
+            "use OssFuzzTheorems.Common)"),
+    }
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_library_build_holds_the_marker_to_a_require_of_the_shared_proof_library(self):
+        """The marker decides the keys from a path alone, so oft check holds it to the proofs: a marker that no Rocq
+        file of the proofs folder needs, and a Require of the library with no marker, void the library's build as
+        its guard's refusals do; nothing is built."""
+        for case, (change, want) in self.MARKER_REFUSALS.items():
+            with self.subTest(case=case), tree() as t:
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                self.ready(t)
+                self._two_proofs_and_a_library(t)
+                change(self, t)
+                tl = self.tools()
+                rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
+                self.assert_void(rc, out, "COMPILED 0")
+                self.assertIn(want.replace("%s", self.USES), out)
+                self.assertNotIn("dune build", tl.calls())
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_proof_directory_build_holds_the_marker_to_a_require_of_the_shared_proof_library(self):
+        """With no proof library, the same refusals are each proof's FAIL, never VOID."""
+        pd = "proofs/zlib/checksum_fuzzer/plain_halts"
+        for case, (change, want) in self.MARKER_REFUSALS.items():
+            with self.subTest(case=case), tree() as t, self.four_cpus():
+                self.d.cleanup()
+                self.d = tempfile.TemporaryDirectory()
+                self.ready(t)
+                self._proof(t)
+                with mock.patch.object(self, "USES", pd + "/Helper.v"):
+                    change(self, t)
+                    tl = self.tools()
+                    rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs", statements=["plain_halts"])
+                    self._assert_guard_fail(rc, out, tl, [(pd, want.replace("%s", self.USES))])
+
+    def test_a_require_of_the_shared_proof_library_is_read_in_each_form(self):
+        """proofrule.requires_in, which oft check reads a proofs folder with, counts only the two forms that can name
+        nothing but the shared proof library: a From prefix that is its theory or under it, and a full name under it
+        with no From prefix.  A From prefix above it (`From OSSVerify Require Common.X.`, which a fuzz target's own
+        lib/Common/X.v can answer), a comment, a string, a partial name with no prefix, the theory's own name, another
+        library named Common, a file of the build record and a path of skip are no Require of it."""
+        theory = "OSSVerify.Common"
+        named = {"From OSSVerify.Common Require Import X.": ("OSSVerify.Common.X", 1),
+                 "Require OSSVerify.Common.X.": ("OSSVerify.Common.X", 1),
+                 "From OSSVerify.Common.Sub Require X.": ("OSSVerify.Common.Sub.X", 1),
+                 "From OSSVerify.Common Require Import (notations) X Y.": ("OSSVerify.Common.X", 1),
+                 "Definition a := 0.\nRequire Import\n  OSSVerify.Common.X.": ("OSSVerify.Common.X", 2)}
+        unnamed = ("(* From OSSVerify.Common Require Import X. *)", 'Definition s := "Require OSSVerify.Common.X.".',
+                   "Require Import Common.X.", "From LinuxProcessSemantics.Common Require Import X.",
+                   "From OSSVerify.CommonX Require Import X.", "Require OSSVerify.Core.Common.",
+                   "From OSSVerify Require Import Common.", "Require OSSVerify.Common.",
+                   "From OSSVerify Require Export Common.Sub.X.", "From OSSVerify Require Import Common.X.")
+        for text, want in list(named.items()) + [(u, None) for u in unnamed]:
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "p", "lib", "Sub"))
+                os.makedirs(os.path.join(d, "p", "provenance", "evidence"))
+                os.makedirs(os.path.join(d, "p", "cut"))
+                with open(os.path.join(d, "p", "provenance", "evidence", "Copy.v"), "w") as f:
+                    f.write("From OSSVerify.Common Require Import X.\n")
+                with open(os.path.join(d, "p", "cut", "Proof.v"), "w") as f:
+                    f.write("From OSSVerify.Common Require Import X.\n")
+                with open(os.path.join(d, "p", "lib", "Sub", "A.v"), "w") as f:
+                    f.write(text + "\n")
+                got = proofrule.requires_in(d, "p", theory, skip=["p/cut"])
+                self.assertEqual(got, None if want is None else ("p/lib/Sub/A.v", want[1], want[0]))
+                self.assertEqual(proofrule.requires_under(text + "\n", theory), None if want is None else want[::-1])
+                self.assertEqual(proofrule.requires_in(d, "p", theory) is not None, True)
+
+    def test_a_require_in_a_file_over_its_cap_or_in_no_regular_file_is_not_read(self):
+        """proofrule.requires_in reads each file within its cap (facts.read_bounded, facts.file_cap), as lint's rule of
+        the marker does: a file over its cap, or one that is no regular file (a FIFO here), counts as one that
+        requires nothing, and nothing waits on a FIFO."""
+        theory = "OSSVerify.Common"
+        text = "From OSSVerify.Common Require Import X.\n"
+        with tempfile.TemporaryDirectory() as d:
+            rel = os.path.join("p", "lib", "A.v")
+            os.makedirs(os.path.join(d, "p", "lib"))
+            with open(os.path.join(d, rel), "w") as f:
+                f.write(text)
+            self.assertEqual(proofrule.requires_in(d, "p", theory), (rel, 1, "OSSVerify.Common.X"))
+            self.assertEqual(facts.file_cap(rel), facts.MAX_BYTES)
+            with mock.patch.object(facts, "MAX_BYTES", len(text)):
+                self.assertEqual(proofrule.requires_in(d, "p", theory), (rel, 1, "OSSVerify.Common.X"))
+            with mock.patch.object(facts, "MAX_BYTES", len(text) - 1):
+                self.assertIsNone(proofrule.requires_in(d, "p", theory))
+            os.remove(os.path.join(d, rel))
+            os.mkfifo(os.path.join(d, rel))
+            self.assertIsNone(proofrule.requires_in(d, "p", theory))
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_require_in_a_file_over_its_cap_with_no_marker_maps_no_shared_proof_library(self):
+        """The bounded read fails closed.  A Rocq file over its cap that requires the shared proof library, in a fuzz
+        target without the marker, is not read (proofrule.requires_in), so oft check does not refuse it for the
+        missing marker.  But without the marker the library is neither on the proof library's theories nor on any
+        compile's load path, so that Require does not compile: no call of the check names the library."""
+        with tree() as t:
+            self.ready(t)
+            self._two_proofs_and_a_library(t)
+            self._opt_in(t)
+            os.remove(t.path(self.MARKER))
+            head = "From %s Require Import Tiny.\n" % self.COMMON_MOD
+            t.write(self.USES, head + "(* %s *)\nDefinition uses := 0.\n" % ("x" * facts.file_cap(self.USES)))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertGreater(os.path.getsize(t.path(self.USES)), facts.file_cap(self.USES))
+            self.assertEqual(proofrule.requires_under(t.read(self.USES), self.COMMON_MOD),
+                             (1, self.COMMON_MOD + ".Tiny"))
+            self.assertIsNone(proofrule.requires_in(t.root, "proofs/zlib/checksum_fuzzer", self.COMMON_MOD))
+            tl = self.tools()
+            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs")
+            self.assertEqual(rc, 0, out)   # the stand-in tools compile anything
+            self.assertNotIn("the shared proof library", out)
+            self.assertNotIn(self.COMMON_MOD, t.read("proofs/zlib/checksum_fuzzer/lib/dune"))
+            self.assertEqual([c for c in tl.calls().splitlines() if self.COMMON_MOD in c], [])
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_unit_without_the_marker_may_require_its_own_common_folder_by_a_prefix(self):
+        """`From <namespace> Require Common.X.` is not counted as a use of the shared proof library: in a fuzz target
+        without the marker it can name the target's own lib/Common/X.v (zlib's and libreac's libraries, among others,
+        have such a folder), and the check passes as it does without the library."""
+        with tree() as t:
+            self.ready(t)
+            self._two_proofs_and_a_library(t)
+            t.write("proofs/zlib/checksum_fuzzer/lib/Common/Tiny.v", "Definition tiny := 0.\n")
+            t.write(self.USES, "From OssFuzzTheorems Require Import Common.Tiny.\nDefinition uses := tiny.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            tl = self.tools()
+            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs")
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("the shared proof library", out)
+            self.assertNotIn(self.COMMON_MOD, t.read("proofs/zlib/checksum_fuzzer/lib/dune"))
+            self.assertEqual([c for c in tl.calls().splitlines() if self.COMMON_MOD in c], [])
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_with_rocqchk_a_new_layout_harness_is_named_by_its_proofs_folder(self):
@@ -3307,9 +3696,9 @@ class CheckUnitsWholeProgram(unittest.TestCase):
                                                                                                   PROGRAM_LEMMA),
                           r.stdout)
             self.assertIn("2 step(s) passed, 0 failed", r.stdout)
-            # with no LEMMA_UNITS, as a caller that passes none (publish-gate.yml's sweep, one unit of a public release
-            # at a time), the unit is checked on its statements alone; a plan that does not say (null) and one that
-            # names a unit UNITS does not are refused before any check
+            # with no LEMMA_UNITS, as a caller that passes none (a sweep of a public release, one unit at a time), the
+            # unit is checked on its statements alone; a plan that does not say (null) and one that names a unit UNITS
+            # does not are refused before any check
             r, calls = check_units(tl, self.d.name, t.root, UNITS=PROGRAM_UNIT, PROOF_UNITS='""', PROJECTS="toy")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("--facts-from /facts %s --parts statements\n" % PROGRAM_UNIT, calls)
@@ -3664,9 +4053,9 @@ class ReachStepControls(ReachCase, unittest.TestCase):
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_hands_the_controls_job_the_checker_release_yaml_names(self):
         """The controls run in the checker image release.yaml names: the plan job hands the change's checker to the
-        controls job, and anything but a checker digest, or a release.yaml that does not parse, is handed over as
-        nothing, which the controls job refuses.  Pull requests and merge groups share the controls' input rule:
-        each image change, or an unreadable release.yaml, runs them; docs/checking.md alone does not."""
+        controls job as release.yaml names it, and a release.yaml that does not parse as nothing.  Pull requests and
+        merge groups share the controls' input rule: each image change, or an unreadable release.yaml, runs them;
+        docs/checking.md alone does not."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             base = f.read()
         checker = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "1" * 64
@@ -3679,7 +4068,7 @@ class ReachStepControls(ReachCase, unittest.TestCase):
             ("a release.yaml that does not parse", "images: [\n", base, ["release.yaml"], ""),
             ("no base release.yaml", base, None, ["release.yaml"], checker),
             ("a checker that is not a digest", base.replace("@sha256:" + "1" * 64, ":latest"), base,
-             ["release.yaml"], ""),
+             ["release.yaml"], checker.replace("@sha256:" + "1" * 64, ":latest")),
         ]
         for event in ("pull_request", "merge_group"):
             for name, head_release, base_release, changed, handed in cases:
@@ -3688,6 +4077,22 @@ class ReachStepControls(ReachCase, unittest.TestCase):
                     rc, output, got = self.pr_reach_step(head_release, base_release, changed, event=event)
                     self.assertEqual(rc, 0, output)
                     self.assertEqual((got.get("controls"), got.get("checker")), (controls, handed), output)
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_a_checker_that_holds_a_line_break_is_written_as_one_line_of_the_outputs(self):
+        """A release.yaml whose images.checker holds a line break, and an output after it: the plan job hands the
+        controls job the value's first line and writes no other output, so no line of release.yaml becomes an answer
+        of the plan (lint's schema check, which required needs, fails such a release.yaml)."""
+        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
+            base = f.read()
+        checker = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "1" * 64
+        broken = base.replace("checker: " + checker, f'checker: "{checker}\\ninjected=yes"')
+        self.assertNotEqual(broken, base)
+        rc, output, plain = self.pr_reach_step(base, base, ["docs/checking.md"])
+        self.assertEqual(rc, 0, output)
+        rc, output, got = self.pr_reach_step(broken, broken, ["docs/checking.md"])
+        self.assertEqual(rc, 0, output)
+        self.assertEqual(got, plain, output)
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_controls_inputs_run_on_both_routes_without_reaching_unrelated_tools(self):
@@ -3788,6 +4193,12 @@ class LpsPinCases(ReachCase):
                  ("true", "false", "false", "false")),
                 ("the model's paths alone", base, base, ["toolchain/lps-core.paths"],
                  ("true", "false", "false", "false")),
+                # the test image's build context (pr.yml's reach step reads its pin in a block of its own, which
+                # test_workflow_verdicts.LpsPinTestImageTest runs)
+                ("the test image's build context alone", base, base, ["buck2/python/image/Dockerfile"],
+                 ("true", "false", "false", "false")),
+                ("a name that only starts like the test image's build context", base, base,
+                 ["buck2/python/image-notes/x.md"], ("false", "false", "false", "false")),
                 ("release.yaml alone, the same images", other_date, base, ["release.yaml"],
                  ("true", "false", "false", "false")),
                 ("release.yaml alone, another runner", other_runner, base, ["release.yaml"],
@@ -3824,10 +4235,12 @@ class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
-        """A path under theories/ or toolchain/, a quoted one too, and release.yaml run that job; nothing else does.
-        theories/ alone has it compile theories/.  A release.yaml whose images.checker is not the base's is a checker
-        repin, one whose images.runner is not the base's a runner repin, and one either side the step cannot read is
-        both; another key is neither, and each image's move is its own.  Every change that moves either image runs
+        """A path under theories/, toolchain/ or buck2/python/image/, a quoted one too, and release.yaml run that job;
+        of these cases nothing else does (Buck2's local configuration does too: test_workflow_verdicts'
+        LpsPinTestImageTest).  theories/ alone has it compile theories/.  A release.yaml whose images.checker is not
+        the base's is a checker repin, one whose images.runner is not the base's a runner repin, and one either side
+        the step cannot read is both; another key is neither, and each image's move is its own.  Every change that
+        moves either image runs
         the job, on a pull request and in a merge queue group alike.  A run with no base to compare with (routed
         false) reads every path of the tree as changed, theories/ among them, and each image as a repin.  This test
         runs the cases (LpsPinCases) on a pull request, and ReachStepLpsPinMergeGroup's runs them in a merge queue

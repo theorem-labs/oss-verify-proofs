@@ -103,7 +103,7 @@ BudgetwitReleasedUnits).
 A run cannot end before its longest process, so a run with weights, a leg or a
 whole pool, runs a class that weighs more than its cap in parts:
 ceil(weight / cap) of them, and never more than the class has tests.  The cap
-is CAP, 120 s, or S with --cap S, a number of seconds over 0; but the hosted
+is CAP, 100 s, or S with --cap S, a number of seconds over 0; but the hosted
 leg's is HOSTED_CAP, whatever --cap says, so that the leg runs each of its
 classes whole: its classes start real containers, and a container class
 failed where a class of the leg ran in parts beside it.  In scratch run
@@ -132,7 +132,7 @@ progress line name it `<class> (part p of n)`, p counted from 1; its count of
 the tests discovery found is its own; and the closing line counts a class
 once, however many of its parts the run ran.  With no weights file or no row
 over the cap, no class is split.  pr.yml's tests job deals its legs by
-tools/oft/tests/class-times.tsv at 120 s, and its enroll_publish_tests job
+tools/oft/tests/class-times.tsv at 100 s, and its enroll_publish_tests job
 its legs K/N by tools/publish/tests/class-times.tsv at --cap 60
 (tools/oft/README.md, "tests" and "enroll_publish_tests").
 
@@ -251,13 +251,13 @@ UNMEASURED = "-"
 # the seconds of weight over which a run with weights runs a class in parts, and the most a group of classes weighs
 # (this module's docstring says how), where --cap names no other cap: a run cannot end before its longest process, so
 # a part or a group must fit in one leg's work, 127.7 s at the speed its seconds were measured at (180 s on a runner
-# 1.41 times slower: tools/oft/tests/test_ci_budget.py, LegsFitTheirBudget).  OSSV-1029's architect accepted 120 s in
-# place of 300 s on 2026-12-03: by run 47106821910's seconds, 4 groups of the tests job's pool and 9 of
-# enroll_publish_tests' weighed more than that at 300 s (Dispatch issue OSSV-1029; tools/oft/README.md, "tests").
+# 1.41 times slower: tools/oft/tests/test_ci_budget.py, LegsFitTheirBudget).  At 120 s the tests job's legs on the
+# pool's 16-CPU set ended their test steps at up to 129 s (attempt 2 of scratch run 51635912656), 181.9 s on such a
+# runner, so OSSV-1395's architect set 100 s (tools/oft/README.md, "tests", THE CAP).
 # A group's classes weigh the cap or less in all.  OSSV-276's architect chose groups of every class that can be in one
 # on 2026-11-22, in place of groups of only the classes under 10 s (tools/oft/README.md, "tests", GROUPS, says what
 # that changed; Dispatch issue OSSV-737).
-CAP = 120.0
+CAP = 100.0
 # The cap of the hosted leg, whatever --cap says (this module's docstring says why): the seconds pooled of
 # SharedMountsReadOnly, the heaviest hosted row of tools/publish/tests/class-times.tsv, so that the leg runs every
 # class whole.  pr.yml's enroll_publish_tests job passes --cap 60

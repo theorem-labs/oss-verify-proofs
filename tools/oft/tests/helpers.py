@@ -90,16 +90,31 @@ PYCACHE = "${{ runner.temp }}/pycache"
 COLLECT_STEP = "every job green, and something checked when the plan named anything"
 WHOLE_TREE_LINT_STEP = "the whole-tree lint (test_this_repository_is_clean), at this change, on the whole tree"
 # The files that dev/stream/bin/test_ossv_n6.py's case that installs tools/oft/requirements.txt for each image's
-# Python reads, with the pytest that runs it, and the files the module reads when it is imported (the build cluster's
-# job script, for RUNS): pr.yml's cache_in_main job checks out these and no other, and runs the case on each push to
-# main that starts it
+# Python reads, with the pytest that runs it; the files the module reads when it is imported (the tools checkout
+# helper, and the build cluster's entry, core and decision module and the modules they import from beside them, which
+# its cluster_files reads, the core's BUCKET for RUNS among them); and the files its setUpModule copies into its tools
+# checkout (N6_TOOLS: those of cluster_files, the driver and the programs it runs, and the list of the submission-tool
+# set): pr.yml's cache_in_main job checks out these, those of dev/stream/bin/ by that directory, and no other file of
+# the tree, and runs the case on each push to main that starts it.  Four names are written in two parts: the release's
+# name scan reads OSSV and two more words joined by hyphens as the name of a machine.  Each line that names a
+# submitting program holds the text by which NOT_A_LAUNCHER of dev/stream/tests/test_ossv_manager_route.py classifies
+# it as no launcher.
 IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-cluster", "dev/stream/bin/test_ossv_n6.py",
                       "dev/stream/conftest.py", "dev/stream/pyproject.toml", "dev/stream/uv.lock",
-                      "dev/stream/bin/ossv-job-cluster")
+                      "dev/stream/bin/ossv_tools_fixture.py", "dev/stream/bin/ossv_job_cluster.py",
+                      "dev/stream/bin/ossv_tools_decision.py", "dev/stream/bin/ossv_tools_bootstrap.py",
+                      "dev/stream/bin/gcs_key.py", "dev/stream/submission-tools.txt",
+                      "dev/stream/bin/ossv-vcs", "dev/stream/src/ossv/vcs.py", "dev/stream/src/ossv/__init__.py",
+                      "dev/stream/bin/ossv-" + "n6-pod", "dev/stream/bin/ossv-" + "n6-peaks-index",
+                      "dev/stream/bin/ossv-" + "gate-suite", "dev/stream/bin/ossv_n6_cluster_reads.py",
+                      "dev/stream/bin/ossv-" + "n6-shards",
+                      "dev/stream/bin/ossv-job", "dev/stream/bin/ossv-job-cluster")
 # pr.yml's plan job's checkout of head/: the lines of tools/publish/pr_checkout.py's `patterns plan`, PLAN_READS and
 # then PLAN_LEFT_OUT, in their order (tools/oft/README.md, "plan: the runner and the checkout")
 PLAN_CHECKOUT = ("/release.yaml", "/approvals.yaml", "/notes/", "/theories/", "/.github/", "/tools/",
-                 "/dev/stream/data/corpus-checks.tsv", "/projects/*/project.yaml", "/projects/*/unpatched.yaml",
+                 "/dev/stream/data/corpus-checks.tsv", "/dev/stream/bin/ossv_tools_bootstrap.py",
+                 "/dev/stream/bin/ossv_tools_decision.py", "/dev/stream/submission-tools.txt", "/dev/stream/src/ossv/vcs.py",
+                 "/projects/*/project.yaml", "/projects/*/unpatched.yaml",
                  "/projects/*/*/harness.yaml", "/projects/*/*/Distribution.v", "/projects/*/*/proofs/*/proof.yaml",
                  "/projects/*/*/proofs/*/Proof.v", "/projects/*/*/proofs/*/Refutation.v",
                  "/projects/*/*/proofs/provenance/PROVENANCE.yaml", "/projects/*/*/counterexamples/",
@@ -1238,11 +1253,11 @@ def folded(text, width, indent=""):
 
 def check_of_record_readers(test, *names):
     """Each of NAMES of the stream's check-of-record tool, by which it reads the lines the workflows print, from the
-    tool's syntax tree: the pattern a `re.compile(...)` compiles, or a text as it is.  TEST is skipped in a clone
-    without the tool's file: the release cut removes dev/stream."""
-    path = os.path.join(REPO, "dev", "stream", "bin", "ossv-check-of-record")
+    syntax tree of its body, the file that holds its code: the pattern a `re.compile(...)` compiles, or a text as it
+    is.  TEST is skipped in a clone without that file: the release cut removes dev/stream."""
+    path = os.path.join(REPO, "dev", "stream", "bin", "ossv_check_of_record_body.py")
     if not os.path.isfile(path):
-        test.skipTest("no dev/stream/bin/ossv-check-of-record in this clone")
+        test.skipTest("no dev/stream/bin/ossv_check_of_record_body.py in this clone")
     with open(path, encoding="utf-8") as f:
         body = ast.parse(f.read()).body
     found = {}
@@ -1524,6 +1539,127 @@ def gh_value(text, scope, functions=None):
         return _Expression(whole.group(1), scope, functions).value()
     return re.sub(r"\$\{\{(.*?)\}\}",
                   lambda m: gh_text(_Expression(m.group(1), scope, functions).value()), text)
+
+
+# Where a workflow holds an expression, and which contexts an expression reads, for every test here that asks either:
+# one reading of these rules for the package, by actions/runner at 55f52e57985ab40b2bce0e5747564787525abaae.
+# - An expression is the text in each ${{ }} of a string value and of a mapping key: the template reader keeps an
+#   expression key where the mapping allows a context, as env: does (src/Sdk/DTObjectTemplating/ObjectTemplating/
+#   TemplateReader.cs:185-196).  A ${{ }} ends at the first }} outside a string in single quotes, in which '' is a
+#   quote (TemplateReader.cs:514-527).  GitHub refuses a file with a ${{ that never closes; this reader's own choice is
+#   to run such a ${{ to the string's end, so that a read inside it still fails the guards.
+# - The value of an `if` key is a condition: the whole value when it holds no ${{, and the text of the one string
+#   literal when the whole value is ${{ '<literal>' }}, which the workflow parser turns into that plain string
+#   (src/Sdk/WorkflowParser/ObjectTemplating/TemplateReader.cs:582-589) and the converter then parses as the condition
+#   (src/Sdk/WorkflowParser/Conversion/WorkflowTemplateConverter.cs:1807-1811, 1818).  The key is `if` exactly: GitHub
+#   compares the keys of its schema with StringComparer.Ordinal (src/Sdk/DTObjectTemplating/ObjectTemplating/Schema/
+#   MappingDefinition.cs:69), so `If:` is no condition.
+# - An expression reads by its tokens (docs.github.com, "Expressions"), so the text of a string reads nothing, and a
+#   text the grammar does not know is reported, not skipped.
+def workflow_walk(node, path=""):
+    """Every mapping key and every string value of node, a workflow as yamlio loads it, each with its path, written as
+    jobs.prove.steps[6].env.APP: ("key", path, key), the path the key's own, and ("value", path, text)."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            at = "%s.%s" % (path, key) if path else str(key)
+            yield "key", at, key
+            yield from workflow_walk(value, at)
+    elif isinstance(node, list):
+        for n, value in enumerate(node):
+            yield from workflow_walk(value, "%s[%d]" % (path, n))
+    elif isinstance(node, str):
+        yield "value", path, node
+
+
+# one token of a GitHub Actions expression: spaces; a string in single quotes, in which '' is a quote; a number, with
+# its - and as hex or with an exponent; an identifier, which is a literal, a function, a context or a property; an
+# operator
+EXPRESSION_TOKEN = re.compile(
+    r"(?P<space>\s+)|(?P<string>'(?:[^']|'')*')"
+    r"|(?P<number>-?(?:0[xX][0-9A-Fa-f]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?))"
+    r"|(?P<name>[A-Za-z_][A-Za-z0-9_-]*)|(?P<operator><=|>=|==|!=|&&|\|\||[()\[\].,!<>*])")
+# a ${{ }} of a string, ended as the runner ends it (above)
+BRACED = re.compile(r"\$\{\{((?:'[^']*(?:'|\Z)|[^'])*?)(?:\}\}|\Z)")
+
+
+def expression_tokens(expression):
+    """(the tokens of expression but its spaces, as (kind, text) by EXPRESSION_TOKEN, the text from the first character
+    the grammar does not know, or '')."""
+    tokens, at = [], 0
+    while at < len(expression):
+        m = EXPRESSION_TOKEN.match(expression, at)
+        if not m:
+            break
+        if m.lastgroup != "space":
+            tokens.append((m.lastgroup, m.group()))
+        at = m.end()
+    return tokens, expression[at:]
+
+
+def workflow_expressions(workflow):
+    """Each expression of workflow, a workflow as yamlio loads it, as (path, expression), by the rules above: each
+    ${{ }} of every key and every string value, and the condition of each `if`."""
+    key = None
+    for kind, path, text in workflow_walk(workflow):
+        text = str(text)
+        if kind == "key":
+            key = (path, text)
+        elif key == (path, "if"):
+            if "${{" not in text:
+                yield path, text
+                continue
+            whole = re.fullmatch(r"\$\{\{(.*)\}\}", text, re.S)
+            tokens, rest = expression_tokens(whole.group(1)) if whole else ([], text)
+            if not rest and [kind for kind, _ in tokens] == ["string"]:
+                yield path, tokens[0][1][1:-1].replace("''", "'")
+                continue
+        for m in BRACED.finditer(text):
+            yield path, m.group(1).strip()
+
+
+def expression_contexts(expression):
+    """What expression, a GitHub Actions expression without its ${{ }}, reads, by its tokens, in its order:
+    ("context", name, property) for each identifier that is not true, false or null in any letter case, does not follow
+    a . (a property) and does not come before a ( (a function); property is the name it reads first, in `a.b` or
+    `a['b']` (with '' read as '), and None when it reads the context whole (`toJSON(a)`, `a.*`, `a[b]`).  Then
+    ("unparsed", rest, None) from the first character the grammar does not know, which a test then fails rather than
+    let slip through.  A string's text reads nothing."""
+    tokens, rest = expression_tokens(expression)
+    for n, (kind, text) in enumerate(tokens):
+        if (kind == "name" and text.lower() not in ("true", "false", "null") and tokens[n - 1:n] != [("operator", ".")]
+                and tokens[n + 1:n + 2] != [("operator", "(")]):
+            after = tokens[n + 1:n + 4]
+            if after[:1] == [("operator", ".")] and after[1:2] and after[1][0] == "name":
+                prop = after[1][1]
+            elif (after[:1] == [("operator", "[")] and after[1:2] and after[1][0] == "string"
+                  and after[2:3] == [("operator", "]")]):
+                prop = after[1][1][1:-1].replace("''", "'")
+            else:
+                prop = None
+            yield "context", text, prop
+    if rest:
+        yield "unparsed", rest, None
+
+
+def hash_files(workspace):
+    """GitHub's hashFiles() over WORKSPACE, the job's GITHUB_WORKSPACE, for the literal paths the conditions here name:
+    the hex sha256 over each matched file's sha256, as the runner's expression function gives it, or '' when no file
+    matches.  The runner reads each path from GITHUB_WORKSPACE and takes a file under it alone; a directory matches
+    nothing.  https://docs.github.com/en/actions/reference/workflows-and-actions/expressions (hashFiles)"""
+    root = os.path.normpath(workspace)
+
+    def given(*patterns):
+        digest, matched = hashlib.sha256(), False
+        for pattern in patterns:
+            if re.search(r"[*?\[]", pattern):
+                raise ValueError(f"the stand-in hashFiles reads a literal path, not the pattern {pattern!r}")
+            path = os.path.normpath(os.path.join(root, pattern))
+            if path.startswith(root + os.sep) and os.path.isfile(path):
+                with open(path, "rb") as f:
+                    digest.update(hashlib.sha256(f.read()).digest())
+                matched = True
+        return digest.hexdigest() if matched else ""
+    return given
 
 
 class Concurrency:

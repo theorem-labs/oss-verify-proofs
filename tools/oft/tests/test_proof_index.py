@@ -1,6 +1,7 @@
 """The released-proof index's builder, .github/proof-index.py: what it reads of a branch's proofs in both layouts
-(tools/oft/layout.py): a fuzz target's proofs in proofs/<p>/<h>/ and in projects/<p>/<h>/proofs/; the names it gives
-the C++ functions of a symbol table; and when a run reads a file of the last index again.
+(tools/oft/layout.py): a fuzz target's proofs in proofs/<p>/<h>/ and in projects/<p>/<h>/proofs/; what it reads of a
+file that holds others whole, each as a module; the names it gives the C++ functions of a symbol table; and when a run
+reads a file of the last index again.
 
 The builder is in the internal repository only (`oft release-tree` removes it), so these tests skip where it is not:
 in a released tree, and in tools/oft alone (the runner image's copy, which runs these tests). They run its index_rows
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 from oft import layout
 from oft.tests.helpers import REPO
@@ -78,7 +80,7 @@ class ProofIndexLayouts(unittest.TestCase):
         at 0x1234."""
         tables = {TABLED: (TABLE_BLOB, {0x1234: ["foo"]})}
         rows, coverage, names, _read = self.builder.index_rows(self.root, heads, tables, None)
-        return rows, coverage, dict(names)
+        return rows, coverage, {path: branches for path, branches, module in names if not module}
 
     def blob(self, commit, path):
         return self.git("rev-parse", "%s:%s" % (commit, path))
@@ -229,8 +231,8 @@ class ProofIndex(unittest.TestCase):
         self.assertEqual(by_address, [("libreac/fuzz_grant", "projects/libreac/fuzz_grant/proofs/plain_halts/Proof.v"),
                                       ("zlib/checksum_fuzzer", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v")])
         self.assertEqual(sorted(c[0] for c in coverage), ["libreac/fuzz_grant", "zlib/checksum_fuzzer"])
-        self.assertEqual(names, [("projects/libreac/fuzz_grant/proofs/plain_halts/Proof.v", "main"),
-                                 ("proofs/zlib/checksum_fuzzer/plain_halts/Proof.v", "main")])
+        self.assertEqual(names, [("projects/libreac/fuzz_grant/proofs/plain_halts/Proof.v", "main", ""),
+                                 ("proofs/zlib/checksum_fuzzer/plain_halts/Proof.v", "main", "")])
 
     def test_a_per_project_contract_gives_its_build_s_addresses(self):
         """A build with no symbol table: the unit's contracts, in the per-project layout, give the entry of each
@@ -270,7 +272,7 @@ class ProofIndex(unittest.TestCase):
         self.assertIn(new, {r[0] for r in rows})
         planted = [(old,) + r[1:] if r[0] == new else r for r in rows]
         again, _coverage, _names, read = self.pi.index_rows(d, {"main": head}, tables, ({"main": head}, planted,
-                                                                                        coverage))
+                                                                                        coverage, []))
         self.assertEqual(read, 1)
         self.assertEqual(again, rows)
 
@@ -278,9 +280,160 @@ class ProofIndex(unittest.TestCase):
         """The same file, with the rows the last index holds naming what the table gives: none is read again."""
         d, head, tables, rows, coverage = self.first_index(OPERATOR_CALL)
         again, _coverage, _names, read = self.pi.index_rows(d, {"main": head}, tables, ({"main": head}, rows,
-                                                                                        coverage))
+                                                                                        coverage, []))
         self.assertEqual(read, 0)
         self.assertEqual(again, rows)
+
+    def named(self, files, old=None):
+        """(the commit, its index's rows, its names.tsv rows, the files read) of index_rows over a repository of files
+        ({path: text}), on the branch main, with no symbol table."""
+        d = tempfile.mkdtemp(prefix="proof-index-test-")
+        self.addCleanup(shutil.rmtree, d, True)
+        head = repository(d, files)
+        rows, _coverage, names, read = self.pi.index_rows(d, {"main": head}, {}, old and old(head))
+        return head, rows, names, read
+
+    def test_a_file_that_is_a_module_of_a_merged_file_keeps_its_rows(self):
+        """The files of MERGED and of MERGED_PROG, one a file and all as modules of one file of the same folder, give
+        the same functions and kinds; a row of the merged form names the merged file and the module. (A file of a
+        Prog/ folder is of the kind prog itself, so All.v has a row of its own there.)"""
+        for lay in (layout.OLD, layout.NEW):
+            for lib, parts, kinds in (("/lib/", MERGED, {"I", "F", "contract", "icpt"}),
+                                      ("/lib/Prog/", MERGED_PROG, {"prog"})):
+                folder = layout.proofs_dir("acme", "fuzz", lay) + lib
+                with self.subTest(folder=folder):
+                    _head, split, _names, _read = self.named({folder + n + ".v": text for n, _word, text in parts})
+                    _head, merged, _names, _read = self.named({folder + "All.v": merged_text(parts)})
+                    self.assertEqual({r[1] for r in split}, kinds)
+                    self.assertEqual({(r[0], r[1], r[3], r[6]) for r in merged if r[0] != "All"},
+                                     {(r[0], r[1], folder + "All.v", r[3][len(folder):-2]) for r in split})
+
+    def test_only_a_whole_module_is_read_as_a_file(self):
+        """Of these modules, I_first, I_last, F_some (an Export with a filter), Outer, the one inside each of the last
+        two and F_tight (no space between its filter and its name) are read: a name in a comment or a string, an alias,
+        a functor and what it holds, a module with a type and a Module Type are no file. Each `End` closes the last
+        open block of its name, a section's too, and an alias opens none, one of its module's own name neither."""
+        text = ("#[local] Module I_first.\nModule I_first := List.\nSection I_first.\nLemma first_spec : True.\n"
+                "End I_first.\nLemma later_spec : True.\nEnd I_first.\n"
+                "(* Module I_comment.\nModule I_quoted. \"*)\" End I_quoted. End I_comment. *)\n"
+                "Definition s := \"(*\nModule I_string.\nEnd I_string.\n\".\n"
+                "Module I_alias := I_first.\nModule I_functor (P : T).\nModule I_inner.\nEnd I_inner.\nEnd I_functor.\n"
+                "Module I_typed : T with Definition t := nat.\nModule I_within.\nEnd I_within.\nEnd I_typed.\n"
+                "Module Type I_type.\nEnd I_type.\n"
+                "Module Outer. Module I_nested. End I_nested. End Outer. Module\n  Import I_last .\nEnd\nI_last.\n"
+                "Module Export(notations) F_some.\nModule Import -\n (coercions) F_most.\nEnd F_most.\nEnd F_some.\n"
+                "Module Import (hints) F_alias := List.\nModule Import -(hints)F_tight.\nEnd F_tight.\n")
+        path = "projects/acme/fuzz/proofs/lib/All.v"
+        _head, rows, names, _read = self.named({path: text})
+        self.assertEqual([(r[0], r[1], r[3], r[6]) for r in rows], [
+            ("first", "I", path, "I_first"), ("last", "I", path, "I_last"), ("later", "I", path, "I_first"),
+            ("most", "F", path, "F_some.F_most"), ("nested", "I", path, "Outer.I_nested"),
+            ("some", "F", path, "F_some"), ("tight", "F", path, "F_tight")])
+        self.assertEqual(names, [(path, "main", m) for m in ("", "F_some", "F_some.F_most", "F_tight", "I_first",
+                                                             "I_last", "Outer", "Outer.I_nested")])
+
+    def test_a_function_has_one_row_for_a_kind_and_a_file(self):
+        """A file of a kind that holds modules of that kind which give the same function: one row, which names them."""
+        path = "projects/acme/fuzz/proofs/lib/F_foo.v"
+        _head, rows, _names, _read = self.named({path: "Module F_a.\nLemma foo_spec : True.\nEnd F_a.\n"
+                                                       "Module F_b.\nLemma foo_spec : True.\nEnd F_b.\n"})
+        self.assertEqual([(r[0], r[1], r[3], r[6]) for r in rows], [
+            ("a", "F", path, "F_a"), ("b", "F", path, "F_b"), ("foo", "F", path, "F_a,F_b")])
+        text = self.pi.index_files(rows)[self.pi.INDEX_FILE]   # and the published row gives the row back
+        self.assertEqual(sorted(self.pi.expand(text, [])), rows)
+
+    def test_a_merged_file_that_did_not_change_is_not_read_again(self):
+        """The last index's rows of a merged file, its modules in names.tsv too, and those of a file with no row and no
+        module are kept with no file read."""
+        folder = "projects/acme/fuzz/proofs/lib/"
+        files = {folder + "All.v": merged_text(MERGED), folder + "Plain.v": "Lemma plain : True.\n"}
+        _head, rows, names, read = self.named(files)
+        self.assertEqual(read, 2)
+        self.assertIn((folder + "All.v", "main", "F_foo"), names)
+        self.assertEqual(self.named(files, lambda head: ({"main": head}, rows, [], names))[1:], (rows, names, 0))
+
+    def test_the_files_read_in_several_processes_give_the_same_index(self):
+        """A build that reads two files a process gives what one that reads them all in its own process gives."""
+        files = unit_files("projects/acme/fuzz/proofs")
+        files.update({"projects/acme/fuzz/harness.yaml": HARNESS,
+                      "projects/acme/fuzz/proofs/lib/All.v": merged_text(MERGED)})
+        with tempfile.TemporaryDirectory() as d:
+            head = repository(d, files)
+            tables = {TABLED: (TABLE_BLOB, {0x1234: ["foo"]})}
+            whole = self.pi.index_rows(d, {"main": head}, tables, None)
+            self.assertIn("by-address", {r[1] for r in whole[0]})
+            with unittest.mock.patch.object(self.pi, "PER_READ", 2), \
+                    unittest.mock.patch.dict(sys.modules, {self.pi.__name__: self.pi}):   # a job names its function
+                self.assertEqual(self.pi.index_rows(d, {"main": head}, tables, None), whole)
+
+    def published(self, origin, files):
+        """(functions.tsv, names.tsv and modules.tsv, each a list of lines; what the builder said) of a build that
+        pushes to the repository origin, after a commit there that writes files ({path: text}) on main."""
+        repository(origin, files)
+        subprocess.run(["git", "-C", origin, "branch", "-M", "main"], check=True, capture_output=True)
+        done = subprocess.run([sys.executable, BUILDER, "--url", origin, "--repo", origin + ".bare"],
+                              capture_output=True, text=True, timeout=600)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return [subprocess.run(["git", "-C", origin, "show", "proof-index:" + name], check=True, capture_output=True,
+                               text=True).stdout.splitlines()
+                for name in ("functions.tsv", "names.tsv", "modules.tsv")], done.stdout
+
+    def test_a_build_on_the_published_index_keeps_the_modules_of_a_file_that_did_not_change(self):
+        """Two builds, each pushed, with a commit between them that changes another file: the second reads that file
+        alone, and its functions.tsv and modules.tsv still hold the merged file's modules."""
+        folder = "projects/acme/fuzz/proofs/lib/"
+        with tempfile.TemporaryDirectory() as d:
+            origin = os.path.join(d, "origin")
+            _index, first = self.published(origin, {folder + "All.v": merged_text(MERGED),
+                                                    folder + "Plain.v": "Lemma plain : True.\n"})
+            (functions, names, modules), second = self.published(origin, {folder + "Plain.v": "Module New.\nEnd New.\n"})
+        self.assertIn("; read 2 blobs;", first)
+        self.assertIn("; read 1 blobs;", second)
+        self.assertEqual({line.split("\t")[-1] for line in functions[1:]}, {name for name, _word, _text in MERGED})
+        self.assertEqual(names, ["path\tbranches", folder + "All.v\tmain", folder + "Plain.v\tmain"])
+        self.assertEqual(modules[1:], [folder + "All.v\tmain\t" + m for m in sorted(n for n, _w, _t in MERGED)]
+                         + [folder + "Plain.v\tmain\tNew"])
+
+    def test_a_published_index_with_no_module_column_is_built_again_whole(self):
+        """An index of the rules before the modules were read (v6: functions.tsv lacks the last column, and there is no
+        modules.tsv) is replaced by the one that a first build gives, though no proof file changed."""
+        folder = "projects/acme/fuzz/proofs/lib/"
+        with tempfile.TemporaryDirectory() as d:
+            origin = os.path.join(d, "origin")
+            first, _said = self.published(origin, {folder + "All.v": merged_text(MERGED)})
+            git = ["git", "-C", origin, "-c", "user.name=t", "-c", "user.email=t@x"]
+            subprocess.run(git + ["checkout", "-q", "proof-index"], check=True, capture_output=True)
+            os.remove(os.path.join(origin, "modules.tsv"))
+            for name in ("functions.tsv", "heads.tsv"):
+                with open(os.path.join(origin, name)) as f:
+                    lines = f.read().splitlines()
+                old = [line.rpartition("\t")[0] for line in lines] if name != "heads.tsv" else \
+                    [lines[0].replace("v%d" % self.pi.RULES, "v6")] + lines[1:]
+                self.assertNotEqual(old, lines)
+                with open(os.path.join(origin, name), "w") as f:
+                    f.write("\n".join(old) + "\n")
+            subprocess.run(git + ["commit", "-qam", "v6"], check=True, capture_output=True)
+            subprocess.run(git + ["checkout", "-q", "main"], check=True, capture_output=True)
+            again, said = self.published(origin, {"README.md": "no proof\n"})
+        self.assertIn("; read 1 blobs;", said)
+        self.assertEqual(again, first)
+
+
+# The parts of a merged file, as zlib/checksum_fuzzer's proof library has them (OSSV-1152): (the name of the file that
+# each was, the words its module starts with, its text), one of each kind the index reads by a file's name alone; and
+# those of a merged file of a Prog/ folder, where every file is of the kind prog.
+MERGED = (
+    ("F_foo", "Module", "Lemma foo_spec : True.\nProof. exact I. Qed.\nLemma foo_step : True.\nProof. exact I. Qed.\n"),
+    ("I_ibar", "Module Import", "Lemma ibarbar_spec : True.\nProof. exact I. Qed.\n"),
+    ("Heap_iface", "Module Export", "Definition free_contract := 0.\n"),
+    ("A1IcptBaz", "Module", "Definition baz_icpt := 0.\n"),
+)
+MERGED_PROG = (("bar", "Module", "Definition bar := 0.\n"), ("qux_c", "Module", "Definition QUX : Z := 0x4010.\n"))
+
+
+def merged_text(parts):
+    """The text of a file that holds each of parts whole as a top-level module."""
+    return "(* Merged. *)\n" + "".join("\n%s %s.\n%sEnd %s.\n" % (word, name, text, name) for name, word, text in parts)
 
 
 # Real lines of the proof index's table of the plain build of boost-json/fuzz_parse, `git show

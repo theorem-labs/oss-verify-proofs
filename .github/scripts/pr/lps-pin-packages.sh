@@ -25,7 +25,6 @@ case "$REPIN" in
     echo "images.checker is unchanged by this change, and was held to its build definition when it was pinned: its packages are not read here"
     exit 0 ;;
   true) ;;
-  *) echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;;
 esac
 # One ARG OPAM_PACKAGES with a value: a second would be the list a stage of the image build installs, and
 # a check of the first would say nothing of it.

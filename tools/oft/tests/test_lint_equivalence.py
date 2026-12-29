@@ -7,12 +7,13 @@ after pull request #4125; the copies below are the base's after pull request #44
 merged forward (only check_paths differs between the two: pull request #4138 removed its opam-name check), but
 scan_shapes', which is the base's after pull request #4523, the merge base after main was merged forward again:
 between the two, pull request #4241 changed scan_shapes and FORBIDDEN_IN_PROOFS, which the copies read from lint, and
-no other definition that a copy holds.  The tests pass at that base, but nine written or rewritten with the change,
-which read a name or a signature the base's lint does not have, and so cannot pass there: ReferenceRules' test_strip,
-test_sentence_starts, test_rule_word_matches and test_rule_word_scan (the strip, the sentence starts and the word
-searches the rules share, W3), and its test_assumptions_outside_sections, test_file_commands and test_lexer_doubts
-(whose functions take that strip), and PathsPool's test_four_processes_give_what_one_gives and
-test_read_leaves_the_bytes_of_a_path_it_does_not_admit (check_paths' jobs and read, W1 and W2).
+no other definition that a copy holds.  The tests pass at that base, but ten: nine written or rewritten with the
+change, which read a name or a signature the base's lint does not have, and so cannot pass there: ReferenceRules'
+test_strip, test_sentence_starts, test_rule_word_matches and test_rule_word_scan (the strip, the sentence starts and
+the word searches the rules share, W3), and its test_assumptions_outside_sections, test_file_commands and
+test_lexer_doubts (whose functions take that strip), and PathsPool's test_four_processes_give_what_one_gives and
+test_read_leaves_the_bytes_of_a_path_it_does_not_admit (check_paths' jobs and read, W1 and W2); and ReferenceRules'
+test_scan_links, whose copy carries a later change (below) that reads lint.GHCR_OWN_NAMES and lint.GHCR_NAME_TAIL.
 ReferenceRules holds a copy of the base's version of each function the change rewrites, and compares lint's function
 with it on planted inputs and on a sample of this repository's files; its test_scan_licence, written with the change's
 search below a proof file's head (scan_licence), passes at the base too.  test_rule_word_scan compares lint's word
@@ -46,7 +47,7 @@ import unittest
 import urllib.parse
 from unittest import mock
 
-from oft import facts, layout, lint, names, paths, rocq, unitmodel, urls
+from oft import facts, layout, lint, names, paths, proofrule, rocq, unitmodel, urls
 from oft.tests import helpers, test_lint
 from oft.tests.helpers import REPO, tree
 
@@ -68,9 +69,10 @@ ELF = bytes([0x7F]) + b"ELF" + bytes([2, 1, 1])
 # no Section or Module after an attribute, a bullet, a brace, a goal selector or Export, where the base opened one;
 # scan_wall_clock gives lint._lexer_doubts.  These shared helpers make the comparisons compatibility checks, not
 # independent evidence that the parser is safe.  The direct Proofs and budgetwit tests pin the required behavior,
-# including selector data and structural openings.  One copy also carries a later change of the paths rule, which its
-# heading names: check_paths judges a symbolic link and a derived file as lint does since the lane exemption was
-# removed.
+# including selector data and structural openings.  Three copies also carry a later change, which each one's heading
+# names: check_paths judges a symbolic link and a derived file as lint does since the lane exemption was removed,
+# scan_links takes OSS Verify's test image as an image of ours, by its exact name, as lint does since it admits it, and
+# scan_licence judges a file of the shared proof library, common/, as lint does since that library is there.
 # The copies read lint's lead, _apart, _LTAC_PROFILE, WALL_CLOCK, TIMEOUT_COMMAND and _sealed_parameters, which take
 # only Rocq's blanks between two words (test_scan_proof_on_blanks_between_words), and FORBIDDEN_IN_PROOFS and
 # FILE_WORDS, which take re's `\s`; the copy of _lexer_doubts, as lint's, splits a notation's string at lint._BLANKS.
@@ -180,7 +182,10 @@ def link_targets(text, where):
 
 
 # tools/oft/lint.py on main after pull request #4462: scan_links.  Its call of link_targets, as the
-# base wrote it, calls the copy above, not lint's, which the change rewrites.
+# base wrote it, calls the copy above, not lint's, which the change rewrites.  Its one departure from the base: it
+# takes a name of lint's GHCR_OWN_NAMES as an image of ours too where no `/`, `%` or `\` follows it, and names such a
+# name's refusal with the rest of its name (lint.GHCR_NAME_TAIL), so that it and lint read a file that names OSS
+# Verify's test image alike.
 def scan_links(text, where, known, strict=True, own_library=lint._no_library):
     """links.  Every link a reader can follow (link_targets), judged by what a browser opens for it: an absolute URL
     alone, a Markdown or HTML link against each page that shows the file, and another reading of the same text
@@ -207,9 +212,11 @@ def scan_links(text, where, known, strict=True, own_library=lint._no_library):
                                     "a link that is not on the allowlist: %s" % link.text))
     for no, line in enumerate(text.split("\n"), 1):
         for m in lint.GHCR.finditer(line):
-            if not m.group(1).startswith("oss-fuzz-theorems-"):
-                out.append(lint.Finding("links", "%s:%d" % (where, no),
-                                        "an image that is not one of ours: %s" % m.group()))
+            name = m.group(1)
+            tail = lint.GHCR_NAME_TAIL.match(line, m.end()) if name in lint.GHCR_OWN_NAMES else None
+            if not name.startswith("oss-fuzz-theorems-") and (name not in lint.GHCR_OWN_NAMES or tail):
+                out.append(lint.Finding("links", "%s:%d" % (where, no), "an image that is not one of ours: %s"
+                                        % (m.group() + (tail.group() if tail else ""))))
     return out
 
 
@@ -518,7 +525,9 @@ def rule_texts(rel, text, own):
     return blanked, links, read_from
 
 
-# tools/oft/lint.py on main after pull request #4462: check_model_import
+# tools/oft/lint.py on main after pull request #4462: check_model_import.  Its Require reader, lint._require_text and
+# contracts._requires there, is read from proofrule.py, where OSSV-1031 moves it: proofrule.require_text and
+# proofrule.requires are the same code under new names
 def check_model_import(tree, files, scope=None, jobs=1):
     """model-import (R3 of OSSV-769: two models never meet in one proof): a Rocq file at one model requires no file
     that is checked at another.  What a file is at is its model together with the checker that checks it (a
@@ -593,11 +602,11 @@ def check_model_import(tree, files, scope=None, jobs=1):
             return []
         if unit not in own and not any(n in data for n in needles):
             return []
-        stripped = lint._require_text(data.decode("utf-8", "replace"))
+        stripped = proofrule.require_text(data.decode("utf-8", "replace"))
         if stripped is None:
             return []
         out, named = [], set()
-        for req, _words, libraries in contracts._requires(stripped):
+        for req, _words, libraries in proofrule.requires(stripped):
             prefix = req.group(1)
             for library in libraries:
                 for d in contracts._libraries(modules, prefix, library):
@@ -629,7 +638,8 @@ def check_model_import(tree, files, scope=None, jobs=1):
     return [f for found in lint.forked_map(judge, to_read, jobs) for f in found]
 
 
-# tools/oft/lint.py on main after pull request #4462: scan_licence
+# tools/oft/lint.py on main after pull request #4462: scan_licence, with the later change of pull request #4532: a file
+# of the shared proof library, common/, which is no fuzz target's
 def scan_licence(text, where, targets, licence=None, private=None):
     """The findings of the licence rule on the proof file `text` at `where`.  targets: anthropic_targets, or None for a
     contributor's pull request, whose build records the maintainer writes before it merges
@@ -670,6 +680,19 @@ def scan_licence(text, where, targets, licence=None, private=None):
                              "lines, is SPDX-License-Identifier: %s (docs/adding-a-proof.md, requirement 7)"
                              % (lint.THIRD_PARTY, licence, lint.HEADER_LINES, licence))]
     unit = layout.unit_of(where)
+    if unit is None:
+        if lines[0].startswith(lint.PROGRAM_LINES):
+            return [lint.Finding("licence", where,
+                                 "a file of the shared proof library, common/, restates no program's "
+                                 "instruction words and holds no data computed from one: such a file is "
+                                 "its fuzz target's, in that fuzz target's proofs folder "
+                                 "(docs/adding-a-proof.md, requirement 7)")]
+        if spdx == lint.PRIVATE_LICENCE or mentions:
+            return [lint.Finding("licence", at if spdx == lint.PRIVATE_LICENCE else
+                                 "%s:%d" % (where, head.count("\n", 0, mentions[0].start()) + 1),
+                                 "a file of the shared proof library, common/, is of no project, so no project's "
+                                 "NOTICE covers it: it has the licence lines of case 2, 3 or 4 "
+                                 "(docs/adding-a-proof.md, requirement 7)")]
     project = unit.split("/")[0] if unit else None
     # None: the file's project is not `release: private`; False: it is, and has no NOTICE; True: it is, with a NOTICE
     held = (private or {}).get(project)
@@ -761,6 +784,13 @@ def scan_licence(text, where, targets, licence=None, private=None):
                                 lint.PRIVATE_LINES[0].format(project=project), lint.PRIVATE_LINES[1]))]
     if spdx != lint.ANTHROPIC_LICENCE or targets is None:
         return []
+    if unit is None:
+        if lint.COMMON_TEXTS not in targets:
+            return [lint.Finding("licence", at,
+                                 "a file of the shared proof library, common/, under %s ships with the texts %s, and "
+                                 "the tree does not hold each of them (NOTICE)"
+                                 % (lint.ANTHROPIC_LICENCE, ", ".join(lint.ANTHROPIC_TEXTS)))]
+        return []
     if unit not in targets:
         return [lint.Finding("licence", at,
                              "a file under %s needs a build record, %s, that lists %s under proofs.texts "
@@ -817,8 +847,10 @@ def encoded(shape, form):
 
 
 # Where each Rocq function reads a planted text, and where scan_shapes and scan_links read one: a proof file, a Markdown
-# page, a README (whose links resolve against its directory's page too) and a tool.
+# page, a README (whose links resolve against its directory's page too) and a tool.  COMMON, a file of the shared proof
+# library, is read by the licence rule's test alone.
 PROOF = "projects/zlib/checksum_fuzzer/proofs/lib/T.v"
+COMMON = "common/Lib/T.v"
 PAGE = "notes/zlib.md"
 README = "projects/zlib/README.md"
 TOOL = "tools/oft/x.py"
@@ -856,6 +888,10 @@ def planted():
         ("a ghcr.io reference of ours", "image ghcr.io/theorem-labs/" + "oss-fuzz-theorems-checker" + at + "sha256:"
                                         + "5" * 64 + "\n"),
         ("a ghcr.io reference that is not ours", "image ghcr.io/theorem-labs/" + "other-image:1\n"),
+        ("OSS Verify's test image, and names it starts or nests", "".join(
+            "image ghcr.io/theorem-labs/%s%ssha256:%s\n" % (name, at, "7" * 64)
+            for name in ("oss-verify-tests", "oss-verify-tests-x", "oss-verify-tests.x", "oss-verify-tests/x",
+                         "oss-verify-tests%2Fx", "oss-verify-tests\\x"))),
         ("a ghcr.io reference in a Rocq string", 'Definition image := "ghcr.io/theorem-labs/' + 'other-image".\n'),
         ("a private host name with a dotless i", "host build1." + "\u0131nternal\n"),
         ("a private repository's name with a long s", "see theorem-lab\u017f/" + "secret-repo\n"),
@@ -1018,11 +1054,13 @@ def planted():
 
 
 # The heads the planted texts of ReferenceRules.test_scan_licence open with, as lines: none, and each that requirement
-# 7 gives a proof file of PROOF's project (Anthropic's two lines, MIT's tag, the two lines of a project's NOTICE)
+# 7 gives a proof file of PROOF's project (Anthropic's two lines, MIT's tag, the one-line comment of a program's data,
+# the two lines of a project's NOTICE)
 LICENCE_HEADS = (("no head", ()),
                  ("Anthropic's head", ("(* Copyright 2026 Anthropic PBC *)",
                                        "(* SPDX-License-Identifier: %s *)" % lint.ANTHROPIC_LICENCE)),
                  ("MIT's head", ("(* SPDX-License-Identifier: MIT *)",)),
+                 ("the head of a program's data", (lint.PROGRAM_LINES[0] + " *)",)),
                  ("a private head", tuple(line.format(project="zlib") for line in lint.PRIVATE_LINES)))
 # The characters that re.I matches with an ASCII letter, each with its letter, which str.lower() lowers to no ASCII
 # character (a dotless i, a long s), to the letter (the Kelvin sign), or to the letter and a combining dot (a capital I
@@ -1429,7 +1467,8 @@ class ReferenceRules(unittest.TestCase):
     def test_scan_licence(self):
         """lint's scan_licence, whose plain search below the head lowers an ASCII copy of a text that is not ASCII (the
         comment above it says why that search finds what rest.lower() finds), gives the base's findings, as text: on
-        licence_texts at PROOF, with each targets, licence and private it may be given; and on the sample's proof files
+        licence_texts at PROOF, with each targets, licence and private it may be given, and at COMMON, a file of the
+        shared proof library, with each targets it may be given; and on the sample's proof files
         and on up to THIRD_PARTY_FILES of the files the rows of THIRD_PARTY name, each at its own path, with the targets
         (for a pull request of a maintainer's and of a contributor's), licence and private that scan_file gives it here.
         The planted texts hold late licence lines the base finds, and, for each character of FOLDED that stands for a
@@ -1464,6 +1503,13 @@ class ReferenceRules(unittest.TestCase):
                 for name, text in planted_texts for targets in (None, frozenset({layout.unit_of(PROOF)}))
                 for licence in (None,) + lint.THIRD_PARTY_LICENCES
                 for private in (None, {"zlib": False}, {"zlib": True})), normal=texts)
+        with self.subTest("planted texts in the shared proof library"):
+            self.assertIsNone(layout.unit_of(COMMON))
+            self.assertTrue(lint.proof_rocq(COMMON))
+            self.assert_same("scan_licence", (
+                (name, (text, COMMON), {"targets": targets})
+                for name, text in planted_texts
+                for targets in (None, frozenset(), frozenset({lint.COMMON_TEXTS}))), normal=texts)
         with self.subTest("a sample of this repository's proof files"):
             if self.sample is None:
                 self.skipTest(self.no_sample)

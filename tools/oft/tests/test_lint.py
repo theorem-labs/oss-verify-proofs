@@ -21,8 +21,8 @@ import types
 import unittest
 from unittest import mock
 
-from oft import (check, dependencies, deviation, disclosure, facts, generate, layout, lint, names, nsrename, paths,
-                 port, release_tree, rules, schema, shapes, symbols, unitmodel, urls, yamlio)
+from oft import (check, dependencies, deviation, disclosure, facts, generate, keys, layout, lint, names, nsrename,
+                 paths, port, proofrule, release_tree, rules, schema, shapes, symbols, unitmodel, urls, yamlio)
 from oft.tests import helpers, test_release_tree
 from oft.tests.helpers import (COLLECT_STEP, FIXTURE, FIXTURE_RECIPE, INTERNAL, NEXT_RECIPE, OTHER_OWN_RECIPE,
                                OUTSIDE_LINE, OWN_RECIPE, PIP_WHEELS, PLAN_CHECKOUT, PUBLIC, PYCACHE, REPO, WHERE,
@@ -185,9 +185,11 @@ class TestsJobCheckout(unittest.TestCase):
     enroll_publish_tests jobs start on their own answers, so where the slow jobs run whole they run beside it (step 1
     of OSSV-737's design, as OSSV-276's architect chose on 2026-11-23).  No other job runs that test or takes the whole
     tree for it: the tests job (OFT_SKIP_REPOSITORY_LINT=1, whose pool lists the test as skipped) checks out every file
-    but the proof libraries of both layouts, blobless (NO_LIBRARIES). enroll_publish_tests keeps that set on hosted
+    but the proof libraries of both layouts, blobless (NO_LIBRARIES), and of those libraries zlib's shared contracts
+    (WITH_ZLIB_CONTRACTS). enroll_publish_tests keeps NO_LIBRARIES on hosted
     and where the base writes no set; its legs K/N otherwise take the base's declared read set, still without proof
-    libraries (Dispatch issue OSSV-1029). Those two jobs take 4 cores; enrollment's capability leg stays hosted.
+    libraries (Dispatch issue OSSV-1029). The tests job takes 16 cores and enroll_publish_tests 4; enrollment's
+    capability leg stays hosted.
     The plan job runs no test of the tools, and
     checks out the lines of tools/publish/pr_checkout.py's `patterns plan` alone (PLAN_CHECKOUT), the set the base's
     guard verifies (Dispatch issue OSSV-1252)."""
@@ -196,18 +198,23 @@ class TestsJobCheckout(unittest.TestCase):
     # its hold, which skips a draft
     GUARD = "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'"
     SPARSE = ("filter", "sparse-checkout-cone-mode", "sparse-checkout")
-    # the tests job's checkout, also enroll_publish_tests' hosted leg and fallback: no proof libraries, blobless
+    # the checkout of enroll_publish_tests' hosted leg and fallback: no proof libraries, blobless
     NO_LIBRARIES = {"filter": "blob:none", "sparse-checkout-cone-mode": False,
                     "sparse-checkout": "/*\n!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/\n"}
+    # the tests job's checkout: that one and zlib's shared contracts (tools/oft/README.md, ZLIB'S SHARED CONTRACTS, says
+    # what each path is for)
+    WITH_ZLIB_CONTRACTS = dict(NO_LIBRARIES, **{"sparse-checkout": NO_LIBRARIES["sparse-checkout"] + (
+        "/projects/zlib/*/proofs/lib/dune\n/projects/zlib/*/proofs/lib/Instances/\n"
+        "/projects/zlib/*/proofs/lib/Contracts/\n")})
     # the condition of the steps for the publishing tools' tests: they run only where tools/publish/tests is
     PUBLISH_TESTS = "hashFiles('head/tools/publish/tests/*.py') != ''"
     # the job that runs the whole-tree lint test, and the two jobs of the other tests of tools/, each with the plan's
     # answer that routes it
     WHOLE = "whole_tree_lint"
     PARTIAL = {"tests": "tests", "enroll_publish_tests": "enroll_publish_tests"}
-    # whole_tree_lint keeps its own sixteen-core base; the other tools' tests keep their four-core bases.
+    # whole_tree_lint and the tests job run on sixteen cores; enroll_publish_tests keeps its four-core base.
     SIXTEEN = "${{ needs.plan.outputs.runner_16cpu || 'ubuntu-24.04-16core' }}"
-    RUNS_ON = {"tests": "${{ needs.plan.outputs.runner_4cpu || 'ubuntu-24.04-4core' }}",
+    RUNS_ON = {"tests": SIXTEEN,
                "enroll_publish_tests": "${{ matrix.leg == 'hosted' && 'ubuntu-24.04-4core' "
                                        "|| needs.plan.outputs.runner_4cpu || 'ubuntu-24.04-4core' }}"}
 
@@ -227,8 +234,9 @@ class TestsJobCheckout(unittest.TestCase):
         in no pool, through outcome_record.py, the runner of the pool's classes, so that the log gives the test's
         outcome and its seconds; the tests job's pool, in each leg of its matrix (its leg K of the matrix's N, none
         cancelled by another's failure), skips that test wherever it runs; no other step sets OFT_SKIP_REPOSITORY_LINT;
-        and the other two jobs start on their own answers alone, never on LINTED, on 4 cores (the pool's matching set
-        here, else the hosted runner; enrollment's hosted leg stays hosted). A whole_tree_lint that ran the other
+        and the other two jobs start on their own answers alone, never on LINTED, the tests job on 16 cores and
+        enroll_publish_tests on 4 (the pool's matching set here, else the hosted runner; enrollment's hosted leg stays
+        hosted). A whole_tree_lint that ran the other
         tests of the tools again, or ran its test with plain
         `python -m unittest`, or ran other parts than these four, or a tests or enroll_publish_tests job that did not
         start where it does, fails here."""
@@ -284,7 +292,7 @@ class TestsJobCheckout(unittest.TestCase):
 
     def test_the_whole_tree_is_checked_out_exactly_when_it_is_linted(self):
         """whole_tree_lint restores main's object store and checks out only the whole head tree; its guard comes from
-        the base's prefetched blob. The tests and
+        the base's prefetched blob. The tests job takes WITH_ZLIB_CONTRACTS;
         enroll_publish_tests' hosted leg and fallback take every file but the proof libraries (NO_LIBRARIES), its legs
         K/N otherwise the base's set; the plan job takes `patterns plan` (PLAN_CHECKOUT), and the keys job takes the
         plan job's checkout, since it runs the planning steps that job ran before. Both
@@ -327,13 +335,18 @@ class TestsJobCheckout(unittest.TestCase):
                                  ("head", name == "enroll_publish_tests"))
                 given = {k: tree[0]["with"].get(k) for k in self.SPARSE}
                 if name == "tests":
-                    self.assertEqual(given, self.NO_LIBRARIES)
+                    self.assertEqual(given, self.WITH_ZLIB_CONTRACTS)
                 else:
                     self.assertEqual({k: v for k, v in given.items() if k != "sparse-checkout"},
                                      {k: v for k, v in self.NO_LIBRARIES.items() if k != "sparse-checkout"})
                     self.assert_enroll_patterns(given["sparse-checkout"])
                 self.assertEqual([s for s in job["steps"] if s.get("uses", "").startswith("actions/cache")
-                                  and s["with"]["path"] != PIP_WHEELS], [])
+                                  and s["with"]["path"] != PIP_WHEELS
+                                  and not (s["uses"].startswith("actions/cache/restore@")
+                                           and s.get("id") == "jj_restore"
+                                           and s["with"] == {
+                                               "path": "${{ runner.temp }}/jj-cache",
+                                               "key": "jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08"})], [])
                 for s in publish:
                     self.assertNotEqual(s["with"]["path"], "head")
         self.assertEqual({n for n, job in self.jobs.items() for s in job.get("steps", [])
@@ -356,7 +369,7 @@ class TestsJobCheckout(unittest.TestCase):
                          "matrix": {"leg": leg}}
                 got = "\n".join(helpers.gh_value(line, scope) for line in text.splitlines()) + "\n"
                 want = (planned + "\n" if output and leg != "hosted" else "/*\n") + \
-                    "!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/\n"
+                    "/dev/stream/submission-tools.txt\n!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/\n"
                 self.assertEqual(got, want, (leg, output))
 
     def test_narrowing_the_hosted_leg_fails_the_checkout_rule(self):
@@ -1567,7 +1580,8 @@ class QueueCheckedPush(unittest.TestCase):
 
     def test_required_fails_on_a_router_answer_it_cannot_read(self):
         """The router's answers decide which jobs had to run; an empty or other answer (a step that wrote nothing, a
-        renamed output) must fail required rather than read as "not needed" and pass a job that never ran."""
+        renamed output) must fail required rather than read as "not needed" and pass a job that never ran.  A job that
+        ran though not needed passes where it passed, and fails where it failed or was cancelled."""
         collect = COLLECT_STEP
         step = next(s for s in self.jobs["required"]["steps"] if s.get("name") == collect)
         self.assertEqual(step["env"], dict(self.route_env(), **self.gateway_env(), **{
@@ -1750,19 +1764,11 @@ class QueueCheckedPush(unittest.TestCase):
                ("a tests answer of another word", dict(nothing, TESTS="yes")),
                ("no units answer", dict(nothing, UNITS="")), ("units not a count", dict(nothing, UNITS="1 2")),
                ("no planned answer", dict(nothing, PLANNED="")),
-               ("more units left than planned", dict(everything, UNITS="4")),
-               # a unit left out of the check jobs with no check of record and no unit of the cluster for it
-               ("fewer units left than planned, and no reason", dict(everything, UNITS="2")),
-               ("a unit of the cluster left to a merge queue that does not follow",
-                dict(everything, QUEUED="false", UNITS="2", CLUSTER_SKIPPED="acme/long_fuzzer\tno marker")),
                ("no tools answer", dict(nothing, PLANNED_TOOLS="")),
                ("a tools answer of another word", dict(nothing, PLANNED_TOOLS="base/tools")),
-               ("repository_lint without tests, yet the tools' tests ran",
-                dict(nothing, REPOSITORY_LINT="true", TESTS_RESULT="success")),
                ("lint failed", dict(nothing, LINT_RESULT="failure")),
                ("lint_records failed", dict(nothing, LINT_RECORDS_RESULT="failure")),
                ("lint_records cancelled", dict(nothing, LINT_RECORDS_RESULT="cancelled")),
-               ("a draft, yet lint_records ran", dict(draft, LINT_RECORDS_RESULT="success")),
                # the jobs that waited for lint wait for the plan alone, so they ran and passed; check still waits
                ("lint failed, every job that does not wait for it green",
                 dict(everything, LINT_RESULT="failure", CHECK_RESULT="skipped")),
@@ -1779,43 +1785,30 @@ class QueueCheckedPush(unittest.TestCase):
                 dict(everything, TESTS_RESULT="cancelled")),
                ("controls needed, not run", dict(everything, CONTROLS_RESULT="skipped")),
                ("check needed, cancelled", dict(everything, CHECK_RESULT="cancelled")),
-               ("tests not needed, yet ran", dict(nothing, TESTS_RESULT="success")),
-               ("no harness planned, yet check ran", dict(nothing, CHECK_RESULT="success")),
                ("no hold answer", dict(everything, HOLD="")),
                ("a hold answer of another word", dict(nothing, HOLD="false")),
-               ("held, yet check ran", dict(unlabelled, CHECK_RESULT="success")),
                ("a draft, check failed", dict(draft, CHECK_RESULT="failure")),
                ("no stream_tools answer", dict(nothing, STREAM_TOOLS="")),
                ("a stream_tools answer of another word", dict(nothing, STREAM_TOOLS="yes")),
                ("the stream tools needed, not run", dict(everything, STREAM_TOOLS_RESULT="skipped")),
                ("the stream tools needed, failed", dict(everything, STREAM_TOOLS_RESULT="failure")),
-               ("the stream tools not needed, yet ran", dict(nothing, STREAM_TOOLS_RESULT="success")),
                ("the stream tools needed, a leg failed where stream_check passed",
                 dict(everything, STREAM_TOOLS_RESULT="stream_check success, stream_tools failure")),
-               ("the stream tools not needed, yet stream_check ran",
-                dict(nothing, STREAM_TOOLS_RESULT="stream_check success, stream_tools skipped")),
                # the compiled rows' test in the checker image runs on the stream_tools answer, and on a checker repin of
                # the internal repository
                ("the compiled rows' test needed, not run", dict(everything, SEARCH_ROWS_ROCQ_RESULT="skipped")),
                ("the compiled rows' test needed, failed", dict(everything, SEARCH_ROWS_ROCQ_RESULT="failure")),
                ("the compiled rows' test needed, cancelled", dict(everything, SEARCH_ROWS_ROCQ_RESULT="cancelled")),
-               ("the compiled rows' test not needed, yet ran", dict(nothing, SEARCH_ROWS_ROCQ_RESULT="success")),
-               ("a draft, yet the compiled rows' test ran", dict(draft, SEARCH_ROWS_ROCQ_RESULT="success")),
                ("no checker_repin answer", dict(nothing, CHECKER_REPIN="")),
                ("a checker_repin answer of another word", dict(nothing, CHECKER_REPIN="yes")),
                ("a checker repin, the compiled rows' test not run", dict(nothing, CHECKER_REPIN="true")),
                ("a checker repin, the compiled rows' test failed",
                 dict(nothing, CHECKER_REPIN="true", SEARCH_ROWS_ROCQ_RESULT="failure")),
-               ("a checker repin on the public repository, yet the compiled rows' test ran",
-                dict(nothing, CHECKER_REPIN="true", INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="skipped",
-                     SEARCH_ROWS_ROCQ_RESULT="success")),
                ("no cluster_tests answer", dict(nothing, CLUSTER_TESTS="")),
                ("a cluster_tests answer of another word", dict(nothing, CLUSTER_TESTS="yes")),
                ("the build-cluster runner's tests needed, not run", dict(everything, CLUSTER_TESTS_RESULT="skipped")),
                ("the build-cluster runner's tests needed, one leg failed", dict(everything, CLUSTER_TESTS_RESULT="failure")),
                ("the build-cluster runner's tests needed, cancelled", dict(everything, CLUSTER_TESTS_RESULT="cancelled")),
-               ("the build-cluster runner's tests not needed, yet ran", dict(nothing, CLUSTER_TESTS_RESULT="success")),
-               ("a draft, yet the build-cluster runner's tests ran", dict(draft, CLUSTER_TESTS_RESULT="success")),
                ("no lps_pin answer", dict(nothing, LPS_PIN="")),
                ("an lps_pin answer of another word", dict(nothing, LPS_PIN="yes")),
                # the shape of #2360: a theories/ change whose every build job was skipped
@@ -1823,21 +1816,14 @@ class QueueCheckedPush(unittest.TestCase):
                ("a draft whose theories/ change nothing compiled", dict(draft, LPS_PIN_RESULT="skipped")),
                ("the pins changed, the LPS pin check failed", dict(everything, LPS_PIN_RESULT="failure")),
                ("the pins changed, the LPS pin check cancelled", dict(everything, LPS_PIN_RESULT="cancelled")),
-               ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin check ran",
-                dict(nothing, LPS_PIN_RESULT="success")),
                ("no made_from_proofs answer", dict(nothing, MADE_FROM_PROOFS="")),
                ("a made_from_proofs answer that is not a list", dict(nothing, MADE_FROM_PROOFS="true")),
                ("a unit's proofs alone, nothing held, not checked",
                 dict(nothing, MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]')),
-               ("a unit's proofs alone, held for the label, yet checked",
-                dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]',
-                     MADE_FROM_RESULT="success")),
                ("no public_rows answer", dict(nothing, PUBLIC_ROWS="")),
                ("a public_rows answer of another word", dict(nothing, PUBLIC_ROWS="yes")),
                ("the record changed, its rows' check not run", dict(everything, PUBLIC_ROWS_RESULT="skipped")),
                ("the record changed, a row failed", dict(everything, PUBLIC_ROWS_RESULT="failure")),
-               ("the record did not change, yet its rows' check ran", dict(nothing, PUBLIC_ROWS_RESULT="success")),
-               ("a draft, yet the rows' check ran", dict(draft, PUBLIC_ROWS_RESULT="success")),
                ("no private_ids answer", dict(nothing, PRIVATE_IDS="")),
                ("a private_ids answer of another word", dict(nothing, PRIVATE_IDS="yes")),
                ("a file of the private-commit rule changed, its check not run",
@@ -1846,43 +1832,107 @@ class QueueCheckedPush(unittest.TestCase):
                 dict(everything, PRIVATE_IDS_RESULT="failure")),
                ("a file of the private-commit rule changed, its check cancelled",
                 dict(everything, PRIVATE_IDS_RESULT="cancelled")),
-               ("no file of the rule changed, yet its check ran", dict(nothing, PRIVATE_IDS_RESULT="success")),
-               ("a draft, yet the private-commit rule's check ran", dict(draft, PRIVATE_IDS_RESULT="success")),
                ("the ratchet failed", dict(nothing, UNREAD_TABLES_RESULT="failure")),
                ("the ratchet did not run", dict(nothing, UNREAD_TABLES_RESULT="skipped")),
                ("the ratchet cancelled", dict(nothing, UNREAD_TABLES_RESULT="cancelled")),
                ("no ratchet result", dict(nothing, UNREAD_TABLES_RESULT="")),
                ("a merge queue group, the ratchet failed", dict(group, UNREAD_TABLES_RESULT="failure")),
                ("a merge queue group, the ratchet did not run", dict(group, UNREAD_TABLES_RESULT="skipped")),
-               ("the public repository, yet the ratchet ran",
-                dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="success")),
-               ("a push, yet the ratchet ran",
-                dict(nothing, GITHUB_EVENT_NAME="push", QUEUED="false", UNREAD_TABLES_RESULT="success")),
-               ("a draft, yet the ratchet ran", dict(draft, UNREAD_TABLES_RESULT="success")),
                ("no outside_inputs answer", dict(nothing, OUTSIDE_INPUTS="")),
                ("an outside_inputs answer of another word", dict(nothing, OUTSIDE_INPUTS="yes")),
                ("a project.yaml or failure_handlers.tsv changed, ledger-pins not run",
                 dict(everything, OUTSIDE_INPUTS_RESULT="skipped")),
                ("a project.yaml or failure_handlers.tsv changed, ledger-pins failed",
-                dict(everything, OUTSIDE_INPUTS_RESULT="failure")),
-               ("nothing it reads changed, yet ledger-pins ran",
-                dict(nothing, OUTSIDE_INPUTS_RESULT="success")),
-               ("a draft, yet ledger-pins ran", dict(draft, OUTSIDE_INPUTS_RESULT="success"))]
+                dict(everything, OUTSIDE_INPUTS_RESULT="failure"))]
         if GATEWAY_MODEL_JOB in self.jobs:
             bad += [("no wanted gateway_model result", dict(nothing, GATEWAY_MODEL="")),
                     ("no gateway_model result", dict(nothing, GATEWAY_MODEL_RESULT="")),
                     ("the gateway model's job needed, not run", dict(everything, GATEWAY_MODEL_RESULT="skipped")),
                     ("the gateway model's job needed, failed", dict(everything, GATEWAY_MODEL_RESULT="failure")),
                     ("the gateway model's job needed, cancelled", dict(everything, GATEWAY_MODEL_RESULT="cancelled")),
-                    ("the gateway model's job not needed, yet it ran", dict(nothing, GATEWAY_MODEL_RESULT="success")),
-                    ("a draft, yet the gateway model's job ran", dict(draft, GATEWAY_MODEL_RESULT="success"))]
+                    ("the gateway model's job not needed, yet it ran", dict(nothing, GATEWAY_MODEL_RESULT="success"))]
+        # a job that ran though not needed, and failed or was cancelled; one that ran and passed is in `passes` below
+        for result in ("failure", "cancelled"):
+            bad += [("tests not needed, yet ran: " + result, dict(nothing, TESTS_RESULT=result)),
+                    ("controls not needed, yet ran: " + result, dict(nothing, CONTROLS_RESULT=result)),
+                    ("held, yet check ran: " + result, dict(unlabelled, CHECK_RESULT=result)),
+                    ("no harness planned, yet check ran: " + result, dict(nothing, CHECK_RESULT=result)),
+                    ("no draft listed, yet fetch-drafts ran: " + result, dict(everything, FETCH_DRAFTS_RESULT=result)),
+                    ("a draft, yet lint_records ran: " + result, dict(draft, LINT_RECORDS_RESULT=result)),
+                    ("the stream tools not needed, yet ran: " + result, dict(nothing, STREAM_TOOLS_RESULT=result)),
+                    ("the stream tools not needed, yet stream_check ran: " + result,
+                     dict(nothing, STREAM_TOOLS_RESULT=f"stream_check {result}, stream_tools skipped")),
+                    ("the compiled rows' test not needed, yet ran: " + result,
+                     dict(nothing, SEARCH_ROWS_ROCQ_RESULT=result)),
+                    ("a draft, yet the compiled rows' test ran: " + result, dict(draft, SEARCH_ROWS_ROCQ_RESULT=result)),
+                    ("the build-cluster runner's tests not needed, yet ran: " + result,
+                     dict(nothing, CLUSTER_TESTS_RESULT=result)),
+                    ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin check ran: " + result,
+                     dict(nothing, LPS_PIN_RESULT=result)),
+                    ("no unit for made_from, yet it ran: " + result, dict(nothing, MADE_FROM_RESULT=result)),
+                    ("the record did not change, yet its rows' check ran: " + result,
+                     dict(nothing, PUBLIC_ROWS_RESULT=result)),
+                    ("no file of the rule changed, yet its check ran: " + result,
+                     dict(nothing, PRIVATE_IDS_RESULT=result)),
+                    ("nothing it reads changed, yet ledger-pins ran: " + result,
+                     dict(nothing, OUTSIDE_INPUTS_RESULT=result)),
+                    ("the public repository, yet the ratchet ran: " + result,
+                     dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT=result))]
+            if GATEWAY_MODEL_JOB in self.jobs:
+                bad.append(("a draft, yet the gateway model's job ran: " + result,
+                            dict(draft, GATEWAY_MODEL_RESULT=result)))
         for name, env in bad:
             with self.subTest(case=name):
                 rc, output = self.required_step(collect, env)
                 self.assertEqual(rc, 1, output)
+        # jobs that ran though not needed, and passed, and counts the check jobs do not read: each passes
+        passes = [("more units left than planned", dict(everything, UNITS="4")),
+                  # a unit left out of the check jobs with no check of record and no unit of the cluster for it
+                  ("fewer units left than planned, and no reason", dict(everything, UNITS="2")),
+                  ("a unit of the cluster left to a merge queue that does not follow",
+                   dict(everything, QUEUED="false", UNITS="2", CLUSTER_SKIPPED="acme/long_fuzzer\tno marker")),
+                  ("repository_lint without tests, yet the tools' tests ran",
+                   dict(nothing, REPOSITORY_LINT="true", TESTS_RESULT="success")),
+                  ("a draft, yet lint_records ran", dict(draft, LINT_RECORDS_RESULT="success")),
+                  ("tests not needed, yet ran", dict(nothing, TESTS_RESULT="success")),
+                  ("no harness planned, yet check ran", dict(nothing, CHECK_RESULT="success")),
+                  ("held, yet check ran", dict(unlabelled, CHECK_RESULT="success")),
+                  ("the stream tools not needed, yet ran", dict(nothing, STREAM_TOOLS_RESULT="success")),
+                  ("the stream tools not needed, yet stream_check ran",
+                   dict(nothing, STREAM_TOOLS_RESULT="stream_check success, stream_tools skipped")),
+                  ("the compiled rows' test not needed, yet ran", dict(nothing, SEARCH_ROWS_ROCQ_RESULT="success")),
+                  ("a draft, yet the compiled rows' test ran", dict(draft, SEARCH_ROWS_ROCQ_RESULT="success")),
+                  ("a checker repin on the public repository, yet the compiled rows' test ran",
+                   dict(nothing, CHECKER_REPIN="true", INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="skipped",
+                        SEARCH_ROWS_ROCQ_RESULT="success")),
+                  ("the build-cluster runner's tests not needed, yet ran", dict(nothing, CLUSTER_TESTS_RESULT="success")),
+                  ("a draft, yet the build-cluster runner's tests ran", dict(draft, CLUSTER_TESTS_RESULT="success")),
+                  ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin check ran",
+                   dict(nothing, LPS_PIN_RESULT="success")),
+                  ("a unit's proofs alone, held for the label, yet checked",
+                   dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]',
+                        MADE_FROM_RESULT="success")),
+                  ("the record did not change, yet its rows' check ran", dict(nothing, PUBLIC_ROWS_RESULT="success")),
+                  ("a draft, yet the rows' check ran", dict(draft, PUBLIC_ROWS_RESULT="success")),
+                  ("no file of the rule changed, yet its check ran", dict(nothing, PRIVATE_IDS_RESULT="success")),
+                  ("a draft, yet the private-commit rule's check ran", dict(draft, PRIVATE_IDS_RESULT="success")),
+                  ("the public repository, yet the ratchet ran",
+                   dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="success")),
+                  ("a push, yet the ratchet ran",
+                   dict(nothing, GITHUB_EVENT_NAME="push", QUEUED="false", UNREAD_TABLES_RESULT="success")),
+                  ("a draft, yet the ratchet ran", dict(draft, UNREAD_TABLES_RESULT="success")),
+                  ("nothing it reads changed, yet ledger-pins ran",
+                   dict(nothing, OUTSIDE_INPUTS_RESULT="success")),
+                  ("a draft, yet ledger-pins ran", dict(draft, OUTSIDE_INPUTS_RESULT="success"))]
+        if GATEWAY_MODEL_JOB in self.jobs:
+            passes.append(("a draft, yet the gateway model's job ran", dict(draft, GATEWAY_MODEL_RESULT="success")))
+        for name, env in passes:
+            with self.subTest(case=name):
+                rc, output = self.required_step(collect, env)
+                self.assertEqual(rc, 0, output)
         # The publishing tools' tests run in enroll_publish_tests (Dispatch issue OSSV-737), which required's step after
-        # this one holds to the plan's own enroll_publish_tests answer: needed and not run or failed, not needed yet
-        # run, and a draft that ran them each fail that step.  The control: needed and green, not needed and skipped.
+        # this one holds to the plan's own enroll_publish_tests answer: needed and not run or failed each fail that
+        # step.  The control: needed and green, not needed and skipped.
         jobs = ("whole_tree_lint, enroll_publish_tests, stream_outside_tests and "
                 "stream_whole_tree_tests passed where their conditions started them")
         routed = {"QUEUE_CHECKED": "", "PLAN_RESULT": "success", "LINT_RESULT": "success", "REPOSITORY_LINT": "true",
@@ -1899,11 +1949,7 @@ class QueueCheckedPush(unittest.TestCase):
                 ("control: the publishing tools' tests needed and green", routed, 0),
                 ("control: the publishing tools' tests not needed and skipped", unrouted, 0),
                 ("the publishing tools' tests needed, not run", dict(routed, ENROLL_PUBLISH_TESTS_RESULT="skipped"), 1),
-                ("the publishing tools' tests needed, failed", dict(routed, ENROLL_PUBLISH_TESTS_RESULT="failure"), 1),
-                ("the publishing tools' tests not needed, yet ran",
-                 dict(unrouted, ENROLL_PUBLISH_TESTS_RESULT="success"), 1),
-                ("a draft, yet the publishing tools' tests ran", dict(drafted, ENROLL_PUBLISH_TESTS_RESULT="success"),
-                 1)):
+                ("the publishing tools' tests needed, failed", dict(routed, ENROLL_PUBLISH_TESTS_RESULT="failure"), 1)):
             with self.subTest(case=name):
                 rc, output = self.required_step(jobs, env)
                 self.assertEqual(rc, want, output)
@@ -2394,6 +2440,19 @@ class Paths(unittest.TestCase):
             self.assertEqual(found, [("dev/enroll/creds.txt:1", "an access token"),
                                      ("tools/enroll/creds.txt:2", "an access token"),
                                      ("tools/publish/key.txt:1", "a private key")])
+
+    def test_a_secret_in_a_binary_file_of_an_internal_path_is_a_finding(self):
+        """In dev/gateway-model/, which the text rules read for secrets alone: an access token in a Rocq file with a NUL
+        byte, and one in a script with a NUL byte right after the byte 0xC3, are each private-data's finding, as the
+        secret scan reads every file's bytes as UTF-8 with each byte that is no UTF-8 replaced, where Latin-1 would read
+        0xC3 as a letter that the token's pattern cannot follow."""
+        token = ("gh" + "p_" + "a" * 36).encode()
+        binary, script = "dev/gateway-model/theories/Token.v", "dev/gateway-model/build.sh"
+        with tree() as t:
+            t.write(binary, b"\0\n" + token + b"\n", "wb")
+            t.write(script, b"echo \0\n\xc3" + token + b"\n", "wb")
+            found = sorted((f.where, f.msg) for f in t.lint() if f.rule == "private-data")
+        self.assertEqual(found, [(script + ":2", "an access token"), (binary + ":2", "an access token")])
 
     def test_only_a_maintainer_changes_an_internal_path(self):
         with tree() as t:
@@ -3087,6 +3146,21 @@ class Schemas(unittest.TestCase):
             t.put_yaml("projects/zlib/checksum_fuzzer/harness.yaml", y)
             self.assertTrue(any("does not name" in f.msg for f in t.lint()))
 
+    def test_a_sparse_checkout_without_a_fact_file_is_refused(self):
+        """A checkout that leaves out release.yaml, a project.yaml or a harness.yaml does not load as a tree, and lint
+        refuses it, naming the file."""
+        for rel, said in (
+                ("release.yaml", "schema release.yaml: missing"),
+                ("projects/zlib/project.yaml", "schema projects/zlib: a project directory without project.yaml"),
+                ("projects/zlib/checksum_fuzzer/harness.yaml",
+                 "schema projects/zlib/project.yaml: checksum_fuzzer is included but "
+                 "projects/zlib/checksum_fuzzer/harness.yaml is missing")):
+            with self.subTest(file=rel), tree() as t:
+                git_repo(t.root)
+                helpers.git(t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + rel)
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertIn(said, [str(f) for f in t.lint()])
+
 
 class Held(unittest.TestCase):
     """The rule held (lint.check_held): no file that a change touches names what the release holds back where the
@@ -3448,9 +3522,17 @@ class Held(unittest.TestCase):
         helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", *("!/" + rel for rel in internal))
         self.assertEqual(lint.left_out(self.t.root), set(internal))
         self.assertEqual(self.held(internal), [])
-        with mock.patch.object(lint, "_head_blobs", return_value=({}, internal)) as blobs:
-            self.assertEqual(self.held(internal), [])
-        self.assertEqual(blobs.call_count, 0)
+        calls = []
+
+        def blobs(root, rels, **kw):
+            calls.append(list(rels))
+            return {}, sorted(rels)
+        with mock.patch.object(lint, "_head_blobs", blobs):
+            found = lint.check_held(self.t.root, facts.load(self.t.root), internal, lint.left_out(self.t.root),
+                                    files=lint.walk(self.t.root))
+        self.assertEqual([str(f) for f in found], [])
+        self.assertTrue(calls)
+        self.assertEqual([rel for rels in calls for rel in rels if rel in internal], [])
 
     def json_rows(self):
         """tools/publish/public-before-hold.tsv with a unit row for json/fuzzer-parse_bjdata and a row for each of its
@@ -4759,6 +4841,69 @@ class PerFileScope(unittest.TestCase):
                     self.assertEqual([str(f) for f in t.lint(changed_only=good)], [])
                     self.assertEqual(err.getvalue(), "")
 
+    @unittest.skipUnless(shutil.which("jj") and keys.checkout_command(".", "rev-parse")[0] != "git",
+                         "needs jj and the internal checkout reader")
+    def test_changed_only_lists_the_same_proof_paths_in_git_and_jj(self):
+        with tempfile.TemporaryDirectory() as temp:
+            git_root = os.path.join(temp, "git")
+            jj_root = os.path.join(temp, "jj")
+            folder = "projects/zlib/checksum_fuzzer/proofs/lib"
+            changed, added, deleted, ignored = [f"{folder}/{name}.v" for name in
+                                                ("Changed", "Added", "Deleted", "Ignored")]
+            os.makedirs(os.path.join(git_root, folder))
+            old = "(* proof *)\n" * 12 + "Definition sample := 0.\n"
+            new = old.replace(":= 0", ":= 1")
+            for rel, data in ((changed, old), (deleted, old), (".gitignore", "/" + ignored + "\n")):
+                with open(os.path.join(git_root, rel), "w", encoding="utf-8") as f:
+                    f.write(data)
+            base = git_repo(git_root)
+            subprocess.run(["jj", "git", "clone", "--no-colocate", git_root, jj_root],
+                           check=True, capture_output=True)
+            self.assertFalse(os.path.lexists(os.path.join(jj_root, ".git")))
+            for root in (git_root, jj_root):
+                for rel in (changed, added, ignored):
+                    with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+                        f.write(new)
+                os.unlink(os.path.join(root, deleted))
+            helpers.git(git_root, "add", "--", added)
+            expected = ([added, changed, deleted], [])
+            self.assertEqual(lint.git_changes(git_root, base), expected)
+            self.assertEqual(lint.git_changes(jj_root, base), expected)
+            self.assertEqual(lint._head_proof_changes(git_root, [changed, added], base), ([], [added]))
+            self.assertEqual(lint._head_proof_changes(jj_root, [changed, added], base), ([], [added]))
+            for base_name in ("missing-base", "HEAD^{tree}", "--output=x"):
+                with self.subTest(base=base_name):
+                    with self.assertRaisesRegex(lint.ChangedOnlyError, "names no commit"):
+                        lint.git_changes(jj_root, base_name)
+
+    @unittest.skipUnless(shutil.which("jj") and keys.checkout_command(".", "rev-parse")[0] != "git",
+                         "needs jj and the internal checkout reader")
+    def test_changed_only_cross_project_reports_the_edited_file(self):
+        from oft import __main__ as cli
+
+        with tree() as t, tempfile.TemporaryDirectory() as temp:
+            changed = "common/Lib/Acceptance.v"
+            t.write(changed, "Definition acceptance := 0.\n")
+            base = git_repo(t.root)
+            jj_root = os.path.join(temp, "jj")
+            subprocess.run(["jj", "git", "clone", "--no-colocate", t.root, jj_root],
+                           check=True, capture_output=True)
+            changed_list = os.path.join(temp, "changed.txt")
+            with open(changed_list, "w", encoding="utf-8") as f:
+                f.write(changed + "\n")
+            results = []
+            for root in (t.root, jj_root):
+                with open(os.path.join(root, changed), "a", encoding="utf-8") as f:
+                    f.write("Set Skip Qed Typecheck.\n")
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    status = cli.main(["--root", root, "lint", "--cross-project", "--changed", changed_list,
+                                       "--changed-only", base, "--jobs", "1"])
+                self.assertEqual(status, 1, stdout.getvalue() + stderr.getvalue())
+                self.assertIn("proofs " + changed + ":2: " + lint.SKIP_QED_FOUND, stdout.getvalue())
+                results.append((stdout.getvalue(), stderr.getvalue()))
+            self.assertEqual(*results)
+
     def test_changed_only_refuses_a_root_below_the_checkout_top(self):
         """git names the changed paths from the checkout's top, walk names them from root: below the top no tracked
         change would match, so lint stops rather than read nothing."""
@@ -5549,6 +5694,16 @@ class PrivateData(unittest.TestCase):
                 with self.subTest(path=path, name=name):
                     self.assertEqual([f.msg for f in self.check(line % name, path)], ["a private repository's name"])
 
+    def test_the_public_buck2_fork_s_release_link_and_the_names_near_it(self):
+        """buck2, the public fork whose releases buck2/bin/buck2 downloads, may be named and linked there by its
+        release's URL; a name near it is a private name and a link off the allowlist."""
+        url = "https://github.com/%s/releases/download/release%%2F$version/buck2-$machine-unknown-linux-gnu.zst\n"
+        for name, expected in (("theorem-labs/" + "buck2", []),
+                               ("theorem-labs/" + "buck2x", ["links", "private-data"])):
+            with self.subTest(name=name), self.tree() as t:
+                t.write("buck2/bin/buck2", "#!/usr/bin/env bash\nurl=" + url % name, "a")
+                self.assertEqual(rules_of(t.lint()), expected)
+
     # a repository of the organisation by its parts: written whole, this file's own lint refuses it
     ORG = "theorem" + "-labs"
     INTERNAL_NAME = "oss-verify-proofs" + "-internal"
@@ -6097,6 +6252,115 @@ class InternalOnly(unittest.TestCase):
             self.assertFalse(lint.internal_only(rel), rel)
 
 
+class BranchNames(unittest.TestCase):
+    """private-data, R2 of Dispatch issue OSSV-1081 and the rows of its check c2: a branch name of this repository in a
+    file under projects/, which a release carries, is a finding at the file and the line that names the name
+    (lint.scan_branch_names); the forms R2 names as no branch name are none, and so is either form outside projects/.
+    The per-project mode gives the whole run's findings."""
+
+    NOTES = "projects/zlib/checksum_fuzzer/proofs/provenance/notes.md"
+    SOURCE = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+    ORIGIN = "a branch name of this repository: "
+    COLD = "a cold/ branch of this repository or a path in a lane's cold/ folder: "
+    # Each refused text, which NOTES holds on a line of its own (`see <text> here`), and its findings' messages, in
+    # their order: `origin/cold` followed by a space, and the lane path w/cold/x.md.
+    REFUSED = (("origin/ossv/x", [ORIGIN + "origin/ossv/x"]),
+               ("origin/cold/x", [ORIGIN + "origin/cold/x", COLD + "cold/x"]),
+               ("origin/cold ", [ORIGIN + "origin/cold"]),
+               ("cold/x", [COLD + "cold/x"]),
+               ("cold/*", [COLD + "cold/*"]),
+               ("w/cold/x.md", [COLD + "cold/x.md"]))
+    # Files of projects/ that name no branch: main itself, a lane's name, the refspec that a source copy writes into a
+    # git config, and the regular expressions of an evidence script.  SOURCE's line is added to the fixture's file.
+    KEPT = {"projects/zlib/checksum_fuzzer/proofs/provenance/branches.md":
+            "see origin/main\nand origin/main:projects/x\nlane h-demo-x9\n",
+            SOURCE: '/* "+refs/heads/*:refs/remotes/origin/*" */\n',
+            "projects/zlib/checksum_fuzzer/proofs/provenance/evidence/names.py":
+            'NAMES = re.compile(r"origin/[\\w./-]+|cold/[\\w./-]+")\n'}
+
+    def notes(self):
+        return "".join("see %s here\n" % text for text, _ in self.REFUSED)
+
+    def want(self, rel):
+        """(where, message) of each finding of NOTES' text at rel, in their order."""
+        return [("%s:%d" % (rel, no), msg) for no, (_, msgs) in enumerate(self.REFUSED, 1) for msg in msgs]
+
+    def found(self, t, **kw):
+        """(where, message) of each branch-name finding of a lint of t, in the run's order."""
+        return [(f.where, f.msg) for f in t.lint(**kw)
+                if f.rule == "private-data" and f.msg.startswith((self.ORIGIN, self.COLD))]
+
+    def plant(self, t):
+        """NOTES and KEPT in t."""
+        t.write(self.NOTES, self.notes())
+        for rel, text in self.KEPT.items():
+            t.write(rel, text, "a")
+
+    def test_each_refused_form_is_a_finding_at_its_line_that_names_it(self):
+        with tree() as t:
+            self.plant(t)
+            t.write(self.SOURCE, "/* from origin/ossv/x */\n", "a")
+            last = "%s:%d" % (self.SOURCE, t.read(self.SOURCE).count("\n"))
+            self.assertEqual(sorted(self.found(t)),
+                             sorted(self.want(self.NOTES) + [(last, self.ORIGIN + "origin/ossv/x")]))
+        # each keyed by its name, as the rule's other findings are by their text
+        self.assertEqual([f.key for f in lint.scan_branch_names(self.notes(), self.NOTES)],
+                         [lint._key(msg.split(": ", 1)[1]) for _, msg in self.want(self.NOTES)])
+
+    def test_the_forms_that_name_no_branch_are_none(self):
+        """KEPT, and the case and the neighbours that make a text no branch name (git writes the names in lower case;
+        a letter, a digit, `_`, `.` or `-` before cold/ makes a longer name); `origin/main-` names a branch."""
+        for rel, text in self.KEPT.items():
+            self.assertEqual(lint.scan_branch_names(text, rel), [], rel)
+        for text in ("Origin/x", "ORIGIN/ossv", "Cold/x", "COLD/x", "xcold/x", "_cold/x", "a.cold/x", "a-cold/x",
+                     "cold/", "cold/-x", "origin/", "origin/-x", "origin/_x"):
+            self.assertEqual(lint.scan_branch_names(text + "\n", self.NOTES), [], text)
+        self.assertEqual([f.msg for f in lint.scan_branch_names("origin/main-\n", self.NOTES)],
+                         [self.ORIGIN + "origin/main-"])
+
+    def test_a_full_stop_after_main_ends_a_sentence(self):
+        """OSSV-1081's R2: a `.` after `origin/main` that no letter, digit or `_` follows ends a sentence, so the text
+        names main and is no finding; `origin/main.x` names a longer branch, and is one, named whole."""
+        for text in ("merged into origin/main.\n", "merged into origin/main. Then more\n", "origin/main.)\n"):
+            self.assertEqual(lint.scan_branch_names(text, self.NOTES), [], text)
+        for text, name in (("see origin/main.x here\n", "origin/main.x"),
+                           ("see origin/main._x here\n", "origin/main._x")):
+            self.assertEqual([f.msg for f in lint.scan_branch_names(text, self.NOTES)], [self.ORIGIN + name], text)
+
+    def test_a_long_run_of_names_gives_one_finding_per_name(self):
+        """A run of names with no break between them: one finding for each match, each named from its start to the
+        run's end."""
+        run = "origin/a" * 2000
+        found = lint.scan_branch_names(run + "\n", self.NOTES)
+        self.assertEqual([f.msg for f in found], [self.ORIGIN + run[i:] for i in range(0, len(run), len("origin/a"))])
+
+    def test_a_name_in_rocq_code_is_a_finding(self):
+        """A .v file under projects/ whose Rocq code, outside its comments, holds a branch name: a finding at its line
+        that names it, as in any other file lint reads (check c2: the release gate lists the same name there as Rocq
+        code, R10b, and lint refuses it)."""
+        rel = "projects/zlib/checksum_fuzzer/proofs/lib/Branch.v"
+        with tree() as t:
+            t.write(rel, '(* data *)\nDefinition s := "origin/ossv/x".\n')
+            self.assertEqual(self.found(t), [(rel + ":2", self.ORIGIN + "origin/ossv/x")])
+
+    def test_no_file_outside_projects_is_read_for_them(self):
+        """NOTES' text in a note, a document and a tool, beside KEPT: no finding."""
+        with tree() as t:
+            self.plant(t)
+            t.write(self.NOTES, "")
+            for rel in ("notes/zlib.md", "docs/branches.md", "tools/oft/branches.py"):
+                t.write(rel, self.notes(), "a")
+            self.assertEqual(self.found(t), [])
+
+    def test_the_per_project_mode_gives_the_whole_run_s_findings(self):
+        with tree() as t, tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
+            self.plant(t)
+            whole = sorted(self.found(t))
+            lint.write_inputs(t.root, d, projects=["zlib"], jobs=1)
+            self.assertEqual(sorted(self.found(t, projects=["zlib"], inputs=d)), whole)
+        self.assertEqual(whole, sorted(self.want(self.NOTES)))
+
+
 class Links(unittest.TestCase):
     def test_a_link_to_a_private_repository(self):
         # the link rule refuses the link, and the private-data rule the private repository's name in the text
@@ -6134,6 +6398,23 @@ class Links(unittest.TestCase):
             with self.subTest(url=url), tree() as t:
                 t.write(".github/workflows/images.yml", "# source: %s\n" % url, "a")
                 self.assertEqual([str(f) for f in t.lint() if f.rule in ("links", "private-data")], [])
+
+    def test_the_test_image_is_one_of_ours_by_its_exact_name(self):
+        """OSS Verify's test image, theorem-labs' package oss-verify-tests on ghcr.io, is one of our images by that one
+        name (lint.GHCR_OWN_NAMES), as each oss-fuzz-theorems- package is: a shipped workflow may name it by digest.  A
+        longer name, the name with more after a dot, and a name nested in it, its slash written or escaped, is
+        another package, and is still not one of ours; the refusal names it whole.  Each image is joined at run
+        time, so that this file names none that the rule refuses."""
+        digest = "@sha256:" + "4" * 64
+        for name, ours in (("oss-verify-tests", True), ("oss-fuzz-theorems-runner", True),
+                           ("oss-verify-tests-x", False), ("oss-verify-tests.x", False),
+                           ("oss-verify-tests/x", False), ("oss-verify-tests%2Fx", False),
+                           ("oss-verify-tests\\x", False)):
+            image = "ghcr.io/theorem-labs/" + name
+            with self.subTest(image=image), tree() as t:
+                t.write(".github/workflows/images.yml", "# the image: %s%s\n" % (image, digest), "a")
+                self.assertEqual([f.msg for f in t.lint() if f.rule == "links"],
+                                 [] if ours else ["an image that is not one of ours: " + image])
 
     def test_a_link_to_a_name_near_the_rocq_fork_or_to_a_private_repository(self):
         """Only the fork's own name is public: a link to a name that starts as it does, or to this private
@@ -6828,6 +7109,43 @@ class ModelImport(unittest.TestCase):
                                 for required in ("theories/Premises.v", self.OTHER, self.LIB) if required in msg
                                 and required != where),
                          sorted([(self.LIB, "theories/Premises.v"), (self.LIB, self.OTHER), (uses, self.LIB)]))
+
+    def common(self):
+        """The finding of COMMON requiring theories/Premises.v."""
+        return (self.COMMON, "line 1 requires theories/Premises.v (%s.Core.Premises), which is checked at %s alone, and "
+                "this file is at %s: a file of the shared proof library, common/, compiles at every model, since a "
+                "fuzz target at any model may require it, and only theories/Shapes.v, theories/Images.v, "
+                "theories/Driver.v, theories/ClassifierShapes.v do" % (self.NS, self.release, self.release))
+
+    COMMON = "common/Uses.v"
+
+    def test_the_shared_proof_library_compiles_at_every_model(self):
+        """A unit at any model may require a file of common/, so a file of common/ requires no file of theories/
+        outside the core files nor of tests/, whether or not a unit of the tree is at a model of its own; the core
+        files it may require, and a unit at its own model may require it."""
+        premises = "From %s.Core Require Import Premises.\n" % self.NS
+        for own in (True, False):
+            with self.subTest(own=own):
+                self.assertEqual(self.found({self.COMMON: premises}, own=own), [self.common()])
+                self.assertEqual(self.found({self.COMMON: "From %s.Core Require Import Shapes Images Driver.\n"
+                                                          % self.NS}, own=own), [])
+        self.assertEqual(self.found({self.COMMON: "Definition u := 0.\n",
+                                     self.LIB: "From %s.Common Require Import Uses.\n" % self.NS}), [])
+
+    def test_with_no_project_at_its_own_model_only_the_shared_library_is_read(self):
+        with tree() as t:
+            t.write(self.LIB, "From %s.Core Require Premises.\n" % self.NS)
+            t.write(self.COMMON, "Definition u := 0.\n")
+            loaded, files = facts.load(t.root), lint.walk(t.root)
+            read = []
+            real = lint.facts.read_bounded
+
+            def spy(path, cap):
+                read.append(os.path.relpath(path, t.root))
+                return real(path, cap)
+            with mock.patch.object(lint.facts, "read_bounded", side_effect=spy):
+                self.assertEqual(lint.check_model_import(loaded, files), [])
+        self.assertEqual(read, [self.COMMON])
 
     def test_the_findings_do_not_depend_on_jobs(self):
         """The files are read on the run's processes (forked_map), and the findings come back in the files' order."""
@@ -8079,12 +8397,17 @@ class Proofs(unittest.TestCase):
         self.assertEqual([f.msg.split(" (")[0] for f in found], ["a Rocq file that is not read as text"], found)
 
     def test_a_generated_rocq_file_that_would_read_a_file_is_refused(self):
-        with tree() as t:
-            path = "projects/zlib/checksum_fuzzer/Statements.v"
-            t.write(path, t.read(path) + 'Load "x".\nDefinition y := Load.\n')
-            found = [str(f) for f in t.lint() if f.rule == "proofs" and path in str(f)]
-        self.assertEqual(len(found), 1, found)
-        self.assertIn("'Load' is not allowed in a file of projects/", found[0])
+        """A Load at a sentence's start, and one right after a Timeout's number, which Rocq ends where the number's own
+        characters end (`Timeout 5Load`): the prefilter of scan_project_rocq seeks the word inside other characters
+        too.  The escape comment keeps the wall-clock rule's finding on that Timeout out of the count."""
+        path = "projects/zlib/checksum_fuzzer/Statements.v"
+        for added in ('Load "x".\nDefinition y := Load.\n', 'Timeout 5Load "x". (* timeout-ok: a test *)\n'):
+            with self.subTest(added=added):
+                with tree() as t:
+                    t.write(path, t.read(path) + added)
+                    found = [str(f) for f in t.lint() if f.rule == "proofs" and path in str(f)]
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("'Load' is not allowed in a file of projects/", found[0])
 
     def test_a_command_that_writes_a_file_it_names_is_refused(self):
         """Print Universes and Print Sorted Universes with a file name, and the control flag Profile with one before a
@@ -8253,6 +8576,7 @@ class BuildFiles(unittest.TestCase):
         theory = "(rocq.theory\n (name OSSVerify.Proofs.zlib.checksum_fuzzer.lib))\n"
         for name, text in [
                 ("modules_flags", self.with_field(theory, " (modules_flags ((Base (-impredicative-set))))\n")),
+                ("a flag that changes no proof", self.with_field(theory, " (flags -async-proofs on)\n")),
                 ("stdlib", self.with_field(theory, " (stdlib no)\n")),
                 ("plugins", self.with_field(theory, " (plugins evil.plugin)\n")),
                 ("modules", self.with_field(theory, " (modules :standard)\n")),
@@ -8278,6 +8602,72 @@ class BuildFiles(unittest.TestCase):
     def test_comments_and_blanks_pass(self):
         self.assertEqual(lint.build_file_problems("; a comment (flags x)\n\t(include_subdirs qualified) ; (env)\r\n"),
                          [])
+
+
+class SkipQed(unittest.TestCase):
+    """proofs: no Rocq file and no dune file names Skip Qed Typecheck, the option of Theorem's fork of Rocq that skips
+    the kernel's check of a proof at Qed, or its flag (lint.scan_skip_qed): a search of the text, comments and strings
+    included, past which no list lets a file."""
+    LIB = "proofs/zlib/checksum_fuzzer/lib/"
+
+    def named(self, t):
+        """Where each finding of the search stands in a lint of t."""
+        return sorted(f.where for f in t.lint() if (f.rule, f.msg) == ("proofs", lint.SKIP_QED_FOUND))
+
+    def test_each_spelling_in_a_proof_file_is_refused_on_its_line(self):
+        """The name's letters in any case with no letter or digit between them: the three words apart by any white
+        space, over a line end too, where the finding names the line of the first word; the flag; each in a comment and
+        in a string; and each of two names in one file.  A letter or a digit in between makes another text."""
+        spellings = {
+            "Set Skip Qed Typecheck.\n": [2],
+            "Set Skip  Qed\t\tTypecheck.\n": [2],
+            "Set Skip Qed\n  Typecheck.\n": [2],
+            "Set\n  Skip\r\n\r\nQed\nTypecheck.\n": [3],
+            "set skip qed typecheck.\nSET SKIP QED TYPECHECK.\n": [2, 3],
+            "(* Set Skip Qed Typecheck. *)\n": [2],
+            'Definition s := "Skip Qed Typecheck".\n': [2],
+            "(* rocq compile -skip-qed-typecheck, -Skip-Qed-Typecheck *)\n": [2, 2],
+            "Definition skip_qed_typecheck := 1.\n": [2],
+            "Set Skip (* c *) Qed Typecheck. (* Skip Qed 1 Typecheck, skip the typecheck *)\n": [],
+        }
+        want = []
+        with tree() as t:
+            for n, (text, lines) in enumerate(spellings.items()):
+                rel = self.LIB + "S%d.v" % n
+                t.write(rel, "Definition one := 1.\n" + text)
+                want += ["%s:%d" % (rel, line) for line in lines]
+            self.assertEqual(self.named(t), want)
+
+    def test_every_rocq_and_dune_file_is_searched_and_no_other_file(self):
+        """A proof, a file of theories/, of common/ and of an internal folder, and a file of each name under which dune
+        reads build rules; a guide and two programs that name the option pass, as lint's own files do."""
+        name = "Set Skip Qed Typecheck.\n"
+        dune = "(rocq.theory\n (name X)\n (flags (-skip-qed-typecheck)))\n"
+        refused = {"common/Lib/One.v": name, "dev/gateway-model/theories/One.v": name,
+                   "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v": name, "theories/One.v": name,
+                   **{"tests/sub/" + n: dune for n in layout.DUNE_FILES}}
+        passed = {"docs/notes.md": name, "tests/check.sh": "rocq compile -skip-qed-typecheck a.v\n",
+                  "tools/enroll/run.py": '"""%s"""\n' % name.strip()}
+        with tree() as t:
+            for rel, text in {**refused, **passed}.items():
+                t.write(rel, text)
+            self.assertEqual(self.named(t), sorted(
+                "%s:%d" % (rel, 1 if text == name else 3) for rel, text in refused.items()))
+
+    def test_no_entry_of_lint_exceptions_lets_a_file_past(self):
+        rel = self.LIB + "One.v"
+        with tree() as t:
+            t.write(rel, "Set Skip Qed Typecheck.\n")
+            t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": [
+                {"path": rel, "rule": "proofs", "line": 1, "message": lint.SKIP_QED_FOUND, "key": "Skip Qed Typecheck",
+                 "count": 1, "reason": "a test"}]})
+            self.assertEqual(self.named(t), [rel + ":1"])
+
+    def test_many_names_or_long_gaps_in_one_file_are_read_in_linear_time(self):
+        for text, found in (("Set Skip Qed Typecheck.\n" * 80000, 80000), (("Skip" + " " * 4000) * 500, 0)):
+            start = time.process_time()
+            self.assertEqual(len(lint.scan_skip_qed(text, "theories/One.v")), found)
+            self.assertLess(time.process_time() - start, 5.0)
 
 
 # a contract file of zlib/checksum_fuzzer (old layout), and the build plain's symbol fact the ContractLiterals tests
@@ -8826,6 +9216,272 @@ class ReadFromRelocated(unittest.TestCase):
             t.generate()
             self.assertEqual([str(f) for f in t.lint()
                               if f.rule in ("read-from", lint.READ_FROM_DONOR)], [])
+
+
+class SharedProofLibrary(unittest.TestCase):
+    """The shared proof library common/ (layout.COMMON_DIR), OSSVerify.Common, which the proofs and the
+    proof library of a fuzz target that opts in (layout.COMMON_MARKER) may require.  Its Rocq files are proofs
+    (lint.proof_rocq) and its generated dune file a build file
+    oft check builds from (lint.BUILD_FILE).  Its files are of no fuzz target: of requirement 7's cases, 2, 3 and 4
+    apply, and a file with Anthropic's lines ships with the repository's own copies of their texts (COMMON_TEXTS);
+    case 1 and a project's NOTICE do not; and no file of it reads a fuzz target's binary (read-from)."""
+    ANTHROPIC = "(* Copyright 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: %s *)\n" % lint.ANTHROPIC_LICENCE
+    REL = "common/Lemmas.v"
+    DATA = "(* Machine-generated data computed from the task's compiled program image. *)\n"
+
+    def found(self, files, texts=False, **kw):
+        """[(rule, where, message)] of the findings under common/ of lint with kw on the fixture with files (path ->
+        text), rendered (common/dune, which oft generate writes while common/ holds a .v file), and with a stand-in of
+        each of lint.ANTHROPIC_TEXTS when texts."""
+        with tree() as t:
+            for rel, text in files.items():
+                t.write(rel, text)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            if texts:
+                for rel in lint.ANTHROPIC_TEXTS:
+                    t.write(rel, "a stand-in licence text\n")
+            return sorted((f.rule, f.where, f.msg) for f in t.lint(**kw) if f.where.startswith("common/"))
+
+    def test_the_rendered_dune_file_and_files_written_here_pass(self):
+        with tree() as t:
+            self.assertFalse(os.path.lexists(t.path("common")))
+            t.write(self.REL, "Definition one := 1.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read("common/dune"), generate.common_dune(t.yaml("release.yaml").get("namespace")
+                                                                         or names.NAMESPACE_DEFAULT,
+                                                                         names.OPAM_STEM_DEFAULT))
+            self.assertEqual([str(f) for f in t.lint() if f.where.startswith("common")], [])
+        self.assertTrue(lint.BUILD_FILE.fullmatch("common/dune"))
+        self.assertIsNone(lint.BUILD_FILE.fullmatch("common/A/dune"))
+        self.assertTrue(lint.proof_rocq(self.REL) and lint.proof_rocq("common/A/B.v"))
+        self.assertFalse(lint.proof_rocq("common/dune") or lint.proof_rocq("commonx/A.v"))
+        self.assertEqual(self.found({self.REL: "(* SPDX-License-Identifier: MIT *)\nDefinition one := 1.\n",
+                                     "common/A/B.v": "Definition two := 2.\n",
+                                     "common/A/C.v": "(* Copyright 2026 Theorem Labs *)\n"
+                                                     "(* SPDX-License-Identifier: MIT *)\nDefinition three := 3.\n"}),
+                         [])
+
+    def test_the_proofs_rule_reads_a_file_of_common(self):
+        found = self.found({self.REL: "Axiom cheat : False.\n"})
+        self.assertEqual([(rule, where) for rule, where, _ in found], [("proofs", self.REL + ":1")])
+
+    def test_the_proofs_rule_is_the_checker_s_and_lint_runs_it(self):
+        """The proofs rule is proofrule.py's, a module keys hold in every unit's key (it is no file of
+        keys.NOT_THE_CHECKER), since oft check holds common/'s files to it; lint takes every name of it, so `oft lint`
+        and the stream gate's proof split, which reads the rule from oft.lint, run the same functions."""
+        self.assertFalse(keys.not_the_checker("tools/oft/proofrule.py"))
+        self.assertTrue(keys.not_the_checker("tools/oft/lint.py"))
+        for name in ("Finding", "read_text", "scan_proof", "scan_wall_clock", "FORBIDDEN_IN_PROOFS", "EXTERNAL_ALLOWED",
+                     "TIMEOUT_JUSTIFIED", "_file_commands", "_SENTENCE_DOT", "_COMMAND_LEAD", "REQUIRE", "requires",
+                     "requires_under", "requires_in", "require_text"):
+            self.assertIs(getattr(lint, name), getattr(proofrule, name), name)
+        self.assertIs(check.proofrule, proofrule)
+
+    def test_the_proofs_rule_refuses_a_plugin_in_a_file_of_common(self):
+        """A file of common/ is read as a proof is: a Declare ML Module there, which would load code into every
+        compile that requires it, is the proofs rule's finding, as it is in a fuzz target's proof."""
+        plugin = 'Declare ML Module "rocq-runtime.plugins.ltac".\n'
+        found = self.found({self.REL: "Definition one := 1.\n" + plugin})
+        self.assertEqual([(rule, where) for rule, where, _ in found], [("proofs", self.REL + ":2")])
+        with tree() as t:
+            t.write("proofs/zlib/checksum_fuzzer/lib/A.v", "Definition one := 1.\n" + plugin)
+            mine = [f for f in t.lint() if f.where.startswith("proofs/zlib/checksum_fuzzer/lib/A.v")]
+        self.assertEqual([(f.rule, f.where) for f in mine], [("proofs", "proofs/zlib/checksum_fuzzer/lib/A.v:2")])
+
+    def test_the_marker_is_a_path_of_its_own_in_either_layout(self):
+        """layout.COMMON_MARKER at the top of a fuzz target's proofs folder passes lint in either layout, beside a file
+        that requires the library; in lib/ or in common/ it has no row."""
+        for lay in layout.LAYOUTS:
+            with self.subTest(layout=lay), tree() as t:
+                if lay == layout.NEW:
+                    self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
+                t.write(layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/A.v",
+                        "From %s Require Import Tiny.\nDefinition one := 1.\n" % self.theory(t))
+                t.write(layout.common_marker("zlib", "checksum_fuzzer", lay), "")
+                self.assertEqual(t.generate(), 0, t.last_output)
+                self.assertEqual([str(f) for f in t.lint() if "uses-common" in f.where], [])
+        for rel in ("proofs/zlib/checksum_fuzzer/lib/uses-common", "common/uses-common"):
+            with self.subTest(rel=rel), tree() as t:
+                t.write(rel, "")
+                self.assertEqual([f.rule for f in t.lint() if f.where == rel], ["paths"])
+
+    @staticmethod
+    def theory(t):
+        """The theory of the shared proof library of the fixture tree t (names.rocq_common)."""
+        return names.rocq_common(facts.load(t.root).namespace)
+
+    @staticmethod
+    def marker_findings(t, **kw):
+        """str() of each finding of lint with kw on t of the rule that holds the marker and the proofs together
+        (check_common_marker)."""
+        return sorted(str(f) for f in t.lint(**kw) if f.rule == "proofs"
+                      and (f.where.endswith("/" + layout.COMMON_MARKER) or "is not there: add that empty file" in f.msg))
+
+    UNMARKED = ("proofs %s:1: requires %s.Tiny, a module of %s, the shared proof library, and %s is not there: add that "
+                "empty file and run ./oft generate")
+    UNNEEDED = ("proofs %s: the marker of a fuzz target whose proofs use %s, the shared proof library, and no Rocq file "
+                "of %s requires a module of it as `From %s Require ...` or `Require %s.<module>` does: delete it and run "
+                "./oft generate, or require the library in one of those forms")
+
+    def test_the_marker_and_the_proofs_agree_in_either_layout(self):
+        """oft lint holds the marker to the proofs as oft check does (check._common_use), so that a pull request lands
+        neither a marker that no proof needs nor a Require of the library without the marker, also for a fuzz target
+        that oft check never holds to it.  Only `From <theory> Require ...` and `Require <theory>.<module>` count:
+        `From <namespace> Require Common.X.` can name the fuzz target's own lib/Common/X.v, so it is no use of the
+        library, and a fuzz target without the marker may have it."""
+        for lay in layout.LAYOUTS:
+            with tree() as t:
+                theory = self.theory(t)
+                ns = theory.rsplit(".", 1)[0]
+            folder = layout.proofs_dir("zlib", "checksum_fuzzer", lay)
+            lib, marker = layout.proof_lib_dir("zlib", "checksum_fuzzer", lay), layout.common_marker(
+                "zlib", "checksum_fuzzer", lay)
+            uses = "From %s Require Import Tiny.\nDefinition one := 1.\n" % theory
+            above = "From %s Require Import Common.Tiny.\nDefinition one := 1.\n" % ns
+            unneeded = [self.UNNEEDED % (marker, theory, folder, theory, theory)]
+            cases = {
+                "a marker no file needs": ({lib + "/A.v": "Definition one := 1.\n", marker: ""}, unneeded),
+                "a Require with no marker": ({lib + "/A.v": uses},
+                                             [self.UNMARKED % (lib + "/A.v", theory, theory, marker)]),
+                "a Require in a proof directory with no marker": (
+                    {lib + "/A.v": "Definition one := 1.\n", folder + "/plain_halts/Helper.v": uses},
+                    [self.UNMARKED % (folder + "/plain_halts/Helper.v", theory, theory, marker)]),
+                "both": ({lib + "/A.v": uses, marker: ""}, []),
+                "a marker whose only Require names a prefix above the library": (
+                    {lib + "/A.v": above, lib + "/Common/Tiny.v": "Definition tiny := 0.\n", marker: ""}, unneeded),
+                "a prefix above the library and the unit's own lib/Common/ with no marker": (
+                    {lib + "/A.v": above, lib + "/Common/Tiny.v": "Definition tiny := 0.\n"}, []),
+                "neither": ({lib + "/A.v": "Definition one := 1.\n"}, []),
+            }
+            for case, (files, want) in cases.items():
+                with self.subTest(layout=lay, case=case), tree() as t:
+                    add_proof(t, "zlib/checksum_fuzzer/plain_halts")   # a proof directory, in the old layout
+                    if lay == layout.NEW:
+                        self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
+                    for rel, text in files.items():
+                        t.write(rel, text)
+                    self.assertEqual(t.generate(), 0, t.last_output)
+                    self.assertEqual(self.marker_findings(t), want)
+                    self.assertEqual(self.marker_findings(t, jobs=3), want)
+
+    def test_a_marker_is_not_called_unneeded_while_a_file_of_its_folder_is_left_out(self):
+        """pr.yml's lint of a pull request may leave the proof libraries out of its sparse checkout: lint does not say a
+        marker is unneeded while a .v file of its proofs folder is left out, which a lint of the whole tree reads.  A
+        Require with no marker is still refused in a file it reads."""
+        lib, marker = "proofs/zlib/checksum_fuzzer/lib/", "proofs/zlib/checksum_fuzzer/uses-common"
+        with tree() as t:
+            theory = self.theory(t)
+            t.write(lib + "A.v", "Definition one := 1.\n")
+            t.write(marker, "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            PerFileScope.commit(self, t)
+            whole = self.marker_findings(t)
+            self.assertEqual(len(whole), 1, whole)
+            subprocess.run(["git", "-C", t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + lib + "*",
+                            "/" + lib + "dune"], check=True)
+            self.assertEqual(lint.left_out(t.root), {lib + "A.v"})
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.marker_findings(t), [])
+            subprocess.run(["git", "-C", t.root, "sparse-checkout", "disable"], check=True)
+            self.assertEqual(self.marker_findings(t), whole)
+            # a proof directory's file that requires the library, with the marker gone: refused while lib/ is left out
+            os.remove(t.path(marker))
+            t.write("proofs/zlib/checksum_fuzzer/plain_halts/Helper.v", "Require %s.Tiny.\n" % theory)
+            subprocess.run(["git", "-C", t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + lib + "*",
+                            "/" + lib + "dune"], check=True)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(len(self.marker_findings(t)), 1)
+
+    def test_a_changed_only_lint_judges_the_marker_of_each_fuzz_target_the_change_touches(self):
+        """Under --changed-only the marker of a fuzz target is judged when the change touches its proofs folder, a
+        deleted file too: a change that deletes the only file that requires the library is refused, though no file
+        it reads is the marker or a Rocq file of that folder."""
+        lib, marker = "proofs/zlib/checksum_fuzzer/lib/", "proofs/zlib/checksum_fuzzer/uses-common"
+        with tree() as t:
+            theory = self.theory(t)
+            t.write(lib + "A.v", "From %s Require Import Tiny.\nDefinition one := 1.\n" % theory)
+            t.write(lib + "B.v", "Definition two := 2.\n")
+            t.write(marker, "")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            PerFileScope.commit(self, t)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.marker_findings(t, changed_only="HEAD"), [])
+                os.remove(t.path(lib + "A.v"))
+                self.assertEqual(self.marker_findings(t, changed_only="HEAD"),
+                                 [self.UNNEEDED % (marker, theory, "proofs/zlib/checksum_fuzzer", theory, theory)])
+
+    def test_its_dune_file_holds_what_a_build_file_may(self):
+        """common/dune is held to the fields of a build file."""
+        with tree() as t:
+            t.write(self.REL, "Definition one := 1.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            t.write("common/dune", t.read("common/dune").replace("(rocq.theory\n", "(rocq.theory\n (flags -type-in-type)\n"))
+            found = sorted(str(f) for f in t.lint() if f.rule == "proofs" and f.where == "common/dune")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("(flags -type-in-type) in rocq.theory", found[0])
+
+    def test_anthropic_lines_ship_with_the_repository_s_texts(self):
+        """No build record is a common/ file's: the tree holds each of ANTHROPIC_TEXTS, or the file is refused.  A
+        contributor's pull request is held to the lines alone, as a fuzz target's file is."""
+        files = {self.REL: self.ANTHROPIC + "(* Modified by Theorem Labs, 2026-12: shared *)\nDefinition one := 1.\n"}
+        self.assertEqual(self.found(files), [
+            ("licence", self.REL + ":2", "a file of the shared proof library, common/, under Apache-2.0 OR MIT ships "
+             "with the texts %s, and the tree does not hold each of them (NOTICE)" % ", ".join(lint.ANTHROPIC_TEXTS))])
+        self.assertEqual(self.found(files, texts=True), [])
+        self.assertEqual(self.found(files, pr_kind="contributor"), [])
+        with tree() as t:
+            for rel in lint.ANTHROPIC_TEXTS[:2]:
+                t.write(rel, "a stand-in licence text\n")
+            self.assertNotIn(lint.COMMON_TEXTS, lint.anthropic_targets(t.root))
+            t.write(lint.ANTHROPIC_TEXTS[2], "a stand-in licence text\n")
+            self.assertIn(lint.COMMON_TEXTS, lint.anthropic_targets(t.root))
+
+    def test_the_licence_rule_on_a_file_of_no_fuzz_target(self):
+        text = self.ANTHROPIC + "Definition one := 1.\n"
+        for targets in (frozenset(), frozenset({"zlib/checksum_fuzzer"})):
+            with self.subTest(targets=targets):
+                found = lint.scan_licence(text, self.REL, targets, private={"zlib": True})
+                self.assertEqual([f.where for f in found], [self.REL + ":2"])
+        self.assertEqual(lint.scan_licence(text, self.REL, frozenset({lint.COMMON_TEXTS})), [])
+        self.assertEqual(lint.scan_licence(text, self.REL, None), [])
+        for ok in ("", "(* SPDX-License-Identifier: MIT *)\n",
+                   "(* Copyright 2026 Theorem Labs *)\n(* SPDX-License-Identifier: MIT *)\n"):
+            with self.subTest(text=ok):
+                self.assertEqual(lint.scan_licence(ok + "Definition one := 1.\n", self.REL, frozenset(),
+                                                   private={"zlib": True}), [])
+
+    def test_case_1_and_a_project_s_notice_do_not_apply(self):
+        private = lint.PRIVATE_LINES[0].format(project="zlib") + "\n"
+        tag = "(* SPDX-License-Identifier: %s *)\n" % lint.PRIVATE_LICENCE
+        cases = {self.DATA: (self.REL, "restates no program's instruction words"),
+                 private + tag: (self.REL + ":2", "no project's NOTICE covers it"),
+                 private: (self.REL + ":1", "no project's NOTICE covers it"),
+                 tag: (self.REL + ":1", "no project's NOTICE covers it")}
+        for text, (where, words) in cases.items():
+            with self.subTest(text=text):
+                found = lint.scan_licence(text + "Definition one := 1.\n", self.REL, frozenset(), private={"zlib": True})
+                self.assertEqual([f.where for f in found], [where])
+                self.assertIn(words, found[0].msg)
+                self.assertIn("requirement 7", found[0].msg)
+        # through lint, the proofs rule's file
+        self.assertEqual([(rule, where) for rule, where, _ in self.found({self.REL: self.DATA})],
+                         [("licence", self.REL)])
+
+    def test_no_file_of_common_reads_a_fuzz_target_s_binary(self):
+        comment = ("(* Read from: checksum_fuzzer.plain (zlib/checksum_fuzzer plain) sha256 %s *)\n" % ("ab" * 32))
+        with tree() as t:
+            loaded = facts.load(t.root)
+        found = lint.scan_read_from("Definition one := 1.\n" + comment, self.REL, loaded)
+        self.assertEqual([(f.rule, f.where) for f in found], [("read-from", self.REL + ":2")])
+        self.assertIn("reads checksum_fuzzer.plain", found[0].msg)
+        self.assertEqual(lint.scan_read_from("Definition one := 1.\n", self.REL, loaded), [])
+        self.assertEqual([(rule, where) for rule, where, _ in self.found({self.REL: comment})],
+                         [("read-from", self.REL + ":1")])
+
+    def test_its_files_load_under_the_common_theory(self):
+        self.assertEqual(lint._logical_path("OSSVerify", "common/A/B.v"), "OSSVerify.Common.A.B")
+        self.assertEqual(lint._logical_path("OSSVerify", self.REL), "OSSVerify.Common.Lemmas")
+        self.assertEqual(lint._logical_path("Other", self.REL), "Other.Common.Lemmas")
 
 
 class Licence(unittest.TestCase):
@@ -14151,7 +14807,8 @@ class PlanPathsStep(unittest.TestCase):
 class LintOnlyHand(unittest.TestCase):
     """paths: the moved skills' files, dev/licence/, the files of the public repository's three checks and a project's
     NOTICE are hand-written to lint alone (lint.LINT_ONLY_HAND), each entry of lint.LINT_ONLY_INTERNAL is internal to
-    lint alone, and paths.TABLE, part of the checker, names none of them."""
+    lint alone, and paths.TABLE, part of the checker, names none of them, but for the one test under tools/oft/
+    (test_the_zlib_contracts_test_is_internal_and_keeps_its_folder_s_class)."""
 
     MOVED = {".claude/skills/porting-released-proofs/": (
                  "SKILL.md", "references/asan-kit.md", "references/porting-pitfalls.md",
@@ -14219,6 +14876,21 @@ class LintOnlyHand(unittest.TestCase):
         self.assertEqual([c for c, _, _ in lint.classify_path("tools/enroll/build")], ["internal"])
         self.assertEqual(lint.classify_path("dev/other/x.py"), [])
         self.assertFalse(lint.is_internal("dev/other/x.py"))
+
+    def test_the_zlib_contracts_test_is_internal_and_keeps_its_folder_s_class(self):
+        """test_zlib_shared.py lies in tools/oft/tests/, whose row of paths.TABLE gives it its one class (hand).  It is
+        internal to lint alone, and the cut removes it.  paths.INTERNAL_FILES does not name it, since paths.py is part
+        of the checker, and a change there re-keys every unit.  A file beside it stays published."""
+        from oft import release_tree
+        rel = "tools/oft/tests/test_zlib_shared.py"
+        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["hand"])
+        self.assertEqual(lint.classify_path(rel), paths.classify(rel))
+        self.assertTrue(lint.is_internal(rel))
+        self.assertFalse(paths.is_internal(rel))
+        self.assertTrue(release_tree._under(rel, release_tree.INTERNAL))
+        for near in ("tools/oft/tests/test_zlib_shared_x.py", "tools/oft/tests/test_lint.py"):
+            self.assertFalse(lint.is_internal(near), near)
+            self.assertFalse(release_tree._under(near, release_tree.INTERNAL), near)
 
     def test_an_enrollment_script_s_links_are_code_as_under_tools(self):
         """links: an enrollment script's links are code, not content, under dev/enroll/ as under tools/enroll/
@@ -15461,7 +16133,7 @@ class LintProgram(unittest.TestCase):
             found = [f for f in t.lint() if f.rule == "whole-program-private"]
             self.assertEqual([(f.where, f.msg) for f in found],
                              [(helpers.PROGRAM_HARNESS, lint.WHOLE_PROGRAM_PRIVATE % "toy")])
-            for reason in ("check_records", "release_pins.py", "<name>.<build>", "dev/gateway-model/"):
+            for reason in ("check_records", "<name>.<build>", "dev/gateway-model/"):
                 self.assertIn(reason, found[0].msg)
 
     def test_lint_release_takes_one_plain_build(self):
@@ -15833,9 +16505,9 @@ class Dependencies(unittest.TestCase):
         with tree() as t:
             helpers.program_tree(t, "shapes")
             listed = helpers.program_lib(t) + "/dependencies.yaml"
-            t.write(listed, "schema: oss-fuzz-theorems/dependencies/1\ndependencies: [dev/stream]\n")
+            t.write(listed, "schema: oss-fuzz-theorems/dependencies/1\ndependencies: [docs]\n")
             self.assertEqual(self.found(t), [
-                "dependencies %s: names 'dev/stream', which is no dependency a proof may read: the dependencies are "
+                "dependencies %s: names 'docs', which is no dependency a proof may read: the dependencies are "
                 "dev/gateway-model (tools/oft/dependencies.py REGISTRY)" % listed])
             t.write(listed, "dependencies: [dev/gateway-model]\n")
             self.assertEqual(len(self.found(t)), 1)

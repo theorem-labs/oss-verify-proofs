@@ -50,10 +50,10 @@ def fixture(lines=None):
                                             STRIPPED_SHA)}
 
 
-# the toy whole program (fixtures/program/README.md): its lld 18 map, the lld 20 lines of the model gateway's map, the
+# the toy whole program (fixtures/program/README.md): its lld 18 map, the map of its sources linked again by lld 20, the
 # sha256 of toy.stripped, which the unit's plain build pins, and its fact as the fixture holds it
 TOY_MAP = os.path.join(PROGRAM, "toy.map")
-GATEWAY_MAP = os.path.join(PROGRAM, "gateway-map-sample.txt")
+LLD20_MAP = os.path.join(PROGRAM, "toy-lld20.map")
 TOY_SHA = "98c116a12f9a5cc7527b346c404d13d118b867b8a03e30bec27681392bc8bf36"
 TOY_FACT = os.path.join(PROGRAM, "symbols", "plain.tsv")
 # the object file of each function of the toy, (name, address): object, as readelf's FILE symbols and the map give it
@@ -847,9 +847,9 @@ class Symbols(unittest.TestCase):
 
     def test_revisions_1_2_and_4_all_read(self):
         """parse reads revision 1 (no targets column), revision 2 (eight columns) and revision 4 (a ninth, the object
-        file); a row of revision 1 or 2 has no object (None).  Revision 3 is draft #2900's, which this tool does not
-        read; a row of one revision's columns under another's header, an object on a section and an empty object are
-        refused, each naming its line."""
+        file); a row of revision 1 or 2 has no object (None).  Revision 3 is a number another change took, which this
+        tool does not read; a row of one revision's columns under another's header, an object on a section and an
+        empty object are refused, each naming its line."""
         two = symbols.read(UNSTRIPPED, STRIPPED, lines_text(), STRIPPED_SHA)
         rev1 = "".join(["# oss-fuzz-theorems/symbols/1 sha256=%s\n" % STRIPPED_SHA] + [
             "\t".join((s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.lines)) + "\n"
@@ -885,18 +885,13 @@ class Symbols(unittest.TestCase):
         self.assertEqual({s.object for s in syms if s.kind != "func"}, {"-"})
 
     def test_the_object_is_the_archive_member_or_the_object_basename(self):
-        """The map names an input section by the path the link gave its file, with the build's folders: the
-        gateway's OpenSSL members under out/openssl/src and musl's under /opt/musl-sysroot/usr/lib (lld 20), the
-        toy's in its build folder (lld 18).  The object is the archive's base name and the member, or the object's
-        base name, which a rebuild in other folders keeps; the input section keeps the whole path."""
+        """The map names an input section by the path the link gave its file, with the build's folders: in the lld 20
+        map the toy's objects under obj/ and its archive by the absolute path /tmp/toy/lib/libtoy.a, in the toy's own
+        map (lld 18) its build folder.  The object is the archive's base name and the member, or the object's base
+        name, which a rebuild in other folders keeps; the input section keeps the whole path."""
         for name, text, cases in (
-                ("gateway", facts.read(GATEWAY_MAP), [
-                    (0x16dc8c, "out/openssl/src/libcrypto.a(libcrypto-lib-bss_mem.o)",
-                     "libcrypto.a(libcrypto-lib-bss_mem.o)"),
-                    (0x209890, "out/openssl/src/libcrypto.a(libcrypto-lib-property_parse.o)",
-                     "libcrypto.a(libcrypto-lib-property_parse.o)"),
-                    (0x320300, "/opt/musl-sysroot/usr/lib/libc.a(__libc_start_main.lo)", "libc.a(__libc_start_main.lo)"),
-                    (0x320a44, "/opt/musl-sysroot/usr/lib/libc.a(exit.lo)", "libc.a(exit.lo)")]),
+                ("lld 20", facts.read(LLD20_MAP), [(0x1118c, "obj/a.o", "a.o"), (0x111d4, "obj/b.o", "b.o"),
+                                                   (0x11238, "/tmp/toy/lib/libtoy.a(c.o)", "libtoy.a(c.o)")]),
                 ("toy", facts.read(TOY_MAP), [(0x11194, "a.o", "a.o"), (0x11254, "libtoy.a(c.o)", "libtoy.a(c.o)")])):
             with self.subTest(map=name):
                 held = symbols.objects_of([("f", address) for address, _path, _object in cases], symbols.link_map(text))
@@ -907,10 +902,13 @@ class Symbols(unittest.TestCase):
                          ["mem.o", "mem.o", "libx.a(sub/y.o)", "libx.a(y.o)"])
 
     def test_the_map_columns_parse_in_both_lld_versions(self):
-        """lld 18 (the toy's map) and lld 20 (the gateway's lines, with its `$x` and `.L0 ` mapping symbols) write the
-        same columns: VMA, LMA and Size in hexadecimal, Align in decimal (the toy's 16-aligned c_entry has Align `16`,
-        which hexadecimal would read as 22), then the output section, the input section or the symbol by its indent.
-        An input section of no size places nothing, and a line of another shape is refused, naming it."""
+        """lld 18 (the toy's map, whose mapping symbols are `$x.0`, `$x.1` and `$x.2`) and lld 20 (toy-lld20.map, the
+        toy's sources linked again, whose mapping symbol is `$x`) write the same columns: VMA, LMA and Size in
+        hexadecimal, Align in decimal (the toy's 16-aligned c_entry has Align `16`, which hexadecimal would read as
+        22), then the output section, the input section or the symbol by its indent.  A symbol line may end in a space
+        (a local label that lld 20 writes as `.L0 `), and an input section before the map names an output section has
+        none (an excerpt of a map).  An input section of no size places nothing, and a line of another shape is
+        refused, naming it."""
         toy_map = symbols.link_map(facts.read(TOY_MAP))
         self.assertEqual([(s.out, s.path, s.section) for s in toy_map if s.out == ".text"],
                          [(".text", "start.o", ".text"), (".text", "a.o", ".text.dup"), (".text", "a.o", ".text.shared"),
@@ -920,13 +918,23 @@ class Symbols(unittest.TestCase):
         self.assertIn(symbols.InputSection(0x11200, 0x54, 16, ".text", "libtoy.a(c.o)", ".text.c_entry"), toy_map)
         self.assertEqual({s.align for s in toy_map if s.out == ".text" and s.section != ".text.c_entry"}, {4})
         self.assertIn(symbols.InputSection(0, 0x288, 8, ".symtab", "<internal>", ".symtab"), toy_map)
-        gateway = symbols.link_map(facts.read(GATEWAY_MAP))
-        self.assertEqual(len(gateway), 34)
-        self.assertEqual(gateway[0], symbols.InputSection(0x16dc8c, 0x84, 4, None,
-                                                          "out/openssl/src/libcrypto.a(libcrypto-lib-bss_mem.o)",
-                                                          ".text.mem_free"))
-        self.assertEqual(gateway[-1].section, ".text.__lseek")
-        self.assertEqual({s.align for s in gateway}, {4})
+        lld20_text = facts.read(LLD20_MAP)
+        lld20 = symbols.link_map(lld20_text)
+        self.assertEqual(len(lld20), 13)
+        self.assertEqual([(s.path, s.section, s.align) for s in lld20 if s.out == ".text"],
+                         [("obj/start.o", ".text", 4), ("obj/a.o", ".text.dup", 4), ("obj/a.o", ".text.shared", 4),
+                          ("obj/b.o", ".text.b_entry", 4), ("obj/b.o", ".text.dup", 4), ("obj/b.o", ".text.shared", 4),
+                          ("/tmp/toy/lib/libtoy.a(c.o)", ".text.c_entry", 16),
+                          ("/tmp/toy/lib/libtoy.a(c.o)", ".text.shared", 4)])
+        self.assertIn(symbols.InputSection(0x111f0, 0x48, 16, ".text", "/tmp/toy/lib/libtoy.a(c.o)", ".text.c_entry"),
+                      lld20)
+        mark = "           1118c            1118c        0     1                 $x\n"
+        self.assertIn(mark, lld20_text)
+        self.assertEqual(symbols.link_map(lld20_text.replace(mark, mark + mark.replace("$x\n", ".L0 \n"))), lld20)
+        header, _out, *rest = lld20_text.splitlines(keepends=True)
+        excerpt = symbols.link_map(header + "".join(rest))
+        self.assertEqual(excerpt[0], symbols.InputSection(0x11160, 0x10, 4, None, "obj/start.o", ".text"))
+        self.assertEqual([s.out for s in excerpt], [None] * 8 + [s.out for s in lld20[8:]])
         line = "           11174            11174       20     4         a.o:(.text.dup)\n"
         for case, text, error in (
                 ("Align in hexadecimal", facts.read(TOY_MAP).replace("    16         libtoy", "    1a         libtoy"),

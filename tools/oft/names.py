@@ -22,6 +22,9 @@ OPAM_STEM_DEFAULT = "oss-fuzz-theorems"
 # plus api-driver, the API driver's alone (API_DRIVER); patches and unpatched-bin are a project's own folders
 # (tools/oft/layout.py)
 RESERVED_HARNESS_NAMES = {"images", "source", "bin", "proofs", "patches", "unpatched-bin"}
+# No project may be called so: opam_package(stem, "common") is the package of the shared proof library, common/
+# (rocq_common), which dune-project declares beside the core's
+RESERVED_PROJECT_NAMES = {"common"}
 # The API driver: a driver whose input is a script of calls into the library's API, which OSS Verify builds as a DSL
 # fuzz target (origin oss-verify, entry DSL_ENTRY). Origin this-repository is left only on its held placeholder in
 # project.yaml (status not-included, reason held); no harness.yaml has it (rules.py).
@@ -132,6 +135,13 @@ def release_names(release):
 def rocq_core(namespace):
     """The theory of theories/: the shapes and image definitions every harness requires."""
     return "%s.Core" % namespace
+
+
+def rocq_common(namespace):
+    """The theory of common/ (layout.COMMON_DIR): the proof library any fuzz target's proofs may use.  Only the proof
+    theories and the proof library of a fuzz target that opts in (layout.COMMON_MARKER) depend on it
+    (generate.theory_deps), never a statement's."""
+    return "%s.Common" % namespace
 
 
 def rocq_tests(namespace):

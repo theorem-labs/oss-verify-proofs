@@ -2816,18 +2816,18 @@ exceptions:
 - path: projects/omx-clap-core/fuzz_preset/proofs/lib/Reusable/ReallocP.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_rgb_fuzzer/lib/ReallocP.v
-    (cold/c-asan-realloc-primary; no cgif_file_fuzzer copy there; the C5 trace premise), with its module
-    paths changed by its own module map (YN05 -> YM05, YG0h -> YG0f, YA0l -> YA0n). *)'
+    (a working branch; no cgif_file_fuzzer copy there; the C5 trace premise), with its module paths changed
+    by its own module map (YN05 -> YM05, YG0h -> YG0f, YA0l -> YA0n). *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_preset/proofs/lib/Reusable/SecGrantP.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/SecGrantP.v
-    (cold/c-asan-realloc-primary), with its module paths changed. *)'
+    (a working branch), with its module paths changed. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_preset/proofs/lib/Reusable/YGcfInstErrno.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrno.v
-    (cold/c-asan-cf-f1, lane F1 of the cf layer), with its module paths changed; the text is otherwise
+    (a working branch, lane F1 of the cf layer), with its module paths changed; the text is otherwise
     unchanged. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/A/AGc0.v
@@ -3438,8 +3438,8 @@ exceptions:
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/AGif0n.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/AGif0n.v (c-asan, cold/c-asan-nmax-param: F1
-    / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/AGif0n.v (a Theorem Labs lane, a working branch:
+    F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
     *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/AGjg.v
@@ -3611,42 +3611,42 @@ exceptions:
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/DGif0.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DGif0.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DGif0.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/DIfaceR.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DIfaceR.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DIfaceR.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/DMiface.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMiface.v (c-asan, cold/c-asan-nmax-param: F1
-    / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMiface.v (a Theorem Labs lane, a working branch:
+    F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
     *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/DMspec.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/DeallocG.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DeallocG.v (c-asan, cold/c-asan-realloc-c5; byte-identical
-    at c-asan's buildable snapshot, cold/snap-c-asan-realloc-c5-20261029T0805), module paths changed only.
-    *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DeallocG.v (a Theorem Labs lane, a working branch;
+    byte-identical at a Theorem Labs lane's buildable snapshot, a working branch), module paths changed
+    only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/ErrnoApart.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (c-asan, cold/c-asan-nmax-param:
-    the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths
-    changed only. *)'
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (a Theorem Labs lane, a working
+    branch: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module
+    paths changed only. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/ErrnoG.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoG.v (c-asan, cold/c-asan-nmax-param: the
-    fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed
-    only. *)'
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoG.v (a Theorem Labs lane, a working branch:
+    the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths
+    changed only. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/FMgxaSeam.v
   rule: provenance-path
@@ -3878,18 +3878,18 @@ exceptions:
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/ImgBase.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBase.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBase.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/ImgBaseAG.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/ImgBaseDG.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseDG.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseDG.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/Prog/RtG_memchr.v
   rule: provenance-path
@@ -4055,89 +4055,89 @@ exceptions:
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/YG00cf.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YG00cf.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YG00cf.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/YGcfNames.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YGcfNames.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YGcfNames.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/AGif0n.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/AGif0n.v (c-asan, cold/c-asan-nmax-param: F1
-    / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/AGif0n.v (a Theorem Labs lane, a working branch:
+    F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
     *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/DGif0.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DGif0.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DGif0.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/DIfaceR.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DIfaceR.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DIfaceR.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/DMiface.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMiface.v (c-asan, cold/c-asan-nmax-param: F1
-    / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMiface.v (a Theorem Labs lane, a working branch:
+    F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
     *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/DMspec.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DMspec.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/DeallocG.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DeallocG.v (c-asan, cold/c-asan-realloc-c5; byte-identical
-    at c-asan's buildable snapshot, cold/snap-c-asan-realloc-c5-20261029T0805), module paths changed only.
-    *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/DeallocG.v (a Theorem Labs lane, a working branch;
+    byte-identical at a Theorem Labs lane's buildable snapshot, a working branch), module paths changed
+    only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/EVroom.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/EVroom.v (c-asan, cold/c-asan-nmax-param: F1
-    / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/EVroom.v (a Theorem Labs lane, a working branch:
+    F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
     *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/ErrnoApart.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (c-asan, cold/c-asan-nmax-param:
-    the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths
-    changed only. *)'
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (a Theorem Labs lane, a working
+    branch: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module
+    paths changed only. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/ErrnoG.v
   rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoG.v (c-asan, cold/c-asan-nmax-param: the
-    fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed
-    only. *)'
+  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoG.v (a Theorem Labs lane, a working branch:
+    the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths
+    changed only. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/ImgBase.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBase.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBase.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/ImgBaseAG.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/ImgBaseDG.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseDG.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseDG.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/YG00cf.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YG00cf.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YG00cf.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/Reusable/YGcfNames.v
   rule: provenance-path
-  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YGcfNames.v (c-asan, frozen), module paths changed
-    only. *)
+  line: (* copied from proofs/cgif/cgif_file_fuzzer/lib/YGcfNames.v (a Theorem Labs lane, frozen), module
+    paths changed only. *)
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-repacer/fuzz_uci/proofs/lib/BudgetWit/AW/YG0n_w.v
   rule: provenance-path
@@ -4987,12 +4987,6 @@ exceptions:
     by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
     by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Bz/A/I_pcxgram.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Bz/A/I_pcxlist.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
@@ -5018,12 +5012,6 @@ exceptions:
     by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMgxaSeam.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMgxaSeam02x.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
     by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
@@ -5083,18 +5071,6 @@ exceptions:
     by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
     by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMgxaSeamNormG.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMgxaSeamPf.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMgxaSeamPost.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
@@ -5132,36 +5108,6 @@ exceptions:
     by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMmch.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMpfArmPcSeam.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMpfArmPdSeam.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMpfArmPlluSeam.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMpfArmPx04Seam.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMpfStep.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
     by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
@@ -5282,12 +5228,6 @@ exceptions:
     by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMsnprintfSvsni.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/FMsnprintfVa.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
     by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
@@ -5532,18 +5472,6 @@ exceptions:
     with its module paths changed, names CmdBSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command''s
     ASan build. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Strw/STRW_tac.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Strw/STRWaj3.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan
-    by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
-    by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_command/proofs/lib/B/YCmdWorldH8.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMworldH8.v
@@ -5657,13 +5585,13 @@ exceptions:
 - path: projects/plugin-hostd/fuzz_reply/proofs/lib/Reusable/ReallocP.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_rgb_fuzzer/lib/ReallocP.v
-    (cold/c-asan-realloc-primary; no cgif_file_fuzzer copy there; the C5 trace premise), with its module
-    paths changed by its own module map (YN05 -> YM05, YG0h -> YG0f, YA0l -> YA0n). *)'
+    (a working branch; no cgif_file_fuzzer copy there; the C5 trace premise), with its module paths changed
+    by its own module map (YN05 -> YM05, YG0h -> YG0f, YA0l -> YA0n). *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_reply/proofs/lib/Reusable/SecGrantP.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/SecGrantP.v
-    (cold/c-asan-realloc-primary), with its module paths changed. *)'
+    (a working branch), with its module paths changed. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/plugin-hostd/fuzz_reply/proofs/lib/Reusable/YStkPres.v
   rule: provenance-path
@@ -5685,5 +5613,3 @@ taken_from_public:
 - flac/fuzzer_metadata
 - flac/fuzzer_reencoder
 - flac/fuzzer_seek
-- plugin-hostd/fuzz_command
-- plugin-hostd/fuzz_reply

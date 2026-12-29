@@ -192,7 +192,8 @@ for unit in sys.argv[2:]:
     p, _, hn = unit.partition("/")
     if not p or not hn or "/" in hn or {p, hn} & {".", ".."}:
         sys.exit("%s: not <project>/<harness>" % unit)
-    for rel in (layout.proof_lib_dir(p, hn, layout.NEW), layout.proof_lib_dir(p, hn, layout.OLD)):
+    for lay in (layout.NEW, layout.OLD):
+        rel = layout.proof_lib_dir(p, hn, lay)
         lib = os.path.join(root, rel)
         # every component of the path a directory of its own, none reached through a link (root is a real path)
         if os.path.realpath(lib) != lib or not os.path.isdir(lib):
@@ -203,7 +204,10 @@ for unit in sys.argv[2:]:
             deps = dependencies.of_lib(root, rel)
         except ValueError:
             continue
-        dune, want = os.path.join(lib, "dune"), generate.proof_lib_dune(namespace, opam_stem, p, hn, deps).encode()
+        # the library depends on the shared proof library when its proofs folder holds the marker (facts.Tree.uses_common)
+        common = os.path.lexists(os.path.join(root, layout.common_marker(p, hn, lay)))
+        dune = os.path.join(lib, "dune")
+        want = generate.proof_lib_dune(namespace, opam_stem, p, hn, deps, common=common).encode()
         # None for a lib/dune that is not a plain file, left as it is
         if dependencies.write_if_changed(dune, want):
             print("%s: written as these tools render it, before the view is made" % os.path.join(rel, "dune"))
