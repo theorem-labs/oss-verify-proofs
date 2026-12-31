@@ -15527,30 +15527,51 @@ class LintOnlyHand(unittest.TestCase):
                   ".github/review/skills/write-to-maintainer/SKILL.md",
                   ".github/review/skills/write-to-maintainer/judge.md",
                   ".github/review/review.md", ".github/review/review-answer.md", ".github/review/new/x.md")
-    # The files of the gh-aw workflow that runs the review and of the workflow that posts an approved reply to an
-    # issue: an exact entry admits each of them.
-    REVIEW_EXACT = (".github/workflows/review.md", ".github/workflows/review.lock.yml",
-                    ".github/workflows/issue-reply.yml", ".github/aw/actions-lock.json")
-    REVIEW = REVIEW_DIR + REVIEW_EXACT
+    # The review's workflows, and a new name beside them: the pattern .github/workflows/review* admits each of them.
+    REVIEW_WORKFLOWS = (".github/workflows/review.md", ".github/workflows/review.lock.yml",
+                        ".github/workflows/review-start.yml", ".github/workflows/review-new.yml")
+    # The workflow that posts an approved reply to an issue, and gh-aw's pins: an exact entry admits each of them.
+    REVIEW_EXACT = (".github/workflows/issue-reply.yml", ".github/aw/actions-lock.json")
+    REVIEW = REVIEW_DIR + REVIEW_WORKFLOWS + REVIEW_EXACT
 
     def test_each_file_of_the_public_review_is_hand_to_lint_by_the_pattern_or_its_own_entry(self):
         """The files of the public repository's review that no paths.TABLE row matches.  A paths.TABLE row would move
         keys.checker, so lint.LINT_ONLY_HAND admits them.  The pattern .github/review/** admits any file under
         .github/review/, at any depth: each path of REVIEW_DIR gets the hand class from that pattern and from no other
-        entry.  Each path of REVIEW_EXACT gets the hand class from its own exact entry alone.  lint.is_internal is false
-        for each path, and a release carries them: the cut (release_tree.INTERNAL) removes none of them.  A name near
-        one of them, beside .github/review/ or beside a workflow, gets no class."""
+        entry.  Each path of REVIEW_WORKFLOWS gets it in the same way from the pattern .github/workflows/review*, and
+        each path of REVIEW_EXACT from its own exact entry alone.  lint.is_internal is false for each path, and a
+        release carries them: the cut (release_tree.INTERNAL) removes none of them.  Nine names near these get no class:
+        two beside .github/review/, one directly in .github/, three workflows with another name and no entry, one in a
+        folder .github/workflows/review/, and two beside .github/aw/actions-lock.json."""
         from oft import release_tree
-        cases = [(rel, ".github/review/**") for rel in self.REVIEW_DIR] + [(rel, rel) for rel in self.REVIEW_EXACT]
+        cases = ([(rel, ".github/review/**") for rel in self.REVIEW_DIR]
+                 + [(rel, ".github/workflows/review*") for rel in self.REVIEW_WORKFLOWS]
+                 + [(rel, rel) for rel in self.REVIEW_EXACT])
         for rel, entry in cases:
             self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", entry)], rel)
             self.assertEqual(paths.classify(rel), [], rel)
             self.assertFalse(lint.is_internal(rel), rel)
             self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
-        for other in (".github/review.py", ".github/reviewx/a.md", ".github/workflows/review-x.md",
-                      ".github/workflows/review.lock.yaml", ".github/workflows/issue-reply.yaml",
+        for other in (".github/review.py", ".github/reviewx/a.md", ".github/review-start.yml",
+                      ".github/workflows/new.yml", ".github/workflows/pre-review.yml",
+                      ".github/workflows/review/new.yml", ".github/workflows/issue-reply.yaml",
                       ".github/aw/other.json", ".github/aw/actions-lock.yaml"):
             self.assertEqual(lint.classify_path(other), [], other)
+
+    def test_a_workflow_named_review_that_the_internal_list_names_fails_the_rule_paths(self):
+        """The pattern .github/workflows/review* does not decide in silence that an internal workflow is public.  When
+        lint.LINT_ONLY_INTERNAL names a workflow with such a name, the path matches two patterns, and the rule paths
+        refuses it.  So the author gives the workflow another name.  A workflow that no list names and no pattern
+        matches fails the rule paths too, in the same tree."""
+        rel, unnamed = ".github/workflows/review-internal.yml", ".github/workflows/new.yml"
+        with tree() as t, mock.patch.object(lint, "LINT_ONLY_INTERNAL", lint.LINT_ONLY_INTERNAL + (rel,)):
+            for path in (rel, unnamed):
+                t.write(path, "name: x\n")
+            found = [str(f) for f in t.lint() if f.rule == "paths" and f.where.split(":")[0] in (rel, unnamed)]
+        self.assertEqual(len(found), 2, found)
+        self.assertIn("matches no path pattern", next(f for f in found if unnamed in f))
+        two = next(f for f in found if rel in f)
+        self.assertIn("matches 2 path patterns: ['.github/workflows/review*', '%s']" % rel, two)
 
     def test_a_tree_with_the_files_of_the_public_review_has_no_finding_there(self):
         """In a tree that holds a placeholder text at each path of REVIEW, no rule gives a finding on those paths.  Each
