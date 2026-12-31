@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApartcgif.v (c5 + memnorm; file sha256 6c556421afce) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/ErrnoApartreply.v (file sha256 5f4d5a1f8bec) (comment numerals that the A text still had at cgif_file's values are stated at image B here) onto plugin-hostd/fuzz_reply's asan-ubsan image (unstripped fuzz_reply.asan-ubsan, sha256 3389287e1d61; pin 10ffb5f9202a) by alreloc ced0368250cb6538 (A -> B, direct map 541d2a13b9d2): 13 numerals moved; module paths lib.A -> lib.B and the image twins A<r> -> Y<r>. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The cgif_file discharges of ErrnoApart.v's image facts, at the cgif instances AImg_cgif (AGif2cgif), AGImg_cgif
    (AGif0cgif) and DImg_cgif (DGif0cgif).  errno is TFIB_ERRNO = 0x5d994c (YF0m.v:17, ts_errno YF0m.v:298), 4 bytes,
    in the image [TFIB_IMG_LO, TFIB_IMG_END) = [0x10000, 0x5fc000) (YF0x.v:24, :36):
@@ -35,7 +36,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAG ImgBaseDG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ImgBaseAG A.ImgBaseDG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif0reply DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YB13.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ErrnoApart.

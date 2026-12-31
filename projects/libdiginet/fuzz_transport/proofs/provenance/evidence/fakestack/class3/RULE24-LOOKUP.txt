@@ -1,7 +1,7 @@
 # Rule 24 lookup for class 3 on image B (fuzz_transport.asan-ubsan): every released donor of the class-3 contract.
 # The released set: path-scoped per unit, one git grep at a time.
 # Pass 1: the class-3 statement of this unit's form (astack_malloc_realizes <segs> <B> 3), the five projects of this proof family.
-# one git grep per unit: git grep -n -E 'astack_malloc_realizes [A-Za-z_]+ [A-Za-z_]+ 3\b' origin/ossv/recipes -- projects/<p>/<u>/proofs/lib
+# one git grep per unit: git grep -n -E 'astack_malloc_realizes [A-Za-z_]+ [A-Za-z_]+ 3\b' <branch> -- projects/<p>/<u>/proofs/lib
 ## projects/libreac/fuzz_boxreg: 8 lines
 projects/libreac/fuzz_boxreg/proofs/lib/A/Prog/BoxClose.v:212:Lemma H_RT_SM3_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState), astack_malloc_realizes box_segs BA 3.
 projects/libreac/fuzz_boxreg/proofs/lib/A/Prog/BoxLibX.v:315:Hypothesis ASM3 : forall fx : YK11.FPState, astack_malloc_realizes box_segs B 3.
@@ -50,7 +50,7 @@ projects/plugin-hostd/fuzz_command/proofs/lib/B/Rt/RtSM3.v:517:Corollary cmd_sta
 ## projects/reac-repacer/fuzz_wire: 0 lines
 
 # second pass (a statement split over lines, or named only by the runtime entry): one git grep per unit:
-# git grep -l -E 'stack_malloc_?3\b|astack_malloc_realizes(_x)?\b.*\b3\.$' origin/ossv/recipes -- projects/<p>/<u>/proofs/lib
+# git grep -l -E 'stack_malloc_?3\b|astack_malloc_realizes(_x)?\b.*\b3\.$' <branch> -- projects/<p>/<u>/proofs/lib
 ## projects/libreac/fuzz_boxreg: 33 files
 projects/libreac/fuzz_boxreg/proofs/lib/A/AB1w.v
 projects/libreac/fuzz_boxreg/proofs/lib/A/Prog/BoxAddr.v
@@ -192,7 +192,7 @@ projects/plugin-hostd/fuzz_command/proofs/lib/B/YB1w.v
 ## projects/reac-repacer/fuzz_wire: 0 files
 
 # third pass: every other released unit (projects outside libreac, libdiginet, plugin-hostd, reac-pw, reac-repacer), one git grep per unit:
-# git grep -l -E 'stack_malloc_?3\b|astack_malloc_realizes' origin/ossv/recipes -- projects/<p>/<u>/proofs/lib
+# git grep -l -E 'stack_malloc_?3\b|astack_malloc_realizes' <branch> -- projects/<p>/<u>/proofs/lib
 ## projects/boost-beast/http_request: 4 files
 ## projects/boost-json/fuzz_parse: 6 files
 ## projects/bzip2/bzip2_compress_target: 5 files
@@ -259,7 +259,7 @@ projects/plugin-hostd/fuzz_command/proofs/lib/B/YB1w.v
 ## projects/zstd/zstd_frame_info: 0 files
 
 # third pass, narrowed: the units the broad pattern hit, one git grep per unit, class-3 statements and class-3 walk names:
-# git grep -n -E 'astack_malloc_realizes(_x)? [A-Za-z_]+ [A-Za-z_]+ ([A-Za-z_]+ )?3\b|stack_malloc_?3\b' origin/ossv/recipes -- <unit>/proofs/lib
+# git grep -n -E 'astack_malloc_realizes(_x)? [A-Za-z_]+ [A-Za-z_]+ ([A-Za-z_]+ )?3\b|stack_malloc_?3\b' <branch> -- <unit>/proofs/lib
 ## projects/boost-beast/http_request: 9 lines
 projects/boost-beast/http_request/proofs/lib/As/AS_InstLaws1.v:16:     N5_stack_malloc0 N5_stack_malloc1 N5_stack_malloc2 N5_stack_malloc3 N5_stack_malloc4 N5_stack_malloc7 N5_stack_free7
 projects/boost-beast/http_request/proofs/lib/As/AS_InstLaws1.v:121:    ltac2:(KReplay.run [|constr:(@Corelib.Init.Logic.conj); constr:(@OssFuzzTheorems.Proofs.boost_beast.http_request.lib.As.AsIface5.stack_malloc_0_stmt); constr:(HCEIL); co

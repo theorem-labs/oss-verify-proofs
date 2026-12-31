@@ -34,7 +34,7 @@ Hypothesis HB : TransportSyms B.
 Lemma canary_cell_in : forall ly, In (z8 (ANum A_GOT_CANARY) V_GOT_CANARY) (as_const B ly).
 Proof.
 intros ly. rewrite (ts_const B HB ly). unfold Tfib_const. apply in_or_app. right. apply in_or_app. left.
-(* Membership by search, not by row index (h-grant-a10 09:59Z): an AF0m regeneration may move rows. *)
+(* Membership by search, not by row index (a Theorem Labs lane 09:59Z): an AF0m regeneration may move rows. *)
 unfold Tfib_const_abs. repeat (first [apply in_eq | apply in_cons]).
 Qed.
 Lemma canary_got_kept : forall ly S W mem md ly' S' W' mem' md' i,

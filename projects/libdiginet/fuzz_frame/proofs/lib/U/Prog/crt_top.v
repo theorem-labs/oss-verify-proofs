@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/U/Prog/check_inject_cg.v, with its module paths, module names, addresses and numbers changed; 740 of its 953 lines of code are new or changed and 497 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* the walk of check_round_trip in fuzz_frame.ubsan at the level of SR (crt_holds), from the segment statements of U/Prog/crt_defs.v and the contracts of malloc and free. *)
 (* The instruction segments of U/Prog/crt_defs.v (section hypotheses here) joined with the
    contracts of malloc and free. The phases, from the end: cr_fout (0x134c4: free of out, the
@@ -13,11 +14,10 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i YL01 YL00 YO10.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i YL01 YL00 YO10.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract KindBGlue. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require MState Mem Frame Exec Cells Step.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import check_parse_fields_c check_round_trip_c

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainUD.v (drain recycle tail; file sha256 d4ae586035f7) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (1 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; 2 hand maps (each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainUD.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (3 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): DoRecycle's CALL PREMISE from the shared tail's input.  From
    DMdrainU9.recyc_cut_in's facts (stage 1 at the loop's head, the dequeue loop's post DMdeq.ATDR at
    0x33b54) this file derives what DMdrainU6.cut_invariant and DMdrainU7.dr_pre_cut take that the input does
@@ -33,8 +34,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFey YFgj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DMwalkIF DMdrainG1 DMdrainG4 DMdrainT7.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DMwalkIF B.DMdrainG1 B.DMdrainG4 B.DMdrainT7.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.

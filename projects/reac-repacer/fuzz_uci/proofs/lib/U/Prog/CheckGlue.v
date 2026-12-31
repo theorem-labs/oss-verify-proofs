@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c. *)
 (* Modified by Theorem Labs: for reac-repacer/fuzz_uci. Sections G / G2 are
    libreac/fuzz_decode's released lib/Prog/crt_glue.v with its module paths changed and its one decode-specific
@@ -10,16 +10,15 @@
    to any (base, cells): so fuzz_uci's check_no_overread and check_value, whose frames differ, share one copy.
    This file (lib/U/Prog) is the UBSan twin of lib/Prog/CheckGlue.v, the same text with its imports moved to lib/U:
    its statements are over lib/U/Contract.v and lib/U/Img0.v's rsegs. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0o in place of a removed file with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YL0i YL01 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0i YL01.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract KindBGlue Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge
-Cells Step.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Cells Step.
 Import ListNotations.
 Local Open Scope Z_scope.
 

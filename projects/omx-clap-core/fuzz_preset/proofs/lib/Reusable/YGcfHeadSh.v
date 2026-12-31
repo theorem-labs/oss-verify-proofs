@@ -85,7 +85,7 @@ pose proof (proj1 (alc_shadow _ _ LAWS ly S Hp W mem md a n H Hb)) as BS.
 rewrite (hd_skip_notin_cf Hp a Hn), Z.add_0_r, Z.sub_0_r in BS. exact BS.
 Qed.
 
-(* c-omx-alloc's head-split shadow law at the cf instance, a proposal with no source in c-omx-alloc yet (text
+(* A Theorem Labs lane's head-split shadow law at the cf instance, a proposal with no source in a Theorem Labs lane yet (text
    from CfCore, 2026-10-29). It mirrors ARx_shadow_law (YCbqG.v:92-97) over req_size n, for a
    block whose base is in Hp: past a head of hl bytes, the user range has a block shadow and a visible hull. *)
 Definition ARx_hshadow_law_cf segs B (hl : Z) : Prop := forall ly S Hp W mem md b n, ARcf segs B ly S Hp W mem md -> In (b, n) (ablocks B ly S) -> In b Hp -> block_shadow (aview segs (w_H W) mem) SHADOW_OFF (b + hl) (req_size n - hl) /\ (hl < req_size n -> shadow_hull_vis (aview segs (w_H W) mem) (b + hl) (req_size n - hl)).

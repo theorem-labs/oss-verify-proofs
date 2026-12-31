@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcCf.v (H4 cf instance set (reply-rccf); file sha256 ed1a443b63e0) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMrcCf.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (lane B1, slice H4; F1 row R3, re-hide twin): H4's read record under the re-hide
    DMrcRhOk.rc_reads_rh and the RChunk walk top at the re-hide twin DMrcRhOk.rchunk_ok_rh_t at cgif's image and the cf
    cut relation YGcfInstDrainR.ARXr_cf, with the loosened post relation DMrcSecCf.ARXsl_cf, AOX := aowned B and
@@ -56,7 +57,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YB1t YF0l YF0m YF0x YFl0 YFl1.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfInstBase YGcfDIface YGcfInstDrainR YGcfInstRcPrim.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMwalkIF DMrcReads DMrcSecReads DMrcFhCf DMrcSecCf.

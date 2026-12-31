@@ -25,6 +25,7 @@
    Permutation with vr_perm_new / vr_perm_same, which need the live-block list to have no duplicate (the kit's
    RecBLemmas.recb_ablocks_nodup_m). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,9 +33,9 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI00 YI04 YI08 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
@@ -46,8 +47,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require verbs_receive_r
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaDenot PaLibG PaLibF PaLibH PaCall PaCallRun PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib A.Prog.PaDenot B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 chain_words_c descriptors_add_c descriptors_get_c descriptors_panel_get_c is_instance_verb_c lv2_refusals_forget_c
 number_c pin_set_words_c pins_clear_c reply_c sup_add_c sup_after_reply_c sup_broadcast_c sup_call_c
@@ -1044,7 +1045,7 @@ destruct Ha as (r & Hr & Hra). unfold vr_fp in Hr. apply in_app_or in Hr as [Hr 
   destruct (al_blocks _ _ LAWS _ _ _ _ _ p n HAR0 Hb) as (_ & _ & Hc & _). lia.
 Qed.
 
-(* the frame chain at a call of this frame: s0 holds this function's sp0 (class B, a Theorem Labs lane's S0-SITES.md), whose ra
+(* the frame chain at a call of this frame: s0 holds this function's sp0 (class B, a Theorem Labs lane's working note, not in this delivery), whose ra
    and s0 the prologue stored at sp0 - 8 and sp0 - 16 (vr_saved, j = 0 and j = 1): achain_push on afn_pre's chain
    (vr_ent's 1st conjunct), the words from sp0 up kept by the journal (its footprint lies below alloc_ceiling); when
    sp0 >= ly_top - 16 the chain is empty (the S14 lane's vr_achain, verbs_receive_s14_c.v:87, under this file's

@@ -1,13 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStrlenB, c-libc-stdio lane): the IMAGE-B (fuzz_preset.asan-ubsan) twin of
+(* Theorem Labs, 2026-10-29 (PresetStrlenB, a Theorem Labs lane): the IMAGE-B (fuzz_preset.asan-ubsan) twin of
    lib/A/PSbz_str.v: the shadow half of the bridge from cgif's call-site facts (`range_addressable` /
    `shadow_hull_vis` over `aview`) to the K kit's image-B shadow premise `chk_ok` (lib/K/A/I_qck.v, Module TwinB__).
    rule 24: no function proved. PORTED, not new.
 
    DONOR: lib/A/PSbz_str.v (itself the port of fuzz_state's
-   FSbz_str.v, and of port-fm's FMbz_str.v).
+   FSbz_str.v, and of a Theorem Labs lane's FMbz_str.v).
    Every lemma below is the donor's, same name, same order, same proof script.
 
    WHAT CHANGED (image names only; this file holds no address literal):

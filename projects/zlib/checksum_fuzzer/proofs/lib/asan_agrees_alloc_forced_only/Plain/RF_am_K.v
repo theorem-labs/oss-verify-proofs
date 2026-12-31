@@ -1,27 +1,41 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 5 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free MallocTree MallocModel_B F_ntf_B F_am_K.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B3.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma rbytes_at_zeros_sub m A n off k :
   bytes_at psegs m A (zeros n) -> 0 <= off -> off + Z.of_nat k <= Z.of_nat n -> bytes_at psegs m (A + off) (zeros k).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros (H0 & H1 & HB) Hoff Hk. rewrite zeros_length in H1, HB. split; [lia|]. rewrite zeros_length. split; [lia|].
   intros i Hi. replace (A + off + Z.of_nat i) with (A + Z.of_nat (Z.to_nat off + i)) by lia.
   rewrite HB by lia. unfold zeros. rewrite !nth_error_repeat by lia. reflexivity.
@@ -32,7 +46,7 @@ Lemma rrw_cells_of_zeros m A n off cs :
   cells_wf cs -> cells_bytes cs = zeros (cells_size cs) ->
   0 <= off -> off + Z.of_nat (cells_size cs) <= Z.of_nat n ->
   rw_cells psegs m (A + off) cs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros HB HW WF E Hoff Hsz. apply rw_cells_of_bytes; [exact WF| |].
   - rewrite E. apply (rbytes_at_zeros_sub m A n off); assumption.
   - eapply wr_at_sub; [exact HW| lia| lia].
@@ -44,7 +58,7 @@ Lemma rmrep_set_area_next : forall st m m' a ar p,
   munch [(conc st a + 8, conc st a + 16)]%Z m m' -> wmono psegs m m' ->
   rw_cells psegs m' (conc st a) [C8 (wz SECRET); C8 (wz (conc st p)); C4 (wz (a_nslots ar)); C4 (wz 0)] ->
   rmrep (set_areas (<[a := mkArea (a_check ar) (Some p) (a_nslots ar)]> (s_areas st)) st) m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros st m m' a ar p MR Ha Hp MU WM CH.
   pose proof MR as (WF & CX & GL & AR & GR & SH). pose proof WF as (Hres & WR & DJ & WA & WG).
   destruct (rarea_conc st a ar WF Ha) as (ra & Hra & Ca & Sa0 & Sa1 & SaL & NK & RB0 & RBAL & RBC). atop_facts.
@@ -116,7 +130,7 @@ Lemma rmrep_new_area : forall st m (p : aptr) r chk,
   (forall k, 0 <= k < NSLOTS -> rw_cells psegs m (conc st p + AREA_HDR + META_SIZE * k) (meta_cells st meta0)) ->
   rw_cells psegs m (conc st p + 4064) [CB 32 (zeros 32)] ->
   rmrep (set_areas (<[p := mkArea chk None NSLOTS]> (s_areas st)) st) m.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros st m p r chk MR Hnone Hr NK S0 S1 SAL SLR FRESH HDR SLOTS PAD.
   pose proof MR as (WF & CX & GL & AR & GR & SH). pose proof WF as (Hres & WR & DJ & WA & WG).
   set (st' := set_areas _ st).
@@ -145,7 +159,7 @@ Lemma rfresh_page_avoids : forall st m (p : aptr) r a,
   0 <= snd p -> snd p + 4096 <= round_up_pg (r_len r) -> snd p mod 4096 = 0 -> lr_lo r <= r_base r + snd p ->
   (s_areas st) !! p = None ->
   conc st p <= a < conc st p + 4096 -> ~ rrepfoot st a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros st m p r a MR Hr NK S0 S1 SAL SLR ANone Ha.
   pose proof MR as (WF & _). pose proof WF as (Hres & WR & DJ & WA & WG).
   pose proof (conc_region' st p r Hr) as Cp.

@@ -1,15 +1,31 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Requires of SFModel and MallocCtrl dropped; sets Keyed Unification in this
+   file, which it had from MallocCtrl; lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); Proof using lines that clear unused section variables on 17 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc Monad.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
+Local Set Keyed Unification.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -18,6 +34,8 @@ Import ITree.Exc.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition mem := word -> option byte.
 
@@ -26,7 +44,7 @@ Definition pans_mem (o : mem) (q : aptr) (caddr hint : Z) : Z :=
 Definition pupd_mem (o : mem) (e : ev) (z : Z) : mem := o.
 
 Lemma pans_mem_range : forall o q c h, 0 <= pans_mem o q c h < 256.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold pans_mem. destruct (o (wa c)) as [b|]; [|lia].
   pose proof (bv_unsigned_in_range 8 b) as R. unfold bv_modulus in R. cbn in R. lia.
 Qed.
@@ -34,16 +52,16 @@ Qed.
 Definition mrun {R} (o : mem) (t : Malloc.M R) : Malloc.M (mem * R) := prun pans_mem pupd_mem o t.
 
 Lemma mrun_ret {R} o (r : R) : mrun o (SRet r) = SRet (o, r).
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 Lemma mrun_peek {R} o p c h (k : Z -> Malloc.M R) : mrun o (SVis (EPeek p c h) k) = mrun o (k (pans_mem o p c h)).
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 Lemma mrun_vis {R} o e (k : Z -> Malloc.M R) :
   match e with EPeek _ _ _ => False | _ => True end ->
   mrun o (SVis e k) = SVis e (fun z => mrun o (k z)).
-Proof. intros He. destruct e; try reflexivity. destruct He. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros He. destruct e; try reflexivity. destruct He. Qed.
 
 Lemma steq_sym {E A R} (t1 t2 : stree E A R) : steq t1 t2 -> steq t2 t1.
-Proof. induction 1; constructor; auto. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction 1; constructor; auto. Qed.
 
 Definition mmap_val (a : mmap_ans) : Z := match a with MmErr e => neg_errno e | MmOk x => x end.
 Definition fixed_val (addr : Z) (a : fixed_ans) : Z :=
@@ -55,19 +73,19 @@ Definition leaf_of {R} (o : mem) (t : Malloc.M R) (r : R) : Prop :=
   exists ans o', follow (mrun o t) ans = Some (o', r).
 
 Lemma leaf_of_ret {R} o (r : R) : leaf_of o (SRet r) r.
-Proof. exists [], o. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). exists [], o. reflexivity. Qed.
 
 Lemma leaf_of_vis {R} o e (k : Z -> Malloc.M R) z r :
   match e with EPeek _ _ _ => False | EUndef _ => False | _ => True end ->
   leaf_of o (k z) r -> leaf_of o (SVis e k) r.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros He (ans & o' & H). exists (z :: ans), o'. unfold mrun, prun. cbn [eruns].
   destruct e; cbn [psel]; try exact H; destruct He.
 Qed.
 
 Lemma leaf_of_peek {R} o p c h (k : Z -> Malloc.M R) r :
   leaf_of o (k (pans_mem o p c h)) r -> leaf_of o (SVis (EPeek p c h) k) r.
-Proof. intros (ans & o' & H). exists ans, o'. rewrite mrun_peek. exact H. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros (ans & o' & H). exists ans, o'. rewrite mrun_peek. exact H. Qed.
 
 
 Definition ptr_rel (p : optr) (r : option bptr) : Prop :=
@@ -85,7 +103,7 @@ Definition auxv_list (x3 x4 x5 x6 x11 x12 x23 rnd : Z) : list word :=
 
 Lemma Forall_disjoint_from : forall (P : Z * Z -> Prop) W a n,
   Forall P W -> (forall lo hi, P (lo, hi) -> a + n <= lo \/ hi <= a) -> disjoint_from W a n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros P W a n F HP. induction F as [|[lo hi] W Hx F IH]; cbn; [exact I|]. split; [apply (HP _ _ Hx)| exact IH].
 Qed.
 
@@ -116,7 +134,7 @@ Definition ptrs_in (P : N -> Prop) (st : mstate) : Prop :=
   /\ (forall b gh, (s_groups st) !! b = Some gh -> P (fst b) /\ optr_in P (g_meta gh)).
 
 Lemma ptrs_in_mono (P P' : N -> Prop) st : (forall r, P r -> P' r) -> ptrs_in P st -> ptrs_in P' st.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros HP (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
   assert (OM : forall p, optr_in P p -> optr_in P' p) by (intros [q|]; cbn; auto).
   split; [auto|]. split; [auto|]. split; [auto|]. split; [auto|]. split; [auto|].
@@ -160,40 +178,40 @@ Definition fresh_addr (st : mstate) (a : Z) : Prop :=
   a < ATOP /\ ranges_free (live_ranges st) a 1 = true.
 
 Lemma ranges_free_In l a n b k : ranges_free l a n = true -> In (b, k) l -> a + n <= b \/ b + k <= a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H HI. unfold ranges_free in H. apply (proj1 (forallb_forall _ _) H) in HI. cbn [fst snd] in HI.
   unfold iv_disjoint in HI. apply Bool.orb_prop in HI. destruct HI as [X|X]; apply Z.leb_le in X; lia.
 Qed.
 
 Lemma ranges_free_intro l a n : (forall b k, In (b, k) l -> a + n <= b \/ b + k <= a) -> ranges_free l a n = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H. unfold ranges_free. apply (proj2 (forallb_forall _ _)). intros [b k] HI. cbn [fst snd].
   unfold iv_disjoint. destruct (H b k HI) as [X|X]; [rewrite (proj2 (Z.leb_le _ _) X); reflexivity|].
   rewrite (proj2 (Z.leb_le _ _) X). apply Bool.orb_true_r.
 Qed.
 
 Lemma ranges_free_sub l a n a' n' : ranges_free l a n = true -> a <= a' -> a' + n' <= a + n -> 0 <= n' -> ranges_free l a' n' = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H H1 H2 H3. apply ranges_free_intro. intros b k HI. pose proof (ranges_free_In l a n b k H HI). lia.
 Qed.
 
 Lemma In_live_ranges st rid r : (s_regions st) !! rid = Some r ->
   In (region_live_range r) (live_ranges st).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros Hr. unfold live_ranges. apply in_or_app. right. apply in_map_iff. exists (rid, r). split; [reflexivity|].
   apply (proj1 (list_elem_of_In _ _)). apply elem_of_map_to_list. exact Hr.
 Qed.
 
 Lemma fresh_live_region st a rid r : fresh_addr st a -> (s_regions st) !! rid = Some r ->
   a + 1 <= lr_lo r \/ r_base r + round_up_pg (r_len r) <= a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros [_ FR] Hr. pose proof (In_live_ranges st rid r Hr) as HI.
   unfold region_live_range in HI. unfold lr_lo. unfold PGSZ in HI.
   destruct (r_kind r); (pose proof (ranges_free_In _ _ _ _ _ FR HI); lia).
 Qed.
 
 Lemma fresh_image st a : fresh_addr st a -> s_reserved st = agent_reserved -> a < 0x10000 \/ 0x1b000 <= a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros [_ FR] RS. unfold live_ranges in FR. rewrite RS in FR.
   pose proof (ranges_free_In _ _ _ _ _ FR ltac:(apply in_or_app; left; left; reflexivity)).
   pose proof (ranges_free_In _ _ _ _ _ FR ltac:(apply in_or_app; left; right; left; reflexivity)). lia.
@@ -204,7 +222,7 @@ Lemma fresh_addr_anti st st' a :
   (forall rid r, (s_regions st) !! rid = Some r ->
      exists r', (s_regions st') !! rid = Some r' /\ r_kind r' = r_kind r /\ r_base r' = r_base r /\ r_len r <= r_len r') ->
   fresh_addr st' a -> fresh_addr st a.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros RS HR [FC FR]. split; [exact FC|]. apply ranges_free_intro. intros b k HI.
   unfold live_ranges in HI. apply in_app_or in HI. destruct HI as [HI|HI].
   - apply (ranges_free_In (live_ranges st') a 1 b k FR). unfold live_ranges. apply in_or_app. left. rewrite RS. exact HI.

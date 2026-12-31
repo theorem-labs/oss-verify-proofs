@@ -30,7 +30,7 @@
    only.  The AR sources do not bridge from the released (view-only) specs either: they re-run each walk with the
    segments' raw MEQ kept.  So each U leaf below is the FK leaf with ONE more conjunct, the last one inside its
    existential: DIfaceR.acall_raw_x at the leaf's stack constant, on the raw memory, character for character the text
-   of route 1's raw-frame text RAW-TEXT.md (kept by a Theorem Labs lane; a Theorem Labs lane 19:11Z, items 1, 3, 4, 5; `~ False ->` kept
+   of route 1's raw-frame text working note, not in this delivery (kept by a Theorem Labs lane; a Theorem Labs lane 19:11Z, items 1, 3, 4, 5; `~ False ->` kept
    per its 19:14Z decision).  Each spec has the shape of its FK spec, so once a Theorem Labs lane adds the conjunct to the FK
    leaf, the FK spec is this spec by conversion.
      [drain_leafRU]   FK.drain_leafU (FK.v:43-47) + raw at DSTACK.   AR source: DIfaceR.drain_leaf_raw_cf (DIfaceR.v:86,
@@ -44,7 +44,7 @@
      [enq_leafRU]     FK.enq_leafU (FK.v:107-115) + raw at QSTACK.   AR source: CLenq.enq_leaf_x's raw clause
                       (CLenq.v:62-63), proved per arm by CLenqcgif.enq_room_xs / enq_hit_xs / enq_miss_xs (CLenqcgif.v:81,
                       :143, :217) from AFgp / AFgq / AFgr MEQ; U: FSupoisonAllocFeqR.v:149, :267, :468.
-   (FK.dr_leafU's raw text, RAW-TEXT.md item 2, is what a Theorem Labs lane needs to prove [tfib_drain_specRU]; no DIfaceR field
+   (FK.dr_leafU's raw text, a working note, not in this delivery, item 2, is what a Theorem Labs lane needs to prove [tfib_drain_specRU]; no DIfaceR field
    reads DoRecycle directly, so it is not a premise here.)
 
    ONE DIFFERENCE FROM THE AR SOURCES.  AR's cd / rcc raw frame (DGif1dr.v:122-123, :128-129) excludes the stack window
@@ -104,7 +104,7 @@ Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Open Scope am_scope.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 1. The U-raw callee specs: the FK leaves with the raw frame as their last conjunct (RAW-TEXT.md items 1, 3-5).      *)
+(* 1. The U-raw callee specs: the FK leaves with the raw frame as their last conjunct (a working note, not in this delivery, items 1, 3-5).      *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section spec.
 Variable B : asyms.

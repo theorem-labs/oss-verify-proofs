@@ -14,7 +14,7 @@
    WHICH LEMMA COVERS WHICH CLAUSE. Three kinds, as the lane owner approved them: (a) a closed lemma at pin's
    measured numbers; (b) a closed lemma at the reflexive journal of any entry state; (c) a call-site lemma
    that needs the walk's state, named with its file and call-site address in
-   proofs/reac-pw/fuzz_pin/provenance/P4-WALKPLAN.md section 6 as a P4b deliverable, and, for the top
+   a working note, not in this delivery, section 6 as a P4b deliverable, and, for the top
    claim, P5's closed theorem lib/A/AD2o.v ASAN_T_closed. A clause is put under (c) only when it names the
    walk's own state (a frame of `own`, a heap block of `ablocks`, the allocator relation at the real B).
 

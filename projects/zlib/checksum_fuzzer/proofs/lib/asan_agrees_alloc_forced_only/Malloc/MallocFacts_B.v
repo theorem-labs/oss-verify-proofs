@@ -1,17 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: SFModel Required here, which it loaded through MallocBlocks, MallocRep and
+   MallocTree before; lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its
+   Requires); Proof using lines that clear unused section variables on 1 section lemma. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep MallocTree MallocBlocks.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition sstart_of (mr : meta) (i : Z) : Z := snd (default (0%N, 0) (m_mem mr)) + UNIT + get_stride mr * i.
 
@@ -158,7 +164,7 @@ Definition areas_init (st : mstate) : Prop :=
 
 Lemma areas_init_ext st st' : s_areas st' = s_areas st -> c_init_done (ctx st') = c_init_done (ctx st) ->
   areas_init st -> areas_init st'.
-Proof. intros EA EI H a ar Ha. rewrite EI. rewrite EA in Ha. exact (H a ar Ha). Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros EA EI H a ar Ha. rewrite EI. rewrite EA in Ha. exact (H a ar Ha). Qed.
 
 Record CINV (st : mstate) (LB : list block) : Prop := mkCI {
   ci_links : ci_links_t st;

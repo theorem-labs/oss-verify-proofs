@@ -28,7 +28,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.Reloc Require Import R
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.G Require G_pad G_pop_arg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require G_printf_core_common G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFShared.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMgxaSeamBase.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

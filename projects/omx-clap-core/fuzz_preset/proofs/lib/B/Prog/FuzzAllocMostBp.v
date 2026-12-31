@@ -1,4 +1,4 @@
-(* proves function fuzz_alloc_most (reuse search: proof-index on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes + lemma index + live heads, and git grep of 0x85e14 / 0x862e0 on those four refs / `proof-index fuzz_alloc_most 0x85e14 0x862e0`)
+(* proves function fuzz_alloc_most (reuse search: proof-index on main / working branches + lemma index + live heads, and git grep of 0x85e14 / 0x862e0 on those four refs / `proof-index fuzz_alloc_most 0x85e14 0x862e0`)
    fuzz_preset row AL5, image B' (asan-ubsan, #102 pin): the B' twin of lib/A/Prog/FuzzAllocMostAp.v, the walk of
    fuzz_alloc_most (merged alloc.c :186-189, `g_most = n`; entry B_prog_sigma AS_fuzz_alloc_most of a Theorem Labs lane's listing)
    against the text tfuzz_alloc_most_specX (lib/A/PRH_FnCheck.v:776, kit of record):
@@ -141,7 +141,7 @@ Context {SK : YI16.sink_head}.
 #[local] Abbreviation PIB := prh_img_B.
 Variable B : asyms.
 #[local] Abbreviation ARcfx := (fun ly S Hp W mem md => ARcf (cp := CP) SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
-(* the allocator's laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
+(* the allocator's laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
 Let LAWS_cf : AR_laws_cf (cp := CP) SEGS B := AR_laws_ok_cf (cp := CP) SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx (@cf_head CP) := AR_laws_x_xs (cp := CP) SEGS B LAWS_cf.
 (* PST_ok's B half: the seven statics are not runtime-owned statics of B (its image half is S1ImgB's pst_in_img_B) *)

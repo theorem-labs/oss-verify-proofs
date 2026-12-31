@@ -1,16 +1,29 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 4 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Pres1 MI_Pres2.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree Malloc MallocCtrl KInv
+  MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_ListsAndTreesAndMExt MallocngInvariant_MGeom MI_Ext2 MI_Shadow.
+Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_ListsAndTreesAndMExt.MI_List
+  MallocngInvariant_MGeom.MI_Geom MallocngInvariant_ListsAndTreesAndMExt.MI_Ext MI_Ext2 MI_Shadow
+  MallocngInvariant_MGeom.MI_Pres1 MallocngInvariant_MGeom.MI_Pres2.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Record ctx_scalars_eq (c c' : mctx) : Prop := mkCS {
   cs_secret : c_secret c' = c_secret c;
   cs_init : c_init_done c' = c_init_done c;
@@ -38,7 +51,7 @@ Hypothesis CS : ctx_scalars_eq (s_ctx st) (f (s_ctx st)).
 Let st' := upd_ctx f st.
 
 Theorem INVL_ctx_scalars : INVL X st' L BL LS.
-Proof.
+Proof using X st L BL LS f INV CS. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @f; @INV; @CS; @st']).
   destruct INV as (IR & IA & IM & IL & IG & IS & ISH). destruct CS as [cs_secret cs_init cs_fmh cs_am cs_amc cs_amac cs_shift cs_mah cs_mat cs_amas cs_active cs_usage cs_brk cs_mc cs_seq cs_bounces cs_unmap].
   assert (FR : forall rid r, frontier st' rid r = frontier st rid r) by (intros; unfold frontier, st'; cbn; rewrite cs_amas; reflexivity).
   assert (HE : forall h, get_head st' h = get_head st h) by (intros [sc|]; unfold st'; cbn; unfold active, ctx; cbn; rewrite ?cs_active, ?cs_fmh; reflexivity).
@@ -166,12 +179,12 @@ Let X' := xzomb X (rem g (x_zomb X)).
 Let st' := put_meta g meta0 st.
 
 Lemma uz_R x : MR st' x = if aptr_eqb x g then meta0 else MR st x.
-Proof. unfold st', MR. apply get_meta_rec_put. Qed.
+Proof using st g. ltac2:(PinC.pin_clear [@st; @g; @st']). unfold st', MR. apply get_meta_rec_put. Qed.
 Lemma uz_R_other x : x <> g -> MR st' x = MR st x.
-Proof. intros NE. rewrite uz_R, aptr_eqb_neq by exact NE. reflexivity. Qed.
+Proof using st g. ltac2:(PinC.pin_clear [@st; @g]). intros NE. rewrite uz_R, aptr_eqb_neq by exact NE. reflexivity. Qed.
 
 Theorem INVL_unzombie : INVL X' st' L BL LS.
-Proof.
+Proof using X st L BL LS g INV Hz. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @g; @INV; @Hz; @st']).
   destruct INV as (IR & IA & IM & IL & IG & IS & ISH).
   destruct (im_zomb _ _ _ IM g Hz) as (NIg & Ng & Pg & bg & Mg & NGg).
   assert (NLg : forall b, ~ hosts st b g).

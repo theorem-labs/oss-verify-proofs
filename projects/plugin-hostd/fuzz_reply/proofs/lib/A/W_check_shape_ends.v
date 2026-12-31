@@ -110,7 +110,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): cshe_spec_x's room record; check_shape_ends only frees (cshe_pk = 0), so the
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): cshe_spec_x's room record; check_shape_ends only frees (cshe_pk = 0), so the
    loops carry the room budget (one free per record left) and the live counts, which only fall *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
@@ -1957,7 +1957,7 @@ split; [exact (cshe_ra_kept W W' mem mem' (fst r) (Z.of_nat (length P)) _ _ HCEI
 intros Hp. exact (cshe_shv_kept W W' mem mem' (fst r) (Z.of_nat (length P)) _ _ HCEIL Hmrp ltac:(lia) Hp Hk (Hshvp Hp)).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk's segments at a world relation R.  The journal ajournal_gx_x
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk's segments at a world relation R.  The journal ajournal_gx_x
    becomes ajournal_gx_xR R, SRr SEGS becomes SRrG SEGS R, and cshe_post_x becomes cshe_post_xR R
    (W_contract_xR_g6.v).  No segment of this file calls the allocator (has_prefix, strlen and bcmp are strict leaf
    contracts), so none moves the world: a segment whose journal is at R is its strict walk over the R journal

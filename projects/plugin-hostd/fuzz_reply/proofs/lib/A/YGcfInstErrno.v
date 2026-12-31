@@ -1,8 +1,8 @@
-(* Modified by a Theorem Labs lane (ReallocPrimary.CfW.ReplyEnqReloc), 2026-10-30: carried BY PATH (CfF1's lane F1 head; blobs hold on layer), proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrno.v, sha256 bea965f8b8143337. The only change is the module paths: OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib M -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable M, except lib.A for: ImgBase ImgBaseAG ImgBaseDG YGcfMallocCompose ErrnoG ErrnoGcf YGcfDIface ErrnoApart. No numeral and no statement changed. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: carried BY PATH (a Theorem Labs lane F1 head; blobs hold on layer), proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrno.v, sha256 bea965f8b8143337. The only change is the module paths: OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib M -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable M, except lib.A for: ImgBase ImgBaseAG ImgBaseDG YGcfMallocCompose ErrnoG ErrnoGcf YGcfDIface ErrnoApart. No numeral and no statement changed. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    The cf twin of proofs/cgif/cgif_file_fuzzer/lib/ErrnoApartcgif.v at c5 (with AGif1m.v's
    errno_not_owned_cgif and CLenqcgifE.v's errno_kept_view / enq_errno_kept, the errno facts the cgif arms read
    beside it), feeding ErrnoGcf.v.
@@ -33,7 +33,7 @@
      ErrnoGcf.errno_kept and YGcfMallocCompose.errno_kept_cf are one text (conversion).
    The image window comes from the ledger through the kit's image premise YGcfDIface.IMG_COVER (ALedger_cf ->
    im_img_cover; preset's Reusable/YGcfDIface.v:266, carried by path in the layer): one name for that fact.
-   EVENT-FREE: no event count, event ceiling, regime or cgif meter term appears here (CF-LAYER-LANES.md (sha256 f291131825b7; internal record)'s gate). *)
+   EVENT-FREE: no event count, event ceiling, regime or cgif meter term appears here (a working note, not in this delivery (sha256 f291131825b7; internal record)'s gate). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

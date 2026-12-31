@@ -5,7 +5,7 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | path | role | sha256 |
 |---|---|---|
 | `ACCEPTANCES.tsv` | every kit-reported row and target with its named measurement and settled verdict | `9f9fd5ac1d9f405d1978165eb1de9b25dd041df3bc413e2ff675ba74c1c31574` |
-| `INTERCEPTORS.md` | interceptor / __asan_* inventory of the uci, egress and wire B images | `5bfcff6ec3bcdd7f742c77915cbf86bc92db9ab8fc4e260a979cdc69debda51f` |
+| `INTERCEPTORS.md` | interceptor / __asan_* inventory of the uci, egress and wire B images | `ae8b5658be5aec26abb396213b0c3290d2f683c791334e2d1edd9ff9fd1cc982` |
 | `RECORD.md` | the record: theorems, build, Print Assumptions, bytecmp method, results, controls, limits | `ac1e449de4d06891c63f76f5bbc33be952df13ef4c7a6a32e742003991915a00` |
 | `REVIEW.md` | the fresh reviewer's audit of the acceptances | `d989138af3e779dec9070e1a6765640018d7f2dd10fe743cb7ac921c5623ee04` |
 | `closure-uci-grant.out` | by-name closure comparison | `04591f837c5fcb09e6b021b2b1f5a3d820675d7770c5358f1b1572ba3243f9ec` |
@@ -22,7 +22,7 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `ctl-settle-debruijn-planted.tsv` | control run (identity-B known-equal or planted change) | `447feb98a65e9f5a35537d2904a355e9a0a4acad33262dccb49e0d6f5a889417` |
 | `ctl-settle-debruijn-untouched.tsv` | control run (identity-B known-equal or planted change) | `d6e982c42a6e135cc5a158495bb030bfe1c77951f724c34be7e2eb676c6fa6ce` |
 | `dupcheck.tsv` | names with more than one symbol-table entry, checked by address | `4c5f838ebeb006f85cb41bcf32aaa8acd1954cb99d70f2868828665b0b30a33e` |
-| `earlier/va88c2822a0f2/RECORD.md` | earlier run (previous tool version a88c2822a0f2): the record of its version directory | `4cba86bb5eb6eec91ec48f15e758669d4160839a72e25d1d1b373d42ac6ba4bd` |
+| `earlier/va88c2822a0f2/RECORD.md` | earlier run (previous tool version a88c2822a0f2): the record of its version directory | `b156c1624f3c85f5d885d794156e97d9bed55baa1d050af1615b3ded189cb626` |
 | `earlier/va88c2822a0f2/cietable.out` | earlier run (previous tool version a88c2822a0f2): parseCIE jump table read entry by entry | `06262d8912cfaecbd1a5a321c15dca29f10b028e56d240aef430ac4982dce871` |
 | `earlier/va88c2822a0f2/closure-uci-grant.out` | earlier run (previous tool version a88c2822a0f2): by-name closure comparison | `21eae65f8d05ca3f633af1aa66adb4e259c3ea7a7c5f5b9384375b2e9f1de6e5` |
 | `earlier/va88c2822a0f2/closure-uci-identity.out` | earlier run (previous tool version a88c2822a0f2): by-name closure comparison | `090c3d3644aee032c24151fdbb5ed6dc15e0be842dde862e71bdfad1b7f26de3` |

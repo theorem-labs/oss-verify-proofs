@@ -1,10 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: new for plugin-hostd/fuzz_reply.asan (R2Cmp, port-reply): the body walk of the
+(* Modified by Theorem Labs, 2026-10: new for plugin-hostd/fuzz_reply.asan (R2Cmp, a Theorem Labs lane): the body walk of the
    strrchr interceptor, in the tree's own words (lib/A/Bz), composed from I_pck.v internal_strlen_spec, I_strlen.v
    istrlen_spec, R_small.v / I_ikit.v (the init gate) and I_consts.v rip_stmt. No other pinned binary has this code
    (EvBound), so it is written new, in the form of I_strlen.v / I_strlenw.v. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/Bz/A/I_strrchr.v (donor image sha256 42c58610e125), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/Bz/A/I_strrchr.v (donor image sha256 42c58610e125), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Bz/A/I_strrchr.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The code (fuzz_reply.asan, objdump of fuzz_reply.debug):

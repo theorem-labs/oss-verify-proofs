@@ -5,20 +5,27 @@
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_headamp/lib/Reusable/YL0n.v, with its module paths and module names changed; 34 of its 171 lines of code are new or changed and 50 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/Reusable/YL0n_cfw.v, with its module paths changed; 1 of its 171 lines of code is new or changed and 1 line of the source is left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the CONFIG_RSEQ auxv layout; the vvar/vDSO pages; the reserved ledger with the vvar/vDSO pair; the channel-reader premise of fdchan; the mmap-base premise; the section variables its proofs use). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0p and 20 other modules in place of removed files with the same code; Reusable.YK0h and 24 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Uaccess.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p
+  YP0n YM06 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
+  YP0f YP04 YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0a YL0k YL0p.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM05 YM0b.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YO03 YO0o YO04 YO0d_cf YO04_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0n YL0d2_cfw YN34b_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YP0n2_cfw SymTac_cfw YL0k_cfw YL0p_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0a.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0k YL0p.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05 YM0b.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO03 YO0o YO04 YO0d_cf YO04_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0n.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL0d2_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN34b_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0n2_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import SymTac_cfw YL0k_cfw YL0p_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

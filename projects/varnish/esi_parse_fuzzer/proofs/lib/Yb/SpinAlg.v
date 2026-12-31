@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: munmap (215) is in the allocation family and needs no in_mem, and node_ok's third conjunct (srz_silent_all). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -456,7 +458,7 @@ Context {fx : FPState}.
 (* [comment removed for export] *)
 End WithFP17.
 Ltac sym_sc_auto :=
-  first [ reflexivity | (OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia) ].
+  first [ reflexivity | (OSSVerify.Common.Lib.AndN.rsplit; lia) ].
 
 Section WithFP18.
 Context {fx : FPState}.

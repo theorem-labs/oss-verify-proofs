@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs: Section h of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_cg.v (cgif_file_fuzzer lib/A/ACfn.v / lib/A/ACfj.v) for reac-repacer/fuzz_uci's image A: the slot is the relocated core's lib/A/ACfn.v tfib_lib_contract_x_all (so decode's own slot, Section a, is not copied) at the core's lib_shape checksum_shape, the core's sink names in place of Section Variables, and fuzz_uci's three callees; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the carried line above describes reac-repacer/fuzz_uci's lib/A/Prog/LLVMFuzzerTestOneInput_cg.v; this file was made from it for reac-repacer/fuzz_wire's image A, with, among other changes, its module paths and names changed: it states the walk of fuzz_wire.asan's LLVMFuzzerTestOneInput, whose eight callees check_forward, check_ret, check_downstream, check_meter, check_counter, check_width, check_read and check_copy take the place of fuzz_uci's callees, with fuzz_wire.asan's return addresses and the entry's own malloc, free and memcpy premises; its line reference into Reusable/YG0d.v for chain_pre, which ended on the line before chain_pre's last line, now ends on it; the head comment now cites Reusable/YG0d.v AR_blocks_law, the bound of every live block, for the heap block lying below alloc_ceiling, where it cited Reusable/YG0n.v:365, a line of sec_placed, which bounds only the secondary allocator's chunks and not these primary blocks. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_cg: the statement of the walk of fuzz_wire.asan's LLVMFuzzerTestOneInput (wire_text of
    lib/A/Prog/WirePAddr.v, AF_LLVMFuzzerTestOneInput = 0 of lib/A/Prog/WirePList.v; ACfn.A_LLVMF = 0x7fe58), as a
    STATEMENT only (no proof): its own allocator and memcpy calls and the contracts of its eight callees give the core's
@@ -39,8 +41,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require check_forward_cg
   check_meter_cg check_counter_cg check_width_cg check_read_cg check_copy_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
-Module YI16 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI16.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module YI16 := OSSVerify.Common.Reusable.YI16.
 Module ZTS := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.ZTraceSpec.
 Module PCF := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_forward_cg.
 Module PCR := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_ret_cg.

@@ -7,7 +7,7 @@
    post QF (fpostFbm is AFTER-FREE-ONLY, restated at wle' in PRH_Base.v's R FAMILIES block). crt_live_journal is
    `exists WS, ajournal_xwR .. (wle' SEGS RZ_cf) .. WS /\ wbudget [] kb WS` (the notation AJW below) and CRT_B_AT_X / _C
    / _L3 / _L0 conclude `YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf Wc (crt_cfg ..) QF`. Names, binders and Records are
-   unchanged. The contract note for the segment files is the internal file WLE-CONTRACT.md. *)
+   unchanged. The contract note for the segment files is the internal working note, not in this delivery. *)
 (* fuzz_preset: the IMAGE-GENERIC GLUE of the walk of check_round_trip
    (fuzz_preset.c new:772-781 with round_trip_rewrite new:715-769 INLINED) against the contract text
    tcheck_round_trip_specX (lib/A/PRH_FnCheck.v), on the harness-fix #102 pins.

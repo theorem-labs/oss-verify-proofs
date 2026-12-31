@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/answer_e.v, with its module paths, module names and numbers changed; 225 of its 274 lines of code are new or changed and 546 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: written after lib/A/Prog/check_words_chain_s1.v for fuzz_command.asan-ubsan:
    module paths, the 224-byte frame, B's spill slots at the realigned stack pointer, B's closed state at the take. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The walk of check_words_chain on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan),
    stage 1: from the entry to the take of the side-stack frame (0x890e0 .. 0x89158, 30 instructions).
 
@@ -39,13 +40,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtShadow RtString RtNumber RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs A.Rt.RtShadow B.Rt.RtString B.Rt.RtNumber B.Rt.RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaRun PaStep PaShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaStep A.Prog.PaShadow.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdAddr.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep CmdObj CmdRo.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaJournal CmdPaLib PaDenot PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaJournal B.Prog.CmdPaLib A.Prog.PaDenot A.Prog.PaSB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibF PaLibG PaLibH PaCall PaCallRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaWalk CmdSnText.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_words_chain_c check_words_chain_s0.

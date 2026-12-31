@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
 From Stdlib Require Import ZArith Lia Bool.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Malloc MI_Arith.
 Unset Lia Cache.
 Local Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma land_opp_odd a : Z.land (2 * a + 1) (- (2 * a + 1)) = 1.
 Proof.
   apply Z.bits_inj'. intros n Hn. rewrite Z.land_spec.

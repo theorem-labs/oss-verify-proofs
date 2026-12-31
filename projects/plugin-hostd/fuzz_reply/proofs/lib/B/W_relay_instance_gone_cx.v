@@ -14,7 +14,7 @@
      register image, 32(sp) = 0x7fffffff (the int32 bound of i + 1), 40(sp) = F's shadow, 48(sp) = "param_gesture"
      (.str.6, A_OBJ 18), 56(sp) = "%s %d " (.str.9, A_OBJ 17), 64(sp) = g_nsrc's register image, 72(sp) = the id
      (a0 at the entry), 80(sp) = i (written by TOP), 88(sp) = F + 32 (the prefix buffer).
-   - g_src is reloaded and checked at every use; 24 trap edges (TRAPS-ALL.md sha256 c90982171c9b; internal record): in TOP the entry pointer's
+   - g_src is reloaded and checked at every use; 24 trap edges (a working note, not in this delivery, sha256 c90982171c9b; internal record): in TOP the entry pointer's
      overflow / null-consistency / null / alignment checks (0x82e38-0x82e48, again 0x82e7c-0x82e80 and 0x82ec4-0x82ecc
      after drain and strlen); in KEY the held array's and held[n]'s (0x82f18-0x82f38, again after gesture_end
      0x82f7c-0x82f9c), nheld's int32 decrement (0x82fd4), the move's index and wrap checks (0x82ff4-0x83038, among them
@@ -128,7 +128,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -163,7 +163,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -594,7 +594,7 @@ Definition rig_all_stmt : Prop :=
 rig_pro_stmt -> rig_top_stmt -> rig_key_stmt -> rig_step_stmt -> rig_keys_stmt -> rig_outer_stmt -> rig_tail_stmt ->
 rig_spec_x B PST ARx MT RP MMAX RG CTX_AFREE A_rig_entryP.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>
    with the journal ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, rig_post_x / rig_spec_x -> a Theorem Labs lane's
    rig_post_xR / rig_spec_xR (W_contract_xR_relayB.v, R right after ARx), and every carrier or statement it names -> its
    R twin; every other token is the strict text's.  At R := wle each is its strict twin by conversion.  The Section's

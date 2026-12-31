@@ -1,18 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanCeil = our text + 's own edits to theories/Common/AsanCeil.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads Common/PlacementSearch.v in place of
+   AS/PlacementSearch.v, which is deleted; the two texts differ only in the deleted file's `Unset Lia Cache.` line;
+   lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(* AS/AsanCeil: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanCeil.v *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State StackLayout Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Syscall Uapi.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import Placement.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PlacementSearch.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PlacementSearch.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition alloc_ceiling : Z := 0x7fff7f800000.
 Lemma alloc_ceiling_val : alloc_ceiling = 0x7fff7f800000.
 Proof. reflexivity. Qed.

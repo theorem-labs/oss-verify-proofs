@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyWalkSigDrh.v (file sha256 0fdae9655fab) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 0 list indices re-picked, and 1 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Reply's Deallocate walk under the re-hide at image B, at the cf layer's round 3 part 3: an instance of CfF2a's record
+(* Reply's Deallocate walk under the re-hide at image B, at the cf layer's round 3 part 3: an instance of a Theorem Labs lane's record
    YGcfInstFreeSig.WalkSigDrh (lib/B) at the free top's instance, in the form image B's primed top
    YGcfInstFreeTopRh.adealloc_realizes_raw_cf_em_m_rh_cf takes it (lib/B/YGcfInstFreeTopRh.v:251-256, B row (c)):
    the lib/B mirror of lib/A/ReplyWalkSigDrh.v (AFREE_CF premise #12), with image B's module names.
@@ -17,14 +17,14 @@
    - wsr_null: MemnormDnullRh.dealloc_null_arm_em (MemnormDnull's, over DIfaceRh.DIface_rh);
    - wsr_common: MemnormDcommonRh.dealloc_common_em (MemnormDcommon's, over DIface_rh), its seed by DGfu.FH_c;
    - wsr_mid: MemnormDmidRh.dealloc_mid_em (MemnormDmid's, over DIface_rh);
-   - wsr_drn: MemnormDdrnRh.dealloc_drn_em_rh (the drain arm under the re-hide, over the drain DRNrh_preset := CfF2b's
+   - wsr_drn: MemnormDdrnRh.dealloc_drn_em_rh (the drain arm under the re-hide, over the drain DRNrh_preset := a Theorem Labs lane's
      YGcfInstDrainTopRh.ds_drain_rh_cf);
    - wsr_big_rh: DGbig.dealloc_big_em_rh;
    - wsr_rcs_rh: SEC_preset := a prior worker's YGcfInstFreeSecRhpreset.SEC_rh_preset.
    The arms' keep law of MP is DGmpcf.MP_keep_cf_preset_B; TfibSyms is YD2l.TfibB_syms; ErrnoApart's four rows are
    ErrnoApartreply's.  The arms' remaining premises at this instance are this file's Section hypotheses, each at the text
    its owner states: [EXT] [HIOK] [HQB] [HIZR] [HDS] [HDZF] [HCO] [HPFA] (YGcfInstFree.DIfaceExtRh and the open premises
-   of CfF2a's YGcfInstFree.diface_rh_cf, which gives the arms' interface DIfaceRh.DIface_rh .. MP: IF_preset), [ENQA]
+   of a Theorem Labs lane's YGcfInstFree.diface_rh_cf, which gives the arms' interface DIfaceRh.DIface_rh .. MP: IF_preset), [ENQA]
    (YGcfInstEnq.EnqArmsCf, from which with YGcfInstFreeMidE's enq_bridge_holds_cf / enq_qb_QB_cf YGcfInstEnq.enq_m_cf
    gives the arms' Enqueue at Put's call, MnEnq.de_enqueue_m_t .. MP: ENQm_preset), [EXTB] (YGcfInstFree.DIfaceExtRh at the big
    arm's recycle invariant, from which with SEC YGcfInstFreeBig.diface_big_rh_cf_at gives the big arm's DIfaceBig:
@@ -77,7 +77,7 @@ Local Notation L24 := YGcfBatch.L24MAX_cf.
 Local Notation QB := (YGcfInstDrainR.QB_cf kQuarantineMax).
 Variable DRq : astate -> list chunk -> list Z -> Prop.
 
-(* The arms' interface IF (DIfaceRh.DIface_rh .. MPcf) is CfF2a's YGcfInstFree.diface_rh_cf (IF_preset below), over the
+(* The arms' interface IF (DIfaceRh.DIface_rh .. MPcf) is a Theorem Labs lane's YGcfInstFree.diface_rh_cf (IF_preset below), over the
    primed callee record YGcfInstFree.DIfaceExtRh [EXT], the instance predicate's law [HIOK], the drain-entry bound's
    byte form [HQB] and the image rows reply has not proved yet [HIZR] [HDS] [HDZF] [HCO] [HPFA]; its other image premises
    are reply's closed rows. *)
@@ -171,7 +171,7 @@ exact (YGcfInstFreeBig.diface_big_rh_cf_at TfibB IOK Hp L24 QB HIOK (PresetImg_i
   PresetImg_errbapart.ERRB_APART_B HPFA (EXTB Hp) (SEC_preset Hp)).
 Qed.
 
-(* DIfaceRh.de_drain_m_rh_t, the drain under the re-hide (MemnormDdrnRh's DRNrh), by CfF2b's
+(* DIfaceRh.de_drain_m_rh_t, the drain under the re-hide (MemnormDdrnRh's DRNrh), by a Theorem Labs lane's
    YGcfInstDrainTopRh.ds_drain_rh_cf: its four lane-F2a fields at ARX (di_qview_t / di_qowned_t / di_stack_t / di_frame_t)
    are IF_reply's, ERRB_QAPART is PresetImg_errbqapart.ERRB_QAPART_B, REC_LE is YGcfInstDrainTopRh.rec_le_preset. *)
 Lemma DRNrh_preset : forall Hp, DIfaceRh.de_drain_m_rh_t TfibB (ARX_cf TfibB IOK Hp) (aowned TfibB) drain_body_cf L24 QB.

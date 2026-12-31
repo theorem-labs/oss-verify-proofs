@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset's external-symbol type asym, twin of proofs/cgif/cgif_file_fuzzer/lib/YI0w.v: one constructor per function a listing of preset's target code (LLVMFuzzerTestOneInput .. __wrap_getpid) can call or tail-call, measured on the asan and asan-ubsan images (h-verbs-1 scratch/readerleaf/mklisting.py asym); __wrap_X and __interceptor_trampoline_X are one address and have one constructor, AS___wrap_X. *)
+(* Theorem Labs, 2026-10: fuzz_preset's external-symbol type asym, twin of proofs/cgif/cgif_file_fuzzer/lib/YI0w.v: one constructor per function a listing of preset's target code (LLVMFuzzerTestOneInput .. __wrap_getpid) can call or tail-call, measured on the asan and asan-ubsan images (a Theorem Labs lane scratch/readerleaf/mklisting.py asym); __wrap_X and __interceptor_trampoline_X are one address and have one constructor, AS___wrap_X. *)
 From Stdlib Require Import ZArith.
 Inductive asym : Type :=
 | AS_LLVMFuzzerTestOneInput

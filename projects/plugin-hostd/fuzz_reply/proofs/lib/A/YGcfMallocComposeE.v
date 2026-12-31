@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Taken by path from a working branch, provisional. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib.Reusable to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: a host path in a comment replaced by a name (the ship's lint refuses host paths); nmaxw_cf_ok's first conjunct is `cf_malloc_max + 4 * 4096 <= 2 ^ 30` (was 2 ^ 29), in lockstep with AGio / AGioE / AGioM's HNW weakening (a working branch); reply's 1,072,709,632 <= 1,073,741,824 holds, preset's 2 ^ 28 + 2 ^ 27 + 16384 holds either way. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: a host path in a comment replaced by a name (the ship's lint refuses host paths); nmaxw_cf_ok's first conjunct is `cf_malloc_max + 4 * 4096 <= 2 ^ 30` (was 2 ^ 29), in lockstep with AGio / AGioE / AGioM's HNW weakening (a working branch); reply's 1,072,709,632 <= 1,073,741,824 holds, preset's 2 ^ 28 + 2 ^ 27 + 16384 holds either way. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset (a Theorem Labs lane): the named premises of the image-free malloc / free bridges
    (YGcfMallocCompose.v: amalloc_realizes_cf_of_parts :196, afree_realizes_cf_of_parts :369) taken from a Theorem Labs lane's

@@ -184,7 +184,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -219,7 +219,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not charge the fake frame's seat or its release, both a set_fs of the state (W8's ruling, KF-COUNT
+(* the meter does not charge the fake frame's seat or its release, both a set_fs of the state (W8's ruling, a Theorem Labs lane
    #4: the old text over an ablocks equation is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -649,7 +649,7 @@ Definition rig_all_stmt : Prop :=
 rig_pro_stmt -> rig_top_stmt -> rig_key_stmt -> rig_step_stmt -> rig_keys_stmt -> rig_outer_stmt -> rig_tail_stmt ->
 rig_spec_x B PST ARx MT RP MMAX RG CTX_AFREE A_rig_entryP.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): this Section's texts at a world relation R.  Each <name>_xR below is <name>
    with the journal ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, rig_post_x / rig_spec_x -> a Theorem Labs lane's
    rig_post_xR / rig_spec_xR (W_contract_xR_relay.v, R right after ARx), and every carrier or statement it names -> its
    R twin; every other token is the strict text's.  At R := wle each is its strict twin by conversion.  The Section's

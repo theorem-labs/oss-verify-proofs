@@ -17,6 +17,7 @@
    blocks, so it is in scn_FP's ablocks_fp O or is a block the walk made. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/sup_connect_s5.v, with its module paths and module names changed; 204 of its 244 lines of code are new or changed and 262 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_remove_all's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan), the step at
    the tail jump `j answer` (0x8b458, to answer at 0x8aa10): sra_tail proves sra_tail_stmt (sup_remove_all_s2.v).
    The walk has reached answer's entry (world Wt) with the journal J1 from sup_remove_all's entry, after record()
@@ -49,7 +50,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c hand_back_c.
@@ -91,7 +92,7 @@ Hypothesis TANSWER : forall fx0 : YK11.FPState, @tanswer_spec fx0 rc SK PI B MT.
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis MTL : ameter_laws MT.
-(* the image facts (a Theorem Labs lane's RULING-STMT.md §1 IMG, CmdRecBase's cmd_img_facts): cif_prog_img, and CmdRecRo's RRO,
+(* the image facts (a Theorem Labs lane's working note, not in this delivery, §1 IMG, CmdRecBase's cmd_img_facts): cif_prog_img, and CmdRecRo's RRO,
    RPG, cmd_ro_in_img and cmd_ro_ok_of_aro *)
 Hypothesis IMG : CmdRecBase.cmd_img_facts SEGS B.
 

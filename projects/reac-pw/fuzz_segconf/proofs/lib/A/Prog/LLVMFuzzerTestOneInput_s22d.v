@@ -43,8 +43,8 @@
    loop of the inlined m_split, 0x85a18 <- 0x85a78 (dis:827-855), the statement s22_p4_stmt of
    LLVMFuzzerTestOneInput_s22k.v.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s43.v (

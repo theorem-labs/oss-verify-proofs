@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require Import Malloc MI_Arith.
@@ -184,7 +186,7 @@ Proof.
   | K : (_ || _) = true |- _ => apply orb_true_iff in K
   end.
   assert (1 <= needed / 4096 <= 256) by (split; [apply Z.div_le_lower_bound; lia| apply Z.div_le_upper_bound; lia]).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; lia.
+  OSSVerify.Common.Lib.AndN.rsplit; try assumption; lia.
 Qed.
 
 Lemma nest_ok_sound sc cnt : nest_ok sc cnt = true ->
@@ -198,7 +200,7 @@ Proof.
   repeat match goal with
   | K : (_ <=? _) = true |- _ => apply Z.leb_le in K
   | K : (_ <? _) = true |- _ => apply Z.ltb_lt in K
-  end. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  end. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 
 Lemma round_up_pg_spec x : x <= round_up_pg x < x + 4096 /\ round_up_pg x mod 4096 = 0.

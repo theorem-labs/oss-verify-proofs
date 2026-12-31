@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (RomBase.sys_rob, node_ok's third conjunct, at the mmap (222) node). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -92,9 +94,9 @@ Proof.
   - intros [[(e & He & ->) | (e & He & ->)] | (Hb & ->)].
     + left. eexists _, _, _, _. split; [exists e; split; [exact He|reflexivity]|]. split; reflexivity.
     + right. right. eexists _, _, _, _. split; [exists e; split; [exact He|reflexivity]|].
-      split; [|reflexivity]. eexists _, _, _, _. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      split; [|reflexivity]. eexists _, _, _, _. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
     + right. left. eexists _, _, _, _. split; [exists tt; split; [exact Hb|reflexivity]|].
-      split; [|reflexivity]. eexists _, _, _, _. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      split; [|reflexivity]. eexists _, _, _, _. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -126,7 +128,7 @@ Definition fixed_na_shape (flags : word) : Prop :=
 
 (* [comment removed for export] *)
 Lemma fixed_rw_shape_plain : fixed_rw_shape (Z_to_bv 64 50).
-Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; vm_compute; reflexivity. Qed.
+Proof. OSSVerify.Common.Lib.AndN.rsplit; vm_compute; reflexivity. Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)

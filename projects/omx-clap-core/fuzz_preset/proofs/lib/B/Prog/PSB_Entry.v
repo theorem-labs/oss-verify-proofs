@@ -126,7 +126,7 @@ Section pse. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : 
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
-(* ---- the Section hypotheses of the brief (the internal file STRETCH-BRIEF.md), verbatim; the stretch makes no call ---- *)
+(* ---- the Section hypotheses of the brief (the internal working note, not in this delivery), verbatim; the stretch makes no call ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).

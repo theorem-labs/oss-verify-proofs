@@ -3,12 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: written for zlib/checksum_fuzzer on the frame of the cgif proof's library; 18 of its 48 lines of code, among them its imports, match lines of proofs/cgif/cgif_rgb_fuzzer/lib/YH05.v up to addresses and numbers, and the rest is new. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput signature and the CONFIG_RSEQ flag of the start state); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (** Symbolic initial memory for the fixed checksum_fuzzer plain image. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YK11 YP0m YP09 YP0l YP08 YP02.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YP0m YP09 YP0l YP08 YP02.
 From OSSVerify.reac_repacer.fuzz_lock.images Require Ubsan.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

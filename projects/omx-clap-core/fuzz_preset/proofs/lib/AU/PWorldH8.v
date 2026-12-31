@@ -4,7 +4,7 @@
 (* Theorem Labs, 2026-10: the image-B twin of fuzz_manifest's lib/A/FMworldH8.v
     and of W8-A's lib/A/PWorldH8.v, with the same lemma
    names and Section shape, over image B's core: Reusable/YD2i (generated), YD1g, YB01, YB12, YB1h, YB13.
-   First written by h-rw-pca-3 on the five-field W8-core head of the old pins (this file is blob 2feb3f83fd56).
+   First written by a Theorem Labs lane on the five-field W8-core head of the old pins (this file is blob 2feb3f83fd56).
    Ported here to the #102 asan-ubsan image B' (pinned sha256
    d663f82d7f488d30, base, whose YD2i.v is gen_ad2_ww.py's --w-h8
    emission): every image fact this file uses was re-measured on that head.  One changed in value: the image hull
@@ -18,7 +18,7 @@
    (:507), and this file proves it; W1's callers pass AU.PWorldH8.H1_H8 in by name (YD1d.v:232, YD1f.v:99, :275).
    Against the four-field form of this file (proved on s1b)
    two things differ: (1) the local Notation SINV applies YA02.SINV0 (YA02.v:89) to TSEGS as its first
-   argument (route R1, h-hpreset-7; YA02.SINV0 carries memnorm over the section variable segs, as
+   argument (route R1, a Theorem Labs lane; YA02.SINV0 carries memnorm over the section variable segs, as
    YD1g.v:279 and YD2i.v:165 do); (2) poke_no_world is fm's own form (FMworldH8.v:474-475), proved by `w_H8 W`.
    H1_H8 names only YD2i.H1 and YG0f.in_band_rw.
 
@@ -473,7 +473,7 @@ End f.
    what stops it.  So no world over TSEGS has Hpoke as its hidden set, and the field is not vacuous.  poke_no_world
    is fm's own form (FMworldH8.v:474-475), proved by `w_H8 W`.  It needs the field: on the four-field world of s1b
    it is false, because `mkW TSEGS Hpoke [] poke_H_off (Forall_nil _)` is a world with w_H = Hpoke
-   (built and checked there, h-rw-pca-3 2026-10-29).  The four-field record of the argument form, which takes the H8
+   (built and checked there, a Theorem Labs lane 2026-10-29).  The four-field record of the argument form, which takes the H8
    property of W as a premise, is. *)
 Definition POKE : Z := kHighShadowBeg + 1.
 Definition Hpoke : word -> bool := fun a => Z.eqb (bv_unsigned a) POKE.

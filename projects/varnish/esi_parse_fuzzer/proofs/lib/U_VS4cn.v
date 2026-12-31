@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -23,7 +25,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -51,7 +53,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.zstep ::= OSSV
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -65,11 +67,11 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stor0fe.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Stor0fe.sb_mem_after_store.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 
 Definition VSB_new_auto_entry := 0x19310.
@@ -203,7 +205,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       call memset_spec_z.
       1:{ exact NB1. } 1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ assumption. }
       rename POST into ZB. change (0 mod 256) with 0 in ZB. change (Z.to_nat 40) with 40%nat in ZB.
-      apply (rw_cells_recast rsegs _ r _ vsb_zero_cells) in ZB; [| cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity | exact vsb_zero_cells_bytes].
+      apply (rw_cells_recast rsegs _ r _ vsb_zero_cells) in ZB; [| cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity | exact vsb_zero_cells_bytes].
       unfold vsb_zero_cells in ZB.
       (* [comment removed for export] *)
       zstep. zstep. if_cases KT; zify_cond KT. { exfalso. rewrite (land7_of_mod8 r) in KT by lia. klia KT. } clear KT.

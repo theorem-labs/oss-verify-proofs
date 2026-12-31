@@ -292,7 +292,7 @@ Qed.
 Lemma rn_LS_room : 2 + ATABLE + 8192 + APARTIAL + 2 ^ 33 <= LIVE_MAX.
 Proof. unfold ATABLE, APARTIAL, LIVE_MAX. lia. Qed.
 
-(* ================================================================== KF-COUNT (gone_base): gn_cst's bound
+(* ================================================================== a Theorem Labs lane (gone_base): gn_cst's bound
    cst <= r + q at this state needs relay_instance_gone's meter cost r to be non-negative.  A trace whose requests all
    have a non-negative size costs at least 0 at a lawful meter (mo_malloc_nonneg / mo_free_nonneg, Reusable/YC5d.v
    :32 / :34), and relay_instance_gone's trace at this state is such a trace. *)

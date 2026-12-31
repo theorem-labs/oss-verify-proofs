@@ -44,8 +44,8 @@
    i: 0x858f4 .. 0x85ac0 with the continue join 0x859c4 .. 0x859f8 (141 instructions, checks 30-35, one call of
    the strrchr wrapper, one checked memcpy, two inner loops without calls). Lane 22 of the harness walk.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s47.v:

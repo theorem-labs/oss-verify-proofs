@@ -8,7 +8,7 @@
 (* Four runtime contracts of fuzz_decode image B's close (rule 24: no function proved; each lemma is an instance of a
    contract of the relocated image-B core, a working branch). The contracts of record are
    the rows '__wrap_memcpy trampoline + ___interceptor_memcpy', '__asan_memcpy / __asan_memset' and 'bcmp / memcmp
-   interceptor contracts' of SHARED-WALKS.md (cgif's released core, relocated).
+   interceptor contracts' of a working note, not in this delivery (cgif's released core, relocated).
 
    Each lemma's statement is the text of the lib/B/DecodeBClose.v Section hypothesis of the same name
    (a working branch, :225-235), with the Section's two names bound as the

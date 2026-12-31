@@ -33,7 +33,7 @@
    pal_lit RESTATED 2026-10-29 (owner 16:50Z): the literal step asks only for the ONE byte it reads (arodata_okP's
    form); the old 8-byte not-owned-static claim is refuted at the instance (S6PalLitRefute.v pal_lit_unsat_A).
    Rule 24: no donor (proof-index pj_string 2026-10-29: released hits are the plain / UBSan images only; the B
-   lane cold/h-rw-man-5-b-pjstring is image B's walk; its image-free lemmas are shared through PjStringCommon.v).
+   lane working branch is image B's walk; its image-free lemmas are shared through PjStringCommon.v).
    Numerals: 32 (LENGTH: pj_string's frame), 56 / 16 / 24 / 8 / 4 (LENGTH: the node, str field, words), 4 (WORD: the
    tag of PjTree.JStr), 52 / 96 (DERIVED: return slots, listing offsets from AF_ps), 2 ^ 44 / 2 ^ 46 / 2 ^ 47
    (DERIVED: shadow and stack bounds); atom indices (DERIVED: the engine's numbering). No address literal: addresses

@@ -32,7 +32,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyRINV_gone.v; 198 of its 316 lines of code are new or changed and 2805 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The gone rules lib/A/W_LLVMFuzzerTestOneInput_gone_base.v GN_RI_step / GN_RI_end (W8's text with REQ1-REQ5,
-   a working branch, at a Theorem Labs lane's KF-COUNT text: the meter cost
+   a working branch, at a Theorem Labs lane's text: the meter cost
    cst bounded by gn_runc / gn_cst, check_no_loss's post at its own cost), and B1c's LS / meter halves of them proved
    at their exact premise lists.  proves no function (kind: invariant lemma).
    - G8.GN_RI_*_ri / _ls / _room / _meter: B1c's split of each rule into its RINV part and its LS / meter part, each
@@ -40,7 +40,7 @@
      from its parts.  Module G8 holds only these (a Theorem Labs lane's ReplyRINV_gone.v names G8.GN_RI_step_ri /
      G8.GN_RI_end_ri).
    - gx8_*: the LS parts at LS := fr_LS3 B, fr_LS3c B and tx8_LSx OM := fr_LS3c B /\ fr_OUT OM /\ fr_ENT B,
-     RINV := fr_RINV, MT a Variable (KF-COUNT; implicit, read off the rules' mo_le premise, which no proof reads),
+     RINV := fr_RINV, MT a Variable (a Theorem Labs lane; implicit, read off the rules' mo_le premise, which no proof reads),
      MMAX := CfParamsReply.fr_MMAX; REQ5 is derived inside (gxh_req5).  GN_RI_step's two meter conjuncts are
      ReplyLSI.v's (from its fr_SEC), not this file's.
    - gx8_GN_RI_end_*: the whole end rule from its RINV part. *)
@@ -105,7 +105,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 (* gone_base.v:499 *)
 Variable MMAX : Z.
 (* ---- B1c's split of the two rules into their RINV part and their LS / meter part (NOT W8's texts): each has the
-   premise list of gone_base's rule, verbatim (at a Theorem Labs lane's KF-COUNT text: the binder q, gn_runc and
+   premise list of gone_base's rule, verbatim (at a Theorem Labs lane's text: the binder q, gn_runc and
    gn_cst; check_no_loss's post at its own cost); the split lemmas below give the rule from its parts ---- *)
 Definition GN_RI_step_ri : Prop :=
   forall cx t m ly S hs qs c2 O2 cap2 out2 m1 mc A i k h (lyx : alayout) (Sx : astate) cst q,

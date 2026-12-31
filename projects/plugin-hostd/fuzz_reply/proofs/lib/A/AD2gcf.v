@@ -34,7 +34,7 @@ Context {ci : YGcfNames.CfImg} {cp : YGcfNames.CfParams}.
 Section d.
 Variable B : asyms.
 Variable NP : astate -> Prop.
-(* KF-COUNT #7: the run count (A/AD1vcf.v NS), passed from the header to post_P and to the short / overrun leaves
+(* A Theorem Labs lane #7: the run count (A/AD1vcf.v NS), passed from the header to post_P and to the short / overrun leaves
    unchanged (no allocator call) *)
 Variable NS : astate -> Z.
 Hypothesis HB : TfibSyms B.

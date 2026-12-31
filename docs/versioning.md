@@ -33,9 +33,11 @@ candidate never become Latest. When GitHub publishes a release, it notifies
 people who watch releases. During a platform release, the workflow retires a
 held proof that fails its new checks. The changelog lists each proof it retires.
 
-Tags and their assets are never moved. A release can be withdrawn, which
-deletes its GitHub release and its tag. Release 2026.10.2 is withdrawn, as the
-changelog section of 2026.11.0 says.
+Tags and their assets are never moved, and a release's tag is never deleted:
+the repository's tag rulesets let no one move or delete a tag `v*`, so a
+release can no longer be withdrawn by deleting its tag. Release 2026.10.2 was
+withdrawn before then, as the changelog section of 2026.11.0 says: its GitHub
+release and its tag were deleted.
 
 A statement's identifier `project/harness/statement` is never reused. Its
 **fingerprint** is a SHA-256 over what fixes its meaning, and nothing else: the

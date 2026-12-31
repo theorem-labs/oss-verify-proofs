@@ -5,17 +5,24 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0q.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in YL0l and YL0q; the Ubsan image import in the U twin; the image import of YL0q; MD0, MD_file and MD_dir over the entry draw; the open path's two symbolic runs as lemmas, so they are not recomputed inline); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 4 other modules in place of removed files with the same code; Reusable.YK0h and 19 other modules in place of removed files that only loaded them; other line numbers in 3 comments. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.libdiginet.fuzz_transport.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP08.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0k YL0p.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN03.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL07 YL01 YL08 YL0d YL0k YL0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -39,7 +46,7 @@ Definition ss_o3 : sstate := Eval vm_compute in
 Lemma grun_m1 : sym_run_toN src0segs src0tbl FUEL src0_A_malloc ss_o3 = (ss_m1, RS_running).
 Proof. vm_compute. reflexivity. Qed.
 
-(* `sym_run_with` (YP03:695) and `sym_run_to_with` (YP04:258) with the run equation taken as a
+(* `sym_run_with` (YP03:699) and `sym_run_to_with` (YP04:261) with the run equation taken as a
    GIVEN opaque lemma and the result as a NAMED constant, instead of being recomputed and
    inlined at every use.  Everything else is theirs, unchanged. *)
 Ltac sym_run_ecall_eq tblok HS ss0 ssz Hrun :=
@@ -80,14 +87,14 @@ Hypothesis Hfits : entry_stack_fits sp [a0; path] (in_envp inp).
 Hypothesis HCO : cannot_open_hyp.
 Hypothesis Hcr : in_channel_reader inp = true.
 Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
-(* G1StartupChain: at this revision `read_cstr_of_rdn` (YK0p.v:304) and
-   `read_cstr_toolong_of_rdn` (YK0p.v:340) carry a THIRD premise, the user-address-space bound
+(* G1StartupChain: at this revision `read_cstr_of_rdn` (YK0p.v:308) and
+   `read_cstr_toolong_of_rdn` (YK0p.v:343) carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
-   (YK0i.v:88-94 records the same repair for vfs_write's access_ok).  Every call below needs it
-   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:696)
-   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:775) and
-   `layout_facts` (YP08.v:750) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
+   (YK0i.v:90-97 records the same repair for vfs_write's access_ok).  Every call below needs it
+   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:698)
+   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:777) and
+   `layout_facts` (YP08.v:752) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
    arithmetic on two numerals.  No premise is added to any statement: all five hypotheses used
    are the section's own. *)
 Lemma argv1_room :
@@ -133,7 +140,7 @@ change (E0 _ _ _ _ _ _ _ _) with (E_main sp inp tid rnd) in H2. rewrite ?Hargv i
 (* G1StartupChain: the old `vm_compute; reflexivity` on this side condition normalises
    `sv_denot (E_main sp inp tid rnd) (SOff 3 0)` -- and since 08b1429 `E_main` is built from the
    whole ProcInput, so that is a vm_compute over an OPEN term and it is where this file's 8 GiB
-   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
+   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:225-229 is the
    ported idiom for the same branch on the other arm: name argc with `ew3`, then the only
    computation left is on closed words. *)
 apply (st_ok_add_cond src0segs _ _ _ BC_EQ (SOff 3 0) (SLit 2)) in HS; [ | ].

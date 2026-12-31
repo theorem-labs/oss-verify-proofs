@@ -10,7 +10,7 @@
    once, by YG00.v's depot_put); free_cf's is new here, through cgif's free-path functions (enqueue, the drain, the
    recycling loops), none of which touches st_depot. malloc_post_cf (YG07cf.v) and free_post_ycf (YG03cf.v) are not
    changed.
-   Use (a Theorem Labs lane's driver, the loop entry of the wild count, a Theorem Labs lane's internal file WILD-COUNT.md 3.3 item 6): a driver whose
+   Use (a Theorem Labs lane's driver, the loop entry of the wild count, a Theorem Labs lane's internal working note, not in this delivery, 3.3 item 6): a driver whose
    allocator calls all carry FIXED traces keeps a depot of fixed traces, so the wild part stays empty up to its first
    entry call.
    Written in the driver lane on a Theorem Labs lane's request (00:5xZ), engine-shaped, for the engine owner to adopt.

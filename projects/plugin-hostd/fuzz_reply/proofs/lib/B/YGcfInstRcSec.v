@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstRcSec.v (round-3 cf layer, field round 3; reply-rccf; file sha256 b249de0dd331) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstRcSec.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's munmap (errno arm, cut, allocation mark)). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b (second hand of the lane): the SECONDARY arm of
    __asan::QuarantineCallback::Recycle's read fields over the drain's cut relation, the cf twin of
    YFf4.rs_fin_ARm (YFf4.v:1080).
@@ -11,7 +12,7 @@
    Lane B1's slice H4 states the secondary fields (proofs/cgif/cgif_file_fuzzer/lib/
    DMrcSecReads.v: rc_sec_cut_t, rc_sec_mapr_t, rc_sec_step_t) over `world tfibsegs` and over its own machine
    predicates (DMrcSecGv.at_RET / WIN3, DMrcSecMun.LINKD / WPRE, DMrcSecFc.sec_cut, the literal TFIB_TSD), so that
-   text cannot be stated at the cf instance, which is generic in ImgBase.AImg.  CfF2b (2026-10-30 02:4xZ) approved
+   text cannot be stated at the cf instance, which is generic in ImgBase.AImg.  A Theorem Labs lane (2026-10-30 02:4xZ) approved
    the F12 shape instead, which is what this file proves: the window and the memory premise are stated HERE, in the
    image-free form, and H4 writes the one bridge from at_RET / LINKD to these premises, as F12's walk does for
    CacheDealloc.
@@ -52,7 +53,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfTok YG03cf YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstDrainR YGcfInstDrainRL.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFeu YFf3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YK0v YK0g YA06 YG0h YG0j YFfn YGcfXsMapped YGcfLazyMaps.
@@ -1242,7 +1243,7 @@ destruct (find_chunk_at B ly l1 g) as [y|] eqn:F1.
       destruct fa_poison' as (FP1 & FP2 & EF & EF2). rewrite EF. rewrite EF2 in R'. rewrite in_rangesb_remove by lia. rewrite R'. exact HS'.
 Qed.
 
-(* The weak shadow (CfF2b): a pending chunk other than the dead one is still pending at rsX2; the dead
+(* The weak shadow (a Theorem Labs lane): a pending chunk other than the dead one is still pending at rsX2; the dead
    chunk's user granules lie in its map, which ashadow_X2 excludes. *)
 Lemma shadow' : shadow_ok_weak_cf B ly Hp rd' rsX2.
 Proof.

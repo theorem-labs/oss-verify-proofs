@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Ported from: a working branch proofs/omx-clap-core/fuzz_state/lib/A/FSbz_bridge.v.
    Changes (R1Str, 2026-10-29): module path fuzz_state -> fuzz_reply; no address numerals; renamed from FSbz_bridge.v. *)
-(* Port-from: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v (port-fm's RtScan).
+(* Port-from: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v (a Theorem Labs lane's RtScan).
    Changes for fuzz_state (a Theorem Labs lane, 2026-10-28): module path fuzz_manifest -> fuzz_state; imports FRbz_str for FMbz_str. *)
 (* The generic half of the bridge between a body walk written over the machine state alone
    (lib/A/Bz: `evt asegs Q ms`, that is "some step chain from ms reaches a state in Q") and the

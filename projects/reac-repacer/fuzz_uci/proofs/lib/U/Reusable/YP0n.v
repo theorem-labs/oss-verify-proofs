@@ -3,7 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the mmap decline at LPS 727298f3; the channel-reader fact; the vDSO pair's reservations; the run's segment list with the vDSO pair and the ROM robustness (sys_rob); brk's budget over the page-rounded growth; the model's Linux placement test; the MAP_FIXED overflow answer). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 12 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,11 +13,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM00.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable.R Require Import Place Cfg.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import RomBase RomWritev.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK02 YK15
+  YM00 RomBase RomWritev.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.Z Require Import Placement.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.R Require Import Place Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 (* Not imported: its page_round_up_Z_aligned would shadow the one this file uses. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.

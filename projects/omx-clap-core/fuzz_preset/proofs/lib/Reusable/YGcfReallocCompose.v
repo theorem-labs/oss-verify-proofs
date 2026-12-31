@@ -1,12 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: batch_room_cf added to rpreD_free_cf (YGcfMallocCompose.v) and supplied here at RDF2, the old-block free's premise, from ARX_br; the acall_prefix_cf comment updated (the conjunct is on this base). *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: batch_room_cf added to rpreD_free_cf (YGcfMallocCompose.v) and supplied here at RDF2, the old-block free's premise, from ARX_br; the acall_prefix_cf comment updated (the conjunct is on this base). *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfReallocCompose.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfReallocCompose.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/YGcfReallocCompose.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), row A4 of the internal file FREE-PIECES-102.md: the
+(* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), row A4 of the internal working note, not in this delivery: the
    IMAGE-FREE realloc bridge, both bridges proved. From a Theorem Labs lane's frame-generic Allocate / Deallocate contracts (AllocG.v,
    DeallocG.v, with the errno twins of ErrnoGcf.v as YGcfMallocComposeE.v takes them), the realloc interceptor's walk as
    a Record, and a Theorem Labs lane's realloc composition (RGtop.v, c5: rg_realloc_all :378, rg_realloc_null :513; its model
@@ -450,7 +450,7 @@ Definition ARX_qmh (ARX : ARXh_t segs) : Prop :=
 forall Hp inst ly S W mem md, ARX Hp inst ly S W mem md -> cf_hull_ok S -> qmeter_cf S.
 
 (* The stack room at the interceptor's entry: the engine's acall_pre_cf conjunct ly_bot ly + ACALL_PREFIX < spZ regs,
-   ACALL_PREFIX := 4096 (a Theorem Labs lane, the internal file ACALL-PREFIX.md; a Theorem Labs lane 2026-10-29 16:00Z). It is on this base (YG0dcf.v:61,),
+   ACALL_PREFIX := 4096 (a Theorem Labs lane, the internal working note, not in this delivery; a Theorem Labs lane 2026-10-29 16:00Z). It is on this base (YG0dcf.v:61,),
    so acall_prefix_cf is the projection of acall_pre_cf's conjunct (lane R's
    YGcfInstRealloc.acall_prefix_cf_ok). *)
 Definition acall_prefix_cf : Prop :=

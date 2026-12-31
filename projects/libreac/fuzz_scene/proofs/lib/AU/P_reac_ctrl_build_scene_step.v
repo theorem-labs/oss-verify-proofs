@@ -11,7 +11,7 @@
    LLVMFuzzerTestOneInput, 0x82de0 and 0x82ed0, pass a slot of the frame from the class-8 frame
    allocator), so the contract takes the caller's journal and returns it extended, in the shape of the
    core's intrinsic lemma aj_intrin_at (Reusable/YCbq.v): a write into a frame of the journal's `own`
-   is awr_byte's own-frame case (BLK-FRAME.md (sha256 59cb1284237b; internal record)).
+   is awr_byte's own-frame case (a working note, not in this delivery (sha256 59cb1284237b; internal record)).
 
    What the code does (accepting path): the fill __asan_memset(blk, 0, 34); blk[0] = 0xcd and
    blk[1] = 0xea; then FIRST (step 0), MIDDLE (1..341) or LAST (342) stores the non-zero header bytes

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: ex_ws of fuzz_preset's image B' (#102 pin d663f82d7f488d30; lib/B/Prog/ex_ws_x.v's
-   ex_ws_holds_x) at preset's allocator instance: h-mani-a8's ARcf and the generic rules' instance ARcf /\ xs_placed_cf
+   ex_ws_holds_x) at preset's allocator instance: a Theorem Labs lane's ARcf and the generic rules' instance ARcf /\ xs_placed_cf
    (YGcallcf.v 6d2b13c24437, engine set of record on YCbqG
    c3b5d0111037). AR_laws_x (head length cf_head) from AR_laws_ok_cf (YG0lawscf.v) through YGcallcf's AR_laws_x_cf /
    AR_laws_x_xs. K0's text tex_ws_specX is the #102 kit's (PRH_FnEx

@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 815 of its 870 lines of code are new or changed and 398 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT, the segment's two end pieces.
-   e: 0x860f4-0x8610c and the three short-line tests (MF-CUTS-A.md section 4). a7 = the next line's address
+   e: 0x860f4-0x8610c and the three short-line tests (a working note, not in this delivery, section 4). a7 = the next line's address
    (s7, or s4 + 1 when strchr found a '\n'), a0 = s7 - s11 = the line's length L, s6 = line + 1; `bge a1,a0`
    with a1 = 511 sends a line of 512 bytes or more to MF_LONG; else `bgeu s11,s7` twice (the comment scan and
    the strip are both empty when L = 0) reaches FR_ST with i0 = j0 = 0, and a line with L > 0 reaches the

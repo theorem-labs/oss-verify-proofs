@@ -11,7 +11,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YC80x.v, with its module paths changed; 70 of its 197 lines of code are new or changed and 586 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-31 (a Theorem Labs lane, route R; a Theorem Labs lane's relay_add row): the G twins of YCbqG.v's SRr_chain_AJxR and
-   YC80x.v's token runs: the same runs with the step relation SRrG segs R and the journal at R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, 3),
+   YC80x.v's token runs: the same runs with the step relation SRrG segs R and the journal at R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, 3),
    for walks whose continuation crosses a re-hide.  Reply-own: YC80x.v and YCbqG.v are carried and stay unchanged.  Each
    proof is its strict twin's with SRrG_msteps_r (SRr_msteps at SRrG, W_journal_x's SRrG_msteps_x in a Reusable home: the
    proof never reads the relation) and YCbqG.v's ajournal_x_execR.  At R := wle each is its strict twin by conversion.

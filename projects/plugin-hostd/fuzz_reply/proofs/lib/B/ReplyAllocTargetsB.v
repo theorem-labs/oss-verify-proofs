@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyAllocTargetsB.v, with its module paths and module names changed; 35 of its 50 lines of code are new or changed and 7 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane W, ReallocPrimary.CfW; a Theorem Labs lane realloc_primary at plugin-hostd/fuzz_reply, image B;
-   restated every-fx by ReallocPrimary.RealSegA, WIP; owner a Theorem Labs lane with lib/B/ReplyBTop.v, a Theorem Labs lane's
+(* Theorem Labs, 2026-10-30 (lane W, a Theorem Labs lane; a Theorem Labs lane realloc_primary at plugin-hostd/fuzz_reply, image B;
+   restated every-fx by a Theorem Labs lane, WIP; owner a Theorem Labs lane with lib/B/ReplyBTop.v, a Theorem Labs lane's
    ruling 2026-10-30 21:24Z).  No licence lines: its A twin lib/A/ReplyAllocTargets.v has none (adding-a-proof.md req 7).
    rule 24: no function proved (kind: interface; the TARGET statements of reply B's allocator theorems).
 

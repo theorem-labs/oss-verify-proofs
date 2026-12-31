@@ -9,12 +9,12 @@ releases fail on the AddressSanitizer builds.
 
 ## A whole program
 
-A whole program is a unit with no fuzz driver: a program of its own, such as
-the model gateway's binary ([facts.md](facts.md#a-whole-program)). It has one
-build, `plain`, whose file is the program's own name. `./oft fetch <project>`
-puts it in `projects/<project>/bin/<harness>/<file>` and checks its SHA-256,
-as it does for every binary. Run it as the program itself, with the arguments
-that it takes, under the same qemu-user:
+A whole program is a unit with no fuzz driver: a program of its own
+([facts.md](facts.md#a-whole-program)). It has one build, `plain`, whose file
+is the program's own name. `./oft fetch <project>` puts it in
+`projects/<project>/bin/<harness>/<file>` and checks its SHA-256, as it does
+for every binary. Run it as the program itself, with the arguments that it
+takes, under the same qemu-user:
 
     qemu-riscv64 projects/<project>/bin/<harness>/<file> [<argument>...]
 

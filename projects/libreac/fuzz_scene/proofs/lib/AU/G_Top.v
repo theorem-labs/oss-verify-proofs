@@ -40,8 +40,8 @@
      listing's or pinned Definitions (PI_scene: pa_segs, pa_relro_lo / pa_relro_hi, pa_sigma SS_*; A_LLVMF,
      RA_LLVMF, A_EMPTY, the sink's cells); the three driver format strings are scene's asan-ubsan .rodata 0x1d69c
      "cli: cannot open ", 0x1d6b1 "cli: read error on ", 0x157fc "usage: "
-     (SCENE-TABLES.md (sha256 47d0f838a659; internal record), lines 16-18); the sink head is asan_ubsan_sink_head (musl's
-     ofl_head, SCENE-TABLES.md:351). B, TF, HS, the program contract's budgets EV_LIB / LIVE_LIB / LLVMF_STK
+     (a working note, not in this delivery (sha256 47d0f838a659; internal record), lines 16-18); the sink head is asan_ubsan_sink_head (musl's
+     ofl_head, a working note, not in this delivery). B, TF, HS, the program contract's budgets EV_LIB / LIVE_LIB / LLVMF_STK
      stay Variables. *)
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -116,7 +116,7 @@ Proof. intros sp (H1 & H2 & _). split; [exact H1 | exact H2]. Qed.
 (* A/ACfi.v:56 XL0. *)
 Definition g_XL0 : Z -> Z := fun _ => 0.
 (* The sink head of the asan-ubsan image: musl's ofl_head, 0x5f7190 in fuzz_scene.asan-ubsan (the unstripped twin's
-   .symtab, SCENE-TABLES.md (sha256 47d0f838a659; internal record), line 351). The donor's is YE2k.v:44
+   .symtab, a working note, not in this delivery (sha256 47d0f838a659; internal record), line 351). The donor's is YE2k.v:44
    tfib_sink_head. *)
 Definition asan_ubsan_sink_head : OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable.YI16.sink_head :=
   {| OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable.YI16.sk_ofl_head := 0x5f7190 |}.
@@ -329,7 +329,7 @@ Hypothesis W_reac_ctrl_checksum_verify : forall (rc : YM05.RunCeil) (fx : YK11.F
 (* reac_ctrl_parse 0x84028: kind_of_link1; __asan_memset, __asan_memcpy x2, __wrap_bcmp; class-1 fake frame. Its
    asan-ubsan contract is AU/Prog/P_reac_ctrl_parse.v tctrl_parse_spec (a Theorem Labs lane's text); the premises are the
    measured calls. *)
-(* R3 (a Theorem Labs lane's GLUE-REVIEW.md), from before the walk's premises were stated: the hypothesis takes EVERY law the glue
+(* R3 (a Theorem Labs lane's working note, not in this delivery), from before the walk's premises were stated: the hypothesis takes EVERY law the glue
    holds as well as the measured calls, so that the owner's walk implies it; G_Close.v:419-423 discharges it with that walk (AU/Prog/CtrlParse.v:89 pb_ctrl_parse). *)
 Hypothesis W_reac_ctrl_parse : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   AR_laws SEGS B -> model_laws (as_universe B) ->

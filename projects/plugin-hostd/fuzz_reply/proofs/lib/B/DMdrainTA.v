@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainTA.v (Quarantine::Drain walk set; file sha256 cddc145d0869) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainTA.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): the TRANSFERRED quarantine's cells at a drain cut - the second
    clause of DMiface.dmem_q (DMiface.v:122) at DMdrainM.sxf X, where the thread cache is empty and the global
    cache is the two lists joined.  Both the return arm (YFgj.at_RETD) and the no-merge arm (YFgj.at_L0) leave
@@ -26,8 +27,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFey YFgj YFhf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DMwalkIF DMdrainK DMdrainM DMdrainP DMdrainQ DMdrainT3 DMdrainT4 DMdrainT7 DMdrainT8.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DMwalkIF B.DMdrainK B.DMdrainM B.DMdrainP B.DMdrainQ B.DMdrainT3 B.DMdrainT4 B.DMdrainT7 B.DMdrainT8.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.

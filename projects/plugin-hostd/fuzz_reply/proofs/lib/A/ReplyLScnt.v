@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_LLVMFuzzerTestOneInput_gone_base_x.v, with its module paths and module names changed; 432 of its 501 lines of code are new or changed and 589 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* The count rows LS_cnt of LS v3, one per arm (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), the ROOM round), at the instance
+(* The count rows LS_cnt of LS v3, one per arm (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), the ROOM round), at the instance
    LSx := fr_LS3cp B (ReplyLS3p.v) and RINV := fr_RINV, for a Theorem Labs lane's FREE-PIECES row B1c.
    proves no function (kind: invariant lemma).  Arm files and line numbers: a working branch;
    the callees' count premises: the ROOM round audit, lib/A/W_contract_x.v and lib/A/W_op_add.v.

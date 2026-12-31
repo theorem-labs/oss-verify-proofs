@@ -1,13 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: batch_room_cf added to rpreD_free_cf and to its realloc old-block free twin (YGcfReallocCompose.v RDF2); nmax_cf_ok's comment updated (c5's walk covers n < SEC_NMAX). *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: batch_room_cf added to rpreD_free_cf and to its realloc old-block free twin (YGcfReallocCompose.v RDF2); nmax_cf_ok's comment updated (c5's walk covers n < SEC_NMAX). *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfMallocCompose.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfMallocCompose.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/YGcfMallocCompose.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcfMallocCompose.v, with its module paths and module names changed; 104 of its 152 lines of code are new or changed and 342 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; a Theorem Labs lane).
    rule 24: no function proved here (a restatement: the walk of ___interceptor_malloc's body is the relocated
    lib/B/WrapMallocABodyM1.v (call field) and lib/B/WrapMallocABodyRet.v (return field), composed as
    omx-clap-core/fuzz_preset's lib/A/WrapMallocABodyTop.v (sha256 10c632c6a817; internal record) composes them; this

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -36,7 +38,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -214,7 +216,7 @@ End APopCap.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -612,8 +614,8 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     intros u li Hl. destruct (wfV A WF0) as (V1 & _). (first [ pose proof ((V1 u li Hl)) as dR_28; dand3 dR_28 as N U C | pose proof (V1 u li Hl) as (N & U & C) ]). cbv zeta in C. unfold known.
     destruct (li_chunk li) as [[c' k']|[mb n0']].
-    - (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range (li_n li) ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; assumption.
-    - (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact Hin| exact N2].
+    - (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range (li_n li) ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Common.Lib.AndN.rsplit; try lia; assumption.
+    - (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Common.Lib.AndN.rsplit; [exact Hin| exact N2].
   Qed.
 
   Lemma qentry_wf : forall e, In e (q_entries (a_qthread A ++ a_qglobal A)) -> wf_qentry_ (a_reg A) (a_sec A) e.
@@ -628,8 +630,8 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     intros e He. destruct (qentry_wf e He) as (N & C). unfold known. destruct e as [ch n1]. cbn [qe_chunk qe_n] in *.
     destruct ch as [[c' k']|[mb n0']].
-    - (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range n1 ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; assumption.
-    - (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact Hin| exact N2].
+    - (first [ dand3 C as N2 Hc Hk | destruct C as (N2 & Hc & Hk) ]). pose proof (class_of_range n1 ltac:(lia)). rewrite <- Hc in *. unfold carved_count. OSSVerify.Common.Lib.AndN.rsplit; try lia; assumption.
+    - (first [ dand3 C as N2 -> Hin | destruct C as (N2 & -> & Hin) ]). OSSVerify.Common.Lib.AndN.rsplit; [exact Hin| exact N2].
   Qed.
 
   (* [comment removed for export] *)
@@ -1135,7 +1137,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     assert (DQ : (rg_mapped_user (a_reg A c') - rg_allocated_user (a_reg A c')) / 8 = rg_mapped_user (a_reg A c') / 8 - rg_allocated_user (a_reg A c') / 8).
     { pose proof (Z_div_exact_full_2 _ 8 ltac:(lia) R10). pose proof (Z_div_exact_full_2 _ 8 ltac:(lia) R11). symmetry. apply (Z.div_unique_exact _ _ _); lia. }
     pose proof (sh_mono (region_beg sb c' + rg_mapped_user (a_reg A c')) (region_beg sb c' + kFreeArrayOffset) ltac:(lia)) as M4.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia.
     - intros z Hz. unfold heap_shadow, heap_shadow_. left. exists c'. split; [exact Hc|]. cbv zeta. change (p_sb (a_pl A)) with sb. lia.
     - intros z Hz. unfold heap_shadow, heap_shadow_. right. left. exists c'. split; [exact Hc|]. cbv zeta. change (p_sb (a_pl A)) with sb. lia.
     - intros k Hk. (first [ pose proof ((carved_chunk_bounds A c' k WF0 Hc Hk)) as dR_96; dand4 dR_96 as B1 B2 B3 _ | pose proof (carved_chunk_bounds A c' k WF0 Hc Hk) as (B1 & B2 & B3 & _) ]). cbv zeta in *. change (a_sb A) with sb in *.

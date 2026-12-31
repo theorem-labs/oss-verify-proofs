@@ -12,7 +12,7 @@
      harness-block clause (HB, cut.v:193) included; the post's HB (cut.v:207) passes to the driver's post;
    - fr_drv_of_cf_xR: the contract bridge (any meter, any world relation R: cut_x's fr_lib_contract_cf_xR to the
      driver's fr_lib_contract_drvR; fr_drv_of_cf_x is its twin at wle), and reply_tfib_of_top_x_sec: TFIB_T from W8's
-     contract at route R's relation wle' tfibsegs RZ_cf (the library run can free), at KF-COUNT's meter
+     contract at route R's relation wle' tfibsegs RZ_cf (the library run can free), at a Theorem Labs lane's meter
      ReplyKfMeter.MT_sec nsec KMAX (both per-call budgets one constant XN) and the driver's parameters
      (ACfn_cf.v's fr_live_pre / fr_live_post / fr_surv / fr_FP, LIBROOM_fr, NP := room_live_cf), the cf allocator's
      realizers (the free at the primed contract YG0dcfR.afree_realizes_cf_rh), the hull admission from the count's
@@ -257,7 +257,7 @@ Qed.
 Lemma relro_ok_A : AD1vcf.relro_ok (ci := CfImg_A).
 Proof. split; [exact ReplyRelroGeoA.relro_seg_reply_A | split; [cbn [cf_relro_hi CfImg_A]; lia | vm_compute; reflexivity]]. Qed.
 Local Notation RLV := (@room_live_cf CfParams_reply).
-(* ---- TFIB_T at the counting meter MT := ReplyKfMeter.MT_sec nsec KMAX (KF-COUNT #6 / #7), with both per-call
+(* ---- TFIB_T at the counting meter MT := ReplyKfMeter.MT_sec nsec KMAX (a Theorem Labs lane #6 / #7), with both per-call
    budgets XM_LIB = XN_LIB := fun _ => XN, the run count NS := nsec, its bound NRUN := KMAX and its per-call step
    XNMAX := XN.  The driver's call room MT_PRE (A/AD1mcf.v, premise NS S + XNMAX <= NRUN) is then its own conclusion
    (mo_ok MT_sec S XN is nsec S + XN <= KMAX), and NS_MO is mo_le MT_sec itself.  What stays a premise: the count's

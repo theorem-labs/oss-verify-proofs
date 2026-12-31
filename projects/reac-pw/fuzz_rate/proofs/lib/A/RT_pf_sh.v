@@ -113,7 +113,7 @@ Proof.
   split; [unfold pcomx_ok; rewrite W; reflexivity | exact C].
 Qed.
 
-(* ==== the per-piece pcom arm (port-fm R1 W0-pcom) ==== *)
+(* ==== the per-piece pcom arm (a Theorem Labs lane R1 W0-pcom) ==== *)
 (* the coverage entries of the arguments one piece consumes: none for a literal, the string's for %.*s after its
    precision's, None for each other argument *)
 Definition pc_cin1 (p : pf_piece) : list (option Z) :=
@@ -262,7 +262,7 @@ Definition FF_pcom : fmt_fam := fun rd rs f ws T =>
   pf_parse fmt = Some ps /\ Forall pf_fm_piece ps /\ pf_args_asan rd rs ws args /\ pf_args_amem ws args /\
   pf_text ps args = Some T /\ pf_prec_pos ps args.
 
-(* FF_pcom at any piece predicate PK (port-fm R1 W0-pcom); FF_pcom is FF_pcomK pf_fm_piece *)
+(* FF_pcom at any piece predicate PK (a Theorem Labs lane R1 W0-pcom); FF_pcom is FF_pcomK pf_fm_piece *)
 Definition FF_pcomK (PK : pf_piece -> Prop) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
   fmt_at rd rs f fmt /\ fmt <> [] /\ f + Z.of_nat (length fmt) + 1 <= TFIB_IMG_END /\

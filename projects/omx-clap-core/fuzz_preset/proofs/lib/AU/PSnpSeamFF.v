@@ -10,7 +10,7 @@
    - a shadow byte of one of those, read by range_addressable or shadow_hull_vis.  amem_range puts the byte below
      kHighMemEnd, so its shadow lies in [SHADOW_OFF, kHighMemBeg), where the change premise leaves rd alone.
    All other conjuncts do not mention rd or rs. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset image A (the snprintf root, keep step G3) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFF.v: module paths fuzz_manifest -> fuzz_preset, FMsnprintfShared / FMsnprintfPf -> lib/Reusable PSnpShared / PSnpSx (ff_stable64) / PSnpPfFam / FMsnprintfPf, FMgxaSeamDef -> lib/A/PSnpSeamDef, FMupoison not imported (nothing used); appended: the same two statements for h-mani-a8's put_string family with its bounds as parameters (PSnpPfFam.FF_preset_x), FF_preset_x_stable64 and FF_preset_x_mono, which the four roots take as STAB / MONO. No numeral. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (the snprintf root, keep step G3) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFF.v: module paths fuzz_manifest -> fuzz_preset, FMsnprintfShared / FMsnprintfPf -> lib/Reusable PSnpShared / PSnpSx (ff_stable64) / PSnpPfFam / FMsnprintfPf, FMgxaSeamDef -> lib/A/PSnpSeamDef, FMupoison not imported (nothing used); appended: the same two statements for a Theorem Labs lane's put_string family with its bounds as parameters (PSnpPfFam.FF_preset_x), FF_preset_x_stable64 and FF_preset_x_mono, which the four roots take as STAB / MONO. No numeral. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamFF.v: lib/A/PSnpSeamDef -> lib/AU/PSnpSeamDef; nothing else (no numeral). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -229,7 +229,7 @@ exact (conj (fmt_at_mono rd rs rs' f fmt Hf Hs)
   (conj Ht (conj Hq (conj Hlo (conj Hhi Hsl)))))))).
 Qed.
 
-(* ---- h-mani-a8's family (PSnpPfFam.FF_preset_x): the same reads, the same two statements ---- *)
+(* ---- a Theorem Labs lane's family (PSnpPfFam.FF_preset_x): the same reads, the same two statements ---- *)
 Lemma FF_preset_x_stable64 : forall lo got, ff_stable64 (FF_preset_x lo got).
 Proof.
 intros lo got rd rd' rs f ws T (fmt & ps & args & Hf & Hp & Hk & Ha & Ht & Hq & Hlo & Hhi & Hne) Hc.

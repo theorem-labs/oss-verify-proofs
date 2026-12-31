@@ -8,7 +8,7 @@
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R3 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x8152c, 0x81574], Inv_A8152c -> Inv_A81578.
    rule 24: no function proved (a slot segment).  With s3 = S(fr) the code marks round-trip frame variables usable in
-   the frame shadow (plan-asan FP.4): out[]'s last granule (S(fr) + 254 = 04, 0x81544), id at fr + 2176
+   the frame shadow (a working note, not in this delivery, FP.4): out[]'s last granule (S(fr) + 254 = 04, 0x81544), id at fr + 2176
    (S(fr) + 272 .. 276 = 00 00 00 00 06) and frag at fr + 2256 (S(fr) + 282 .. 290 = 00 x 9); then it calls
    reac_identity_init(s5 = fr + 2176) (INIT@0x81574), which zeroes the 38 id bytes.  r3_evt is the Lib-level run of
    the 19 instructions plus the call by its contract; seg_R3 lifts it to the cuts.  The write set of the segment is

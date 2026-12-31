@@ -30,7 +30,7 @@
    ajournal_x for FCiface's aset_shadow_realizes_x, taken from WalkH6's set-shadow-v2.patch
     unchanged but for its comment.
    Rule 24: no ajournal_x port of aj_stack_malloc_at or aj_flag_store existed on any branch read (WalkS8a confirmed,
-   2026-10-28 ~23:40Z; h-hpreset-7 stopped c-omx-alloc's lane for both); cgif's released YCbq.v is the source ported.
+   2026-10-28 ~23:40Z; a Theorem Labs lane stopped a Theorem Labs lane for both); cgif's released YCbq.v is the source ported.
    Numerals: 0, 10 (cgif's class range), 16 (stack alignment), 64 (the smallest frame), 4096 (= ESTACK, YG0d.v),
    2 ^ 40, 2 ^ 64: LENGTH / DERIVED. No ADDRESS. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSx.v, with its module names changed; 817 of its 892 lines of code are new or changed and 286 lines of the source are left out. *)
@@ -144,7 +144,7 @@ Hypothesis Hobj : forall i, 0 <= i < 8 ->
   in_img SEGS (VAL (A_OBJ 0) + i) /\ in_img SEGS (VAL (A_OBJ 12) + i) /\ in_img SEGS (VAL (A_OBJ 1) + i).
 Hypothesis HOBJ : ps_objs_disj.
 Hypothesis HUARC : ps_uar_ok B.
-(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner c-omx-alloc) *)
+(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner a Theorem Labs lane) *)
 Hypothesis segs_low : forall a, in_img SEGS a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env SEGS B.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
@@ -172,7 +172,7 @@ Hypothesis HPAB : pa_lo = IMG_LO /\ pa_hi = IMG_TOP.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the generic memory invariant (h-hpreset-7's 12:18Z ruling) and its laws; the walk crosses calls *)
+(* the generic memory invariant (a Theorem Labs lane's 12:18Z ruling) and its laws; the walk crosses calls *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.
@@ -220,7 +220,7 @@ Local Notation blk_src_disj := (blk_src_disj B ARx LAWS).
 Local Notation hblock_shadow := (hblock_shadow B ARx LAWS).
 
 (* ---- this file's own Section hypotheses (beyond the header copied from PRW_put_string_a.v) ---- *)
-(* YGcallSx.v's three laws of the inline release (aj_flag_store_x's Section x, owner c-omx-alloc; cf discharges:
+(* YGcallSx.v's three laws of the inline release (aj_flag_store_x's Section x, owner a Theorem Labs lane; cf discharges:
    YGcallScf.v astack_free_x_xs / frame_flag_x_xs / stack_free_x_any), verbatim at this section's segs, B and ARx *)
 Hypothesis ASFX : forall ly S Hp (W : world SEGS) mem md mem' md' cid pos,
   ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->

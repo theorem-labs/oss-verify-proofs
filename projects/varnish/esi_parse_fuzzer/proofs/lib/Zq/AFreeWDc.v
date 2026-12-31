@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -55,7 +57,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Lia.lia ::= tryif OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_goal_has_var then (Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker) else first [ solve [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec.noncert_clear_all; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker] | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Definition natz_boxed (P : Prop) : Prop := P.
@@ -90,7 +92,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Notation wz z := (Z_to_bv 64 z) (only parsing).
 
 (* [comment removed for export] *)
-Ltac slia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+Ltac slia ::= OSSVerify.Common.Lib.AndN.and_splits;
   first [ exact I
         | lazymatch goal with
           | |- ?x + _ <= ?y \/ _ <= _ => apart_guided x y
@@ -318,7 +320,7 @@ Local Ltac natz_kl :=
       pose proof (natz_len_le A l b zb (@eq_refl Z zb) H) as Hz; clear H
   end.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Zifyk6b.   (* [comment removed for export] *)
-Local Ltac Zify.zify_pre_hook ::= natz_kl; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Zifyk6b.zon_hook.
+Local Ltac Zify.zify_pre_hook ::= natz_kl; OSSVerify.Common.Lib.Zifyk6b.zon_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -328,7 +330,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Notation wz z := (Z_to_bv 64 z) (only parsing).
 
 (* [comment removed for export] *)
-Ltac slia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+Ltac slia ::= OSSVerify.Common.Lib.AndN.and_splits;
   first [ exact I
         | lazymatch goal with
           | |- ?x + _ <= ?y \/ _ <= _ => apart_guided x y
@@ -541,7 +543,7 @@ Section FreeDirectCore.
     (* [comment removed for export] *)
     assert (AG1 : forall x, img_quiet1 x -> m1 (wz x) = m (wz x)).
     { intros x Hx. apply (MU1 (wz x)). rewrite unsigned_lit by (clear -Hx; unfold img_quiet1, img_quiet in Hx; lia).
-      revert Hx. unfold free_cprefixB_W, img_quiet1, img_quiet. cbn [outside]. intros Hx. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I; lia. }
+      revert Hx. unfold free_cprefixB_W, img_quiet1, img_quiet. cbn [outside]. intros Hx. OSSVerify.Common.Lib.AndN.and_splits; try exact I; lia. }
     pose proof MU1 as MUY. unfold free_cprefixB_W in MUY.
     pose proof PCo as PC'. (first [ dand13 PC' as Ccan Cgotcf Cthr Cgotsh Cshoff Cgotmid Cgotmide Cgothi Chivars Cgotms Creal Cgotps Cps | destruct PC' as (Ccan & Cgotcf & Cthr & Cgotsh & Cshoff & Cgotmid & Cgotmide & Cgothi & Chivars & Cgotms & Creal & Cgotps & Cps) ]).
     img_xfer Ccan m1 AG1 WM1. img_xfer Cgotcf m1 AG1 WM1. img_xfer Cthr m1 AG1 WM1. img_xfer Cgotsh m1 AG1 WM1. img_xfer Cshoff m1 AG1 WM1. img_xfer Cgotmid m1 AG1 WM1.
@@ -559,7 +561,7 @@ Section FreeDirectCore.
       xfer CC MUY WM1. exact CC. }
     clear ARR HLC MUY. box HLC1.
     assert (TC1 : thread_cells m1 tp tsd ctx thr) by tcells TPL.
-    assert (PC1 : poison_consts m1) by (unfold poison_consts; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption).
+    assert (PC1 : poison_consts m1) by (unfold poison_consts; OSSVerify.Common.Lib.AndN.and_splits; assumption).
     assert (NEI : a8_pbeg h < a8_pend h msz) by (apply a8_interior_nonempty; clear -BIG; lia).
     pose proof (rw_ro_prefix1 m1 (usp + -80) _ _ PFR) as CBC1.
     pose proof (proj1 HDR1 : ro_cells rsegs m1 (p + -16) [C1 (Z_to_bv 8 CHUNK_QUARANTINE); C1 (Z_to_bv 8 b1); C2 (wz (size_hi n)); C4 (wz n)]) as HDRU1.
@@ -584,9 +586,9 @@ Section FreeDirectCore.
     split.
     { (* [comment removed for export] *)
       intros y Hy. rewrite (MU2 y), (MU1 y); [reflexivity| |]; revert Hy; clear -LO; unfold free_directS0c_W, free_cprefixB_W; rewrite ?AFreeH0.outside_app; cbn [outside app];
-        intros Hy; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try tauto; try lia. }
+        intros Hy; OSSVerify.Common.Lib.AndN.and_splits; try tauto; try lia. }
     split; [exact (wmono_trans _ _ _ _ WM1 WM2)|].
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [kcell | exact HLC2 | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits; first [kcell | exact HLC2 | eassumption].
   Qed.
 
   (* [comment removed for export] *)

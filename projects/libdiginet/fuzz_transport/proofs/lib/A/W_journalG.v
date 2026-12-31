@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the IMAGE-FREE part of lib/A/W_journal.v (itself a remapped copy of
    proofs/plugin-hostd/fuzz_reply/lib/A/W_journal.v, blob ecd9547e32f; see
-   W_journal.v's header for the renames). Split out under h-rw-pca-4's standing statement / walk rule (02:36Z) after
-   h-rw-pca-7's measurement (02:33Z, donor controls clean): W_journal.v Requires PcapSyms / PcapPa / PcapPaLib for its
+   W_journal.v's header for the renames). Split out under a Theorem Labs lane's standing statement / walk rule (02:36Z) after
+   a Theorem Labs lane's measurement (02:33Z, donor controls clean): W_journal.v Requires PcapSyms / PcapPa / PcapPaLib for its
    Section g (paj_run_x / paj_run_to_x at the listing), and PcapPa Requires PcapList, the ASan program listing, so every
    lib/B file Requiring W_journal (PaGxSites, PcapEntryDefs, PcapEntryPhases, PcapEntryEntry, PcapEntryOpen,
    PcapEntrySkip) carried image A's listing. MOVED here unchanged, no statement text altered: the G / XO journal

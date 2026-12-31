@@ -9,7 +9,7 @@
    top_x's allocator rules at route R, at its room record RP_cf and the KF meter
    (a Theorem Labs lane R, CfRBridgeRulesB.v Section TOPK at R; new file). Rule 24: proves no function (kind: bridge lemmas
    between existing contract forms).
-   At CfF1's A rule fit (fu2-mp) and part 3c at R (a Theorem Labs lane): stated against
+   At a Theorem Labs lane's A rule fit (fu2-mp) and part 3c at R (a Theorem Labs lane): stated against
    CfRBridgeRulesB.v's names (RP_cf, cb_cf, cnt_ok_cb_cf, kf_MO_LE_R, kf_MO_OK_HULL_R, AMA_x_kf, and the helpers of its
    Sections AK / B / R), with CfRBridgeRulesB.v's Section R / TOPK headers verbatim (top_x's ARX with arodata_ok_cf on
    the memory; MO_OK_HULL_R; the image rows HRS / HER; MT_ok). The strndup rule at R is in CfRBridgeRulesRhStrndupB.v.
@@ -85,7 +85,7 @@ Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
 Hypothesis HCNT : forall l, CNT l -> cb_cf l.
-(* The meter (KF-COUNT, step 1, row 3): MT is generic; the rules' mo_le post follows from the cf model's
+(* The meter (a Theorem Labs lane, step 1, row 3): MT is generic; the rules' mo_le post follows from the cf model's
    count of granted secondary entries nsec_cf (YGcfNsec.v, stated here as Section hypotheses with its
    exact names and texts) through three arithmetic facts of MT (MO_LE_M / MO_LE_F / MO_LE_R).  At MT_sec they
    follow from its defining equations (Section TOPK). *)
@@ -284,7 +284,7 @@ Qed.
 End R_rh.
 
 (* ---------------------------------------------------------------------------- *)
-(* 2. KF-COUNT at R: CfRBridgeRulesB.v Section TOPK's header verbatim.              *)
+(* 2. A Theorem Labs lane at R: CfRBridgeRulesB.v Section TOPK's header verbatim.              *)
 Section TOPK_rh. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 #[local] Existing Instance CfImg_B.
 #[local] Existing Instance CfParams_reply.

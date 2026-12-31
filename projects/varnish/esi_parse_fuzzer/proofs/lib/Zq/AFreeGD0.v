@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap cuts its range out of vm_maps with maps_subtract, so maps5 states the mappings after the free as map_remove less the empty entries at h + msz, and the ledger and cover proofs show each kept entry has a positive size). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -54,7 +56,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -103,7 +105,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((a8_geo A m md p n0 AI HL NQB)) as dR_1; dand15 dR_1 as G1 G2 G3 G4 G5 G6 G7 G8 M1 M2 M3 M4 SHA BIG SIDE | pose proof (a8_geo A m md p n0 AI HL NQB) as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & M1 & M2 & M3 & M4 & SHA & BIG & SIDE) ]).
     (first [ pose proof ((sk_geo A m md p n0 AI HL NQ')) as dR_2; dand11 dR_2 as HLO HAL MSZ MSZAL HHI _ _ _ _ H5 _ | pose proof (sk_geo A m md p n0 AI HL NQ') as (HLO & HAL & MSZ & MSZAL & HHI & _ & _ & _ & _ & H5 & _) ]). pose proof alloc_ceiling_val as CE.
     assert (LM : len mod 4096 = 0) by (rewrite <- Zminus_mod_idemp_l, M3, <- Zminus_mod_idemp_r, M2; reflexivity).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (kung_all; lia); try (apply unsigned_lit; kung_all; lia); try assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; try (kung_all; lia); try (apply unsigned_lit; kung_all; lia); try assumption.
     - unfold page_round_up_Z, page_size. pose proof (Z_div_mod_eq_full len 4096) as Q. rewrite LM, Z.add_0_r in Q.
       set (q := len / 4096) in *. clearbody q. clear -Q. rewrite Q. replace (4096 * q + 4096 - 1) with (q * 4096 + 4095) by lia.
       rewrite Z.div_add_l by lia. change (4095 / 4096) with 0. lia.
@@ -140,7 +142,7 @@ Context {Clg : Ceiling}.
     Lemma maps3 : vm_maps (m_vmmaps md3) = vm_maps (m_vmmaps md).
     Proof. rewrite vmmaps3. reflexivity. Qed.
     Lemma resv5 : vm_reserved (m_vmmaps md5) = vm_reserved (m_vmmaps md) /\ vm_reserved (m_vmmaps md3) = vm_reserved (m_vmmaps md) /\ vm_reserved (m_vmmaps md1) = vm_reserved (m_vmmaps md).
-    Proof. rewrite vmmaps5, vmmaps3, vmmaps1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+    Proof. rewrite vmmaps5, vmmaps3, vmmaps1. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
     (* [comment removed for export] *)
     Lemma fsm_in_maps : In (wz h, wz msz) (vm_maps (m_vmmaps md)).
@@ -166,7 +168,7 @@ Context {Clg : Ceiling}.
 
     Lemma fsm_ceil : alloc_top (m_vmmaps md5) = alloc_ceiling /\ alloc_top (m_vmmaps md3) = alloc_ceiling /\ alloc_top (m_vmmaps md1) = alloc_ceiling.
     Proof.
-      pose proof (ai_ceil _ _ _ _ _ _ _ AI) as TOP. unfold alloc_top in *. rewrite vmmaps5, vmmaps3, vmmaps1. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact TOP.
+      pose proof (ai_ceil _ _ _ _ _ _ _ AI) as TOP. unfold alloc_top in *. rewrite vmmaps5, vmmaps3, vmmaps1. cbn. OSSVerify.Common.Lib.AndN.rsplit; exact TOP.
     Qed.
 
     Lemma fsm_frame : amd_frame md md5.
@@ -180,7 +182,7 @@ Context {Clg : Ceiling}.
       (first [ dand18 F3 as B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 B13 B14 B15 B16 B17 _ | destruct F3 as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10 & B11 & B12 & B13 & B14 & B15 & B16 & B17 & _) ]).
       (first [ dand18 F5 as D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16 D17 _ | destruct F5 as (D1 & D2 & D3 & D4 & D5 & D6 & D7 & D8 & D9 & D10 & D11 & D12 & D13 & D14 & D15 & D16 & D17 & _) ]).
       (first [ dand18 C2 as C21 C22 C23 C24 C25 C26 C27 C28 C29 C210 C211 C212 C213 C214 C215 C216 C217 _ | destruct C2 as (C21 & C22 & C23 & C24 & C25 & C26 & C27 & C28 & C29 & C210 & C211 & C212 & C213 & C214 & C215 & C216 & C217 & _) ]). (first [ dand6 C4 as C41 C42 C43 C44 C45 C46 | destruct C4 as (C41 & C42 & C43 & C44 & C45 & C46) ]).
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try congruence.
+      OSSVerify.Common.Lib.AndN.rsplit; try congruence.
       rewrite D17, MD4, <- munmap_model_modelL, munmap_model_halted. rewrite B17, MD2. rewrite madvise_model_halted. rewrite A17. exact HH.
     Qed.
 
@@ -311,7 +313,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -400,7 +402,7 @@ Section ImgAgree.
   Proof.
     intros PC. pose proof PC as PC'. (first [ dand13 PC' as Ccan Cgotcf Cthr Cgotsh Cshoff Cgotmid Cgotmide Cgothi Chivars Cgotms Creal Cgotps Cps | destruct PC' as (Ccan & Cgotcf & Cthr & Cgotsh & Cshoff & Cgotmid & Cgotmide & Cgothi & Chivars & Cgotms & Creal & Cgotps & Cps) ]).
     unfold poison_consts, CF in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    OSSVerify.Common.Lib.AndN.and_splits;
       (eapply ro_cells_agq; [eassumption|]; intros i Hi; cbn [cells_size csize Nat.add] in Hi; unfold img_quiet; clear -Hi; lia).
   Qed.
 
@@ -408,7 +410,7 @@ Section ImgAgree.
   Proof.
     intros canary AC. pose proof AC as AC'. (first [ dand10 AC' as C144 C219 C244 C260 CSG CSC CLP CSL CDG CDY | destruct AC' as (C144 & C219 & C244 & C260 & CSG & CSC & CLP & CSL & CDG & CDY) ]).
     unfold a8_consts, CF, SSP_GOT, SSP_CELL, LIBC_PAGESIZE, SEALED_GOT, DYING_GOT, DYING in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    OSSVerify.Common.Lib.AndN.and_splits;
       (eapply ro_cells_agq; [eassumption|]; intros i Hi; cbn [cells_size csize Nat.add] in Hi; unfold img_quiet; clear -Hi; lia).
   Qed.
 
@@ -469,7 +471,7 @@ Context {Clg : Ceiling}.
                0 < len /\ pbeg + len = pend /\ 0 < pbeg /\ pend <= kHighMemBeg /\ 0x60a000 <= h /\ h + msz <= alloc_ceiling /\ 0 < msz.
   Proof.
     (first [ pose proof ((len_facts A m md p n0 AI HL NQB)) as dR_13; dand14 dR_13 as F1 F2 F3 F4 F5 F6 U1 U2 U3 U4 H5 HHI MP _ | pose proof (len_facts A m md p n0 AI HL NQB) as (F1 & F2 & F3 & F4 & F5 & F6 & U1 & U2 & U3 & U4 & H5 & HHI & MP & _) ]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   Lemma rm2_spec : forall x, rm2 x = if in_range pbeg len x then Some (Z_to_bv 8 0) else rm1 x.

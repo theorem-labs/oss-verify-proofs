@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
-(* Theorem Labs, 2026-10: written for omx-clap-core/fuzz_preset's ASan image A. h-mani-a8's img_shadow_vis_cf
+(* Theorem Labs, 2026-10: written for omx-clap-core/fuzz_preset's ASan image A. A Theorem Labs lane's img_shadow_vis_cf
    (lib/Reusable/YGcfAmx2.v, a Definition there) PROVED for image A: the cover check of A's generated lists
    (tfib_img_shadow_cover, A/AImgShadowVis.v, by vm_compute) with lib/Reusable/YImgShadowCoverCf.v's
    img_shadow_vis_cf_of_cover. img_shadow_vis_cf_A asks only the two list equations of an image binding of B;

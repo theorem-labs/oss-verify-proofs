@@ -16,6 +16,7 @@
    siv_slice_bytes, the siv_set facts); at B's addresses (fuzz_command.asan-ubsan .symtab, lib/B/Prog/CmdRo.v and
    lib/B/YF0m.v of a working branch). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -29,11 +30,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG0q YG05 YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-CmdSyms CmdList CmdAddr CmdPa CmdPaLib PaLibG PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCallRun PaCall PaArt PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibG A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaArt B.Prog.PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
@@ -298,7 +299,7 @@ Qed.
 
 Section z.
 Variable B : asyms.
-(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (RECB-NAMED-HYPS.md) *)
+(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (a working note, not in this delivery) *)
 Hypothesis HB : CmdBSyms B.
 (* the statement's bridge from the listing's object atoms to the image's addresses (lib/B/Prog/CmdObj.v:39-40) *)
 Hypothesis VOBJS : cmd_val_objs.
@@ -679,7 +680,7 @@ repeat (destruct Hin as [<- | Hin]; [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base
 destruct Hin.
 
 (* --- the symbolic state across a call that returns at another FP state (the snprintf wrapper, answer): the
-   kit's PaFx.st_ok_pi_restrict_xfx moves it to the returned FP state (PASS4-REFIT.md A.5, "in place") ---------- *)
+   kit's PaFx.st_ok_pi_restrict_xfx moves it to the returned FP state (a working note, not in this delivery, A.5, "in place") ---------- *)
 Ltac sivb_move_fx HS fxo fxn :=
   let T := type of HS in
   let T1 := eval pattern fxo in T in

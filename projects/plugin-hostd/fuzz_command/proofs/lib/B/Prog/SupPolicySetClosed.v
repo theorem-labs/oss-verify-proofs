@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for sup_policy_set's
+(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for sup_policy_set's
    ASan+UBSan walk (lib/B/Prog/sup_policy_set.v, tsup_policy_set_holds): the per-binary hypotheses it names are
    discharged at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink
    head YE2k.tfib_sink_head), as A/Prog/SupRemoveAllRefitClosed.v (a working branch) does for A:
@@ -30,7 +30,7 @@ Local Open Scope Z_scope.
 Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : ameter_laws MT.
 Theorem tsup_policy_set_closed

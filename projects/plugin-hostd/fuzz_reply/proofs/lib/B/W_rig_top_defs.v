@@ -72,7 +72,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -107,7 +107,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -653,7 +653,7 @@ GLIVE B PST ARx RG cx F FL ly1 S1 W1 m1 md1 k1 /\ g_lslots RG cx F W1 m1 /\
 GTOPM cx i qd cB OB capB e1 h1 ev LB c1' O1 cap1 out1 ly1 S1 W1 m1 /\
 gtop_bud cx e1 c1' O1 cap1 i ly1 S1 spent.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): TOP's journal helpers and statements at a world relation R.  Each X_xR is X above with the journal
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): TOP's journal helpers and statements at a world relation R.  Each X_xR is X above with the journal
    ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the cx file's carriers (GLIVE, RGO, RGI, RGE, gPOST)
    and W_rig_top_defs.v's journal statements -> their R twins, the journal lemmas -> their _xR twins (W_journal_x.v).  Every other token is X's.  The hypothesis list is
    the cx file's Section wR, verbatim. ---- *)

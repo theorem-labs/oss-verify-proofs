@@ -30,7 +30,7 @@
      YB1v / YF0m / YF0x.
    - A's machine-run shape: proofs/plugin-hostd/fuzz_reply/lib/RT/RTm2.v:110 (m3), RTm.v:38/47 (c8 / val_mem_addr),
      RTm2.v:34-44/50-108 (RFR / AFR / IFR regions, chunk8_atom / chunk8_lit / vm_vis / ret_post / ifr_chunks),
-     both from cgif_rgb YF78.v:437 succ_leaf (frame/REALLOC-THIN-SEGMENTS.md m3).
+     both from cgif_rgb YF78.v:437 succ_leaf (a working note, not in this delivery, m3).
    - the segment statement and instance: lib/Reusable/RGtop.v (seg_ret), lib/B/FSRealloc_inst.v (K3_fs, FS_ARX,
      the FS_RA_* / frame literals), both read, not copied.
 

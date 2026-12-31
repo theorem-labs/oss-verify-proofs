@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AB1l.v (donor image sha256 61768cf4739b), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the CONFIG_RSEQ-symbolic auxiliary vector; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition); internal commit ids in comments replaced by public commits or removed. *)
-(* Ported to libreac/fuzz_knock by c-libc-fmt (lane KnockA) from proofs/cgif/cgif_file_fuzzer/lib/A/AB1l.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; the donor states no image literal, so none is relocated (its image facts come from A/AB12, AB1h, AB1k and AB1p). *)
+(* Ported to libreac/fuzz_knock by a Theorem Labs lane (lane KnockA) from proofs/cgif/cgif_file_fuzzer/lib/A/AB1l.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; the donor states no image literal, so none is relocated (its image facts come from A/AB12, AB1h, AB1k and AB1p). *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.

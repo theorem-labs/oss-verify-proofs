@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: new file, reply image A's discharge of the cf-layer unit row ERRB_APART (row
-   img-errbapart-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record); CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) row ERRB_APART): the error-buffer object misses the
+   img-errbapart-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record); a working note, not in this delivery (sha256 77b3f94c95d2; internal record) row ERRB_APART): the error-buffer object misses the
    internal allocator's zone and, at every layout the cf relation admits, the depot zone. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.

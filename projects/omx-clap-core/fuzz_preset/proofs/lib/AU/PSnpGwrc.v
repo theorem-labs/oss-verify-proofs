@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copy of A/AE2b.v (fwr_check_srr) re-instanced at the vsnprintf interceptor's WRITE_RANGE check (RC_ENTRY 0x44ea0 -> RC_END 0x44ef8; the shadow loads at 0x44ee8/0x44eec), over code table tbl_vsn (tbl_icpt plus 0x44dfc..0x45114), with x19 = size >= n (slow path `bnez s3`) and x10 = res kept, stated over Poison's ARU (any U); theorem vsn_wr_check_srrU. *)
 (* Modified by Theorem Labs, 2026-10: relocated to fm.asan (module paths, addresses, code table over 0x458a0); entered at 0x45a18 (the size >= res + 1 path); icpt_rodata_okU copied from FMpfsU.v. *)
 (* Modified by Theorem Labs, 2026-10: restated over the engine's generic ARx with the ghost list Hp fixed (route (a),
-   c-omx-hpreset 10:51Z) and re-pinned at preset image A (fuzz_preset.asan d83eb25d; symbols from its unstripped twin
+   a Theorem Labs lane 10:51Z) and re-pinned at preset image A (fuzz_preset.asan d83eb25d; symbols from its unstripped twin
    f0d2e8d4), proofs/omx-clap-core/fuzz_manifest/lib/A/
    FMsnprintfGwrc.v. ARx changes: Section f takes B, ARx and the laws it uses as hypotheses named after their
    AR_laws_x fields (alx_frame, alx_stack, alx_const_cells) plus stk_bounds_x (the exact statement of the engine
@@ -16,7 +16,7 @@
    am_layout's lo_top -> stk_bounds_x; vsn_wr_check_srrU -> vsn_wr_check_srr_x. The 1-5 header lines above are the
    source's (their addresses are the donors'). Relocation BY SYMBOL + OFFSET from fm.asan 0ba7e169 (unstripped
    fc92e86b); each function checked equal size and equal opcodes (pc-relative immediates masked) and each instruction
-   word below equal, by scratch/snpx-walks/reloc/reloc.py (c-libc-stdio's worker tree):
+   word below equal, by scratch/snpx-walks/reloc/reloc.py (a Theorem Labs lane's worker tree):
      fm symbol + off                              fm.asan   preset A
      ___interceptor_vsnprintf + 0      (tbl_vsn)  0x458a0   0x46188  (198 words, up to ___interceptor_fprintf)
      ___interceptor_vsnprintf + 0x178  RC_ENTRY   0x45a18   0x46300
@@ -41,7 +41,7 @@
      __asan_region_is_poisoned + 0x174 (ra, decimal)   0x55388 = 349064   0x5540c = 349196
      (tbl_icpt comment) ___interceptor_vfprintf / ___interceptor_fprintf   0x460d4 / 0x464a0   0x46158 / 0x46524
    icpt_rodata_ok_x cites lib/AU/PSnpRodata.v (SnpxRoots), YE2y.icpt_rodata (B's values). *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpGwrc.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpGwrc.v.reloc.tsv. Comment numerals are as written. *)
 (* Modified by Theorem Labs, 2026-10: the Zify flag reset below is Local (global_settings v10 439f8e3bd463: ESCAPES 0). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

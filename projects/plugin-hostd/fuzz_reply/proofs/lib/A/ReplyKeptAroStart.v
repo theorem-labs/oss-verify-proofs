@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
-(* Theorem Labs, 2026-10-31, QMm W1 entry (a Theorem Labs lane; owner a Theorem Labs lane / ReallocPrimary): arodata_ok_cf (Reusable/YG0dcf.v)
+(* Theorem Labs, 2026-10-31, QMm W1 entry (a Theorem Labs lane; owner a Theorem Labs lane / a Theorem Labs lane): arodata_ok_cf (Reusable/YG0dcf.v)
    at the cf driver's first state, main's hand-off, whose memory is the FULL start-up memory. The cf driver
    (A/AD1pcf.v) took it as the Section hypothesis HSTART_ARO; arodata_ho_A states it in the shape of
    A/ReplyStartWitA.v start_cells_ho_t / start_pf_ho_t (same binders, same premises).

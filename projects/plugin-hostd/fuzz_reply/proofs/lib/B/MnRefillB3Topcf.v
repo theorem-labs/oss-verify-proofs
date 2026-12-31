@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MnRefillB3Topcf.v (cf refill round 3; file sha256 d486901e37cd) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane W, ReallocPrimary.CfW; a Theorem Labs lane cf layer, refill half 1).  rule 24: no function proved
+(* Theorem Labs, 2026-10-30 (lane W, a Theorem Labs lane; a Theorem Labs lane cf layer, refill half 1).  rule 24: no function proved
    (kind: composition of the B3 entry and the B3 top).
 
    HALF 1 of the cf refill walk at cgif's image: MnRefillSeamcf.refill_B3_entry_cf from

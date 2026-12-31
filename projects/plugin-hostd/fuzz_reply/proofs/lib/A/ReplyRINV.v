@@ -384,12 +384,12 @@ Definition RI_add_none_obl : Prop := forall cx t m,
 (* ---------------------------------------------------------------- W_LLVMFuzzerTestOneInput_event.v *)
 (* the event arm's model names are W_LLVMFuzzerTestOneInput_event.v's own (ev_k2 :998, ev_evt :1000, ev_ctl :1010,
    ev_step :1013 at meet; this file Imports it), cited at the top of the file *)
-(* event-c-omx-reader _event.v:1024 RI_event_live *)
+(* a working branch's _event.v:1024 RI_event_live *)
 Definition RI_event_live_obl : Prop := forall cx t m,
   fr_RINV cx t m ->
   (lm_gn m = 0 -> ct_cl (lm_c m) = 3 /\ ct_br (lm_c m) = 0 /\ ct_dd (lm_c m) = 0) /\
   (lm_gn m = 1 -> ct_cl (lm_c m) = -1 \/ ct_br (lm_c m) = 1 \/ ct_dd (lm_c m) = 1).
-(* event-c-omx-reader _event.v:1029 RI_event_step *)
+(* a working branch's _event.v:1029 RI_event_step *)
 Definition RI_event_step_obl : Prop := forall cx t m e v out',
   fr_RINV cx t m -> 0 <= lm_k m < c_n cx -> lm_O m = [] -> in_byte cx (lm_k m) mod 10 = 7 ->
   ev_evt cx m e -> 0 <= v < 2 ^ 32 ->

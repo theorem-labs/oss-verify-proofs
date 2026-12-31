@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the walk of __asan_stack_free_5 (0x40190) of plugin-hostd/fuzz_command's ASan build against astack_free_cls_realizes, built from cgif_rgb_fuzzer's lib/YF3h.v (entry state, frame and flag regions, closing through astack_free_law_ok) and cgif_file_fuzzer's lib/A/AF0r.v and AF0s.v (a second symbolic phase over a fresh shadow-pointer atom and the read-out of its stores), over the asan-state definitions of the cgif_file_fuzzer proof as plugin-hostd/fuzz_command holds them: one image; class 5; the 32 stores of the .rodata word 0x10340 in place of the memset tail; module names; TfxSyms becomes CmdBSyms. *)
 (* Modified by Theorem Labs, 2026-10: moved from this harness's lib/A/Rt/RtSF5.v to plugin-hostd/fuzz_command's ASan+UBSan image (fuzz_command.asan-ubsan): module paths lib/A to lib/B, and the addresses by the name-keyed A-to-B address map: the entry 0x401dc, MemToShadow 0x4045c, the shadow-base .got word 0xa5f50, the .got block 0xa5f48 and the cells it names (0xae438, the shadow-base cell 0xb0c38, the memory-bound words 0xb1920..0xb1930); the 0xf5 word stays at 0x10340 (B's record lib/B/YF0m.v:2310, owned static at YF0m.v:4869); the listing in the comment is re-read from that image; the proof text is unchanged. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG0s YG0t.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YB1w YE34 YF0l YF0m YF0x YE2y.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN32.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtStack.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtStack.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtSM1T.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 Import ListNotations.

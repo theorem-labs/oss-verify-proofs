@@ -126,7 +126,7 @@ Hypothesis ASM2 : astack_malloc_realizes SEGS B CS_CID.
 Hypothesis AMEMCPY : aintrin_realizes SEGS B OCpy (SIGMA SS___asan_memcpy).
 Hypothesis ABCMP : abcmp_realizes SEGS B (SIGMA SS___interceptor_trampoline_bcmp).
 (* -- the static shadow of check_step's two read-only globals, as named facts of scene's B (an internal review,
-   CHECKSTEP-REVIEW.md R2, 22:40Z): scene's start-up (asan_globals descriptors asan 0x9ffd0 / asan-ubsan 0xa0300;
+   a working note, not in this delivery, R2, 22:40Z): scene's start-up (asan_globals descriptors asan 0x9ffd0 / asan-ubsan 0xa0300;
    __asan_register_globals: f9 redzone 0x416ac-0x416ec, partial granule 0x417f8-0x4181c) leaves 0x7fffc1b0 = 00,
    c1b1 = 04, c1b2-b3 = f9, c1b4-b9 = 00, c1ba = 02, c1bb-bf = f9. Static facts of B, decided by vm_compute on scene's
    B; the same addresses in both images. The walk derives range_addressable and shadow_hull_vis for [0x20d80, +12)

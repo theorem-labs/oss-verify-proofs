@@ -157,7 +157,7 @@ Hypothesis IFME : ErrnoG.AIfaceME B U mt ARX AOX rpre nmax lmax lpost dpost mtag
 Definition ame_refill := ErrnoG.ame_refill B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag rtree IFME.
 (* ERRNO-KEPT: errno's 4 bytes lie outside the frames the k walk excludes: at_RETkw's raw frame (the WIN windows, the
    depot zone, the new block and its shadow) and MISS1's (WINM), at any layout and stack pointer in that layout's stack.
-   From h-decbox-a9's ErrnoApart image Props (discharged once per image in ErrnoApartcgif). *)
+   From a Theorem Labs lane's ErrnoApart image Props (discharged once per image in ErrnoApartcgif). *)
 Hypothesis EAI : ErrnoApart.errno_in_img.
 Hypothesis EAS : ErrnoApart.errno_apart_shadow_ag.
 Hypothesis EAD : ErrnoApart.errno_apart_dzone_ag.

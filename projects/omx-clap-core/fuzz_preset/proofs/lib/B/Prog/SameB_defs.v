@@ -8,7 +8,7 @@
    same is B_prog_sigma AS_same, 252 instructions, frame 160 (neutral listing, the internal file same.fuzz_preset.asan-ubsan.s, a work
    file outside the tree). This file: the image numbers, the computed segment states, the run tactics, the loop's
    canonical state and the value lemmas of the checks.
-   PORT. The segment structure is the image-A walk's (h-hpreset-7's slice S9, lib/A/Prog/Wsame.v):
+   PORT. The segment structure is the image-A walk's (a Theorem Labs lane's slice S9, lib/A/Prog/Wsame.v):
    entry (both tags, both n fields), dispatch, number arm,
    string arm, container arm, the item loop in canonical form (head / key / kids) by induction on the items left, and
    the recursive call through the induction hypothesis at nesting n - 1. B' differs from A in register allocation,

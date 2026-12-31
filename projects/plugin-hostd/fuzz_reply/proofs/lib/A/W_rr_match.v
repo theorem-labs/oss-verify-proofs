@@ -117,7 +117,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -151,8 +151,8 @@ apply rr_match_of_hops.
 - eapply W_rr_m_cpy.rr_m_cpy; eassumption.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): MATCH at a world relation R, from the four hops' R statements
-   (W_rr_match_cx.v hop_*_stmt_xR) by rr_match_of_hops_xR.  STAND-IN premises (G8-SPLIT.md sha256 c3dda82fe6c5; internal record): HOP_*_R are the R
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): MATCH at a world relation R, from the four hops' R statements
+   (W_rr_match_cx.v hop_*_stmt_xR) by rr_match_of_hops_xR.  STAND-IN premises (a working note, not in this delivery, sha256 c3dda82fe6c5; internal record): HOP_*_R are the R
    statements the hop files (W_rr_m_drain / _ge / _free / _cpy, other hands) prove as rr_m_*_xR; each premise goes
    when its producer lands (then `eapply W_rr_m_X.rr_m_X_xR; eassumption`, as rr_match above). ---- *)
 Section wR.

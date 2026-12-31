@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf3.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFf3.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFf3.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFf3.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFf3.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -645,7 +645,7 @@ set (q := (nn + 7) / 8) in *. clear - HD DJ0 KP1 KP2 RZ NN ER Hi MD QP. unfold k
 -
 rewrite (ts_zsh _ TB) in Hr. unfold Tfib_zero_shadow in Hr.
 apply ok_lowsh. unfold shadow_addr, SHADOW_OFF, kImgEnd, kLowShadowBeg, kHighShadowBeg.
-repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd] in Hi |- *. (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): scene has 6 Tfib_zero_shadow pairs (YF0m / YF0m), cgif 5. *)
+repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd] in Hi |- *. (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): scene has 6 Tfib_zero_shadow pairs (YF0m / YF0m), cgif 5. *)
 all: match goal with |- context [?x0 / 8] => let v := eval vm_compute in (x0 / 8) in change (x0 / 8) with v end.
 all: match type of Hi with context [?x0 / 8] => let v := eval vm_compute in (x0 / 8) in change (x0 / 8) with v in Hi end.
 all: clear - Hi; lia.

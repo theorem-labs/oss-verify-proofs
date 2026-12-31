@@ -1,23 +1,39 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 3 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Asan. *)
+(* Modified by Theorem Labs, 2026-12: 4 Local redefinitions of tactics from Stdlib's Zify and PreOmega and
+   from asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Arr InitMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Cells MachineStepsAndNumberGoals Arr InitMem.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Cells
+  MachineStepsAndNumberGoals.Step Arr InitMem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac zify_pre_extra ::= atop_facts.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma rw_bytes_b_any : forall bs A (m : word -> option byte),
   rw_bytes_b asegs A bs = true -> (0 <= A)%Z -> (A + Z.of_nat (length bs) <= 2^64)%Z ->
   forall i, (i < length bs)%nat ->
     (exists b, mrd asegs m (wa (A + Z.of_nat i)) = Some b) /\ wview asegs m (wa (A + Z.of_nat i)) <> None.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction bs as [|b0 bs IH]; intros A m Hb HA Hl i Hi; [cbn in Hi; lia|].
   cbn [rw_bytes_b] in Hb.
   destruct (seg_rom asegs (wa A)) as [b'|] eqn:Er; [|discriminate].
@@ -33,7 +49,7 @@ Qed.
 Lemma rw_junk_image : forall (m : word -> option byte) A bs,
   rw_bytes_b asegs A bs = true -> (0 <= A)%Z -> (A + Z.of_nat (length bs) <= 2^64)%Z ->
   exists bs', rw_cells asegs m A [CB (length bs) bs'].
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A bs Hb HA Hl.
   set (f := fun i : nat => match mrd asegs m (wa (A + Z.of_nat i)) with Some b => b | None => Z_to_bv 8 0 end).
   exists (map f (seq 0 (length bs))).
@@ -46,9 +62,11 @@ Proof.
     intros i Hi. replace i with (Z.of_nat (Z.to_nat i)) by lia. apply (proj2 (rw_bytes_b_any bs A m Hb HA Hl (Z.to_nat i) ltac:(lia))).
 Qed.
 
-Lemma premap_canary_any : forall m : word -> option byte, exists cb, rw_cells asegs m 0x5f49d0 [CB 8 cb].
-Proof.
-  intros m. destruct (rw_junk_image m 0x5f49d0 (le8 (Z_to_bv 64 0)) ltac:(vm_compute; reflexivity) ltac:(lia) ltac:(rewrite length_le8; lia)) as [bs H].
+Lemma premap_canary_any : forall m : word -> option byte, exists cb, rw_cells asegs m Symbols.Asan.s___stack_chk_guard
+  [CB 8 cb].
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m. destruct (rw_junk_image m Symbols.Asan.s___stack_chk_guard (le8 (Z_to_bv 64 0)) ltac:(vm_compute;
+    reflexivity) ltac:(lia) ltac:(rewrite length_le8; lia)) as [bs H].
   rewrite length_le8 in H. exists bs. exact H.
 Qed.
 

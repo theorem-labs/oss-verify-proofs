@@ -2,4 +2,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.varnish.esi_parse_fuzzer.ubsan_agrees)
  (package rocq-oss-verify-varnish-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.varnish.esi_parse_fuzzer OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.varnish.esi_parse_fuzzer OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib))

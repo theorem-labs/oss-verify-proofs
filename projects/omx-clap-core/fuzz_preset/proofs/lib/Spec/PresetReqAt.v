@@ -1,4 +1,4 @@
-(* omx-clap-core/fuzz_preset: S1 of the plain coupling (the internal file COUPLING-A-MEASURE.md section 5).
+(* omx-clap-core/fuzz_preset: S1 of the plain coupling (the internal working note, not in this delivery, section 5).
 
    req_at sm inp pi : list Z is the multiset of the chunk requests live in the heap at position pi of ONE harness run
    (fuzz/fuzz_preset.c LLVMFuzzerTestOneInput :679-707) on the bytes the driver hands it for input inp. Both builds

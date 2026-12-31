@@ -10,6 +10,7 @@
    to any (base, cells): so fuzz_uci's check_no_overread and check_value, whose frames differ, share one copy. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/CheckGlue.v, with its module paths changed; 187 of its 423 lines of code are new or changed and 255 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0o in place of a removed file with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 (* Glue between check_copy's instruction-level segments (Lib Exec evt, cc_segs.v) and its allocator-level SR run
    (check_copy.v). Ported from libreac/fuzz_decode lib/Prog/crt_glue.v (recipes, released), crt_ -> ccg_;
    ccg_pw_two, ccg_in_del, ccg_blk_stk and ccg_bytes_mb are new. cc_mid / cc_of_kb / cc_seq / cc_drop / cc_tail are
@@ -18,10 +19,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL0i YL01.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract KindBGlue Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Cells Step.
 Import ListNotations.

@@ -894,7 +894,7 @@ clear - HD CE M2 Hi0. lia.
 -
 rewrite (ts_zsh _ TB) in Hr. unfold Tfib_zero_shadow in Hr.
 apply ok_imgsh; unfold shadow_addr, SHADOW_OFF, TFIB_IMG_LO, TFIB_IMG_END;
-repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd] in Hi0 |- *. (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): scene has 6 Tfib_zero_shadow pairs (AF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own AF0m has 37 Tfib_zero_shadow pairs. *)
+repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd] in Hi0 |- *. (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): scene has 6 Tfib_zero_shadow pairs (AF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own AF0m has 37 Tfib_zero_shadow pairs. *)
 all: repeat match goal with |- context [?x0 / 8] => let v := eval vm_compute in (x0 / 8) in change (x0 / 8) with v end.
 all: match type of Hi0 with context [?x0 / 8] => let v := eval vm_compute in (x0 / 8) in change (x0 / 8) with v in Hi0 end.
 all: clear - Hi0; lia.

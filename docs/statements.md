@@ -344,14 +344,13 @@ statement; `oft lint` refuses any other
 
 ## A whole program's statements
 
-A whole program is a unit with no fuzz driver: a program of its own, such as
-the model gateway's binary ([facts.md](facts.md#a-whole-program)). It is the
-other exception to the build and statement counts above. It has one build,
-`plain`. No driver reads an input file, so its statements have no fuzz bytes,
-no header and no status that a driver gives. They quantify over every valid
-process input and every valid launch of the program, as every statement does,
-and they are about the runs of the program itself
-([running.md](running.md#a-whole-program)).
+A whole program is a unit with no fuzz driver: a program of its own
+([facts.md](facts.md#a-whole-program)). It is the other exception to the build
+and statement counts above. It has one build, `plain`. No driver reads an
+input file, so its statements have no fuzz bytes, no header and no status that
+a driver gives. They quantify over every valid process input and every valid
+launch of the program, as every statement does, and they are about the runs of
+the program itself ([running.md](running.md#a-whole-program)).
 
 A whole program may hold no statement. It is a unit all the same:
 `oft generate` renders its `Images.v` and its `Symbols.v`, and no

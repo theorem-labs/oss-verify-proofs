@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: fuzz_preset, program part, the GENERIC djb2 byte loop of check_reject_clean_starved
-   (fuzz_pick, fuzz.h:65-72, inlined three times on each image). Lane BCrs of h-rw-pre-5; the A walk (h-w6u-rep) and
+   (fuzz_pick, fuzz.h:65-72, inlined three times on each image). Lane BCrs of a Theorem Labs lane; the A walk (a Theorem Labs lane) and
    the B walk (BCrs) cite it, each three times. Image-free: no listing, no address, no allocator instance.
    rule 24: proves no function (kind: segment lemma - the loop induction and the per-byte facts of a loop that each
    image's run lemmas step).

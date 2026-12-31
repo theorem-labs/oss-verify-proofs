@@ -1,20 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 19 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require MallocKit_A2.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free MallocTree MallocFacts_B MallocKit_B MallocModel_B.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Export MallocFacts_AM.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_am_A F_am_K F_am_C F_am_D F_am_E F_am_G.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require F_am_A F_am_K
+  HeapAllocMeta_AmC HeapAllocMeta_AmDAndAmE.
+Import F_am_A F_am_K HeapAllocMeta_AmC.F_am_C HeapAllocMeta_AmDAndAmE.F_am_D HeapAllocMeta_AmDAndAmE.F_am_E
+  HeapAllocMeta_AmC.F_am_G.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition am_body {R} (st : mstate) (k : mstate -> optr -> M R) (bail : M R) : M R :=
   match c_free_meta_head (ctx st) with
@@ -60,7 +74,7 @@ Definition am_body {R} (st : mstate) (k : mstate -> optr -> M R) (bail : M R) : 
   end.
 
 Lemma alloc_meta_eq {R} st (k : mstate -> optr -> M R) bail : alloc_meta st k bail = am_body (am_init_st st) k bail.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 
 Definition ctx_core_eq (c c' : mctx) : Prop :=
@@ -94,7 +108,7 @@ Variable st : mstate.
 Hypothesis AMP : AMpre st.
 
 Lemma AMpre_init : AMpre (am_init_st st).
-Proof.
+Proof using rc st AMP. ltac2:(PinC.pin_clear [@rc; @st; @AMP]).
   unfold am_init_st. destruct (c_init_done (ctx st) =? 0); [| exact AMP].
   destruct AMP as [A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 A17]. split; cbn; try assumption.
   - rewrite A3. lia.
@@ -103,14 +117,14 @@ Proof.
 Qed.
 
 Lemma am_init_regions : s_regions (am_init_st st) = s_regions st.
-Proof. unfold am_init_st. destruct (c_init_done (ctx st) =? 0); reflexivity. Qed.
+Proof using st. ltac2:(PinC.pin_clear [@st]). unfold am_init_st. destruct (c_init_done (ctx st) =? 0); reflexivity. Qed.
 Lemma am_init_brk : c_brk (ctx (am_init_st st)) = c_brk (ctx st).
-Proof. unfold am_init_st. destruct (c_init_done (ctx st) =? 0); reflexivity. Qed.
+Proof using st. ltac2:(PinC.pin_clear [@st]). unfold am_init_st. destruct (c_init_done (ctx st) =? 0); reflexivity. Qed.
 Lemma am_init_conc q : conc (am_init_st st) q = conc st q.
-Proof. unfold conc, get_region. rewrite am_init_regions. reflexivity. Qed.
+Proof using st. ltac2:(PinC.pin_clear [@st]). unfold conc, get_region. rewrite am_init_regions. reflexivity. Qed.
 
 Lemma AMI_init : AMI st (am_init_st st).
-Proof.
+Proof using rc st AMP. ltac2:(PinC.pin_clear [@rc; @st; @AMP]).
   unfold am_init_st. destruct (c_init_done (ctx st) =? 0);
   (split; [ repeat split; reflexivity | | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity
           | intros rid r Hr; exists r; repeat split; auto; lia
@@ -129,7 +143,7 @@ Lemma ptrs_in_upd_ctx (P : N -> Prop) st0 f :
   optr_in P (c_avail_meta_areas (f (ctx st0))) -> c_active (f (ctx st0)) = c_active (ctx st0) ->
   match c_brk (f (ctx st0)) with BrkLive rid _ => P rid | _ => True end ->
   ptrs_in P st0 -> ptrs_in P (upd_ctx f st0).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros E1 E2 E3 E4 E5 E6 E7 (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
   unfold ptrs_in, ctx, active in *. cbn [s_ctx upd_ctx s_metas s_areas s_groups] in *.
   rewrite E6.
@@ -149,7 +163,7 @@ Lemma am_rel_final stX st1 mo :
   (forall m, mo = Some m -> get_meta_rec st1 m = meta0 /\ meta_slot st1 m) ->
   (forall P : N -> Prop, (forall rid r, (s_regions stX) !! rid = Some r -> r_kind r <> RKGroup -> P rid) -> ptrs_in P stX -> ptrs_in P st1) ->
   am_rel st st1 mo.
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI E1 E2 E3 E4 E5 E6 EG ESl ESh ET ERs ER EN HA HM HR HP.
   destruct AI as [(C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11) SR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   split.
@@ -176,7 +190,7 @@ Proof.
 Qed.
 
 Lemma am_rel_none stX : AMI st stX -> am_rel st stX None.
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI. eapply (am_rel_final stX stX None AI); try reflexivity; auto.
   - intros m Hm. discriminate.
 Qed.
@@ -184,7 +198,7 @@ Qed.
 Lemma am_rel_take stX q :
   AMI st stX -> c_avail_meta (ctx st) = Some q -> (s_metas st) !! q = None -> meta_slot st q ->
   am_rel st (am_took stX q (c_avail_meta_count (ctx stX) - 1)) (Some q).
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI AVM MQ MSq. pose proof AI as AI'.
   destruct AI' as [(C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11) SR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   unfold am_took. rewrite upd_meta_put.
@@ -209,7 +223,7 @@ Lemma am_rel_carve stX p r :
   (s_areas stX) !! p = None -> (forall k, 0 <= k < NSLOTS -> (s_metas stX) !! (aadd p (AREA_HDR + META_SIZE * k)) = None) ->
   (forall tl, c_meta_area_tail (ctx stX) = Some tl -> is_Some ((s_areas stX) !! tl)) ->
   am_rel st (am_took (carve_st stX p) (aadd p AREA_HDR) 100) (Some (aadd p AREA_HDR)).
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI Hr NK ANone FRESH TL. pose proof AI as AI'.
   destruct AI' as [(C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11) SR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   assert (M0 : (s_metas stX) !! (aadd p AREA_HDR) = None).
@@ -287,7 +301,7 @@ Lemma am_rel_deq stI h nx pv :
   m_mem (get_meta_rec st nx) = None -> m_next (get_meta_rec st nx) <> None ->
   m_mem (get_meta_rec st pv) = None -> m_next (get_meta_rec st pv) <> None ->
   am_rel st (dequeue LFree h stI) (Some h).
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI FMH FMHI HN HP SELF MSh CL MN NN MP NP. pose proof AI as AI'.
   destruct AI' as [(C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11) SR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   assert (GM : forall g, get_meta_rec stI g = get_meta_rec st g) by (intros; unfold get_meta_rec; rewrite XM; reflexivity).
@@ -358,7 +372,7 @@ Lemma AMI_ctx stX f :
    \/ c_brk (f (ctx stX)) = BrkDead
    \/ exists rid off r, c_brk (f (ctx stX)) = BrkLive rid off /\ (s_regions stX) !! rid = Some r /\ r_kind r <> RKGroup) ->
   AMI st (upd_ctx f stX).
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI CE SR HA HB. pose proof AI as AI'.
   destruct AI' as [CC XSR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   split; cbn; try assumption.
@@ -380,7 +394,7 @@ Lemma AMI_new_region stX k base len :
   /\ (s_regions (fst (new_region k base len stX))) !! (s_next_rid stX) = Some (mkRegion k base len)
   /\ (forall q, fst q <> s_next_rid stX -> conc (fst (new_region k base len stX)) q = conc stX q)
   /\ (forall off, conc (fst (new_region k base len stX)) (s_next_rid stX, off) = base + off).
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI NK LEN. pose proof AI as AI'.
   destruct AI' as [CC XSR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   destruct (XF (s_next_rid stX) ltac:(lia)) as [FRr FRs].
@@ -407,7 +421,7 @@ Lemma AMI_grow stX rid r off :
   AMI st stX -> (s_regions stX) !! rid = Some r -> r_kind r <> RKGroup -> r_len r = off ->
   let st' := set_regions (<[rid := mkRegion (r_kind r) (r_base r) (off + 4096)]> (s_regions stX)) stX in
   AMI st st' /\ (forall q, conc st' q = conc stX q) /\ (s_regions st') !! rid = Some (mkRegion (r_kind r) (r_base r) (off + 4096)).
-Proof.
+Proof using st. ltac2:(PinC.pin_clear [@st]).
   intros AI Hr NK LEN st'. pose proof AI as AI'.
   destruct AI' as [CC XSR XM XA XG XS XSH XT XR XREG XNEW XNX XP XF XRP].
   assert (LK : forall q, (s_regions st') !! q = if decide (q = rid) then Some (mkRegion (r_kind r) (r_base r) (off + 4096)) else (s_regions stX) !! q).
@@ -435,7 +449,7 @@ End PURE.
 
 Lemma am_carve_took {R} stZ p (k : mstate -> optr -> M R) bail :
   am_carve stZ p k bail = k (am_took (carve_st stZ p) (aadd p AREA_HDR) 100) (Some (aadd p AREA_HDR)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   rewrite am_carve_eq. unfold am_take, am_took. generalize (carve_st stZ p). intros [c rg sh nr ms ar gr sl tk se rs at_].
   destruct c. reflexivity.
 Qed.
@@ -443,7 +457,7 @@ Qed.
 Lemma am_after_brk_false_eq {R} stB f p (k : mstate -> optr -> M R) bail :
   c_avail_meta_area_count (f (s_ctx stB)) <> 0 -> c_avail_meta_areas (f (s_ctx stB)) = Some p -> snd p mod PGSZ = 0 ->
   am_after_brk (upd_ctx f stB) false k bail = am_carve (upd_ctx f stB) p k bail.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros H1 H2 H3. unfold am_after_brk, am_finish. cbn [ctx upd_ctx s_ctx].
   rewrite (proj2 (Z.eqb_neq _ _) H1), H2, H3. reflexivity.
 Qed.
@@ -451,12 +465,12 @@ Qed.
 Lemma carve_st_brk_irrel stB c1 a b p :
   carve_st (upd_ctx (fun c => set_avail_meta_area_count c1 (set_avail_meta_areas a (set_brk b c))) stB) p
   = carve_st (upd_ctx (fun c => set_avail_meta_area_count c1 (set_brk b c)) stB) p.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Lemma carve_st_mm_irrel stB sh c1 a p :
   carve_st (upd_ctx (fun c => set_meta_alloc_shift sh (set_avail_meta_area_count c1 (set_avail_meta_areas a c))) stB) p
   = carve_st (upd_ctx (fun c => set_meta_alloc_shift sh (set_avail_meta_area_count c1 c)) stB) p.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 
 End CANSEC1.

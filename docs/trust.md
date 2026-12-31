@@ -72,7 +72,9 @@ these things:
 
 These are not in the trusted base, and nothing is claimed about them: the
 compiler, the build, and any relation between a binary and its source code. A
-statement is about the bytes that its SHA-256 names.
+statement is about the bytes that its SHA-256 names. Nor are the proofs, their
+libraries (`lib/`) and the shared proof library (`common/`) in the trusted
+base: the kernel checks them, and no statement reads them.
 
 Before a release, a gate rebuilds each build that a recipe built
 from the published recipe and source archives, and compares its SHA-256 with

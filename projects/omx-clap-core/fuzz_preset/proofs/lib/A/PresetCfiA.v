@@ -10,7 +10,7 @@
    Changes from the donor (closedwalk-plan.md section 1g):
    (1) the parts are preset's, not cgif's: the fourteen callee contracts of PresetCfnA.v section 6 in place of cgif's
        wfn / TNEWGIFX / TADDFX / TCLOSEX, and the frame-area part of the second allocator instance's API (AsanAPI_cf's
-       aa_stack_malloc_cf / aa_stack_free_cf, lib/Reusable/YGcfNames.v) over h-mani-a8's DEFINED
+       aa_stack_malloc_cf / aa_stack_free_cf, lib/Reusable/YGcfNames.v) over a Theorem Labs lane's DEFINED
        astack_malloc_realizes_cf / astack_free_law_cf (lib/Reusable/YG0dcf.v) at preset's unit parameters
        CfParams_preset (lib/A/CfParamsPreset.v, class set [0; 1; 3]), in place of cgif's class-2
        stack_malloc2_contract;
@@ -18,8 +18,8 @@
        and every link lemma whose consumer was cgif's harness walk (preset's walk states its own needs in
        preset_lib_x_stmt);
    (3) the alloc.c ledger cells are NOT owned statics: the journal exempts them once, through its PST argument
-       (h-hpreset-7's lib/Reusable/YCbqG.v ajournal_x, PST := alloc.c's five statics); this closure never names them.
-   PROVISIONAL (owner: h-hpreset-7 / h-mani-a8, merged sha pending): ablocks_cf, afn_pre_cf, ajournal_cf and
+       (a Theorem Labs lane's lib/Reusable/YCbqG.v ajournal_x, PST := alloc.c's five statics); this closure never names them.
+   PROVISIONAL (owner: a Theorem Labs lane, merged sha pending): ablocks_cf, afn_pre_cf, ajournal_cf and
    apost_base_cf are universally quantified with PresetCfnA.v's types (lines 265-276); the composition instantiates
    them with YCbqG.v's afn_pre_x / ajournal_x / apost_base_x at ARx := ARcf tfibsegs TfibB. The closure uses none of
    their bodies. *)

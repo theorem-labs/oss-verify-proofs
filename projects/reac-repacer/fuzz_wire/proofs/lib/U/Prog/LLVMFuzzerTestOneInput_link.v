@@ -1,9 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: reac-repacer/fuzz_uci's lib/U/Prog/LLVMFuzzerTestOneInput_link.v at fuzz_wire's
    module paths and callees. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The per-callee bundle of fuzz_wire UBSan (as libreac/fuzz_decode's released lib/U/Prog/LLVMFuzzerTestOneInput_link.v).
    It takes the frame allocator apart and hands the harness-body walk (lib/U/Prog/LLVMFuzzerTestOneInput.v) every
    contract it assumes: malloc (0x14898) and free (0x14758) from the allocator, memcpy from the kit's walk, the seven
@@ -13,18 +12,16 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract Img0 FrameAPI.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import
-memcpy memmove memset bcmp reac_frame_clean_len reac_frame_is_reac is_tagged_reac rp_fwd_class rp_ret_accept rp_ds_accept
-rp_meter_counter rp_counter rp_frame_channels rp_slot_width rp_slot_read rp_copy_untag
-check_forward_c check_forward check_ret_c check_ret check_downstream_c check_downstream check_meter_c check_meter
-check_counter_c check_counter check_width_c check_width check_read_c check_read check_copy_c check_copy cc_segs
-LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr LLVMFuzzerTestOneInput.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import memcpy memmove memset bcmp reac_frame_clean_len
+  reac_frame_is_reac is_tagged_reac rp_fwd_class rp_ret_accept rp_ds_accept rp_meter_counter rp_counter
+  rp_frame_channels rp_slot_width rp_slot_read rp_copy_untag check_forward_c check_forward check_ret_c check_ret
+  check_downstream_c check_downstream check_meter_c check_meter check_counter_c check_counter check_width_c check_width
+  check_read_c check_read check_copy_c check_copy cc_segs LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr
+  LLVMFuzzerTestOneInput.
 Import ListNotations.
 Local Open Scope Z_scope.
 

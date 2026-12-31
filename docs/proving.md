@@ -3,7 +3,24 @@
 A proof is a directory `projects/<project>/<harness>/proofs/<statement>/`
 holding a `Proof.v`, any helper `.v` files beside it, and a `proof.yaml`;
 `oft generate --skip-shared` adds its `dune` file. Files that several proofs of
-a harness share go in `projects/<project>/<harness>/proofs/lib/`. `Proof.v`
+a harness share go in `projects/<project>/<harness>/proofs/lib/`. Files that
+the proofs of many harnesses share go in `common/`, the library
+`OSSVerify.Common`, which no statement requires; a maintainer changes it, and
+no definition, lemma or tactic in it holds an address, an offset, a size or
+another number of one binary. Once `common/` holds a `.v` file,
+`oft generate` writes `common/dune` and adds the library's package,
+`rocq-oss-verify-common`, to `dune-project`; before that, neither exists. A
+harness whose proofs require a module
+of it holds an empty file `projects/<project>/<harness>/proofs/uses-common`;
+then `oft generate --skip-shared` lists `OSSVerify.Common` in its proofs'
+and its library's `dune` files. Such a harness requires each module of it in
+one of the two forms that can name nothing but `common/`:
+`From OSSVerify.Common Require Import X.` or
+`Require Import OSSVerify.Common.X.`. `oft lint` and `oft check` count no
+other form as a use, so a harness whose only `Require` of the library is
+`From OSSVerify Require Common.X.` (which Rocq could also find as the
+harness's own `lib/Common/X.v`) is refused while it holds `uses-common`. Every
+`.v` file of `common/` is held to the same rules as a proof (below). `Proof.v`
 ends in a theorem named after the statement:
 
     From OSSVerify.zlib.checksum_fuzzer Require Import Statements.
@@ -92,7 +109,7 @@ Rocq checks each field against the type, so the seal adds no axiom.
 `oft check` still audits the theorem's `Print Assumptions`.
 Lint also refuses an `Include` (including `Include Type` and `Include !`),
 a `Module Type` sentence holding `:=`, or any sentence holding `<+`, when any
-name's last part is on `LIBRARY_MODULE_TYPES` in `tools/oft/lint.py` or ends
+name's last part is on `LIBRARY_MODULE_TYPES` in `tools/oft/proofrule.py` or ends
 in `_seal_t`: those module types can declare their Parameters as axioms.
 It reads the whole sentence, ignoring comments and strings but not `@{...}`
 universe annotations, and joins qualified names across Rocq's blanks around
@@ -115,11 +132,11 @@ the speed. Reviewers examine each reason.
 
 An Ltac2 `@external` can give any plugin primitive, `"timeout"` among them, a
 new name. So in the same files each `@external` must bind a primitive on a
-short allowlist, `EXTERNAL_ALLOWED` in `tools/oft/lint.py`. Today the list has
-one entry: `"rocq-runtime.plugins.ltac2" "string_get"`. A `timeout-ok`
-comment does not allow another primitive. To add one, change the list in the
-same pull request and say there why the primitive cannot depend on time or
-on the machine.
+short allowlist, `EXTERNAL_ALLOWED` in `tools/oft/proofrule.py`. Today the
+list has one entry: `"rocq-runtime.plugins.ltac2" "string_get"`. A
+`timeout-ok` comment does not allow another primitive. To add one, change the
+list in the same pull request and say there why the primitive cannot depend on
+time or on the machine.
 
 A contract file of a unit with a symbol fact (`<fn>_c.v` under
 `lib/Prog/`, `lib/U/Prog/`, `lib/A/Prog/` or `lib/B/Prog/` of its proofs
@@ -206,8 +223,10 @@ with `--list-donors`.
 - The smallest published plain images are about 42 KB
   ([index/binaries.tsv](../index/binaries.tsv) lists every size). Statements about
   them still need the start-up code of musl and the driver to be reasoned about.
-  The published proofs do this for their own binaries, in their `lib/`; no
-  shared library for it is published yet.
+  The published proofs do this for their own binaries, in their `lib/`. The
+  shared library for it is `common/` (`OSSVerify.Common`). It holds general
+  lemmas and tactics, and models such as those of a process's start and of
+  musl's `malloc`.
 - A refutation is often one concrete execution, and a good first result. So is a
   counterexample to a halts statement: a failing input for the real binary,
   which goes in `projects/<project>/<harness>/counterexamples/<statement>/` with

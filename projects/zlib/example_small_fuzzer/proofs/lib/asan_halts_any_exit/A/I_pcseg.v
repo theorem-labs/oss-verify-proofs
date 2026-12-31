@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: relocated by R4Printf.BzPrintfPort (port-reply) onto plugin-hostd/fuzz_reply.asan from proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/I_pcseg.v: module paths and 4 address numerals, rewritten in one pass, each paired by object (the code functions are identical modulo pc-relative fields): 86748->86724 string "'-+ #0" (code ref printf_common+0xe8 addi); 0x450f0->0x45a78 printf_common+0x114; 0x4511c->0x45aa4 printf_common+0x140; 0x643f4->0x65204 __sanitizer_internal_memset+0x0. *)
+(* Modified by Theorem Labs, 2026-10: relocated by R4Printf.BzPrintfPort (a Theorem Labs lane) onto plugin-hostd/fuzz_reply.asan from proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/I_pcseg.v: module paths and 4 address numerals, rewritten in one pass, each paired by object (the code functions are identical modulo pc-relative fields): 86748->86724 string "'-+ #0" (code ref printf_common+0xe8 addi); 0x450f0->0x45a78 printf_common+0x114; 0x4511c->0x45aa4 printf_common+0x140; 0x643f4->0x65204 __sanitizer_internal_memset+0x0. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/curl/fuzz_bufq/proofs/lib/R/A/Bz/A/I_pcseg.v, with its module paths, addresses and numbers changed; 9 of its 76 lines of code are new or changed and 48 lines of the source are left out. *)
 

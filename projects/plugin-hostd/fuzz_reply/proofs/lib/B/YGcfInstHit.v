@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The cf twin of proofs/cgif/cgif_file_fuzzer/lib/AGif1.v and AGif1k.v at c5 (with AGif1mE.v's
    ae_depot): the hit interfaces AGif0n.AIface / AGif0n.AIfaceK and ErrnoG.AIfaceE at the call-site relation
    YGcfInstBase.ARXq_cf, generic over CfImg / CfParams / AImg / AGImg.
@@ -32,7 +33,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAG AGif0n ErrnoG.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot ErrnoApart YGcfDIface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot B.ErrnoApart B.YGcfDIface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfImgRows.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0dcf YG0scf YG0qcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase.

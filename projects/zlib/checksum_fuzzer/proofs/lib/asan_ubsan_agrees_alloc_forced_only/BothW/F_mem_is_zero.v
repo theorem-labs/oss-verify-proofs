@@ -1,7 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; mem_is_zero_spec proved from the shared walk
+   zshared/MizPShared.v; the lemmas no other file uses removed; the walk's image range given as arguments (MizPShared);
+   its .rodata data addresses written as the build's .rodata section start (Symbols.v) plus an offset; lia's entry
+   points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires); tlia likewise; Proof
+   using lines that clear unused section variables on 2 section lemmas. Addresses of this build written as names of its
+   symbol module, Symbols.AsanUbsan; 2 duplicate tactics deleted (one copy of each is kept in
+   asan_agrees_alloc_forced_only/AsanW/ShadowTac.v and asan_agrees_alloc_forced_only/Lib/Step.v). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and from
+   asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -10,14 +21,23 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared Require CodeAt MizPShared.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac zify_pre_extra ::= atop_facts.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Section CANSEC1. Context {rc : runConstT}.
 End CANSEC1.
-Ltac is_Zlit a := lazymatch a with Z0 => idtac | Zpos _ => idtac | Zneg _ => idtac end.
 Ltac fold_lits :=
   repeat match goal with
   | |- context [Z.b2z (?a <? ?b)%Z] => is_Zlit a; is_Zlit b; let v := eval vm_compute in (Z.b2z (a <? b)%Z) in change (Z.b2z (a <? b)%Z) with v
@@ -25,7 +45,44 @@ Ltac fold_lits :=
   | |- context [Z.add ?a ?b] => is_Zlit a; is_Zlit b; let v := eval vm_compute in (Z.add a b) in change (Z.add a b) with v
   | |- context [Z.lor ?a ?b] => is_Zlit a; is_Zlit b; let v := eval vm_compute in (Z.lor a b) in change (Z.lor a b) with v
   end.
-Ltac pr := match goal with |- evtF _ _ _ (MS ?r _ ?pc _ _ ?mm _) => idtac pc; idtac r end.
+
+Section CANSEC1. Context {rc : runConstT}.
+Lemma _ZN11__sanitizer11mem_is_zeroEPKcm_code_AU : OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.CodeAt.code_ok
+  bsegs Symbols.AsanUbsan.s__ZN11__sanitizer11mem_is_zeroEPKcm
+    (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.MizPShared._ZN11__sanitizer11mem_is_zeroEPKcm_items
+  (Symbols.AsanUbsan.Sec.s_rodata + 0x31e6)%Z (Symbols.AsanUbsan.Sec.s_rodata + 0x811e)%Z
+    Symbols.AsanUbsan.s__ZN11__sanitizer11CheckFailedEPKciS1_yy).
+Proof using . ltac2:(PinC.pin_clear [@F; @lo]). apply
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+End CANSEC1.
+
+Local Ltac link_go t :=
+  lazymatch goal with
+  | |- forall _, _ => let x := fresh "x" in intro x;
+      first [ let t' := constr:(t x) in link_go t' | let t' := constr:(t x) in link_go t' ]
+  | |- _ => exact t
+  end.
+Local Ltac link_fill t :=
+  lazymatch type of t with
+  | forall _ : ?P, _ =>
+      lazymatch P with
+      | _ = true => let F := fresh "F" in assert (F : P) by (vm_compute; reflexivity); link_fill constr:(t F)
+      | (?lo <= ?d /\ ?d + ?n <= ?hi)%Z => let F := fresh "F" in
+          assert (F : P) by Stdlib.micromega.Lia.lia; link_fill constr:(t F)
+      | (_ mod _ = _)%Z => let F := fresh "F" in assert (F : P) by (vm_compute; reflexivity); link_fill constr:(t F)
+      | (_ + _ <= _)%Z => let F := fresh "F" in assert (F : P) by Stdlib.micromega.Lia.lia; link_fill constr:(t F)
+      | OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.CodeAt.code_at ?sg ?x (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.CodeAt.fill ?x ?l) => let F := fresh "F" in
+          assert (F : P) by exact (proj1 (OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.CodeAt.code_okb_sound sg x l ltac:(vm_compute; reflexivity)));
+          link_fill constr:(t F)
+      | runConstT => lazymatch goal with
+          | |- forall _ : runConstT, _ => link_go t
+          | _ => let r := lazymatch goal with H : runConstT |- _ => H end in link_fill constr:(t r)
+          end
+      | _ => link_go t
+      end
+  | _ => link_go t
+  end.
+
 
 Section CANSEC2. Context {rc : runConstT}.
 Definition mem_is_zero_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -56,8 +113,7 @@ Section Proofs.
 
   Notation POST := (mem_is_zero_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo m).
 
-  Lemma B_bound : (0 <= B /\ B + n <= 2^64 /\ 0 <= n)%Z.
-  Proof. destruct SB as (A & C & _). pose proof (bv_unsigned_in_range 64 a1). lia. Qed.
+
 
   Section Loops.
     Variables (m1 : word -> option byte) (junk8 : list byte).
@@ -77,100 +133,20 @@ Section Proofs.
       (MS (mkR ra (Z_to_bv 64 (bv_unsigned sp + -16)) gp tp t0 t1 t2 s0 s1 x10 x11 x12 x13 x14 x15 x16 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (Z_to_bv 64 pc) fc None m1 (seg_rom bsegs)).
 
-    Lemma L_ret : forall x10 x12 x13 x14 x15 x16,
-      evtF bsegs RNG POST (AT 0x63f30 x10 (Z_to_bv 64 0) x12 x13 x14 x15 x16).
-    Proof.
-      intros.
-      zstep. fold_lits. zstep. zstep. zstep. fold_lits.
-      release_frame FR ST1 (bv_unsigned sp). finish.
-    Qed.
 
-    Lemma L_epi : forall (k : nat) (c : Z) x10 x13 x15 x16,
-      Z.to_nat (B + n - c) = k -> (B <= c < B + n)%Z ->
-      evtF bsegs RNG POST (AT 0x63f1c x10 (Z_to_bv 64 0) (Z_to_bv 64 c) x13 (Z_to_bv 64 (B + n - c)) x15 x16).
-    Proof.
-      induction k as [|k IH]; intros c x10 x13 x15 x16 Hk Hc; [exfalso; lia|].
-      pose proof (ov_read1_of_shadow_bytes bsegs m1 B (B + n) (fun _ => 0%Z) c SB1 ltac:(lia)) as RD; cbn beta in RD.
-      zstep. cbv beta. zsimp. zstep. zstep. fold_lits.
-      zstep. zstep.
-      if_cases K; zify_cond K.
-      - replace (B + n - c + -1)%Z with (B + n - (c + 1))%Z by lia. apply IH; lia.
-      - apply L_ret.
-    Qed.
 
-    Lemma L_tail : forall x13 x15 x16,
-      evtF bsegs RNG POST (AT 0x63f10 a0 (Z_to_bv 64 0) (Z_to_bv 64 AE) x13 (Z_to_bv 64 (B + n)) x15 x16).
-    Proof.
-      intros.
-      zstep. if_cases K1; zify_cond K1. { apply L_ret. }
-      zstep. if_cases K2; zify_cond K2. { apply L_ret. }
-      zstep.
-      apply (L_epi (Z.to_nat (B + n - AE)) AE); lia.
-    Qed.
 
-    Lemma L_word : forall (k : nat) (c : Z) x13 x16,
-      Z.to_nat (AE - c) = k -> (AB <= c < AE)%Z -> (c mod 8 = 0)%Z ->
-      evtF bsegs RNG POST (AT 0x63f00 a0 (Z_to_bv 64 0) (Z_to_bv 64 AE) x13 (Z_to_bv 64 (B + n)) (Z_to_bv 64 c) x16).
-    Proof.
-      intros k. induction k as [k IH] using (well_founded_induction Wf_nat.lt_wf). intros c x13 x16 Hk Hc Hal.
-      assert (C8 : (c + 8 <= AE)%Z) by (Z.div_mod_to_equations; lia).
-      pose proof (ov_read8_zero bsegs m1 B (B + n) (fun _ => 0%Z) c SB1 ltac:(lia) ltac:(lia) ltac:(intros; reflexivity)) as RD.
-      zstep. zstep. zstep. fold_lits. zstep.
-      if_cases K; zify_cond K.
-      - apply (IH (Z.to_nat (AE - (c + 8)))); try lia; Z.div_mod_to_equations; lia.
-      - replace (Z_to_bv 64 (c + 8)) with (Z_to_bv 64 AE) by (f_equal; lia). apply L_tail.
-    Qed.
 
-    Lemma L_mid : forall x13 x16,
-      evtF bsegs RNG POST (AT 0x63efc a0 (Z_to_bv 64 0) (Z_to_bv 64 AE) x13 (Z_to_bv 64 (B + n)) (Z_to_bv 64 AB) x16).
-    Proof.
-      intros. zstep. if_cases K; zify_cond K. { apply L_tail. }
-      apply (L_word (Z.to_nat (AE - AB)) AB); lia.
-    Qed.
 
-    Lemma L_pro : forall (k : nat) (c : Z) x16,
-      Z.to_nat (AB - c) = k -> (B <= c < AB)%Z -> (c < B + n)%Z ->
-      evtF bsegs RNG POST (AT 0x63ee4 a0 (Z_to_bv 64 0) (Z_to_bv 64 AE) (Z_to_bv 64 (c + 1)) (Z_to_bv 64 (B + n)) (Z_to_bv 64 AB) x16).
-    Proof.
-      induction k as [|k IH]; intros c x16 Hk Hc HcE; [exfalso; lia|].
-      pose proof (ov_read1_of_shadow_bytes bsegs m1 B (B + n) (fun _ => 0%Z) c SB1 ltac:(lia)) as RD; cbn beta in RD.
-      zstep. zstep. cbv beta. zsimp. zstep. fold_lits. zstep.
-      if_cases K1; zify_cond K1. { apply L_mid. }
-      zstep. zstep.
-      if_cases K2; zify_cond K2.
-      - replace (c + 2)%Z with ((c + 1) + 1)%Z by lia. apply IH; lia.
-      - apply L_mid.
-    Qed.
+
+
+
+
+
+
   End Loops.
 
-  Lemma mem_is_zero_body :
-    evtF bsegs RNG POST (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                       F (Z_to_bv 64 0x63ea4) fc None m (seg_rom bsegs)).
-  Proof.
-    pose proof B_bound as BB.
-    pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp)]%Z m) as MU. pose proof (wmono_refl bsegs m) as WM.
-    assert (LO0 : (0 <= lo)%Z) by (destruct ST as [? _]; assumption).
-    carve_frame 16%nat ST.
-    zstep. zstep.
-    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?m1 _) =>
-      lazymatch goal with MU1 : munch _ m m1 |- _ =>
-        pose proof (shadow_bytes_munch _ m m1 B (B + n) (fun _ => 0%Z) SB MU1 ltac:(cbn; lia)) as SB1 end end.
-    do 5 zstep.
-    if_cases K; zify_cond K. { exfalso. lia. }
-    do 5 zstep.
-    change 18446744073709551608%Z with (2^64 - 2^3)%Z. rewrite !land_align_down by lia.
-    remember (B + 7 - (B + 7) mod 2 ^ 3)%Z as AB eqn:HAB.
-    remember (B + n - (B + n) mod 2 ^ 3)%Z as AE eqn:HAE.
-    assert (RAB : (B <= AB <= B + 7 /\ AB mod 8 = 0)%Z) by (subst AB; Z.div_mod_to_equations; lia).
-    assert (RAE : (B + n - 7 <= AE <= B + n /\ AE mod 8 = 0)%Z) by (subst AE; Z.div_mod_to_equations; lia).
-    clear HAB HAE.
-    zstep. if_cases K1; zify_cond K1.
-    { eapply L_mid; eassumption. }
-    zstep. if_cases K2; zify_cond K2.
-    { eapply L_mid; eassumption. }
-    zstep. zstep.
-    eapply (L_pro m0) with (c := B); try eassumption; [reflexivity | lia | lia].
-  Qed.
+
 End Proofs.
 
 Lemma mem_is_zero_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
@@ -187,6 +163,13 @@ Lemma mem_is_zero_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5
   rng RNG (bv_unsigned a0) (bv_unsigned a1) ->
   evtF bsegs RNG (mem_is_zero_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 0x63ea4) fc None m (seg_rom bsegs)).
-Proof. intros until lo. intros MI ST LO SB BLO SEP SZ BHI RSTK RB. eapply mem_is_zero_body; eassumption. Qed.
+        F (Z_to_bv 64 Symbols.AsanUbsan.s__ZN11__sanitizer11mem_is_zeroEPKcm) fc None m (seg_rom bsegs)).
+Proof using . ltac2:(PinC.pin_clear [@F; @lo]).
+  pose proof (@OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared.MizPShared.mem_is_zero_spec bsegs 0x5f7000
+    Symbols.AsanUbsan.s__ZN11__sanitizer11mem_is_zeroEPKcm
+    (Symbols.AsanUbsan.Sec.s_rodata + 0x31e6)%Z (Symbols.AsanUbsan.Sec.s_rodata + 0x811e)%Z
+      Symbols.AsanUbsan.s__ZN11__sanitizer11CheckFailedEPKciS1_yy (proj1
+    _ZN11__sanitizer11mem_is_zeroEPKcm_code_AU) (proj2 _ZN11__sanitizer11mem_is_zeroEPKcm_code_AU)) as LT.
+  link_fill LT.
+Qed.
 End CANSEC2.

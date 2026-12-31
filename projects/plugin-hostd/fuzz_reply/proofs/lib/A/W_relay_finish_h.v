@@ -11,7 +11,7 @@
    HP0 and the frame twins' hypotheses of W_frame_x.v); pb_relay_finish_h keeps its statement, byte-identical,
    re-derived from pb_relay_finish_h_x at ARx := ARi0, PST := [] (W_contract_x.v rf_spec_x_AR0; Section cAR, which
    takes LX0 in place of LAWS). *)
-(* Modified by Theorem Labs, 2026-10: the room round (ROOM-TEXTS.md v3 (sha256 767baa12f13c; internal record)): the walk
+(* Modified by Theorem Labs, 2026-10: the room round (a working note, not in this delivery, v3 (sha256 767baa12f13c; internal record)): the walk
    takes RP and threads rf_spec_x's rp_RM budget (each round: the free's 1, then gestures_end's charge) and its
    cnt_ok_pk count premise to the free and to gestures_end; the fake frame's seat and release keep the room by roomp's
    law rp_RPF; the seat is W_frame_x.v's aj_stack_malloc_pres_at_raw_x, whose post states S2 = set_fs f Sc. *)
@@ -100,7 +100,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable G : list (Z * Z).
@@ -3779,7 +3779,7 @@ Theorem pb_relay_finish_h_x : rf_spec_x B PST ARx MT RP MMAX G RG GTU GL CTX A_r
 Proof.
 exact (rf_entry_seg rf_tail (rf_loop rf_tail)).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0; the G3 gestures_end form): relay_finish at a world relation R, concluding
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0; the G3 gestures_end form): relay_finish at a world relation R, concluding
    W_contract_xR.rf_spec_xR.  The cut states RFX / RFI and the two segment statements carry the journal at R
    (ajournal_gx_x -> ajournal_gx_xR R) and the step relation SRrG SEGS R; each journal lemma is its R twin.  The token
    runs go through the G instances (RUN0R: YC80xR.SRrG_run_pi_tok_AJxG; RUNR / RUNTOR: W_journal_x.v paj_run_x_xG /

@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for its two crossing texts
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.H1, 2.H2). Written by the recursive-reader author; the kit, under the kit owner, is the TEXT RECORD of these two
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.H1, 2.H2). Written by the recursive-reader author; the kit, under the kit owner, is the TEXT RECORD of these two
    statements (`OWNERS.tsv (sha256 b47a0f6ce18d; internal record)`; the walk-kit lead's 23:53Z text-owner ruling), and only their conclusions change here:
    tparse_value_specX and tparse_items_specX conclude SRr' segs RZ_cf and keep fpostWFbm, which is AFTER-FREE-ONLY and
    already at wle' (PRH_Base.v). tpvP_Q_check and tpiP_Q_check match the primed conclusion.
@@ -326,7 +326,7 @@ Definition tparse_value_specX (d : nat) (CTX : list (list Z)) (CTX0 : list (list
   (* THE HULL BUDGET (the header): room for the all-granted events *)
   PresetHullBudget.hull_budget S (PresetReqAt.rd_hevs (prhPv_gtrace d (rest_atR tb text p))) ->
   Z.of_nat (length (frames S)) + Z.of_nat (Nat.succ (PjGrammar.MAXD - d)) <= fs_frames 0 ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.H1); fpostWFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.H1); fpostWFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_parse_value) regs mem md)
     (fpostWFbm B ARx SK (YCbqGwild.wbudget CW 0) (STK_parse_value d) e (rd_fp q v) regs ly S Hp W mem md
       (fun ly' S' Hp' W' regs' mem' md' =>
@@ -735,7 +735,7 @@ Definition tparse_items_specX (d : nat) (CTX : list (list Z)) (CTX0 : list (list
      keeps the cursor's p word, which B's chain reads at q, below alloc_ceiling by pj_in_okR (the kit owner's (2), replacing D4) *)
   (exists ch, achain ly (aview segs (w_H W) mem) (spZ regs - pi_frame F_parse_items) (prh_s0 F_parse_items q) ch) ->
   Z.of_nat (length (frames S)) + Z.of_nat (PjGrammar.MAXD - d) <= fs_frames 0 ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.H2); fpostWFbm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.H2); fpostWFbm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_parse_items) regs mem md)
     (fpostWFbm B ARx SK (YCbqGwild.wbudget CW 0) (STK_parse_items d) e (rd_fp q v) regs ly S Hp W mem md
       (fun ly' S' Hp' W' regs' mem' md' =>

@@ -3,12 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK0p.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the vvar/vDSO pair in the initial model and its reservations; the launch's ProcInput, mmap base and entry draw; the launch's string area with the exec file name; the run's segment list with the vDSO pair). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0m in place of a removed file with the same code; Reusable.YK0h and 8 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK0m YK14 YK1c YK1d.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK0m YK14 YK1c YK1d.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.

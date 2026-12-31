@@ -21,7 +21,7 @@
    cf_head is CfParams' field; no lemma here needs `cf_head = 16`: the head is read at a - cf_head and written at
    b = (b + cf_head) - cf_head, and the alignment is taken as the premise (b + cf_head) mod 16 = 0, which the texts'
    arms state of res = b + cf_head anyway. Only cf_head_nonneg (a CfParams field) is used.
-   RULE-24 (the internal file BRIEF-COMMON.md): the released pieces this file restates over the ledger, by concept and shape:
+   RULE-24 (the internal working note, not in this delivery): the released pieces this file restates over the ledger, by concept and shape:
    - preset plain lib/Prog/Ledger.v:127-148 ledger_frame (frame lemma: Lam's blocks kept + mbyte equal on the
      statics and the head words) -> prh_ledger_kept / prh_lblocks_kept;
    - preset plain lib/Prog/LedgerFacts.v:14 lsum_app, :17 lsum_nonneg, :28 ledger_sizes, :35-71 ledger_free (the
@@ -30,7 +30,7 @@
    - preset plain lib/Prog/MallocRuns.v:293-333 lam_room (freshness of the new block from the blocks' pairwise
      disjointness) -> prh_fresh_core / prh_fresh_malloc / prh_fresh_realloc; its room half is replaced by the
      blocks_bytes route (prh_lsum_room), which the texts' LIVE_MAX premise feeds;
-   - released cgif_file_fuzzer (origin/ossv/recipes) lib/A/ACj3.v:55 val_mem_mod (same statement) ->
+   - released cgif_file_fuzzer (a working branch) lib/A/ACj3.v:55 val_mem_mod (same statement) ->
      prh_val_mem_mod; lib/A/AD1r.v:544 blocks_bytes_ablocks (same statement over its bsum) ->
      prh_blocks_bytes_ablocks; lib/A/ACjc.v:48 val_mem_frame (the frame_of form) -> prh_mbyte_of_mrestrict +
      prh_val_mem_keep;

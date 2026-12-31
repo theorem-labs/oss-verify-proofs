@@ -18,7 +18,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (* The plain string routines the wrappers call through their REAL slots, stated in this tree's words.
-   The walks take them as section hypotheses; the wrapper proofs meet them from the c-libc contracts
+   The walks take them as section hypotheses; the wrapper proofs meet them from the Theorem Labs lane contracts
    (musl strlen at 0x99dc0 and memchr at 0x99674 in fuzz_disco.asan: lib/A/YB1w.v tfib_A_strlen_libc, tfib_A_memchr_libc). *)
 
 Definition strlen_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)

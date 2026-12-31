@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the start-up's mapped-stack fact is the 6144512 bytes below sp, shown visible inside the fixed stack region, and the reservation-ledger cover is the image's reservations followed by the launch's bounded reservations. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -23,7 +25,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.
@@ -31,7 +33,7 @@ Local Open Scope Z_scope.
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -94,27 +96,27 @@ Section Init.
     - split; [| split; [intros; reflexivity| ((first [ intro dR_20; dex1 dR_20 as c; destruct dR_20 as [Hc X] | intro dR_20; dand3 dR_20 as c Hc X | intros (c & Hc & X) ])); exfalso; apply X; reflexivity]].
       intros c Hc. unfold wf_region, region_zero. cbn [rg_allocated_user rg_mapped_user rg_mapped_fa rg_free length Z.of_nat].
       pose proof (class_size_range c Hc). pose proof (class_slack_range c). unfold kFreeArrayOffset, kUserMapSize, kFreeArraySize, kFreeArrayMapSize.
-      rewrite !Z.mod_0_l by lia. rewrite !Z.div_0_l by lia. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try lia; [constructor| intros k []| intros _; split; reflexivity].
+      rewrite !Z.mod_0_l by lia. rewrite !Z.div_0_l by lia. OSSVerify.Common.Lib.AndN.and_splits; try lia; [constructor| intros k []| intros _; split; reflexivity].
     - split; [| split; reflexivity]. intros c Hc. cbv zeta. cbn [pk_chunks length].
       assert (0 <= max_count c) by (destruct (Z.eq_dec c 31) as [->|]; [rewrite max_count_31; lia| pose proof (max_count_range c ltac:(lia)); lia]).
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; [lia| constructor| intros k []| reflexivity].
+      OSSVerify.Common.Lib.AndN.and_splits; [lia| constructor| intros k []| reflexivity].
     - intros c k Hc Hk. exfalso. unfold carved_count_, region_zero in Hk. cbn [rg_allocated_user] in Hk. rewrite Z.div_0_l in Hk by (pose proof (class_size_range c Hc); lia). lia.
     - split; [intros u li Hl; rewrite lookup_empty in Hl; discriminate|]. split; [intros u u' li li' Hl; rewrite lookup_empty in Hl; discriminate|].
       unfold as_livebytes_. rewrite map_fold_empty. rewrite LIVE_MAX_eq. lia.
-    - unfold wf_quarantine_. cbn [app]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    - unfold wf_quarantine_. cbn [app]. OSSVerify.Common.Lib.AndN.and_splits;
         [constructor| constructor| intros b []| unfold kQuarantineCacheSize; cbn; lia| unfold kQuarantineMaxSize; cbn; lia
         | constructor| constructor| intros u li Hl; rewrite lookup_empty in Hl; discriminate].
-    - unfold wf_sec_. cbn [sr_chunks sr_reserved map length]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; [constructor| lia| left; reflexivity| intros s []| intros s []].
-    - unfold wf_depot_. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; [apply Forall_cons; [exact K1| apply Forall_nil] | constructor; [apply not_elem_of_nil| constructor] | discriminate].
+    - unfold wf_sec_. cbn [sr_chunks sr_reserved map length]. OSSVerify.Common.Lib.AndN.and_splits; [constructor| lia| left; reflexivity| intros s []| intros s []].
+    - unfold wf_depot_. OSSVerify.Common.Lib.AndN.and_splits; [apply Forall_cons; [exact K1| apply Forall_nil] | constructor; [apply not_elem_of_nil| constructor] | discriminate].
     - split; [intros ff f Hf; rewrite lookup_empty in Hf; discriminate|]. split; [intros k; lia|].
       intros ff ff' f f' Hf. rewrite lookup_empty in Hf. discriminate.
     - unfold wf_budget_, as_livebytes_, as_nlive_, tiny_live_, tiny_quar_. rewrite !map_fold_empty. cbn [q_entries flat_map app filter length Z.of_nat size]. rewrite TINYCRED0_eq, NLIVE_MAX_eq. rewrite map_size_empty || idtac. cbn. lia.
     - (* [comment removed for export] *) reflexivity.
     - (* [comment removed for export] *) unfold wf_dead_. cbn [length Z.of_nat hull_bytes sr_chunks]. rewrite SECCRED0_eq. unfold kDeadShadowBytes.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try lia. constructor.
+      OSSVerify.Common.Lib.AndN.and_splits; try lia. constructor.
     - (* [comment removed for export] *) apply wf_qcredit_nil.
     - (* [comment removed for export] *)
-      unfold wf_prim_. rewrite PRIMCRED0_eq. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; [lia| cbn; lia|].
+      unfold wf_prim_. rewrite PRIMCRED0_eq. OSSVerify.Common.Lib.AndN.and_splits; [lia| cbn; lia|].
       intros c k Hc [V|Q].
       + destruct V as (u & n & Hu). rewrite lookup_empty in Hu. discriminate.
       + destruct Q as (n & Hn). cbn in Hn. destruct Hn.
@@ -133,7 +135,7 @@ Section Init.
     pose proof (place_facts A0 init_WF) as X. cbv zeta in X. unfold A0_of in X. cbn [a_pl] in X.
     (first [ dand14 X as Pthr Pctx Pn0 Pf0 Pfs _ _ _ _ _ Pdt Ppa Psp _ | destruct X as (Pthr & Pctx & Pn0 & Pf0 & Pfs & _ & _ & _ & _ & _ & Pdt & Ppa & Psp & _) ]).
     (first [ pose proof ((sb_facts A0 init_WF)) as dR_2; dand5 dR_2 as SB1 SB2 SB3 SB4 SB5 | pose proof (sb_facts A0 init_WF) as (SB1 & SB2 & SB3 & SB4 & SB5) ]). unfold A0_of, a_sb, a_b6 in SB1, SB2, SB3, SB4, SB5. cbn [a_pl] in SB1, SB2, SB3, SB4, SB5.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try (apply (proj1 (aobj_app_rangeA _ _)); tauto); try tauto; try lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try (apply (proj1 (aobj_app_rangeA _ _)); tauto); try tauto; try lia.
   Qed.
 
   (* [comment removed for export] *)
@@ -331,7 +333,7 @@ Section Init.
     { intros off k H1 H2 H3. apply vis_ri; kun0; lia. }
     assert (U64 : forall off, 0 <= off -> off + 8 <= 128 -> u64_at rsegs v (p_ri P + kRegionInfoSize * c + off) 0).
     { intros off H1 H2. rewrite <- Z.add_assoc. apply (Z_u64 (p_ri P) 4096 RZ); unfold p_ri in *; kun0; try lia. apply ZC; lia. }
-    offs. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try (apply U64; lia).
+    offs. OSSVerify.Common.Lib.AndN.and_splits; try (apply U64; lia).
     - rewrite <- Z.add_assoc. apply (Z_u8 (p_ri P) 4096 RZ); unfold p_ri in *; kun0; try lia. apply ZC; lia.
     - rewrite <- Z.add_assoc. apply (Z_junk (p_ri P) 4096 RZ); unfold p_ri in *; kun0; try lia. apply ZC; lia.
     - rewrite <- Z.add_assoc. apply (Z_junk (p_ri P) 4096 RZ); unfold p_ri in *; kun0; try lia. apply ZC; lia.
@@ -376,7 +378,7 @@ Section Init.
     { intros off H1 H2. unfold u64_at. change (le8 (wz 0)) with (repeat (Z_to_bv 8 0) (Z.to_nat 8)). rewrite <- QBE.
       replace (QB + off) with (QB + Z.of_nat (Z.to_nat off)) by lia.
       rewrite <- (repeat_mid0 (Z_to_bv 8 0) (Z.to_nat 32) (Z.to_nat off) (Z.to_nat 8)) by lia. apply bytes_at_mid0; [exact QV| rewrite repeat_length; lia]. }
-    offs. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I;
+    offs. OSSVerify.Common.Lib.AndN.and_splits; try exact I;
       first [ rewrite <- ?Z.add_assoc; apply U64; lia
             | replace (726360 + 888) with (726360 + 888 + 0) by lia; apply G64; lia
             | apply G64; lia

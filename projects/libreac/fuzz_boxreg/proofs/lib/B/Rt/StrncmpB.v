@@ -1,6 +1,6 @@
 (* libreac/fuzz_boxreg, build asan-ubsan: boxreg's frozen strncmp contract for image B (lib/B/Rt/StrncmpDefB.v
    abstrncmp_realizes) at the trampoline ABSTRNCMP_ENTRY 0x41458, from a Theorem Labs lane's proof relocated
-   unchanged onto image B (lib/B/FMstrncmp.v astrncmp_holds; SHARED-WALKS.md
+   unchanged onto image B (lib/B/FMstrncmp.v astrncmp_holds; a working note, not in this delivery
    row "strncmp (interceptor + musl)"). Twin of lib/A/Rt/Strncmp.v.
 
    This is the one B adapter (a Theorem Labs lane 04:46Z, option B). astrncmp_holds states fm's text, which

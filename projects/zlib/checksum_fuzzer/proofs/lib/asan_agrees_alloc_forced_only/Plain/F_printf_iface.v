@@ -1,7 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: removed the Require of F_memcpy and F_memset, which it does not use; lia's entry
+   points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires). Addresses of this build
+   written as names of its symbol module, Symbols.Plain, with offsets; a duplicate definition deleted (one copy is kept
+   in asan_agrees_alloc_forced_only/Lib/Tac.v). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -11,14 +15,17 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spe
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SoftFloat FmtFp.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFW1_lemmas.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import F_fmt_fp_lib Printf_model Printf_fmts.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_memset F_memcpy F_pop_arg Stdio_kit StdioFiles.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_pop_arg Stdio_kit StdioFiles.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Notation mem := (word -> option byte).
 
 Definition OUT_DEPTH : Z := 1024.
@@ -79,7 +86,7 @@ Section Sink.
       implM psegs (OUT bs) st
             (out_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc (bv_unsigned a0) bs lo canary m)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x17cb8) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s___fwritex) fc None m (seg_rom psegs)).
 
   Definition fpcall_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
       (lo : Z) (canary : word) (m : mem) : Z -> St -> machine_state -> Prop :=
@@ -110,7 +117,7 @@ Section Sink.
       implM psegs (OUTFP y w p fl t) st
             (fpcall_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F lo canary m)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x1952c) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s_fmt_fp) fc None m (seg_rom psegs)).
 
 
   Definition arg_ok (m : mem) (lo sp ap : Z) (slot : word) (a : parg) : Prop :=
@@ -166,13 +173,14 @@ Section Sink.
       (bv_unsigned sp < 2^47) -> TOPOK (bv_unsigned sp) ->
       ssp_cells m canary -> mem_inv psegs m -> frm0 fc ->
       (bv_unsigned a1 + zlength fmt <= STATIC_SPLIT) -> (0 <= BS) ->
-      ((124808 <= Fp /\ Fp + 232 <= 327024) \/ (bv_unsigned a2 + 8 <= Fp /\ Fp + 232 <= VA)) ->
-      ((327032 <= B /\ B + BS <= lo) \/ (bv_unsigned a2 + 8 <= B /\ B + BS <= VA)) ->
+      ((124808 <= Fp /\ Fp + 232 <= Symbols.Plain.s___stack_chk_guard) \/ (bv_unsigned a2 + 8 <= Fp /\ Fp + 232 <= VA))
+        ->
+      ((Symbols.Plain.s___sysinfo <= B /\ B + BS <= lo) \/ (bv_unsigned a2 + 8 <= B /\ B + BS <= VA)) ->
       (bv_unsigned sp <= bv_unsigned a2) -> (bv_unsigned a2 + 8 <= VA) -> (VA + 8 * zlength slots <= 2^64) ->
       implM psegs (printf_model OUT OUTFP fmt args) st
             (printf_core_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F (bv_unsigned a2) lo canary m)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x184f4) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s_printf_core) fc None m (seg_rom psegs)).
 End Sink.
 
 Definition printf_core1_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
@@ -197,11 +205,9 @@ Definition printf_core1_stmt : Prop :=
     (bv_unsigned sp <= bv_unsigned a2) -> (bv_unsigned a2 + 8 <= 2^64) ->
     evt psegs (printf_core1_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo canary m)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-            F (Z_to_bv 64 0x184f4) fc None m (seg_rom psegs)).
+            F (Z_to_bv 64 Symbols.Plain.s_printf_core) fc None m (seg_rom psegs)).
 
 
-
-Definition TOPOK_none (sp : Z) : Prop := True.
 
 Section StderrSink.
   Context {St : Type}.
@@ -245,7 +251,8 @@ End StdoutSink.
 
 Definition stderr_wfile (m : mem) : Prop :=
   exists (flags mode : word) (e wend : Z) (tail : list byte),
-    rw_cells psegs m RSTDERR (file_cells flags wend e e F_STDIO_WRITE 0x501d0 0 2 mode 0xffffffff tail)
+    rw_cells psegs m RSTDERR (file_cells flags wend e e F_STDIO_WRITE Symbols.Plain.Sec.s_bss_p30820 0 2 mode 0xffffffff
+      tail)
     /\ Z.land (bv_unsigned flags) 40 = 0.
 Lemma stderr_wfile_file : forall m, stderr_wfile m -> stderr_file m.
 Proof. intros m (flags & mode & e & wend & tail & H & _). exists flags, mode, e, wend, tail. exact H. Qed.
@@ -281,7 +288,7 @@ Definition stdio_write_flush_stmt : Prop :=
     implM psegs (stdio_write 2 buf [] : M St unit) st
           (stdio_write_flush_post B ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo canary m)
           (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-              F (Z_to_bv 64 0x1810c) fc None m (seg_rom psegs)).
+              F (Z_to_bv 64 Symbols.Plain.s___stdio_write) fc None m (seg_rom psegs)).
 
 Definition towrite_stmt : Prop :=
   forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -297,7 +304,7 @@ Definition towrite_stmt : Prop :=
                  /\ munch [(bv_unsigned a0, bv_unsigned a0 + 232)] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
                  /\ rw_cells psegs m' (bv_unsigned a0) (file_cells flags (buf + bufsize) buf buf writefn buf bufsize fd mode' lbf tail))
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-            F (Z_to_bv 64 0x17ea8) fc None m (seg_rom psegs)).
+            F (Z_to_bv 64 Symbols.Plain.s___towrite) fc None m (seg_rom psegs)).
 
 
 Definition EMIT_DEPTH : Z := 5632.
@@ -330,7 +337,7 @@ Section Emit.
       implM psegs (s_emit get_so set_so v) st
             (emit_printf_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F lo canary m)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x141a8) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s_emit_printf) fc None m (seg_rom psegs)).
 
   Definition FPRINTF_DEPTH : Z := 5632.
 
@@ -377,5 +384,5 @@ Section Emit.
       implM psegs (s_diag (St:=St) d) st
             (fprintf_diag_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F lo canary m st)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x17c54) fc None m (seg_rom psegs)).
+                F (Z_to_bv 64 Symbols.Plain.s_fprintf) fc None m (seg_rom psegs)).
 End Emit.

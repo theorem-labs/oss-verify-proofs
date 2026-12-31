@@ -25,7 +25,7 @@
      arodata_ok (B/YD1r_fp.v rom_view_of_arodata);
    - the main tail is a hypothesis of this file (main_tail_cf, over S_CMF, ROOM_cf, the hull admission and the
      buffer's membership), discharged by the top from B/YD29cf.v;
-   - KF-COUNT #7: the run count NS (B/YD1mcf.v) leaves room for the calls still to come, NS S + (4 - j) * XNMAX <=
+   - a Theorem Labs lane #7: the run count NS (B/YD1mcf.v) leaves room for the calls still to come, NS S + (4 - j) * XNMAX <=
      NRUN at call j (at most 4 calls, YD2f.v calls_bound), carried by calls_loop beside fr_heap: it gives the call's
      NS S + XNMAX <= NRUN (j < 4, XNMAX >= 0), the post's step NS S' <= NS S + XNMAX moves it to call j + 1, and the code between
      calls does not change S; the loop's entry asks NS S + 4 * XNMAX <= NRUN.  After the last call it gives NS S' <= NRUN,
@@ -281,7 +281,7 @@ Hypothesis HULL_NS : forall S, NS S <= NRUN -> cf_hull_ok S.
 Hypothesis nsec_free_cf : forall p tr s, YGcfXs.cfx_ipost (YG00cf.free_cf p tr s) (fun r => NS (snd r) <= NS s).
 (* field round 3 (Part A): the image fact behind the RELRO bytes' keep (B/YD1vcf.v relro_ok) *)
 Hypothesis RO : relro_ok.
-(* route R (RULE-SHAPES.md sec 0): the world relation of the steps whose callee can re-hide shadow, the call of
+(* route R (a working note, not in this delivery, sec 0): the world relation of the steps whose callee can re-hide shadow, the call of
    LLVMFuzzerTestOneInput (LIB, its journal at R) and the frees after the last call (FREE / FREEN). The loop moves no
    fact across those steps by a wle lemma (it reads the call's journal and post frames), so it needs no law of R. *)
 Variable R : world tfibsegs -> world tfibsegs -> Prop.

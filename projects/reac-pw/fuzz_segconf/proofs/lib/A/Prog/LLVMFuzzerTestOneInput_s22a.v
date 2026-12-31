@@ -44,8 +44,8 @@
    K858f4 i, 0x858f4) to the continue join (S22_JOIN, 0x859c4) when m->seg[i].ignore is set, or to the return of
    the strrchr wrapper (S22_VR, 0x85930) when it is not.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep, output in the walk's shared brief; checker (fresh, read-only): CONFIRM; none:
    written new); this file is one piece of one segment lemma of its walk.
 

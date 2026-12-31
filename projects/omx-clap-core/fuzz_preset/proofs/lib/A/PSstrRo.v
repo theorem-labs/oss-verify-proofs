@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStrRo, c-libc-stdio lane): image A's strcmp and strlen rows at the call-site texts
+(* Theorem Labs, 2026-10-29 (PresetStrRo, a Theorem Labs lane): image A's strcmp and strlen rows at the call-site texts
    with the narrow read-only premise (lib/Reusable/YGcfStrRo.v). rule 24: the functions are proved by the Qed rows
    this file cites (lib/A/PSstrcmp.v ps_strcmp_realizes_cf(m), lib/A/PSstrlen.v ps_strlen_realizes_cf(m)_closed);
    this file only carries them to the other texts.

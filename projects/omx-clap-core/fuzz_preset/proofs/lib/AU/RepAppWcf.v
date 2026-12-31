@@ -7,8 +7,8 @@
    __asan::AppendToErrorMessageBuffer (0x55df8) of cgif_file_fuzzer's asan-ubsan image (pin 1c29845fe605)
    realizes the model step errb_append_cf (YG00cf.v:134): append_ok_w : RepIFcf.append_spec_cf B.
    rule 24: proves function __asan::AppendToErrorMessageBuffer (reuse search: ossv proof index v5 built
-   2026-10-30T01:54:20Z and 02:28:20Z over main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes plus the proof index and the live internal working heads;
+   2026-10-30T01:54:20Z and 02:28:20Z over main / working branches
+   plus the proof index and the live internal working heads;
    `proof-index VSNPrintf Printf SharedPrintfCode AppendNumber AppendToErrorMessageBuffer MmapOrDie`
    2026-10-30T02:25:54Z exit 0 and `proof-index UnmapOrDie internal_memset internal_memcpy
    internal_strlen GetNamedMappingFd IncreaseTotalMmap` 2026-10-30T02:55Z exit 3; 0 released lemma(s) for

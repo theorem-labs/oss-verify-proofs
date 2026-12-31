@@ -14,7 +14,7 @@
    segment list) and over this asan Tbl's pcs. So the asan-ubsan side needs its own copy of this file over its
    own segment list and lib/AU/Rt/StackMalloc8Tbl.v (a Theorem Labs lane's review), not a Tbl twin alone.
 
-   The cut boundaries (CLASS8-DESIGN.md section 5, DELTA-7to8.md):
+   The cut boundaries (a working note, not in this delivery, section 5, DELTA-7to8.md):
      Seg A  PC_STACK_MALLOC_8 -> PC_SM8_LOOP: the prologue, the TLS fake-stack load, and the tests the premises
             refute (the GC call at entry +0x48 by AR's z1 (AF 96) 0, the `blez a2` at entry +0x5c by AR's
             z8 (AF 88) 20, i.e. kStackSizeLog = 20, and the null fake stack at entry +0x30 by [TP] = F).

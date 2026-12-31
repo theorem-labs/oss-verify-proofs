@@ -8,7 +8,7 @@
    by a symbolic walk of the machine code over fs's walk kit (FSW_K / FSW_ret / FSW_rd), in the per-function form of the
    donor cgif_file_fuzzer as ported by a Theorem Labs lane.
    rule 24: (internal path) (ossv proof index v5, built
-   2026-10-28T21:58:24Z, ossv/recipes): pj_get CONFIRMED, no released ASan-image proof of any fs function.
+   2026-10-28T21:58:24Z, a working branch): pj_get CONFIRMED, no released ASan-image proof of any fs function.
    Control flow after fs's RELEASED plain proof lib/Prog/pj_get.v gp_loop / pj_get_holds; A's code is the
    plain code plus five inline shadow checks (obj at 0x83768 (4-byte, slow check 0x83840), obj + 40 at 0x83788, obj + 32
    at 0x837a4, keys[i] at 0x837c0, obj + 24 at 0x8382c), each walked by the kit's token run (FSW_K fsw_aj_run_tokU,
@@ -217,7 +217,7 @@ Qed.
 
 (* ================= the end of a live block lies at least 8 bytes below alloc_ceiling ================= *)
 (* (rule 24 lookup 2026-10-28: `git grep 'p + req_size n + 8\|block_end_margin\|chunk_end'` over origin/main,
-   ossv/recipes, ossv/candidates, release/pau-projects-recipes, three working branches: see the report;
+   working branches, three working branches: see the report;
    a primary chunk ends at or below its region's free array, inside ly_space + kSpaceSize; a secondary chunk keeps its
    redzone after the user bytes (YG0a secondary_geometry) *)
 Lemma pg_block_margin : forall ly S (W : world tfibsegs) mx md p n, AR tfibsegs B ly S W mx md ->

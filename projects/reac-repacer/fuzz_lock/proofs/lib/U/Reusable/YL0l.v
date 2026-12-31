@@ -3,17 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0l.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput in the walk's environment; the channel-reader conjunct of fdchan). *)
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a YL0b YL00 YL0c YL09 YL0k YL0o YL0m.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a YL0b YL00 YL0c YL09. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k YL0o YL0m.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -809,9 +809,7 @@ aa_MR API Lc A (ms_mem ms) md -> WF A -> bounded A -> st_init_done A = true ->
 user_blocks A = [(bufp, CAP0)] ->
 md = with_vmmaps vm (MD_file path tid brk mbase sp lim inp rnd) ->
 (* The revision's `fdchan` carries a third conjunct, `m_channel_reader model = true`, so the
-   `md_loop` this proof has to establish at its base now needs the launch's reader fact.
-   Threaded exactly as YL0j.v:98 and YL0n.v:42 already carry it; the caller (YL0j.v:138)
-   discharges it from its own `Hcr`. *)
+   `md_loop` this proof has to establish at its base now needs the launch's reader fact. *)
 in_channel_reader inp = true ->
 jinv K (TREE READ_FUEL CAP0 bufp A) -> gtree mgrant (TREE READ_FUEL CAP0 bufp A) -> leaves PRES (TREE READ_FUEL CAP0 bufp A) ->
 (forall r, t_eq (K r) (leaf_shapeX data (in_fs inp) r)) ->
@@ -883,8 +881,7 @@ ltac:(unfold CAP0; lia) ltac:(unfold L; lia) Hub HW HB Hid HS' HMR) end.
 + subst md. unfold md_loop, MD_file, fdchan. autorewrite with model. rewrite MD0_fds, MD0_fs.
 rewrite fd_lookup_insert_eq, !fd_lookup_insert_neq by (intros H'; apply (f_equal bv_unsigned) in H'; discriminate).
 (* `fdchan` is three conjuncts under the revision; its third, `m_channel_reader md = true`,
-   is the launch's reader fact and neither `fd_insert_std3` nor `reflexivity` reaches it.
-   Closed exactly as YL0j.v:122 and YL0n.v:222 close the same leaf. *)
+   is the launch's reader fact and neither `fd_insert_std3` nor `reflexivity` reaches it. *)
 repeat split;
 first [ apply fd_insert_std3
       | reflexivity

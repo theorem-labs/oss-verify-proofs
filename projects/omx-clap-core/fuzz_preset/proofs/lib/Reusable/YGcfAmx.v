@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the malloc / free laws in the
-   form c-omx-alloc's generic kit consumes (alloc_model_laws_x_cf): a post with an UPPER bound on the event
+   form a Theorem Labs lane's generic kit consumes (alloc_model_laws_x_cf): a post with an UPPER bound on the event
    counter, which malloc_post_cf (YG07cf.v) and free_post_ycf (YG03cf.v) do not carry.
    The upper bounds, proved on every returning path of the model (ipost below, an all-paths property that
    needs no invariant):

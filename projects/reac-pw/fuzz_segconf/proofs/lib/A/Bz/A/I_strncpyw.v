@@ -8,7 +8,7 @@
    wrapper), from_size := min(n, strnlen(s, n) + 1), the overlap check of [d, d + from_size) and [s, s + from_size),
    the range checks of from_size bytes at s and of n bytes at d, REAL(strncpy) = musl strncpy 0x9ad50 (the Section
    hypothesis SNC, stated in I_ncpyspec.v), return. The control flow follows
-   proofs/pupnp/FuzzHttp/lib/A0/ICP/I_strncpy.v strncpy_i_spec (origin/ossv/recipes); the check lemmas follow the
+   proofs/pupnp/FuzzHttp/lib/A0/ICP/I_strncpy.v strncpy_i_spec (a working branch); the check lemmas follow the
    memset and memcpy wrapper walks of this tree (I_imemset.v, I_memcpyw.v, I_memcpyw2.v). For n = 0 the walk holds
    no fact on the bytes at s and d: musl strnlen(s, 0) goes through the memchr wrapper's size-0 path. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz Require BvWfKernel.

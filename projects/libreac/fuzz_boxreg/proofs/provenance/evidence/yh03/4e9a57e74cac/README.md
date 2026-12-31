@@ -14,7 +14,7 @@ regen of record. yh03regen cf4d51a1ec60 (`tools/yh03check/ca63d81d7725/`) gives 
 ## Commands
 
 Run from the repository root. `<pinned>` holds the pinned images. Their sha256 equal the `builds:` pins of
-projects/libreac/fuzz_boxreg/harness.yaml, which is the same file here and on ossv/recipes. `<twins>` holds their
+projects/libreac/fuzz_boxreg/harness.yaml, which is the same file here and on a working branch. `<twins>` holds their
 unstripped twins. The tool proves twin = pin with `--pinned`: all 4 PT_LOADs are equal.
 
     yh03regen.py /dev/null proofs/libreac/fuzz_boxreg/lib/Reusable/YH03.v \

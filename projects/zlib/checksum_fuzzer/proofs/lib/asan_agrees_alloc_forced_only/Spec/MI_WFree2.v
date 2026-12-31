@@ -1,16 +1,31 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 8 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Read MI_Pres1 MI_Pres2 MI_WFree.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree Malloc MallocCtrl KInv
+  MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_ListsAndTreesAndMExt MallocngInvariant_MGeom MI_Ext2 MI_Shadow
+  MallocngStepsAndInvariant_Free.
+Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MallocngInvariant_ListsAndTreesAndMExt.MI_List
+  MallocngInvariant_MGeom.MI_Geom MallocngInvariant_ListsAndTreesAndMExt.MI_Ext MI_Ext2 MI_Shadow
+  MallocngStepsAndInvariant_Free.MI_Read MallocngInvariant_MGeom.MI_Pres1 MallocngInvariant_MGeom.MI_Pres2
+  MallocngStepsAndInvariant_Free.MI_WFree.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma add_bit_lor f i : 0 <= f -> 0 <= i -> Z.testbit f i = false -> f + 2 ^ i = Z.lor f (2 ^ i).
 Proof.
   intros Hf Hi Hb. rewrite <- Z.lxor_lor.
@@ -39,14 +54,14 @@ Let st' := wr8 q v st.
 
 Lemma wr8_shadow_lookup rid :
   s_shadow st' !! rid = if (rid =? fst q)%N then Some (mkShadow (<[snd q := (Z.land v 255, s_tick st)]> (r_cells (get_shadow st (fst q)))) (r_hav (get_shadow st (fst q))) (r_havp (get_shadow st (fst q)))) else s_shadow st !! rid.
-Proof.
+Proof using st q v. ltac2:(PinC.pin_clear [@st; @q; @v; @st'; @rid]).
   unfold st', wr8, upd_shadow. cbn. destruct (N.eqb_spec rid (fst q)) as [->|NE]; [rewrite lookup_insert_eq| rewrite lookup_insert_ne by congruence]; reflexivity.
 Qed.
 
 Lemma wr8_dom (P : N -> Prop) :
   (forall rid sh, s_shadow st !! rid = Some sh -> P rid) -> P (fst q) ->
   forall rid sh, s_shadow st' !! rid = Some sh -> P rid.
-Proof.
+Proof using st q v. ltac2:(PinC.pin_clear [@st; @q; @v; @rid]).
   intros H Hq rid sh. rewrite wr8_shadow_lookup. destruct (N.eqb_spec rid (fst q)) as [->|NE]; [auto|]. apply H.
 Qed.
 
@@ -60,7 +75,7 @@ Lemma wr8_tks (T : N) :
       (forall o w t, r_cells sh !! o = Some (w, t) -> 0 <= w < 256 /\ (t <= T)%N)
       /\ (forall u hl ch, r_hav sh !! u = Some hl -> In ch hl -> (snd ch <= T)%N)
       /\ (forall pg t, r_havp sh !! pg = Some t -> (t <= T)%N).
-Proof.
+Proof using st q v. ltac2:(PinC.pin_clear [@st; @q; @v; @rid; @X]).
   intros HT H rid sh. rewrite wr8_shadow_lookup. destruct (N.eqb_spec rid (fst q)) as [->|NE]; [| apply H].
   intros E. inversion E. subst sh. cbn.
   assert (G : forall o w t, r_cells (get_shadow st (fst q)) !! o = Some (w, t) -> 0 <= w < 256 /\ (t <= T)%N).
@@ -153,14 +168,17 @@ Let L' := KInv.set_groups (g_remove (r_base r) (ld_groups L)) L.
 Let X' := xorph X None.
 
 Lemma drop_lookup q : s_regions st' !! q = if (q =? rid)%N then None else s_regions st !! q.
-Proof. apply lookup_drop_region. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]). apply lookup_drop_region. Qed.
 Lemma drop_keep q rq : s_regions st !! q = Some rq -> q <> rid -> s_regions st' !! q = Some rq.
-Proof. intros H NE. rewrite drop_lookup. destruct (N.eqb_spec q rid); [congruence| exact H]. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @q]). intros H NE. rewrite drop_lookup. destruct (N.eqb_spec q
+  rid); [congruence| exact H]. Qed.
 Lemma drop_some q rq : s_regions st' !! q = Some rq -> s_regions st !! q = Some rq /\ q <> rid.
-Proof. rewrite drop_lookup. destruct (N.eqb_spec q rid); [discriminate| auto]. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @q]). rewrite drop_lookup. destruct (N.eqb_spec q rid);
+  [discriminate| auto]. Qed.
 
 Theorem INVL_drop_orph : INVL X' st' L' BL LS.
-Proof.
+Proof using X st L BL LS rid r INV HO Hr. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @rid; @r; @INV; @HO; @Hr; @q;
+  @st'; @X'; @v]).
   destruct INV as (IR & IA & IM & IL & IG & IS & ISH).
   pose proof (ir_orph _ _ _ IR rid HO) as (r0 & Hr0 & Hk & NOG). rewrite Hr in Hr0. symmetry in Hr0. inversion Hr0. subst r0. clear Hr0.
   assert (KEEP : forall q rq, s_regions st !! q = Some rq -> r_kind rq <> RKGroup \/ q <> rid -> s_regions st' !! q = Some rq).
@@ -269,7 +287,7 @@ Theorem free_INVL st L BL LS c off n :
   INVL x0 st L BL LS -> In ((c, off), n) BL ->
   ftree L (free st (Some (aadd c (UNIT * off))))
         (fun L' st' => exists LS', INVL x0 st' L' (bl_remove c BL) LS').
-Proof.
+Proof using NTF. ltac2:(PinC.pin_clear [@NTF; @INV; @st; @L; @BL; @LS; @q; @rid; @r; @Hr; @st']).
   intros INV Hk.
   destruct (block_facts x0 st L BL LS INV c off n Hk) as (m & bm & i & ai & a & ar & ka & BF).
   pose proof INV as (IR & IA & IM & IL & IG & IS & ISH).

@@ -55,7 +55,7 @@
      [IMG_LO, IMG_TOP); proved for this image at (BOX_GLOBALS_LO, BOX_GLOBALS_TOP) = (0x98000, IMG_TOP), its two writable
      PT_LOADs (box_snp_img_range, by box_img_cover_all's vm_compute of the segment bounds).
    AR_laws segs B is the walks' standing hypothesis (Hypothesis LAWS of every spec).
-   The constants (GXA-FIT.md, a Theorem Labs lane's boxreg/GXA-FIT.md, section 1; addresses identical in A
+   The constants (a Theorem Labs lane's working note, not in this delivery, section 1; addresses identical in A
    and B): printf_core's jump table 0x21f38 (56 x 4 bytes), its second table 0x22018 (8 x 4 bytes: the switch at
    printf_core + 1696 takes it only for an index <= 7, `li a1,7; bltu a1,a0`, lib/CJ/RL/G/ProgAt3.v:5791-5799), STATES
    0x22080 (464 bytes; STATES0 is its first 58), XDIGITS 0x22250 (16) and the prefix "-+   0X0x" 0x10b54 (9); all in the
@@ -69,12 +69,12 @@
    z8 (ANum 0x99b40) 0x5f3f50 of Tfib_const_abs), hence box_snp_side_of_syms : BoxregSyms B -> the three premises, and
    box_asnprintf_of_shared_syms : AR_laws + BoxregSyms + the shared contract -> asnprintf_realizes. They are not on
    this branch because lib/A/AF0m.v, lib/A/AF0l.v and lib/A/AD2l.v are not; when they land, the file above drops in.
-   Rule-24 record (2026-10-29, index v5 built 01:50Z from main, ossv/recipes, ossv/candidates
-   and release/pau-projects-recipes): `proof-index snprintf` (247 lines,
+   Rule-24 record (2026-10-29, index v5 built 01:50Z from main,
+   working branches): `proof-index snprintf` (247 lines,
    a Theorem Labs lane's boxpa/bridge-r24/pi-snprintf.txt): no bridge from a shared SRr / AR snprintf
    statement to a unit's call contract anywhere; the nearest are jsoncons's interceptor walks (CJI/IcptSnprintfZ.v
    snprintf_icpt_ok) and the printf cores, none of which states this implication. git grep of every name this file
-   adds over origin/main, origin/ossv/recipes, origin/ossv/candidates and origin/release/pau-projects-recipes under
+   adds over origin/main, working branches under
    proofs/: 0 hits (bridge-r24/grep-main.txt). The cold-branch search did not finish: (an internal command)
    over 10362 refs and a git grep of the 853 cold tips moved since the names were coined
    (2026-10-29 02:30Z) each hit their time limit with no hit printed, so "no cold reference" is unverified. *)
@@ -404,7 +404,7 @@ Qed.
 End c.
 End b.
 (* ---- fuzz_boxreg.asan's instance ---- *)
-(* The constants printf_core reads (GXA-FIT.md; header). *)
+(* The constants printf_core reads (a working note, not in this delivery; header). *)
 Definition box_snp_cr : list (Z * Z) := [(0x21f38, 224); (0x22018, 32); (0x22080, 464); (0x22250, 16); (0x10b54, 9)].
 (* The canary: the .got word holding &__stack_chk_guard, and __stack_chk_guard. *)
 Definition BOX_SNP_GC : Z := 0x99b40.

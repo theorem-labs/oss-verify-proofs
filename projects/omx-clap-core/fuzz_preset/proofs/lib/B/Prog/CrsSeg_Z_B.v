@@ -30,7 +30,7 @@
    (BASE 530124, CRS_PC_Z_B 3572, STK 27312, CRS_RO_B 6152892, the free's return site the third of pi_ret_sites
    RT_fuzz_free = [533224; 533440; 533732]), never shifted from A'.
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    Inputs: pin B' asan-ubsan sha256 d663f82d7f488d30 (harness.yaml);
    listing lib/B/Listing_prog.v blob c97cc46b3e13 + lib/B/PAImg_prog.v blob 15fab93fe702 (entry 0x820e0 = slot 645);
@@ -897,7 +897,7 @@ Local Ltac dzb_reg H :=
 
 (* ==== THE NAMED PREMISE OF Z ==== *)
 (* tfuzz_free_specX's entry bound on the class-24 count at the free site (+1024), in a Theorem Labs lane's
-   PresetCfnA.counts_of_room_pos_rl shape (h-w6u-rep's premise order: crs_cnt24_<SEG>) *)
+   PresetCfnA.counts_of_room_pos_rl shape (a Theorem Labs lane's premise order: crs_cnt24_<SEG>) *)
 Definition crs_cnt24_Z_B (C : crsC_B) : Prop :=
   forall (i : nat) (hist : list YG00.chunk) (S : astate),
   PresetRoomPos.iface_room_pos ReaderRes.jr_strtod (cb_rp_x C) (cb_rp_os C) i (cb_rp_H0 C) hist S ->

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -31,7 +33,7 @@ Local Open Scope Z_scope.
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -73,7 +75,7 @@ Section L.
     cbn [al_theDepot al_depot_n_uniq_ids al_depot_nodes_map1 al_stackStore AL_pboth] in *.
     unfold depot_repL. cbn [al_theDepot al_depot_n_uniq_ids al_depot_nodes_map1 al_stackStore AL_pboth length Z.of_nat Pos.of_succ_nat].
     unfold kHighMemBeg, kDepotNodesBlock, kStackStoreBlockBytes, kDepotNodesL1 in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - intros b Hb. rewrite headL_1. change (bkt k1) with (depot_bucket k1). apply rw_C4; [exact (TAB b Hb)| apply wr_at_img; lia].
     - apply rw_C4; [exact NU| apply wr_at_img; lia].
     - apply ro_C8. exact M0.
@@ -87,7 +89,7 @@ Section L.
         replace (p_nodes0 P + 16 + Z.of_nat 8 + Z.of_nat 4) with (p_nodes0 P + 28) by lia. exact A3.
       + apply wr_at_heap; [| lia| cbn; lia]. cbn [cells_size csize Nat.add]. intros j Hj. replace (p_nodes0 P + 16 + j) with (p_nodes0 P + (16 + j)) by lia. apply Mn. lia.
     - exists (le8 (wz kStackStoreBlockBytes)), (le4 (wz 0)). destruct SSB as (B1 & B2 & B3).
-      split; [split; [cbn [cells_wf cell_wf]; rewrite length_le8, length_le4; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity|]|].
+      split; [split; [cbn [cells_wf cell_wf]; rewrite length_le8, length_le4; OSSVerify.Common.Lib.AndN.rsplit; reflexivity|]|].
       + cbn [cells_bytes cbytes]. rewrite app_nil_r. change (Yr.ADepotM.depot_total [k1]) with (depot_total [k1]). rewrite depot_total_1.
         apply bytes_at_app. split; [exact SST|]. rewrite length_le8.
         apply bytes_at_app. split; [exact SSA|]. rewrite length_le8.

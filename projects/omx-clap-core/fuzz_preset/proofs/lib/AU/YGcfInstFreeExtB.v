@@ -15,8 +15,8 @@
    a notes file prior the internal file diface-ext-brief.md, R24CheckDIface2 18:22Z); the addresses are reply B's
    (fuzz_reply.asan-ubsan, sha256 10ffb5f9202a, its nm table), each function's instructions the same as at reply A
    (same count and opcodes; only pc-relative immediates differ):
-   - proves function __sanitizer::StackDepotPut (reuse search: main / ossv/recipes / ossv/candidates /
-     release/pau-projects-recipes by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply B
+   - proves function __sanitizer::StackDepotPut (reuse search: main / working branches
+     by name and address / proof-index, FOUND: cgif_file asan-ubsan 0x724e0, reply B
      0x736ec) - PORTED, not re-proved: reply B's contract B/YFem.tfib_depot_ok, through lane F1's
      YGcfInstDepot.di_depot_cf at image B (with YGcfInstDepotWpreset.v, by path);
      
@@ -28,7 +28,7 @@
      YGcfRefillToppreset.refill_spec_cf_preset_inst (:44-46) with its class-full premise closed by lib/B
      RepArmTcf.classfull_cf_of_hyps (:669);
    - proves function __sanitizer::Quarantine<__asan::QuarantineCallback, __asan::AsanChunk>::Drain (reuse search: same,
-     FOUND: cgif asan-ubsan 0x32f58, reply B 0x342b8) - PORTED by citation: CfF2b's primed drain field at image B,
+     FOUND: cgif asan-ubsan 0x32f58, reply B 0x342b8) - PORTED by citation: a Theorem Labs lane's primed drain field at image B,
      lib/B YGcfInstDrainTopRh.ds_drain_rh_cf;
    - proves function __asan::QuarantineCallback::Recycle (reuse search: same, FOUND: cgif asan-ubsan 0x3359c, reply B
      0x348fc) - PORTED: H4's Recycle twin at image B, lib/B DMrcCf.rchunk_ok_rh_cf_closed (a prior worker's,
@@ -40,8 +40,8 @@
      inside the Recycle twin;
    - proves function __sanitizer::Quarantine<__asan::QuarantineCallback, __asan::AsanChunk>::DoRecycle (reuse search:
      same, FOUND: cgif asan-ubsan 0x33464, reply B 0x347c4; it holds the inlined __asan::QuarantineCallback::Deallocate)
-     - PORTED by citation, inside the drain field (a prior worker's lib/B DMrecFRh.dorecycle_ok_rh, origin/cold/
-     a prior worker, through ds_drain_rh_cf).
+     - PORTED by citation, inside the drain field (a prior worker's lib/B DMrecFRh.dorecycle_ok_rh, a working branch,
+     through ds_drain_rh_cf).
    The other fields walk no function (kind: interface-instance discharge from lanes F1 / F2b's proved field lemmas).
    The instance's choices are the A file's: B := TfibB (B/YD2l.v:15), ARX := ARX_cf TfibB IOK Hp,
      ARXr := YGcfInstDrainR.ARXr_cf TfibB IOK Hp, L24 := L24MAX_cf, QB := YGcfInstDrainR.QB_cf kQuarantineMax,
@@ -75,8 +75,8 @@
      rc_reads_cf and rchunk_ok_rh_cf_closed, whose pieces YGcfInstRcPrim states at every NMAXD) in memnorm form
      DIfaceRh.de_rchunk_m_rh_t, its conjuncts past the view form dropped; the walk constants NMAXD + 1 and
      sec_map_size NMAXD, whose nmaxd_ok / lmaxd_ok / drq_sizes need kQuarantineMax <= NMAXD < 2 ^ 30; its drop bound
-     by CfF2b's lib/B YGcfInstDrainTopRh.rec_le_preset;
-   - [exr_drain_m_preset_B] (section 3)  CfF2b's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
+     by a Theorem Labs lane's lib/B YGcfInstDrainTopRh.rec_le_preset;
+   - [exr_drain_m_preset_B] (section 3)  a Theorem Labs lane's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf (memnorm form
      DIfaceRh.de_drain_m_rh_t) at lane F2a's four layer fields at ARX (YGcfInstFreeQ.di_qview_cf / di_qowned_cf,
      YGcfInstFreeModel.di_stack_cf / di_frame_cf; their rows FV_TSD by YF0m.ts_tsd, FQ_CONST by
      PresetImg_fqconst.FQ_CONST_B, QB_BYTES as QB_cf's first conjunct) and rec_le_preset, taken to the view form by
@@ -405,7 +405,7 @@ Hypothesis HIOK : IOK_ok TfibB IOK.
 Local Notation AOX := (aowned TfibB).
 Local Notation DRq := (DRq_cf TfibB NMAXD).
 
-(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: CfF2b's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf at the
+(* exr_drain (YGcfInstFree.v:183, PRIMED) in its memnorm form: a Theorem Labs lane's lib/B YGcfInstDrainTopRh.ds_drain_rh_cf at the
    image rows of reply B (TfibB_syms, ERRB_QAPART_B), lane F2a's four layer fields at ARX (as YGcfInstFree.diface_cf
    takes them) and the drop bound YGcfInstDrainTopRh.rec_le_preset at CfParams_preset. *)
 Lemma exr_drain_m_preset_B : forall Hp,
@@ -504,7 +504,7 @@ Qed.
    rchunk_ok_rh_cf / rchunk_ok_rh_cf_closed at DRq), in its memnorm form DIfaceRh.de_rchunk_m_rh_t, at the size premises
    above, the frame law di_frame_r_cf, the view x-form ([exr_rview_preset_B] and [rview_alloc_n], as
    YGcfInstDrainTop.drain_reads_cf states it) and H3's CacheDealloc contract DMcdF.cdealloc_g_of_reads at [cd_reads_n]
-   (as CfF2b's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
+   (as a Theorem Labs lane's ds_drain_rh_cf takes it); the raw, errno and memnorm conjuncts are dropped to give the view form
    DIfaceRh.di_rchunk_rh_t. *)
 Lemma exr_rchunk_preset_B : forall Hp, DIfaceRh.di_rchunk_rh_t TfibB (ARXr_cf TfibB IOK Hp) AOX DRq.
 Proof.

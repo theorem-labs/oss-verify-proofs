@@ -45,8 +45,8 @@
    check_role, reac_segconf_model, check_model, reac_segconf_ignored, check_ignore, reac_segconf_role_file,
    reac_segconf_ignore_file, check_provenance) and check 20.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: one lemma per stretch between two calls (s9_head, s9_cs, s9_T0 .. s9_T9), each a paj_run_tok /

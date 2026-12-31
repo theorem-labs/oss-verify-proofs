@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_fvzones.v (file sha256 5fa45ee2f881) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 5 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 1 list indices re-picked, and 8 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-fvzones-B of a Theorem Labs lane's internal file REPLY-IMG-ROWS.md, for the cf layer at
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-fvzones-B of a Theorem Labs lane's internal working note, not in this delivery, for the cf layer at
    plugin-hostd/fuzz_reply).  rule 24: no function proved (kind: image rows; closed computations at reply's image B,
    fuzz_reply.asan-ubsan, ELF sha256 3389287e1d61).  Reuse search: a prior worker's proof-index FV_IAL FV_ZONE3
    DZONE_OWNED IZONE_OWNED (index built 2026-10-30T04:38:19Z) found only the cf layer's Definitions and fuzz_preset's

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 2 section lemmas. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import PrimInt63.
 From Stdlib Require Uint63.
@@ -9,6 +11,8 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition hexc (c : PrimInt63.int) : bool :=
   ((Uint63.leb 48%uint63 c && Uint63.leb c 57%uint63) || (Uint63.leb 97%uint63 c && Uint63.leb c 102%uint63))%bool.
 
@@ -111,7 +115,7 @@ Section GenericN.
 
   Lemma gscanN_complete : forall f base n,
     (n <= 2 ^ N.of_nat f)%N -> (forall i, (i < n)%N -> leaf (base + i)%N = true) -> gscanN (S f) base n = true.
-  Proof.
+  Proof using leaf. ltac2:(PinC.pin_clear [@leaf]).
     induction f as [|f IH]; intros base n Hn Hl; cbn [gscanN].
     - destruct (N.eqb_spec n 0) as [E0|N0]; [reflexivity|].
       destruct (N.eqb_spec n 1) as [E1|N1]; [|exfalso; cbn in Hn; lia].
@@ -144,7 +148,7 @@ Section GenericI.
   Lemma scanP_sound : forall fuel base n,
     scanP fuel base n = true -> Uint63.to_Z base + Uint63.to_Z n < Uint63.wB ->
     forall i, 0 <= i < Uint63.to_Z n -> leafI (Uint63.of_Z (Uint63.to_Z base + i)) = true.
-  Proof.
+  Proof using leafI. ltac2:(PinC.pin_clear [@leafI]).
     induction fuel as [|f IH]; intros base n H Hb i Hi; cbn [scanP] in H.
     - apply Uint63.eqb_spec in H. subst n. rewrite Uint63.to_Z_0 in Hi. lia.
     - destruct (Uint63.eqb n 0%uint63) eqn:E0.

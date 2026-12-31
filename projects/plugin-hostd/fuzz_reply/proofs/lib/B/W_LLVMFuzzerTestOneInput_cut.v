@@ -74,7 +74,7 @@
        `wake` alone is FALSE for this function: checked in B's own objdump, 0x84474-0x84488 and 0x8506c.)
 
    ------------------------------------------------------------------ the 32 UBSan trap branches (all -> 0x850fc)
-   Census agrees with TRAPS-ALL.md (sha256 c90982171c9b; internal record): PTR_INC 9, NONNULL 7, ALIGN8 7, PTR_BLTU 4, NULL_XOR 2, ADDW 1,
+   Census agrees with a working note, not in this delivery (sha256 c90982171c9b; internal record): PTR_INC 9, NONNULL 7, ALIGN8 7, PTR_BLTU 4, NULL_XOR 2, ADDW 1,
    PTR_NOT 1, BASE_OK 1.  Each row names the lib/B/W_traps.v lemma that refutes it BY SHAPE; no walk may hand-roll
    a refutation (MERGE.md (sha256 0694aca87ccd; internal record) rule 4).  "seg" is the segment hypothesis below that crosses the branch.
      seg        B pc      branch                              shape      W_traps.v lemma      refuted by

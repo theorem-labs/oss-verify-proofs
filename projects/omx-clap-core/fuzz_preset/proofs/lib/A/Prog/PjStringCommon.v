@@ -5,7 +5,7 @@
    (lib/A/Prog, slice S6) and image B (lib/B/Prog/pj_string_*.v): the node bytes pjs_bytes, the two tree predicates
    the text's post asks of them, and what fuzz_strdup's post keeps. Generic over the program listing {L} and its image
    facts {PA : PAImg L}; no lib/B import. proves no function (kind: glue lemmas).
-   MOVED, statements unchanged, from h-rw-man-5's image-B lane
+   MOVED, statements unchanged, from a Theorem Labs lane's image-B lane
    (lib/B/Prog/...; blobs pj_string_defs.v 5fceaf024172, pj_string_glue.v 86013eff7ee9, pj_string_seg_call.v
    1b23b24e9410):
      pjs_bytes (Definition)  pj_string_defs.v:191-192
@@ -27,7 +27,7 @@
      pjs1_hblock_kept        pj_string_seg_call.v:163-172
      pjs1_heads              pj_string_seg_call.v:175-182
      pjs1_blocks             pj_string_seg_call.v:185-202
-   MOVED SECOND, statements and proofs unchanged, from h-rw-man-5's segment C2 (lib/B/Prog/pj_string_seg_ep.v blob
+   MOVED SECOND, statements and proofs unchanged, from a Theorem Labs lane's segment C2 (lib/B/Prog/pj_string_seg_ep.v blob
    e3ec811117c7, byte-identical):
      PJS2_A0 (Definition)    pj_string_seg_ep.v:71-72
      pjs2_a0                 pj_string_seg_ep.v:78-87
@@ -277,7 +277,7 @@ destruct HP as [(_ & Hr & _ & E & _) | [(_ & Hr & _ & E & _) | (_ & _ & _ & _ & 
 Qed.
 End call.
 
-(* ======== the tail of pj_string: MOVED (statements and proofs unchanged) from h-rw-man-5's image-B segment C2,
+(* ======== the tail of pj_string: MOVED (statements and proofs unchanged) from a Theorem Labs lane's image-B segment C2,
    lib/B/Prog/pj_string_seg_ep.v (blob e3ec811117c7, =) ======== *)
 (* a0 after `snez a1, a0; addi a1, a1, -1; mv a0, a1`, as the engine leaves it *)
 Definition PJS2_A0 : sv := SAlu ALU_ADD (SAlu ALU_ADD (SAlu ALU_SLTU (SLit 0) (SOff 10 0)) (SLit (-1))) (SLit 0).

@@ -6,7 +6,7 @@
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): the walk of
    padded (new fuzz_preset.c:509-521, git blob fa3e8966; B' 0x830a8, 148 bytes, 37 instructions; slot B_prog_slot
    AS_padded = 1655 of the whole-program listing). B' only: image A' inlines padded into check_no_overread.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists).
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists).
    INPUTS (by path; the commit that adds this file names its base):
      base: the fuzz_preset tree preset-tree-at-2026-10-29T13-46-39Z.tsv (sha256 73925d76b3d8; internal record) (the engine set of preset-tree-at-2026-10-29T12-55-44Z.tsv (sha256 7967f42d1cd6; internal record))
      + the kit by path (lib/A/PRH_Base.v (sha256 427856c3ea51; internal record),
@@ -17,7 +17,7 @@
      + lib/Reusable/YImgTop.v (sha256 66e2a85770a0; internal record) (IMG_TOP_B = 0x601000).
   THE TEXT: the kit's tpadded_specX (lib/A/PRH_FnCheck.v blob de94d3f3a7f1: the kit cut's text, blob c40cf3fdcd2a, plus
    the hull premise hull_budget S [HMal (size + 16)] and the post's hull_used conjunct, lib/Spec/PresetHullBudget.v;
-   before it, blob 9ecd8eb167c6, which adopted the internal file REWALK-102-PLAN.md D4's outcome list). It does NOT depend on the kit's
+   before it, blob 9ecd8eb167c6, which adopted the internal working note, not in this delivery D4's outcome list). It does NOT depend on the kit's
    Batch-2 fuzz_malloc arms:
    padded's allocation is `noted (malloc (size + FUZZ_PAD))` (new:512), and B' 0x830d0 `jal 0x53824` is
    Listing_prog.v :1680 `PCall AS___wrap_malloc` (B_prog_sigma AS___wrap_malloc = 0x53824, PAImg_prog.v :79), the RAW
@@ -28,7 +28,7 @@
    block (b, size + 16) appended to the allocator's blocks (a RUNTIME block: not in Lam, its base not in Hp), its bytes
    x ++ 16 copies of fill mod 256, writable, addressable, its hull visible. The UBSan check of b + size (0x830f0
    `not`, 0x830f4 `bltu` -> 0x83138 `unimp`) is refuted from b + size + 16 <= alloc_ceiling.
-   THE SEGMENTS (the internal file REWALK-102-PLAN.md D5): S1 prologue + the malloc wrapper (pd_s1); S2 the NULL test (pd_s2); S3 the
+   THE SEGMENTS (the internal working note, not in this delivery D5): S1 prologue + the malloc wrapper (pd_s1); S2 the NULL test (pd_s2); S3 the
    size test + __asan_memcpy (pd_s3); S4 the UBSan check + __asan_memset (pd_s4); S5 the NULL arm's byte store
    (pd_s5); S6 the epilogue (pd_s6). Each is a lemma from a cut to the post; they compose by citation.
    Numerals: 48 (LENGTH: the frame, `addi sp, sp, -48`); 16 (LENGTH: FUZZ_PAD, fuzz.h); 8 / 1 (LENGTH: word, the

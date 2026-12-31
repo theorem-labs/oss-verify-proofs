@@ -1,5 +1,5 @@
 (* The pure model of fuzz_ctrl LLVMFuzzerTestOneInput (asan, libreac v1.9.0, [0x80edc, 0x82d58)) that the cut states
-   of A/Prog/SlotInv.v use (slot-plan.md section 3.1; slot-plan-asan.md 3.2 and 6.7: the plain / ubsan model with
+   of A/Prog/SlotInv.v use (slot-plan.md section 3.1; a working note, not in this delivery, 3.2 and 6.7: the plain / ubsan model with
    image A's addresses: the catalogue T = 0x9e800 and the round trip's box 0x21140 (round_trip.box, a frame_AG
    global); the kind-name table KIND_NAME = 0x9e760 is A/Prog/reac_ctrl_kind_name_c.v's). Every value is a function
    of the input bytes and the image. *)

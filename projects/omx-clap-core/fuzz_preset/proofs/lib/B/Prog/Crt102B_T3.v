@@ -10,7 +10,7 @@
    rule 24: proves function check_round_trip (segment T3 of image B' only).
    `proof-index check_round_trip` (index v5, built 2026-10-29T07:26:27Z), first line verbatim:
      proof-index: check_round_trip: 31 named, 92 by address, 86 related, 14 released lemma(s), delivery 0 named and
-     0 name(s) holding it, 24 UNRELEASED cold/* file(s) in the lemma index, 0 UNRELEASED hit(s) on live working heads
+     0 name(s) holding it, 24 UNRELEASED working-branch file(s) in the lemma index, 0 UNRELEASED hit(s) on live working heads
    Second-agent check: CONFIRM (no hit names the #102 B' image). Address lookup of the segment's pcs
    (index v5 built 16:10:25Z), the rule-24 lookup: 0 released. none: written
    new.

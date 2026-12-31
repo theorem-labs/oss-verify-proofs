@@ -11,7 +11,7 @@
    Export: afree_realizes_cf_rh_reply_all : forall fx rc,
    @YG0dcfR.afree_realizes_cf_rh fx rc CfImg_A CfParams_reply tfibsegs TfibB (the conclusion is YG0dcfR.v:62-70; free(NULL)
    is the same contract, p = PNull).  Route:
-   - YGcfMallocComposeRh.afree_realizes_cf_rh_of_parts_m (row (b), RealSegA) at B := TfibB, atpD := atp_cf,
+   - YGcfMallocComposeRh.afree_realizes_cf_rh_of_parts_m (row (b), a Theorem Labs lane) at B := TfibB, atpD := atp_cf,
      ARX := ARXq_cf TfibB IOK_reply, with YGcfInstBase.ARXq_cf_ARcf, a Theorem Labs lane's rows ReplyRelroGeoA.relro_seg_reply_A /
      errno_relro_reply_A, and a Theorem Labs lane's primed free walk WrapFreeReplyA.wrap_free_walk_rh_reply_A at its K_reply;
    - its Deallocate premise from the layer's primed top YGcfInstFreeTopRh.adealloc_realizes_raw_cf_em_m_rh_cf (row (c),
@@ -26,7 +26,7 @@
    - its DIfaceExtRh premise (YGcfInstFree.DIfaceExtRh at the choices, every ghost set): a Theorem Labs lane's
      YGcfInstFreeExtA.diface_ext_rh_reply_A at IOK_reply.
    - its WalkSigDrh premise (reply's Deallocate arms under the re-hide): a Theorem Labs lane's ReplyWalkSigDrh.walksigdrh_reply
-     (walksigdrh_reply_A below), its hypotheses plugged with the rows above and CfF1's Enqueue arms
+     (walksigdrh_reply_A below), its hypotheses plugged with the rows above and a Theorem Labs lane's Enqueue arms
      YGcfInstEnqMissreply.enq_arms_cf_reply (ENQA_reply, over B3LeafCf's refill spec).
    - its big arm's DIfaceExtRh premise (EXTB, at DRq_cf TfibB NMAXD_big_cf): a Theorem Labs lane's
      YGcfInstFreeExtA.diface_ext_rh_reply_A_big at IOK_reply.
@@ -74,7 +74,7 @@ Proof. intros i H. exact H. Qed.
 
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* The unit's three Enqueue arms at the cf relation: CfF1's closed form at reply A (YGcfInstEnqMissreply.v:367 over
+(* The unit's three Enqueue arms at the cf relation: a Theorem Labs lane's closed form at reply A (YGcfInstEnqMissreply.v:367 over
    B3LeafCf's refill spec, the class-full arm by the relocated report). *)
 Lemma ENQA_reply : forall Hp, YGcfInstEnq.EnqArmsCf TfibB (ARX_cf TfibB IOK_reply Hp).
 Proof.

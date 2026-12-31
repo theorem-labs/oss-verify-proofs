@@ -191,7 +191,7 @@ lead ruled that such a line is fixed here when it is false of this unit's file o
 46 lines were of that kind. 27 copy notes cited the old-layout cgif path with no commit and now name,
 which holds it; 15 line 4s of `lib/B/YFk*` and `YFl*` said the donor moved its addresses to fuzz_grant's ASan build,
 where every numeral in fuzz_grant's `lib/B` is its ASan+UBSan one (measured in both of fuzz_grant's pinned images);
-the four `lib/B/Rt/*` headers and `lib/B/WireBClose.v:5` cited `origin/cold/...` branches and a version no published
+the four `lib/B/Rt/*` headers and `lib/B/WireBClose.v:5` cited working branches and a version no published
 commit holds, and now cite the published commit whose bytes the relocation read, with this unit's own values; and
 `lib/B/WireBClose.v:7` gives each of its three donor files a commit. A non-writer then read all 48 of those lines and
 found two more faults, the `GrantSyms -> WireSyms` rename left out of two `Rt` headers, which are fixed here too.
@@ -237,7 +237,7 @@ which name no commit, are left: that is the series' older form, and changing it 
 
 ## A citation names a commit, never a branch
 
-The branch `ossv/recipes` is being deleted, and 69 lines of the files this unit ships named it. 56 of them name a
+A working branch is being deleted, and 69 lines of the files this unit ships named it. 56 of them name a
 commit as well, and each of those nine commits is an ancestor of `origin/main`, so they resolve after the deletion
 and their branch word is stale, not broken. Thirteen named the branch with no commit beside it. Eleven are fixed
 here, each by naming the commit that holds the file the sentence cites, opened and checked first:

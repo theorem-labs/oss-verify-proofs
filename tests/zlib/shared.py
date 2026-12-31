@@ -29,7 +29,7 @@ SOURCES = {
     "Framework/Resource.v": "sysfail_fuzzer",
     "Framework/Reader.v": "sysfail_fuzzer",
     "Framework/Protected.v": "sysfail_fuzzer",
-    "Framework/WordFrame.v": "checksum_fuzzer",
+    "Framework/WordFrame.v": "sysfail_fuzzer",
     "Framework/Length.v": "sysfail_fuzzer",
     "Framework/Size.v": "example_flush_fuzzer",
     "Checksum/Access.v": "sysfail_fuzzer",
@@ -48,10 +48,7 @@ C_MODEL = {
     "api-driver": "asan_agrees.cks",
     "example_flush_fuzzer": "example_flush_fuzzer_ubsan.cks",
     **dict.fromkeys(
-        (
-            "checksum_fuzzer", "zlib_uncompress_fuzzer",
-            "zlib_uncompress2_fuzzer", "zlib_uncompress3_fuzzer",
-        ),
+        ("zlib_uncompress_fuzzer", "zlib_uncompress2_fuzzer", "zlib_uncompress3_fuzzer"),
         "asan_agrees_alloc_forced_only.cks",
     ),
 }

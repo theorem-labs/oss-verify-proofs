@@ -30,9 +30,9 @@
    with `xs_placed_cf ly' (snd r)` (YG0dcf.v), so the malloc forms are related at the relation ARcf /\ xs_placed_cf
    (malloc_leaf_cf_xs, an iff), not at plain ARcf.
    The laws: AR_laws_x at ARcf (hl := cf_head) follows from AR_laws_cf alone (AR_laws_x_cf): the one law AR_laws_cf
-   lacks, the extra-area law, is h-mani-a8's YGcfExtra.ARx_extra_law_ok_ARcf (cgif's AR_extra_law_ok, YG0p.v:39, over
-   ARcf); the harness-block shadow law (field 14) is h-mani-a8's YGcfHeadSh.ARx_hshadow_law_cf_ok at cf_head; the
-   tail-granule law (field 15) is h-mani-a8's YGcfTail.amalloc_tail_vis_end_cf; the const cells (field 16) are
+   lacks, the extra-area law, is a Theorem Labs lane's YGcfExtra.ARx_extra_law_ok_ARcf (cgif's AR_extra_law_ok, YG0p.v:39, over
+   ARcf); the harness-block shadow law (field 14) is a Theorem Labs lane's YGcfHeadSh.ARx_hshadow_law_cf_ok at cf_head; the
+   tail-granule law (field 15) is a Theorem Labs lane's YGcfTail.amalloc_tail_vis_end_cf; the const cells (field 16) are
    ARmcf's amc_const (YG0ncf.v); the image law (field 17) is ALedger_cf's alc_img and, for the frames, frame_facts_cf
    with layout_ok's lo_img; the layout law (field 18) is ARmcf's amc_layout; the depot law (field 25) is ARmcf's amc_wf's
    wfc_depot, depot_fits' first conjunct (ARcf_depot_nodup). ARx_owned_low_law is AR_laws_cf's alc_owned_low;
@@ -455,7 +455,7 @@ exists ly', regs', mem', md'. exact (conj Hc (conj (conj (conj A1 HX) R) (conj H
 exists ly', regs', mem', md'. exact (conj Hc (conj (conj A1 R) (conj Hg (conj Hq (conj He (conj HX (conj HE HR))))))).
 Qed.
 
-(* The free leaf at ARxs, from the cf leaf, xs_placed_cf at the call and free_cf's state frame (h-mani-a8's
+(* The free leaf at ARxs, from the cf leaf, xs_placed_cf at the call and free_cf's state frame (a Theorem Labs lane's
    free_leaf_cf_xs_keep, YGcfXs.v, restated at the leaf's own layout). *)
 Lemma free_leaf_cf_xs : forall ly S Hp W regs mem md ch p n r W' c',
 acall_pre_cf segs B ly S Hp W regs mem md ch -> xs_placed_cf ly S -> free_frame_cf S (snd r) ->

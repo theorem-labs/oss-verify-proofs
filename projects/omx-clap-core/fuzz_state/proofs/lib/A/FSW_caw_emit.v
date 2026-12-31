@@ -24,7 +24,7 @@
 
    RULE 24 (no function proved): there is no released ASan-image proof of any fuzz_state function, check_as_written
    included - second-agent check (internal path) (checker
-   a Theorem Labs lane 2026-10-28 22:40-22:57Z; ossv proof index v5 built 2026-10-28T21:58:24Z, ossv/recipes):
+   a Theorem Labs lane 2026-10-28 22:40-22:57Z; ossv proof index v5 built 2026-10-28T21:58:24Z, a working branch):
    all 54 functions CONFIRM.  fs's RELEASED plain proof (proofs/omx-clap-core/fuzz_state/lib/Prog/
    check_as_written.v) is a TEXT INPUT only: the control-flow template and the pure model
    (lib/Prog/WriterSpec.v six_bytes), never a proof term of this walk.

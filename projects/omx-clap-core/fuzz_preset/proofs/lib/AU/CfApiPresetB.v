@@ -23,7 +23,7 @@
       pair takes a ghost set Hp and a pc in YGcfRealloc.v; the parameter is `forall Hp` at the realloc
       interceptor's entry cf_pc_wrap_realloc (YGcfRealloc.v:70-71). arealloc_null_realizes_cf names B, which the
       record's parameter (list Segment -> Prop) does not take, so the instance's B is captured.
-      The strcmp / strlen contracts are c-libc-stdio's (YGcfStr.v): their predicates are the real definitions;
+      The strcmp / strlen contracts are a Theorem Labs lane's (YGcfStr.v): their predicates are the real definitions;
       their proofs are open arguments. The snprintf contract is a Theorem Labs lane's row YGcallSnp.asnprintf_realizes_xrom
       (by path) at ARx := ARcf segs B, the form
       YGcallSnpCk.asnprintf_cf_of_xrom instantiates, at preset's format family, window and read-only ranges at image
@@ -90,13 +90,13 @@ forall fx : YK11.FPState, YG0d2cf.amemcmp_realizes_cf (fx := fx) (rc := rc) (ci 
 Definition pa_bcmp_cf_B (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YG0d2cf.abcmp_realizes_cf (fx := fx) (rc := rc) (ci := CfImg_B) (cp := CfParams_preset) segs B pc.
 
-(* c-libc-stdio's strcmp / strlen contracts (YGcfStr.v), at every FPState. *)
+(* A Theorem Labs lane's strcmp / strlen contracts (YGcfStr.v), at every FPState. *)
 Definition pa_strcmp_cf_B (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YGcfStr.astrcmp_realizes_cf (fx:=fx) (rc:=rc) (ci:=CfImg_B) (cp:=CfParams_preset) segs B pc.
 Definition pa_strlen_cf_B (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YGcfStr.astrlen_realizes_cf (fx:=fx) (rc:=rc) (ci:=CfImg_B) (cp:=CfParams_preset) segs B pc.
 
-(* c-omx-alloc's snprintf row at ARcf, preset's arguments at image B and the image's relro range, at every FPState. *)
+(* A Theorem Labs lane's snprintf row at ARcf, preset's arguments at image B and the image's relro range, at every FPState. *)
 Definition pa_snprintf_cf_B (rc : YM05.RunCeil) (segs : list Segment) (B : asyms) (pc : Z) : Prop :=
 forall fx : YK11.FPState, YGcallSnp.asnprintf_realizes_xrom (fx:=fx) segs B
 (YG0ncf.ARcf (rc:=rc) (ci:=CfImg_B) (cp:=CfParams_preset) segs B)

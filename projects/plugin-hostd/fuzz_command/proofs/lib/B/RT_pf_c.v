@@ -9,9 +9,9 @@
    files read differ only in module paths (fuzz_preset -> fuzz_manifest, lib/A/PSnpBz -> lib/A/Bz,
    lib/Reusable/FMsnprintfPf -> lib/A/FMsnprintfPf) and header comments. *)
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A Require Import I_pcxgram.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFPf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMpfStep RT_pf_sh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.A.I_pcxgram.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFPf.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.FMpfStep B.RT_pf_sh.
 Import ListNotations.
 Open Scope Z_scope.
 

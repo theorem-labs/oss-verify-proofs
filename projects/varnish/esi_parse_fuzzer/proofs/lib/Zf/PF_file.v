@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -14,7 +16,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -41,7 +43,7 @@ Definition pfile5 (f : mfile) : list cell :=
   C1 (Z_to_bv 8 5) :: C1 (Z_to_bv 8 0) :: C1 (Z_to_bv 8 0) :: C1 (Z_to_bv 8 0) :: tl (file_cells f).
 
 Lemma pfile5_wf : forall f, cells_wf (pfile5 f).
-Proof. intros f. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit. Qed.
+Proof. intros f. cbn. OSSVerify.Common.Lib.AndN.rsplit. Qed.
 Lemma pfile5_bytes : forall f, mf_flags f = 5 -> cells_bytes (pfile5 f) = cells_bytes (file_cells f).
 Proof. intros f FL. unfold pfile5, file_cells. rewrite FL. cbn [tl cells_bytes cbytes]. rewrite <- (le4_lit 5) by lia. reflexivity. Qed.
 Lemma file_at_p5 : forall m Fa f, mf_flags f = 5 -> file_at m Fa f -> rw_cells rsegs m Fa (pfile5 f).
@@ -49,5 +51,5 @@ Proof. intros m Fa f FL H. exact (rw_cells_recast_pf rsegs m Fa _ _ H (pfile5_wf
 Lemma file_p5_at : forall m Fa f, mf_flags f = 5 -> rw_cells rsegs m Fa (pfile5 f) -> file_at m Fa f.
 Proof.
   intros m Fa f FL H. refine (rw_cells_recast_pf rsegs m Fa _ _ H _ (eq_sym (pfile5_bytes f FL))).
-  cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit.
+  cbn. OSSVerify.Common.Lib.AndN.rsplit.
 Qed.

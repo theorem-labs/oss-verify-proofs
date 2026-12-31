@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3e.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE3e.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE3e.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AE3e.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AE3e.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the sys_rob conjunct of node_ok). *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
@@ -916,7 +916,7 @@ Proof.
 intros regs mem l n Hk H17 Hout Hst Hn.
 pose proof (HK regs mem Hk H17 Hout Hst) as HR.
 rewrite skipn_all_nil by exact Hn. cbn [map].
-apply realizes_emit_nil. exact HR. (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): pg-core's adapted form; the adapted kernel has no realizes_nonempty. *)
+apply realizes_emit_nil. exact HR. (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): pg-core's adapted form; the adapted kernel has no realizes_nonempty. *)
 Qed.
 Lemma wl_loop2 : forall k regs mem c b0 l0 b1 l1 bs0 bs1,
 (length (bs0 ++ bs1) <= k)%nat ->

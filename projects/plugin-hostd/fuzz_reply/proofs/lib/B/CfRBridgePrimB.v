@@ -7,7 +7,7 @@
    of both images that B's top_x uses (lib/B/W_LLVMFuzzerTestOneInput_top_x.v:13-14, :156). No image address. *)
 (* Theorem Labs, 2026-10: plugin-hostd/fuzz_reply.asan-ubsan, the cf allocator bridge (new file), part 2: the
    PRIMARY-CLASS ROOM of the `_x` rules' count premise, rl_prim_ok (design:
-   REPLY-CLASS-PEAK.md (sha256 17339ef5a8b7; internal record) section 5), and the one fact it buys: a malloc_cf whose every kernel answer is granted
+   a working note, not in this delivery (sha256 17339ef5a8b7; internal record) section 5), and the one fact it buys: a malloc_cf whose every kernel answer is granted
    returns a block, never NULL, at a state with Wf_cf, qtight and rl_prim_ok.
    - ccnt_c c S: the live requests of class c at S (PresetRoom.room_ok's argument, R/Spec/PresetRoom.v:156-157, at
      rs_live (room_of_cf S) = map snd (blocks S), Reusable/YGcfRoom.v:51-52);
@@ -24,10 +24,10 @@
      WITNESSES at reply's CfParams: at the start state init_state (no block), and at a long-input model state with
      72,687 gesture begins held three times (the relayed line, the held entry and the relay's copy: 218,061 live
      requests of 24 bytes, class 2), at top_x's Lsec := 1024 and L24 := 2 ^ 15;
-     count_block_iff_cfr: the kit's count block over ablocks (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3, acnt with top_x's Psec /
+     count_block_iff_cfr: the kit's count block over ablocks (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3, acnt with top_x's Psec /
    P24 / Pcls / Lsec / L24 / LPRIM) is exactly rl_count_ok 1024 (2 ^ 15) at reply's CfParams (two closed facts by
    computation; the counts agree by ablocks's definition, YG0d.v:420-421);
-   plus rl_prim_ok_of_est: rl_prim_ok holds at every state whose class counts are below (REPLY-CLASS-PEAK.md sha256 17339ef5a8b7; internal record) the
+   plus rl_prim_ok_of_est: rl_prim_ok holds at every state whose class counts are below (a working note, not in this delivery, sha256 17339ef5a8b7; internal record) the
      structural worst case est c at the input bound (est_le_RL_PRIM, checked by computation).
    No function is proved (rule 24); no image address. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
@@ -136,7 +136,7 @@ split; [split; [exact H4 | exact H5]|].
 intros c Hc. apply Z.leb_le. exact (proj1 (forallb_forall _ _) H6 c (prim_classes_in c Hc)).
 Qed.
 
-(* The kit's count block (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3: acnt, at top_x's Psec := rl_sec_req, P24 := in_cls kBatchClass,
+(* The kit's count block (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3: acnt, at top_x's Psec := rl_sec_req, P24 := in_cls kBatchClass,
    Pcls := in_cls, Lsec := 1024, L24 := 2 ^ 15, LPRIM c := Z.to_nat (RL_PRIM c)) is rl_count_ok 1024 (2 ^ 15). *)
 (* The kit's count, ONE definition (ReplyCnt.acnt, the one W_journal_x.v's cnt_ok uses). *)
 Notation acnt := ReplyCnt.acnt (only parsing).
@@ -196,7 +196,7 @@ split.
   apply Nat2Z.inj_le. rewrite Z2Nat.id by exact P. exact H.
 Qed.
 
-(* top_x's figures (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3: Lsec := 1024, L24 := 2 ^ 15; reply's peak live secondary count is
+(* top_x's figures (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3: Lsec := 1024, L24 := 2 ^ 15; reply's peak live secondary count is
    514, CfParamsReply.v:14-23). *)
 Definition RL_LSEC : Z := 1024.
 Definition RL_L24 : Z := 2 ^ 15.
@@ -246,7 +246,7 @@ Proof. exact (@room_live_cf_init_gen CfParams_reply reply_rl_param_ok). Qed.
 Theorem room_live_long : @room_live_cf CfParams_reply long_state.
 Proof. exact room_live_init_reply. Qed.
 
-(* rl_prim_ok at the structural worst case of every class at the input bound (REPLY-CLASS-PEAK.md (sha256 17339ef5a8b7; internal record) section 4:
+(* rl_prim_ok at the structural worst case of every class at the input bound (a working note, not in this delivery (sha256 17339ef5a8b7; internal record) section 4:
    est 1 := 33,553,920 + 17; est c := 3 * (33,553,920 / lo c) + 512 + 16 for c >= 2). *)
 Definition est (c : Z) : Z := if c =? 1 then 33553920 + 17 else 3 * (33553920 / PresetRoom.lo c) + 512 + 16.
 

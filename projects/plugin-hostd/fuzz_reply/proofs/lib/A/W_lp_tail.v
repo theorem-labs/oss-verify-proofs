@@ -17,7 +17,7 @@
    for blk_off_imgP_x), CTX with HCTX_lp_malloc (the malloc call hands the rule the chain [], so its trace is the
    singleton [list_push + 0xd0]), AMA (amalloc_cf_rule_c_x) and AMEMCPY (W_sites_x.aintrin_realizes_x OCpy).
    pb_lp_tail (Section cAR) is its corollary at ARx := ARi0, PST := [].
-   The room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): Section c takes the room record RP; the tail pre's rp_RM RP Sc (1 + kr)
+   The room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): Section c takes the room record RP; the tail pre's rp_RM RP Sc (1 + kr)
    and cnt_ok at Sc are the malloc rule's own premises, its stack room comes from the call's journal
    (W_journal_x.aj_stack_room_x), and its post's rp_RM RP S2 kr is lp_post_x's at the return. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
@@ -142,7 +142,7 @@ Context {hl : Z}.
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, as W_list_push_tail.v Section cx *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, as W_list_push_tail.v Section cx *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
 Hypothesis TL : PALib B.
@@ -199,7 +199,7 @@ destruct (lp_grow l) eqn:Hg.
   + exists (hl_v lc), (AREC * hl_cap lc). split; [exact Hin|]. rewrite Hreq. exact Ha.
 Qed.
 (* ---- the entry: the symbolic state at the call ---- *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the entry at a world relation R.  The tail pre's journal is ajournal_gx_xR R
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the entry at a world relation R.  The tail pre's journal is ajournal_gx_xR R
    (W_list_push_tail.lp_tail_pre_xR); the entry reads only its ARx state (ajournal_gx_AR_xR), so the proof is the
    strict one.  lpt_entry below is this lemma at R := wle (lp_tail_pre_x_wle). *)
 Section wR.
@@ -455,7 +455,7 @@ assert (R8 : forall u v, u <= v -> u / 8 * 8 <= v / 8 * 8)
   by (intros u v Huv; apply Z.mul_le_mono_nonneg_r; [lia|]; apply Z.div_le_mono; lia).
 pose proof (R8 _ _ M1). pose proof (R8 _ _ M2). lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, 3, 4): the walk at a world relation R, stated as
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, 3, 4): the walk at a world relation R, stated as
    W_list_push_tail.lp_tail_stmt_xR (journal ajournal_gx_xR R, step relation SRrG SEGS R, post W_contract_xR.lp_post_xR R).
    The runs are the G runs (W_journal_x.paj_run_x_xG); the malloc call goes through the malloc rule at R
    (amalloc_cf_rule_c_xR at CTX), whose call-boundary premise RO at the call memory comes from the call state's ARx

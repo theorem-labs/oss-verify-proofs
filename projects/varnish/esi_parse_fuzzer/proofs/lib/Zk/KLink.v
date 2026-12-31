@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: minv also holds the vDSO ledger fact (VD); the ledger is the image's reservations followed by the vdso/vvar pair; a munmap cuts vm_maps (maps_subtract); mremap takes the source length; mmap's placement is Linux's and the NULL hint is never declined (nsafe's place_declined_b conjunct, required only when mmap_modeled_b or mmap_noaccess_b holds). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -17,7 +19,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk Require MI_Ccma.  (* [comm
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Import ListNotations.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
@@ -66,13 +68,13 @@ Definition vm_only (m m' : Model) : Prop :=
   /\ m_lim m' = m_lim m /\ m_time m' = m_time m.   (* [comment removed for export] *)
 
 Lemma vm_only_refl : forall mo, vm_only mo mo.
-Proof. intros mo. unfold vm_only. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. intros mo. unfold vm_only. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma vm_only_trans : forall a b c, vm_only a b -> vm_only b c -> vm_only a c.
-Proof. intros a b c (?&?&?&?&?&?) (?&?&?&?&?&?). unfold vm_only. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence. Qed.
+Proof. intros a b c (?&?&?&?&?&?) (?&?&?&?&?&?). unfold vm_only. OSSVerify.Common.Lib.AndN.rsplit; congruence. Qed.
 Lemma vm_only_with_vmmaps : forall h m, vm_only m (with_vmmaps h m).
-Proof. intros h m. unfold vm_only, with_vmmaps. destruct m; cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. intros h m. unfold vm_only, with_vmmaps. destruct m; cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma vm_only_with_vm_backing : forall l p m, vm_only m (with_vm_backing l p m).
-Proof. intros l p m. unfold vm_only, with_vm_backing. destruct m; cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. intros l p m. unfold vm_only, with_vm_backing. destruct m; cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma vm_only_vm_forget_range : forall lo hi m, vm_only m (vm_forget_range lo hi m).
 Proof. intros lo hi m. unfold vm_forget_range. apply vm_only_with_vm_backing. Qed.
 Lemma vm_only_forget_vm_ranges : forall l m, vm_only m (forget_vm_ranges l m).

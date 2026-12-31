@@ -1,4 +1,4 @@
-(* Made by a Theorem Labs lane (2026-10-31): THE IMAGE-B COMPOSITION at KF-COUNT's MT_sec and route R.  TFIB_B_T
+(* Made by a Theorem Labs lane (2026-10-31): THE IMAGE-B COMPOSITION at a Theorem Labs lane's MT_sec and route R.  TFIB_B_T
    (lib/A/ReplyTFIB.v) for plugin-hostd/fuzz_reply.asan-ubsan, from the B top at R (lib/B/W_LLVMFuzzerTestOneInput_top_x.v
    fr_contract_top_xR, R := wle' tfibsegs RZ_cf) through the B cf driver (lib/B/ReplyDriverCfB.v replyb_tfib_b_of_top_x_sec).
    The image-B twin of lib/A/ReplyATopX.v's shape: the count nsec := YGcfNames.nsec_cf with KMAX := CfParams_reply's

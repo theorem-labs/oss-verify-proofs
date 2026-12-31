@@ -12,15 +12,15 @@
    - va_slots_below_47 (+ _AR, _nil): the snprintf top's slot bound from the caller's own frame;
    - amem8_of_high / amem8_of_stack (+ amem_range_le): the top's destination slack by measurement.
    New file. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's restatement for fuzz_preset (route (a), c-omx-hpreset 10:51Z) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSx.v over the engine's ARx with the ghost head list Hp passed through unchanged (PSnpShared.v's renames: ecall_preU -> ecall_pre_x, ARU -> ARx, U -> Hp, contract suffixes Uz / Ua / Ux / U -> _xz / _xa / _xx / _x). Left out: the AR form sh_avfprintf_icpt_realizesx with its bridge sh_avfprintf_icpt_of_Ux, the AR form sh_asnprintf_mono, and va_slots_below_47_AR (the AR form is the ARx form at ARx := AR). va_slots_below_47 and va_slots_below_47_nil moved to PSnpSk.v, the one file that takes the stack-bound fact stk_bounds_x as a Section hypothesis. No image numeral. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's destination slack (origin/cold/port-fm-rtprintf-param, the
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset (route (a), a Theorem Labs lane 10:51Z) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSx.v over the engine's ARx with the ghost head list Hp passed through unchanged (PSnpShared.v's renames: ecall_preU -> ecall_pre_x, ARU -> ARx, U -> Hp, contract suffixes Uz / Ua / Ux / U -> _xz / _xa / _xx / _x). Left out: the AR form sh_avfprintf_icpt_realizesx with its bridge sh_avfprintf_icpt_of_Ux, the AR form sh_asnprintf_mono, and va_slots_below_47_AR (the AR form is the ARx form at ARx := AR). va_slots_below_47 and va_slots_below_47_nil moved to PSnpSk.v, the one file that takes the stack-bound fact stk_bounds_x as a Section hypothesis. No image numeral. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
    final text): sh_avsnprintf_realizes_xa / sh_avsnprintf_icpt_realizes_xa carry 'amem_range d
    (sn_len (n - 1) T + 8)' after the 2^47 slot bound, sh_avfprintf_icpt_realizes_xx carries GXA (5) 'amem_range s0
    (sn_len n0 T + 8)' after GXA (4); amem_range_le and amem8_of_high are FMsnprintfSx.v's (alloc_ceiling written
    YM05.alloc_ceiling, the RunCeil field, bounded by YM05.alloc_ceiling_lt); amem8_of_stack is in PSnpSk.v beside
    va_slots_below_47, as it needs stk_bounds_x. Each '+ 8' is an address-range fact (amem_range, YG0d.v:317), not a
    presence form. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b)): the posts of sh_apcommon_realizes_xz, sh_avsnprintf_realizes_xa, sh_avsnprintf_icpt_realizes_xa and sh_avfprintf_icpt_realizes_xx end in `(YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem')`, last; sh_asnprintf_mono_x carries it. *)
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b)): the posts of sh_apcommon_realizes_xz, sh_avsnprintf_realizes_xa, sh_avsnprintf_icpt_realizes_xa and sh_avfprintf_icpt_realizes_xx end in `(YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem')`, last; sh_asnprintf_mono_x carries it. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib Require Import PropExec MState Mem.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Spec Require Import StrFun.
 Import ListNotations.
 Open Scope Z_scope.
 

@@ -17,8 +17,8 @@
    A_bytes: the world keeps every dead secondary's hull, so raw A_bytes grows by one hull per recycle. C is a parameter
    here with the premise C <= abudget_kit_cf S, so these lemmas do not depend on how ledger_cf is finally stated.
    Contents: 1. the room and its kernel consequence (vm_backing_used md + G <= vm_limit for G <= CF_HEAD, hence
-   mmap_noreserve_backed_ok and no refusable grant); 2. one call's grants (the internal file KERNEL-GRANT-CHECK.md's six map
-   sites) and their total CALL_GRANT_MAX <= CF_HEAD; 3. the room at init and on live state, with its exact,
+   mmap_noreserve_backed_ok and no refusable grant); 2. one call's grants (the internal working note's six map
+   sites, not in this delivery) and their total CALL_GRANT_MAX <= CF_HEAD; 3. the room at init and on live state, with its exact,
    unit-independent margin (the hull term is capped by CF_HULL_MAX under the unit's cf_hull_ok), and (3c) at a drain
    cut of the recycle walk (WfR_cf and qloose_cut, room_rec_cf_of_cut, with its own margin); 4. the
    eager + allowance forms for the callers that read eager_used + A (AGif4.ifs_room_w's shape, YGcfNilInit's band).
@@ -41,7 +41,7 @@ Local Open Scope Z_scope.
 
 (* ---------------------------------------------------------------------------- *)
 (* 2. One call's grants (constants first: they read no state).                    *)
-(*    The six map sites of the internal file KERNEL-GRANT-CHECK.md, at their maxima for one    *)
+(*    The six map sites of the internal working note, not in this delivery, at their maxima for one    *)
 (*    Allocate, Deallocate or Reallocate call (five bullets: the secondary bullet  *)
 (*    covers two sites, MmapOrDie and MmapOrDieOnFatalError):                      *)
 (*    - the errbuf remap (errb_map_cf, KMmapSec): the new buffer is mapped before  *)
@@ -95,15 +95,15 @@ A_BASE_CF + PRIM_SPACE_cf + PTR_SPACE_cf + SEC_LIVE_MAX + CF_HULL_MAX + NOB_CF_M
 Definition ROOM_CF_NEED : Z := E_BASE + EAGER_CF_MAX + ABUDGET_KIT_MAX + CF_HEAD.
 
 (* The margin, exact and unit-independent (the hull cap CF_HULL_MAX = 2 ^ 35 + 2 ^ 37 is in ROOM_CF_NEED). The room
-   left for the hull term is this margin + CF_HULL_MAX = 194,337,607,168 B (the internal file LEDGER-FORM-PROPOSAL.md section 7). *)
+   left for the hull term is this margin + CF_HULL_MAX = 194,337,607,168 B (the internal working note, not in this delivery, section 7). *)
 Lemma room_cf_margin : ASAN_VM_LMIN - ROOM_CF_NEED = 22538915328.
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma ROOM_CF_NEED_fits : ROOM_CF_NEED <= ASAN_VM_LMIN.
 Proof. pose proof room_cf_margin. lia. Qed.
 
-(* The drain cut's pending allowance (AbudgetRestate, for CfF2b's drain relation ARcfR). At a cut of the recycle walk
-   the pending items have left the queues but are still quarantined, so quar_n exceeds queued_n by their bytes; CfF2b's
+(* The drain cut's pending allowance (AbudgetRestate, for a Theorem Labs lane's drain relation ARcfR). At a cut of the recycle walk
+   the pending items have left the queues but are still quarantined, so quar_n exceeds queued_n by their bytes; a Theorem Labs lane's
    DRq_cf (YGcfInstDrainR.v) bounds them by 2 ^ 31 (its conjuncts unq_cf S <= items_n its and items_n its <= 2 ^ 31,
    the latter from QB_cf's first conjunct). qloose_cut is qloose (YG01.v:340) with that allowance added to its third
    conjunct. Each pending byte is at most one more byte of sec_live_bytes, which eager_cf and abudget_kit_cf each count
@@ -354,7 +354,7 @@ unfold ROOM_CF_NEED in F. lia.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* 3c. The room at a drain cut (the room of record for CfF2b's drain relation).   *)
+(* 3c. The room at a drain cut (the room of record for a Theorem Labs lane's drain relation).   *)
 (*     At a cut the state has WfR_cf, not Wf_cf (a recycle may have taken a record *)
 (*     that no cache holds yet, so Compl0 can fail), and qloose_cut, not qloose.   *)
 (*     The bounds are YG08cf's, re-proved over WfR_cf: they read only wfr_         *)

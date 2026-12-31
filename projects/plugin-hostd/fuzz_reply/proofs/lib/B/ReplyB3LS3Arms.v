@@ -49,7 +49,7 @@
 (* Theorem Labs, 2026-10: the image-B (fuzz_reply.asan-ubsan) port of lib/A/ReplyLS3Arms.v
     (sha256 92a8838756e6; internal record), for row G-BLS3-port: the same lemmas
    under the same names over lib/B's records, at LS := ReplyB3LS3.fr_LS3 B CALL_ROOM_B (lib/B/ReplyB3LS3.v), RINV :=
-   lib/B/ReplyRINVB.v fr_RINV, MT a Section Context (KF-COUNT, below), MMAX := fr_MMAX.
+   lib/B/ReplyRINVB.v fr_RINV, MT a Section Context (a Theorem Labs lane, below), MMAX := fr_MMAX.
    A -> B SWAPS (as lib/B/ReplyLSBArms.v, ReplyLSBDrainPre.v and ReplyLSBRrPre.v made them):
    - lib/A AB1v -> lib/B YB1v; Reusable YE01 + lib/A AE2k -> lib/B YE01 YE2k; lib/A ACfn -> lib/B YCfn (Required only);
      lib/A W_* -> lib/B W_* (W_rep, W_contract, W_sites, W_frame, _cut, _cut_x; the drain arm's model from
@@ -68,7 +68,7 @@
      before their A text, as ReplyB3LS3.v's fr_LS3_room / fr_LS3_room_x do;
    - MMAX: A's WR_MMAX -> fr_MMAX (lib/A/CfParamsReply.v; ReplyLSBArms.v fr_MMAX_val = 1072693248, A's value), the
      MMAX the B top states its LS rules at (lib/B/ReplyBTop.v);
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> a Context {MT : ameter_ops} of
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6): A's MT := ameter_triv -> a Context {MT : ameter_ops} of
      Sections arms3 / arms3b, implicit (read off the rules' mo_le arguments; no proof reads them).  The rules' mo_ok
      conjuncts (proved by `exact I` at ameter_triv) are dropped and the rules keep their names: fr_LS3_drain_pre_c1236,
      fr_LS3_drain_pre, fr_LS3_cnl_pre_p, fr_LS3_rm_rr_pre_sizes, fr_LS3_rm_rr_pre_part, fr_LS3_rm_cnl_pre_p,
@@ -1109,7 +1109,7 @@ Section arms3.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 
 (* ================================================================== LS_drain_step at v3 *)
@@ -1537,7 +1537,7 @@ Section arms3b.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 
 (* ---------------------------------------------------------------- drain *)

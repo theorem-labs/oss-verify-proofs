@@ -8,7 +8,7 @@
    its last conjunct; pd_mn carries it to the post's keep), the return to PD_TEST (0x830d8), and
    the close by pd_s2_stmt. Split out of Padded102B.v (the frozen interface + the shared seat) so that the interface
    file stays cheap for the rows: the closed listing table PL_pd_B is S1's alone.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists).
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists).
    Inputs: as Padded102B.v's header. Numerals: as Padded102B.v's header; 6664 (DERIVED: PD_OFF + PD_RETM, padded's
    return site of the wrapper call). No ADDRESS literal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

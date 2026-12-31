@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the exit lemmas take the channel-reader premise (m_channel_reader) the model's new write arms read. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -56,9 +58,9 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec OSSVerify.Proofs.v
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -689,9 +691,9 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec OSSVerify.Proofs.v
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -1024,7 +1026,7 @@ Proof.
     renm. stepn F_22b0c D_22b0c.
     renm. stepn F_22b10 D_22b10.
     stn_done. apply mst_refl.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; try reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; gres; try reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -1064,9 +1066,9 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec OSSVerify.Proofs.v
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -1380,7 +1382,7 @@ Proof.
     renm. stepn F_25f30 D_25f30.
     renm. stepjr F_25f34 D_25f34 (Z_to_bv 64 0x260f8) ltac:(gres; reflexivity). vnorm.
     stn_done. apply mst_refl.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; try reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; gres; try reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -1431,7 +1433,7 @@ Proof.
     renm. stepn F_22b0c D_22b0c.
     renm. stepn F_22b10 D_22b10.
     stn_done. apply mst_refl.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; try reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; gres; try reflexivity.
 Qed.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
@@ -1446,7 +1448,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import BWorld.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -1705,7 +1707,7 @@ Proof.
     as (regsF & RUNF & RFsp & RFs0 & RFra & RFs1 & RFtp & RFgp); try assumption; try reflexivity.
   all: try (unfold mem_w1; first [store_ok_peel; exact ec_sok | rdn_solve]).
   1:{ destruct reg; unfold atexit_st in AT |- *;
-      [ destruct AT as (Ahead & Aslot & Af0 & Aa0 & Anext & Aincb); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit | ];
+      [ destruct AT as (Ahead & Aslot & Af0 & Aa0 & Anext & Aincb); OSSVerify.Common.Lib.AndN.rsplit | ];
       unfold mem_w1; rdn_solve. }
   eapply rz_msteps; [exact Hh | exact Hlazy | exact RUNF |]. clear RUNF.
   (* [comment removed for export] *)
@@ -1724,9 +1726,9 @@ Proof.
               (seg_rom RSEGS) sp code wp1 rp1 wp2 rp2)
     as (regs3 & RUN3 & R3a0 & R3a7 & R3sp) ]); try assumption.
   1:{ destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; store_ok_peel; exact ec_sok. }
-  1:{ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [zaddr Gnl|zaddr Gofl|zaddr Gin|zaddr Gout|zaddr Gerr]; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; rdn_solve. }
-  1:{ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve. }
-  1:{ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve. }
+  1:{ OSSVerify.Common.Lib.AndN.rsplit; [zaddr Gnl|zaddr Gofl|zaddr Gin|zaddr Gout|zaddr Gerr]; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; rdn_solve. }
+  1:{ OSSVerify.Common.Lib.AndN.rsplit; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve. }
+  1:{ OSSVerify.Common.Lib.AndN.rsplit; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve. }
   eapply rz_msteps; [exact Hh | exact Hlazy | exact RUN3 |]. clear RUN3.
   (* [comment removed for export] *)
   eapply rz_exit_at; [exact F_22b14 | exact E_22b14 | exact Hh | exact Hlazy | left; exact R3a7 | exact R3a0].
@@ -1761,7 +1763,7 @@ Proof.
     as (regsF & RUNF & RFsp & RFs0 & RFra & RFs1 & RFtp & RFgp); try assumption; try reflexivity.
   all: try (unfold mem_w1; first [store_ok_peel; exact ec_sok | rdn_solve]).
   1:{ destruct reg; unfold atexit_st in AT |- *;
-      [ destruct AT as (Ahead & Aslot & Af0 & Aa0 & Anext & Aincb); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit | ];
+      [ destruct AT as (Ahead & Aslot & Af0 & Aa0 & Anext & Aincb); OSSVerify.Common.Lib.AndN.rsplit | ];
       unfold mem_w1; rdn_solve. }
   eapply rz_msteps; [exact Hh | exact Hlazy | exact RUNF |]. clear RUNF.
   (* [comment removed for export] *)
@@ -1776,8 +1778,8 @@ Proof.
               (seg_rom RSEGS) sp code wb wp)
     as (regs3 & RUN3 & R3a0 & R3a1 & R3a2 & R3ra & R3sp & R3s0 & R3gp & R3tp) ]); try assumption; try lia.
   1:{ destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; store_ok_peel; exact ec_sok. }
-  1:{ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [zaddr Gnl|zaddr Gofl|zaddr Gin|zaddr Gout|zaddr Gerr]; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; rdn_solve. }
-  1:{ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve. }
+  1:{ OSSVerify.Common.Lib.AndN.rsplit; [zaddr Gnl|zaddr Gofl|zaddr Gin|zaddr Gout|zaddr Gerr]; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; rdn_solve. }
+  1:{ OSSVerify.Common.Lib.AndN.rsplit; destruct reg; unfold mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve. }
   eapply rz_msteps; [exact Hh | exact Hlazy | exact RUN3 |]. clear RUN3.
   (* [comment removed for export] *)
   replace (Z_to_bv 64 0x25f38) with (0x25f38 : word) in R3ra by (apply bv_eq; reflexivity).
@@ -1808,7 +1810,7 @@ Proof.
     zaddr F2l; zaddr F2wp; zaddr F2wb; zaddr F2rp; zaddr F2re.
     (first [ pose proof ((w3b2 regs4 mem4 (seg_rom RSEGS) sp code rp1 wp2 rp2)) as dR_12; dex1 dR_12 as regs5; dand4 dR_12 as RUN5 R5a0 R5a7 R5sp | pose proof ((w3b2 regs4 mem4 (seg_rom RSEGS) sp code rp1 wp2 rp2)) as dR_12; dand5 dR_12 as regs5 RUN5 R5a0 R5a7 R5sp | destruct (w3b2 regs4 mem4 (seg_rom RSEGS) sp code rp1 wp2 rp2) as (regs5 & RUN5 & R5a0 & R5a7 & R5sp) ]); try assumption.
     all: try (eapply (sw_post_rdn _ _ _ _ _ _ _ _ _ POST); [subst mem3; destruct reg; unfold mem_w3a, mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve | zsimp; lia | zsimp; lia | zsimp; lia | zsimp; lia]).
-    1:{ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; (eapply (sw_post_rdn _ _ _ _ _ _ _ _ _ POST); [subst mem3; destruct reg; unfold mem_w3a, mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve | zsimp; lia | zsimp; lia | zsimp; lia | zsimp; lia]). }
+    1:{ OSSVerify.Common.Lib.AndN.rsplit; (eapply (sw_post_rdn _ _ _ _ _ _ _ _ _ POST); [subst mem3; destruct reg; unfold mem_w3a, mem_w2, mem_wF, mem_wFR, mem_wFN, mem_wF0, mem_w1; zaddr_goal; rdn_solve | zsimp; lia | zsimp; lia | zsimp; lia | zsimp; lia]). }
     eapply rz_msteps; [exact Hh | exact Hlazy | exact RUN5 |]. clear RUN5.
     eapply rz_exit_at; [exact F_22b14 | exact E_22b14 | exact Hh | exact Hlazy | left; exact R5a7 | exact R5a0].
 Qed.

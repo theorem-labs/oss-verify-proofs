@@ -172,7 +172,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -428,7 +428,7 @@ split.
   - apply rr_nG_DR. lia. }
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the journal helpers above at a world relation R, for the MATCH hops' R walks.
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the journal helpers above at a world relation R, for the MATCH hops' R walks.
    Each <name>_xR is <name> with the journal ajournal_gx_x -> ajournal_gx_xR .. R and RLIVE -> W_relay_remove_cx's
    RLIVE_xR (a Theorem Labs lane's text); the proofs are the strict ones over the R twins of the journal helpers they cite
    (rrk_ajgx_ly_top_xR above, W_gestures_end.v gse_keep_high_xR / gse_keep_img_xR, W_journal_x.v ajournal_gx_AR_xR /

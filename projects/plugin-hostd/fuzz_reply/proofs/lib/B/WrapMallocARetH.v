@@ -2,6 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30: the helper lemmas of lib/A/WrapMallocARet.v (moved verbatim, everything before its wm_ret_A), in a file
    of their own so that the malloc BODY walk (WrapMallocABodyRet.v) needs them without wm_ret_A. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image A (asan, pin 1be0f53d96cb), field M2 (wm_ret) of
@@ -9,7 +10,7 @@
    ARX := ARXh_A B, K := K_A (lib/A/WrapMallocADefs.v): Allocate's return (RA_ALLOC) -> __wrap_malloc's return.
    The machine runs are WrapMallocARetM.m_null / m_blk; this file is the allocator-side glue, by the method of
    plugin-hostd/fuzz_reply's lib/A/RGthinS6.v rt_seg_npost (a working branch): the same
-   SRr / RGtop framework. Rule 24 and the relocation check: RULE24-W6PRE.md (sha256 17e6b9ded9a9; internal record).
+   SRr / RGtop framework. Rule 24 and the relocation check: a working note, not in this delivery (sha256 17e6b9ded9a9; internal record).
    What the glue does:
    - the stack is not in AOXm_cf at either layout (AR_stack_law_ok_cf for aowned; xs_placed_cf's disjointness from
      the stack extent, static_extents ly's index 8, for xs_cf), so AllocG.alloc_post's frame carries K's frame words
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfRoomPre YGcfRoom YG0scf YG0qcf YG0lawscf YGcfApath.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfBlockRange.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.YGcfBlockRange.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG RGtop YGcfRmodel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YAkMemnorm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCompose.

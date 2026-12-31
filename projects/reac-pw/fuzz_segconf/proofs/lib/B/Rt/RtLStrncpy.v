@@ -1,13 +1,13 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Rt/RtLStrncpy.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Row 12 of the interceptor interface (provenance/evidence/interceptors/INTERFACE-A-interceptors.md): RtSeg.astrncpy_realizes at
    the strncpy trampoline 0x43b40 of reac-pw/fuzz_segconf's ASan+UBSan image B (`j 0x4b188`), lifted from the Bz-kit walks
-   on the pattern of plugin-hostd/fuzz_command's lib/A/Rt/RtLStrcpy.v (origin/ossv/recipes):
+   on the pattern of plugin-hostd/fuzz_command's lib/A/Rt/RtLStrcpy.v (a working branch):
    - the trampoline: one step (tramp_strncpyA below, I_tramp.v's tramp_step);
    - the wrapper and what it calls: A/Bz/A/I_strncpyw.v isncpy_spec, whose three Section hypotheses are discharged
      by A/Bz/A/R_isPoisoned.v rip_proof (the range check), A/FMmch.v mch_proof (musl memchr, under the memchr
      wrapper that musl strnlen calls) and A/Bz/A/I_stpncpyA.v stpncpyA_proof (musl strncpy and __stpncpy, whose
      padding goes through the memset wrapper; its own two hypotheses: rip_proof and A/RT_mem_bz.v ms_callZ_proof);
-     the walks follow pupnp/FuzzHttp's lib/A0/ICP/I_strncpy.v, M_stpncpy.v, M_strnlen.v (origin/ossv/recipes),
+     the walks follow pupnp/FuzzHttp's lib/A0/ICP/I_strncpy.v, M_stpncpy.v, M_strnlen.v (a working branch),
      re-expressed in the Bz kit and generalized to the row's source (the first min (n, len + 1) bytes) and n < 2^32;
    - the bridge: the walk runs on the cleaned store (RtBzClean.bz_run_clean); its premises come from the contract
      through RtBzAdapt (strings with the word loop's slack, range checks, the stack window), RtBzPre (the runtime's

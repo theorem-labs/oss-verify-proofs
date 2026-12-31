@@ -20,7 +20,7 @@
    aro_addr_cf address. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallcf.v, with its module paths and module names changed; 45 of its 104 lines of code are new or changed and 535 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2, route R; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2, route R; a Theorem Labs lane).
    rule 24: no function proved here (a lemma on a call's dead shadow set and the journal's view-frame domains).
    L2 at fuzz_reply image B: the cf dead set of a call, dead_shadow_new lyc Sc S2 (lib/B/YGcfRehidePost.v:71), misses
    each of the five view-frame domains of the journal YCbqG.ajournal_xR (lib/Reusable/YCbqG.v): above alloc_ceiling,

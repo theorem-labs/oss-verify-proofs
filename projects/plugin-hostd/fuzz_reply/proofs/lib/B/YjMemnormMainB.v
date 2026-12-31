@@ -9,7 +9,7 @@
    YD1g, YD2i, YD1d, YD1e and YD1f are required from lib.B (fuzz_reply keeps image B's start-up there, fuzz_preset in
    lib/Reusable), so the Require Import list is split by directory in the same order, as in lib/B/YD1f.v; and the two
    licence lines removed. The body is otherwise unchanged. *)
-(* Theorem Labs, 2026-10: fuzz_preset, route R1 (h-hpreset-7) at main, image B (asan-ubsan, pin sha256
+(* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane) at main, image B (asan-ubsan, pin sha256
    f8f98a95bc52...): the twin of lib/A/AjMemnormMainA.v over image B's names. The walk's own mem at main is the
    UNRESTRICTED overlay FULL: tfib_AR_init (YD1f.v:257-269) concludes `AR TSEGS B ly init_state (YD2i.W1 ...) FULL model`,
    and every program text's fpre / afn_pre_x (YCbqG.v:193) takes ARx ... W regs mem at that position. The hidden set

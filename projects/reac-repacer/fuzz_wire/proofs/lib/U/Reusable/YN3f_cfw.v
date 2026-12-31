@@ -3,16 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YN3f.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YN3f_cfw.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments robustness facts of the syscall nodes). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 in place of a removed file with the same code; Reusable.R.Cfg and 11 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0m YP02 YH00.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05 YO0d YH02 YN3f YK15_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0m
+  YP02 YM05 YO0d.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n YH00 YH02 YN3f YK15_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

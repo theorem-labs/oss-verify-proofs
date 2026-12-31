@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstEnqTrcgif.v (CfF1 round-2 re-fit; file sha256 769598b6107a) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstEnqTrcgif.v (a Theorem Labs lane round-2 re-fit; file sha256 769598b6107a) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstEnqTrreply.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    cgif_file's image: the TRANSPORT fields of lane B2's frame-generic Enqueue interface (EnqGbase.v, taken by path)
    at the cf instance, i.e. at the layer's walk relation YGcfInstBase.ARX_cf B IOK Hp, owned set aowned B and call
    premise YGcfInstEnq.enq_pre_cf, with cgif's walk posts and windows (the same texts as B2's EnqGcgif.v).
@@ -32,7 +33,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 (* The cgif image instances first, as DGif1.v. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG ImgBaseDG DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG A.ImgBaseDG B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s YO0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YP0j.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v YI04.
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFgp YFgq YFh
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0qcf YG0scf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstEnq YGcfInstEnqG.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFf1cf YFg4cf YFf2cf YFg5cf YFh4 EnqGbase CLenq MemnormT MemnormLoc MemnormHitG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YFf1cf B.YFg4cf B.YFf2cf B.YFg5cf B.YFh4 B.EnqGbase A.CLenq B.MemnormT B.MemnormLoc B.MemnormHitG.
 From Stdlib Require Import List.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

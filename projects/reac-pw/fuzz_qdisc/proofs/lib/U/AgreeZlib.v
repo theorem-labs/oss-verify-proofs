@@ -4,12 +4,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.reac_pw.fuzz_qdisc Require Statements Images.
 From OSSVerify.reac_pw.fuzz_qdisc.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o
-  YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YL0j YN03 YN2b YN33 YP09 DriverSlots YO0d_cf YL0i_cfw.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import
-  ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
-  SlotAgree AllocCf Agree AgreeWalk.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH02 YI06 YI14. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YI16. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YI5b YI5c YL01. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YL0g. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0i YL0k YL0s YL0j. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YN33. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP09 DriverSlots YO0d_cf. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0i_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import ZImage. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import ZTraceSpec AllocSlots AllocRoom. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotAgree AllocCf. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import Agree. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import AgreeWalk.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

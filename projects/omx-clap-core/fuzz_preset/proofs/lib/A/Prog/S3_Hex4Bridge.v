@@ -1,6 +1,6 @@
 (* fuzz_preset image A' (#102 pin asan 1be0f53d, unstripped twin bff8519bbe3e; facts): the hex4 ACCEPTANCE
    bridge on the #102 kit tip (owner 18:58Z: a relocation in its re-fit binds straight to
-   it; first re-fitted), hex4 at K0's text from h-verbs-1's proved MEMNORM leaf walk.
+   it; first re-fitted), hex4 at K0's text from a Theorem Labs lane's proved MEMNORM leaf walk.
    rule 24: no function proved
    rule 24: proves no function (kind: merge). Relocation of the signed old-pin result
     (this file blob 88c290b352c4) to A'; its rule-24 CONFIRM is in that lane's record. hex4 itself is
@@ -42,7 +42,7 @@
    because the leaf's journal ends at them: hex4 makes no call and no allocation). f97c's fpre gains
    frm_zero (fp_csr fx) (FRM0-ENTRY, f97c's PRH_Base.v fdb45545469b :603-610; :1019-1026 on this tree) as its last conjunct: hex4 runs no float instruction and
    its post is fpostWm (not a float form), so the bridge uses nothing of it and no line changes for it.
-   LISTING: on the old pins the leaf ran over h-verbs-1's per-function leaves listing PI_hex4 and hex4_tl derived its
+   LISTING: on the old pins the leaf ran over a Theorem Labs lane's per-function leaves listing PI_hex4 and hex4_tl derived its
    PALibCore from TL by vm_compute over named values. That listing has no A' twin; on A' the leaf runs over the #102
    listing of record PI_prog_A (Listing_prog 7ed1529926bd / PAImg_prog 505a51ff7d08), so hex4_tl is TL's PALibCore
    part (YC1fP.palib_core).

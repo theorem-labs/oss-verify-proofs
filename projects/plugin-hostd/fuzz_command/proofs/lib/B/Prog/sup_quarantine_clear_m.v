@@ -8,6 +8,7 @@
    (the A walk, a working branch: sqc_SX's call of xstrdup and of rec_shape_of), re-derived
    on B's code: B calls arg_s where A stored the slot's fields itself and called xstrdup. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* 0x8bdcc .. 0x8bdd4: mv s1,a0; mv a1,s0; jal arg_s.
    0x8bdd8 .. 0x8bde4: auipc a0,0xfff96; addi a0,a0,0x68 (the verb literal 0x21e40, listing object 70); li a1,16;
@@ -28,11 +29,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 xmalloc_c rec_calls_free_c record_c arg_s_c rec_shape_of_c mix_call_c hand_back_c answer_c sup_quarantine_clear_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecRest CmdRecRo CmdRecImg RecBLemmas.
@@ -99,7 +100,7 @@ Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
 (* the statement's callees (sup_quarantine_clear_c.v, at every FP state), the object bridge, and the walk hypotheses
-   (a Theorem Labs lane's RULING-STMT.md section 1): the record HB, the image facts IMG of a Theorem Labs lane's lib/B/Prog/CmdRecBase.v, from
+   (a Theorem Labs lane's working note, not in this delivery, section 1): the record HB, the image facts IMG of a Theorem Labs lane's lib/B/Prog/CmdRecBase.v, from
    which a Theorem Labs lane's CmdRecRest / CmdRecRo / CmdRecImg give the read-only, program-static and heap-tail facts below *)
 Context {TARG_S : forall fx0 : YK11.FPState, @targ_s_spec fx0 rc SK PI B MT}.
 Context {TREC_SHAPE_OF : forall fx0 : YK11.FPState, @trec_shape_of_spec fx0 rc SK PI B MT}.

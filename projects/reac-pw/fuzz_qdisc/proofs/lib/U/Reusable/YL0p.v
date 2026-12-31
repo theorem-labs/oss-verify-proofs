@@ -3,27 +3,24 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0p.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts). *)
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YO05.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK0p YP0n. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM06 YM02.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP06. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP08. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO05.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YL0k.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {AM : AllocMode}.
-(* These three Props connect YL0y/YL0w/YL0x to YL0q/YL0n/YL0j.  The donor replaces
-   [entry_stack_fits] by [valid_launch], [entry_launch_ok_va] and [valid_input], and
-   takes the two-element argv as an equation on [in_argv inp] (donor YL0p.v:18-67).
-   Here [E_main] and [runs_main] already read argv, envp, execfn and top from [inp]/[rnd];
-   [forget_rs] keeps [ss_main_f] nullary, so the donor's extra layout arguments are absent. *)
+(* These three Props connect YL0y/YL0w/YL0x to YL0q/YL0n/YL0j. *)
 Definition usage_hyp : Prop :=
 forall (sp brk mbase tid : word) (rnd : EntryDraw) (inp : ProcInput) ms model,
 valid_sp sp -> valid_argv (in_argv inp) -> valid_envp (in_envp inp) ->

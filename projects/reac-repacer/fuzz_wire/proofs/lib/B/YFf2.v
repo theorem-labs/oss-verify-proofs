@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below were then image B's unless a comment said image A. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/B/YFf2.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> WireSyms; the proof steps of fuzz_knock's depot model (case splits on st_depot and the NB extent as KnBlockExt.nb_ext), taken from proofs/libreac/fuzz_knock/lib/AU/YFf2.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -729,7 +730,7 @@ apply ok_img. unfold d_tab_words in *. tsyms. lia.
 assert (NB : Z.of_nat (length (st_depot X)) <= 4096).
 { pose proof (wf_depot _ _ _ _ _ WF) as [ND INC]. pose proof (NoDup_incl_length ND INC). destruct (am_universe B ly X rd M) as (U1 & _). unfold DEPOT_MAX in U1. lia. }
 rewrite EDp in NB. pose proof HIGH as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
-(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:213), so position 4 of owned / static_extents (nb_ext) is its extent. *)
+(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:215), so position 4 of owned / static_extents (nb_ext) is its extent. *)
 assert (NBX : In (ly_NB ly, kNodesBlockSize) (owned_extents ly) /\ nth_error (static_extents ly) 4 = Some (ly_NB ly, kNodesBlockSize))
 by (rewrite <- (nb_ext_set ly HNB0); exact (conj (nth_error_In _ _ (nb_ext_nth ly)) (nb_ext_nth_st ly))).
 pose proof (proj1 (Forall_forall _ _) (lo_app _ LO) (ly_NB ly, kNodesBlockSize) (proj1 NBX)) as [N1 N2]. cbn [fst snd] in N1, N2.

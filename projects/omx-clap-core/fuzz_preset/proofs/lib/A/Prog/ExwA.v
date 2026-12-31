@@ -429,7 +429,7 @@ Definition EW_E (regs : bvmap 5 word) (p e t s v d0 d1 d2 d3 : Z) : env :=
    S8aStr.v hold LAWS at their own `hl`; the A' witness lib/A/PALibA.v palib_laws_A is at cf_head), the image binding
    (PALib at PI_prog_A; its A' witness palib_A), and the two runtime-call texts WITH the memnorm keep as the last post
    conjunct: YGcallMxmn.v's astrlen_realizes_xrom (the read-only strlen text plus the keep; MARKED TEXT, owner
-   c-libc-stdio) and abcmp_realizes_xm (YGcallMx.v's abcmp_realizes_x plus the keep) *)
+   a Theorem Labs lane) and abcmp_realizes_xm (YGcallMx.v's abcmp_realizes_x plus the keep) *)
 Context {HL : Z}.
 Hypothesis LAWS : AR_laws_x rsegs B ARx HL.
 Hypothesis PAL : PALib (PI := PI_prog_A) B.

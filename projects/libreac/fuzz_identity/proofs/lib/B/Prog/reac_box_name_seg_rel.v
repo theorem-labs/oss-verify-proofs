@@ -1405,7 +1405,7 @@ split; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rew
 - exfalso. lia.
 Qed.
 (* lib/Reusable/YCbq.v:517 ajournal_after_write with the presence premise narrowed to the stack window, as the
-   released cgif copy states it (origin/ossv/candidates proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:38
+   released cgif copy states it (a working branch proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:38
    ajournal_after_write_win): __asan_set_shadow's contract keeps the bytes it does not write but says nothing
    about the presence of image bytes, and only the window's presence is used. *)
 Lemma rbn_r2_after_write_win :
@@ -1531,7 +1531,7 @@ unfold in_zr in Hr; cbn [fst snd] in Hr. exact (proj2 (Xf cid pos Hin') Hr).
 - exact (Xo Hxo). }
 Qed.
 (* The __asan_set_shadow_f5 call of the release, wrapped into the caller's journal (the released cgif
-   aj_set_shadow_at, origin/ossv/candidates proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:206). *)
+   aj_set_shadow_at, a working branch proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v:206). *)
 Lemma rbn_r2_shadow_at :
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k cid pos q n (o : Z) raw,
   ajournal SEGS B STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->

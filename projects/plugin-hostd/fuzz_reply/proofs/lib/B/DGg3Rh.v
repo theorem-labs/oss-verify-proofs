@@ -5,9 +5,10 @@
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/DGg3.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/AU/DGg3.v, with its module paths, module names, addresses and numbers changed; 10 of its 465 lines of code are new or changed and 13 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/B DGg3.v (the NULL arm's walk at image B) at round 3 part 3, over DIfaceRh.DIface_rh: the Hypothesis IF and its field names
    (the di_ prefix renamed to DIfaceRh.dih_) only.  The walk reads no drain or Recycle field; every script is DGg3's.
-   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (CfF2a's
+   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (a Theorem Labs lane's
    YGcfInstFree.diface_rh_cf): a DIface_rh -> DIface projection cannot exist, and a released DIface at drain_body_cf would
    claim the released drain, which a real recycle breaks.
    rule 24: no function proved (kind: restatement of an already proved walk over a weaker interface record). *)
@@ -50,8 +51,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YB1t YF0l YF0m YF0x YFl0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YE3d YFeq YFex DGbase DGgn DGfx DGh1.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AllocG DeallocG AGif0n AGif0reply DMspec DGif0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseDG DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AllocG B.DeallocG B.AGif0n B.AGif0reply A.DMspec B.DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseDG B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFfu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG DGleafE.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.

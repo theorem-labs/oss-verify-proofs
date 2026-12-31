@@ -13,6 +13,7 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN3v.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YP0n.v, YP03.v, YP04.v, YN35.v and YN3v.v: their realizes lemmas and tactics that the driver's usage path uses, restated over BudgetWit.Rzb.rzb, for the UBSan build (image U). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the system-call ROM robustness (sys_rob) at the ecall nodes); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 and 5 other modules in place of removed files with the same code; Reusable.R.Cfg and 17 other modules in place of removed files that only loaded them. *)
 
 (** * The run, branch and exit lemmas of [YP0n], [YP03], [YP04] and [YN35] over [rzb]
 
@@ -58,7 +59,7 @@
     resolve as in the released file. *)
 
 (** ** [YP0n] *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -66,10 +67,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable.R Require Import Place Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK02 YK15.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.Z Require Import Placement.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Place Cfg.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import RomBase RomWritev.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
@@ -191,14 +194,15 @@ End g.
 End f.
 
 (** ** [YP03] *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP03.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -377,15 +381,15 @@ sym_splice HS Hms 0%nat E (env_agree_refl 0%nat E) upd
 end.
 
 (** ** [YP04] *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06 YP03.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP04.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -454,17 +458,17 @@ end
 end.
 
 (** ** [YN35] *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06 YP03 YP04.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN35.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -538,17 +542,19 @@ end end
 | sym_run_with src0tbl_ok HS; sym_exit_with HS ].
 
 (** ** [YN3v] tactics *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP08.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP03 YP0f YP04.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN3v.
 Open Scope bv_scope.
 Open Scope Z_scope.

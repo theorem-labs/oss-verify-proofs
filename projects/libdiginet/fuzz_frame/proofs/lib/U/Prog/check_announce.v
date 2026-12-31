@@ -4,7 +4,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require ZBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import diginet_frame_parse_c check_parse_fields_c
   CheckStackU memset_c bcmp_c diginet_announce_parse_c check_announce_c.

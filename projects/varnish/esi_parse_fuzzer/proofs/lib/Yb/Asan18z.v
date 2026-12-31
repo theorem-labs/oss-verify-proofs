@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the CONFIG_RSEQ flag as a section variable and in the plan statements of the summary nodes. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -2360,7 +2362,7 @@ Definition spec6 (R0 R : bvmap 5 word) (t10 t11 t12 t13 t14 t15 : word) : Prop :
 Local Ltac rneq := let Hc := fresh "Hc" in intro Hc; apply (f_equal bv_unsigned) in Hc; cbv in Hc; discriminate Hc.
 Local Ltac solve_upd :=
   intros R0 R t10 t11 t12 t13 t14 t15 v (H10 & H11 & H12 & H13 & H14 & H15 & Ho); unfold spec6;
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit;
+  OSSVerify.Common.Lib.AndN.rsplit;
   first [ rewrite getr_same by rneq; reflexivity
         | rewrite getr_other by rneq; assumption
         | intros r N10 N11 N12 N13 N14 N15; rewrite getr_other by assumption; apply Ho; assumption ].
@@ -2384,7 +2386,7 @@ Lemma spec6_13 : forall R0 R t10 t11 t12 t13 t14 t15, spec6 R0 R t10 t11 t12 t13
 Lemma spec6_14 : forall R0 R t10 t11 t12 t13 t14 t15, spec6 R0 R t10 t11 t12 t13 t14 t15 -> getr R 14 = t14. Proof. intros * H; apply H. Qed.
 Lemma spec6_15 : forall R0 R t10 t11 t12 t13 t14 t15, spec6 R0 R t10 t11 t12 t13 t14 t15 -> getr R 15 = t15. Proof. intros * H; apply H. Qed.
 Lemma spec6_refl : forall R, spec6 R R (getr R 10) (getr R 11) (getr R 12) (getr R 13) (getr R 14) (getr R 15).
-Proof. intros R. unfold spec6. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity || (intros; reflexivity). Qed.
+Proof. intros R. unfold spec6. OSSVerify.Common.Lib.AndN.rsplit; reflexivity || (intros; reflexivity). Qed.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -2590,7 +2592,7 @@ Section Msb.
     intros regs M rom Ha. destruct (msb_steps regs M rom) as [MS (S10 & S11 & S12 & S13 & S14 & S15 & So)].
     destruct (msb_values (getr regs 10) Ha) as [V0 V5].
     exists (msb_rf regs). split; [exact MS|]. unfold msb_post.
-    rewrite S10, S11, S12, S13, S14, S15, V0, V5. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact So.
+    rewrite S10, S11, S12, S13, S14, S15, V0, V5. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact So.
   Qed.
 End Msb.
 

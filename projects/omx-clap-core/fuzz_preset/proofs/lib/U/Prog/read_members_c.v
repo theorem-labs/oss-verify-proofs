@@ -13,7 +13,7 @@ Open Scope Z_scope.
    UBSan checks of the params loop trap to `unimp` at 0x14088. It calls only pj_get (0x16468, frame 80) and pj_get_str
    (0x16594, frame 96), so it writes no byte outside its own frame and the frames of those two: RM_K = 96 + 96. Its one
    caller is LLVMFuzzerTestOneInput (0x13840, a0 = sp = &doc). The U and the CF entry walks use this contract. The
-   contract is the caller's (the entry walk); the body walk is h-verbs-1's. *)
+   contract is the caller's (the entry walk); the body walk is a Theorem Labs lane's. *)
 Definition READ_MEMBERS : Z := 0x13e94.
 Definition RM_F : Z := 96.
 Definition RM_K : Z := RM_F + 96.

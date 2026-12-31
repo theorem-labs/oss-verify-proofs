@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Taken by path from a working branch, provisional. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib.Reusable to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.TkSecLink), 2026-10-30: batch_room_cf added to rpreD_free_cf (YGcfMallocCompose.v) and supplied here at RDF2, the old-block free's premise, from ARX_br; the acall_prefix_cf comment updated (the conjunct is on this base). *)
+(* Modified by a Theorem Labs lane, 2026-10-30: the trace premise in the P'' form, `admits (as_universe B) tr S` (YG01.v), replacing the In-form. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: batch_room_cf added to rpreD_free_cf (YGcfMallocCompose.v) and supplied here at RDF2, the old-block free's premise, from ARX_br; the acall_prefix_cf comment updated (the conjunct is on this base). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), row A4: the
    IMAGE-FREE realloc bridge, both bridges proved. From a Theorem Labs lane's frame-generic Allocate / Deallocate contracts (AllocG.v,

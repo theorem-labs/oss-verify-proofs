@@ -3,7 +3,7 @@
       per-state predicates the lazy loop carries ([SyncOK], [MatchCand]).
 
     OWNER: q5-emitter (zlib z-repro campaign, 2026-08-19).  G4/W3 of the Q5
-    plan; design in WALK-DESIGN.md.
+    plan; design in a working note, not in this delivery.
 
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT.
 
@@ -21,7 +21,7 @@
         hold [build_tree]'s internal-node leftovers between blocks
         (Trees.v §5's comment), and nothing reads them before writing.
         This is the freq half of the G1 interface
-        (G1-INTERFACE.md, "SETTING").
+        (a working note, not in this delivery, "SETTING").
       * [tr_tally_lit_step]/[tr_tally_dist_step]: the full effect of one
         tally — the [BufToks] snoc, the frequency bump, the flush flag, and
         the frame of everything untouched.

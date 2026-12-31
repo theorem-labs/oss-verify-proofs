@@ -74,7 +74,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): cshe_spec_x's room record *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): cshe_spec_x's room record *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
 Context {hl : Z}.
@@ -279,7 +279,7 @@ assert (Hs5 : 0 <= Z.of_nat (CheckRep.want_of P (hl_recs (hs_held h))) - s5v <= 
 apply L3i; assumption.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): pb_check_shape_ends_x at a world relation R, cshe_spec_xR (W_contract_xR_g6.v).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): pb_check_shape_ends_x at a world relation R, cshe_spec_xR (W_contract_xR_g6.v).
    The free calls are inside loops 2 and 3; their R twins are this Section's hypotheses L2R / L3R: each is the loop's
    strict lemma (W_cshe_l2w.v cshe_l2_run_x, closed over its Section loop and with its notations expanded; W_cshe_l3.v
    cshe_l3_top_x) with ajournal_gx_x -> ajournal_gx_xR R, SRr -> SRrG SEGS R, cshe_post_x -> cshe_post_xR R, and in

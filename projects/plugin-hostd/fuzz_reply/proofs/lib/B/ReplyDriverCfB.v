@@ -219,7 +219,7 @@ Proof. exact (fr_drv_of_cf_xR (@wle segs)). Qed.
 End br.
 
 (* ---- TFIB_B_T from W8's contract at the driver's parameters, for ANY meter MT with its per-call library budgets
-   XM_LIB / XN_LIB and the meter's room at each call (MT_PRE of lib/B/YD1mcf.v; KF-COUNT #7 B, a Theorem Labs lane 09:33Z:
+   XM_LIB / XN_LIB and the meter's room at each call (MT_PRE of lib/B/YD1mcf.v; a Theorem Labs lane #7 B, a Theorem Labs lane 09:33Z:
    generic in the meter, the instance picks MT_sec), at route R's relation wle' tfibsegs RZ_cf (the library run can
    free): LIBROOM := LIBROOM_fr, NP := room_live_cf (the cf instance's non-primary room, a8's laws under rl_param_ok,
    closed at CfParams_reply), the cf allocator's realizers (the free at the primed contract
@@ -275,7 +275,7 @@ Proof.
        (ReplyImg_pfrowsB.errb_ial_apart_reply_B TfibB TfibB_syms)))
     (ReplyImg_pfrowsB.pf_cells_owned_reply_B TfibB TfibB_syms) relro_ok_B ReplyKeptAroStartB.arodata_ho_B).
 Qed.
-(* the corollary at KF-COUNT's meter MT_sec nsec KMAX, with the per-call library budget XN for both XM_LIB and XN_LIB
+(* the corollary at a Theorem Labs lane's meter MT_sec nsec KMAX, with the per-call library budget XN for both XM_LIB and XN_LIB
    and the run count NS := nsec at NRUN := KMAX, XNMAX := XN (A's reply_tfib_of_top_x_sec, a Theorem Labs lane): MT_PRE
    is MT_sec's own room, NS_MO its step, XN_BND `0 <= XN`; the count's steps at the driver's mallocs and frees and its
    start budget are premises (at the instance nsec := a Theorem Labs lane's nsec_cf, whose nsec_malloc_cf / nsec_free_cf prove them) *)

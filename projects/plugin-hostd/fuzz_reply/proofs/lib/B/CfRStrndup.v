@@ -276,7 +276,7 @@ Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
 Hypothesis HCNT : forall l, CNT l -> cb_cf l.
-(* The meter, as CfRBridgeRulesB.v Section R's (KF-COUNT): MT is generic; the mo_le post follows from the cf model's count of
+(* The meter, as CfRBridgeRulesB.v Section R's (a Theorem Labs lane): MT is generic; the mo_le post follows from the cf model's count of
    granted secondary entries nsec_cf through MT's arithmetic fact MO_LE_M (strndup's tree is malloc_cf (n + 1)); at
    MT_sec from its defining equations (ASTRNDUP_x_kf). *)
 Variable MT : ameter_ops.
@@ -413,7 +413,7 @@ Qed.
 End RS.
 
 (* ---------------------------------------------------------------------------- *)
-(* 4. KF-COUNT, at top_x's instance of the room record (CfRBridgeRulesB.v RP_cf, cnt_ok_cb_cf) and the strndup pc of  *)
+(* 4. A Theorem Labs lane, at top_x's instance of the room record (CfRBridgeRulesB.v RP_cf, cnt_ok_cb_cf) and the strndup pc of  *)
 (*    the listing: the rule at a meter MT given by MT_sec's defining equations, CfRBridgeRulesB.v Section TOPK's frame  *)
 (*    (its Section hypotheses with their exact texts; the meter facts by its kf_MO_LE_M / kf_MO_OK_HULL_M), as        *)
 (*    AMA_x_kf.  The FIT CHECK: it type-checks only if ASTRNDUP_x_room is the landed rule at RP_cf.                     *)

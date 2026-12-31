@@ -21,7 +21,7 @@
    PORTED FILES (named per the owner's gate):
    - machine-run shape:  proofs/plugin-hostd/fuzz_reply/lib/RT/RTm2.v:110 (m3), RTm.v:38/47 (c8 / val_mem_addr),
      RTm2.v:34-44/50-108 (RFR / AFR / IFR regions, chunk8_atom / chunk8_lit / vm_vis / ret_post / ifr_chunks),
-     both from cgif_rgb YF78.v:437 succ_leaf (frame/REALLOC-THIN-SEGMENTS.md m3).  Relocated: RT_RA_D ->
+     both from cgif_rgb YF78.v:437 succ_leaf (a working note, not in this delivery, m3).  Relocated: RT_RA_D ->
      FS_RA_DEALLOC 0x32a28, RT_RA_R -> FS_RA_REALLOCATE 0x32918, RT_RA_I -> FS_RA_ASAN_REALLOC 0x53620, rt_tbl ->
      s3_tbl (fs.asan addresses).
    - the segment statement and instance: lib/Reusable/RGtop.v (seg_ret), lib/A/FSRealloc_inst.v (K3_fs, FS_ARX,

@@ -8,7 +8,7 @@
    RGcfSegs2a.memnorm_se (m4 changes only a stack window above the image and errno, which lies in the image's
    writable window). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/RGcfSegs4.v, with its module paths and module names changed; 34 of its 148 lines of code are new or changed and 52 lines of the source are left out. *)
-(* Modified by a Theorem Labs lane (ReallocPrimary.RealSegA), 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS4.v (sha256 e51e99b48d0e; internal record, reply A text, no relocation); module paths: lib.Reusable -> lib.A for AllocG DeallocG ReallocG RGtop; no other change. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS4.v (sha256 e51e99b48d0e; internal record, reply A text, no relocation); module paths: lib.Reusable -> lib.A for AllocG DeallocG ReallocG RGtop; no other change. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_reply.asan: the thin segments S4 (RGtop.seg_nret) and S6 (RGtop.seg_npost):
    - S4: Allocate's return into Reallocate with NULL -> realloc's return with a0 = 0 and errno = ENOMEM, over the

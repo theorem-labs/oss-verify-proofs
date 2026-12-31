@@ -2,7 +2,7 @@
 (* libreac/fuzz_identity, build asan (fuzz_identity.asan): the contract of the strcmp wrapper as the program code
    calls it. STRCMP_ENTRY is the trampoline __interceptor_trampoline_strcmp, which jumps to ___interceptor_strcmp.
    Since 2026-10-29 the statement itself is NOT written here: it is lib/Reusable/AStrcmpDef.astrcmp_realizes, the text
-   of record for the strcmp trampoline contract in c-asan's registry (owner h-rw-cmd-7, proved on libreac/fuzz_grant
+   of record for the strcmp trampoline contract in a Theorem Labs lane's registry (owner a Theorem Labs lane, proved on libreac/fuzz_grant
    image A). This file keeps the name the identity callers cite and the entry
    address. The earlier identity-local statement (the same premises, with the result stated as `v = w64 0` exactly
    when the bytes at k are equal instead of the CharCmpX value) is superseded; `strcmp_res c1 c2 = 0 <-> c1 = c2`

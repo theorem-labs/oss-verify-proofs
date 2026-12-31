@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the file view carries the channel-reader premise and takes the launch's argument layout. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -187,9 +189,9 @@ Section FK.
     - eapply (ccells_after_fwrite (aview A m)); [exact CC| | exact MU| exact FOK| exact FE]. unfold STK_LO, SPF in *. lia.
     - apply (args_at_agree usp argv envp (aview A m)); [| exact AR]. apply (agree_of_munch _ _ _ _ MU).
       intros a Ha. unfold in_args, e_p1a in *. unfold e_p0a, e_L0, e_L1, e_argc, e_envc, e_span, STDERR_F, SPF, STK_LO in *. cbn [outside].
-      destruct Ha as [R|[[_ R]|[R|[H2 R]]]]; [| | | specialize (B1 H2)]; (split; [lia| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try exact I; lia]).
+      destruct Ha as [R|[[_ R]|[R|[H2 R]]]]; [| | | specialize (B1 H2)]; (split; [lia| OSSVerify.Common.Lib.AndN.rsplit; try exact I; lia]).
     - intros a Ha. rewrite <- (SH a Ha). apply (MU (wz a)). unfold in_stksh, STKSH_LO, STKSH_HI, sh, kShadowOffset in Ha; (let acv := fresh "ACV" in pose proof alloc_ceiling_val as acv). rewrite unsigned_lit by lia.
-      unfold STDERR_F, SPF, STK_LO in *. cbn [outside]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try exact I; lia.
+      unfold STDERR_F, SPF, STK_LO in *. cbn [outside]. OSSVerify.Common.Lib.AndN.rsplit; try exact I; lia.
     - eapply (rw_cells_transport rsegs); [exact FR| exact MU| exact WM|]. unfold STDERR_F, SPF in *. cbn. lia.
   Qed.
 
@@ -241,10 +243,10 @@ Section CBK.
     wr_at rsegs v a (n1 + n2) <-> wr_at rsegs v a n1 /\ wr_at rsegs v (a + n1) n2.
   Proof.
     intros v a n1 n2 N1 N2. unfold wr_at. split.
-    - ((first [ intro dR_13; dand3 dR_13 as A0 A1 W | intros (A0 & A1 & W) ])). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    - ((first [ intro dR_13; dand3 dR_13 as A0 A1 W | intros (A0 & A1 & W) ])). OSSVerify.Common.Lib.AndN.rsplit; try lia.
       + intros i Hi. apply W. lia.
       + intros i Hi. replace (a + n1 + i) with (a + (n1 + i)) by lia. apply W. lia.
-    - intros ((A0 & A1 & W1) & (B0 & B1 & W2)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    - intros ((A0 & A1 & W1) & (B0 & B1 & W2)). OSSVerify.Common.Lib.AndN.rsplit; try lia.
       intros i Hi. destruct (Z_lt_le_dec i n1); [apply W1; lia|].
       replace (a + i) with (a + n1 + (i - n1)) by lia. apply W2. lia.
   Qed.

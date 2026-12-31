@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfTrRr.v, with its module paths changed; 60 of its 102 lines of code are new or changed and 124 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfTrRr.v, with its module paths and module names changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* KF-COUNT row #5, relay_remove: the count nsec_tr (ReplyKfNsecB.v) of the requests rr_tr makes, in the form agreed for
+(* A Theorem Labs lane row #5, relay_remove: the count nsec_tr (ReplyKfNsecB.v) of the requests rr_tr makes, in the form agreed for
    the drains (per drained entry, the bytes the drain consumes pay for its begins).  proves no function (kind: segment
    lemma).  The image-B (asan-ubsan) twin of lib/A/ReplyKfTrRr.v (F6): the same text over
    lib/B/W_contract.v and lib/B/W_rep.v.

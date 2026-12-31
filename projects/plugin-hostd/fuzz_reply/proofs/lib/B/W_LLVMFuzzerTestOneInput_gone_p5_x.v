@@ -136,7 +136,7 @@ Hypothesis CNL : GN_CNL_x B MT PST ARx MMAX RP.
 Hypothesis CSHE : GN_CSHE_x B MT PST ARx RP.
 (* @@ MERGED Hypothesis RIstep *)
 Hypothesis RIstep : GN_RI_step B MT LSx RINV MMAX.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)), as _gone_p3_x.v states them: RPNP (RM is NP at the instance), the arm's
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)), as _gone_p3_x.v states them: RPNP (RM is NP at the instance), the arm's
    count row LSCNT (GN_LS_cnt_x, _gone_base_x.v) and its model count rule CNTSTEP (GN_CNT_step, _gone_base.v, at
    check_no_loss's premise peak cnl_pk, W_contract_x.v:379) *)
 Variable gn_pk : lfcx -> lmod -> list (hsrc * nat) -> (Z -> bool) -> nat.
@@ -254,7 +254,7 @@ Proof.
   - apply SRr_ret. exact HG1.
 Qed.
 (* @@ END gp5 *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
    W_LLVMFuzzerTestOneInput_gone_base_x.v (Section gR), as SRrG walks with the G runs.  Strict text above
    unchanged. ---- *)
 Section gp5R.

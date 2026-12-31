@@ -1,16 +1,8 @@
-# The size of each workflow file, in a workflow of its own.  GitHub starts no run of a workflow file over 500 KB
-# (docs.github.com/en/actions/reference/limits): it shows one failed run with no job, so a guard inside that file
-# never runs.  pr.yml was 473,303 bytes on main on 2026-11-20, and #2907, after it merged main, held a pr.yml of 515,273
-# bytes and got no pr.yml run (Dispatch issue OSSV-841).  This file is small, so it starts whatever pr.yml's size, and
-# its job fails a pull request or a merge queue group in which any workflow file is over 490,000 bytes.  pr.yml's plan
-# job runs the same step (tools/oft/tests/test_workflow_size.py holds the two texts equal); this job is the one that
-# still runs once pr.yml is past the limit, so main's required checks name it as well as main-gate.  It checks out
-# only the .github/workflows/ of the commit GitHub checks out for the event (a pull request's merge commit, a merge
-# queue group's own commit), measures every .yml and .yaml file there, whatever the case of its suffix and dotfiles
-# too, and runs no tool of the base or of the change but the stall guard; a checkout with no pr.yml fails it rather
-# than passing with nothing measured.  The guard is the change's own .github/workflows/stall-guard.py, read at the event's
-# commit (tools/oft/README.md, "The stall guard", says why), and it measures nothing.  The limit
-# drops to 450,000 bytes once OSSV-841 moves the long run scripts out of pr.yml.
+# GitHub starts no run of a workflow file over 500 KB (docs.github.com/en/actions/reference/limits), so a guard inside
+# it never runs: this small file fails a change in which a workflow file is over 490,000 bytes, by pr.yml's step
+# (tools/oft/tests/test_workflow_size.py).  It runs no tool of the change but the stall guard, and one of the base:
+# OSSV-276's R53 caps the new workflow's files while pr.yml is there, counted by the base's
+# workflow_steps/new_workflow_size.py, so no change runs its own count.
 name: workflow-size
 
 on:
@@ -20,21 +12,14 @@ on:
 
 permissions:
   contents: read
-# No job reads or writes the Actions cache, so that no run of a pull request or of a merge group saves an entry that a
-# later run restores (rule 9 of the CI rules of OSSV-276; tools/oft/tests/test_cache_mode.py).
 cache-mode: none
 
-# as pr.yml's: `bash --noprofile --norc -eo pipefail`, so the step runs as its twin there does
 defaults:
   run:
     shell: bash
 
 env:
-  # The run of each job's step `the stall guard of github.com`, before the job's first git access to github.com: a TLS
-  # handshake GitHub leaves unanswered costs git 300 s, and the guard sends it again after 30 s (tools/oft/README.md,
-  # "The stall guard").  The job's token reads the API's budget, uncounted, and then the guard: at the run's commit, or
-  # at main in a job that holds id-token, which runs no file of the change (pr.yml's corpus_rows' comment).  Under 3000
-  # calls left, or on any failure, the job goes on without the guard and a warning says why.
+  # an unanswered TLS handshake costs git 300 s; the guard sends it again after 30 s (tools/oft/README.md)
   STALL_GUARD: >-
     r=$GITHUB_SHA; [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ] || r=main; g=$RUNNER_TEMP/git-guard; why=;
     api() { curl -sS --connect-timeout 10 -m 10 --retry 3 --retry-all-errors --retry-max-time 12 -w '%{http_code}'
@@ -66,21 +51,14 @@ jobs:
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/workflows/
+            /.github/
       - name: no workflow file is over 490,000 bytes, so GitHub still starts its runs
         run: |
           set -euo pipefail
           limit=490000
-          [ -f head/.github/workflows/pr.yml ] || {
-            echo "::error::head/.github/workflows/pr.yml is not there: the checkout holds no workflow to measure"; exit 1; }
           over=0 n=0
           while IFS= read -r -d '' f; do
             n=$((n + 1))
-            if [ -L "$f" ]; then
-              echo "::error file=${f#head/}::${f#head/} is a symbolic link, which this step does not measure: commit the workflow as a file"
-              over=1
-              continue
-            fi
             size=$(wc -c < "$f")
             if [ "$size" -gt "$limit" ]; then
               echo "::error file=${f#head/}::${f#head/} is $size bytes, over $limit: GitHub starts no run of a workflow file over 500 KB, so move text out of it"
@@ -89,3 +67,32 @@ jobs:
           done < <(find head/.github/workflows -maxdepth 1 \( -type f -o -type l \) \( -iname '*.yml' -o -iname '*.yaml' \) -print0 | sort -z)
           [ "$over" = 0 ] || exit 1
           echo "each of the $n workflow files is $limit bytes or less"
+      - id: b
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          L: ${{ github.base_ref == 'main' && github.sha || 'main' }}
+        run: |
+          p=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .parents[0].sha)
+          gh api "repos/$GITHUB_REPOSITORY/compare/$L...$p" --jq '"s=\(.merge_base_commit.sha)"' >> "$GITHUB_OUTPUT"
+      - name: the plan named a base commit to check out into base/
+        env:
+          BASE: ${{ steps.b.outputs.s || github.event.merge_group.base_sha }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: base
+          ref: ${{ steps.b.outputs.s || github.event.merge_group.base_sha }}
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /workflow_steps/
+      - id: new-set-count
+        name: the new workflow's files are at most 12,300 bytes
+        if: hashFiles('base/workflow_steps/new_workflow_size.py') != ''
+        run: python3 -I base/workflow_steps/new_workflow_size.py head
+      - id: new-set-count-none
+        name: the new workflow's files are at most 12,300 bytes
+        if: hashFiles('base/workflow_steps/new_workflow_size.py') == '' && hashFiles('head/.github/workflows/ci.yml') != ''
+        run: echo "::error::the base holds no workflow_steps/new_workflow_size.py to count the head's ci.yml"; exit 1

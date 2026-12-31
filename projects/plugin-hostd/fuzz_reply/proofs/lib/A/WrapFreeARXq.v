@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane WalkB2; a Theorem Labs lane).
    rule 24: no function proved here (instance lemmas for an interface; the free interceptor walk itself is A2's
    WrapFreeA* text, to be relocated from its sha of record).
 

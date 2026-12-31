@@ -2,7 +2,7 @@
    WITH the memnorm keep: YGcallMxmn.astack_malloc_realizes_xm (= FCiface.astack_malloc_realizes_x plus the last post
    conjunct `MN.memnorm segs mem -> MN.memnorm segs mem'`, MN = YAkMemnorm) at any ARx with FCiface.fs_iface.
    It is the image walk generalised over a memory predicate (FCm3s.tfib_stack_malloc3_at_x_P) at
-   Pm := YAkMemnorm.memnorm tfibsegs, as FCm01xm.v does for classes 0 and 1 (h-hpreset-7's route, 2026-10-29). The walk's
+   Pm := YAkMemnorm.memnorm tfibsegs, as FCm01xm.v does for classes 0 and 1 (a Theorem Labs lane's route, 2026-10-29). The walk's
    frame-step hypothesis is paid by YGcallMxmn.memnorm_frame_of at each of the four runner phases (fs_phase_to r_A,
    fs_phase C1 / C2 / C3); the probe loop and the return keep the memory. The walk does not Require YGcallMxmn: only
    this leaf loads its closure, and this leaf calls no lia.

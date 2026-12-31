@@ -27,7 +27,7 @@
    prh_live_evs over its puts' events give each put's (S7a_WriterRet.prhWriter_cons_at / prhWriter_live_evs_at), and
    the post is prhWriter_ret_ok under prh_granted (K0-DEAD-INDENT). PRW_StepKit (the S7b walk's) is taken with it
    (pa_slot_lt_ceil_b discharges fpre's raZ bound at both jal sites).
-   THE GENERIC-P FORM (h-hpreset-7 12:18Z / 12:22Z): every segment is stated `forall P, srr_inv_laws
+   THE GENERIC-P FORM (a Theorem Labs lane 12:18Z / 12:22Z): every segment is stated `forall P, srr_inv_laws
    SEGS P -> ...` (and `srr_inv_call SEGS P ->` where it crosses put's text) with P on its start and end memory, because
    an SRr post is OPAQUE once Qed, so an end-state invariant must be in the segment's statement; indent_holds
    instantiates P once (srr_inv_laws_imp / srr_inv_call_imp, memnorm over YAkMemnorm). ind_latch and ind_k13 are
@@ -245,7 +245,7 @@ Definition IND_K16 : Z := AF_indent + 4 * 16.
 Definition IND_K20 : Z := AF_indent + 4 * 20.
 Definition IND_K22 : Z := AF_indent + 4 * 22.
 (* a slot offset as the literal the symbolic run prints, COMPUTED from the listing (never typed: it moves with a
-   re-pin, h-rw-pre-1's derived-value trap) *)
+   re-pin, a Theorem Labs lane's derived-value trap) *)
 Ltac ind_lit t := let v := eval vm_compute in t in exact v.
 Definition ind_ssk (k : Z) : sstate :=
   mkSS k sr_atoms

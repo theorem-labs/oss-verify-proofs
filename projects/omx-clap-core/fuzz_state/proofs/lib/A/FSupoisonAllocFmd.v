@@ -7,7 +7,7 @@
 (* fuzz_state: __interceptor_free's quarantine arms (no drain: lib/A/AFg2.v; with drain: lib/A/AFfz.v) under ARU for ANY set UP of user-poisoned heads outside the freed block. *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
 (* Rule 24: no walk is proved from scratch; these are the released cgif_file_fuzzer walks (relocated as lib/A/AF*.v),
-   ported to the weaker memory invariant (method: ALLOC-ARU-MAP-FREE.md).
+   ported to the weaker memory invariant (method: a working note, not in this delivery).
    Port-from, text unchanged except where UP is threaded:
      lib/A/AFg2.v:95 TAILM, :279 afree_mid_arm, :409 afree_mid -> TAILMU, afree_mid_armU, afree_midU
      lib/A/AFfz.v:100 TAILD, :423 afree_drn_arm, :551 afree_drn -> TAILDU, afree_drn_armU, afree_drnU

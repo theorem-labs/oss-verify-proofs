@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: GC1_x / GT0_x carry gn_cst (lib/A's text) *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: GC1_x / GT0_x carry gn_cst (lib/A's text) *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC twin of ARM_gone's base on image B (lib/B/W_LLVMFuzzerTestOneInput_gone_base.v,
    a Theorem Labs lane's, a working branch, with our HB-clause fix at gn_stkr), for the conversion
@@ -470,7 +470,7 @@ Definition GJN_x (cx : lfcx) (t : Z) (m : lmod) : world segs -> config -> Prop :
   fun W c => exists regs mem md ly S kk fpos, c = cfg_at segs (fr_B0 + AF_gn_join) regs mem md /\
     gcom_x cx t (gn_kq cx m) fake_shadow fpos ly S W mem md kk /\
     amodel_at B ly S W mem m /\ ablocks_sep B fr_FP cx m ly S /\
-    (* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP at the arm's state, from the
+    (* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP at the arm's state, from the
        cut's lcut_x through every allocator call's post to the latch *)
     NP S /\
     LSx cx t m ly S /\ RINV cx t m /\ gn_op cx t m /\
@@ -479,7 +479,7 @@ Definition GJN_x (cx : lfcx) (t : Z) (m : lmod) : world segs -> config -> Prop :
     getr regs 21 = w64 (gn_id cx m).
 (* @@ CONVERTED Definition GN_CNL / GN_CSHE *)
 Variable MMAX : Z.                                   (* W6's / W7's request bound *)
-(* ---- the room round's count row of the arm (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c)).  RP is the room record the callees are taken at;
+(* ---- the room round's count row of the arm (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c)).  RP is the room record the callees are taken at;
    gn_pk is the arm's peak (s5-r1d's pk_gone at the instance).  GN_LS_cnt_x: at the operation's LS state the live
    counts plus the arm's peak stay under the bounds.  Its guards are s5-r1d's fr_LS3cp_cnt_gone's exactly (
    lib/A/ReplyLScntRP.v / ReplyLScnt.v), with RINV for fr_RINV and LSx for fr_LS3cp; the walk holds each
@@ -506,7 +506,7 @@ Definition GN_CSHE_x : Prop :=
 (* @@ RESOLVED Definition gst *)
 (* what every state of the arm after the join carries: the journal, the frame (with the fake frame's shadow
    sh), the cursor slots, the input, the image views, the model and its blocks, and the room invariant NP (the room
-   round: threaded through every allocator call's post, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)) *)
+   round: threaded through every allocator call's post, a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)) *)
 Definition gst_x (cx : lfcx) (t kq : Z) (m : lmod) (sh : list Z) (fpos : Z) (ly : alayout) (S : astate)
     (W : world segs) (mem : word -> option byte) (md : Model) (kk : Z) : Prop :=
   gcom_x cx t kq sh fpos ly S W mem md kk /\
@@ -703,7 +703,7 @@ Definition GJN_xR (cx : lfcx) (t : Z) (m : lmod) : world segs -> config -> Prop 
   fun W c => exists regs mem md ly S kk fpos, c = cfg_at segs (fr_B0 + AF_gn_join) regs mem md /\
     gcom_xR cx t (gn_kq cx m) fake_shadow fpos ly S W mem md kk /\
     amodel_at B ly S W mem m /\ ablocks_sep B fr_FP cx m ly S /\
-    (* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP at the arm's state, from the
+    (* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP at the arm's state, from the
        cut's lcut_x through every allocator call's post to the latch *)
     NP S /\
     LSx cx t m ly S /\ RINV cx t m /\ gn_op cx t m /\

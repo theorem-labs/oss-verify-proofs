@@ -8,7 +8,7 @@
    the exit `j` X (+0x80c).
 
    rule 24: proves function check_round_trip (image B' of fuzz_preset; reuse search CONFIRMED by name: the R24 confirmation
-   note R24-CONFIRM.md (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence; no released walk, no walk held outside this tree, and no walk on an internal branch of these B' segments).
+   working note, not in this delivery (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence; no released walk, no walk held outside this tree, and no walk on an internal branch of these B' segments).
 
    WHAT IS PROVED HERE (Qed), at Crt102B_T7_bd.v's cut statements applied to this file's Section variables:
    - t7_stretch_FF : T7_AT_PF -> T7_AT_FF. FF (+0x7f8 = CRT7_FF_OFF_B) `ld a0, 0(s1)` (saved), `jal
@@ -332,7 +332,7 @@ Variables (ly : alayout) (S : astate) (Hp : list Z) (W : world SEGS) (regs : bvm
 #[local] Notation AT_E := (@T7_AT_E fx rc RL SK B ARx rp_sm rp_x rp_os rp_i rp_H0
   ly S Hp W regs mem md doc t D Lam peak cnt ran most).
 
-(* ---- THE SECTION HYPOTHESES (the internal file T7-CONTEXT.md's texts, each with its owner) ---- *)
+(* ---- THE SECTION HYPOTHESES (the internal working note's texts, not in this delivery, each with its owner) ---- *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.                       (* engine; instance AR_laws_x_xs *)
 Hypothesis HPRE : fpre B ARx STKC ly S Hp W regs mem md ch.           (* tcheck_round_trip_specX's premise *)
 Hypothesis HTREE : ck_tree_ok ly S Lam W mem doc t D.                 (* tcheck_round_trip_specX's premise *)

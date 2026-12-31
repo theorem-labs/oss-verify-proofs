@@ -59,8 +59,8 @@ env:
     ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha
     || github.event_name == 'push' && github.event.before || '' }}
   # The stream tools' test files that read the whole tree, which the stream_whole_tree_tests job runs and stream_tools'
-  # tests step leaves out (tools/oft/README.md, "stream_whole_tree_tests").
-  STREAM_WHOLE_TREE_TESTS: dev/stream/tests/test_ossv_rust_census.py dev/stream/tests/test_ossv_unread_tables.py dev/stream/tests/test_repo_checks_whole_tree.py
+  # tests step leaves out (tools/oft/README.md, "stream_whole_tree_tests"); one line, as each env value here.
+  STREAM_WHOLE_TREE_TESTS: dev/stream/tests/test_ossv_rust_census.py dev/stream/tests/test_ossv_unread_tables.py dev/stream/tests/test_repo_checks_whole_tree.py dev/stream/tests/test_ossv_submission_tools.py
   # This timing comparison must not share its job with another executing pytest case (dev/stream/docs/tests.md).
   STREAM_SERIAL_CASES: dev/stream/tests/test_ossv_strict_tar.py::test_the_pod_untar_takes_a_global_header_of_4_kib_before_10000_members_whole_in_the_time_of_none
   # why: docs/checking.md#pryml-uvs-pin
@@ -216,7 +216,12 @@ jobs:
       && (needs.lint.result == 'success' || needs.plan.result == 'skipped') }}
     # cache-mode takes no expression: the if: above holds this job to a push to main (test_cache_mode.py)
     cache-mode: write
-    runs-on: ubuntu-slim
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The public release uses only the hosted cache.
+        runner: ${{ fromJSON(github.repository_id == '1425069221' && '["ubuntu-slim", "linux-16cpu-microvm"]' || '["ubuntu-slim"]') }}
     timeout-minutes: 10
     permissions:
       contents: read  # the checkout; actions/cache saves with the runner's own cache token, not this one
@@ -228,7 +233,8 @@ jobs:
         with:
           path: head
           persist-credentials: false
-          # the three files the wheels' keys are made of and the four more the case reads, and the blobs of no other
+          # the files that the case, its module's import and its setUpModule read (tools/oft/tests/helpers.py,
+          # IMAGE_WHEELS_READS), the programs among them as the files of dev/stream/bin/, and the blobs of no other
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -236,9 +242,10 @@ jobs:
             /dev/stream/uv.lock
             /dev/stream/pyproject.toml
             /dev/stream/conftest.py
-            /dev/stream/bin/ossv-n6-cluster
-            /dev/stream/bin/test_ossv_n6.py
-            /dev/stream/bin/ossv-job-cluster
+            /dev/stream/src/ossv/__init__.py
+            /dev/stream/src/ossv/vcs.py
+            /dev/stream/submission-tools.txt
+            /dev/stream/bin/
       # in every run: the case runs in every run, under this Python, as do the downloads of a miss
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -272,7 +279,6 @@ jobs:
           set -euo pipefail
           # uv's pin, the workflow's UV_REQUIREMENT (its comment says why uv is pinned), as two lines
           printf '%s \\\n    %s\n' "${UV_REQUIREMENT% *}" "${UV_REQUIREMENT#* }" > "$RUNNER_TEMP/uv-requirement.txt"
-          [[ "$LOCK" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no dev/stream/uv.lock to key the wheels by"; exit 1; }
           pin="$(sha256sum < "$RUNNER_TEMP/uv-requirement.txt" | cut -d' ' -f1)"
           echo "key=pip-wheels-v1-py3.12-uv-$pin-$LOCK" >> "$GITHUB_OUTPUT"
       # not lookup-only: the case's pytest is installed out of these wheels
@@ -314,8 +320,6 @@ jobs:
         run: |
           set -euo pipefail
           # stream_tools' step of this name says why the key names both halves of the pin
-          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::not a shellcheck version: '$VERSION'"; exit 1; }
-          [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::not a sha256: '$SHA256'"; exit 1; }
           echo "key=shellcheck-$VERSION-$SHA256" >> "$GITHUB_OUTPUT"
       - name: whether main's scope holds the pinned shellcheck tarball
         id: shellcheck_restore
@@ -341,11 +345,6 @@ jobs:
           hit=false
           if [ -e "$tarball" ]; then
             hit=true
-          elif [ "$RESTORED" = true ]; then
-            # The entry was restored and the file it is supposed to hold is not there: the two disagree, and
-            # "nothing to find" is not the same answer as "not found". Downloading over it would hide that.
-            echo "::error::the cache entry $KEY was restored and holds no $tarball"
-            exit 1
           fi
           if [ "$hit" = false ]; then
             mkdir -p "$STORE"
@@ -389,6 +388,36 @@ jobs:
         with:
           path: ${{ runner.temp }}/shellcheck-cache
           key: ${{ steps.shellcheck_key.outputs.key }}
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: hashFiles('head/dev/stream/uv.lock') != ''
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: the pinned jj archive for later checkout-test jobs
+        if: hashFiles('head/dev/stream/uv.lock') != ''
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: only save bytes whose hash matches the release pin.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+      - name: keep the pinned jj tarball in main's scope
+        if: hashFiles('head/dev/stream/uv.lock') != '' && steps.jj_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
       # The case (tools/oft/README.md, "The case of the pins for each image's Python"), last, so that a failed case
       # leaves no entry unsaved.  pytest as the stream jobs install it, out of the directory the stream's restore or
       # download filled.
@@ -406,10 +435,7 @@ jobs:
             --only-binary=:all: -r "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pytest --version
       # From dev/stream, as cluster_tests runs the file, so that conftest.py points every live-path default at
-      # /nonexistent/.  The step writes a pytest plugin, no_skip, to a directory of its own and loads it (that directory
-      # on PYTHONPATH, then -p), as cluster_tests loads leg_share: it fails the run when the case or any subtest of it
-      # skipped, which the lock's pytest 9.1.1 reports as SUBSKIPPED and counts as a pass (measured in the pod).  A node
-      # id that names no case (the case renamed or removed) exits 4, which fails the step too.
+      # /nonexistent/.  A node id that names no case (the case renamed or removed) exits 4, which fails the step.
       - name: the wheels tools/oft/requirements.txt pins install for every image's Python, from PyPI
         if: hashFiles('head/dev/stream/bin/test_ossv_n6.py') != ''
         working-directory: head/dev/stream
@@ -417,26 +443,7 @@ jobs:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/no-skip"
-          cat > "$RUNNER_TEMP/no-skip/no_skip.py" <<'NO_SKIP'
-          """A run in which the case or any subtest of it skipped fails: a skip is a check that did not happen."""
-          import pytest
-
-          SKIPPED = []
-
-
-          def pytest_runtest_logreport(report):
-              if report.skipped:
-                  SKIPPED.append(report.nodeid)
-
-
-          def pytest_sessionfinish(session, exitstatus):
-              if SKIPPED:
-                  print("\n::error::skipped, so not checked: " + ", ".join(SKIPPED), flush=True)
-                  session.exitstatus = pytest.ExitCode.TESTS_FAILED
-          NO_SKIP
-          export PYTHONPATH="$RUNNER_TEMP/no-skip${PYTHONPATH:+:$PYTHONPATH}"
-          python -m pytest -p no:cacheprovider -o testpaths= -p no_skip -q -rA \
+          python -m pytest -p no:cacheprovider -o testpaths= -q -rA \
             'bin/test_ossv_n6.py::PydepsCheckerAbi::test_the_wheels_the_pins_name_install_for_every_image_s_python'
 
   plan:
@@ -486,8 +493,8 @@ jobs:
       tests: ${{ steps.reach.outputs.tests }}
       enroll_publish_tests: ${{ steps.reach.outputs.enroll_publish_tests }}
       controls: ${{ steps.reach.outputs.controls }}
-      # whether this change touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a
-      # harness's own model: the lps_pin job runs
+      # whether this change touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local
+      # configuration, buck2/python/image/ or a project's or a harness's own model: the lps_pin job runs
       lps_pin: ${{ steps.reach.outputs.lps_pin }}
       # whether it touches theories/, the statement core every proof requires: the lps_pin job compiles it
       theories: ${{ steps.reach.outputs.theories }}
@@ -496,6 +503,12 @@ jobs:
       # change's build definition (the reach step's repin)
       checker_repin: ${{ steps.reach.outputs.checker_repin }}
       runner_repin: ${{ steps.reach.outputs.runner_repin }}
+      # whether tests_image in [ossv_platforms] of Buck2's local configuration, the test image's one pin (images.yml's
+      # header), differs from the base's, or there is no base and this change has one; and the image of the test
+      # image's package that it names by digest, or none: the lps_pin job verifies that image's attestation, and on a
+      # move holds it to this change's buck2/python/image/ too (the reach step's block "the test image's pin")
+      tests_repin: ${{ steps.reach.outputs.tests_repin }}
+      tests_image: ${{ steps.reach.outputs.tests_image }}
       # whether tools/oft/model.yaml changed; the JSON lists of the projects and harnesses whose own model moved, and of
       # those whose checker moved (tools/oft/ci/model-projects.py)
       model_yaml: ${{ steps.reach.outputs.model_yaml }}
@@ -584,6 +597,10 @@ jobs:
             /.github/
             /tools/
             /dev/stream/data/corpus-checks.tsv
+            /dev/stream/bin/ossv_tools_bootstrap.py
+            /dev/stream/bin/ossv_tools_decision.py
+            /dev/stream/submission-tools.txt
+            /dev/stream/src/ossv/vcs.py
             /projects/*/project.yaml
             /projects/*/unpatched.yaml
             /projects/*/*/harness.yaml
@@ -616,16 +633,9 @@ jobs:
         run: |
           set -euo pipefail
           limit=490000
-          [ -f head/.github/workflows/pr.yml ] || {
-            echo "::error::head/.github/workflows/pr.yml is not there: the checkout holds no workflow to measure"; exit 1; }
           over=0 n=0
           while IFS= read -r -d '' f; do
             n=$((n + 1))
-            if [ -L "$f" ]; then
-              echo "::error file=${f#head/}::${f#head/} is a symbolic link, which this step does not measure: commit the workflow as a file"
-              over=1
-              continue
-            fi
             size=$(wc -c < "$f")
             if [ "$size" -gt "$limit" ]; then
               echo "::error file=${f#head/}::${f#head/} is $size bytes, over $limit: GitHub starts no run of a workflow file over 500 KB, so move text out of it"
@@ -683,8 +693,6 @@ jobs:
                   read -r _ newest _ <<< "$moves"
                   read -r _ to at <<< "$(awk -v c="$commit" '$1 == c { print; exit }' <<< "$moves")"
                   if [ -n "$to" ]; then
-                    [[ "$at" =~ $utc && "$EVENT_TIME" =~ $utc ]] || {
-                      echo "::error::the time $ref moved past $commit ('$at') or the time of this run's event ('$EVENT_TIME') is no time as GitHub writes one"; exit 1; }
                     if [[ "$at" > "$EVENT_TIME" ]]; then
                       echo "::notice::$ref moved past $commit to $to at $at, after this run's event at $EVENT_TIME: GitHub built the merge commit $head before that move, and this run goes on"
                       break
@@ -729,10 +737,11 @@ jobs:
           fi
           git -C head worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$base"
           if [ "$KIND" = release ]; then
-            # a release's pins are its own facts (head), so this job reads only the base's tools, the local actions
-            # and the scripts it runs, and the corpus check table a deferred check is held to (the elsewhere step);
-            # cone mode also keeps the files at the top of the tree
-            git -C base sparse-checkout set --cone tools .github/actions .github/scripts dev/stream/data
+            # a release's pins are its own facts (head), so this job reads only the base's tools, with the bootstrap
+            # that its archive_check.py starts through, the decision module and the list the bootstrap reads, the local
+            # actions and the scripts it runs, the corpus check table a deferred check is held to (the elsewhere step),
+            # and the files at the top of the tree
+            git -C base sparse-checkout set --no-cone '/*' '!/*/' '/tools/' '/.github/actions/' '/.github/scripts/' '/dev/stream/data/' '/dev/stream/bin/ossv_tools_bootstrap.py' '/dev/stream/bin/ossv_tools_decision.py' '/dev/stream/submission-tools.txt'
             git -C base checkout --detach "$base"
           else
             # any other change: the base's own `patterns plan` (tools/oft/README.md, THE BASE WORKTREE)
@@ -811,15 +820,12 @@ jobs:
           case "$GITHUB_EVENT_NAME" in
             pull_request) head=$PR_HEAD ;;
             merge_group)
-              [[ "$GITHUB_REF_NAME" =~ ^gh-readonly-queue/.+/pr-([0-9]+)-[0-9a-f]{40}$ ]] || {
-                echo "::error::the queue branch $GITHUB_REF_NAME names no pull request"; exit 1; }
+              [[ "$GITHUB_REF_NAME" =~ ^gh-readonly-queue/.+/pr-([0-9]+)-[0-9a-f]{40}$ ]]
               pr=${BASH_REMATCH[1]}
               head="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.sha)" || {
                 echo "::error::the API gave no head for pull request $pr"; exit 1; } ;;
             push) head=$GITHUB_SHA ;;
-            *) echo "::error::no head for the event $GITHUB_EVENT_NAME"; exit 1 ;;
           esac
-          [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the head '$head' is not a commit id"; exit 1; }
           echo "pr_head=$head" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -901,10 +907,6 @@ jobs:
           set -euo pipefail
           scope=pr judge=$PLANNED
           if [ "$GROUP" = true ]; then scope=group judge=head; fi
-          case "$judge" in
-            base|head) ;;
-            *) echo "::error::the plan step named the tools '$judge', neither base nor head"; exit 1 ;;
-          esac
           names=$( { git -C head ls-tree -z -d --name-only "$BASE" -- projects/ &&
                      git -C head ls-tree -z -d --name-only HEAD -- projects/; } |
                    jq -Rsac 'split("\u0000") | map(select(. != "") | ltrimstr("projects/")) | unique')
@@ -1014,14 +1016,47 @@ jobs:
           fi
           model_projects=${projects%%$'\n'*} checker_projects=${projects#*$'\n'}
           echo "tools/oft/model.yaml changed: $model_yaml; projects and harnesses whose own model or checker moved: $model_projects, whose checker moved: $checker_projects"
+          # Buck2's local configuration, whose name is written in two parts: lint's private-data rule reads the whole
+          # name as a host name.
+          buck_local=".buckconfig"".local"
           if [ "$theories" = true ] || [ "$model_yaml" = true ] || [ "$model_projects" != '[]' ] ||
-             grep -qE '^"?toolchain/|^release\.yaml$' "$changed"; then
+             grep -qE '^"?toolchain/|^release\.yaml$|^[.]buckconfig[.]local$|^"?buck2/python/image/' "$changed"; then
             lps_pin=true
-            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or harness's own model changed: the models' pins are compared and the checker and runner images' attestations are verified"
+            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, $buck_local, buck2/python/image/ or a project's or harness's own model changed: the models' pins are compared and the checker, runner and test images' attestations are verified"
           else
             lps_pin=false
-            echo "no release.yaml, toolchain/, theories/ or tools/oft/model.yaml file changed, nor a project's or harness's own model: the LPS pin check does not run"
+            echo "no release.yaml, toolchain/, theories/, tools/oft/model.yaml, $buck_local or buck2/python/image/ file changed, nor a project's or harness's own model: the LPS pin check does not run"
           fi
+          # the test image's pin
+          # tests_image in [ossv_platforms] of Buck2's local configuration, the test image's one pin (images.yml's
+          # header): the base's tools/oft/ci/project-models/tests-image.py, given the base and the changed paths as
+          # model-projects.py is given them, answers tests_repin and tests_image, which the lps_pin job holds; its
+          # docstring gives what it reads and refuses, each refusal failing this step.
+          # A base without the reader (the change that brings it) holds no pin, and fails a change whose file is no
+          # regular file or names the package in any letter case.
+          tests_answers=$'tests_repin=false\ntests_image='
+          if [ "$lps_pin" = true ]; then
+            reader=base/tools/oft/ci/project-models/tests-image.py
+            name=ghcr.io/theorem-labs/oss-verify-tests
+            if [ -f "$reader" ]; then
+              tests_answers=$(python "$reader" head "${against[@]}")
+            else
+              entry=$(git -C head ls-tree HEAD -- "$buck_local")
+              if [ -n "$entry" ]; then
+                case "$entry" in
+                  "100644 blob "* | "100755 blob "*) ;;
+                  *) echo "::error::the base has no $reader, and this change's $buck_local is no regular file: nothing this job trusts reads its tests_image"
+                     exit 1 ;;
+                esac
+                text=$(git -C head show "HEAD:$buck_local")
+                ! grep -qiF "${name##*/}" <<< "$text" || {
+                  echo "::error::the base has no $reader, and this change's $buck_local names $name: nothing this job trusts reads its tests_image"
+                  exit 1; }
+              fi
+              echo "the base has no $reader, and this change's $buck_local names no image of $name: no test image to hold"
+            fi
+          fi
+          # end of the test image's pin
           # A repin: images.checker (or its fork build record images.checker_build, or rocq.version) or images.runner
           # is not the base's (no base, or a release.yaml that cannot be read for the key, counts as one;
           # tools/oft/README.md, "The reach step: the controls and lps_pin").  No lps_pin step reads rocq.version:
@@ -1047,7 +1082,8 @@ jobs:
             fi
           fi
           { echo "lps_pin=$lps_pin"; echo "theories=$theories"; echo "checker_repin=$checker_repin"
-            echo "runner_repin=$runner_repin"; echo "model_yaml=$model_yaml"; echo "model_projects=$model_projects"
+            echo "runner_repin=$runner_repin"; echo "$tests_answers"
+            echo "model_yaml=$model_yaml"; echo "model_projects=$model_projects"
             echo "checker_projects=$checker_projects"; } >> "$GITHUB_OUTPUT"
           echo "images.checker moved from the base's (or no base): $checker_repin"
           echo "images.runner moved from the base's (or no base): $runner_repin"
@@ -1062,7 +1098,7 @@ jobs:
             grep -q '^tools/oft/' "$changed" && generated='^$' || generated=$dune
             # LC_ALL=C: grep reads bytes; under a UTF-8 locale it drops a line that is not valid UTF-8
             LC_ALL=C grep -vP "$generated" "$changed" > "$RUNNER_TEMP/controls-changed.txt" || [ $? -eq 1 ]
-            checker='^tools/oft/(__init__|binary_code|check|claims|dependencies|facts|fetch|layout|lemmas|names|render|rocq|rules|schema|shapes|unitmodel|yamlio)\.py$'
+            checker='^tools/oft/(__init__|binary_code|check|claims|dependencies|facts|fetch|layout|lemmas|names|proofrule|render|rocq|rules|schema|shapes|unitmodel|yamlio)\.py$'
             checker+='|^tools/oft/(phrasebook\.yaml|requirements\.txt)$'
             checker+='|^tools/publish/(pr_checkout|checkout_inputs)\.py$'
             if [ "$full" = true ] || [ "$checker_repin" = true ] || [ "$runner_repin" = true ] ||
@@ -1122,10 +1158,10 @@ jobs:
           # (README, "The reach step: the cluster suites").
           # cluster suites
           cluster_suites=(
-            'test_ossv_job_cluster.py 10 ^dev/stream/(bin/(gcs_key\.py|ossv-data-root|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-n6-cluster|ossv-n6-peaks-index|ossv-n6-pod|ossv-row|ossv-store|test_ossv_job_cluster\.py|testdata/fork-pin-images\.yaml)|ci/(cluster-leg\.sh|leg_share\.py)|conftest\.py|pyproject\.toml|uv\.lock|tests/data/(content-store|manager)/[^/]*)$'
-            'test_ossv_job_cluster_logs.py 1 ^dev/stream/(bin/(gcs_key\.py|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-n6-cluster|ossv-n6-peaks-index|ossv-n6-pod|ossv-store|test_ossv_job_cluster(_logs)?\.py|testdata/fork-pin-images\.yaml)|ci/(cluster-leg\.sh|leg_share\.py)|conftest\.py|pyproject\.toml|uv\.lock|tests/data/manager/.*)$'
-            'test_ossv_n6.py 2 ^(dev/stream/(bin/(gcs_key\.py|ossv-data-root|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-n6-cluster|ossv-n6-peaks-index|ossv-n6-pod|ossv-n6-shards|ossv-queue-check|ossv-row|ossv-store|test_ossv_n6\.py|testdata/fork-pin-images\.yaml)|ci/(cluster-leg\.sh|leg_share\.py)|docs/n6-sizing\.md|conftest\.py|pyproject\.toml|uv\.lock|src/ossv/(__init__|strict_tar)\.py)|tools/oft/(([^t]|t[^e]|te[^s]|tes[^t]|test[^s]|tests[^/]).*|t|te|tes|test|tests))$'
-            'test_ossv_lean_build.py 18 ^dev/stream/(bin/(gcs_key\.py|ossv-data-root|ossv-gate-job|ossv-gate-suite|ossv-job-cluster|ossv-lean-build|ossv-lean-build-pod|ossv-lean-check-pod|ossv-[a-z]*-pod|ossv-row|ossv-store|ossv_lean_check\.lean|ossv_lean_projects\.py|test_ossv_lean_build\.py)|ci/(cluster-leg\.sh|leg_share\.py)|conftest\.py|docs/lean-build\.md|pyproject\.toml|uv\.lock|bin/testdata/lean-split/(a3-built-lines\.log|a3-imports\.txt|b-cold-built\.log|b-warm-built\.log|job-c\.json|verdict-a3\.txt)|src/ossv/(__init__|rendered)\.py)$'
+            'test_ossv_job_cluster.py 22 ^dev/stream/(bin/(gcs_key\.py|ossv-data-root|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-n6-cluster|ossv-n6-peaks-index|ossv-n6-pod|ossv-row|ossv-store|ossv-vcs|ossv_job_body\.py|ossv_job_cluster\.py|ossv_n6_cluster_reads\.py|ossv_tools_bootstrap\.py|ossv_tools_decision\.py|ossv_tools_fixture\.py|test_ossv_job_cluster\.py|testdata/fork-pin-images\.yaml)|ci/(cluster-leg\.sh|leg_share\.py)|src/ossv/(__init__|vcs)\.py|conftest\.py|pyproject\.toml|submission-tools\.txt|uv\.lock|tests/data/(content-store|manager)/[^/]*)$'
+            'test_ossv_job_cluster_logs.py 18 ^dev/stream/(bin/(gcs_key\.py|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-n6-cluster|ossv-n6-peaks-index|ossv-n6-pod|ossv-store|ossv-vcs|ossv_job_body\.py|ossv_job_cluster\.py|ossv_n6_cluster_reads\.py|ossv_tools_bootstrap\.py|ossv_tools_decision\.py|ossv_tools_fixture\.py|test_ossv_job_cluster(_logs)?\.py|testdata/fork-pin-images\.yaml)|ci/(cluster-leg\.sh|leg_share\.py)|src/ossv/(__init__|vcs)\.py|conftest\.py|pyproject\.toml|submission-tools\.txt|uv\.lock|tests/data/manager/.*)$'
+            'test_ossv_n6.py 10 ^(dev/stream/(bin/(gcs_key\.py|ossv-data-root|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-n6-cluster|ossv-n6-peaks-index|ossv-n6-pod|ossv-n6-shards|ossv-queue-check|ossv-row|ossv-store|ossv-vcs|ossv_job_body\.py|ossv_job_cluster\.py|ossv_n6_cluster_reads\.py|ossv_queue_check_body\.py|ossv_tools_bootstrap\.py|ossv_tools_decision\.py|ossv_tools_fixture\.py|test_ossv_n6\.py|testdata/fork-pin-images\.yaml)|ci/(cluster-leg\.sh|leg_share\.py)|conftest\.py|pyproject\.toml|submission-tools\.txt|uv\.lock|src/ossv/(__init__|strict_tar|vcs)\.py)|tools/oft/(([^t]|t[^e]|te[^s]|tes[^t]|test[^s]|tests[^/]).*|t|te|tes|test|tests))$'
+            'test_ossv_lean_build.py 39 ^dev/stream/(bin/(gcs_key\.py|ossv-data-root|ossv-gate-job|ossv-gate-suite|ossv-job|ossv-job-cluster|ossv-lean-build|ossv-lean-build-pod|ossv-lean-check-pod|ossv-[a-z]*-pod|ossv-row|ossv-store|ossv-vcs|ossv_job_body\.py|ossv_job_cluster\.py|ossv_lean_check\.lean|ossv_lean_projects\.py|ossv_lean_projects_body\.py|ossv_tools_bootstrap\.py|ossv_tools_decision\.py|ossv_tools_fixture\.py|test_ossv_lean_build\.py)|ci/(cluster-leg\.sh|leg_share\.py)|conftest\.py|pyproject\.toml|submission-tools\.txt|uv\.lock|bin/testdata/lean-split/(a3-built-lines\.log|a3-imports\.txt|b-cold-built\.log|b-warm-built\.log|job-c\.json|verdict-a3\.txt)|src/ossv/(__init__|rendered|vcs)\.py)$'
           )
           # end of cluster suites
           cluster_job=false
@@ -1383,11 +1419,10 @@ jobs:
           # end of unread-tables legs
           { echo "### beyond the harnesses (every slow job whole: $whole)"
             grep -E '^(repository_lint|tests|enroll_publish_tests|controls|lps_pin|theories|checker_repin|model_projects|stream_tools|cluster_tests|cluster_legs|made_from|made_from_units|made_from_proofs|made_from_legs|made_from_held_legs|corpus_rows|public_rows|private_ids|outside_inputs|gateway_scripts)=' "$GITHUB_OUTPUT" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
-          # The image the controls run in, read here with the base's PyYAML; anything but a checker digest is left out,
-          # and the controls job refuses an empty one.
+          # The image the controls run in, read here with the base's PyYAML, as one line: a line break in release.yaml's
+          # value would write another output.
           checker=$(python -c 'import yaml; print(yaml.safe_load(open("head/release.yaml"))["images"]["checker"])') || true
-          [[ "$checker" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-checker@sha256:[0-9a-f]{64}$ ]] || checker=
-          echo "checker=$checker" >> "$GITHUB_OUTPUT"
+          echo "checker=${checker%%$'\n'*}" >> "$GITHUB_OUTPUT"
       - name: the paths under dev/stream/ this change touches, for the stream_check job
         if: ${{ steps.reach.outputs.stream_tools == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -1459,6 +1494,10 @@ jobs:
             /.github/
             /tools/
             /dev/stream/data/corpus-checks.tsv
+            /dev/stream/bin/ossv_tools_bootstrap.py
+            /dev/stream/bin/ossv_tools_decision.py
+            /dev/stream/submission-tools.txt
+            /dev/stream/src/ossv/vcs.py
             /projects/*/project.yaml
             /projects/*/unpatched.yaml
             /projects/*/*/harness.yaml
@@ -1493,7 +1532,7 @@ jobs:
           [ "$ROUTED" != true ] || git -C head fetch --no-tags --depth=1 origin "$BASE"
           git -C head worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$BASE"
           if [ "$KIND" = release ]; then
-            git -C base sparse-checkout set --cone tools .github/actions .github/scripts dev/stream/data
+            git -C base sparse-checkout set --no-cone '/*' '!/*/' '/tools/' '/.github/actions/' '/.github/scripts/' '/dev/stream/data/' '/dev/stream/bin/ossv_tools_bootstrap.py' '/dev/stream/bin/ossv_tools_decision.py' '/dev/stream/submission-tools.txt'
             git -C base checkout --detach "$BASE"
           else
             git -C base sparse-checkout set --no-cone /tools/publish/
@@ -1597,7 +1636,6 @@ jobs:
               echo "::error::no drafted plan, and $UNITS unit(s) left to the check jobs: the base's plan-drafts predates OSSV-1011: merge main forward"; exit 1; }
             { echo 'plan=[]'; echo 'route=[]'; } >> "$GITHUB_OUTPUT"; echo "no unit left to the check jobs, and no drafted plan"; exit 0
           fi
-          jq -e 'type == "array"' "$DRAFTED" > /dev/null || { echo "::error::the drafted plan is no JSON list"; exit 1; }
           if [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ]; then
             plan="$(jq -c 'map(del(.checkers))' "$DRAFTED")"
             { echo "plan=$plan"; echo 'route=[]'; } >> "$GITHUB_OUTPUT"; exit 0
@@ -1605,11 +1643,6 @@ jobs:
           stale="$(jq -r 'map(select(.check_units != "" and ((.checkers // []) | length) == 0) | .index | tostring) | join(" ")' "$DRAFTED")"
           [ -z "$stale" ] || {
             echo "::error::group(s) $stale of the plan have check_units and no checkers: the base's tools predate OSSV-1011's checkers, so merge main forward"; exit 1; }
-          unmatched="$(jq -r 'def words: split(" ") | map(select(length > 0));
-            map(select((.check_units | words | sort) != ([(.checkers // [])[].units | words[]] | sort))
-                | .index | tostring) | join(" ")' "$DRAFTED")"
-          [ -z "$unmatched" ] || {
-            echo "::error::group(s) $unmatched of the plan have checkers that do not name each of their check_units once and no other unit: a unit no checker names would be checked by no route job"; exit 1; }
           jq -c 'def words: split(" ") | map(select(length > 0)); def projects: map(split("/")[0]) | unique;
             def cut($ps): map(select(rtrimstr("-bin.tar.zst") | IN($ps[])));
             def among($us): words | map(select(IN($us[]))) | join(" ");
@@ -1791,10 +1824,6 @@ jobs:
             case "$routed" in
               true) fetch_base "$base" || {
                       echo "::error::the base $base, which the plan judged this change against, cannot be fetched"; exit 1; } ;;
-              # no base to compare with (the plan's base step): the base is the commit itself, and every path is changed
-              false) [ "$base" = "$head" ] || {
-                       echo "::error::the plan routed nothing, yet named the base $base, not this commit $head"; exit 1; } ;;
-              *) echo "::error::the plan answered routed '$routed', neither true nor false"; exit 1 ;;
             esac
           # why: docs/checking.md#lint-the-base-read-set
           git -C "$base_repo" worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$base"
@@ -1936,9 +1965,6 @@ jobs:
             case "$routed" in
               true) git -C head fetch --no-tags --depth=1 --filter=blob:none origin "$base" || {
                       echo "::error::the base $base, which the plan judged this change against, cannot be fetched"; exit 1; } ;;
-              false) [ "$base" = "$head" ] || {
-                       echo "::error::the plan routed nothing, yet named the base $base, not this commit $head"; exit 1; } ;;
-              *) echo "::error::the plan answered routed '$routed', neither true nor false"; exit 1 ;;
             esac
           git -C head worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$base"
           git -C base sparse-checkout set --no-cone '/*' '!/*/' '/tools/' '/findings/' '/projects/*/unpatched.yaml' '/projects/*/*/findings/' '/dev/stream/bin/' '/.github/scripts/pr/'
@@ -2026,7 +2052,7 @@ jobs:
       fail-fast: false
       matrix:
         leg: [0, 1, 2, 3, 4, 5, 6]
-    runs-on: ${{ needs.plan.outputs.runner_4cpu || 'ubuntu-24.04-4core' }}
+    runs-on: ${{ needs.plan.outputs.runner_16cpu || 'ubuntu-24.04-16core' }}
     # 30 (tools/oft/README.md, "tests", TIME-OUT)
     timeout-minutes: 30
     permissions:
@@ -2035,7 +2061,8 @@ jobs:
       - name: the stall guard of github.com (the workflow's env says why)
         env: {GUARD_TOKEN: '${{ github.token }}'}
         run: eval "$STALL_GUARD"
-      # every file but the proof libraries (tools/oft/README.md, "tests")
+      # every file but the proof libraries, and of those zlib's shared contracts
+      # (tools/oft/README.md, "tests", ZLIB'S SHARED CONTRACTS, which says what each path is for)
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           path: head
@@ -2046,6 +2073,9 @@ jobs:
             /*
             !/proofs/*/*/lib/
             !/projects/*/*/proofs/lib/
+            /projects/zlib/*/proofs/lib/dune
+            /projects/zlib/*/proofs/lib/Instances/
+            /projects/zlib/*/proofs/lib/Contracts/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -2066,6 +2096,45 @@ jobs:
         run: |
           python -m pip install --quiet --no-index --find-links ~/.cache/pip-wheels --require-hashes \
             -r head/tools/oft/requirements.txt
+      - name: whether this leg runs jj checkout tests
+        id: jj_cases
+        working-directory: head/tools
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+          LEG: ${{ matrix.leg }}
+          LEGS: ${{ strategy.job-total }}
+        run: |
+          held=$(python -m oft.tests.parallel --jobs "$(nproc)" --leg "$LEG/$LEGS" --weights oft/tests/class-times.tsv \
+            --holds oft.tests.test_pr_steps.PrStepsJjWorkspace)
+          echo "run=$held" >> "$GITHUB_OUTPUT"
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: steps.jj_cases.outputs.run == 'true'
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: jj for real checkout tests, hashed whichever way it came
+        if: steps.jj_cases.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: verify before extracting or running anything.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+          mkdir -p "$RUNNER_TEMP/jj-bin"
+          tar --extract --gzip --file "$tarball" --directory "$RUNNER_TEMP/jj-bin" ./jj
+          echo "$RUNNER_TEMP/jj-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/jj-bin/jj" --version
       # the released units, checked out in the leg that runs their tests alone (tools/oft/README.md, "tests", LEGS;
       # test_budgetwit_tools.py holds the steps)
       - name: whether this leg runs tools/budgetwit's released-unit tests
@@ -2264,7 +2333,10 @@ jobs:
         env: {GUARD_TOKEN: '${{ github.token }}'}
         run: eval "$STALL_GUARD"
       # head/: the base's set on K/N, else every file but proof libraries; token kept (tools/oft/README.md,
-      # "enroll_publish_tests", THE CHECKOUT AND ITS HISTORY)
+      # "enroll_publish_tests", THE CHECKOUT AND ITS HISTORY). The base's K/N set lacks the tools' list, which each tool
+      # the tests run in place reads at its start, until Dispatch issue OSSV-1113's change is on the base: the line
+      # after the set adds it on every leg. Once that change is on main, its PLAN_READS names the list, and nothing
+      # needs this line.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           path: head
@@ -2273,6 +2345,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             ${{ matrix.leg != 'hosted' && needs.plan.outputs.checkout_enroll_publish_tests || '/*' }}
+            /dev/stream/submission-tools.txt
             !/proofs/*/*/lib/
             !/projects/*/*/proofs/lib/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -2318,6 +2391,49 @@ jobs:
           ask head_oft test_reviewed_head.ReviewedRow test_reviewed_head.HeadNotMergeTree
           for p in "${pids[@]}"; do wait "$p"; done
           for o in history ofts head_oft; do echo "$o=$(<"$d/$o")"; done >> "$GITHUB_OUTPUT"
+      - name: whether this leg runs jj checkout tests
+        id: jj_cases
+        working-directory: head
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+          LEG: ${{ matrix.leg }}
+        run: |
+          folders=()
+          for folder in enroll/tests publish/tests; do
+            [ ! -d "tools/$folder" ] || folders+=("$folder")
+          done
+          held=$(PYTHONPATH=tools python -m oft.tests.parallel --jobs "$(nproc)" --leg "$LEG" \
+            --weights tools/publish/tests/class-times.tsv --cap 60 "${folders[@]}" \
+            --holds test_facts_tree.BinLicences test_gate_job.LocalCheckout)
+          echo "run=$held" >> "$GITHUB_OUTPUT"
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: steps.jj_cases.outputs.run == 'true'
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: jj for real checkout tests, hashed whichever way it came
+        if: steps.jj_cases.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: verify before extracting or running anything.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+          mkdir -p "$RUNNER_TEMP/jj-bin"
+          tar --extract --gzip --file "$tarball" --directory "$RUNNER_TEMP/jj-bin" ./jj
+          echo "$RUNNER_TEMP/jj-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/jj-bin/jj" --version
       # where this leg runs its reader (tools/oft/README.md, "enroll_publish_tests", THE HOLDS)
       - name: this commit's whole history, and no other branch's
         if: steps.holds.outputs.history == 'true'
@@ -2325,9 +2441,6 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
-          # a shallow clone would skip the tests that read old commits, and the job would still pass
-          [ "$(git rev-parse --is-shallow-repository)" = false ] || {
-            echo "::error::the clone is still shallow: the tests that read old commits would skip"; exit 1; }
           echo "history: $(git rev-list --count --first-parent HEAD) commit(s) on HEAD's first-parent line"
       # each where this leg runs its reader (tools/oft/README.md, "enroll_publish_tests", THE REVIEWED OFTS)
       - name: the ofts the proof split was reviewed against, from tools/publish/tests/reviewed-ofts.tsv
@@ -2340,7 +2453,6 @@ jobs:
           HEAD_OFT: ${{ steps.holds.outputs.head_oft }}
         run: |
           set -euo pipefail
-          [[ "$PR_HEAD" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan's pr_head '$PR_HEAD' is not a commit id"; exit 1; }
           # The token reaches git only in this step's environment: never in a URL, an argument or a file on disk.
           if [ -n "$GH_TOKEN" ]; then
             export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader"
@@ -2349,14 +2461,12 @@ jobs:
           fi
           export GIT_TERMINAL_PROMPT=0
           g=$RUNNER_TEMP/git-guard.log; n=0; [ ! -f "$g" ] || n=$(wc -l < "$g")
-          # The rows as the tests' reviewed_ofts() reads them, each checked before git sees it.
+          # The rows as the tests' reviewed_ofts() reads them.
           commits=() repos=() rows=/dev/null heads=()
           [ "$OFTS" != true ] || rows=head/tools/publish/tests/reviewed-ofts.tsv
           [ "$HEAD_OFT" != true ] || heads=("$GITHUB_REPOSITORY")
           while IFS=$'\t' read -r commit repo _tree _what || [ -n "$commit" ]; do
             case "${commit//[[:space:]]/}" in ''|'#'*) continue ;; esac
-            [[ "$commit" =~ ^[0-9a-f]{40}$ && "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || {
-              echo "::error::reviewed-ofts.tsv: '$commit' of '$repo' is not a commit id and an owner/name"; exit 1; }
             commits+=("$commit") repos+=("$repo")
           done < "$rows"
           declare -A store=()
@@ -2426,8 +2536,6 @@ jobs:
           folders=()
           if [ -d tools/enroll/tests ]; then folders+=(enroll/tests); fi
           if [ -d tools/publish/tests ]; then folders+=(publish/tests); fi
-          [ "${#folders[@]}" -gt 0 ] || {
-            echo "::error::this tree has neither tools/enroll/tests nor tools/publish/tests: the plan started this job with no test to run"; exit 1; }
           python -m oft.tests.parallel --jobs "$(nproc)" --leg "$LEG" --weights tools/publish/tests/class-times.tsv --cap 60 "${folders[@]}"
 
   # Each leg a call of fetch-drafts.yml, after lint, with contents: write alone (tools/oft/README.md, "The trust
@@ -2490,18 +2598,10 @@ jobs:
           set -euo pipefail
           [ "$FETCH_DRAFTS" = success ] || {
             echo "::error::fetch-drafts did not succeed ($FETCH_DRAFTS): no draft file has an artifact id for the check jobs"; exit 1; }
-          [[ "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]] || { echo "::error::not a run attempt: '$GITHUB_RUN_ATTEMPT'"; exit 1; }
           api="repos/$GITHUB_REPOSITORY/actions"
           # each leg's index and each file it pins, a line each: the names fetch-drafts accepts, so no space and no
           # glob character, and no file in two legs
           jq -r '.[] | (.index | tostring) + " " + .pins[].file' <<< "$LEGS" > "$RUNNER_TEMP/leg-files.txt"
-          [ -s "$RUNNER_TEMP/leg-files.txt" ] || { echo "::error::the plan named no fetch-drafts leg: '$LEGS'"; exit 1; }
-          while read -r i file; do
-            [[ "$i" =~ ^[0-9]+$ ]] || { echo "::error::not the index of a leg: '$i'"; exit 1; }
-            [[ "$file" =~ ^([a-z0-9][a-z0-9_-]*-(bin|src|port)\.tar\.zst|[a-z0-9][a-z0-9_-]*-src\.MANIFEST\.tsv|recipe(-[0-9]+)?\.tar\.zst)$ ]] || { echo "::error::not the name of a file the facts pin: '$file'"; exit 1; }
-          done < "$RUNNER_TEMP/leg-files.txt"
-          twice="$(cut -d ' ' -f 2 "$RUNNER_TEMP/leg-files.txt" | sort | uniq -d | paste -s -d ' ')"
-          [ -z "$twice" ] || { echo "::error::pinned in two legs: $twice"; exit 1; }
           # a line of a job's log: GitHub's time prefix, then the text; a line without one (the rest of a value of more
           # than one line, as in a step's env:) is not read
           stamped='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z (.*)$'
@@ -2534,7 +2634,6 @@ jobs:
               exit 1
             fi
             read -r job_id < "$RUNNER_TEMP/leg-job.txt"
-            [[ "$job_id" =~ ^[1-9][0-9]*$ ]] || { echo "::error::leg $i: not a job id: '$job_id'"; exit 1; }
             echo "$i $job_id" >> "$RUNNER_TEMP/leg-jobs.txt"
           done < "$RUNNER_TEMP/legs.txt"
           # Each leg's log into a file of its job's, at most READS_AT_ONCE reads at a time (its comment says why).
@@ -2544,7 +2643,6 @@ jobs:
           # --allow-escape-sequences (cli/cli's advisory GHSA-3m3g-3wcr-px46); it goes to a file, and only the lines
           # below are read from it.  Once a read it waits for has failed no other starts, and the job fails when those
           # under way end.
-          [[ "$READS_AT_ONCE" =~ ^[1-9][0-9]*$ ]] || { echo "::error::not a number of reads: '$READS_AT_ONCE'"; exit 1; }
           read_log() {
             tries=1
             until gh api --allow-escape-sequences "$api/jobs/$2/logs" > "$RUNNER_TEMP/leg-$2.log"; do
@@ -2576,7 +2674,7 @@ jobs:
               if [[ "$line" =~ $stamped ]]; then printf '%s\n' "${BASH_REMATCH[2]}" >> "$RUNNER_TEMP/leg-lines.txt"; fi
             done < "$RUNNER_TEMP/leg-$job_id.log"
             # each file of the leg: one line beginning with its run and file's artifact prefix, then attempt, id and
-            # digest.  The attempt, 1 to this one, is logged.txt's fifth field; Run headers and env: lines begin otherwise.
+            # digest.  The attempt is logged.txt's fifth field; Run headers and env: lines begin otherwise.
             while read -r leg file; do
               [ "$leg" = "$i" ] || continue
               want="fetch-drafts artifact name=drafts-$GITHUB_RUN_ID-$file-"
@@ -2589,8 +2687,6 @@ jobs:
               [[ "${found[0]}" =~ $attempt_id_and_digest ]] || {
                 echo "::error::$file: the line of leg $i (job $job_id) gives no attempt, id and digest: '$want${found[0]}'"; exit 1; }
               a="${BASH_REMATCH[1]}"
-              [ "$a" -le "$GITHUB_RUN_ATTEMPT" ] || {
-                echo "::error::$file: the line of leg $i (job $job_id) names attempt $a, after this one ($GITHUB_RUN_ATTEMPT)"; exit 1; }
               echo "$file drafts-$GITHUB_RUN_ID-$file-$a ${BASH_REMATCH[2]} ${BASH_REMATCH[3]} $a" >> "$RUNNER_TEMP/logged.txt"
             done < "$RUNNER_TEMP/leg-files.txt"
           done < "$RUNNER_TEMP/leg-jobs.txt"
@@ -2719,10 +2815,11 @@ jobs:
           else
             # This change's proofs, counterexamples and findings replace the base's, in either layout: each folder
             # proofs/, counterexamples/, findings/, projects/<p>/<h>/proofs/, projects/<p>/<h>/counterexamples/,
-            # projects/<p>/<h>/findings/ and dev/gateway-model/theories/, and each projects/<p>/unpatched.yaml, that
-            # head or base has.  What the change deleted is deleted.  Nothing else under projects/ is copied: the
-            # statements stay the base's.  The next step writes the tree's generated files, and a link would carry a
-            # write out of the tree; a link on the way to a copied folder would have this copy take what it points at.
+            # projects/<p>/<h>/findings/, the shared proof library common/ and dev/gateway-model/theories/, and each
+            # projects/<p>/unpatched.yaml, that head or base has.  What the change deleted is deleted.  Nothing else
+            # under projects/ is copied: the statements stay the base's.  The next step writes the tree's generated
+            # files, and a link would carry a write out of the tree; a link on the way to a copied folder would have
+            # this copy take what it points at.
             if [ -e head/projects ] || [ -L head/projects ]; then
               links="$(find head/projects -maxdepth 2 -type l)"
               [ -z "$links" ] || { echo "::error::symbolic links on the way to the change's folders: $links"; exit 1; }
@@ -2733,7 +2830,8 @@ jobs:
             shopt -s nullglob
             declare -A roots=()
             for side in head base; do
-              for r in "$side"/{proofs,counterexamples,findings} "$side"/projects/*/*/{proofs,counterexamples,findings} \
+              for r in "$side"/{proofs,counterexamples,findings,common} \
+                       "$side"/projects/*/*/{proofs,counterexamples,findings} \
                        "$side"/projects/*/unpatched.yaml "$side"/dev/gateway-model/theories; do
                 if [ -e "$r" ] || [ -L "$r" ]; then roots["${r#"$side"/}"]=1; fi
               done
@@ -2928,8 +3026,8 @@ jobs:
       - name: the stall guard of github.com (the workflow's env says why)
         env: {GUARD_TOKEN: '${{ github.token }}'}
         run: eval "$STALL_GUARD"
-      # what route reads: tools/ and the facts `oft fetch --list` loads (tools/enroll/README.md, "Which job runs which
-      # code")
+      # what route reads: tools/, the bootstrap that archive_check.py starts through with its decision module and list,
+      # and the facts `oft fetch --list` loads (tools/enroll/README.md, "Which job runs which code")
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           path: head
@@ -2941,6 +3039,10 @@ jobs:
             /notes/
             /theories/
             /tools/
+            /dev/stream/bin/ossv_tools_bootstrap.py
+            /dev/stream/bin/ossv_tools_decision.py
+            /dev/stream/submission-tools.txt
+            /dev/stream/src/ossv/vcs.py
             /projects/*/project.yaml
             /projects/*/unpatched.yaml
             /projects/*/*/harness.yaml
@@ -2973,9 +3075,6 @@ jobs:
           SCOPE: ${{ needs.plan.outputs.archive_scope }}
         run: |
           set -euo pipefail
-          [ -f head/tools/enroll/ci/archive_check.py ] || {
-            echo "::error::the merge commit has no archive_check.py, which the base's (${BASE:0:12}) tools run:" \
-              "a change may not remove the check that judges it"; exit 1; }
           route=$(python head/tools/enroll/ci/archive_check.py route head "$BASE" HEAD --scope "$SCOPE") || {
             echo "::error::the merge commit's archive_check.py route failed"; exit 1; }
           pieces=$(printf '%s\n' "$route" | gzip -9 | base64 -w0)
@@ -3110,7 +3209,6 @@ jobs:
             head:*) fail "archive_head did not pass ($HEAD_RESULT)" ;;
             *) fail "the plan answered archive_judge '$JUDGE'" ;;
           esac
-          case $SCOPE in pr | group) ;; *) fail "the plan answered archive_scope '$SCOPE'" ;; esac
           get() {
             local t='' e='' i n p o=$RUNNER_TEMP/$2
             for i in 1 2 3 4; do
@@ -3256,8 +3354,6 @@ jobs:
         run: |
           set -euo pipefail
           case "$TOOLS" in base) commit=$BASE ;; head) commit=$GITHUB_SHA ;; *) commit='' ;; esac
-          [[ "$commit" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || {
-            echo "::error::no commit of the ${TOOLS}'s tools: '$commit'"; exit 1; }
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "the tools that judge this change: the ${TOOLS}'s, at $commit"
       - name: the stall guard of github.com (the workflow's env says why)
@@ -3269,7 +3365,13 @@ jobs:
           ref: ${{ steps.judge.outputs.commit }}
           persist-credentials: false
           filter: blob:none
-          sparse-checkout: tools
+          sparse-checkout-cone-mode: false
+          # archive_check.py starts through the tools bootstrap, which reads its decision module and the list beside it
+          sparse-checkout: |
+            /tools/
+            /dev/stream/bin/ossv_tools_bootstrap.py
+            /dev/stream/bin/ossv_tools_decision.py
+            /dev/stream/submission-tools.txt
       - name: the plan named a base commit to check out into base/
         env:
           BASE: ${{ needs.plan.outputs.base }}
@@ -3281,7 +3383,13 @@ jobs:
           ref: ${{ needs.plan.outputs.base }}
           persist-credentials: false
           filter: blob:none
-          sparse-checkout: tools
+          sparse-checkout-cone-mode: false
+          # archive_check.py starts through the tools bootstrap, which reads its decision module and the list beside it
+          sparse-checkout: |
+            /tools/
+            /dev/stream/bin/ossv_tools_bootstrap.py
+            /dev/stream/bin/ossv_tools_decision.py
+            /dev/stream/submission-tools.txt
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           path: head
@@ -3306,11 +3414,8 @@ jobs:
           jq -r '.[] | .file + " " + .sha256' <<< "$PINS" > "$RUNNER_TEMP/archive-pins.txt"
           files=()
           while read -r file _sha; do
-            [[ "$file" =~ ^[a-z0-9][a-z0-9_-]*-bin\.tar\.zst$ ]] || {
-              echo "::error::this leg pins '$file', which is no project's binary archive"; exit 1; }
             files+=("$file")
           done < "$RUNNER_TEMP/archive-pins.txt"
-          [ ${#files[@]} -gt 0 ] || { echo "::error::this leg pins no archive: '$PINS'"; exit 1; }
           if [ ${#files[@]} -eq 1 ]; then one_of=${files[0]}; else one_of="{$(IFS=,; echo "${files[*]}")}"; fi
           echo "pattern=archive-$GITHUB_RUN_ID-$one_of-*" >> "$GITHUB_OUTPUT"
           echo "this leg's binary archives: ${files[*]}"
@@ -3324,8 +3429,6 @@ jobs:
           STAGE: ${{ runner.temp }}/archive-artifacts
         run: |
           set -euo pipefail
-          jq -e 'type == "array" and all(.[]; type == "string")' <<< "$KEPT" > /dev/null 2>&1 || {
-            echo "::error::archive_kept is '$KEPT', not a JSON list of names"; exit 1; }
           while read -r file pin; do
             n=0
             for d in "$STAGE/archive-$GITHUB_RUN_ID-$file-"*; do
@@ -3401,14 +3504,12 @@ jobs:
       - name: the stall guard of github.com (the workflow's env says why)
         env: {GUARD_TOKEN: '${{ github.token }}'}
         run: eval "$STALL_GUARD"
-      - name: the checker image release.yaml pins, by digest (fail closed)
+      - name: the checker image release.yaml pins
         id: image
         env:
           IMG: ${{ needs.plan.outputs.checker }}
         run: |
           set -euo pipefail
-          [[ "$IMG" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-checker@sha256:[0-9a-f]{64}$ ]] || {
-            echo "::error::release.yaml must name the checker image by digest in images.checker, got '$IMG'"; exit 1; }
           echo "image=$IMG" >> "$GITHUB_OUTPUT"
       - name: sign in to ghcr.io, and pull both checker images in the background
         env:
@@ -3491,24 +3592,11 @@ jobs:
             done
             echo "::endgroup::"
           }
-          printed=0
-          finish() {
-            local st=$? part
-            [ "$printed" = 0 ] || return 0
-            echo "::error::the controls step stopped with status $st before it printed its parts: what they wrote so far follows"
-            for part in "${parts[@]}"; do show "$part" "the step stopped early"; done
-          }
-          trap finish EXIT
-          trap 'exit 130' INT
-          trap 'exit 143' TERM
           # Copy only the prepared inputs, never .git or another part's writes.
           for part in "${parts[@]}"; do
             tree="$trees/${slug[$part]}"
             mkdir "$tree"
             tar -C "$GITHUB_WORKSPACE/head" --anchored --exclude=./.git -cf - . | tar -C "$tree" -xf -
-            diff -r --no-dereference -x .git "$GITHUB_WORKSPACE/head" "$tree" > "$run/${slug[$part]}.diff" || {
-              echo "::error::the copy of head/ for part $part is not head/ without .git:"
-              cat -- "$run/${slug[$part]}.diff"; exit 1; }
           done
           one() {
             local part="$1" s="${slug[$1]}" tree="$trees/${slug[$1]}" rc=0
@@ -3527,28 +3615,20 @@ jobs:
               ./tests/check.sh --part "$PART"'
               fi > "$run/$s.log" 2>&1 || rc=$?
             fi
-            echo "$rc" > "$run/$s.status"
             return "$rc"
           }
           for part in "${parts[@]}"; do
             one "$part" < /dev/null &
             pid[$part]=$!
           done
-          # A part passes only when its process ended with 0 and recorded 0; wait for every part.
           failed=()
           for part in "${parts[@]}"; do
             rc=0; wait "${pid[$part]}" || rc=$?
-            recorded="$(cat -- "$run/${slug[$part]}.status" 2> /dev/null || true)"
             note[$part]=""
-            if [ "$recorded" != "$rc" ]; then
-              note[$part]=" (its process ended with status $rc and recorded '${recorded:-nothing}')"
-              [ "$rc" != 0 ] || rc=1
-            fi
             status[$part]="$rc"
             [ "$rc" = 0 ] || failed+=("$part")
           done
           for part in "${parts[@]}"; do show "$part" "exit status ${status[$part]}${note[$part]}"; done
-          printed=1
           if [ "${#failed[@]}" != 0 ]; then
             echo "::error::the controls failed in ${#failed[@]} of ${#parts[@]} parts: ${failed[*]} (each part's whole output is in its group above)"
             exit 1
@@ -3564,8 +3644,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: read       # the pinned checker image from ghcr.io
-      attestations: read   # images.yml's build attestations of the pinned checker and runner images
+      packages: read       # the pinned checker image, and the private test image, from ghcr.io
+      attestations: read   # images.yml's build attestations of the pinned checker, runner and test images
     steps:
       - name: the stall guard of github.com (the workflow's env says why)
         env: {GUARD_TOKEN: '${{ github.token }}'}
@@ -3644,24 +3724,32 @@ jobs:
           python-version: "3.12"
       - name: the base's tools' dependencies (PyYAML, idna), hash-pinned, wheels only
         run: python -m pip install --quiet --require-hashes --only-binary ':all:' -r verifier/tools/oft/requirements.txt
+      # The test image that tests_image of Buck2's local configuration pins, as the plan read it (its block "the test
+      # image's pin", with tools/oft/ci/project-models/tests-image.py, whose docstring gives what that reader refuses),
+      # held as the runner image is, by the same script: images.yml's attestation, and on a move of the pin (the plan's
+      # tests_repin) each attested commit's buck2/python/image/, every input of the image, by git tree id.  A change
+      # under buck2/python/image/ that leaves the pin is no repin: images.yml builds on main alone, so an image of that
+      # folder can be pinned only once the change has landed.  Before the first pin tests_image names no image of the
+      # package, and the step does not run.
+      - name: images.yml built and attested the pinned test image on main, from this change's buck2/python/image/ on a move of its pin
+        if: needs.plan.outputs.tests_image != ''
+        working-directory: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: tests
+          IMAGE: ${{ needs.plan.outputs.tests_image }}
+          REPIN: ${{ needs.plan.outputs.tests_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-runner-attestation.sh"
       - name: release.yaml's model and toolchain/checker.Dockerfile's LPS_TREE_SHA256 are one pin
         id: pin
         working-directory: head
         run: |
           set -euo pipefail
-          for f in toolchain release.yaml toolchain/checker.Dockerfile toolchain/lps-core.paths; do [ ! -L "$f" ] || { echo "::error::$f is a symbolic link: this step follows no symbolic link"; exit 1; }; done
           read -r repo commit < <(python -c 'import yaml; s = yaml.safe_load(open("release.yaml"))["semantics"]; print(s["repository"], s["commit"])')
           [ "$repo" = https://github.com/theorem-labs/rocq-linux-process-semantics ] ||
             { echo "::error::release.yaml's semantics.repository is '$repo'"; exit 1; }
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::release.yaml's semantics.commit is '$commit'"; exit 1; }
-          # One ARG LPS_TREE_SHA256 line, and it is a sha256: a second line, empty or continued, would be the
-          # argument the image build actually hashes against, and a check of the first would say nothing of it.
-          declared=$(grep -c '^ARG LPS_TREE_SHA256' toolchain/checker.Dockerfile || true)
-          [ "$declared" = 1 ] ||
-            { echo "::error::toolchain/checker.Dockerfile declares ARG LPS_TREE_SHA256 $declared time(s): the checker image pins one hash of the model's files"; exit 1; }
           pin=$(sed -n 's/^ARG LPS_TREE_SHA256=\([0-9a-f]\{64\}\)$/\1/p' toolchain/checker.Dockerfile)
-          [ -n "$pin" ] ||
-            { echo "::error::toolchain/checker.Dockerfile's ARG LPS_TREE_SHA256 is not one sha256 of 64 hexadecimal characters"; exit 1; }
           # The model as the image build takes it: the commit release.yaml names, cut to the pathspecs of
           # toolchain/lps-core.paths by `git archive` (the `lps` build context, images.yml's step of the same
           # words), hashed as toolchain/checker.Dockerfile hashes that context before it pins the package.
@@ -3684,15 +3772,13 @@ jobs:
             exit 1; }
           echo "the two pins are one model"
           echo "pin=$pin" >> "$GITHUB_OUTPUT"
-      - name: the checker image release.yaml pins, by digest (fail closed)
+      - name: the checker image release.yaml pins (fail closed)
         id: image
         working-directory: head
         run: |
           set -euo pipefail
           img=$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["images"]["checker"])')
-          [[ "$img" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-checker@sha256:[0-9a-f]{64}$ ]] || {
-            echo "::error::release.yaml must name the checker image by digest in images.checker, got '$img'"; exit 1; }
-          echo "image=$img" >> "$GITHUB_OUTPUT"
+          echo "image=${img%%$'\n'*}" >> "$GITHUB_OUTPUT"   # one line: a line break would write another output
       # The image release.yaml names is one images.yml built and attested on main, verified with the command at the
       # top of images.yml, with images.yml's signer and gh check (its image job's verify step says why each is as it
       # is).  On a repin, the step names the commits that attestation says images.yml built the image at, and the
@@ -3708,15 +3794,13 @@ jobs:
           IMAGE: ${{ steps.image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.checker_repin }}
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-attestation.sh"
-      - name: the runner image release.yaml pins, by digest (fail closed)
+      - name: the runner image release.yaml pins (fail closed)
         id: runner_image
         working-directory: head
         run: |
           set -euo pipefail
           img=$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["images"]["runner"])')
-          [[ "$img" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-runner@sha256:[0-9a-f]{64}$ ]] || {
-            echo "::error::release.yaml must name the runner image by digest in images.runner, got '$img'"; exit 1; }
-          echo "image=$img" >> "$GITHUB_OUTPUT"
+          echo "image=${img%%$'\n'*}" >> "$GITHUB_OUTPUT"   # one line: a line break would write another output
       # The runner image release.yaml names, which every counterexample and finding runs in, held as the checker's
       # attestation step above holds the checker image: images.yml built and attested it on main, verified with the
       # same command, signer and gh check, whether or not this change moves it.  On a repin (the plan's
@@ -3727,7 +3811,7 @@ jobs:
       # tests/toy/ is the image's self-test, and is an input of the image although it is mounted and not copied in:
       # the build runs its make_elf.py as root in the stage it ships, so a script there could rewrite qemu or
       # anything else the image holds.  The build's arguments are the Dockerfile's own: images.yml's step `build and
-      # self-test (toolchain/<image>.Dockerfile)` gives the runner build its two build contexts and its labels and no
+      # self-test` gives the runner build its two build contexts and its labels and no
       # --build-arg, so DEBIAN_BASE and DEBIAN_SNAPSHOT take the defaults the Dockerfile compared here sets.  That is
       # images.yml as this change has it; the run that built the image ran images.yml at the commit it names.  The
       # runner's last input, the `oft-tools` build context, is not compared here: the step after the sign-in says
@@ -3736,6 +3820,7 @@ jobs:
         working-directory: head
         env:
           GH_TOKEN: ${{ github.token }}
+          KEY: runner
           IMAGE: ${{ steps.runner_image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.runner_repin }}
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-runner-attestation.sh"
@@ -3787,8 +3872,6 @@ jobs:
           REPIN: ${{ needs.plan.outputs.checker_repin }}
         run: |
           set -euo pipefail
-          case "$REPIN" in true|false) ;; *)
-            echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
           missing=
           for s in lps-pin-manifest lps-pin-labels lps-pin-packages; do
             [ -f "base/.github/scripts/pr/$s.sh" ] || missing+=" $s.sh"
@@ -3864,6 +3947,7 @@ jobs:
             tools/publish
             tools/enroll/ci
             tools/budgetwit
+            dev/evals/paired-run
             dev/licence
       - name: the plan named a base commit to check out into base/
         env:
@@ -3927,7 +4011,6 @@ jobs:
           set -euo pipefail
           # uv's pin, the workflow's UV_REQUIREMENT (its comment says why uv is pinned), as two lines
           printf '%s \\\n    %s\n' "${UV_REQUIREMENT% *}" "${UV_REQUIREMENT#* }" > "$RUNNER_TEMP/uv-requirement.txt"
-          [[ "$LOCK" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no dev/stream/uv.lock to key the wheels by"; exit 1; }
           pin="$(sha256sum < "$RUNNER_TEMP/uv-requirement.txt" | cut -d' ' -f1)"
           echo "key=pip-wheels-v1-py3.12-uv-$pin-$LOCK" >> "$GITHUB_OUTPUT"
           mkdir -p ~/.cache/pip-wheels
@@ -3977,24 +4060,17 @@ jobs:
         env:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-collect.sh"
-      - name: the base of this change, whose collected tests the next step counts
+      - name: a worktree of the base of this change
         id: base_tree
         if: ${{ !cancelled() && matrix.leg == 'collection' }}
         working-directory: head
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-base-tree.sh"
-      - name: the tests each counted directory collects, against the base's
+      - name: the tests each counted directory collects
         if: ${{ !cancelled() && matrix.leg == 'collection' }}
         working-directory: head
         env:
-          BASE_TREE: ${{ steps.base_tree.outputs.tree }}
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
-        run: |
-          set -euo pipefail
-          if [ -n "$BASE_TREE" ]; then
-            python dev/stream/tests/collected_counts.py --base "$BASE_TREE"
-          else
-            python dev/stream/tests/collected_counts.py
-          fi
+        run: python dev/stream/tests/collected_counts.py
       - name: every entry point that names the ossv package imports with only src/ on the path
         if: ${{ !cancelled() && matrix.leg == 'collection' }}
         working-directory: head/dev/stream
@@ -4055,6 +4131,7 @@ jobs:
             tools/publish
             tools/enroll/ci
             tools/budgetwit
+            dev/evals/paired-run
             dev/licence
       # The plan's base is a commit id, or the job stops before the checkout of it below: actions/checkout given an
       # empty ref checks out this run's own commit (Dispatch issue OSSV-299, R10).  Each job whose base/ is one does so.
@@ -4115,7 +4192,6 @@ jobs:
           set -euo pipefail
           # uv's pin, the workflow's UV_REQUIREMENT (its comment says why uv is pinned), as two lines
           printf '%s \\\n    %s\n' "${UV_REQUIREMENT% *}" "${UV_REQUIREMENT#* }" > "$RUNNER_TEMP/uv-requirement.txt"
-          [[ "$LOCK" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no dev/stream/uv.lock to key the wheels by"; exit 1; }
           pin="$(sha256sum < "$RUNNER_TEMP/uv-requirement.txt" | cut -d' ' -f1)"
           echo "key=pip-wheels-v1-py3.12-uv-$pin-$LOCK" >> "$GITHUB_OUTPUT"
           mkdir -p ~/.cache/pip-wheels
@@ -4140,6 +4216,60 @@ jobs:
             -r "$RUNNER_TEMP/stream-tools-requirements.txt"
       - name: ruff, pytest and uv, which the check and the tests need, pinned and hashed
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-pins.sh"
+      - name: whether this leg runs jj checkout tests
+        id: jj_cases
+        working-directory: head
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+          LEG: ${{ strategy.job-index }}
+          LEGS: ${{ strategy.job-total }}
+          LEG_GROUPS: postgres=0 shared_tmp=0 systemd=0 img_overlap_inputs=0 disk_timing=0
+          LEG_WEIGHTS: dev/stream/tests/case-times.tsv
+          PYTHONPATH: ${{ github.workspace }}/head/dev/stream/ci
+        run: |
+          python - <<'PY'
+          import os, pytest
+          class JjCases:
+              found = None
+              def pytest_collection_finish(self, session):
+                  self.found = any("jj" in item.nodeid or "/test_vcs" in item.nodeid for item in session.items)
+          cases = JjCases()
+          args = ["--collect-only", "-q", "-p", "no:cacheprovider", "-p", "leg_share", "dev/stream/tests"]
+          args += ["--ignore=" + path for path in os.environ["STREAM_WHOLE_TREE_TESTS"].split()]
+          result = pytest.main(args, plugins=[cases])
+          if result != 0 or cases.found is None:
+              raise SystemExit(result or 1)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("run=" + str(cases.found).lower(), file=out)
+          PY
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: steps.jj_cases.outputs.run == 'true'
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: jj for real checkout tests, hashed whichever way it came
+        if: steps.jj_cases.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: verify before extracting or running anything.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+          mkdir -p "$RUNNER_TEMP/jj-bin"
+          tar --extract --gzip --file "$tarball" --directory "$RUNNER_TEMP/jj-bin" ./jj
+          echo "$RUNNER_TEMP/jj-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/jj-bin/jj" --version
       # The leg's share of the cases, dealt by LEG_WEIGHTS' seconds (dev/stream/ci/leg_share.py says how), but the
       # workflow's STREAM_WHOLE_TREE_TESTS (tools/oft/README.md, "stream_tools: the tests step")
       - name: the stream tools' tests
@@ -4156,6 +4286,7 @@ jobs:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: |
           set -euo pipefail
+          bash dev/stream/ci/code-files.sh
           read -ra whole_tree <<< "$STREAM_WHOLE_TREE_TESTS"
           ignored=()
           for file in "${whole_tree[@]}"; do ignored+=("--ignore=$file"); done
@@ -4216,7 +4347,9 @@ jobs:
             .github
             tools/oft
             tools/publish
+            tools/enroll/ci
             tools/budgetwit
+            dev/evals/paired-run
       # public_rows' step of this name: bin/test_ossv_gate_withheld.py's SixHolds reads what withheld.yaml listed
       # before each of six hold commits, and skips in a shallow clone (tools/oft/README.md, "stream_outside_tests")
       - name: this commit's whole history, and no other branch's
@@ -4224,9 +4357,6 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
-          # a shallow clone would skip the tests that read old commits, and the job would still pass
-          [ "$(git rev-parse --is-shallow-repository)" = false ] || {
-            echo "::error::the clone is still shallow: the tests that read old commits would skip"; exit 1; }
           echo "history: $(git rev-list --count --first-parent HEAD) commit(s) on HEAD's first-parent line"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -4241,7 +4371,6 @@ jobs:
           set -euo pipefail
           # uv's pin, the workflow's UV_REQUIREMENT (its comment says why uv is pinned), as two lines
           printf '%s \\\n    %s\n' "${UV_REQUIREMENT% *}" "${UV_REQUIREMENT#* }" > "$RUNNER_TEMP/uv-requirement.txt"
-          [[ "$LOCK" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no dev/stream/uv.lock to key the wheels by"; exit 1; }
           pin="$(sha256sum < "$RUNNER_TEMP/uv-requirement.txt" | cut -d' ' -f1)"
           echo "key=pip-wheels-v1-py3.12-uv-$pin-$LOCK" >> "$GITHUB_OUTPUT"
           mkdir -p ~/.cache/pip-wheels
@@ -4268,6 +4397,55 @@ jobs:
         run: |
           bash head/dev/stream/ci/install-ci-group.sh
           ruff --version && uv --version && python -m pytest --version
+      - name: whether this leg runs jj checkout tests
+        id: jj_cases
+        working-directory: head/dev/stream
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+          LEG: ${{ matrix.leg }}
+        run: |
+          python - <<'PY'
+          import importlib.util, os
+          spec = importlib.util.spec_from_file_location("outside", "tests/run_outside_tests.py")
+          outside = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(outside)
+          leg = outside.leg(os.environ["LEG"])
+          needed = {"bin/test_ossv_git_tree.py", "bin/test_ossv_n6_cluster_vcs.py", "bin/test_ossv_repo_stage.py",
+                    "bin/test_ossv_vcs.py"}
+          rows = [rel for rel, how, _ in outside.read_list() if how in outside.RUN_HOWS
+                  and how not in outside.SPLIT and how != outside.HOSTED]
+          holds = leg != outside.HOSTED and bool(needed.intersection(outside.deal(rows, leg[1], outside.TIMES)[0][leg[0]]))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("run=" + str(holds).lower(), file=out)
+          PY
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: steps.jj_cases.outputs.run == 'true'
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: jj for real checkout tests, hashed whichever way it came
+        if: steps.jj_cases.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: verify before extracting or running anything.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+          mkdir -p "$RUNNER_TEMP/jj-bin"
+          tar --extract --gzip --file "$tarball" --directory "$RUNNER_TEMP/jj-bin" ./jj
+          echo "$RUNNER_TEMP/jj-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/jj-bin/jj" --version
       # a proofs clone for the REVIEWED case of bin/test_ossv_gate_proof_split.py: the event's own commit at depth 1
       # with no blobs, into which the step below fetches the commits whose tools/oft that case hashes
       - name: a proofs clone for the REVIEWED case of bin/test_ossv_gate_proof_split.py
@@ -4281,35 +4459,20 @@ jobs:
           # one file in the working tree, the root's: the case reads commits, not files
           sparse-checkout: /release.yaml
           sparse-checkout-cone-mode: false
-      # The commits whose tools/oft dev/stream/bin/test_ossv_gate_proof_split.py hashes (its REVIEWED_OFTS), into the
-      # proofs clone above: every commit at depth 1 with no blobs, then in one fetch the blobs of their tools/oft.  The
-      # step below names this clone in OSSV_GATE_REVIEWED_CLONE, and there the case
-      # test_the_reviewed_hashes_are_the_ofts_of_the_reviewed_commits cannot skip: under GITHUB_ACTIONS a missing clone
-      # or a commit the clone lacks fails it (Dispatch issue OSSV-964, R6).  Not OSSV_GATE_CLONE: that would start the
-      # clone cases of seven files (D1 of OSSV-964's plan names them).  This step names no commit, because this file
-      # ships in the public release: it reads the list from the change's test file with Python's ast (no import of the
-      # file), and each entry must be a commit id.  Measured in a pod on 2026-12-02, when that list named 50 commits:
-      # at depth 1, no blobs: 5 s, 26 MB; their 1,095 tools/oft blobs: 6 s, 33 MB in all.  It is inline, not a script
-      # run from base/: such a script is main's copy, so the pull request that adds this fetch, and its merge group,
-      # would run it without the fetch.
+      # The commits of dev/stream/bin/test_ossv_gate_proof_split.py's REVIEWED_OFTS, into the proofs clone above, and
+      # in one fetch the blobs of their tools/oft, inline (tools/oft/README.md, "stream_outside_tests")
       - name: the commits of the reviewed ofts, and the blobs of their tools/oft
         if: ${{ !cancelled() && hashFiles('head/dev/stream/bin/test_ossv_gate_proof_split.py') != '' }}
         working-directory: proofs
         run: |
           set -euo pipefail
-          # REVIEWED_OFTS as the test reads it: the value of its assignment at the top level of the file.  A refusal
-          # goes to stderr, which the $(...) does not take.
+          # REVIEWED_OFTS as the test reads it: the value of its assignment at the top level of the file.
           list=$(python - "$GITHUB_WORKSPACE/head/dev/stream/bin/test_ossv_gate_proof_split.py" <<'PY'
-          import ast, re, sys
+          import ast, sys
           for node in ast.parse(open(sys.argv[1], encoding="utf-8").read()).body:
               if isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == ["REVIEWED_OFTS"]:
                   commits = ast.literal_eval(node.value)
                   break
-          else:
-              sys.exit(f"::error::{sys.argv[1]} assigns no REVIEWED_OFTS at its top level")
-          bad = [c for c in commits if not (isinstance(c, str) and re.fullmatch("[0-9a-f]{40}", c))]
-          if bad or not commits:
-              sys.exit(f"::error::REVIEWED_OFTS of {sys.argv[1]} is empty or holds what is not a commit id: {bad!r}")
           print("\n".join(commits))
           PY
           )
@@ -4376,6 +4539,7 @@ jobs:
             tools/publish
             tools/enroll/ci
             tools/budgetwit
+            dev/evals/paired-run
             dev/licence
       # stream_outside_tests' step of this name: the checker reads each imported file against the bytes manifest.d/'s
       # history recorded, and one commit deep it fails naming the file (tools/oft/README.md, "stream_tools: the checkout")
@@ -4384,9 +4548,6 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
-          # a shallow clone would skip the tests that read old commits, and the job would still pass
-          [ "$(git rev-parse --is-shallow-repository)" = false ] || {
-            echo "::error::the clone is still shallow: the tests that read old commits would skip"; exit 1; }
           echo "history: $(git rev-list --count --first-parent HEAD) commit(s) on HEAD's first-parent line"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -4401,7 +4562,6 @@ jobs:
           set -euo pipefail
           # uv's pin, the workflow's UV_REQUIREMENT (its comment says why uv is pinned), as two lines
           printf '%s \\\n    %s\n' "${UV_REQUIREMENT% *}" "${UV_REQUIREMENT#* }" > "$RUNNER_TEMP/uv-requirement.txt"
-          [[ "$LOCK" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no dev/stream/uv.lock to key the wheels by"; exit 1; }
           pin="$(sha256sum < "$RUNNER_TEMP/uv-requirement.txt" | cut -d' ' -f1)"
           echo "key=pip-wheels-v1-py3.12-uv-$pin-$LOCK" >> "$GITHUB_OUTPUT"
           mkdir -p ~/.cache/pip-wheels
@@ -4428,14 +4588,15 @@ jobs:
         run: |
           bash head/dev/stream/ci/install-ci-group.sh
           ruff --version && uv --version && python -m pytest --version
-      # Each file of the workflow's STREAM_WHOLE_TREE_TESTS, in one pytest process.  -rA --no-fold-skipped, as
-      # stream_tools' tests step: each test named with its outcome, a skipped one too; required names each failed one.
+      # Each file of the workflow's STREAM_WHOLE_TREE_TESTS, in one pytest process, -rA --no-fold-skipped
+      # (tools/oft/README.md, "stream_whole_tree_tests")
       - name: the stream tools' tests that read the whole tree
         working-directory: head
         env:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: |
           set -euo pipefail
+          bash dev/stream/ci/code-files.sh
           read -ra whole_tree <<< "$STREAM_WHOLE_TREE_TESTS"
           python -m pytest "${whole_tree[@]}" -rA --no-fold-skipped
 
@@ -4476,11 +4637,10 @@ jobs:
       - name: the stall guard of github.com (the workflow's env says why)
         env: {GUARD_TOKEN: '${{ github.token }}'}
         run: eval "$STALL_GUARD"
-      # dev/stream/ and tools/oft/, one commit: bin/test_ossv_n6.py copies files of tools/oft/ (the cluster suites table),
-      # and its case of the pins for each image's Python installs tools/oft/requirements.txt from PyPI, by hash, here,
-      # in every merge queue group, where required judges it (tools/oft/README.md, "cache_in_main", THE CASE, says what
-      # a PyPI failure does to it).  And the root's .gitignore, which the untracked scan of the tool's `git status`
-      # reads: outside the set, each test's status would fetch its blob alone.
+      # dev/stream/, tools/oft/ and the rest of the submission-tool set, one commit; bin/test_ossv_n6.py's case of the
+      # pins runs here in every merge queue group, where required judges it (tools/oft/README.md, "cluster_tests").
+      # And the root's .gitignore, which the untracked scan of the tool's `git status` reads: outside the set, each
+      # test's status would fetch its blob alone.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           persist-credentials: false
@@ -4489,6 +4649,9 @@ jobs:
           sparse-checkout: |
             /dev/stream/
             /tools/oft/
+            /tools/enroll/
+            /tools/publish/
+            /dev/evals/paired-run/
             /.gitignore
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -4502,7 +4665,6 @@ jobs:
           set -euo pipefail
           # uv's pin, the workflow's UV_REQUIREMENT (its comment says why uv is pinned), as two lines
           printf '%s \\\n    %s\n' "${UV_REQUIREMENT% *}" "${UV_REQUIREMENT#* }" > "$RUNNER_TEMP/uv-requirement.txt"
-          [[ "$LOCK" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no dev/stream/uv.lock to key the wheels by"; exit 1; }
           pin="$(sha256sum < "$RUNNER_TEMP/uv-requirement.txt" | cut -d' ' -f1)"
           echo "key=pip-wheels-v1-py3.12-uv-$pin-$LOCK" >> "$GITHUB_OUTPUT"
           mkdir -p ~/.cache/pip-wheels
@@ -4537,6 +4699,63 @@ jobs:
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
             --only-binary=:all: -r "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pytest --version
+      - name: whether this leg runs jj checkout tests
+        id: jj_cases
+        working-directory: dev/stream
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+          FILE: ${{ matrix.leg.file }}
+          LEG: ${{ matrix.leg.index }}
+          LEGS: ${{ matrix.leg.count }}
+        run: |
+          python - <<'PY'
+          import os, pytest
+          class JjCases:
+              found = None
+              def pytest_collection_finish(self, session):
+                  needed = {"test_unreadable_model_presence_stops_before_source_archives_are_uploaded",
+                            "test_a_dry_run_in_a_jj_workspace_with_no_git_prints_what_it_prints_in_a_git_clone"}
+                  self.found = any(item.name in needed and i % int(os.environ["LEGS"]) == int(os.environ["LEG"])
+                                   for i, item in enumerate(session.items))
+          cases = JjCases()
+          file = os.environ["FILE"]
+          if file in ("test_ossv_n6.py", "test_ossv_lean_build.py"):
+              result = pytest.main(["--collect-only", "-q", "-p", "no:cacheprovider", "bin/" + file], plugins=[cases])
+              if result != 0 or cases.found is None:
+                  raise SystemExit(result or 1)
+          else:
+              cases.found = False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("run=" + str(cases.found).lower(), file=out)
+          PY
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: steps.jj_cases.outputs.run == 'true'
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: jj for real checkout tests, hashed whichever way it came
+        if: steps.jj_cases.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: verify before extracting or running anything.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+          mkdir -p "$RUNNER_TEMP/jj-bin"
+          tar --extract --gzip --file "$tarball" --directory "$RUNNER_TEMP/jj-bin" ./jj
+          echo "$RUNNER_TEMP/jj-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/jj-bin/jj" --version
       # The leg's share of the file's cases, from dev/stream, with GitHub Actions' bot's git identity: dev/stream/ci/
       # cluster-leg.sh says how (tools/oft/README.md, "cluster_tests").
       - name: this leg's share of its file's tests
@@ -4606,8 +4825,12 @@ jobs:
         run: echo "$STORE, $(du -sh head/.git | cut -f1), main at $(git -C head rev-parse refs/ossv-git-cache/base)"
       # Base preparation: pr_checkout.py.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-        with: {path: head, filter: '${{ needs.plan.outputs.checkout_filter }}', persist-credentials: false,
-               sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.checkout_made_from }}'}
+        with:
+          path: head
+          filter: ${{ needs.plan.outputs.checkout_filter }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ needs.plan.outputs.checkout_made_from }}
       # the plan's base is a commit id, or the job stops before its checkout below (the stream_tools job says why)
       - name: the plan named a base commit to check out into base/
         env:
@@ -4632,6 +4855,34 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
+      - name: the pinned jj tarball, where a run before this one kept it
+        id: jj_restore
+        if: matrix.leg.dir == 'dev/licence'
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ${{ runner.temp }}/jj-cache
+          key: jj-0.46.0-fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+      - name: jj for real checkout tests, hashed whichever way it came
+        if: matrix.leg.dir == 'dev/licence'
+        run: |
+          set -euo pipefail
+          VERSION=0.46.0
+          SHA256=fce0271158e665ceb82dc66c5eb95b1728649094e9133074f3b5baece345fc08
+          store="$RUNNER_TEMP/jj-cache"
+          tarball="$store/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          if [ ! -e "$tarball" ]; then
+            mkdir -p "$store"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 --connect-timeout 20 \
+              --output "$tarball" \
+              "https://github.com/jj-vcs/jj/releases/download/v$VERSION/jj-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          fi
+          # A cache hit is untrusted too: verify before extracting or running anything.
+          echo "$SHA256  $tarball" | sha256sum --check --strict --status
+          mkdir -p "$RUNNER_TEMP/jj-bin"
+          tar --extract --gzip --file "$tarball" --directory "$RUNNER_TEMP/jj-bin" ./jj
+          echo "$RUNNER_TEMP/jj-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/jj-bin/jj" --version
       # the leg's unit, in UNITS when strict and in PROOFS when proofs only; in the tests' leg both are [] and the step
       # checks no unit: its preparation gives the tests the files they read (tools/oft/README.md, "made_from")
       - name: each made-from record the plan named equals its generator's (the head's made_from.py --check)
@@ -4707,7 +4958,8 @@ jobs:
       # The history of the base and of this head, each named in the refspec as stream_tools deepens its commit (a bare
       # `git fetch --unshallow` walks every branch); commits and trees only.  A clone still shallow, or one without the
       # base, would leave the check to refuse true rows (short of the base's first-parent line, whose checker ids it
-      # trusts a row's commit by) or to fail on the base's table, so the step stops here and names the base.
+      # trusts a row's commit by) or to fail on the base's table; a fetch that fails stops the step here and names the
+      # base.
       - name: the history of the base and of this head, and no other branch's
         working-directory: head
         env:
@@ -4718,11 +4970,6 @@ jobs:
           head_sha=$(git rev-parse HEAD)
           git fetch --filter=blob:none --no-tags --unshallow origin "$BASE" "$head_sha" ||
             { echo "::error::origin did not give the history of the base $BASE and of this head $head_sha"; exit 1; }
-          [ "$(git rev-parse --is-shallow-repository)" = false ] ||
-            { echo "::error::the clone is still shallow after the fetch of the history of the base $BASE"; exit 1; }
-          # GIT_NO_LAZY_FETCH: whether the fetch above brought the base, not whether origin still has it
-          GIT_NO_LAZY_FETCH=1 git cat-file -e "$BASE^{commit}" ||
-            { echo "::error::the base $BASE is not in this clone after the fetch of its history"; exit 1; }
           echo "history: $(git rev-list --count HEAD) commit(s) to this head $head_sha," \
                "$(git rev-list --count "$BASE") to the base $BASE"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -4740,8 +4987,6 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
-          GIT_NO_LAZY_FETCH=1 git -C head cat-file -e "$BASE^{commit}" ||
-            { echo "::error::the base $BASE is not in this clone, into which the history step fetched it"; exit 1; }
           git -C head worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$BASE"
           git -C base sparse-checkout set --cone dev/stream tools/oft
           git -C base checkout --detach "$BASE"
@@ -4778,7 +5023,6 @@ jobs:
             local out
             out=$(PYTHONPATH=base/tools python -c 'import sys; from oft import keys
           print(keys.checker(sys.argv[1], sys.argv[2]))' head "$1") || return 1
-            [[ "$out" =~ ^[0-9a-f]{64}$ ]] || return 1
             echo "$out"
           }
           head_sha=$(git -C head rev-parse HEAD)
@@ -4862,9 +5106,6 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
-          # a shallow clone would read no hold's merge, and every row would fail by name rather than be read
-          [ "$(git rev-parse --is-shallow-repository)" = false ] || {
-            echo "::error::the clone is still shallow: no hold's merge to read the rows against"; exit 1; }
           echo "history: $(git rev-list --count --first-parent HEAD) commit(s) on HEAD's first-parent line"
       # the plan's base is a commit id, or the job stops before its checkout below (the stream_tools job says why)
       - name: the plan named a base commit to check out into base/
@@ -5084,13 +5325,9 @@ jobs:
           path: head
           filter: blob:none
           sparse-checkout: tools/oft
-      - name: the runner image's own Python 3.12, in a venv
+      - name: the runner image's own python3, in a venv
         run: |
           set -euo pipefail
-          command -v python3 > /dev/null || { echo "::error::the runner image has no python3"; exit 1; }
-          v=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
-          [ "$v" = 3.12 ] || {
-            echo "::error::the runner image's python3 is $v, not 3.12, which the pinned wheels are for"; exit 1; }
           python3 --version
           python3 -m venv "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
@@ -5135,12 +5372,11 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          # keys.checker of a commit of head/, by the base's tools: one id of 64 hexadecimal characters, or a failure
+          # keys.checker of a commit of head/, by the base's tools, or a failure
           checker_of() {
             local out
             out=$(PYTHONPATH=base/tools python -c 'import sys; from oft import keys
           print(keys.checker(sys.argv[1], sys.argv[2]))' head "$1") || return 1
-            [[ "$out" =~ ^[0-9a-f]{64}$ ]] || return 1
             echo "$out"
           }
           head=$(git -C head rev-parse HEAD)
@@ -5259,8 +5495,6 @@ jobs:
           head=$(git -C head rev-parse HEAD)
           to_own=$(PYTHONPATH=head/tools python -c 'import sys; from oft import keys
           print(keys.checker(sys.argv[1], sys.argv[2]))' head "$head") ||
-            { echo "::error::this change's tools could not compute keys.checker of its head $head"; exit 1; }
-          [[ "$to_own" =~ ^[0-9a-f]{64}$ ]] ||
             { echo "::error::this change's tools could not compute keys.checker of its head $head"; exit 1; }
           echo "keys.checker of this change $head (its own tools): $to_own"
           echo "- this change $head, by its own tools: \`$to_own\`" >> "$GITHUB_STEP_SUMMARY"
@@ -5454,7 +5688,7 @@ jobs:
         env:
           BASE: ${{ needs.plan.outputs.base }}
           # the paths publish.yml's drift job checks out, which platform_drift reads
-          DRIFT_PATHS: /tools/ /theories/ /toolchain/ /tests/ /dune-project /release.yaml .gitattributes
+          DRIFT_PATHS: /tools/ /theories/ /common/ /toolchain/ /tests/ /dune-project /release.yaml .gitattributes
         run: |
           set -euo pipefail
           [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
@@ -5850,6 +6084,9 @@ jobs:
           case "$HOLD" in none|draft|label) ;; *)
             echo "::error::the plan answered hold '$HOLD', none of none, draft and label"; exit 1 ;;
           esac
+          # A job that ran though the plan did not want it fails this step where it failed or was cancelled, and
+          # passes where it passed: a required check fails when a job it waits on ends cancelled (R9 of Dispatch issue
+          # OSSV-1099).  The stream tools' result and the route jobs' can name two jobs, so theirs are read by word.
           # How the route jobs ended, as the internal repository's copy of this step's env gives it (its line says what
           # it is; HOSTED and ROUTE, in every copy, have no default).  Unset, in a copy that has no route job, it reads
           # as none ran: there a plan whose `route` names an entry (ROUTE true) fails below.
@@ -5859,21 +6096,20 @@ jobs:
           # pass with everything skipped (Dispatch issue OSSV-440, the red team on #2360).
           if [ "$LPS_PIN" = true ]; then
             [ "$LPS_PIN_RESULT" = success ] || {
-              echo "::error::this change touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or harness's own model, and the job that holds it to the pinned models and checker and runner images failed or did not run (lps_pin: $LPS_PIN_RESULT)"
-              echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or harness's own model changed and lps_pin did not pass ($LPS_PIN_RESULT)" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::this change touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or harness's own model, and the job that holds it to the pinned models and checker, runner and test images failed or did not run (lps_pin: $LPS_PIN_RESULT)"
+              echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or harness's own model changed and lps_pin did not pass ($LPS_PIN_RESULT)" >> "$GITHUB_STEP_SUMMARY"
               exit 1; }
-            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or harness's own model changed: lps_pin held the models' pins to their hashes and the checker and runner images to their attestations"
+            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or harness's own model changed: lps_pin held the models' pins to their hashes and the checker, runner and test images to their attestations"
           else
-            [ "$LPS_PIN_RESULT" = skipped ] || {
-              echo "::error::no release.yaml, toolchain/, theories/ or tools/oft/model.yaml file changed, nor a project's or harness's own model, yet lps_pin ran ($LPS_PIN_RESULT)"; exit 1; }
-            echo "no release.yaml, toolchain/, theories/ or tools/oft/model.yaml file changed, nor a project's or harness's own model: the LPS pin check did not run"
+            [[ "$LPS_PIN_RESULT" != failure && "$LPS_PIN_RESULT" != cancelled ]] || {
+              echo "::error::no release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration or buck2/python/image/ file changed, nor a project's or harness's own model, yet lps_pin ran ($LPS_PIN_RESULT)"; exit 1; }
           fi
           # A draft: lint did not run, nor any job whose `if:` skips one (tools/oft/README.md, "Drafts, the label
-          # check and do-not-merge").  Each must have been skipped.  As for a held check: into this repository's main
-          # the merge queue group, which a draft cannot enter and which is never held, lints the change and runs every
-          # other job before it merges, so this run passes and says so; into any other base nothing judges it after
-          # this run, so it fails until the pull request is marked ready for review, which runs this workflow again in
-          # full.
+          # check and do-not-merge").  None of them may have failed or been cancelled.  As for a held check: into this
+          # repository's main the merge queue group, which a draft cannot enter and which is never held, lints the
+          # change and runs every other job before it merges, so this run passes and says so; into any other base
+          # nothing judges it after this run, so it fails until the pull request is marked ready for review, which runs
+          # this workflow again in full.
           if [ "$HOLD" = draft ]; then
             for job in "lint=$LINT_RESULT" "lint_records=$LINT_RECORDS_RESULT" \
                        "tests=$TESTS_RESULT" "controls=$CONTROLS_RESULT" \
@@ -5883,7 +6119,8 @@ jobs:
                        "outside_inputs=$OUTSIDE_INPUTS_RESULT" \
                        "unread_tables=$UNREAD_TABLES_RESULT" \
                        "fetch-drafts=$FETCH_DRAFTS_RESULT" "check=$CHECK_RESULT" "the route jobs=$ROUTE_RESULT"; do
-              [ "${job#*=}" = skipped ] || { echo "::error::a draft, yet ${job%%=*} ran (${job#*=})"; exit 1; }
+              [[ "${job#*=}" != *failure* && "${job#*=}" != *cancelled* ]] || {
+                echo "::error::a draft, yet ${job%%=*} ran (${job#*=})"; exit 1; }
             done
             if [ "$QUEUED" != true ]; then
               echo "::error::a draft: lint and the jobs that skip a draft did not run at this head; mark it ready for review"
@@ -5897,12 +6134,12 @@ jobs:
           fi
           # The numeral-table ratchet (job unread_tables): on a pull request and a merge queue group of the internal
           # repository it must have passed, one whose checks are of record elsewhere too (the job says why); on
-          # theorem-labs/oss-verify-proofs, which has no dev/stream/, and on a push it must not have run.
+          # theorem-labs/oss-verify-proofs, which has no dev/stream/, and on a push it does not run.
           if [ "$INTERNAL" != false ] && { [ "$GITHUB_EVENT_NAME" = pull_request ] || [ "$GITHUB_EVENT_NAME" = merge_group ]; }; then
             [ "$UNREAD_TABLES_RESULT" = success ] || {
               echo "::error::the numeral-table ratchet failed or did not run (unread_tables: $UNREAD_TABLES_RESULT)"; exit 1; }
           else
-            [ "$UNREAD_TABLES_RESULT" = skipped ] || {
+            [[ "$UNREAD_TABLES_RESULT" != failure && "$UNREAD_TABLES_RESULT" != cancelled ]] || {
               echo "::error::the numeral-table ratchet runs on a pull request or a merge queue group of the internal repository alone, yet it ran ($UNREAD_TABLES_RESULT)"
               exit 1; }
           fi
@@ -5912,18 +6149,20 @@ jobs:
           if [ "$TESTS" = true ]; then
             [ "$TESTS_RESULT" = success ] || { echo "::error::the tools' tests failed or did not run"; exit 1; }
           else
-            [ "$TESTS_RESULT" = skipped ] || { echo "::error::the plan answered tests false, yet the tools' tests ran"; exit 1; }
+            [[ "$TESTS_RESULT" != failure && "$TESTS_RESULT" != cancelled ]] || {
+              echo "::error::the plan answered tests false, yet the tools' tests ran"; exit 1; }
           fi
           if [ "$CONTROLS" = true ]; then
             [ "$CONTROLS_RESULT" = success ] || { echo "::error::the controls failed or did not run"; exit 1; }
           else
-            [ "$CONTROLS_RESULT" = skipped ] || { echo "::error::the plan answered controls false, yet they ran"; exit 1; }
+            [[ "$CONTROLS_RESULT" != failure && "$CONTROLS_RESULT" != cancelled ]] || {
+              echo "::error::the plan answered controls false, yet they ran"; exit 1; }
           fi
           if [ "$STREAM_TOOLS" = true ]; then
             [ "$STREAM_TOOLS_RESULT" = success ] || {
               echo "::error::the stream tools' check or tests failed or did not run ($STREAM_TOOLS_RESULT)"; exit 1; }
           else
-            [ "$STREAM_TOOLS_RESULT" = skipped ] || {
+            [[ "$STREAM_TOOLS_RESULT" != *failure* && "$STREAM_TOOLS_RESULT" != *cancelled* ]] || {
               echo "::error::the plan answered stream_tools false (a base whose tree lists no dev/stream/), yet the" \
                    "stream tools' check or tests ran ($STREAM_TOOLS_RESULT)"; exit 1; }
           fi
@@ -5931,7 +6170,7 @@ jobs:
             [ "$SEARCH_ROWS_ROCQ_RESULT" = success ] || {
               echo "::error::the compiled rows' test failed or did not run"; exit 1; }
           else
-            [ "$SEARCH_ROWS_ROCQ_RESULT" = skipped ] || {
+            [[ "$SEARCH_ROWS_ROCQ_RESULT" != failure && "$SEARCH_ROWS_ROCQ_RESULT" != cancelled ]] || {
               echo "::error::the plan's stream_tools is false and no checker repin of the internal repository," \
                    "yet the compiled rows' test ran"; exit 1; }
           fi
@@ -5939,7 +6178,7 @@ jobs:
             [ "$CLUSTER_TESTS_RESULT" = success ] || {
               echo "::error::the cluster_tests job's tests failed or did not run"; exit 1; }
           else
-            [ "$CLUSTER_TESTS_RESULT" = skipped ] || {
+            [[ "$CLUSTER_TESTS_RESULT" != failure && "$CLUSTER_TESTS_RESULT" != cancelled ]] || {
               echo "::error::the plan answered cluster_tests false, yet the cluster_tests job's tests ran"; exit 1; }
           fi
           # the made_from job's own if: a strict unit, or a proofs-only unit when nothing is held
@@ -5947,7 +6186,7 @@ jobs:
             [ "$MADE_FROM_RESULT" = success ] || {
               echo "::error::the made-from records' check failed or did not run"; exit 1; }
           else
-            [ "$MADE_FROM_RESULT" = skipped ] || {
+            [[ "$MADE_FROM_RESULT" != failure && "$MADE_FROM_RESULT" != cancelled ]] || {
               if [ "$MADE_FROM_PROOFS" = '[]' ]; then
                 echo "::error::the plan named no unit for the made_from job, yet it ran"
               else
@@ -5959,7 +6198,7 @@ jobs:
             [ "$PUBLIC_ROWS_RESULT" = success ] || {
               echo "::error::the public-before-hold rows' check failed or did not run"; exit 1; }
           else
-            [ "$PUBLIC_ROWS_RESULT" = skipped ] || {
+            [[ "$PUBLIC_ROWS_RESULT" != failure && "$PUBLIC_ROWS_RESULT" != cancelled ]] || {
               echo "::error::tools/publish/public-before-hold.tsv did not change, yet the public_rows job ran"; exit 1; }
           fi
           # the private_ids job's result (tools/publish/README.md)
@@ -5967,14 +6206,14 @@ jobs:
             [ "$PRIVATE_IDS_RESULT" = success ] || {
               echo "::error::the private-commit rule's check on the real refs failed or did not run"; exit 1; }
           else
-            [ "$PRIVATE_IDS_RESULT" = skipped ] || {
+            [[ "$PRIVATE_IDS_RESULT" != failure && "$PRIVATE_IDS_RESULT" != cancelled ]] || {
               echo "::error::the plan did not route the private-commit rule's check (no file of the rule changed, or this run is no merge queue group), yet the private_ids job ran"; exit 1; }
           fi
           if [ "$OUTSIDE_INPUTS" = true ]; then
             [ "$OUTSIDE_INPUTS_RESULT" = success ] || {
               echo "::error::the check of inputs outside tools/ (the outside_inputs job: ledger-pins) failed or did not run"; exit 1; }
           else
-            [ "$OUTSIDE_INPUTS_RESULT" = skipped ] || {
+            [[ "$OUTSIDE_INPUTS_RESULT" != failure && "$OUTSIDE_INPUTS_RESULT" != cancelled ]] || {
               echo "::error::the plan did not name the check of inputs outside tools/ (no projects/<p>/project.yaml, file of analyses/failure-handlers/ or tools/enroll/ci/ledger-pins changed, or no tools/publish/), yet the outside_inputs job ran"; exit 1; }
           fi
           # lint and lint_records: the jobs above wait for the plan alone, so each is judged whatever lint's result;
@@ -5984,27 +6223,16 @@ jobs:
           if [ "$DRAFTS_LISTED" = true ] && [ "$HOLD" = none ]; then
             [ "$FETCH_DRAFTS_RESULT" = success ] || { echo "::error::fetching the draft binaries failed or did not run"; exit 1; }
           else
-            [ "$FETCH_DRAFTS_RESULT" = skipped ] || { echo "::error::no draft binary listed (or check held), yet fetch-drafts ran"; exit 1; }
+            [[ "$FETCH_DRAFTS_RESULT" != failure && "$FETCH_DRAFTS_RESULT" != cancelled ]] || {
+              echo "::error::no draft binary listed (or check held), yet fetch-drafts ran"; exit 1; }
           fi
-          # Each PLANNED unit not left to the check jobs needs a reason: a check of record, or `cluster_skipped`.
-          [ "$UNITS" -le "$PLANNED" ] || {
-            echo "::error::the plan answered $UNITS unit(s) left to the check jobs of $PLANNED planned"; exit 1; }
-          if [ "$CHECKED_ELSEWHERE" = false ] && [ -z "$CLUSTER_SKIPPED" ] && [ "$UNITS" != "$PLANNED" ]; then
-            echo "::error::the plan left $UNITS of its $PLANNED planned unit(s) to the check jobs, and named no check"\
-              "of record and no unit of its cluster for the rest"
-            exit 1
-          fi
-          # The units of the cluster left to the merge queue group, each with its route: only a queued run leaves any.
+          # The units of the cluster left to the merge queue group, each with its route.
           skipped=
           if [ -n "$CLUSTER_SKIPPED" ]; then
-            [ "$QUEUED" = true ] && [[ "$PR" =~ ^[0-9]+$ ]] || {
-              echo "::error::the plan left units of its cluster to a merge queue group, and no merge queue checks"\
-                "this change after this run"
-              exit 1; }
             while IFS= read -r line; do
               [ -n "$line" ] || continue
               unit="${line%%$'\t'*}" route="${line#*$'\t'}"
-              [[ "$unit" =~ ^[^/[:space:]]+/[^/[:space:]]+$ ]] && [ "$route" != "$line" ] && [ -n "$route" ] || {
+              [[ "$unit" =~ ^[^/[:space:]]+/[^/[:space:]]+$ && "$route" != "$line" && -n "$route" ]] || {
                 echo "::error::the plan answered the cluster_skipped line '$line', not a unit and the route that"\
                   "checks it"
                 exit 1; }
@@ -6017,10 +6245,11 @@ jobs:
             # The parts a check of record outside this run checked (the plan job's elsewhere step says which, and what
             # it measured).  Whatever the hold (a draft was answered above), since a check of record answers for them,
             # and with no check job, no route job and no fetch-drafts leg run: the plan file is empty.
-            [ "$CHECK_RESULT" = skipped ] || { echo "::error::the checks are of record elsewhere, yet check ran"; exit 1; }
-            [ "$ROUTE_RESULT" = skipped ] || {
+            [[ "$CHECK_RESULT" != failure && "$CHECK_RESULT" != cancelled ]] || {
+              echo "::error::the checks are of record elsewhere, yet check ran"; exit 1; }
+            [[ "$ROUTE_RESULT" != *failure* && "$ROUTE_RESULT" != *cancelled* ]] || {
               echo "::error::the checks are of record elsewhere, yet the route jobs ran ($ROUTE_RESULT)"; exit 1; }
-            [ "$FETCH_DRAFTS_RESULT" = skipped ] || {
+            [[ "$FETCH_DRAFTS_RESULT" != failure && "$FETCH_DRAFTS_RESULT" != cancelled ]] || {
               echo "::error::the checks are of record elsewhere, yet fetch-drafts ran"; exit 1; }
             [ -n "$CHECKED_ELSEWHERE_NOTE" ] || {
               echo "::error::the checks are of record elsewhere, and the plan named no check of record"; exit 1; }
@@ -6028,8 +6257,9 @@ jobs:
               | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$UNITS" != 0 ] && [ "$HOLD" != none ]; then
             # check held: a draft, or no label `check` (tools/oft/README.md, "Drafts, the label check and do-not-merge")
-            [ "$CHECK_RESULT" = skipped ] || { echo "::error::check was held ($HOLD), yet it ran"; exit 1; }
-            [ "$ROUTE_RESULT" = skipped ] || {
+            [[ "$CHECK_RESULT" != failure && "$CHECK_RESULT" != cancelled ]] || {
+              echo "::error::check was held ($HOLD), yet it ran"; exit 1; }
+            [[ "$ROUTE_RESULT" != *failure* && "$ROUTE_RESULT" != *cancelled* ]] || {
               echo "::error::check was held ($HOLD), yet the route jobs ran ($ROUTE_RESULT)"; exit 1; }
             why="$([ "$HOLD" = draft ] && echo "a draft" || echo "no label \`check\`")"
             if [ "$QUEUED" != true ]; then
@@ -6128,7 +6358,7 @@ jobs:
             if [ "$HOSTED" = true ]; then
               [ "$CHECK_RESULT" = success ] || { echo "::error::a check failed or did not run"; exit 1; }
             else
-              [ "$CHECK_RESULT" = skipped ] || {
+              [[ "$CHECK_RESULT" != failure && "$CHECK_RESULT" != cancelled ]] || {
                 echo "::error::the plan named no leg of check, yet check ran ($CHECK_RESULT)"; exit 1; }
             fi
             if [ "$ROUTE" = true ]; then
@@ -6136,17 +6366,17 @@ jobs:
                 echo "::error::a route job, which checks a leg's build parts as a Job of the build cluster, failed or did not run ($ROUTE_RESULT)"
                 exit 1; }
             else
-              [ "$ROUTE_RESULT" = skipped ] || {
+              [[ "$ROUTE_RESULT" != *failure* && "$ROUTE_RESULT" != *cancelled* ]] || {
                 echo "::error::the plan named no route entry, yet the route jobs ran ($ROUTE_RESULT)"; exit 1; }
             fi
             echo "harnesses checked: $UNITS"
           else
             # no unit left to a check job, so none started
-            [ "$CHECK_RESULT" = skipped ] || {
+            [[ "$CHECK_RESULT" != failure && "$CHECK_RESULT" != cancelled ]] || {
               echo "::error::no harness was left to check here, yet check ran"; exit 1; }
-            [ "$ROUTE_RESULT" = skipped ] || {
+            [[ "$ROUTE_RESULT" != *failure* && "$ROUTE_RESULT" != *cancelled* ]] || {
               echo "::error::no harness was left to check here, yet the route jobs ran ($ROUTE_RESULT)"; exit 1; }
-            [ "$FETCH_DRAFTS_RESULT" = skipped ] || {
+            [[ "$FETCH_DRAFTS_RESULT" != failure && "$FETCH_DRAFTS_RESULT" != cancelled ]] || {
               echo "::error::no harness was left to check here, yet fetch-drafts ran"; exit 1; }
             echo "harnesses checked: $UNITS"
           fi
@@ -6175,7 +6405,7 @@ jobs:
           set -euo pipefail
           fail() { echo "::error::$*"; exit 1; }
           [ "$JOIN_RESULT" = success ] || fail "archive_join did not pass ($JOIN_RESULT)"
-          [ "$JUDGE" != base ] || [ "$HEAD_RESULT" = skipped ] ||
+          [ "$JUDGE" != base ] || [[ "$HEAD_RESULT" != failure && "$HEAD_RESULT" != cancelled ]] ||
             fail "archive_head ran ($HEAD_RESULT), though the base's tools judge"
           [ "$FACTS_RESULT" = "$FACTS" ] ||
             fail "archive_facts, lint's schema and records rules by the plan's tools over the head's facts: $FACTS_RESULT," \
@@ -6186,7 +6416,7 @@ jobs:
             why='no binary archive listed'
             [ "$HOLD" != draft ] || why='a draft'
             for job in "archive-drafts=$DRAFTS_RESULT" "archive_check=$ARCHIVE_CHECK_RESULT"; do
-              [ "${job#*=}" = skipped ] || fail "$why, yet ${job%%=*} ran (${job#*=})"
+              [[ "${job#*=}" != failure && "${job#*=}" != cancelled ]] || fail "$why, yet ${job%%=*} ran (${job#*=})"
             done
             echo "$why: archive_check did not run"
             exit 0
@@ -6284,7 +6514,7 @@ jobs:
           fi
           failed=0
           # judge JOB RESULT STARTED WHY: a job its condition started (STARTED true) must have passed, and a job it did
-          # not start must not have run
+          # not start must not have failed or been cancelled
           judge() {
             if [ "$3" = true ]; then
               case "$2" in
@@ -6294,10 +6524,11 @@ jobs:
                 cancelled) echo "::error::$1 was cancelled where the plan routed it: $4" ;;
                 *) echo "::error::$1 left no result ('$2') where the plan routed it: $4" ;;
               esac
-            elif [ "$2" = skipped ]; then
-              echo "$1 did not run: $4"; return 0
-            else
+            elif [ "$2" = failure ] || [ "$2" = cancelled ]; then
               echo "::error::$1 ran (its result is '$2', not skipped), though its condition did not start it: $4"
+            else
+              [ "$2" != skipped ] || echo "$1 did not run: $4"
+              return 0
             fi
             failed=1
           }

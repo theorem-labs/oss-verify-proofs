@@ -240,7 +240,7 @@ Local Notation AJ := (ajournal_x segs B PST ARx).
 Local Notation AJR R := (ajournal_xR segs B PST ARx R).
 Local Notation img_env := (img_env val A_LIM).
 Local Notation st_ok_pi := (st_ok_pi segs val).
-(* cgif YC80.v:53-69 (origin/ossv/recipes) over ajournal_x, Hp after S and Hpc after Sc. *)
+(* cgif YC80.v:53-69 (a working branch) over ajournal_x, Hp after S and Hpc after Sc. *)
 Definition run_post_pi_tok_AJx (W : world segs) (E : env) (K : nat) (Bx : sv) (SH : list shent) (ss : sstate) (st' : shst)
 (r : ptrun_status psym)
 (ms : machine_state) (STK sp0 : Z) (FP : list (Z * Z)) ly S Hp W0 mem md own lyc Sc Hpc (mdc : Model) (k : Z)
@@ -360,7 +360,7 @@ apply (Hk ws (unrestrict (w_H W) (ms_mem ms) msr') (m_vm_materialized model') Hl
 - rewrite Hmm. exact Hfr.
 - rewrite Hmm. exact Hgr.
 Qed.
-(* cgif YC80.v:70-103 (origin/ossv/recipes) over ajournal_x; the journal step is YCbqG.v's ajournal_x_exec, the run
+(* cgif YC80.v:70-103 (a working branch) over ajournal_x; the journal step is YCbqG.v's ajournal_x_exec, the run
    step SRr_msteps_inv. *)
 Lemma SRr_chain_pi_tok_AJx_inv : forall W E K Bx SH ws ss (st' : shst) (r : ptrun_status psym) ms msr' STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 msteps segs (restrict (w_H W) ms) msr' ->
@@ -401,7 +401,7 @@ HE HS Hsh Hchk Hrun Hobl) as (ws & msr' & Hlen & Hms & HE' & HP & Hsh' & _ & Hfr
 eapply (SRr_chain_pi_tok_AJx_invR R Rr Rt); [exact Hms | exact Hlen | exact HE' | | exact Hsh' | exact Hfr | exact HJ | exact HPm | exact Hwr | exact Hk].
 destruct r; cbn [ptok_post] in HP; first [exact HP | destruct HP].
 Qed.
-(* cgif YC80.v:104-122 (origin/ossv/recipes) over ajournal_x. *)
+(* cgif YC80.v:104-122 (a working branch) over ajournal_x. *)
 Lemma SRr_run_pi_tok_AJx_inv : forall W n E K Bx Bspan SH ss st' r ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 (A_LIM <= K)%nat -> img_env E ->
 st_ok_pi E ss (restrict (w_H W) ms) ->
@@ -438,7 +438,7 @@ HE HS Hsh Hchk Hrun Hobl) as (ws & msr' & Hlen & Hms & HE' & HP & Hsh' & _ & Hfr
 eapply (SRr_chain_pi_tok_AJx_invR R Rr Rt); [exact Hms | exact Hlen | exact HE' | | exact Hsh' | exact Hfr | exact HJ | exact HPm | exact Hwr | exact Hk].
 destruct r; cbn [ptok_post] in HP; first [exact HP | destruct HP].
 Qed.
-(* cgif YC80.v:123-141 (origin/ossv/recipes) over ajournal_x. *)
+(* cgif YC80.v:123-141 (a working branch) over ajournal_x. *)
 Lemma SRr_run_to_pi_tok_AJx_inv : forall W n stop E K Bx Bspan SH ss st' r ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 (A_LIM <= K)%nat -> img_env E ->
 st_ok_pi E ss (restrict (w_H W) ms) ->
@@ -493,7 +493,7 @@ apply (Hk ws (unrestrict (w_H W) (ms_mem ms) msr') (m_vm_materialized model') Hl
 Qed.
 (* Mixed-write twins: the straight-line stretch may write, besides the bytes awr_byte admits (its frame, its own
    blocks), the program's own statics PST. The journal step is ajournal_x_exec_mixed above; otherwise
-   cgif YC80.v:70-141 (origin/ossv/recipes) as the three lemmas above. *)
+   cgif YC80.v:70-141 (a working branch) as the three lemmas above. *)
 Lemma SRr_chain_pi_tok_AJxm_inv : forall W E K Bx SH ws ss (st' : shst) (r : ptrun_status psym) ms msr' STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
 msteps segs (restrict (w_H W) ms) msr' ->
 length ws = sh_j st' ->

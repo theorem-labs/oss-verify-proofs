@@ -13,7 +13,7 @@
    paj_ret_at.
 
    tverb_is_spec_proof proves the contract of lib/B/Prog/verb_is_c.v from the statement's premises and the walk's
-   record hypotheses (RULING-STMT.md §1): HB : CmdBSyms B (lib/B/YF0m.v) and IMG : cmd_img_facts SEGS B
+   record hypotheses (a working note, not in this delivery, §1): HB : CmdBSyms B (lib/B/YF0m.v) and IMG : cmd_img_facts SEGS B
    (lib/B/Prog/CmdRecBase.v). The record facts it uses are a Theorem Labs lane's base lemmas over `SEGS B LAWS HB` (LAWS is
    YG0q.AR_laws_ok), each applied by exact:
    CmdRecImg.cmd_heap_tail_vis gives the word tail of the token, a string in a live block;
@@ -32,19 +32,19 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YP0j YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI08 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05 YI00 YI16.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaDenot PaLibG PaLibF PaLibH PaCallRun PaCall PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.PaDenot B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs StrFun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require strcspn_c VerbsFacts.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdObj CmdRo CmdBase CmdRep CmdAddr.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdAddr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YC5d.
@@ -188,8 +188,8 @@ Variable MT : YC5d.ameter_ops.
 (* the statement's wrapper contracts (fx-generic, a Theorem Labs lane's pass 4b); the walk applies them at fx *)
 Hypothesis STRCSPN : forall fx0 : YK11.FPState, @RtString.astrcspn_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strcspn) 0xa6bf8 0x604158.
 Hypothesis STRNCMP : forall fx0 : YK11.FPState, @RtString.astrncmp_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strncmp).
-(* the walk's record hypotheses (a Theorem Labs lane's ruling, RULING-STMT.md §1); the record facts are the base lemmas of
-   CmdRecBase / CmdRecCells / CmdRecImg / CmdRecRest over them (RULING-STMT.md §2.1) *)
+(* the walk's record hypotheses (a Theorem Labs lane's ruling, a working note, not in this delivery, §1); the record facts are the base lemmas of
+   CmdRecBase / CmdRecCells / CmdRecImg / CmdRecRest over them (a working note, not in this delivery, §2.1) *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis IMG : CmdRecBase.cmd_img_facts SEGS B.
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.

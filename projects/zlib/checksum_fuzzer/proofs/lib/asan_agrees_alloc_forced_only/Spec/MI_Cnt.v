@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: the proof of stc_ok_b_true gives the computed value to the kernel once, by a VM
+   cast at Qed, instead of computing it twice. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Malloc MI_Arith.
 Unset Lia Cache.
@@ -9,6 +13,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition zrange (lo n : Z) : list Z := map (fun i => lo + Z.of_nat i) (seq 0 (Z.to_nat n)).
 Lemma in_zrange lo n x : 0 <= n -> (In x (zrange lo n) <-> lo <= x < lo + n).
 Proof.
@@ -44,7 +50,7 @@ Lemma size_to_class_k n : size_to_class n = stc_k (Z.shiftr (n + IB - 1) 4).
 Proof. reflexivity. Qed.
 
 Definition stc_f (k : Z) : bool := let sc := stc_k k in (0 <=? sc) && (sc <? 48) && (k + 1 <=? size_class sc).
-Lemma stc_ok_b_true : forallb stc_f (zrange 0 8191) = true. Proof. vm_compute. reflexivity. Qed.
+Lemma stc_ok_b_true : forallb stc_f (zrange 0 8191) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 
 Lemma size_to_class_ok n : 0 <= n < MMAP_THRESHOLD ->
   0 <= size_to_class n < 48 /\ n + IB <= UNIT * size_class (size_to_class n).

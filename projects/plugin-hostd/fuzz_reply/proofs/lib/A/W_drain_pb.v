@@ -221,7 +221,7 @@ Hypothesis HV9 : VAL (A_OBJ 9) = rg_client RG.
 Hypothesis HV12 : VAL (A_OBJ 12) = rg_send_dead RG.
 Hypothesis HSM : 0x10000 <= rg_send_max RG /\ rg_send_max RG + 8 <= 0x5fb000.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): pb_drain_xR, drain's contract at R (W_contract_xR.v's dr_spec_xR at A_drainP),
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): pb_drain_xR, drain's contract at R (W_contract_xR.v's dr_spec_xR at A_drainP),
    from W_drain.v's dr_assemble_xR, each stage theorem's and composition's R twin.  pb_drain_x after End wR is it at
    R := wle. ---- *)
 Section wR.

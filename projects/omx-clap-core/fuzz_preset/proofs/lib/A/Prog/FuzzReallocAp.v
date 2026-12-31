@@ -3,8 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths, module names and numbers changed; 5113 of its 5220 lines of code are new or changed and 407 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/BTxValue.v, with its module paths and module names changed; 2360 of its 2536 lines of code are new or changed and 5044 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* proves function fuzz_realloc (A' 0x858ac) (reuse search: the proof index v5 on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes (the unpinned ones at their tips at index build 2026-10-29T21:33:35Z, as the index output header states) + lemma index + live heads, and git grep of 0x858ac on those four refs: 0 released lemmas for 0x858ac; the released fuzz_realloc lemmas are the old-pin plain / ubsan contracts; this file restates this walk's own proof)
-   fuzz_preset, row AL3 (the internal file FREE-PIECES-102.md Part 5): the ASan walk of fuzz_realloc on image A' (asan, #102 pin sha256
+(* proves function fuzz_realloc (A' 0x858ac) (reuse search: the proof index v5 on main / working branches (the unpinned ones at their tips at index build 2026-10-29T21:33:35Z, as the index output header states) + lemma index + live heads, and git grep of 0x858ac on those four refs: 0 released lemmas for 0x858ac; the released fuzz_realloc lemmas are the old-pin plain / ubsan contracts; this file restates this walk's own proof)
+   fuzz_preset, row AL3 (the internal working note, not in this delivery, Part 5): the ASan walk of fuzz_realloc on image A' (asan, #102 pin sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519b; merged alloc.c :104-128,
    blob bd2740a) and its top theorem fuzz_realloc_holds_Ap : tfuzz_realloc_specX (lib/A/PRH_FnAlloc.v, the #102 kit of
    record, post-implication position form) at the generated PrhImg prh_img_A, the allocator lane's room invariant

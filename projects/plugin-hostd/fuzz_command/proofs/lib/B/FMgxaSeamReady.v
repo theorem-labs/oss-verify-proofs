@@ -7,6 +7,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 8 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); by hand (each with its reason in that table): 0x20d00 -> 0x210a0; GXA symbol keys kept (0x1029e); names: TfibSyms -> CmdBSyms. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* 2026-10-29: the world field w_H8 (fuzz_manifest's Reusable/YA0n.v:25), which our core's world record does not have
    yet, is the Prop class RtWH8.WH8 (lib/B/Rt/RtWH8.v), taken as `Context {H8 : RtWH8.WH8}` in Section C and used at its
    one place (word_vis, fm :1091); once the core has the field, RtWH8.v's one Instance line discharges it. *)
@@ -89,7 +90,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK04 YK0i YK0s YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YG0q YI04 YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m YF0x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtWH8.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA FMgxaSeamBase FMgxaSeamShadow.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.MemNorm.
@@ -97,17 +98,17 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX.G_printf_core_common.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_printf_core_common.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_vfprintf_snf.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Common.PropExec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Step.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib.Mem.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.AsanFacts.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.CopyCall.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.SetCall.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.StrnlenCall.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_qck.
@@ -115,8 +116,8 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_memcpyw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Spec.StrFun.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamNormG.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.FMgxaSeamNormG.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamNorm.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxa_bzcj.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxa_mem.
@@ -131,7 +132,7 @@ Module GAF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.AsanFacts
 Module GCC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.CopyCall.
 Module GSC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.SetCall.
 Module GNC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.StrnlenCall.
-Module BSh := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.Shadow.
+Module BSh := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_qck.
@@ -140,24 +141,24 @@ Module BSW := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strnlenw.
 Module NM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamNorm.
-Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.FMgxaSeamNormG.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
 Module RSt := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.Reloc.RStep.
 Module BC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxa_bzcj.
 Module FMM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxa_mem.
 Module RSN := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.RT_gxa_strnlen.
 Module SG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamGuard.
-Module BSF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Spec.StrFun.
 Module MN := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.MemNorm.
 Module CJF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib.Frame.
 Module GXI := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GCA := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GV := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module BzPE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Common.PropExec.
+Module BzPE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Common.PropExec.
 Module BzI := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Module BzCl := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Step.
+Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Module BzCl := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Step.
 (* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:101) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 

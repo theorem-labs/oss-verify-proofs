@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane M's field-round-3 delta to proofs/cgif/cgif_file_fuzzer/lib/YGcfInstMissW.v (a working branch ->, "lane M: field round 3 (refill callers carry memnorm / arodata_ok_cf / cf_hull_ok; Printf cells)", file sha256 e20d0794f076) applied at A' by the 3-way merge of record (the internal file p2merge.sh: base = the text relocated cgif -> A', theirs = the text relocated the same way, ours = this file); 0 conflicts, no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-10-31: the cf layer's field-round-3 part-3c delta to proofs/cgif/cgif_file_fuzzer/lib/YGcfInstMissW.v (a working branch -> a working branch, file sha256 2484a3723413: the memnorm premise is gone from the refill callers) applied at A' by the 3-way merge of record (the internal file p2merge.sh: base = the text relocated cgif -> A', theirs = the text relocated the same way, ours = this file); 0 conflicts, 19 lines changed, no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The 18 arm tops of the 12 miss walk files over the refill window (a Theorem Labs lane, a working branch: AGimW AGimEW
    AGim0W AGim0EW MemnormMissGW MemnormMissG0W AGinW AGin0W MemnormMissKW MemnormMissK0W; AGk1W / AGk1EW are their inner
    OOM-tail lemmas) restated at the cf instance, at cgif's image (AImg_A / AGImg_A): each top's Section arguments

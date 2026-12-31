@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module paths, module names and numbers changed; 1486 of its 1528 lines of code are new or changed and 354 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F12 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A), plan-asan 2 row F12: the block
+(* Segment F12 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A), a working note, not in this delivery, 2 row F12: the block
    0x820f8-0x82134, which ends in the 72-byte copy `jal checked_memcpy@0x82134`.
 
    0x820f8 `bltz a0` (a0 = the result of the reac_identity_ingest call at 0x820f4) is NOT taken: the entry cut

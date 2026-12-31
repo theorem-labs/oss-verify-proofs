@@ -13,10 +13,10 @@
    same text discharges the GUARDED premise with no caller change, because each root is in a fake frame or a Lam
    block, below YM05.alloc_ceiling <= the callee's sp, so the guard is false: Cno102B_R7.v:737 (cno102b-r
    = dec-2-p102-R7-7; check_no_overread's class-3 fake frame), Rtt102CKB.v:2047
-   (h-aag-10-p102-R7; doc a caller's fake frame, back round_trip_text's class-1 fake frame), the SameB recursion
+   (a Theorem Labs lane; doc a caller's fake frame, back round_trip_text's class-1 fake frame), the SameB recursion
    (kids in Lam). No B' call site passes a root on the caller's own stack.
    What stays open, by name: the two runtime rows, MARKED TEXTS (strcmp: YGcallMxmn.astrcmp_realizes_xrom, OWNER
-   c-libc-stdio; bcmp: YGcallMxmn.abcmp_realizes_xm, OWNER c-asan), as ExvB_Stmt.v's EXV_HYP eh_strcmp / eh_bcmp take
+   a Theorem Labs lane; bcmp: YGcallMxmn.abcmp_realizes_xm, OWNER a Theorem Labs lane), as ExvB_Stmt.v's EXV_HYP eh_strcmp / eh_bcmp take
    them. No numeral. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

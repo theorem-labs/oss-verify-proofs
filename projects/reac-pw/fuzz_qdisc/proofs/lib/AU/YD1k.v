@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: generated for reac-pw/fuzz_qdisc image B by gen_ad1k.py 814c81b8966e (port-reply start-up set startup-set-2026-10-29) from this image's YD2j / YF0m, template cgif_file_fuzzer YD1k.v at theorem-labs/oss-verify-proofs@6b32741d849a; Requires placed in lib.Reusable / lib.AU by fuzz_knock's lib/AU (h-small-q1) *)
+(* Modified by Theorem Labs, 2026-10: generated for reac-pw/fuzz_qdisc image B by gen_ad1k.py 814c81b8966e (a Theorem Labs lane start-up set startup-set-2026-10-29) from this image's YD2j / YF0m, template cgif_file_fuzzer YD1k.v at theorem-labs/oss-verify-proofs@6b32741d849a; Requires placed in lib.Reusable / lib.AU by fuzz_knock's lib/AU (a Theorem Labs lane) *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the fwrite and fprintf sites hand the intercept the model's own fdchan, three conjuncts now, which their premise already is); internal commit ids in comments replaced by public commits or removed. *)
 (* Read from: fuzz_qdisc.asan-ubsan (reac-pw/fuzz_qdisc asan-ubsan) sha256 eb657d77bd4b27038d93f75626dcc6b37a48be09c889fda664b4f451c6602062; unstripped twin sha256 a8f38ed20eaa71da2be09efbc294ab6854786e94e1564acbf2a11cdbdf8585f1 *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.

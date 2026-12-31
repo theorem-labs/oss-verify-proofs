@@ -348,7 +348,7 @@ Definition xe_inv_x (cx : lfcx) (fpos : Z) (ly3 : alayout) (S3 : astate) (m0 : l
      val_mem segs (arm W mem) (lf_F cx + AX_ORDER + 4 * i) 4 (ord i) /\ 0 <= ord i < 2 ^ 31) /\
   (* the room round: the cut's NP and the count (relay_finish's post's, kept by check_shape_ends' frees) *)
   NP S /\ cnt_ok_pk RP (fun _ => 0%nat) (ablocks B ly S).
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): xe_inv_x at a world relation R.  The journal conjunct ajournal_gx_x becomes
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): xe_inv_x at a world relation R.  The journal conjunct ajournal_gx_x becomes
    ajournal_gx_xR R; every other conjunct is verbatim.  At R := wle it is xe_inv_x (xe_inv_x_wle below). *)
 Section wR.
 Variable R : world segs -> world segs -> Prop.
@@ -485,7 +485,7 @@ Ltac xw_in_slot KR N25 N27 P25 P27 :=
   repeat split; assumption.
 (* ---- the four runs.  Only the first writes memory (the frame cells F+144 and F+152); the others are register
    arithmetic, one read of F+144 or F+152, two shadow-checked reads of the slot and one read of order[i]. ---- *)
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): run (1) at a world relation R.  The segment moves no world: its strict walk,
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): run (1) at a world relation R.  The segment moves no world: its strict walk,
    over the R journal (paj_run_to_x_xR), lifts to R by SRr_SRrG (WLE_R).  xe_entry_run_x below is it at wle. *)
 Section wR.
 Variable R : world segs -> world segs -> Prop.
@@ -1162,7 +1162,7 @@ Proof.
   intros P. rewrite (ReplyCnt.acnt_perm P _ _ HP0'), (ReplyCnt.acnt_perm P _ _ (perm_trans HPz0 (HSPL R0))).
   rewrite (ReplyCnt.acnt_app P (lx_cshe_ds_blks ds)). cbv beta. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the model after a check_shape_ends call, at a world relation R, with the two
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the model after a check_shape_ends call, at a world relation R, with the two
    journal lemmas it reads (lx_fla_kept_x, xe_keeps_of_journal_x): ajournal_gx_x -> ajournal_gx_xR R, xe_inv_x ->
    xe_inv_xR R, the kit's journal lemmas -> their _xR twins (ajournal_gx_sub_xR takes R_trans).  The strict texts
    above keep their proofs. ---- *)
@@ -1516,7 +1516,7 @@ Ltac xc_bvz :=
   | |- acallee_saved ?x => let v := eval vm_compute in x in (change x with v; unfold acallee_saved; lia)
   | |- ?x <> 1 => let v := eval vm_compute in x in (change x with v; lia)
   end.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): xc_inv_mat_x at a world relation R (xe_inv_xR, ajournal_gx_materialize_xR);
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): xc_inv_mat_x at a world relation R (xe_inv_xR, ajournal_gx_materialize_xR);
    xc_inv_mat_x below is it at wle *)
 Section wR.
 Variable R : world segs -> world segs -> Prop.
@@ -1865,7 +1865,7 @@ Proof.
   destruct HINV as ((kk & HJ) & REST).
   split; [exists kk; eapply (ajournal_gx_materialize_x segs B PST ARx LAWS pa_segs_low); exact HJ | exact REST].
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): xe_inv_materialize_x at a world relation R; the strict text above keeps its
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): xe_inv_materialize_x at a world relation R; the strict text above keeps its
    proof. ---- *)
 Section wR.
 Variable R : world segs -> world segs -> Prop.
@@ -2138,7 +2138,7 @@ Proof.
   exact (xe_loop_x (S (Z.to_nat (4 * norder))) cx t fpos ly3 S3 m norder ord A1 ly' S' m' W3 mem3 md3 regs3
            0 0%nat afin HB ltac:(lia) ltac:(lia) Hnord ltac:(lia) HINV3 HR3 ERUN HFIN3).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the block lx_ends at a world relation R, lx_ends_xR : W_contract_xR_g3.v
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the block lx_ends at a world relation R, lx_ends_xR : W_contract_xR_g3.v
    lx_ends_S_xR.  ajournal_gx_x -> ajournal_gx_xR R, xe_inv_x -> xe_inv_xR R, SRr segs -> SRrG segs R, the kit's
    journal lemmas -> their _xR twins; the journal-free runs of W_bx_ends.v (xe_inner_run_x, xe_adv_run, xe_head_run)
    are lifted by SRr_SRrG (WLE_R) where they are used; check_shape_ends is CSHE_R below, at W_contract_xR_g6.cshe_spec_xR

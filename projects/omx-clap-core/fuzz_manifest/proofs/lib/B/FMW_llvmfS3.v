@@ -3,7 +3,7 @@
    numeral is taken from B's listing (fuzz_manifest.objdump.txt / nm.txt of the asan-ubsan pin): malloc 0x52e1c (A 0x52dbc),
    __asan_memcpy 0x51ac8 (FMW_llvmf0.v FM_asan_memcpy), return addresses 0x80a7c / 0x80a98, the slow path of the shadow check
    0x80bbc..0x80bc4. B differs from A by two UBSan pointer-overflow guards, each branching to 0x80ba0 (L+0x224, `unimp`,
-   the UBSan trap); each is proved NOT taken where the walk meets it (FM-B-TRAPS.md rows 66-67; lib/B/FMTrapB.v at
+   the UBSan trap); each is proved NOT taken where the walk meets it (a working note, not in this delivery, rows 66-67; lib/B/FMTrapB.v at
    a working branch):
      0x80a9c bltu a0, s0 after 0x80a98 `not a0, s1` (u + un wraps): class K2, fmt_not_ltu_not, refuted in lf3_join by
        u + un + 1 <= alloc_ceiling (u's block, al_blocks);
@@ -378,7 +378,7 @@ split; [rewrite F8; exact R8|]. split; [rewrite F9; exact R9|]. split; [rewrite 
 Qed.
 
 (* ---- B only: 0x80a98 .. 0x80aa0: not a0, s1; the UBSan guard 0x80a9c `bltu a0, s0, 0x80ba0` (L+0x224, `unimp`) is NOT
-   taken: u + un < 2^64 (FMTrapB K2, fmt_not_ltu_not; FM-B-TRAPS.md row 66); then lf3_tail's facts at 0x80aa0 ---- *)
+   taken: u + un < 2^64 (FMTrapB K2, fmt_not_ltu_not; a working note, not in this delivery, row 66); then lf3_tail's facts at 0x80aa0 ---- *)
 Lemma lf3_join : forall cx ly S W regs mem md k u,
   lf_base B cx -> lf_core B cx ly S W regs mem md k -> 0 <= k <= EV_check_no_overread + 1 ->
   Permutation (ablocks B ly S) ((u, lx_un cx + 1) :: ablocks B (lx_ly cx) (lx_S cx)) ->

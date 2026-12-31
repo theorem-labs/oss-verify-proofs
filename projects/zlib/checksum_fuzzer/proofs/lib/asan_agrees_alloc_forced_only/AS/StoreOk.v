@@ -1,16 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/StoreOk = our text + 's own edits to theories/Common/StoreOk.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); a duplicate tactic deleted (one copy is kept in
+   asan_agrees_alloc_forced_only/Common/PropExec.v). *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
+(* AS/StoreOk: this library's text, with the edits that linux-process-semantics made to theories/Common/StoreOk.v *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase MemImageType RiscvSemantics StackLayout State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  AsanTraceLemmasAndSymbolicSteps_CatExec AsanTraceLemmasAndSymbolicSteps_DrainSim StreamSim
+  AsanTraceLemmas_MmapAndAllocation Footprint.
+Import AsanTraceLemmasAndSymbolicSteps_CatExec.CatExec AsanTraceLemmasAndSymbolicSteps_DrainSim.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.StreamSim
+  AsanTraceLemmas_MmapAndAllocation.AllocSim Footprint.
 Unset Lia Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition mem_grows (m m' : word -> option byte) : Prop :=
   forall x, m x <> None -> m' x <> None.
 
@@ -507,8 +521,6 @@ Ltac solve_store_ok :=
           store_ok_peel; store_ok_base ].
 
 Create HintDb store_ok_db.
-
-Ltac store_ok_grows := solve [ eauto with store_ok_db ].
 
 Ltac solve_store_ok_inv :=
   first [ solve_store_ok

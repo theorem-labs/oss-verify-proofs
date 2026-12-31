@@ -6,7 +6,7 @@
    context record, the entry facts, the post and the "from a cut point" predicates, with the cut points over the
    machine state (each segment file builds its own symbolic state).
 
-   What B changes against A (measured; recorded in section chain_words of a Theorem Labs lane's B-PREP.md, not in this tree):
+   What B changes against A (measured; recorded in section chain_words of a Theorem Labs lane's working note, not in this delivery, not in this tree):
    - the real frame is 160 bytes (A 128), so the realigned frame pointer s1 is sp0 - 160 or sp0 - 176;
    - the registers: s8 (x24) holds the shadow base SB (A: s7), s6 (x22) holds the class-3 frame F (A: s8), and the
      member loop re-uses s3 (x19, the 65 counter) and s6 (x22, ids = F + 32), so F and the frame flag live in the
@@ -28,6 +28,7 @@
    sup_resp (apost_baseF): number writes id in the caller's stack window and ids[j] in the caller's own frame,
    sup_chain writes g_rec and record.spill, all of them awr_byte bytes of chain_words' journal. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -41,9 +42,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtShadow.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCall PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCall B.Prog.PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import number_c sup_chain_c sup_resp_c chain_words_c.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -107,7 +108,7 @@ Definition cw_FP (c : cwx) : list (Z * Z) := CHAIN_WORDS_PG ++ ablocks_fp (x_O c
 (* tchain_words_spec's premises over the context (chain_words_c.v:119-145), except the rounding mode (`frm0 fx`,
    which only the two recorder calls take): this record carries no FP state, so a segment proved over it holds at
    every FP state the walk reaches. Pass 5 (a working branch) removed the statement's astack_pres, so it
-   is not a field: a callee's frame chain comes from afn_pre's own chain (PASS4-REFIT.md section B, class B:
+   is not a field: a callee's frame chain comes from afn_pre's own chain (a working note, not in this delivery, section B, class B:
    achain_push with the ra and entry-s0 words the prologue stored at sp0 - 8 and sp0 - 16). *)
 Record cw_pre (c : cwx) : Prop := mkCWPre {
   cp_afn : afn_pre SEGS B CHAIN_WORDS_STK (x_ly c) (x_S c) (x_W c) (x_regs c) (x_mem c) (x_md c) (x_ch c);
@@ -253,7 +254,7 @@ Lemma cw_pre_setpos : forall c f, cw_pre c -> cw_pre (cw_setpos c f).
 Proof. intros c f H. destruct H. constructor; assumption. Qed.
 Lemma cw_post_setpos : forall c f, cw_post (cw_setpos c f) = cw_post c.
 Proof. reflexivity. Qed.
-(* the named per-binary facts the walk takes (a Theorem Labs lane's RULING-STMT.md section 1-2): the read-only range lies in the
+(* the named per-binary facts the walk takes (a Theorem Labs lane's working note, not in this delivery, section 1-2): the read-only range lies in the
    image (CmdRecRo.v relro_img); g_rec / record.spill / g_quitting are image bytes outside the runtime's statics
    and errno (cmd_prog_unowned, CmdRecImg.v); at every state, cmd_ro_ok follows from arodata_okP (CmdRecRo.v
    cmd_ro_ok_of_aro) *)

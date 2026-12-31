@@ -5,7 +5,7 @@
 (* fuzz_state image A, realloc segment S1 (RtS1, 2026-10-29).
    segA: the machine walk from __wrap_realloc 0x5373c to Allocator::Allocate's entry 0x325b8 under free_hyps.
    Port of cgif_rgb_fuzzer lib/YF6t.v (released donor of the realloc prefix; hub checkout theorem-labs/oss-verify-proofs@6b32741d849a,
-   byte-equal to h-state-a5/realloc-thin/donor/), translated by h-state-a5/realloc-thin/s1/translate_rgb_to_fs.py:
+   byte-equal to a working folder), translated by a working file:
    module names mapped to fs's (the map checked on cgif_rgb YF2w / YF2i / YF1y against fs's A/AFh1 / AFgn / AFg3),
    img_* tactics to plain ones, (addr + D_xxx) to fs.asan addresses (the internal file fs-addr-map.tsv; 0x53b7c = return pc
    of 0x53b78 `jal 0xb440` (-> 0x5efb8), disassembled).

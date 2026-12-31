@@ -6,7 +6,7 @@
    The walk's listing is now the #102 whole-program listing PI_prog_A (PAImg_prog.v 505a51ff7d08; the old per-function
    leaves listing PI_hex4 has no A' twin), and hex4_A_palib_core is the same vm_compute proof re-run at the A' tables
    (AD2l eb321db7a357, PAImg_prog 505a51ff7d08). ADDED hex4_holds_A: the bridge lib/A/Prog/S3_Hex4Bridge.v's hex4_holds
-   at the A' instance (B := TfibB, ARx := h-mani-a8's ARcf at CfParams_preset), its three section hypotheses LAWS / TL
+   at the A' instance (B := TfibB, ARx := a Theorem Labs lane's ARcf at CfParams_preset), its three section hypotheses LAWS / TL
    / HW discharged by citing lib/A/PALibA.v 88c72c8175cf (palib_laws_A, palib_A, palib_head_A). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

@@ -12,6 +12,7 @@
    chain (proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v, ACke.v; the chain
    ACh1.v:804-805, ACh2.v:1238-1239, the contract ACh5.v:323-341). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,16 +22,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaJournal CmdPaLib PaLibG PaLibH PaSB PaDenot PaLibF PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YE00 YI00 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
@@ -58,7 +59,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
-(* the walk hypotheses (a Theorem Labs lane's RULING-STMT.md §1) *)
+(* the walk hypotheses (a Theorem Labs lane's working note, not in this delivery, §1) *)
 Hypothesis TL : PALib B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis TLF : PALibF B.
@@ -75,14 +76,14 @@ Hypothesis FFL : frame_flag_lawP SEGS B.
 Hypothesis AMALLOC4 : forall fx0 : YK11.FPState, @amalloc04_rule fx0 rc SK SEGS B MT.
 Hypothesis AFREE4 : forall fx0 : YK11.FPState, @afree04_rule fx0 rc SK SEGS B MT.
 Hypothesis AMEMCPY : forall fx0 : YK11.FPState, @aintrin_realizes fx0 rc SEGS B OCpy (SIGMA CS___asan_memcpy).
-(* the call targets of program functions (RULING-STMT.md §1 SIGP, lib/B/Prog/CmdObj.v) *)
+(* the call targets of program functions (a working note, not in this delivery, §1 SIGP, lib/B/Prog/CmdObj.v) *)
 Hypothesis SIGP : cmd_sig_prog.
-(* the per-binary record (RULING-STMT.md §1 HB, lib/B/YF0m.v) and the program statics' writability (§2 PRW) *)
+(* the per-binary record (a working note, not in this delivery, §1 HB, lib/B/YF0m.v) and the program statics' writability (§2 PRW) *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis PRW : prog_rw SEGS B.
 (* the image facts (CmdRecBase.v cmd_img_facts): a Theorem Labs lane's cmd_addressable_chk (CmdRecBase.v), cmd_ro_ok_of_aro
    (CmdRecRo.v) and cmd_prog_unowned (CmdRecImg.v) take them, applied in send_message_s3.v .. send_message_s5.v; the
-   read-only range facts arodata_ok_journalP asks (RULING-STMT.md §1 RRO, RO, RPG) are its fields cif_relro_img,
+   read-only range facts arodata_ok_journalP asks (a working note, not in this delivery, §1 RRO, RO, RPG) are its fields cif_relro_img,
    cif_ro_below_ofl and cif_prog_not_ro (sm_P0) *)
 Hypothesis IMG : cmd_img_facts SEGS B.
 

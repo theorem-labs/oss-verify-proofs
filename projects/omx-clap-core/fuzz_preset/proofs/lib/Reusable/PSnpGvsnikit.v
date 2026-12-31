@@ -19,7 +19,7 @@
        ss_epi) and returns. *)
 (* Modified by Theorem Labs, 2026-10: the image-free half of
    proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfGvsni.v for the snprintf chain restated over ARx (route (a),
-   c-omx-hpreset 10:51Z): only the items the four roots' closure reaches, AC (:58), SAVED / epi_chunks (:80-82),
+   a Theorem Labs lane 10:51Z): only the items the four roots' closure reaches, AC (:58), SAVED / epi_chunks (:80-82),
    stk_chunks (:97-98), st_ok_head, den_atom, bvu5, ra_xfer, hull_xfer (:101-127), EOK_havoc_lt (:156-157),
    saved_range (:166-167), with `tfibsegs` an implicit Section variable segs. The header's addresses above are
    fm's (the source's comment). 0x868 is a frame offset of __interceptor_vsnprintf, the same at every image of this

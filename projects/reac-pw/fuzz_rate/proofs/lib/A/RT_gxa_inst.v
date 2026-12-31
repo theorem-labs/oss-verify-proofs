@@ -19,7 +19,7 @@
    RT_IImgA_ok.v closes their contracts (fr_pop_arg_contract, fr_pop_arg_x_contract).
 
    The image facts are carried by instance resolution, and the call contracts by name.  Do not
-   close these with `unshelve eapply ...; all: first [<long exact list>]`: measured on port-reply's
+   close these with `unshelve eapply ...; all: first [<long exact list>]`: measured on a Theorem Labs lane's
    b4, that backtracks over the guarded theorem's evars and ran 45 minutes without finishing. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

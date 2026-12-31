@@ -1,5 +1,5 @@
 (* Cut invariants of fuzz_ctrl LLVMFuzzerTestOneInput, asan build of libreac v1.9.0, entry function
-   [0x80edc, 0x82d58) (slot-plan-asan.md section 3). The image-A twin of lib/U/Prog/SlotInv.v: frame_facts (the
+   [0x80edc, 0x82d58) (a working note, not in this delivery, section 3). The image-A twin of lib/U/Prog/SlotInv.v: frame_facts (the
    non-obligation conjuncts of FrameAPI.frame_asan), the ghost values fixed at ENTRY, the frame-and-shadow invariant
    FRA (the 3136-byte side-stack frame, s3 = S(fr), the 392 shadow bytes of FP.4), the per-cut invariants Inv_A<addr>
    of plan section 3, Hcut/Hat/Hat2, and the slot goal. *)
@@ -775,11 +775,11 @@ Definition rnb (g : ghost) (b : nat) : Z := rt_n (g_in g) (Z.of_nat b).
 Definition decl_slot (fr : Z) : Z := fr + 2560.
 
 (* ==== Image-A port of the lib/U/Prog/SlotInv.v bundles (CUR, RT, RB, RS, RF, LK, LI, FC, FT, FV/FB, PORTS, ...)
-   under plan-asan 3.2. Each frame variable moves from ubsan sp+N to fr + <FP.4 "fr +" offset>; each data spill to
+   under a working note, not in this delivery, 3.2. Each frame variable moves from ubsan sp+N to fr + <FP.4 "fr +" offset>; each data spill to
    A + <offset> (s1-relative, A = reg 9), pinned from aslot/asan_entry_fn.s. Registers re-pinned to the asan
    allocation: input cursor s6 (reg 22), left s9 (reg 25); round trip b s7 (reg 23), n_b s2 (reg 18), Phi_r s8
    (reg 24); frame loop j s5 (reg 21), Phi s7 (reg 23), len s2 (reg 18), body ptr s4 (reg 20), kind k s8 (reg 24),
-   blk s9 (reg 25). The ubsan check-false conjuncts M8/OVF/A2/S2/T2 (plan-asan 7) are dropped. Data spills:
+   blk s9 (reg 25). The ubsan check-false conjuncts M8/OVF/A2/S2/T2 (a working note, not in this delivery, 7) are dropped. Data spills:
    fr A+304 (in FRA); first-frag FS have A+104 / a0 A+112 / a1 A+96 / nb A+88 (opens_record 0x82320-0x82338);
    the record cursor left-h A+224 (0x81d00, read at the latch 0x828a4). The frame-loop flag registers is_8819 /
    sum_ok / [len>=50] / TF and the W00 row index are not re-pinned here (heavily reused asan registers; see report). *)

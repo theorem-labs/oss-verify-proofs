@@ -9,7 +9,7 @@
    (RT_gxa_mem_Tbl.v holds the table, the counts and the stack measurement):
    - memcpy: the Bz walk of ___interceptor_memcpy 0x53464 (lib/A/Bz/A/I_memcpy.v imemcpy_spec, over I_memcpyw.v /
      I_memcpyw2.v), with its two Section hypotheses rip_stmt (R_isPoisoned.v rip_proof) and memcpy_stmt (musl
-     memcpy 0x964cc: RT_mem_bz.v mc_proof, from the c-libc walks lib/A/Prog/memcpy.v and memcpy_same.v).
+     memcpy 0x964cc: RT_mem_bz.v mc_proof, from the Theorem Labs lane walks lib/A/Prog/memcpy.v and memcpy_same.v).
      I_amemcpy.v (the walk of __asan_memcpy, the body BELOW the interceptor) is in the tree only because it states
      memcpy_stmt; it is not used for this contract.
    - memset: the Bz walk of ___interceptor_memset 0x53174 (lib/A/Bz/A/I_imemset.v imemset_spec, over I_memsetw.v),

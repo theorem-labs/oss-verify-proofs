@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 156 of its 528 lines of code are new or changed and 149 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on this file's twin now names this unit's lib/A/Prog/WireCcLeafb.v, fuzz_wire.asan-ubsan and the lib/B/Prog modules WireCg and WirePImg, where it named fuzz_uci's lib/A/Prog/UciCcLeafb.v as this unit's, fuzz_uci.asan-ubsan, UciCg and UciPImg; the header's (c) now names the app_mem lemmas, where it named an off_stk arithmetic this file does not have; and its (d) says asan_cells has nineteen rows, where it said seventeen; the comment on this file's twin now also says that its claim is on the two files' code, where it made the claim of the whole files, whose comments differ. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* The image-B twin of this unit's lib/A/Prog/WireCcLeafb.v, for fuzz_wire.asan-ubsan: its code is that file's with the modules it imports changed to the B core's YCbq / YB1v, lib/B's Img0 / AsanCells and the lib/B/Prog modules WireCg / LeafCgKit / AsanKA / WirePImg, the lemmas and their proofs unchanged. *)
 (* WireCcLeafb: the shared leaf-call bridge of the image-B walk of reac-repacer/fuzz_wire, over this unit's segments
    tfibsegs and its record B. A program leaf of this unit is stated in lib/B/Prog/<leaf>_cg.v over the kit
@@ -35,9 +37,9 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WireCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require LeafCgKit AsanKA WirePImg.
 Import ListNotations.
 Open Scope Z_scope.
-Module LMem := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Mem.
-Module LFrame := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.Frame.
-Module LExecF := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib.ExecF.
+Module LMem := OSSVerify.Common.Lib.Mem.
+Module LFrame := OSSVerify.Common.Lib.Frame.
+Module LExecF := OSSVerify.Common.Lib.ExecF.
 Module AImg0 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Img0.
 Module WCells := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.AsanCells.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.LeafCgKit.
@@ -557,7 +559,7 @@ End Blocks.
 (* ------------------------------------------------------------------ *)
 
 Section Journal. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-Context {SK : OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI16.sink_head}.
+Context {SK : OSSVerify.Common.Reusable.YI16.sink_head}.
 Variable B : asyms.
 Hypothesis LAWS : AR_laws segs B.
 (* The leaf kit's call pre and leaf post (LeafCgKit.v:75, :88), at this unit's allocator model, as

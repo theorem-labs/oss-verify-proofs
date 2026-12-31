@@ -254,7 +254,7 @@ End c.
    counts.  MT_rk counts the allocator calls of a meter cost (a malloc 1, a free 1, a realloc mo_malloc + mo_free = 2):
    X_rk args := Z.to_nat (X_cost MT_rk args) is the room budget a spec's pre asks (the instance ignores it).  A spec's
    peak pk P is the max over all prefixes of its run of the running net count of live P-requests it added, realloc's
-   transient included (a Theorem Labs lane's check, FROM-C-ASAN.md 00:2xZ); tr_peakP is that peak over a plain request trace. *)
+   transient included (a Theorem Labs lane's check, a working note, not in this delivery, 00:2xZ); tr_peakP is that peak over a plain request trace. *)
 Definition MT_rk : ameter_ops :=
   {| mo_ok := fun _ _ => True; mo_le := fun _ _ _ => True; mo_malloc := fun _ => 1; mo_free := 1 |}.
 (* zb and tr_peakP are ReplyCnt.v's (the room kit's text word for word, ReplyCnt.tr_peakP_w) *)

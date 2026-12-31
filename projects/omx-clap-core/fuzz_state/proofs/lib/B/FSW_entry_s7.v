@@ -20,7 +20,7 @@
    Ported from: a working branch lib/A/FSW_entry_s7.v (fuzz_state's own A walk, from
    a working branch, itself from donor cgif_file_fuzzer lib/A/ACf5.v:73-84 and A/ACfk.v:220-245), with
    the CTX premise of check_round_trip_spec dropped (post-drop shape) and the image-B form of cgif_file_fuzzer
-   lib/YCfj.v + lib/YCfi.v (origin/ossv/recipes).
+   lib/YCfj.v + lib/YCfi.v (a working branch).
    Named Section hypotheses, owner RELOC-B: none (the Section takes only the statement's own facts: fs_img_facts and the
    two callee specs of FsEntryFns). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

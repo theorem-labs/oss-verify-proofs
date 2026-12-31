@@ -8,7 +8,7 @@
    image-B values are lib/B/ReplyTFIBBParts.v's: the read-only range 0x9d9f0 .. 0x9ec48 (.data.rel.ro start .. .got
    end), the three fprintf format addresses 0x1d745 / 0x1d75a / 0x15886, AsanUbsan.M.init_pc. Section hypotheses as
    A's (NP and its three laws, the meter MT with MT_PRE, the run count NS with NS_MO / XN_BND / nsec_malloc_cf /
-   nsec_free_cf / NS_START (a Theorem Labs lane, KF-COUNT #7), TLLVMF, AMALLOC / AFREE) except HCOVD:
+   nsec_free_cf / NS_START (a Theorem Labs lane, a Theorem Labs lane #7), TLLVMF, AMALLOC / AFREE) except HCOVD:
    the covered range is discharged in lib/B/YD1pcf.v by a Theorem Labs lane's YStkCov.tfib_handoff_stk_up_cov; A's _triv
    corollary is not here (B has none); A's commentary follows. *)
 (* The cf driver's top for plugin-hostd/fuzz_reply.asan-ubsan: TFIB_B_T (lib/A/ReplyTFIB.v) from fuzz_reply's cf program
@@ -74,7 +74,7 @@ Hypothesis NPT : iface_room_np_tail NP.
    lib/A/ReplyMeter.v), with the meter's room at each call (B/YD1mcf.v MT_PRE) *)
 Variable MT : ameter_ops.
 Variables XM_LIB XN_LIB : Z -> Z.
-(* the run count (at MT_sec: a Theorem Labs lane's nsec_cf), its run bound and its per-call step bound (B/YD1mcf.v; KF-COUNT #7) *)
+(* the run count (at MT_sec: a Theorem Labs lane's nsec_cf), its run bound and its per-call step bound (B/YD1mcf.v; a Theorem Labs lane #7) *)
 Variables (NS : astate -> Z) (NRUN XNMAX : Z).
 Hypothesis MT_PRE : forall S n, Wf_cf (as_universe TfibB) S -> qtight S -> blocks_bytes S <= DRV_LIVE -> NP S -> NS S + XNMAX <= NRUN ->
   0 <= n < 2 ^ 26 -> mo_ok MT S (XM_LIB n).

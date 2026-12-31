@@ -29,7 +29,7 @@ The index lines are the same and at recipes.
   kept in `inventory/v9cbc3553c09e/` (outputs, its own `tools/` and `DIFFS.md`); its outputs are byte-identical to
   the version of record's.
 - **Program code:** the DWARF subprograms of every CU that is not under /llvm-project and not musl. This is bsurvey.py's
-  root rule (B-DONORS.md, "Method"). It gives 15 functions for uci, 21 for egress and 30 for wire.
+  root rule (a working note, not in this delivery, "Method"). It gives 15 functions for uci, 21 for egress and 30 for wire.
 - **Direct call:** a jal (any rd, so tail calls count) or auipc+jalr whose target `targets()` resolves (a `.got` cell is
   dereferenced) to the start of a function outside the caller. This is bsurvey.py's `callees()` rule.
 - **Trampolines:** a directly called trampoline (`__interceptor_trampoline_X`, one `j`) marks its jump target
@@ -92,7 +92,7 @@ The index lines are the same and at recipes.
 The interceptors reached through those trampolines are `___interceptor_{_exit, fflush, fprintf, free, fwrite, malloc,
 memcpy, read, vprintf}` in all three units, plus `memchr` in uci and `bcmp` in egress and wire.
 
-**Cross-check with B-DONORS.md's "Direct callees" tables:**
+**Cross-check with a working note's "Direct callees" tables, not in this delivery:**
 
 | | uci | egress | wire |
 |---|---|---|---|

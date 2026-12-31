@@ -108,7 +108,7 @@ Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the R twins of DRB_klt_x and dr_feeds_x at a world relation R that
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the R twins of DRB_klt_x and dr_feeds_x at a world relation R that
    contains wle, over W_drain_cx_x.v's R carriers (DRB_xR, DE_xR, dPOST_xR, dr_feeds_stmt_xR). The strict lemmas
    below are these twins at R := wle. ---- *)
 Section wR.

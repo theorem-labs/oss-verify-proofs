@@ -79,8 +79,8 @@ Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.AGif1m.
 Section k. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 1. The refill contract for any U with the raw frame: lib/B/FSupoisonAllocR.v:379-388 with RAW-TEXT.md's        *)
-(*    refill conjunct last inside `exists regs' mem' md'`.                                                           *)
+(* 1. The refill contract for any U with the raw frame: lib/B/FSupoisonAllocR.v:379-388 with a working note's        *)
+(*    refill conjunct, not in this delivery, last inside `exists regs' mem' md'`.                                    *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section rf.
 Variable B : asyms.
@@ -237,7 +237,7 @@ Theorem fs_refill_U_ok : fs_refill_U_stmt.
 Proof. exact fs_refill_U. Qed.
 
 (* CLOSED (a Theorem Labs lane's in-place refill-leaf fix, a working branch, taken by path:
-   lib/B FSupoisonAllocR / Rf / Rt / Mm): FSupoisonAllocR.refill_leafU now carries RAW-TEXT.md's raw conjunct last, so
+   lib/B FSupoisonAllocR / Rf / Rt / Mm): FSupoisonAllocR.refill_leafU now carries a working note's raw conjunct, not in this delivery, last, so
    FSupoisonAllocR.tfib_refill_specU B IS tfib_refill_specURaw B by conversion, and a Theorem Labs lane's re-proved
    FSupoisonAllocRt.tfib_refill_okU discharges the premise. The image-B twin of a Theorem Labs lane's lib/A fs_refill_U_closed. *)
 Theorem fs_refill_U_closed : forall B, TfibSyms B -> forall Up,

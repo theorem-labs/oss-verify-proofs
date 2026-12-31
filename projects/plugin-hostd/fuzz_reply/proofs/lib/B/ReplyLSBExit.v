@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Copyright 2026 Theorem Labs *)
-(* Image B's exit-end LS row (row G-BLS-exit of FREE-PIECES.md (sha256 0f44f6fd1403; internal record); B-TOPX-OWNERS.md (sha256 705727227472; internal record) row 48 LS_exit_end;
+(* Image B's exit-end LS row (row G-BLS-exit of a working note, not in this delivery (sha256 0f44f6fd1403; internal record); a working note, not in this delivery (sha256 705727227472; internal record) row 48 LS_exit_end;
    the B top lib/B/W_LLVMFuzzerTestOneInput_top_x.v; k3's lib/B/ReplyBTop.v:90).
    proves no function (kind: invariant lemma).
 
@@ -119,7 +119,7 @@ Proof.
   pose proof (LSx_OUT cx t m ly3 S3 HLS) as HOU.
   pose proof (LSx_ENT cx t m ly3 S3 HLS) as HEN.
   pose proof (Z.le_refl ReplyLSBo.OUT_MAX4) as HOM.
-  (* decbox's KF-COUNT: LS_exit_end3e concludes the first two conjuncts only; the meter conjunct is
+  (* decbox's Theorem Labs lane: LS_exit_end3e concludes the first two conjuncts only; the meter conjunct is
      `exact I` at MT := ameter_triv *)
   assert (R : ReplyB3LS3e.fr_live_post3_e ReplyLSBo.OUT_MAX4 (c_S cx) (stack_free_state 1 fpos S') k' /\
               ReplyB3LS3e.fr_surv_e TfibB (c_ly cx) (c_S cx) (c_W cx) (c_mem cx) ly' (stack_free_state 1 fpos S')

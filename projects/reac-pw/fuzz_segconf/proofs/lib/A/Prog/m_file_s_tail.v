@@ -8,7 +8,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): the segments S_MF_TAIL (13 instructions from the cut TAIL
    0x86cf8) and S_MF_KDONE (10 instructions from the cut KDONE 0x86cd0) of its walk (the G2 walk owner's
-   guide/MF-CUTS-A.md sections 2 and 4). The TAIL / EXIT segment lane of the G2 walk owner's G2. Neither segment calls anything.
+   working note, not in this delivery, sections 2 and 4). The TAIL / EXIT segment lane of the G2 walk owner's G2. Neither segment calls anything.
 
    S_MF_TAIL (`mf_tail_at`, `s_mf_tail`): 0x86cf8-0x86d04 the instrumented check of *p, p = a7 (a load of the
    shadow byte at (p >> 3) + s2 and a compare; the error path 0x86d18-0x86d20, 0x86fd4-0x86fd8, a call of

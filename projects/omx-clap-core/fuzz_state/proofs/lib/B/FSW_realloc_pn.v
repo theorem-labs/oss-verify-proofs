@@ -6,8 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fs ASan+UBSan (image B: fs.asan-ubsan), group ALLOC, a Theorem Labs lane: fuzz_realloc's p <> 0 arms (B 0x82bc4,
    alloc.c:75-94) and their segment interface, the B twin of lib/A/FSW_realloc_pn.v (same lemma names).
-   proves function fuzz_realloc (B 0x82bc4) (reuse search: proof-index on main / ossv/recipes
-   / ossv/candidates / release/pau-projects-recipes, by address on those four refs, and on named
+   proves function fuzz_realloc (B 0x82bc4) (reuse search: proof-index on main / working branches,
+   by address on those four refs, and on named
    lane branches / `proof-index fuzz_realloc`, `git grep -i -e <addr>`, `git grep -E '^(Theorem|Lemma)
    .*fuzz_realloc_spec'`; B 0x82bc4: 0 hits, CONFIRM).
 

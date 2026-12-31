@@ -3,7 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/EnqGbase.v (B2's final arms, taken by path at F1; file sha256 21597ef008ab) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/EnqGbase.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs lane walk lanes; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs lane walk lanes; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the room / hit / miss
    arms as called from QuarantineChunk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x360ec).
    Reuse search: `proof-index Enqueue QuarantineBatch QuarantineCache Put` 2026-10-29T23:07:48Z, exit 3,
@@ -19,7 +20,7 @@
    - the image side: the segment list [segs], Enqueue's entry [A_ENQ], and, per arm, the walk's post [ARET*] and
      the walk's window [WIN*].
    So this file and the three arms name NO image and NO model.  An instance proves each field once: cgif_file's is
-   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (CfF1's YGcfInstEnq.v), and a
+   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (a Theorem Labs lane's YGcfInstEnq.v), and a
    unit that relocates the walk gives its own [ARET*] / [WIN*] without touching the arms.
 
    What stays here, and is therefore proved ONCE for every instance and every image:
@@ -57,7 +58,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 YA0i YA0n YA0o YA0p YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG03 YG0f YG0v YG0n YG0d YG0s YG0q YG0l YG0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfp.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLenq.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLenq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 Import ListNotations.
@@ -84,7 +85,7 @@ Variable B : asyms.
 
 (* ---- The model. ---- *)
 (* [EPRE] is opaque: the cf instance's premise drops cgif's budget, [refill_reg] and the [rroom] half of
-   [qloosem] (CfF1, 2026-10-29 23:5xZ), and no arm below reads them. *)
+   [qloosem] (a Theorem Labs lane, 2026-10-29 23:5xZ), and no arm below reads them. *)
 Variable ARX : Z -> alayout -> astate -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable AOX : alayout -> astate -> Z -> Prop.
 Variable EPRE : Z -> alayout -> astate -> world segs -> bvmap 5 word -> (word -> option byte) -> Model -> chunk -> Prop.

@@ -2,23 +2,23 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths, addresses and numbers changed; 51 of its 103 lines of code are new or changed and 15 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* Contract of fuzz_lock's LLVMFuzzerTestOneInput (fuzz_lock.c:181-207) in fuzz_lock.ubsan, 0x12bbc, in the form of
    libreac/fuzz_decode's lib/U/Prog/LLVMFuzzerTestOneInput_c.v, for a function that returns 0 or -1: the return
    register holds lock_ret pl (lib_post_r, lib_contract_gr of U/Prog/FrameRet.v). lock_bad and lock_ret are the
-   text of lib/Prog/LLVMFuzzerTestOneInput_c.v, stated over U/Spec/LockSpec's bz and is_sep (the UBSan files
-   import only lib/U files). The frame is 64 bytes (addi sp, sp, -0x40 at 0x12bbc); the deepest callee is
+   text of lib/Prog/LLVMFuzzerTestOneInput_c.v. The frame is 64 bytes (addi sp, sp, -0x40 at 0x12bbc); the deepest callee is
    check_lookup (CL_STACK). Image facts: malloc 0x14178, free 0x14038, the stack guard's GOT slot 0x1caf8 and
    __stack_chk_guard 0x4e0e0, the RELRO ranges of U/FrameAPI.v frame_RELRO (all as U/FrameAPI.v frame_ubsan
    binds them). Written by Theorem Labs. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Spec Require Import LockSpec.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Spec Require Import LockSpec.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import check_no_overread_c check_lookup_c FrameRet.
 Import ListNotations.
 Local Open Scope Z_scope.

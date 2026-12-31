@@ -1,5 +1,7 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the run's CONFIG_RSEQ flag is threaded through the start node statements and the plan check, the start-up invariant, its hidden ranges and the initial plan state take the kernel build and the exec file name, the initial valuation takes the GID, the start-up theorem takes the launch's mmap-base and launch facts, and the environment and program-name scans read the stack through the stack's view of the input. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -696,7 +698,7 @@ Section MEMISZERO.
     enough (G : exists regs',
       msteps segs (mkst r0 (at_ base 48) (mem1 ret) rom) (mkst regs' ret (mem1 ret) rom)
       /\ regs_agree CL regs regs' /\ getr regs' 10 = Z_to_bv 64 1 /\ getr regs' 2 = sp /\ getr regs' 1 = ret).
-    { (first [ dex1 G as r'; dand5 G as RUN AG P10 P2 P1 | dand6 G as r' RUN AG P10 P2 P1 | destruct G as (r' & RUN & AG & P10 & P2 & P1) ]). exists r'. split; [exact RUN|]. split; [|OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption].
+    { (first [ dex1 G as r'; dand5 G as RUN AG P10 P2 P1 | dand6 G as r' RUN AG P10 P2 P1 | destruct G as (r' & RUN & AG & P10 & P2 & P1) ]). exists r'. split; [exact RUN|]. split; [|OSSVerify.Common.Lib.AndN.rsplit; assumption].
       apply (regs_agree_strengthen memisz_clob memisz_clob'); [exact AG|].
       intros r Hr Hnr. unfold memisz_clob', memisz_clob in *. cbn [In] in Hr.
       destruct Hr as [<-|[<-|Hr]]; [rewrite P1, H1; reflexivity | rewrite P2, H2; reflexivity |].
@@ -3460,7 +3462,7 @@ Section AL.
           renm. stepn F_a1f54 D_a1f54.
           renm. stepb_tk F_a1f58 D_a1f58 ltac:(cond).         (* [comment removed for export] *)
           stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [gres; exact H1 | gres; exact H11 | gres; exact H13 | solve_keeps].
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; [gres; exact H1 | gres; exact H11 | gres; exact H13 | solve_keeps].
       + cbv beta. (intros r1; (first [ intro dR_11; dand4 dR_11 as R1 R11 R13 K1 | intros (R1 & R11 & R13 & K1) ])).
         (first [ pose proof ((b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_1; dex1 dR_1 as r2; destruct dR_1 as [RUN K2] | pose proof ((b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_1; dand3 dR_1 as r2 RUN K2 | destruct (b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia)) as (r2 & RUN & K2) ]).
         exists r2. split; [exact RUN | eapply keeps_trans; eassumption].
@@ -3496,7 +3498,7 @@ Section AL.
           renm. stepn F_a1f7c D_a1f7c.
           renm. stepb_ft F_a1f80 D_a1f80 ltac:(cond).         (* [comment removed for export] *)
           stn_done. mk_eq. stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [gres; exact H1 | gres; rwH; rewrite ?at_addi; reflexivity
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; [gres; exact H1 | gres; rwH; rewrite ?at_addi; reflexivity
                                  | gres; rwH; rewrite ?at_addi; reflexivity | solve_keeps].
       + cbv beta. (intros r1; (first [ intro dR_12; dand4 dR_12 as R1 R11 R13 K1 | intros (R1 & R11 & R13 & K1) ])).
         (first [ pose proof ((b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_2; dex1 dR_2 as r2; destruct dR_2 as [RUN K2] | pose proof ((b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_2; dand3 dR_2 as r2 RUN K2 | destruct (b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia)) as (r2 & RUN & K2) ]).
@@ -3522,7 +3524,7 @@ Section AL.
       + renm. stepn F_a1d08 D_a1d08.                          (* [comment removed for export] *)
         renm. stepb_tk F_a1d0c D_a1d0c ltac:(cond).           (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
     - stn_eexists. split.
       + renm. stepn F_a1d08 D_a1d08.
         renm. stepb_ft F_a1d0c D_a1d0c ltac:(cond).           (* [comment removed for export] *)
@@ -3532,7 +3534,7 @@ Section AL.
         renm. stepn F_a1d1c D_a1d1c.                          (* [comment removed for export] *)
         renm. stepn F_a1d20 D_a1d20.                          (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
   Qed.
 
   (* [comment removed for export] *)
@@ -3553,7 +3555,7 @@ Section AL.
       + renm. stepn F_a1ce8 D_a1ce8.                          (* [comment removed for export] *)
         renm. stepb_tk F_a1cec D_a1cec ltac:(cond).           (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
     - stn_eexists. split.
       + renm. stepn F_a1ce8 D_a1ce8.
         renm. stepb_ft F_a1cec D_a1cec ltac:(cond).
@@ -3564,7 +3566,7 @@ Section AL.
         renm. stepn F_a1d00 D_a1d00.                          (* [comment removed for export] *)
         renm. stepn F_a1d04 D_a1d04.                          (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
   Qed.
 
   (* [comment removed for export] *)
@@ -3597,7 +3599,7 @@ Section AL.
         renm. stepn F_a1ce0 D_a1ce0.                          (* [comment removed for export] *)
         renm. stepb_ft F_a1ce4 D_a1ce4 ltac:(unfold v_addi; cond).   (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
         * stn_open. unfold v_addi. unorm. f_equal. lia.
         * solve_keeps.
     - eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1cb8 : word) (MK (k + 16)) rom)
@@ -3617,7 +3619,7 @@ Section AL.
           renm. stepn F_a1ce0 D_a1ce0.
           renm. stepb_tk F_a1ce4 D_a1ce4 ltac:(unfold v_addi; cond).   (* [comment removed for export] *)
           stn_done. mk_eq. stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
           -- stn_open. unfold v_addi. unorm. f_equal. lia.
           -- solve_keeps.
       + cbv beta. (intros r1; (first [ intro dR_13; dand6 dR_13 as R1 R11 R13 R12 R14 K1 | intros (R1 & R11 & R13 & R12 & R14 & K1) ])).
@@ -3625,7 +3627,7 @@ Section AL.
         exists r2. split.
         * stn_open. replace (k + 16 * (Z.of_nat (S q) + 1))%Z with (k + 16 + 16 * (Z.of_nat q + 1))%Z by lia. exact RUN.
         * stn_open. replace (k + 16 * (Z.of_nat (S q) + 1))%Z with (k + 16 + 16 * (Z.of_nat q + 1))%Z by lia.
-          decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
+          decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
   Qed.
 
   Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
@@ -3651,7 +3653,7 @@ Section AL.
         stn_open. replace (n - (n - k) mod 16)%Z with k by (rewrite Z.mod_small; lia).
         stn_done. apply mst_refl.
       + stn_open. rewrite (Z.mod_small (n - k) 16) by lia. stn_open. replace (n - (n - k))%Z with k by lia.
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
+        OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
     - set (q := Z.to_nat ((n - k) / 16 - 1)).
       assert (Hq : (16 * (Z.of_nat q + 1) <= n - k < 16 * (Z.of_nat q + 1) + 16)%Z).
       { subst q. stn_open. rewrite Z2Nat.id by (apply Z.le_0_sub, Z.div_le_lower_bound; lia).
@@ -3667,11 +3669,11 @@ Section AL.
           renm. stepb_ft F_a1cb0 D_a1cb0 ltac:(cond).         (* [comment removed for export] *)
           renm. stepn F_a1cb4 D_a1cb4.                        (* [comment removed for export] *)
           stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
       + cbv beta. (intros r1; (first [ intro dR_14; dand6 dR_14 as R1 R11 R13 R12 R14 K1 | intros (R1 & R11 & R13 & R12 & R14 & K1) ])).
         (first [ pose proof ((al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq)) as dR_4; dex1 dR_4 as r2; destruct dR_4 as [RUN P] | pose proof ((al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq)) as dR_4; dand3 dR_4 as r2 RUN P | destruct (al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq) as (r2 & RUN & P) ]).
         exists r2. stn_open. rewrite <- Hk'. stn_open. replace ((n - k) mod 16)%Z with (n - (k + 16 * (Z.of_nat q + 1)))%Z by lia.
-        decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
+        decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
   Qed.
 
   (* [comment removed for export] *)
@@ -3879,7 +3881,7 @@ Section MIS.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac sbp := apply sb_val_plain.
 
   (* [comment removed for export] *)
@@ -4348,7 +4350,7 @@ Section C1.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m24 := eapply (merge_s24 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -4527,7 +4529,7 @@ Section C1.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -4733,7 +4735,7 @@ Section C2.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m16 := eapply (merge_s16 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -4914,7 +4916,7 @@ Section C2.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -5120,7 +5122,7 @@ Section C3.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m8 := eapply (merge_s8 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -5294,7 +5296,7 @@ Section C3.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -5448,7 +5450,7 @@ Section ALL.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   (* [comment removed for export] *)
   Ltac conda := rwH; unfold at_; cond.
 
@@ -5474,17 +5476,17 @@ Section ALL.
     eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1ce8 : word) (MK (n - m)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m) /\ getr r 13 = at_ dst (n - m) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk)) as dR_2; dex1 dR_2 as r; destruct dR_2 as [R P] | pose proof ((al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk)) as dR_2; dand3 dR_2 as r R P | destruct (al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk) as (r & R & P) ]). exists r.
-      subst m. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. }
+      subst m. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. }
     cbv beta. (intros r2; (first [ intro dR_21; dand5 dR_21 as S1 S11 S13 S12 K2 | intros (S1 & S11 & S13 & S12 & K2) ])).
     eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1d08 : word) (MK (n - m + Z.land m 8)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m + Z.land m 8) /\ getr r 13 = at_ dst (n - m + Z.land m 8) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_3; dex1 dR_3 as r; destruct dR_3 as [R P] | pose proof ((al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_3; dand3 dR_3 as r R P | destruct (al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia)) as (r & R & P) ]).
-      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
+      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
     cbv beta. (intros r3; (first [ intro dR_22; dand5 dR_22 as T1 T11 T13 T12 K3 | intros (T1 & T11 & T13 & T12 & K3) ])).
     eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1f4c : word) (MK (n - m + Z.land m 8 + Z.land m 4)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m + Z.land m 8 + Z.land m 4) /\ getr r 13 = at_ dst (n - m + Z.land m 8 + Z.land m 4) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_4; dex1 dR_4 as r; destruct dR_4 as [R P] | pose proof ((al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_4; dand3 dR_4 as r R P | destruct (al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia)) as (r & R & P) ]).
-      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
+      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
     cbv beta. (intros r4; (first [ intro dR_23; dand5 dR_23 as U1 U11 U13 U12 K4 | intros (U1 & U11 & U13 & U12 & K4) ])).
     (first [ pose proof ((t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia))) as dR_5; dex1 dR_5 as r; destruct dR_5 as [R P] | pose proof ((t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia))) as dR_5; dand3 dR_5 as r R P | destruct (t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia)) as (r & R & P) ]).
     exists r. split; [exact R | eapply keeps_trans; eassumption].
@@ -6374,11 +6376,11 @@ Section ISTRNCPY.
                  (fun r => getr r 10 = dst /\ getr r 11 = src /\ getr r 12 = Z_to_bv 64 4095
                            /\ getr r 13 = Z_to_bv 64 jj1 /\ regs_agree CL regs0 r));
         [ destruct (copy_iter rr jj A B C D ltac:(lia)) as (r' & RUN & B10 & B11 & B12 & B13 & K');
-          exists r'; split; [exact RUN | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; eapply regs_agree_trans; [exact K | exact K']]
+          exists r'; split; [exact RUN | OSSVerify.Common.Lib.AndN.rsplit; try assumption; eapply regs_agree_trans; [exact K | exact K']]
         | cbv beta; clear rr K A B C D; intros rr (A & B & C & D & K) ]
       end.
     do 8 cp_iter.
-    exists rr. split; [apply mst_refl | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption].
+    exists rr. split; [apply mst_refl | OSSVerify.Common.Lib.AndN.rsplit; assumption].
   Qed.
 
   Theorem istrncpy_run : forall regs (ret : word),
@@ -6407,7 +6409,7 @@ Section ISTRNCPY.
     eapply (runs_trans segs _ (fun r => mkst r (at_ base 8) (MK 8) rom)
              (fun r => getr r 10 = dst /\ getr r 11 = src /\ getr r 12 = Z_to_bv 64 4095
                        /\ getr r 13 = Z_to_bv 64 8 /\ regs_agree CL regs r)).
-    { exists r8. split; [exact RUN8 | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption]. }
+    { exists r8. split; [exact RUN8 | OSSVerify.Common.Lib.AndN.rsplit; assumption]. }
     cbv beta. clear r8 RUN8 L10 L11 L12 L13 K8. intros r8 (L10 & L11 & L12 & L13 & K8).
     (* [comment removed for export] *)
     eapply (runs_trans segs _ (fun r => mkst r (at_ base 68) (MZ 0) rom)

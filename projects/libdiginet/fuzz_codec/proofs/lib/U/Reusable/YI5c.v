@@ -3,14 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YI5c.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: sets sk_file := None, since this unit's harness opens no FILE sink; of the eight FILE-sink fields taken from cgif that this replaces, five named no object of this image (__stdio_read, and four strings whose addresses fall inside other strings). *)
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI06 and 3 other modules in place of removed files with the same code; Reusable.YM05 and 4 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN03.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI16 YI06 YI14 YI5b.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YI16 YI06 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI5b.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 #[global] Instance src0_sink : sink_syms := {|

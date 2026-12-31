@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1132 of its 1198 lines of code are new or changed and 712 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* On the Step-1 contract texts (the re-hiding move; the wle' contract, the internal file WLE-CONTRACT.md):
+(* On the Step-1 contract texts (the re-hiding move; the wle' contract, the internal working note, not in this delivery):
    every journal of this file is at RZW := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xR / ajournal_xwR) and every
    stretch statement concludes YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf (crt102_tail, ct_J_call, ct_at_Z, ct_at_F).
    pj_free's text asks `v <> 0 -> hull_budget S []` at its call: ct_J_call takes `hull_budget Sc []` and crt102_tail
@@ -42,7 +42,7 @@
      DESIGN.md (sha256 d05697dd088c; internal record) (cuts J, Z, Q; Z at +0x348 per Crt102Img).
    - engine: the whole set of the base (YCbqG / YCbqGcall / YCbqGcallW / YGcallSx / YC80x /
      YC1fPx / YGcallMxmn b47cf7942c3d / YSRrMemnorm).
-   - rule 24: no walk of check_round_trip exists on the #102 pins outside this one - the cold/* sweep of record on
+   - rule 24: no walk of check_round_trip exists on the #102 pins outside this one - the working-branch sweep of record on
      census-1 with a positive control (RULE24.md (sha256 96ef6f3404f0; internal record): 14976 cold refs + 4 released, CONTROL OK, LAST
      LINE COMPLETE, 2026-10-29 16:07-17:06Z), beside the index lookup (an internal record of that lookup).
      The old-pin ASan walks it found (ACrt* / BCrt*, entry 0x82550) do not relocate: check_round_trip is
@@ -346,7 +346,7 @@ Qed.
 Section f.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
-(* the re-hiding move (the wle' contract, the internal file WLE-CONTRACT.md): the journals sit at the world relation
+(* the re-hiding move (the wle' contract, the internal working note, not in this delivery): the journals sit at the world relation
    RZW := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xR / ajournal_xwR), the relation of QF's journal *)
 #[local] Notation RZW := (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf).
 #[local] Notation AJ := (ajournal_xR (SK := SK) SEGS B PST ARx RZW).

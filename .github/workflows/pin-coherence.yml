@@ -31,9 +31,8 @@ run-name: ${{ inputs.request_id && format('{0} · {1}', github.workflow, inputs.
 # `bypass_actors` on `main-history` merge without this check passing. The job still runs on a
 # merge group and still names what moved.
 #
-# GitHub runs the pull request's own copy of THIS file, so a pull request that edits this file
-# controls its own runs. Public main requires a code owner's approval of each change to
-# `.github/`, this file among them.
+# GitHub runs the pull request's own copy of this workflow, so a pull request that edits it
+# controls its own runs. This workflow is not an owned path in public main's CODEOWNERS.
 on:
   pull_request:
     types: [opened, synchronize, reopened]

@@ -7,8 +7,8 @@
 (* fs ASan, group ALLOC, image B (fs.asan-ubsan): the walk of fuzz_malloc (A_fuzz_malloc = 0x82a58, alloc.c:61-66),
    proving fuzz_malloc_spec of lib/B/FSH_Fn_alloc.v (statement a working branch, no CTX).
 
-   proves function fuzz_malloc (B 0x82a58) (reuse search: proof-index on main / ossv/recipes /
-   ossv/candidates / release/pau-projects-recipes + lemma index over 11131 working branches + live
+   proves function fuzz_malloc (B 0x82a58) (reuse search: proof-index on main / working branches
+   + lemma index over 11131 working branches + live
    working heads; a Theorem Labs lane, brief-B-walks.md). Result: the released fuzz_malloc proofs are plain / ubsan / cut-free
    only (lib/Prog, lib/U/Prog), no ASan B proof; written new, porting ALLOC's A proof (lib/A/FSW_fuzz_malloc.v,
    a working branch) to B's shape.

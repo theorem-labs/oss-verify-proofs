@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-10: the IMAGE B (asan-ubsan) walk of fuzz_reply's gesture_model at 0x86048, lane
    W4: the entry and the composition, in the form of lib/A/W_gesture_model.v (A's proved composition, 0x85b9c) and the
    cgif walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites) and lib/A/ACbk.v (entry and return). *)
-(* Modified by Theorem Labs, 2026-10: the meter at the KF-COUNT kit's gm_cost H ln (the trace's charge), A's re-fit of
+(* Modified by Theorem Labs, 2026-10: the meter at the Theorem Labs lane kit's gm_cost H ln (the trace's charge), A's re-fit of
    lib/A/W_gesture_model.v at B's names: GMSCAN_X's meter and room texts take the line; the three early returns name no
    gesture and are charged 0 (gmm_cost_none). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
@@ -896,7 +896,7 @@ HGROW HCAP32 HROOM MOK kr HRM HCNT HFK HSP).
 -- lia.
 -- intros t Ht. exfalso. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R; the image-B twin of lib/A/W_gesture_model.v's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R; the image-B twin of lib/A/W_gesture_model.v's
    Section wR.  ajournal_gx_x -> ajournal_gx_xR R, SRr SEGS -> SRrG SEGS R, the kit's journal lemmas -> their _xR twins,
    the runs and the branch -> their SRrG forms (W_journal_x.v paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR),
    the returns -> the strict step lifted by SRr_SRrG (WLE_R), bcmp's call -> W_sites_x.v aj_bcmp_gx_at_xR (the

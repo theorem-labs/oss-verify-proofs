@@ -1,5 +1,5 @@
 (* fuzz_preset, image A' (the #102 asan image, pinned 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the walk
-   of check_reject_clean (Wcrc102.v) at the seam's instance with its callee fuzz_alloc_live DISCHARGED (h-pre-b1's
+   of check_reject_clean (Wcrc102.v) at the seam's instance with its callee fuzz_alloc_live DISCHARGED (a Theorem Labs lane's
    request through the lead, 19:06Z). rule 24: proves function check_reject_clean (ported; no #102 copy exists).
    check_reject_clean_holds_A102_inst_live is Crc102InstA.v's check_reject_clean_holds_A102_inst (B := AD2l.TfibB,
    ARx := c102_ARx = a Theorem Labs lane's ec_ARx body at CfParams_preset, PI := prh_img_A, PA := PI_prog_A) with:
@@ -12,7 +12,7 @@
    - SK fixed at a Theorem Labs lane's preset_sink_head (lib/A/PresetCfnA.v of the #102 interface, which builds on the #102 integration line since its:
      prh_ledger at thirteen arguments).
    The one premise left is BCMP: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:265 abcmp_realizes_xm) at
-   the listing's __wrap_bcmp; owner: the bcmp realizer's lane, c-libc-stdio (its po_memcmp_cf row with the nested bcmp
+   the listing's __wrap_bcmp; owner: the bcmp realizer's lane, a Theorem Labs lane (its po_memcmp_cf row with the nested bcmp
    row, Reusable/YGcallCmp.v:3-6). No numeral. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

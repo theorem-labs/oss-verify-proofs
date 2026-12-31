@@ -6,7 +6,7 @@
    proofs/omx-clap-core/fuzz_preset/lib/Reusable/SecGrantP.v, sha256 62a2d26424576df10a0488466d5c543229b936315bc2a0c603266b2f79f44ff8.
    DO NOT EDIT in this tree: change it on that branch and carry it again. The only change
    made here is the module prefix OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/SecGrantP.v (cold/c-asan-realloc-primary), with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/SecGrantP.v (a working branch), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair and its reserved region; the reserved-region ledger). *)
 (* Omitted for preset: the YFia import, sec_grant_exists_AR_regression_stmt with its Check, and sec_grant_exists_AR_regression (cgif lines 132-137, 348-359). They state cgif's image (tfibsegs, through YF0x, top 0x5fb000), which is false for preset's image (segment 003 ends at 0x600000). *)
 (* The LPS placement lemma of a secondary mmap, with the object bound and the live-count limit as parameters.

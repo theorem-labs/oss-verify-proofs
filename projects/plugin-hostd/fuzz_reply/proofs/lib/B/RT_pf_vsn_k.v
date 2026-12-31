@@ -23,7 +23,7 @@
      2. instances cross only with RT_pf_kit.v's explicit lemmas (ssp_cells_of_vsn, args_ok_cross, cj_bz_evt_segs);
      3. the destination's separation disjunctions stay hidden from lia behind `hid`;
      4. the post's return pc is CJ's ret_pc (lib/CJ/Lib/MState.v), the one the twin's post names. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -49,7 +49,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_IImgA.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_stmt.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_kit.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxak_eq.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.RT_gxak_eq.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_stmt_k.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Spec.Prelim.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib.Frame.
@@ -74,7 +74,7 @@ Module PS := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_stmt.
 Module PK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_kit.
 Module GIFK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXK.G_printf_core_common.G_printf_iface.
 Module GVSK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXAK.G_vsnprintf.
-Module EQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxak_eq.
+Module EQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.RT_gxak_eq.
 Module PSK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_pf_stmt_k.
 Module SPL := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Spec.Prelim.
 Module CJF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib.Frame.

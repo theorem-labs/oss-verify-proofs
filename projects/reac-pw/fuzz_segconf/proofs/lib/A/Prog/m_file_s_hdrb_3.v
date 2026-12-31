@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 271 of its 294 lines of code are new or changed and 495 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), the segment S_MF_HDRB (HFIND 0x86abc -> TAIL 0x86cf8;
-   MF-CUTS-A.md section 4): the PREMISES OF ITS FOUR CALLEES, from the walk's mid-segment invariant. The HDRB segment lane
+   a working note, not in this delivery, section 4): the PREMISES OF ITS FOUR CALLEES, from the walk's mid-segment invariant. The HDRB segment lane
    of the G2 walk owner's G2. Statement and proof are about the reader `aview SEGS (w_H Wc) memc` and the journal only: no
    instruction is executed here, no symbolic state.
    The call sites it serves (listing dis/m_file.fuzz_segconf.asan.s):

@@ -6,7 +6,7 @@
 
    RT_gxa_inst.v leaves exactly three hypotheses (its header): memcpy_stack_contract at
    __wrap_memcpy 0x51a64, memset_stack_contract at __wrap_memset 0x51a60, strnlen_stack_contract at
-   __wrap_strnlen 0x412cc.  h-rw-ide-4 supplies the first two (lib/A/FMgxa_mem.v, relocating
+   __wrap_strnlen 0x412cc.  A Theorem Labs lane supplies the first two (lib/A/FMgxa_mem.v, relocating
    c-asan-rt-stateio-n's I_memcpyw*.v / I_memsetw.v) and RtPrintf.GxStrn the third.  Each is stated
    over a `*_ready` predicate that says when the interceptor may be called; the released design
    pushes that readiness to the caller (G_vsnprintf.v's vsnprintf_ready does the same one layer up),

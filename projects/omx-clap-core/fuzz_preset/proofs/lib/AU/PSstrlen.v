@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStrlenB, c-libc-stdio lane): fuzz_preset.asan-ubsan's (IMAGE B's) strlen
+(* Theorem Labs, 2026-10-29 (PresetStrlenB, a Theorem Labs lane): fuzz_preset.asan-ubsan's (IMAGE B's) strlen
    interceptor, called at its trampoline __wrap_strlen 0x42e04 (`jal zero, 0x42e94` = ___interceptor_strlen), in the
    contract of the second allocator instance:
    `ps_strlen_realizes_cf_B_closed : forall B, YF0m.TfibSyms B -> astrlen_realizes_cf tfibsegs B 0x42e04`
@@ -12,7 +12,7 @@
    2026-10-29 (pstr102, #102 pin B' asan-ubsan d663f82d, twin c90d4fa5): presetstr-ro's file (blob
    0d3f7eb810a1) with every image-B numeral moved to B' by symbol + offset, the KEYING table re-keyed A' -> B' (its
    left column by A -> A', its right column by B -> B'), PS_IMG_TOP 0x600000 -> 0x601000 (B' PT_LOAD end 0x600010;
-   = CfImgB cf_img_top), over the B' kit halves (lib/K/A TwinB__, RelocA), the B' YF0m.v f82202ebccdf (h-pre-b3
+   = CfImgB cf_img_top), over the B' kit halves (lib/K/A TwinB__, RelocA), the B' YF0m.v f82202ebccdf (a Theorem Labs lane
    bp-startup) and CfImgB 82495e01f675; pc_strlen_B cites CfImgB's cf_pc_strlen by field name. The bracketed
    YF0m line numbers in ps_cells_B are the old blob's; cells are found BY VALUE (all 14 are in f82202ebccdf).
    rule 24: no function proved. This file is the IMAGE-B RESTATEMENT of an existing, proved composition.
@@ -53,7 +53,7 @@
      last PT_LOAD end (PS_IMG_TOP 0x600000 -> 0x601000)  0x5ff7d0 -> 0x600010 (checked below by vm_compute, tsegs_below)
      walk depth ISTRLEN_DEPTH               2224 -> 2224 (the image-B walk's own statement, K/A/I_strlen.v TwinB__)
    Each of these image-B values is also the value the image-B kit already states (relocated by the internal file presetstr_reloc.py)
-   and, for the 14 const cells, the value h-pre-b3's generated lib/Reusable/YF0m.v states (see PREMISES).
+   and, for the 14 const cells, the value a Theorem Labs lane's generated lib/Reusable/YF0m.v states (see PREMISES).
 
    WHAT CHANGED against the donor (R = re-derived for image B; S = shape changed; everything else = image names only):
      module aliases BD BK BQ BR BN BL BW   -> the kits' Module TwinB__ halves; BI.asegs -> BI.bsegs; PSS -> lib/AU/PSbz_str
@@ -71,11 +71,11 @@
    image B's generated record lib/Reusable/YF0m.v TfibSyms B in its place, through tfibsyms_const_cells_B (ts_const,
    then each of the 14 cells found BY VALUE in Tfib_const_abs: a vm_compute-decided search for its exact address,
    width and value, cell_in / In_of_num_cell). No proof names a row index, so a regenerated table that adds, removes
-   or reorders rows breaks nothing here as long as each cell is still in it (checked against h-pre-b3,
+   or reorders rows breaks nothing here as long as each cell is still in it (checked against a Theorem Labs lane,
    which removes row 179). Before the relocB merge this tree's YF0m.v was cgif's unrelocated copy.
    
    - PsRealStrlenB B: the 8-byte cell __interception::real_strlen at 0xa4568 holds musl's strlen 0x9c154, the donor's
-     shape exactly. It is discharged by tfibsyms_real_strlen_B from the same record, by value: h-pre-b3's
+     shape exactly. It is discharged by tfibsyms_real_strlen_B from the same record, by value: a Theorem Labs lane's
      added `z8 (ANum 0xa4568) 0x9c154` to Tfib_const_abs.
    So ps_strlen_realizes_cf_B_closed has the donor's premise and no other. AR_laws_cf is proved (AR_laws_ok_cf), not a
    premise. No cell is added to any generated table by this file. *)
@@ -710,7 +710,7 @@ Definition PsRealStrlenB (B : asyms) : Prop :=
   forall ly S Hp (W : world tfibsegs) mem md, ARcf tfibsegs B ly S Hp W mem md ->
   cell_holds B ly (aview tfibsegs (w_H W) mem) (z8 (ANum 0xa4568) 0x9c154).
 
-(* image B's generated record gives it: h-pre-b3's YF0m.v (and later) carries `z8 (ANum 0xa4568) 0x9c154`
+(* image B's generated record gives it: a Theorem Labs lane's YF0m.v (and later) carries `z8 (ANum 0xa4568) 0x9c154`
    in Tfib_const_abs, found BY VALUE (cell_in), so amc_const under ts_const reads it *)
 Lemma tfibsyms_real_strlen_B : forall B, YF0m.TfibSyms B -> PsRealStrlenB B.
 Proof.

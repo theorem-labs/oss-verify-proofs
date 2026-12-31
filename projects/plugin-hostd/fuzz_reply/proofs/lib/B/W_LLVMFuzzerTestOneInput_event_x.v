@@ -127,7 +127,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 (* the request bound of the allocator's live-state rules (W_journal.v amalloc_cf_rule's MMAX, the instance's
    cf_malloc_max) *)
 Variable MMAX : Z.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (a), (d)): the allocator rules' and relay_event's room record RP, at
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (a), (d)): the allocator rules' and relay_event's room record RP, at
    RM := the cut's NP (the cf instance: rp_RM := fun S _ => room_live_cf S = NP, so RP_NP is iff_refl) *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -241,7 +241,7 @@ Hypothesis LS_event_step : forall cx t m ly S (S1 S2 S3 : astate) (ly3 : alayout
   (exists l1 l2, ablocks B ly2 S2 = l1 ++ (q, re_len e) :: l2 /\ ablocks B ly3 S3 = l1 ++ l2) ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (ev_step cx m e v out') ly3 S3.
-(* the live counts at the arm's entry leave room for its peak (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c), CORRECTION 2; image A's
+(* the live counts at the arm's entry leave room for its peak (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c), CORRECTION 2; image A's
    text, from s5-r1d's row fr_LS3cp_cnt_event): malloc (re_len e) at the entry's counts, relay_event's
    count premise (re_pk = 2) at the entry's blocks plus the event's, free at relay_event's post. Stated over the room
    record's count fields. *)
@@ -1111,7 +1111,7 @@ Proof.
     split; [exact (Hlist _ _ HEX) | exact (Hlist _ _ HHD)].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the event arm at a world relation R.  The cut journal runs from the entry,
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the event arm at a world relation R.  The cut journal runs from the entry,
    so across earlier operations' frees / reallocs, and the arm itself calls malloc, free and relay_event (whose
    send_line reallocs g_out): at the cf instance (R := wle' segs RZ_cf) it crosses re-hides.  The calls that free
    take their rules at R (AMALLOC_R, AFREE_R, RE_R); strnlen, __asan_memcpy and check_shape_event stay strict and are

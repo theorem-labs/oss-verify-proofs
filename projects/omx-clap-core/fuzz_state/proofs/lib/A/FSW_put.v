@@ -17,7 +17,7 @@
 
    Rule 24 (proof-index v5 built 2026-10-28T21:58:24Z, exit 0, read from a file; re-checked by a Theorem Labs lane
    2026-10-28T22:23Z): put has RELEASED proofs for fs's PLAIN and UBSAN builds only (lib/Prog/put.v,
-   lib/A/Prog/put_blocks.v, lib/U/Prog/..., ossv/recipes), none for an ASan build; the eight named
+   lib/A/Prog/put_blocks.v, lib/U/Prog/..., a working branch), none for an ASan build; the eight named
    fuzz_state rows are all under lib/Prog or lib/U/Prog, none under lib/A or lib/B. The plain `put_failed`
    (proofs/omx-clap-core/fuzz_state/lib/A/Prog/put_blocks.v:49-84) has the same control flow over the
    same bytes and was read as the step reference; it is not a drop-in (different state form, no journal, no ARU). *)
@@ -69,7 +69,7 @@ Definition fsw_put_SH : list shent := [mkSHE 10 0 32].
    match, empty hit file) on part (1)'s four released refs and on nine part (2) working branches.
    NOT searched: five other working branches
    (the sweep hit its 3000 s cap),
-   the SHARED-WALKS.md registry, part (3)'s working-branch heads with the stem `state` or a hand
+   the working note, not in this delivery registry, part (3)'s working-branch heads with the stem `state` or a hand
    prefix, and part (4)'s blob scan (waits on a Theorem Labs lane's lift). So: no donor found in the
    thirteen refs searched, NOT `no donor`. *)
 Lemma fsw_put_writable_eq : forall (m m' : word -> option byte) a,
@@ -125,7 +125,7 @@ Definition fsw_pf_SH : list shent := [mkSHE 10 0 32].
 Definition fsw_pf_SH2 : list shent := [mkSHE 8 0 32; mkSHE 36 0 1].
 
 (* ---- the FAST arm's helpers. Rule 24, in the final lookup rule's parts (a Theorem Labs lane 02:12Z): part (1), the four
-   released refs origin/main, origin/ossv/recipes, origin/ossv/candidates, origin/release/pau-projects-recipes,
+   released refs origin/main, working branches,
    AND PART OF part (2), the live heads of fourteen working
    branches,
    each searched as `git grep -n -w <name> <ref> -- 'proofs/*'`

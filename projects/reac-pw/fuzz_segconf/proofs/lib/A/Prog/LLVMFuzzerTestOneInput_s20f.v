@@ -11,8 +11,8 @@
      s20_S12 : K857bc (0x857bc) -> K857cc   mv s8,a0; li a1,20; mv a0,s3; jal calloc            (SegList.v:723-726)
    against the statements of LLVMFuzzerTestOneInput_s20.v / _s20k.v / _defs.v exactly.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new)
 

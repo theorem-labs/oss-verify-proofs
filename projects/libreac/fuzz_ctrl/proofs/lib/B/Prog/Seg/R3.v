@@ -11,7 +11,7 @@
    (a working branch) onto the v1.9.0 bytes and a Theorem Labs lane's v1.9 cut bundle (the identity-buffer spill
    [A+136] -> [A+144]; the cut names are still the v1.8 names).
    rule 24: no function proved (a slot segment).  With s3 = S(fr) the code marks round-trip frame variables usable
-   in the frame shadow (plan-asan FP.4): out[]'s last granule (S(fr) + 254 = 04, 0x81658), id at fr + 2176
+   in the frame shadow (a working note, not in this delivery, FP.4): out[]'s last granule (S(fr) + 254 = 04, 0x81658), id at fr + 2176
    (S(fr) + 272 .. 276 = 00 00 00 00 06, 0x8165c .. 0x8166c) and frag at fr + 2256 (S(fr) + 282 .. 290 = 00 x 9,
    0x81648 .. 0x81654 and 0x81670 .. 0x81680); then it reloads the identity buffer base [A + 144] = fr + 2176
    (0x81684 ld a0,144(s1); spilled at 0x81534) and calls reac_identity_init (INIT@0x81688), which zeroes the 38

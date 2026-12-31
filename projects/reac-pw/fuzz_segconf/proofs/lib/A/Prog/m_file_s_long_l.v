@@ -38,7 +38,7 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 808 of its 860 lines of code are new or changed and 401 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* m_file on fuzz_segconf.asan (image A, 0x85ebc), the first half of segment S_MF_LONGP (guide MF-CUTS-A.md
+(* m_file on fuzz_segconf.asan (image A, 0x85ebc), the first half of segment S_MF_LONGP (guide a working note, not in this delivery
    section 4): LONG (0x86110) to LK_CALLP (0x861e4), the long line's blank-skip loop and its two exits.
    The LONGP blank-skip sub-lane of the LONGP / KKNOCKP segment lane (the G2 walk owner's G2). Base:.
 

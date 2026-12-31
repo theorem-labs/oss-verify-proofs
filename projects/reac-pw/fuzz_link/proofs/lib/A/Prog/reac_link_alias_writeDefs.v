@@ -1,6 +1,6 @@
 (* reac_link_alias_write (fuzz_link.asan 0x88f54, listing offset AF_reac_link_alias_write = 0x6d88, 313
    instructions) on image A: the cuts between the four files of its walk, in the style of libreac/fuzz_pcap's
-   lib/A/Prog/PcapSourceOpenPh.v (origin/ossv/recipes). The contract is lib/A/Prog/reac_link_alias_write_c.v
+   lib/A/Prog/PcapSourceOpenPh.v (a working branch). The contract is lib/A/Prog/reac_link_alias_write_c.v
    `reac_link_alias_write_acontract` (`aleaf_rd` over the caller's journal `ajournal_gx`).
 
    The code's shape (listing (internal path) (internal record, sha256 0b8d5e317aa8)):

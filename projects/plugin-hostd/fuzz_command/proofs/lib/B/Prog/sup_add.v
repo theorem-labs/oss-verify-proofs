@@ -21,12 +21,13 @@
    (the snprintf contract's band premise `+ 8`, discharged in answer_snp.v). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/answer.v; 51 of its 81 lines of code are new or changed and 52 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_add's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan): the assembly of
    its stages.
 
    The statement is `tsup_add_spec` (lib/B/Prog/sup_add_c.v, a working branch, statement pass 5);
    `sup_add_holds` proves it as stated. Besides the statement's Section hypotheses it takes the walk hypotheses of
-   a Theorem Labs lane's ruling (a Theorem Labs lane's RULING-STMT.md section 1: HB, TL, TLF, ML, SMP, MTL, MTFL, ASF, FFL, SIGP, PRW, IMG);
+   a Theorem Labs lane's ruling (a Theorem Labs lane's working note, not in this delivery, section 1: HB, TL, TLF, ML, SMP, MTL, MTFL, ASF, FFL, SIGP, PRW, IMG);
    AR_laws is the theorem AR_laws_ok (lib/Reusable/YG0q.v). SupAddClosed.v discharges the per-binary ones at the
    pinned image. The B twin of the A walk (lib/A/Prog/sup_add.v on a working branch).
    The stages (program points in sup_add_s0.v): sup_add_s1.v (entry .. record .. M1), sup_add_s2.v (.. arg_s(c, uri)
@@ -47,7 +48,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaLibF CmdObj CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 record_c arg_s_c mix_call_c hand_back_c answer_c sup_add_c.
@@ -72,7 +73,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
-(* the walk hypotheses, a Theorem Labs lane's names (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the walk hypotheses, a Theorem Labs lane's names (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis TL : PALib B.
 Hypothesis TLF : PALibF B.
@@ -84,7 +85,7 @@ Hypothesis ASF : astack_free_law SEGS B.
 Hypothesis FFL : frame_flag_lawP SEGS B.
 Hypothesis SIGP : cmd_sig_prog.
 Hypothesis PRW : prog_rw SEGS B.
-(* the image's per-binary facts (RULING-STMT.md section 1); the stages apply CmdRecFacts.v's lemmas to it *)
+(* the image's per-binary facts (a working note, not in this delivery, section 1); the stages apply CmdRecFacts.v's lemmas to it *)
 Hypothesis IMG : cmd_img_facts SEGS B.
 (* the statement's Section hypotheses (sup_add_c.v:102-109), at every FP state *)
 Hypothesis TRECORD : forall fx0 : YK11.FPState, @trecord_spec fx0 rc SK PI B MT.

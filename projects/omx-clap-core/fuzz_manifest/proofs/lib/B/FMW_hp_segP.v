@@ -1,7 +1,7 @@
 (* has_prefixed on fm.asan-ubsan (G2, image B), loop segment PRE 0x824bc..0x824ec (lv2_locate.c:68-71): the prefix
    matched at start = a - plen - 1; start = 0 (0x824bc bgeu t, t + start) -> post; else the UBSan pointer-overflow
    guard of `t + start - 1` (0x824c0 beq t + start, 1; trap `unimp` 0x825a0) is shown not taken inline with B5's
-   FMTrapB.fm_kill_trap (FM-B-TRAPS.md row 6, K1 fmt_eq_not); the ASan check of start[-1] (0x824c8..0x824d4, slow
+   FMTrapB.fm_kill_trap (a working note, not in this delivery, row 6, K1 fmt_eq_not); the ASan check of start[-1] (0x824c8..0x824d4, slow
    path 0x82554, report 0x8255c) runs on the token engine; c = start[-1] (0x824d8), name_char (c) (0x824e0, the kit's
    hp_call_nc under name_char_spec); c = '.' (0x824e8) or name_char c (0x824ec) -> tail, else post. Proves the kit's
    seg_pre_ok (lib/B/FMW_hp_kit.v). *)
@@ -300,7 +300,7 @@ srr_branch_with tbl_hp_ok HS.
   end.
 - rewrite branch_geu_U, U19, U18 in Hc. apply negb_false_iff, Z.ltb_lt in Hc.
   assert (Hpos : (0 < a - Z.to_nat plen - 1)%nat) by lia.
-  (* 0x824c0: UBSan guard beq s2, s11 (t + start = 1), FM-B-TRAPS.md row 6 *)
+  (* 0x824c0: UBSan guard beq s2, s11 (t + start = 1), a working note, not in this delivery, row 6 *)
   aj_run tbl_hp_ok HS HJ.
   { awr_ok_tac. }
   pose proof (gframe_of_frame tfibsegs W E _ 2 8 8 (spZ regs) (sp0 - STK_has_prefixed) (sp0 - 120) m _

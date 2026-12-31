@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
-(* Theorem Labs, 2026-10: fuzz_preset image A, row SEC-COUNT-102 (h-pre-b2): THE BRIDGE from the walk's facts at an
+(* Theorem Labs, 2026-10: fuzz_preset image A, row SEC-COUNT-102 (a Theorem Labs lane): THE BRIDGE from the walk's facts at an
    allocator call to the engine's live-secondary call premise, YG0dcf.v:60 (acall_pre_cf's conjunct
    `Z.of_nat (length (st_sec_arr S)) < cf_sec_live_max`), at CfParams_preset (cf_sec_live_max = 16,000).
      sec_live_call_ok    : Wf_cf U S -> PresetCfnA.run_allocs_follow sm x H0 S -> premise;

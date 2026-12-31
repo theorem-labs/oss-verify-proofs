@@ -1,19 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 14 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanCtrlProps SizeHist.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition AIMG_HI : Z := 0x6a6000.
 Definition RES_HI : Z := 0x7fff7000.
 Definition ACEIL : Z := 0x7fff7f800000.
@@ -147,10 +162,9 @@ Definition START (RESV : list (Z * Z)) (ATOP : Z) (L0 R : list (word * word)) (s
 Definition AMI (RESV : list (Z * Z)) (ATOP : Z) (ch : list (Z * Z)) (st : astate) (mo : Model) : Prop :=
   m_vm_materialized mo = []
   /\ HLIMIT <= vm_limit (m_vmmaps mo)
-  (* at 
-     the reserved list also holds the vDSO pair, far above RES_HI, so "every reserved range ends below RES_HI" no
-     longer holds at the hand-off. In its place, lps Common's own fact (cs_ok co_mres): every map is apart from
-     every reserved range. *)
+  (* the reserved list also holds the vDSO pair, far above RES_HI, so not every reserved range ends below RES_HI at the
+     hand-off. What holds there is cs_ok's co_mres (module AsanPlanSound of AS/AsanStartupPlanAndTraceLemmas.v): every
+     map is apart from every reserved range. *)
   /\ Forall (fun iv => Forall (wsep iv) (vm_reserved (m_vmmaps mo))) (vm_maps (m_vmmaps mo))
   /\ zlen (vm_reserved (m_vmmaps mo)) <= LEN0 /\ live_bytes (vm_reserved (m_vmmaps mo)) <= RTOT0
   /\ Forall (entry_ok ATOP) (vm_maps (m_vmmaps mo))
@@ -385,15 +399,16 @@ Variable ATOP : Z.
 Local Notation AMI' := (AMI RESV ATOP).
 
 Lemma AMI_with_fds : forall ch st f mo, AMI' ch st (with_fds f mo) <-> AMI' ch st mo.
-Proof. intros. unfold AMI, Pm. cbn. tauto. Qed.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]). intros. unfold AMI, Pm. cbn. tauto. Qed.
 
 Lemma AMI_atop : forall ch st mo, AMI' ch st mo -> atop_ok ATOP /\ alloc_top (m_vmmaps mo) = ATOP.
-Proof. intros ch st mo (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & _). exact MT. Qed.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]). intros ch st mo (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 &
+  M9 & MT & _). exact MT. Qed.
 
 Lemma AMI_mono : forall ch st st' mo,
   AMI' ch st mo -> a_space_beg st' = a_space_beg st -> a_ptr_array st' = a_ptr_array st ->
   commit_bytes st <= commit_bytes st' -> AMI' ch st' mo.
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch st st' mo H Hsb Hpa Hcb. unfold AMI in *.
   destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
   repeat (split; [assumption|]). exists L0. split; [exact HP|]. split.
@@ -402,7 +417,7 @@ Proof.
 Qed.
 
 Lemma AMI_ivs_wf : forall ch st mo, AMI' ch st mo -> model_ivs_wf mo.
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch st mo (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & [[T1 T2] T3] & _).
   unfold ACEIL, ATOP_MAX in T1, T2.
   split; [|split; [|split]].
@@ -414,7 +429,7 @@ Qed.
 
 Lemma nonlazy_sum_count : forall mo, m_vm_materialized mo = [] -> model_ivs_wf mo ->
   nonlazy_bytes mo = sum_count (Pm mo) (vm_maps (m_vmmaps mo)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros mo Hm Hwf. pose proof (vm_backing_used_sem mo Hwf) as E. rewrite vm_backing_used_split, Hm in E. cbn [length Z.of_nat] in E.
   unfold Pm. lia.
 Qed.
@@ -422,7 +437,7 @@ Qed.
 Fixpoint zsum2 (l : list (Z * Z)) : Z := match l with [] => 0 | e :: l' => snd e + zsum2 l' end.
 
 Lemma live_bytes_went : forall ch, Forall (fun e => 0 <= snd e < 2^64) ch -> live_bytes (map went ch) = zsum2 ch.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction ch as [|[mb ms] ch IH]; intros Hf; [reflexivity|]. apply Forall_cons_iff in Hf as [H1 Hf]. cbn [map zsum2 snd fst] in *.
   change (live_bytes (went (mb, ms) :: map went ch)) with (bv_unsigned (snd (went (mb, ms))) + live_bytes (map went ch)).
   cbn [snd went fst]. rewrite unsigned_lit by lia. rewrite IH by exact Hf. reflexivity.
@@ -431,7 +446,7 @@ Qed.
 Lemma AMI_nonlazy_bound : forall ch st mo,
   AMI' ch st mo -> Forall (fun e => 0 <= snd e < 2^64) ch ->
   nonlazy_bytes mo <= EAGER0 + commit_bytes st + zsum2 ch.
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch st mo H Hch. pose proof (AMI_ivs_wf _ _ _ H) as Hwf.
   destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
   rewrite (nonlazy_sum_count mo M1 Hwf). rewrite (sum_count_perm _ _ _ HP), sum_count_app.
@@ -439,14 +454,15 @@ Proof.
 Qed.
 
 Lemma region_free_app : forall l1 l2 (a n : word), region_free (l1 ++ l2) a n = region_free l1 a n && region_free l2 a n.
-Proof. induction l1 as [|[b s] l1 IH]; intros; cbn; [reflexivity|]. rewrite IH. apply andb_assoc. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction l1 as [|[b s] l1 IH]; intros; cbn; [reflexivity|]. rewrite IH. apply
+  andb_assoc. Qed.
 
 Lemma AMI_grant : forall ch st mo z nZ,
   AMI' ch st mo ->
   z mod 4096 = 0 -> 0 < z -> z + nZ <= ATOP -> nZ mod 4096 = 0 -> 0 < nZ ->
   region_free (vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo)) (Z_to_bv 64 z) (Z_to_bv 64 nZ) = true ->
   AMI' ((z, nZ) :: ch) st (grant_model mo z nZ).
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch st mo z nZ H Hal Hz Hce Hnl Hn Hrf.
   destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
   pose proof MT as [[T1 T2] T3]. unfold ACEIL, ATOP_MAX in T1, T2.
@@ -464,14 +480,15 @@ Proof.
     cbn [map]. eapply Permutation_trans; [apply perm_skip; exact HP|]. apply Permutation_middle.
 Qed.
 
-Lemma covered_cons : forall e l x, covered (e :: l) x = in_iv e x || covered l x. Proof. reflexivity. Qed.
+Lemma covered_cons : forall e l x, covered (e :: l) x = in_iv e x || covered l x. Proof using . ltac2:(PinC.pin_clear
+  []). reflexivity. Qed.
 
 Lemma AMI_commit : forall ch st st' mo E a n,
   AMI' ch st mo ->
   In E (vm_maps (m_vmmaps mo)) -> B E <= a -> a + n <= B E + S E -> a mod 4096 = 0 -> n mod 4096 = 0 -> 0 < n ->
   a_space_beg st' = a_space_beg st -> a_ptr_array st' = a_ptr_array st -> commit_bytes st + n <= commit_bytes st' ->
   AMI' ch st' (fixed_model mo F_FIXED a n).
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch st st' mo E a n H HinE HE1 HE2 Hal Hnl Hn Hsb Hpa Hcb.
   pose proof (AMI_ivs_wf _ _ _ H) as (Wm & Wn & Wl & Wsp).
   destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
@@ -508,7 +525,7 @@ Lemma AMI_recommit : forall ch st mo E a n,
   AMI' ch st mo ->
   In E (vm_maps (m_vmmaps mo)) -> B E <= a -> a + n <= B E + S E -> a mod 4096 = 0 -> n mod 4096 = 0 -> 0 < n ->
   AMI' ch st (fixed_model mo F_FIXNORES a n).
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch st mo E a n H HinE HE1 HE2 Hal Hnl Hn.
   pose proof (AMI_ivs_wf _ _ _ H) as (Wm & Wn & Wl & Wsp).
   destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
@@ -537,7 +554,7 @@ Proof.
 Qed.
 
 Lemma seps_filter : forall f l, seps l -> seps (List.filter f l).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction l as [|e l IH]; intros Hs; [constructor|]. apply seps_cons_inv in Hs as [Hf Hs]. cbn.
   destruct (f e); [|apply IH; exact Hs]. constructor; [|apply IH; exact Hs].
   apply (Forall_incl _ _ _ (incl_filter f l)) || (rewrite Forall_forall in *; intros q Hq; apply Hf; apply (incl_filter f l); exact Hq).
@@ -547,7 +564,7 @@ Lemma AMI_munmap : forall ch1 ch2 st st' mo mb ms,
   AMI' (ch1 ++ (mb, ms) :: ch2) st mo -> 0 < mb -> 0 < ms -> mb + ms <= ATOP ->
   a_space_beg st' = a_space_beg st -> a_ptr_array st' = a_ptr_array st -> commit_bytes st <= commit_bytes st' ->
   AMI' (ch1 ++ ch2) st' (munmap_model mo mb ms).
-Proof.
+Proof using RESV ATOP. ltac2:(PinC.pin_clear [@RESV; @ATOP]).
   intros ch1 ch2 st st' mo mb ms H Hmb Hms Hce Hsb Hpa Hcb.
   pose proof (AMI_ivs_wf _ _ _ H) as (Wm & Wn & Wl & Wsp).
   destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).

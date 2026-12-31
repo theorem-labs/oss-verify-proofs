@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_WA2.v, with its module paths and module names changed; 450 of its 533 lines of code are new or changed and 1132 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): segment WA0 (lane CawA102R,
-   h-rw-pre-5; first proved by CawA102WA0, re-proved on the caw_pst base by CawRWA0, on the ledger base by CawDWA0, on
+   a Theorem Labs lane; first proved by CawA102WA0, re-proved on the caw_pst base by CawRWA0, on the ledger base by CawDWA0, on
    the f97c re-keyed base by CawGWA0, on the batch kit's base by CawA102R.KWA0). INT102-READY on the kit's cut.
    It proves Caw102A_Base.v's caw_seg_WA0 (caw_wa0_holds) for an abstract memory invariant P with srr_inv_laws and
    srr_inv_call (the segment crosses __wrap_malloc).

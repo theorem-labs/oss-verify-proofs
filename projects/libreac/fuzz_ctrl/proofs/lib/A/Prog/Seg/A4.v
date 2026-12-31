@@ -861,7 +861,7 @@ Proof.
   split; [exact Hhb | exact Hlive].
 Qed.
 
-(* Segment A4 (0x810e4-0x813fc, plan-asan 2 / FP.4-FP.5): the entry cut is Inv_A810e4 (FRAS: the selector is not
+(* Segment A4 (0x810e4-0x813fc, a working note, not in this delivery, 2 / FP.4-FP.5): the entry cut is Inv_A810e4 (FRAS: the selector is not
    spilled yet); the exits are Inv_A81400_at turn 0 (n < 2^26, FRA rebuilt by FRA_of_FRAS from the 0x8131c /
    0x8137c spills) and Inv_Jrel (n >= 2^26, the early edge 0x81314 `j 0x82b80`, which keeps FRAS and the selector
    in register 21). *)

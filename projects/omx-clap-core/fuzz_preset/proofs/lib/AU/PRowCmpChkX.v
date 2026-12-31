@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: fuzz_preset's bcmp / memcmp rows (c-libc-stdio, lane RowsCmp), image B
+(* Modified by Theorem Labs, 2026-10: fuzz_preset's bcmp / memcmp rows (a Theorem Labs lane, lane RowsCmp), image B
    (fuzz_preset.asan-ubsan, #102 B' pin d663f82d7f48, unstripped twin c90d4fa54d43; donor pin f8f98a95).
    A/AE6z.v's Section f (MemcmpInterceptorCommon's shadow check of its first range, RC_ENTRY 0x43c48 .. RC_END 0x43c98 at image B) restated over the engine's generic ARx
-   (YCbqG.v) with the ghost list hps fixed, plus the memnorm keep: the kind of restatement as c-libc-stdio's snprintf
+   (YCbqG.v) with the ghost list hps fixed, plus the memnorm keep: the kind of restatement as a Theorem Labs lane's snprintf
    chain (route (a)). AE6z.v's symbolic runs (its Section e outside f) are copied, relocated. The Section
    below is AE6z.v's Section f verbatim except:
    (1) it takes ARx and the four AR_laws_x fields it reads (alx_frame, alx_stack, alx_layout_ok, alx_const_cells) where
@@ -22,7 +22,7 @@
    the memcmp and bcmp rows; CONFIRM the internal file bcmpcpy-CONFIRM.md). Image B: the whole of A/AE6z.v (its Section e runs too: image B has no copy) relocated to image B (fuzz_preset.asan-ubsan, pin f8f98a95) by symbol + offset with lane RowsCmp's script, the internal file relocB.py (pyelftools + capstone; never a constant delta); the module paths go to the B
    twins (A/AB1v, AE34, AF0l, AF0m, AF0x, AB1w, AE20, AE2y -> Reusable/YB1v, YE34, YF0l, YF0m, YF0x, YB1w, YE20, YE2y).
    Relocation table: the commit message.
-   #102 B' (c-libc-stdio rows102-cmp): this file is a commit's
+   #102 B' (a Theorem Labs lane rows102-cmp): this file is a commit's
    lib/AU/PRowCmpChkX.v (blob 27dda0e50d95), relocated B (asan-ubsan f8f98a95, twin 3b5e1a09) -> B' (asan-ubsan
    d663f82d7f48, twin c90d4fa54d43) by the frozen alreloc c4338d099cfb8025, --build
    asan-ubsan --assume-source (input staged at lib/B/AU, same blob): 86 numerals moved by symbol + offset, each the

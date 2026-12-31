@@ -5,7 +5,7 @@
    the seed is the state at Deallocate's return 0x53854 (one frame: the interceptor's saved ra, s0, s1, s2..s5 at
    sp + 2072 .. sp + 2128 = the caller's sp - 56 .. sp, as environment atoms 32..38), the run is the epilogue
    0x53854-0x53878 over A's table tfibtbl_rtA (no store) and SRr_ret_at, as lib/A/AFh1.v:336-351 ends its walk.
-   Added: wf_ret_A, field F2 wf_ret of h-mani-a8's Record wrap_free_walk_cf (lib/Reusable/YGcfMallocCompose.v:353-367)
+   Added: wf_ret_A, field F2 wf_ret of a Theorem Labs lane's Record wrap_free_walk_cf (lib/Reusable/YGcfMallocCompose.v:353-367)
    at segs := tfibsegs, atpD := 1, ARX := YGcfDIface.ARXs_cf B tfibsegs, K := K_A (lib/A/WrapFreeAK.v), from the run,
    DeallocG.dealloc_post_raw's raw frame and window (the caller's frame words and stack window are off Deallocate's
    window and errno, unowned by AR_laws_ok_cf's stack law, and below no freed block: YGcfBlockRange.block_user_range_cf)

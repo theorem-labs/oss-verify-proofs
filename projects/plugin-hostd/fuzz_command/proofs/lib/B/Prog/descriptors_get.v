@@ -5,6 +5,7 @@
    addresses: B calls record() and arg_s() where A inlines them, so the two arms and the four inline ASan checks of
    A's walk become two callee contracts and this file is one straight walk. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* descriptors_get on fuzz_command.asan-ubsan (MEASURED with capstone over the pin's .symtab, sha256 658cefbe...):
    entry 0x8cca4, 88 bytes, 22 instructions, a 32-byte frame (ra, s0, s1), no branch, NO `jal __asan_report_*` and
@@ -38,9 +39,9 @@ YG00 YG0a YG01 YG0f YG0n YG0d YG0q YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal PaCall PaCallRun PaDenot PaNoChain PaLibF PaLibG PaLibH PaSB CmdSyms
-CmdList CmdAddr CmdPa CmdPaLib CmdBase CmdRep CmdObj CmdRo CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaNoChain B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.CmdSyms
+B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecImg CmdRecRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.

@@ -84,7 +84,7 @@ Definition strtod_vis (regs : bvmap 5 word) (s e : Z) (txt : list Z) (a : Z) : P
 
 Section strtod_x.
 Context {fx : YK11.FPState}.
-(* allocator invariant: Section Variable until the ARcf names exist (h-mani-a8) *)
+(* allocator invariant: Section Variable until the ARcf names exist (a Theorem Labs lane) *)
 Variable ainv : (word -> option byte) -> Model -> Prop.
 Variable aown : Z -> Prop.
 Hypothesis ainv_frame : forall mem md mem' md',

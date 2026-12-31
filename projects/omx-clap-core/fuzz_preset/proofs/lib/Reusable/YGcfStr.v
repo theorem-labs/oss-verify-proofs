@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-28 (PresetStr, c-libc-stdio lane): the strcmp and strlen interceptor contracts of the
+(* Theorem Labs, 2026-10-28 (PresetStr, a Theorem Labs lane): the strcmp and strlen interceptor contracts of the
    SECOND allocator instance, the text of record for AsanAPI_cf's strcmp and strlen fields. rule 24: no function
    is proved in this file; nothing is proved here at all.
 
@@ -20,9 +20,9 @@
    unstripped twins, asan f0d2e8d4..0b15 and asan-ubsan 3b5e1a09..3c58.)
 
    THE TEXTS. These are the shared texts with the instance swapped, and one premise strengthened:
-   - strcmp: the AR-form text of record is h-rw-cmd-7's AStrcmpDef (the
+   - strcmp: the AR-form text of record is a Theorem Labs lane's AStrcmpDef (the
      PROVED head, with the walk lib/A/Rt/Strcmp.v grant_strcmp_icpt on fuzz_grant image A;
-     proofs/libreac/fuzz_grant/lib/Reusable/AStrcmpDef.v; c-asan named it the shared strcmp text). Its
+     proofs/libreac/fuzz_grant/lib/Reusable/AStrcmpDef.v; a Theorem Labs lane named it the shared strcmp text). Its
      strcmp_res / str_meet are copied below verbatim, and astrcmp_realizes_cf is its astrcmp_realizes over the
      second instance. The sign in the post (a0 = CharCmpX) is AStrcmpDef's own, so it is kept, not weakened to
      equality. This file does not add a second AR-form text: it is the ARcf form.
@@ -33,7 +33,7 @@
    - The one strengthened premise: amem_range -> amem_range8, which is the walks' own region_in_mem. Both kits'
      shadow check needs 8 bytes of application memory past the bytes read, and no ARcf field excludes a string
      that ends in the last 8 bytes of a range. Callers stated over plain amem_range (the stand-ins in
-     c-omx-alloc's YGcallMx.v) do not supply it.
+     a Theorem Labs lane's YGcallMx.v) do not supply it.
    - strcmp only, one premise ADDED (2026-10-29, the parent's decision): the per-call `rom_view segs W mem`, in the
      place astrlen_realizes_cf has it. This DEPARTS from AStrcmpDef's text in this one premise. Why: AStrcmpDef's
      own proof (fuzz_grant's symbolic walk) tracks each read, so it never needs rom_view. Our proof is a PORT of
@@ -41,20 +41,20 @@
      whole store (lib/MemNorm.v:861-862): the kit's mem_inv forbids stored bytes at read-only addresses
      (lib/K5/Lib/Mem.v:107, :128-131) while data loads read the store first (Mem.v:57). ARcf has no read-only value
      clause, so it cannot supply that. The per-call rom_view is what the donor's astrcmp_realizesU, our
-     astrlen_realizes_cf and c-omx-alloc's astrcmp_realizes_x all take, so the two contracts here are uniform with
+     astrlen_realizes_cf and a Theorem Labs lane's astrcmp_realizes_x all take, so the two contracts here are uniform with
      each other and with their consumer.
-   - the MEMNORM TWINS (2026-10-29, c-libc-stdio's decision 12:2xZ on c-omx-alloc's MemnormKeeps measurement):
+   - the MEMNORM TWINS (2026-10-29, a Theorem Labs lane's decision 12:2xZ on a Theorem Labs lane's MemnormKeeps measurement):
      `astrcmp_realizes_cfm` / `astrlen_realizes_cfm` are the two texts above with ONE conjunct added LAST to the
      post, the keep `YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem'`. It cannot be derived from the
      posts above, which state mem' through views only, so the rows prove it from their runs (post_of_walk's raw
      KEEP, lib/A/PSstrlen.v and lib/AU/PSstrlen.v). The texts above are unchanged; the rows give them back by
-     dropping the conjunct. Consumers: YGcallMxmn.v's astrcmp_realizes_xrom / astrlen_realizes_xrom (c-omx-alloc's
+     dropping the conjunct. Consumers: YGcallMxmn.v's astrcmp_realizes_xrom / astrlen_realizes_xrom (a Theorem Labs lane's
      family 1b), through lib/Reusable/YGcfStrRo.v.
 
    IMAGE FACTS. This file holds NONE, so the same blob is taken by path on every pin line: the entry pc is a
    PARAMETER of each text, and each image's own file supplies it BY FIELD NAME, `cf_pc_strcmp` / `cf_pc_strlen` of
    lib/A/CfImgA.v (image A) and lib/AU/CfImgB.v (image B), generated from that pin's ELF by the internal file gen_cfimg.py
-   (h-mani-a8's API fields). The rows (lib/A/PSstrlen.v pc_strlen_A, ...) check that field against the kit's entry
+   (a Theorem Labs lane's API fields). The rows (lib/A/PSstrlen.v pc_strlen_A, ...) check that field against the kit's entry
    walk. Each pc is a trampoline of one instruction, `jal zero, <interceptor>`. The walks use 2192 B (strcmp,
    ISTRCMP_DEPTH) and 2224 B (strlen, ISTRLEN_DEPTH) below sp, inside the 2 * ESTACK window of the texts.
 
@@ -66,11 +66,11 @@
    - strlen interceptor: machine walk = bzip2/bzip2_compress_target lib/K/A/I_strlen.v (
      theorem-labs/oss-verify-proofs@6b32741d849a), ported as lib/K, musl strlen walked inside it; contract text = YG0dcf.v astrnlen_realizes_cf
      less its bound; composition = fuzz_state's FSstrlen.v (port-state-rt-str), in port.
-   - the pieces those compositions compose: the evt -> SRr bridge = port-fm's FMbz_bridge.v,
+   - the pieces those compositions compose: the evt -> SRr bridge = a Theorem Labs lane's FMbz_bridge.v,
      ported as lib/Reusable/YEvtSRr.v; the shadow half = FMbz_str.v's chk_ok_of_view (via fuzz_state's
-     FSbz_str.v, from port-fm-rtscan); the transports = c-asan-rt's MemNorm / RegisterBridge (already in
+     FSbz_str.v, from a Theorem Labs lane); the transports = a Theorem Labs lane's MemNorm / RegisterBridge (already in
      this unit as lib/MemNorm.v, lib/Lib/RegisterBridge.v).
-   - ruled out: r-identity's strcmp (origin/cold/h-rw-ide-6-id-wrap lib/A/Rt/Strcmp.v): not built, and its post is
+   - ruled out: a Theorem Labs lane's strcmp (a working branch lib/A/Rt/Strcmp.v): not built, and its post is
      equality only. disco's proved strlen (libreac/fuzz_disco lib/A/Rt/Strlen.v, strlen_icpt_contract): a different
      framework (a symbolic walk of disco's image under cgif's AR), so relocating it and its A/ files costs more than
      the route taken.
@@ -123,7 +123,7 @@ Definition str_meet (W : world segs) (mem : word -> option byte) (x y k c1 c2 : 
    word, and the layout tests run only for n >= 65. The margin is the ported kits' PROOF shape, spent at
    lib/K/A/R_isPoisoned.v:244 and :250 (the addr_in_mem obligations of the two MemToShadow calls). Witnesses the
    code accepts and this text rejects: p = 0x7fff7f00, n = 0xff; p = 0x10007fff8000, n = 8. It is kept because it
-   is true at every caller (c-omx-alloc's decision, 07:16Z). (An earlier version of this comment gave a wrong
+   is true at every caller (a Theorem Labs lane's decision, 07:16Z). (An earlier version of this comment gave a wrong
    reason, "application memory with 8 bytes to spare past the bytes read".) *)
 Definition amem_range8 (p n : Z) : Prop :=
   p + n + 8 <= kLowMemEnd - 1 \/ (kHighMemBeg + 15 <= p /\ p + n + 8 <= kHighMemEnd - 1).

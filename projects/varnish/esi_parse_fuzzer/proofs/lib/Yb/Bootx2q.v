@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From Stdlib Require Uint63.
@@ -2367,7 +2369,7 @@ Proof.
   destruct (rng2l rng) as [[lo1 hi1]|] eqn:ER; [|discriminate]. injection H as <- <-.
   pose proof (iv_of_kb _ _ _ _ EI) as Hk. apply iv_of_val in EI. destruct EI as (Ec & Ed & Hw).
   apply rng2l_val in ER. destruct ER as (lo & hi & -> & Elo & Ehi & Hlo & Hhi).
-  exists lo, hi. split; [reflexivity|]. rewrite !add_nov by lia. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  exists lo, hi. split; [reflexivity|]. rewrite !add_nov by lia. OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 (* [comment removed for export] *)
 Definition gqj_of (gq : option (Z * Z)) : option (int * int) :=

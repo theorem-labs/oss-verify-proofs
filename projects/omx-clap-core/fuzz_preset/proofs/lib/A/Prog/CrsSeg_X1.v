@@ -12,12 +12,12 @@
                   crs_from_R .. (crs_with_dp C d ws) -> crs_from_W1 .. (crs_with_dp C d ws) -> crs_from_X1 .. C
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index check_reject_clean_starved
    0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker
-   LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its released rows were lib/Prog
+   LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its released rows were lib/Prog
    (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved). This
    file is one SEGMENT of that walk (kind: segment lemma); it is new.
    INPUTS.
    - Pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml).
-   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (h-verbs-1 listings v3,
+   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (a Theorem Labs lane listings v3,
      objects numbered by name). Entry 0x82160 = slot 736 (A_entry_check_reject_clean_starved). X1 is slots 834 .. 848.
    - The texts: tfuzz_alloc_fail_specX (lib/A/PRH_FnAlloc.v), tcheck_reject_clean_specX
      and tcheck_reject_clean_starved_specX (PRH_FnCheck.v), tpj_parse_specX (PRH_FnPj.v) at the re-hiding relation

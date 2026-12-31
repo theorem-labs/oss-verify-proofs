@@ -5,7 +5,7 @@
    rule 24: no function proved (kind: image row img-hshb-A; a closed fact of reply's image class instance at image A,
    fuzz_reply.asan, pin 42c58610e125).
 
-   Row HSHB (frame CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) row 39): the cf layer's premise
+   Row HSHB (frame a working note, not in this delivery (sha256 77b3f94c95d2; internal record) row 39): the cf layer's premise
      Hypothesis HSHB : ag_shadow = SHADOW_OFF.
    of YGcfInstHit.v:141 (also YGcfInstHitCore.v:368), stated over the layer's image class
    ImgBaseAG.AGImg.  Both names are on reply (ImgBaseAG.ag_shadow, A/ImgBaseAG.v:46; SHADOW_OFF, Reusable/YG0f.v:12),

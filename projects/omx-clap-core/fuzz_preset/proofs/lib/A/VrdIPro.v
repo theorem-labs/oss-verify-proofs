@@ -4493,7 +4493,7 @@ Qed.
 (* D3 / E / F IN THE GENERIC FORM (lane IproE, 2026-10-29). Every new segment lemma below takes
    `forall (Pm : (word -> option byte) -> Prop), srr_inv_laws segs Pm -> .. -> Pm <start memory> ->
     SRr segs W c (fun W' c' => <Q> W' c' /\ Pm (ms_mem (cfg_ms c')))`; the segments here cross no call, so the laws are
-   the single srr_inv_laws premise (YC80x.v's record on the old-pin engine set, c-omx-alloc-preset-s1b).
+   the single srr_inv_laws premise (YC80x.v's record on the old-pin engine set, a Theorem Labs lane).
    The runner segment carries Pm by YC1fPx.v's paj_run_to_x_inv; the refusal tail by vrd_iref92 at a body Qb that
    carries Pm of its memory (vrd_fpostWF_inv). The shared ledger records are read through ONE local projection lemma per shape
    (vrd_led_bounds / vrd_led_nodup / vrd_led_hblk), and the shared entry records through vrd_ipre_prj.

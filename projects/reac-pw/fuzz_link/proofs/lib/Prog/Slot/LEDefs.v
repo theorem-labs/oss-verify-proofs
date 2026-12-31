@@ -2,7 +2,7 @@
    0x1384c -> the two calloc calls -> the loop head 0x13a1c (or the exit 0x1413c, or the early
    return), and of the exit run 0x1413c -> free -> free -> ret.
 
-   The cuts follow SLOT-COMMON.md "The shape of a segment walk": a cut at an allocator-facing call
+   The cuts follow a working note, not in this delivery "The shape of a segment walk": a cut at an allocator-facing call
    names the callee's entry pc and the return address in ra, and the next segment starts at that
    return address with the callee's Post facts.  Every segment's post also carries `munch W` and
    `wmono` against the segment's own starting memory, so that the SR glue (S-FR) can see which

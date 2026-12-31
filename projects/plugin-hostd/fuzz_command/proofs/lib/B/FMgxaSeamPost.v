@@ -24,7 +24,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK04 YK0i YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib Require Mem Frame MState FP.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA FMgxa_bridge FMgxaSeamBase.
 Import ListNotations.

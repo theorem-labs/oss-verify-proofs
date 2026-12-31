@@ -1,17 +1,32 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 25 section lemmas; a duplicate
+   definition deleted (one copy is kept in asan_agrees_alloc_forced_only/Common/PropExec.v); 2 references to a deleted
+   copy re-pointed (sx16 to v_lh). *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition wa (a : Z) : word := Z_to_bv 64 a.
 
 Lemma wa_unsigned : forall a, (0 <= a < 2^64)%Z -> bv_unsigned (wa a) = a.
@@ -57,7 +72,7 @@ Lemma rdn_unfold : forall m a n,
                              | Some b => match rdn segs m (a + 1) n' with Some r => Some (b :: r) | None => None end
                              | None => None end
                    end.
-Proof. intros m a [|n']; reflexivity. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a [|n']; reflexivity. Qed.
 
 Definition bytes_at (m : word -> option byte) (a : Z) (bs : list byte) : Prop :=
   (0 <= a)%Z /\ (a + Z.of_nat (length bs) <= 2^64)%Z /\
@@ -81,7 +96,7 @@ Lemma bytes_at_rdn : forall m a bs k n,
   bytes_at m a bs ->
   (k + n <= length bs)%nat ->
   rdn segs m (wa (a + Z.of_nat k)) n = Some (firstn n (skipn k bs)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs k n (Ha & Hlen & H). revert k.
   induction n as [|n IH]; intros k Hk.
   - reflexivity.
@@ -97,13 +112,13 @@ Lemma bytes_at_ov_read : forall m a bs k n,
   bytes_at m a bs ->
   (k + n <= length bs)%nat ->
   ov_read_bytes segs m (wa (a + Z.of_nat k)) n = Some (firstn n (skipn k bs)).
-Proof. intros. rewrite ov_rdn. apply bytes_at_rdn; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. rewrite ov_rdn. apply bytes_at_rdn; assumption. Qed.
 
 Lemma bytes_at_read : forall m a bs (k : Z) n,
   bytes_at m a bs ->
   (0 <= k)%Z -> (Z.to_nat k + n <= length bs)%nat ->
   ov_read_bytes segs m (wa (a + k)) n = Some (firstn n (skipn (Z.to_nat k) bs)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs k n H Hk Hn. rewrite <- (Z2Nat.id k) at 1 by lia.
   apply bytes_at_ov_read; assumption.
 Qed.
@@ -112,7 +127,7 @@ Qed.
 Lemma wr_at_store_ok : forall m a n (k : Z) (j : nat),
   wr_at m a n -> (0 <= k)%Z -> (k + Z.of_nat j <= n)%Z ->
   store_ok segs m (wa (a + k)) j = true.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a n k j (Ha & Hn & H) Hk Hj. revert k Hk Hj.
   induction j as [|j IH]; intros k Hk Hj; [reflexivity|].
   cbn [store_ok]. destruct (wview segs m (wa (a + k))) eqn:E.
@@ -128,7 +143,7 @@ Lemma write_to_mem_spec : forall bs m (a : Z) (x : word),
     if (Z.leb a (bv_unsigned x) && Z.ltb (bv_unsigned x) (a + Z.of_nat (length bs)))%bool
     then nth_error bs (Z.to_nat (bv_unsigned x - a))
     else m x.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction bs as [|b bs IH]; intros m a x Ha Hl.
   - cbn [write_to_mem length].
     destruct (Z.leb_spec0 a (bv_unsigned x)); destruct (Z.ltb_spec0 (bv_unsigned x) (a + Z.of_nat 0)); cbn [andb]; try reflexivity.
@@ -150,7 +165,7 @@ Qed.
 Lemma bytes_at_write_same : forall m a bs,
   (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z ->
   bytes_at (write_to_mem m (wa a) bs) a bs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs Ha Hl. split; [lia|]. split; [lia|].
   intros i Hi. unfold mrd. rewrite write_to_mem_spec by lia.
   rewrite wa_unsigned by lia.
@@ -164,7 +179,7 @@ Lemma bytes_at_write_other : forall m a bs c cs,
   (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z ->
   (c + Z.of_nat (length cs) <= a \/ a + Z.of_nat (length bs) <= c)%Z ->
   bytes_at (write_to_mem m (wa a) bs) c cs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs c cs (Hc & Hcl & H) Ha Hal Hd. split; [lia|]. split; [lia|].
   intros i Hi. unfold mrd. rewrite write_to_mem_spec by lia. rewrite wa_unsigned by lia.
   destruct (Z.leb_spec0 a (c + Z.of_nat i)); destruct (Z.ltb_spec0 (c + Z.of_nat i) (a + Z.of_nat (length bs))); cbn [andb]; try (exfalso; lia);
@@ -176,14 +191,14 @@ Definition upd_bytes (cs : list byte) (k : nat) (bs : list byte) : list byte :=
 
 Lemma upd_bytes_length : forall cs k bs, (k + length bs <= length cs)%nat ->
   length (upd_bytes cs k bs) = length cs.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros. unfold upd_bytes. rewrite !app_length, firstn_length, skipn_length. lia.
 Qed.
 
 Lemma upd_bytes_nth : forall cs k bs i, (k + length bs <= length cs)%nat -> (i < length cs)%nat ->
   nth_error (upd_bytes cs k bs) i =
     if (Nat.leb k i && Nat.ltb i (k + length bs))%bool then nth_error bs (i - k) else nth_error cs i.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros cs k bs i Hk Hi. unfold upd_bytes.
   destruct (Nat.leb_spec0 k i); destruct (Nat.ltb_spec0 i (k + length bs)); cbn [andb].
   - rewrite nth_error_app2 by (rewrite firstn_length; lia).
@@ -207,7 +222,7 @@ Lemma nth_error_write : forall m a bs c cs i,
     if (Z.leb a (c + Z.of_nat i) && Z.ltb (c + Z.of_nat i) (a + Z.of_nat (length bs)))%bool
     then nth_error bs (Z.to_nat (c + Z.of_nat i - a))
     else nth_error cs i.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs c cs i (Hc & Hcl & H) Ha Hal Hi. unfold mrd. rewrite write_to_mem_spec by lia.
   rewrite wa_unsigned by lia.
   destruct (Z.leb_spec0 a (c + Z.of_nat i)); destruct (Z.ltb_spec0 (c + Z.of_nat i) (a + Z.of_nat (length bs))); cbn [andb];
@@ -219,7 +234,7 @@ Lemma bytes_at_write_inside : forall m c cs (k : Z) bs,
   bytes_at m c cs ->
   (0 <= k)%Z -> (Z.to_nat k + length bs <= length cs)%nat ->
   bytes_at (write_to_mem m (wa (c + k)) bs) c (upd_bytes cs (Z.to_nat k) bs).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m c cs k bs Hat Hk Hkl. pose proof Hat as (Hc & Hcl & H).
   split; [lia|]. split. { rewrite upd_bytes_length by lia. lia. }
   intros i Hi. rewrite upd_bytes_length in Hi by lia.
@@ -232,14 +247,14 @@ Qed.
 
 Lemma wview_write_mono : forall m a bs x,
   wview segs m x <> None -> wview segs (write_to_mem m a bs) x <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs. revert m a. induction bs as [|b bs IH]; intros m a x H; cbn; [exact H|].
   apply IH. unfold wview in *. destruct (bv_eqb x a); [discriminate|]. exact H.
 Qed.
 
 Lemma wr_at_write : forall m a n c bs,
   wr_at m a n -> wr_at (write_to_mem m c bs) a n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a n c bs (Ha & Hn & H). split; [lia|]. split; [lia|].
   intros i Hi. apply wview_write_mono. apply H. lia.
 Qed.
@@ -247,7 +262,7 @@ Qed.
 Lemma write_to_mem_some : forall bs m (a : word) x b,
   write_to_mem m a bs x = Some b ->
   m x = Some b \/ (exists i, (i < length bs)%nat /\ x = wa (bv_unsigned a + Z.of_nat i)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction bs as [|b0 bs IH]; intros m a x b H; cbn in H.
   - left; exact H.
   - destruct (IH _ _ _ _ H) as [H1 | (i & Hi & Hx)].
@@ -263,7 +278,7 @@ Qed.
 
 Lemma store_ok_wview : forall m a j i, store_ok segs m a j = true -> (i < j)%nat ->
   wview segs m (wa (bv_unsigned a + Z.of_nat i)) <> None.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a j. revert a. induction j as [|j IH]; intros a i Hs Hi; [lia|].
   cbn [store_ok] in Hs. destruct (wview segs m a) eqn:E; [|discriminate].
   destruct i as [|i].
@@ -276,7 +291,7 @@ Proof.
 Qed.
 
 Lemma wview_not_ro : forall m a, wview segs m a <> None -> m a = None -> ro_addr a = false.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a H Hm. unfold wview, ro_addr in *. rewrite Hm in H.
   destruct (find_segment segs (bv_unsigned a) 1) as [seg|]; [|reflexivity].
   destruct (seg_writable seg); [reflexivity|]. exfalso; apply H; reflexivity.
@@ -284,7 +299,7 @@ Qed.
 
 Lemma mem_inv_store : forall m a bs,
   mem_inv m -> store_ok segs m a (length bs) = true -> mem_inv (write_to_mem m a bs).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs Hinv Hok x b Hx.
   destruct (write_to_mem_some _ _ _ _ _ Hx) as [H | (i & Hi & ->)].
   - exact (Hinv _ _ H).
@@ -300,7 +315,7 @@ Definition ro_byte (a : Z) (b : byte) : Prop :=
 
 Lemma mem_inv_ro_read : forall m a b,
   mem_inv m -> ro_byte a b -> mrd m (wa a) = Some b.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a b Hinv [Hro Hnw]. unfold mrd. destruct (m (wa a)) eqn:E.
   - exfalso. pose proof (Hinv _ _ E). congruence.
   - exact Hro.
@@ -313,7 +328,7 @@ Fixpoint ro_bytes (a : Z) (bs : list byte) : Prop :=
   end.
 
 Lemma ro_bytes_nth : forall bs a i b, ro_bytes a bs -> nth_error bs i = Some b -> ro_byte (a + Z.of_nat i) b.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   induction bs as [|x bs IH]; intros a i b H Hn; [destruct i; discriminate|].
   destruct H as [H1 H2]. destruct i as [|i]; cbn in Hn.
   - inversion Hn; subst. rewrite Z.add_0_r. exact H1.
@@ -323,7 +338,7 @@ Qed.
 Lemma ro_bytes_at : forall m a bs,
   mem_inv m -> (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z ->
   ro_bytes a bs -> bytes_at m a bs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs Hinv Ha Hl H. split; [lia|]. split; [lia|].
   intros i Hi. destruct (nth_error bs i) eqn:E. 2:{ apply nth_error_None in E; lia. }
   apply mem_inv_ro_read; [assumption|]. eapply ro_bytes_nth; eassumption.
@@ -332,7 +347,7 @@ Qed.
 
 Lemma bytes_at_app : forall m a bs1 bs2,
   bytes_at m a (bs1 ++ bs2) <-> bytes_at m a bs1 /\ bytes_at m (a + Z.of_nat (length bs1)) bs2.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m a bs1 bs2. unfold bytes_at. rewrite app_length. split.
   - intros (Ha & Hl & H). repeat split; try lia.
     + intros i Hi. rewrite (H i) by lia. rewrite nth_error_app1 by lia. reflexivity.
@@ -345,13 +360,14 @@ Proof.
 Qed.
 
 Lemma bytes_at_nil : forall m a, (0 <= a <= 2^64)%Z -> bytes_at m a [].
-Proof. intros. split; [lia|]. split; [cbn; lia|]. intros i Hi; cbn in Hi; lia. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros. split; [lia|]. split; [cbn; lia|]. intros i Hi; cbn in Hi;
+  lia. Qed.
 
 Lemma bytes_at_bound : forall m a bs, bytes_at m a bs -> (0 <= a /\ a + Z.of_nat (length bs) <= 2^64)%Z.
-Proof. intros m a bs (Ha & Hl & _). lia. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs (Ha & Hl & _). lia. Qed.
 
 Lemma bytes_at_ext : forall m a bs bs', bytes_at m a bs -> bs = bs' -> bytes_at m a bs'.
-Proof. intros; subst; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros; subst; assumption. Qed.
 
 End WithSegs.
 
@@ -464,7 +480,6 @@ Qed.
 Definition zx32 (v : word) : word := Z_to_bv 64 (bv_unsigned v mod 2^32).
 Definition sx32 (v : word) : word := Z_to_bv 64 (bv_swrap 32 (bv_unsigned v)).
 Definition zx16 (v : word) : word := Z_to_bv 64 (bv_unsigned v mod 2^16).
-Definition sx16 (v : word) : word := Z_to_bv 64 (bv_swrap 16 (bv_unsigned v)).
 Definition zx8 (v : word) : word := Z_to_bv 64 (bv_unsigned v mod 2^8).
 Definition sx8 (v : word) : word := Z_to_bv 64 (bv_swrap 8 (bv_unsigned v)).
 Definition zxb (b : byte) : word := Z_to_bv 64 (bv_unsigned b).
@@ -532,9 +547,9 @@ Proof.
   intros. rewrite sext_small. unfold sx32. f_equal. rewrite signed_of_extract by lia. rewrite le_bytes_to_word_le4.
   unfold bv_swrap. f_equal. unfold bv_wrap, bv_modulus. change (Z.of_N 32) with 32%Z. rewrite Zplus_mod_idemp_l. reflexivity.
 Qed.
-Lemma sext_extract_le2 : forall v : word, sext 64 (bv_extract 0 16 (le_bytes_to_word (le2 v))) = sx16 v.
+Lemma sext_extract_le2 : forall v : word, sext 64 (bv_extract 0 16 (le_bytes_to_word (le2 v))) = v_lh v.
 Proof.
-  intros. rewrite sext_small. unfold sx16. f_equal. rewrite signed_of_extract by lia. rewrite le_bytes_to_word_le2.
+  intros. rewrite sext_small. unfold v_lh. f_equal. rewrite signed_of_extract by lia. rewrite le_bytes_to_word_le2.
   unfold bv_swrap. f_equal. unfold bv_wrap, bv_modulus. change (Z.of_N 16) with 16%Z. rewrite Zplus_mod_idemp_l. reflexivity.
 Qed.
 Lemma sext_extract_le1 : forall v : word, sext 64 (bv_extract 0 8 (le_bytes_to_word (le1 v))) = sx8 v.

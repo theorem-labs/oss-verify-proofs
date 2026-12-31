@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -78,7 +80,7 @@ Section S.
     (first [ pose proof ((as_live_ok A m md _ _ AI0 LS)) as dR_1; dand7 dR_1 as _ a1 a2 a3 a4 a5 _ | destruct (as_live_ok A m md _ _ AI0 LS) as (_ & a1 & a2 & a3 & a4 & a5 & _) ]).
     (first [ pose proof ((as_live_ok A m md _ _ AI0 LB)) as dR_2; dand7 dR_2 as _ b1 b2 b3 b4 b5 _ | destruct (as_live_ok A m md _ _ AI0 LB) as (_ & b1 & b2 & b3 & b4 & b5 & _) ]).
     pose proof (as_live_disjoint A m md _ _ _ _ AI0 LS LB NE).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+    OSSVerify.Common.Lib.AndN.rsplit; auto.
   Qed.
 
   (* [comment removed for export] *)

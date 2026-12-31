@@ -1,5 +1,5 @@
 (* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT of lib/A/Prog/m_file_m.v: from HEAD 0x860d0 to LONG
-   0x86110, HDR 0x862cc, KEY 0x8633c or TAIL 0x86cf8 (MF-CUTS-A.md section 4: 113 instructions, five instrumented
+   0x86110, HDR 0x862cc, KEY 0x8633c or TAIL 0x86cf8 (a working note, not in this delivery, section 4: 113 instructions, five instrumented
    checks, the strchr and strlen wrappers). s_mf_front chains the pieces at every FP state (fr_chain of
    m_file_s_front_m.v): head and sc / sl (m_file_s_front_c.v: strchr(p, '\n'), strlen(p)), e (m_file_s_front_e.v:
    line++, the long-line test, the empty line), cl (m_file_s_front_cl.v: the comment loop), cx / sf / sm / sb

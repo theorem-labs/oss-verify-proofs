@@ -9,7 +9,7 @@
    point's walk is in lib/A/Prog/m_file_s_hdra_<k>.v. The HDRA segment lane of the G2 walk owner's G2.
 
    THE POINTS (A pc; listing offset AF_m_file + (pc - 0x85ebc); listing m_file.fuzz_segconf.asan.s, the G2 walk owner's
-   guide/MF-CUTS-A.md section 4 S_MF_HDRA). Over the HDR state (m_file_m.v MF_HDR_stmt): the stripped line
+   working note, not in this delivery, section 4 S_MF_HDRA). Over the HDR state (m_file_m.v MF_HDR_stmt): the stripped line
    sl = slice i j (mf_line rest), s = p + i in s11 (never written in the segment), e = p + j, c, line + 1, the next
    line's address in 144(s1).
      REF1  0x86bcc (+0xd10)  refusal: `mv a0,s5; mv a1,s6; jal m_refuse` (0x86bd4), cur = NULL (0x86bd8), a7 = 144(s1)

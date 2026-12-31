@@ -245,7 +245,7 @@ Local Notation fr_live_pre := ACfn_cf.fr_live_pre.
 Local Notation fr_live_post := ACfn_cf.fr_live_post.
 Local Notation fr_surv := (ACfn_cf.fr_surv TfibB).
 Local Notation LIBROOM := (LIBROOM_fr (cp := CfParams_reply)).
-(* the room round (a Theorem Labs lane's ROOM-TEXTS.md (d) 5): the cut's room invariant NP is the cf instance's room_live_cf, and the
+(* the room round (a Theorem Labs lane's working note, not in this delivery (d) 5): the cut's room invariant NP is the cf instance's room_live_cf, and the
    allocator rules' room record is a Theorem Labs lane's RP_cf (CfRBridgeRules.v:853; its rp_RM is fun S _ => room_live_cf S, its
    counts ReplyCnt's Psec / P24 / Lsec / L24 / Pcls / LPRIM).  So the arms' RP_NP holds by iff_refl, their NPF is
    room_live_set_fs (YGcfRoomLive.v:1237), and RMM / RPF are RP_cf's fields rp_RMM / rp_RPF *)
@@ -312,7 +312,7 @@ Let MLAW : forall (fx : YK11.FPState) (rc : YM05.RunCeil),
 (* top_x's AMA_x: fr_contract_top_xR does not take it, so it is not stated here *)
 (* top_x's ARE_x: fr_contract_top_xR does not take it, so it is not stated here *)
 (* ---- relay_add's and relay_finish's premise at ARX that no lemma gives (RA_x / RF_x are built in the proof): the
-   meter law that freeing a fake frame (set_fs, YG01) costs nothing (KF-COUNT #4, the text of W_relay_add.v /
+   meter law that freeing a fake frame (set_fs, YG01) costs nothing (a Theorem Labs lane #4, the text of W_relay_add.v /
    W_relay_finish_h.v / the F6 walks; the earlier `same blocks -> mo_le s s' 0` is
    false at a meter of secondary requests; MT is the driver's; discharged in the instance file, as MLAW).
    __asan_stack_malloc_0's and _1's contracts over ARX are a Theorem Labs lane's AsmTopX.asm0_pres_ARX / asm1_pres_ARX,
@@ -470,7 +470,7 @@ Let LS_event_step : forall (fx : YK11.FPState) (rc : YM05.RunCeil),
   0 <= t < OPS_MAX ->
   (LSx fx rc) cx (t + 1) (ev_step cx m e v out') ly3 S3
   := fun fx rc => ltac:(first [ solve [unshelve eapply ReplyLSI.lsi_LS_event_step; try a8_lsi_pre; a8_lsi_fill fx rc] | solve [intros; cbv beta in *; eapply (ReplyLSI.lsi_LS_event_step (rc := rc)); first [eassumption | apply Z.le_refl]] ]).
-(* the live counts at the arm's entry leave room for its peak (a Theorem Labs lane's ROOM-TEXTS.md (c), CORRECTION 2; a Theorem Labs lane's row
+(* the live counts at the arm's entry leave room for its peak (a Theorem Labs lane's working note, not in this delivery (c), CORRECTION 2; a Theorem Labs lane's row
    fr_LS3cp_cnt_event, lib/A/ReplyLScnt.v:265, with its peak pk_event e P = [P (re_len e)] + 2 and
    its guards, msz_ok inline): malloc (re_len e) at the entry's counts, relay_event's count premise (re_pk = 2) at the
    entry's blocks plus the event's, free at relay_event's post (g_out replaced: at most one block more).  Stated over
@@ -747,7 +747,7 @@ Let LS_drain_step : forall (fx : YK11.FPState) (rc : YM05.RunCeil),
   0 <= t < OPS_MAX ->
   (LSx fx rc) cx (t + 1) (dr_step m (dr_k' cx m) si h'' j e' c' O' cap' out') ly' S'
   := fun fx rc => ltac:(first [ solve [unshelve eapply ReplyLSI.lsi_LS_drain_step; try a8_lsi_pre; a8_lsi_fill fx rc] | solve [intros; cbv beta in *; eapply (ReplyLSI.lsi_LS_drain_step (rc := rc)); first [eassumption | apply Z.le_refl]] ]).
-(* the live counts at the cut leave room for the arm's peak (a Theorem Labs lane's ROOM-TEXTS.md (c), CORRECTION 2):
+(* the live counts at the cut leave room for the arm's peak (a Theorem Labs lane's working note, not in this delivery (c), CORRECTION 2):
    a Theorem Labs lane's row fr_LS3cp_cnt_drain (lib/A/ReplyLScnt.v:371) with its guards, over the
    room record's count fields (at the cf instance they are ReplyCnt's Psec / P24 / Lsec / L24 / Pcls / LPRIM; the
    top plugs it with ReplyLScntRP.v's lsc_rp_of_acnt).  Its peak is the row's pk_drain m h j (ReplyLScnt.v:152) with

@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: one copy each of qprim_ids (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ARepQ.v), ndist (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ARep.v), is_sec (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/AHeapP.v) and enq_is_app (from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/AFreeRead.v) moved here; the other
+   copies are deleted. *)
 
 From Stdlib Require Import ZArith NArith List Bool.
 From stdpp Require Import gmap.
@@ -502,3 +508,13 @@ Section Examples.
                   = (2, 8192, 24, 69632, 0x12000, true, false).
   Proof. vm_compute. reflexivity. Qed.
 End Examples.
+
+Definition qprim_ids (es : list (achunk * Z)) : list (Z * Z) :=
+  flat_map (fun e => match fst e with CPrim c _ => [(c, snd e)] | CSec _ _ _ => [] end) es.
+
+Definition ndist (st : astate) (c : Z) : Z := c_allocated_user (get_cls st c) / size_of_class c.
+
+Definition is_sec (ch : achunk) : bool := match ch with CSec _ _ _ => true | CPrim _ _ => false end.
+
+Definition enq_is_app (st : astate) : bool :=
+  match rev (a_qloc st) with b :: _ => negb (b_count b =? Q_BATCH) | [] => false end.

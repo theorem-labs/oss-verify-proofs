@@ -25,10 +25,10 @@
      is the raw constant 0x800013, the whitespace mask, not an address. 2026-10-30.
    - THE BODY. ex_ws (B_prog_sigma AS_ex_ws, 55 instructions) is skip_ws (B_prog_sigma AS_skip_ws) instruction for
      instruction once the pc-relative fields are masked (the internal file neutral_dis.py on the old pins f8f98a95 / 3b5e1a09, 2026-10-28). The
-     segment lemmas below are therefore h-verbs-1's skip_ws walk (lib/B/Prog/skip_ws_x.v, origin/cold/
-     h-verbs-1-preset-leaf-skip_ws) re-pointed at ex_ws's entry, at the whole-range table and at the
+     segment lemmas below are therefore a Theorem Labs lane's skip_ws walk (lib/B/Prog/skip_ws_x.v, a working branch)
+     re-pointed at ex_ws's entry, at the whole-range table and at the
      image facts of this file's Section; its q bound is the stack's (q + 16 <= 2 ^ 47) instead of amem_range.
-   - THE THREE UBSan CHECKS (all trap to `unimp`, the internal file B-U-TRAPS.md, measured on the old pins) are resolved
+   - THE THREE UBSan CHECKS (all trap to `unimp`, the internal working note, not in this delivery, measured on the old pins) are resolved
      NOT TAKEN inside the symbolic runs from the run's facts: entry + 0xc `bnez (q & 7)` by q mod 8 = 0 (fact on q,
      alignment 3), entry + 0x64 `beqz p` by 4096 <= p (fact on the text pointer), entry + 0x90 `bgeu 1, p + 1` by
      p + 1 <= 2 ^ 47 (fact bound). The four ASan checks (q, q + 8, *p, the store to q) are resolved by the shadow

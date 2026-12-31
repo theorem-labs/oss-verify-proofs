@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator
-   ReallocPrimary): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg4.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's ROOM
+(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer;
+   a Theorem Labs lane): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg4.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's ROOM
    arm), ported from cgif's AR / enq_pre to the cf instance's ARX_cf / enq_pre_cf, as A/AFf0cf.v ported AFf0.v.
    Kept, with these changes only: the Section's call premise is YGcfInstEnq.enq_pre_cf at the layer's walk relation
    YGcfInstBase.ARX_cf B IOK Hp (IOK, Hp, inst become Section Variables); M / Hk / Hst / Hnq / HSP / IMG read it
@@ -17,7 +17,7 @@
    IMAGE-SPECIFIC (cgif_file's image, TfibSyms): each unit relocates this file to its own image (preset A' / B':
    A11; reply A / B: lane W), as A/AFf0cf.v was.
    rule 24: no function proved (kind: relational transport of the allocator relation over Enqueue's room arm). *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFg4cf.v (CfF1 round-3 re-fit; file sha256 cd2cf2778978) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFg4cf.v (a Theorem Labs lane round-3 re-fit; file sha256 cd2cf2778978) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

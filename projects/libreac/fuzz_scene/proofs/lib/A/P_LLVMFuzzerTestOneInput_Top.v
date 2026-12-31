@@ -42,7 +42,7 @@
    HLIBK, the shape's leaf equation, is NOT a hypothesis: scene's shape is AgreeScene.ag_sil_shape =
    AgreeShape.ag_shape ZTraceSpec.checksum_shape, whose LIBK field is `fun pl fs K => K (LL 0 fs [])` by
    construction (ZTraceSpec.v:16, `Defined`), so it holds by reflexivity -- the harness does no I/O
-   (HaltsSpecS.v:3, HAND1-PLAN.md section 4.2).
+   (HaltsSpecS.v:3, a working note, not in this delivery, section 4.2).
 
    FILE ORDER.  lib/A/P_LLVMFuzzerTestOneInput.v is Required only AFTER `llvmf_compose` is closed.  It pulls in
    lib/A/SceneAsanTop.v, which pulls in the released lib/U/Reusable twins of YI16 and YO09; those twins capture the
@@ -136,7 +136,7 @@ End d.
 
 (* ---- scene's closed sink head: musl's ofl_head of this image, 0x5f6e90 (MEASURED in the unstripped twin's
    .symtab; P_LLVMFuzzerTestOneInput.v:24 and :151-152, a Theorem Labs lane's G_Top.v:111 asan_sink_head, a Theorem Labs lane's
-   SCENE-TABLES.md (sha256 47d0f838a659; internal record), line 350).  WHY A LOCAL COPY IS NEEDED.  The seven `seg_*_stmt` applications of Section t have
+   working note, not in this delivery (sha256 47d0f838a659; internal record), line 350).  WHY A LOCAL COPY IS NEEDED.  The seven `seg_*_stmt` applications of Section t have
    an implicit `sink_head` to resolve (the cuts' return post, seg.v:526, passes it to scene_tfib_lib_post_x), and
    gate 6h forbids a GLOBAL sink-head instance: the statement file's own head is `#[local]`
    (P_LLVMFuzzerTestOneInput.v:146-152), so its name does not leave that file, and lib/Reusable/SinkGuard.v

@@ -176,7 +176,7 @@ Hypothesis MLAW : ameter_laws MT.
 (* the meter does not charge the fake frame: its seat and its release are set_fs steps (stack_free_state is a set_fs,
    YG01.v), and a set_fs step costs nothing *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
-(* the room invariant does not see the fake frame (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.4 NPF over rp_RM; stack_free_state is a set_fs),
+(* the room invariant does not see the fake frame (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.4 NPF over rp_RM; stack_free_state is a set_fs),
    and its budget is monotone (0.4 RMM): the fd < 0 arm makes no realloc although ra_cost charges 2 at T = 0 *)
 Hypothesis RPF : forall S f k, rp_RM RP S k -> rp_RM RP (set_fs f S) k.
 Hypothesis RMM : forall S k k', (k <= k')%nat -> rp_RM RP S k' -> rp_RM RP S k.
@@ -641,7 +641,7 @@ Proof.
       * clear. lia.
       * clear - Ha. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): relay_add's walk at a world relation R.  Its realloc of the table re-hides at the
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): relay_add's walk at a world relation R.  Its realloc of the table re-hides at the
    cf instance (R := wle' SEGS RZ_cf), so the walk runs at SRrG SEGS R: the runs and branches before and after the call
    at their G twins (YC80xR, W_frame_x, W_journal_x, W_kit's paj_branch_xR), the realloc at its R rule (AREALLOC_R, with
    RO from ARx and the hull admission HA from the meter), the lock / unlock / memset entries through

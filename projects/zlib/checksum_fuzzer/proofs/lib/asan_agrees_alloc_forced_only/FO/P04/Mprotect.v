@@ -1,11 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(** * FO.P04.Mprotect — lps patch 04's mprotect refusal condition, as agent-side definitions
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(** * FO.P04.Mprotect — when mprotect has to refuse
 
-    See [FO.P04.Mmap]: the one fallible [mprotect] arm was forced to fail under the patch exactly when
-    the commit charge did not fit ([mprotect_budget_ok]); copied verbatim so the patch-04 trees keep
-    reading [Mprotect.mprotect_refusable]. *)
+    As [FO.P04.Mmap] for mmap: the one fallible [mprotect] arm is forced to fail exactly when the
+    commit charge does not fit ([mprotect_budget_ok]). *)
 
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.

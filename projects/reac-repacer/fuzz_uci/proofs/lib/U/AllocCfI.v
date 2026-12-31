@@ -3,17 +3,25 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 425 of its 462 lines of code are new or changed and 499 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/AllocCut.v, with its module paths changed; 25 of its 58 lines of code are new or changed and 429 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 1 other module in place of removed files with the same code; AllocBound and 48 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM06_cf YM05 YM02 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0d_cf YO03_cf YO0n_cf YH02 YN09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import AllocSI AllocGS AllocCount AllocBound AllocDepth AllocFree AllocMalloc AllocRealloc.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocMallocPath AllocFreePath.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract AllocSlots AllocCut SlotAgree ZAllocator AllocCf SlotAgreeI.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM06_cf YM05 YM02 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02
+  YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO0d_cf YO03_cf YO0n_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YH02 YN09.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import AllocSI AllocGS AllocCount AllocBound AllocDepth
+  AllocFree AllocMalloc AllocRealloc.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB
+  AllocMallocPath AllocFreePath.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import AllocSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import AllocCut SlotAgree ZAllocator AllocCf SlotAgreeI.
 Import ListNotations.
 Local Open Scope Z_scope.
 

@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 366 of its 406 lines of code are new or changed and 664 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B.v, with its module paths and module names changed; 127 of its 176 lines of code are new or changed and 357 lines of the source are left out. *)
-(* Written by Theorem Labs, 2026-10 (row PDB-S6 of the internal file FREE-PIECES-102.md), segment S6 of padded, image B' (#102 asan-ubsan). *)
+(* Written by Theorem Labs, 2026-10 (row PDB-S6 of the internal working note, not in this delivery), segment S6 of padded, image B' (#102 asan-ubsan). *)
 (* fuzz_preset, image B': segment S6 of padded, the EPILOGUE. From the cut PD_EPI (B' 0x83118, `mv a0, s0`) through the
    `ret` at 0x83134 (Listing_prog.v :1698-1705, slots PD_SLOT + 28 .. PD_SLOT + 35): a0 := s0, the five loads of
    ra / s0 / s1 / s2 / s3 from the frame, `addi sp, sp, 48`, `ret`. The obligation is pd_s6_stmt of Padded102B.v,

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the secondary map's grant is the address Linux's bottom-up placement picks in the free gap, the grant check carries one more conjunct, and the pointer array's range is free of the reserved ledger by the ledger's own pointer-array fact, since the ledger now also holds the launch's vDSO pair). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -104,7 +106,7 @@ Context {Clg : Ceiling}.
 
   Lemma g_vmmaps : vm_maps (m_vmmaps md2) = (mbw, wz ms) :: vm_maps h /\ vm_reserved (m_vmmaps md2) = vm_reserved h /\
                    vm_limit (m_vmmaps md2) = vm_limit h /\ vm_init_sp (m_vmmaps md2) = vm_init_sp h /\ vm_mmap_base (m_vmmaps md2) = vm_mmap_base h.
-  Proof. rewrite grant_model_vmmaps. rewrite <- VM1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+  Proof. rewrite grant_model_vmmaps. rewrite <- VM1. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
   Lemma g_halted : m_halted md2 = None.
   Proof. rewrite grant_model_halted. rewrite (same_but_materialized_halted _ _ SB1). exact (ai_halted _ _ _ _ _ _ _ AI). Qed.
   Lemma g_ceil : alloc_top (m_vmmaps md2) = alloc_ceiling.
@@ -116,7 +118,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((with_mmap_backing_nonvm (wz 34) mbw (wz ms) (with_vmmaps (grant_vmmaps (m_vmmaps md1) mbw (wz ms) false) md1))) as dR_6; dand6 dR_6 as B1 B2 B3 B4 B5 B6 | pose proof (with_mmap_backing_nonvm (wz 34) mbw (wz ms) (with_vmmaps (grant_vmmaps (m_vmmaps md1) mbw (wz ms) false) md1)) as (B1 & B2 & B3 & B4 & B5 & B6) ]).
     (first [ pose proof ((with_vmmaps_nonvm (grant_vmmaps (m_vmmaps md1) mbw (wz ms) false) md1)) as dR_7; dand6 dR_7 as C1 C2 C3 C4 C5 C6 | pose proof (with_vmmaps_nonvm (grant_vmmaps (m_vmmaps md1) mbw (wz ms) false) md1) as (C1 & C2 & C3 & C4 & C5 & C6) ]).
     unfold grant_model in *. rewrite B1, B2, B3, B4, B5, B6, C1, C2, C3, C4, C5, C6.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [congruence | reflexivity | exact HH2].
+    OSSVerify.Common.Lib.AndN.rsplit; first [congruence | reflexivity | exact HH2].
   Qed.
 
   (* [comment removed for export] *)
@@ -207,7 +209,7 @@ Context {Clg : Ceiling}.
     split; [exact (aledger_sbm _ _ _ _ _ _ SB3 sec_ledger_grant)|]. split; [rewrite V; exact sec_cover_grant|]. split; [rewrite V; exact g_ceil|].
     pose proof g_amd as F. (first [ pose proof ((same_but_materialized_frame _ _ SB3)) as dR_16; dand18 dR_16 as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 Xr | pose proof (same_but_materialized_frame _ _ SB3) as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14 & X15 & X16 & X17 & Xr) ]).
     unfold amd_frame in *. rewrite X1, X2, X4, X5, X6, X7, X8, X17.
-    decompose [and] F. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    decompose [and] F. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   (* [comment removed for export] *)
@@ -252,7 +254,7 @@ Context {Clg : Ceiling}.
                    vm_limit (m_vmmaps md4) = vm_limit h /\ vm_init_sp (m_vmmaps md4) = vm_init_sp h /\ vm_mmap_base (m_vmmaps md4) = vm_mmap_base h.
   Proof.
     rewrite commit_model_vmmaps, V3. (first [ pose proof (g_vmmaps) as dR_20; dand5 dR_20 as V1 V2 V4 V5 V6 | pose proof g_vmmaps as (V1 & V2 & V4 & V5 & V6) ]).
-    unfold commit_vmmaps. cbn [vm_maps vm_reserved vm_limit vm_init_sp vm_mmap_base]. rewrite V1, V2, V4, V5, V6. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    unfold commit_vmmaps. cbn [vm_maps vm_reserved vm_limit vm_init_sp vm_mmap_base]. rewrite V1, V2, V4, V5, V6. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   Qed.
   Lemma c_halted : m_halted md4 = None.
   Proof. rewrite commit_model_halted. rewrite (same_but_materialized_halted _ _ SB3). exact g_halted. Qed.
@@ -318,7 +320,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((sec_model_grant md3 SB3)) as dR_28; dand4 dR_28 as _ _ _ F3 | destruct (sec_model_grant md3 SB3) as (_ & _ & _ & F3) ]). (first [ pose proof (c_vmmaps) as dR_29; dand5 dR_29 as C1 C2 C3 C4 C5 | pose proof c_vmmaps as (C1 & C2 & C3 & C4 & C5) ]). pose proof c_halted as HH4.
     (first [ pose proof ((commit_model_nonvm (wz 50) paw blk false md3)) as dR_30; dand6 dR_30 as B1 B2 B3 B4 B5 B6 | pose proof (commit_model_nonvm (wz 50) paw blk false md3) as (B1 & B2 & B3 & B4 & B5 & B6) ]).
     unfold amd_frame in *. rewrite C2, C3, C4, C5, B1, B2, B3, B4, B5, B6. (first [ pose proof (g_vmmaps) as dR_31; dand5 dR_31 as _ V2 V4 V5 V6 | pose proof g_vmmaps as (_ & V2 & V4 & V5 & V6) ]). rewrite V3, V2, V4, V5, V6 in F3.
-    decompose [and] F3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    decompose [and] F3. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
   Lemma sec_model_commit : forall md5, same_but_materialized md4 md5 ->
     aledger_ AL_pboth (a_pl A) (a_reg A) sec' md5 /\ acover_ LPA (a_pl A) sec' (m_vmmaps md5) /\ alloc_top (m_vmmaps md5) = alloc_ceiling /\ amd_frame md md5 /\ m_halted md5 = None.
@@ -329,7 +331,7 @@ Context {Clg : Ceiling}.
     split; [rewrite V; exact c_ceil|].
     pose proof c_amd as F. (first [ pose proof ((same_but_materialized_frame _ _ SB5)) as dR_33; dand18 dR_33 as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 Xr | pose proof (same_but_materialized_frame _ _ SB5) as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14 & X15 & X16 & X17 & Xr) ]).
     unfold amd_frame in *. rewrite X1, X2, X4, X5, X6, X7, X8, X17.
-    decompose [and] F. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    decompose [and] F. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
   End Commit.
   End Grant.

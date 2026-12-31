@@ -625,7 +625,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): W_check_shape_ends.v's room record *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): W_check_shape_ends.v's room record *)
 Variable RP : roomp.
 Variable G : list (Z * Z).
 Context {hl : Z}.
@@ -3050,7 +3050,7 @@ split; [exact R26|].
 rewrite EW in R27. exact R27.
 Qed.
 (* ------------------------------------------------------------------ route R: loop 3 at a world relation R *)
-(* RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, added beside the strict texts above (each kept byte-identical): cshe_l3_top_xR is cshe_l3_top_x
+(* A working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, added beside the strict texts above (each kept byte-identical): cshe_l3_top_xR is cshe_l3_top_x
    with the journal ajournal_gx_x SEGS B PST ARx -> ajournal_gx_xR SEGS B PST ARx R, SRr SEGS -> SRrG SEGS R,
    cshe_post_x -> cshe_post_xR (W_contract_xR_g6.v) and the head premise wle W W1 -> R W W1: W_cshe_top.v's Section
    hypothesis L3R.  Section loopR is Section loop's header verbatim but for Post, and its texts are loop's with the runs

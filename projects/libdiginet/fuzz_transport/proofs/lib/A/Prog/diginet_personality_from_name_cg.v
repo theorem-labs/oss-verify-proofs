@@ -57,7 +57,7 @@
    codec_cells.v cstring (zb tb), the names are NAME_C24 / NAME_PC, read through trans_rom_view_rd).
    Callee texts assumed, as a NAMED HYPOTHESIS of this statement: the strcmp wrapper as astrcmp_realizes (defined below,
    verbatim from the registry text of record for the strcmp trampoline contract: libreac/fuzz_identity
-   lib/Reusable/AStrcmpDef.v at origin/ossv/recipes, from libreac/fuzz_grant lib/Reusable/AStrcmpDef.v (file sha256
+   lib/Reusable/AStrcmpDef.v at a working branch, from libreac/fuzz_grant lib/Reusable/AStrcmpDef.v (file sha256
    403db67e9c50; donor not released); this unit's lib/Reusable has no copy) at transport_sigma
    TS___interceptor_trampoline_strcmp = 0x42cec, whose word is the 4-byte jump into the wrapper. Its ranges:
    [x, x + j + 1) (j the index where the compare stops, at most tb's first 0: inside tb) and [name, name + j + 1)
@@ -126,7 +126,7 @@ Lemma trans_pfrom_cells_rows :
 Proof. reflexivity. Qed.
 
 (* The contract of the strcmp wrapper, the named hypothesis of this statement: the runtime registry's text of record
-   (AStrcmpDef.astrcmp_realizes; libreac/fuzz_identity lib/Reusable/AStrcmpDef.v at origin/ossv/recipes), verbatim
+   (AStrcmpDef.astrcmp_realizes; libreac/fuzz_identity lib/Reusable/AStrcmpDef.v at a working branch), verbatim
    over this unit's lib/Reusable names, in the form of abcmp_realizes (YG0d.v). The wrapper compares byte by byte up
    to the first index k where the bytes differ or s1's byte is 0, checks that [s1, s1 + k + 1) and [s2, s2 + k + 1)
    are marked usable, and returns sanitizer_common's CharCmpX (strcmp_res). *)

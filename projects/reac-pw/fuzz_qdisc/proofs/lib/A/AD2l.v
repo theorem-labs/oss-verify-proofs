@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-10-29: libreac/fuzz_scene's concrete start-up record B for the asan image, the
    instance of `TfibSyms` (lib/A/AF0m.v:906-930) that lib/A/SceneBCertB.v gives to the start-up certificate.
    Its tables are pre-6's (lib/A/AF0l.v, lib/A/AF0m.v) and its trace
-   universe is h-rw-sce-1's measured one (lib/A/ACej.v). The five
+   universe is a Theorem Labs lane's measured one (lib/A/ACej.v). The five
    literals were measured on fuzz_scene.asan (unstripped sha256 6ed872f7cc8c1e42..., stripped 43654a025fd02e1f...,
    by an ELF symtab / .got / PT_LOAD read): each is scene's, none is cgif's.
      as_shadow_cell 0xa37f8 = st_value of __asan_shadow_memory_dynamic_address (.bss, 8 bytes) + 0;
@@ -28,7 +28,7 @@
        which includes the 0x8b8-byte redzone, and a range of that length overlaps (0x23148, 0x8b8);
      - the .got word 0x9c388 that holds the placeholder's address (loaded by auipc 0x82bb0 + ld 0x82bb4): the next
        owned row (0x9c390, 0x10) starts exactly at its end.
-   MEASURED by h-rw-pre-6 (04:19Z): TFIB_TP 0x5d6798 is tp in all 50 hand-off states of lib/A/AB01.v,
+   MEASURED by a Theorem Labs lane (04:19Z): TFIB_TP 0x5d6798 is tp in all 50 hand-off states of lib/A/AB01.v,
    builtin_tls + 0xc8; TFIB_ERRNO 0x5d66f4 = tp - 0xa4, from __errno_location (0x8af18): mv a0, tp;
    addi a0, a0, -0xa4; ret. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.

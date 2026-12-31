@@ -6,7 +6,7 @@
 (* fuzz_reply.asan's snprintf interceptor chain, KEEP-FX statements: RT_pf_stmt.v's vsnprintf_icpt_stmt /
    snprintf_icpt_stmt with the floating-point state KEPT and no rounding-mode premise.
 
-   Why (SNP-ROUTE.md (sha256 5a5fabe9f628; internal record) section 7.5, the ruling): the integrated W_sites.v asnprintf_realizes returns at the same FP
+   Why (a working note, not in this delivery (sha256 5a5fabe9f628; internal record) section 7.5, the ruling): the integrated W_sites.v asnprintf_realizes returns at the same FP
    state (cfg_at at the Section's fx) and takes no frm0 premise.  GXA's released posts (G_vsnprintf.v:146-156
    vsnprintf_x_post) only say `exists Ft fc', frm0 fc' /\ Ft k = F k for k <> 10`, which is slack: under the snprintf
    model the float arm never runs (OUTFP_snf := Ret Unr, GX/G_printf_core_common.v:392) and pop_arg keeps F for

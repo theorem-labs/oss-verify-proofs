@@ -1,7 +1,7 @@
 #!/bin/sh
 # Control of palist.py's image-B form: on libreac/fuzz_decode's pinned fuzz_decode.asan-ubsan (the asan-ubsan pin of
 # projects/libreac/fuzz_decode/harness.yaml) and its unstripped twin, with that unit's released names, the renderer
-# must give fuzz_decode's released lib/B/Prog/DecodeBSyms.v, DecodeBAddr.v and DecodeBList.v (origin/ossv/recipes
+# must give fuzz_decode's released lib/B/Prog/DecodeBSyms.v, DecodeBAddr.v and DecodeBList.v (<branch>
 #) byte for byte. The released files' sha256 are below.
 # Usage: control.sh IMAGE UNSTRIPPED_TWIN OUTDIR
 set -eu

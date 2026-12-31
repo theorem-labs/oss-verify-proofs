@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 594 of its 661 lines of code are new or changed and 2490 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F21 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): the cut-to-cut range 0x824b4 .. 0x82554 /
-   0x825a0 (slot-plan-asan section 2 row F21). From F20's exit cut at 0x824b4 (a0 = the checksum call's result):
+   0x825a0 (a working note, not in this delivery, section 2 row F21). From F20's exit cut at 0x824b4 (a0 = the checksum call's result):
    0x824b4-0x824bc the result is compared with the sum_ok spill [s1+280] - 1 and the branch to the failure block is
    shown NOT taken (the spill is exactly "the block sum of the 32 record bytes is 0", which is what the callee
    returns); 0x824c0-0x82500 when s8 = k = 6 the record bytes phi+18 / phi+19 are 4 / 3 (ctrlparse_headamp), so

@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* New for libdiginet/fuzz_decode: the cut-free (SRcf) base of the UBSan image's agree chain, as
    libreac/fuzz_decode's released lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v: the SRcf twins of the two run lemmas the U
    harness walk uses (llvm_run_norm, llvm_run of LLVMFuzzerTestOneInput_fr.v), the agree room (room_ag: at most CAP_AG
@@ -11,14 +10,15 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require YO03.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Contract Img0 AllocSlots AllocRoom SlotAgree
-  AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YO03.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import AllocSlots AllocRoom SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Mem Frame MState Regs6ss Exec RegisterBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_fr.

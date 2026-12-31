@@ -53,7 +53,7 @@
 
    Which instruction needs which premise:
    - the journal, gp/tp, ret_ok (apre): the frame stores +0x04..+0x1c (inside [sp - K, sp)); memchr (boxreg
-     origin/ossv/recipes lib/A/Rt/MemchrDef.v `amemchr_realizes`; its port onto link is the libc slice's) and
+     a working branch lib/A/Rt/MemchrDef.v `amemchr_realizes`; its port onto link is the libc slice's) and
      checked_memcpy (YG0d.v:325-343 `aintrin_realizes OCpy`) take ecall_pre at sp' = sp - 64, which the walk derives
      from the journal; memchr's `rom_view W mem` is a fact of the image and the journal (arodata_okP, with the
      instance's runtime statics and errno in writable segments), not a premise here; malloc takes the journal-level

@@ -24,6 +24,7 @@
    AR_laws_ok_cf (Reusable/YG0lawscf.v) and AD2l.TfibB_syms. *)
 (* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane): copied from lib/A/RT_asan_stack_malloc_0_x.v (a working branch) for fuzz_reply.asan-ubsan (image B): the module paths changed (lib.A -> lib.B and the image modules) and Asan -> AsanUbsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Port notes (a Theorem Labs lane): image B's (fuzz_reply.asan-ubsan) twin of lib/A's fs_iface form
    of __asan_stack_malloc_0 (FakeStack class 0, B 0x3d1c0): lib/B/RT_asan_stack_malloc_0.v's walk restated over a
    generic allocator invariant ARx with the ghost head set Hp threaded unchanged, ending in
@@ -74,7 +75,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.FCiface.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YGcfNames.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0ncf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0dcf.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FCifaceCf.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FCifaceCf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.W_frame_x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import RT_asan_stack_malloc_0.
 Import SM0Tbl.
@@ -91,7 +92,7 @@ Module FCI := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.FCiface.
 Module CFN := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YGcfNames.
 Module NCF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0ncf.
 Module DCF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.YG0dcf.
-Module FCC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FCifaceCf.
+Module FCC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FCifaceCf.
 Module WFX := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.W_frame_x.
 
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

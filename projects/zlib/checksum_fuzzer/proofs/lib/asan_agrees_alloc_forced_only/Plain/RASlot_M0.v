@@ -1,30 +1,63 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 7 section lemmas. Addresses of this
+   build written as names of its symbol module, Symbols.Plain, with offsets; its Require lines now load
+   Link/W_Plain_0a.v (module W_Plain_0a.RF_get_meta) in the place of the file that held that text before. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free F_malloc_fast F_malloc_enframe MallocTree MallocFacts_A MallocHINV MallocKit_A MallocKit_AB MallocKit_A2 MallocKit_A3 MallocKit_B MallocKit_B3.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import Malloc_fp MallocNat MallocFacts_AS ASlot_W0 ASlot_W1 ASlot_W9 ASlot_W18 ASlot_I ASlot_M0.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RF_get_meta RMallocKit_B RMallocKit_B2 RMallocKit_B3 RMallocKit_A RMallocKit_A2 RMalloc_fp RAllocSlot_iface RASlot_I.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Malloc_fp
+  HeapRepresentationAndInvariant HeapAllocSlot_SlotW0 ASlot_W1 ASlot_W9 ASlot_W18 ASlot_I ASlot_M0.
+Import Malloc_fp HeapRepresentationAndInvariant.MallocNat HeapRepresentationAndInvariant.MallocFacts_AS
+  HeapAllocSlot_SlotW0.ASlot_W0 ASlot_W1 ASlot_W9 ASlot_W18 ASlot_I ASlot_M0.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep
+  RMallocTree.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Link Require W_Plain_0a. Import W_Plain_0a.RF_get_meta.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocKit_B RMallocKit_B2
+  RMallocKit_B3 PlainHeapStateAndMalloc RMallocKit_A2 RAllocSlot_iface RASlot_I.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_B
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_B2
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_B3
+  PlainHeapStateAndMalloc.RMallocKit_A
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RMallocKit_A2
+  PlainHeapStateAndMalloc.RMalloc_fp
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RAllocSlot_iface
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.RASlot_I.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma rgmf_of_facts st LB sc g :
   RISTF st LB -> lmem st g -> m_sizeclass (get_meta_rec st g) = sc -> 0 <= sc < 48 -> gmf st sc g.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros F (MEM & NX & PV) GSC SCR. assert (SC48 : m_sizeclass (get_meta_rec st g) < 48) by lia.
   pose proof (isf_mf _ _ F) as MF. pose proof (isf_lf _ _ F) as LF. pose proof (isf_ghdr _ _ F) as GU.
   destruct (m_mem (get_meta_rec st g)) as [b|] eqn:Hmem; [|congruence].
@@ -52,7 +85,7 @@ Proof.
 Qed.
 
 Lemma rtaf_of_facts st LB sc : RISTF st LB -> 0 <= sc < 48 -> taf st sc.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @st]).
   intros F SC. pose proof (isf_mf _ _ F) as MF. pose proof (isf_lf _ _ F) as LF.
   pose proof (lf_lists _ LF) as (L1 & L2 & L3).
   change (fact_active (strip st)) with (fact_active st).
@@ -92,8 +125,8 @@ Lemma rst0_region rid r : (s_regions st0) !! rid = Some r ->
   /\ (r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x13000 <= r_base r)
   /\ (r_base r + round_up_pg (r_len r) <= 0x13000 \/ 0x1e000 <= r_base r)
   /\ (r_base r + round_up_pg (r_len r) <= 0x1e000 \/ 0x1f000 <= r_base r)
-  /\ (r_base r + round_up_pg (r_len r) <= 0x1f000 \/ 0x51000 <= r_base r).
-Proof.
+  /\ (r_base r + round_up_pg (r_len r) <= 0x1f000 \/ Symbols.Plain.Seg.top <= r_base r).
+Proof using rc st0 st m MR ER. ltac2:(PinC.pin_clear [@rc; @st0; @st; @m; @MR; @ER]).
   intros Hr. destruct (mrel_regions _ _ (er_mrel _ _ ER) rid r Hr) as (r' & Hr' & K' & B' & L').
   pose proof MR as (WF & _). pose proof WF as (_ & WR & _).
   destruct (WR rid r' Hr') as (RB0 & RBAL & RL0 & RBC & RF). pose proof (rreserved_disjoint _ _ RF) as (D1 & D2 & D3 & D4).
@@ -102,7 +135,7 @@ Qed.
 
 Lemma rmalloc_fp_cases_ER stE mE lo sp a :
   rmrep stE mE -> rmalloc_fp st0 stE lo sp a -> lo <= a < sp \/ a < ATOP.
-Proof.
+Proof using rc st0 st m MR ER. ltac2:(PinC.pin_clear [@rc; @st0; @st; @m; @MR; @ER]).
   intros (WF2 & _) H. pose proof WF2 as (_ & WR2 & _).
   atop_facts.
   destruct H as [[H|[H|[H|(rid & r & Hr & _ & Ha)]]]|[(rid & r & Hr & _ & Ha)|[(g & b & r & i & _ & Hr & _ & _ & _ & Ha & _)|[(b & gh & r & _ & Hr & _ & Ha & _)|[FC _]]]]].
@@ -118,8 +151,9 @@ Qed.
 
 Lemma rmalloc_fp_image_ER stE mE lo sp a :
   rmrep stE mE -> rmalloc_fp st0 stE lo sp a -> ATOP <= lo ->
-  0x10000 <= a < 0x51000 -> RCTX <= a < RCTX + 928 \/ 0x2fa5c <= a < 0x2fa60.
-Proof.
+  0x10000 <= a < Symbols.Plain.Seg.top -> RCTX <= a < RCTX + 928 \/ Symbols.Plain.Sec.s_bss_p100ac <= a <
+    Symbols.Plain.Sec.s_bss_p100b0.
+Proof using rc st0 st m MR ER. ltac2:(PinC.pin_clear [@rc; @st0; @st; @m; @MR; @ER]).
   intros (WF2 & _) H CLO HA. pose proof WF2 as (_ & WR2 & _). pose proof MR as ((RS1 & _) & _).
   atop_facts.
   destruct H as [[H|[H|[H|(rid & r & Hr & _ & Ha)]]]|[(rid & r & Hr & _ & Ha)|[(g & b & r & i & _ & Hr & _ & _ & _ & Ha & _)|[(b & gh & r & _ & Hr & _ & Ha & _)|[FC FR]]]]].
@@ -136,7 +170,7 @@ Qed.
 Lemma rauxv_ok_malloc_fp_ER stE mE lo sp m1 m' B :
   rmrep stE mE -> rauxv_ok m1 B -> rpres_except (rmalloc_fp st0 stE lo sp) m1 m' ->
   ATOP <= lo -> sp <= B -> rauxv_ok m' B.
-Proof.
+Proof using rc st0 st m MR ER. ltac2:(PinC.pin_clear [@rc; @st0; @st; @m; @MR; @ER]).
   intros MRE AUX PE CLO SB. eapply rauxv_ok_pres; [exact AUX| exact PE| |].
   - intros a Ha Hfp. destruct (rmalloc_fp_cases_ER stE mE lo sp a MRE Hfp); [lia|].
     destruct AUX as (av & vs & r & rnd & _ & _ & _ & HH). atop_facts. lia.
@@ -147,7 +181,7 @@ Qed.
 Lemma rframe_keep_ER stE mE lo sp m1 m' A cs :
   rmrep stE mE -> rpres_except (rmalloc_fp st0 stE lo sp) m1 m' -> rw_cells psegs m1 A cs ->
   sp <= A -> ATOP <= A -> rw_cells psegs m' A cs.
-Proof.
+Proof using rc st0 st m MR ER. ltac2:(PinC.pin_clear [@rc; @st0; @st; @m; @MR; @ER]).
   intros MRE PE H HA HC. eapply rpres_except_rw_cells; [exact PE| exact H|].
   intros a Ha Hfp. destruct (rmalloc_fp_cases_ER stE mE lo sp a MRE Hfp); lia.
 Qed.

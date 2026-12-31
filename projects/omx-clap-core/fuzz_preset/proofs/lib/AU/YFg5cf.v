@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/cgif/cgif_file_fuzzer/lib/YFg5cf.v (file sha256 7b433b3baae0) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; cgif's image-instance names kept where preset's B' instance carries them (AGif2cgif, AImg_cgif), CfImg_cgif -> CfImg_B, cgif's image rows mapped to preset's (YGcfImgcgif.* -> CfImgB / PresetImgRefillB / PresetImgRowsB, *cgif -> *preset); its 4 image numerals moved by symbol from cgif_file_fuzzer.asan-ubsan (pin 1c29845fe605, unstripped twin of the same build) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets, derived counts and list indices by the same stage map), 0 list indices re-picked, and 0 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator
-   ReallocPrimary): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg5.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's HIT
+(* Modified by Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer;
+   a Theorem Labs lane): the RELATION half of proofs/cgif/cgif_file_fuzzer/lib/YFg5.v at c5 theorem-labs/oss-verify-proofs@6b32741d849a (Enqueue's HIT
    arm: a new batch from a non-empty class-24 cache), ported from cgif's AR / enq_pre to the cf instance's ARX_cf /
    enq_pre_cf, as YFg4cf.v ported YFg4.v.  Kept, with these changes only: the Section's call premise is
    YGcfInstEnq.enq_pre_cf at YGcfInstBase.ARX_cf B IOK Hp; Hci reads Wf_cf (wrc_cache); HI (:99) / NBG (YFfqcf.v:332, read here through q_hit_facts) read YFf2cf.HIGH /

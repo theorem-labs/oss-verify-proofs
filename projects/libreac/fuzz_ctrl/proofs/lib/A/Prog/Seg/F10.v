@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v; 262 of its 291 lines of code are new or changed and 367 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F10 (0x81ff4-0x82068 with the out-of-line slow path 0x829a8-0x829b0 and the error call 0x82cc4,
-   plan-asan 2): the checks on the result of `jal reac_ctrl_identity_reply@0x81ff0`. The entry cut Inv_A81ff4_at is
+   a working note, not in this delivery, 2): the checks on the result of `jal reac_ctrl_identity_reply@0x81ff0`. The entry cut Inv_A81ff4_at is
    the return point of that call: a0 = reply_ret (the register clause of the post of
    reac_ctrl_identity_reply_contract, A/Prog/reac_ctrl_identity_reply_c.v:83) and, under reply_ok, the three reply
    cells at pa = fr+256, pp = fr+272, pn = fr+304 (the post's clause at reac_ctrl_identity_reply_c.v:90-93). The

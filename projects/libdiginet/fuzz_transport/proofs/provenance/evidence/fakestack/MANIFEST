@@ -57,9 +57,9 @@ build-B/regress-c1-A-decimal.log log 4482ef69bcb71e0fb796566c9a524f4a2170084890c
 build-B/regress-c1-A-images.log log 9f3a98ce76564c9a82b27961ce5d047205293de236c4fbd392550fd700270984 the dry image-A run of class5/run-c1.sh after its IMAGES change: writes the committed class5/out-port2-write/RtSM1T resolve, compare, checkrep and absent files again
 build-B/targets-rec.txt input a795a2e847c332e2f834a46d71a882bb83399e5c3343a2e079d15e291a2b438b the 16 .vo targets of the two builds on the core of record: the 15 files and lib/B/Rt/RtSF5CgB.vo
 build-B/targets.txt input 21003cd9f9d62246c50683965e158fdbc8a85c075265457a0d3828116646106f the 15 .vo targets of the two builds on the interim core
-class0/BYTECMP-port2.md doc 055f23bbf4e7f68b96156f3d516ce7323457d6f2b13e62cd5a27b5bb01ba2587 class 0 on the port2 pins: the rule-24 lookup and compare, the chosen donor, every range, the resolve lines, the controls, alreloc --dry and checkrep
+class0/BYTECMP-port2.md doc 379f1f218b41712187f1523f115f4b65a5dfc4b2bda3a95ff346a1620330deca class 0 on the port2 pins: the rule-24 lookup and compare, the chosen donor, every range, the resolve lines, the controls, alreloc --dry and checkrep
 class0/bpaths.py script c793a4afa4ffae8cb8219c215e3c47a9bf69b6910963fa16d49ccc75609087a9 after an image-B --write from fuzz_ctrl: Requires the donor's image-B core modules (its lib/Reusable modules with an A twin) from this unit's lib/B, and checks that every Required module is a file of the unit
-class0/cands.sh script c6a6570682127cece6d12f582743e199696fbc1268fb380810af8e755a3e9509 rule 24 for classes 0 and 4: compares every released donor of the class with this unit's image (smcmp.py) before one is chosen
+class0/cands.sh script 767729042094afe11f8c7c7bd556c841143873db2f8edd70fec420943f1c9112 rule 24 for classes 0 and 4: compares every released donor of the class with this unit's image (smcmp.py) before one is chosen
 class0/checkrep.py script a23c9e865a1f29d236faba9a595eb3f1c20d0f73d165870e59139dd0ed283791 checks every row of an alreloc report against the two ELFs, independently of alreloc's rules
 class0/class0-A.conf input 558c160aad86a9d92176a449a71f66de091270204dda137bb9847ecbfbfa24ef class 0, image A: donor, tables and files for smrun.sh
 class0/class0-B.conf input 3ec2a4cc402117bd19d79d60018575733c4ad5cd34c42cba3c1a591c307867f3 class 0, image B: donor, tables and files for smrun.sh
@@ -282,13 +282,13 @@ class1/out-port2/twins-B.txt measurement 7e2d8d215cd25432a1e68cf48cbe12bdae4ef46
 class1/out-port2/write-test.diff record 0d238b140eaf03b0274bc6018dfaac2fb60520a35c396f7b9a54333eb0b73861 class 1 dry run on the port2 pins: the files the --write test wrote, against the donor files
 class1/out-port2/write-test.log log 8cf1583e8540fe4d3fd0d3b890faa7add1d855807b1675fd905e6e0ed0e09bc2 class 1 dry run on the port2 pins: the run with --write into a scratch copy of the unit tree (not the worktree)
 class1/rule24/files-sm12.txt record 9536d1a8ba9b66c0855e8c1688a48c8d1f61c463c869c8b323006206d7cd6d52 lookup.sh: the released files that state the class-1 / class-2 contract
-class1/rule24/grep-decl.txt record dba0cb84b25b3bc10c4d45921646cd16eedfdcb6f868e1d6f82988a7ba58622e lookup.sh: the git grep lines of the class-1 / class-2 declarations in the released units
-class1/rule24/grep-stmt.txt record 92c086e9f88c4c7c691a742a4767734241ca04409fe71e2780e1f4e11ab95277 lookup.sh: the git grep lines of the class-1 / class-2 statement in the released units
+class1/rule24/grep-decl.txt record 6fc4084f8eba67bcc8402abbdd603970a4d7669cc9fa4c9c481a8d8d8b334bca lookup.sh: the git grep lines of the class-1 / class-2 declarations in the released units
+class1/rule24/grep-stmt.txt record 40d9f4827205eb446363fdc190f04b87c27cdc13161c14ebf4a7df7f5a396c84 lookup.sh: the git grep lines of the class-1 / class-2 statement in the released units
 class1/rule24/lookup.log log 5efb17d0cf764210d3e63e2321f306e9dc80b2eb520adbf39bc670d18dc6ac97 lookup.sh output: the counts of each result file
-class1/rule24/lookup.sh script e5ab9de41248f30139e0c20ae353fee48c467b72b838ac3841d8968a999b10b6 the rule-24 lookup of classes 1 and 2: greps the released units for the statement and the declarations
+class1/rule24/lookup.sh script 8178ed44dc47d8f7520d0a424226c5cb687e221162a9e7c13927a102b89a9dd6 the rule-24 lookup of classes 1 and 2: greps the released units for the statement and the declarations
 class1/rule24/ref.txt input 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b the released ref the lookup and the screen read
 class1/rule24/screen.out measurement ebd2215730651816f9c49d3b1dfcda6a8561b9da323432a6cc57c5737ecfc573 screen.py: one line per candidate (pin check, verdict, differing words)
-class1/rule24/screen.py script 3df218927f26ccca25172a595be5bf668d88547e39217142e590c3a513101277 rule 24 for classes 1 and 2: compares every donor the lookup found, range by range and whole function by whole function (../clscmp.py), before one is chosen
+class1/rule24/screen.py script 5e43ff7a1cf85cdb3e8b2e99e80ba3aa97280229216642ce874a8894db6c53e1 rule 24 for classes 1 and 2: compares every donor the lookup found, range by range and whole function by whole function (../clscmp.py), before one is chosen
 class1/rule24/screen/cgif_file_fuzzer-A_AF0r.v-c1-A/class1-A.tsv measurement 93eeb1f17bd27f75767519abe5e3656bcdc69dad2d08d37a480cfcf7c88029bd screen.py candidate cgif_file_fuzzer-A_AF0r.v-c1-A: compare table
 class1/rule24/screen/cgif_file_fuzzer-A_AF0r.v-c1-A/class1-A.txt measurement 8b636a8412400c722a80608ddf48f3dd3222b5096c6bb54d2036c15d321ded10 screen.py candidate cgif_file_fuzzer-A_AF0r.v-c1-A: compare summary
 class1/rule24/screen/cgif_file_fuzzer-A_AF0r.v-c1-A/resolve-A.txt measurement 2c1f14f107e96df25c4d36d0174d424a9adfc1e6963f1127c4ab90cd44445594 screen.py candidate cgif_file_fuzzer-A_AF0r.v-c1-A: resolve lines
@@ -449,7 +449,7 @@ class2/out-port2/write-test.diff record 697ac2c21c082c80fe0cb4f51e4e716b38465211
 class2/out-port2/write-test.log log 729a583b3fc186a2589a3945a4b6927df848d469ee54844cbdabe184cdbfd44b class 2 dry run on the port2 pins: the run with --write into a scratch copy of the unit tree (not the worktree)
 class2/run.sh script bdca8f2cfc68918fb274ad6735bc5299977208a566f70c0279eb131ddf26d71b class 2: runs ../class1/run.sh with this directory's donor.conf and model.txt
 class3/BYTECMP-port2.md doc 9727c849c773a95905a593472489022122725fdc4fec18d5a5a6d980af74d291 class 3 on the port2 pins: the rule-24 lookup and compare, the chosen donor, every range, the resolve lines, the controls, alreloc --dry and checkrep
-class3/RULE24-LOOKUP.txt record 0c36bb5ba6a41d9cece39d4db25d1268cac9acad990863879b55ed16675f5571 the rule-24 lookup of class 3: one path-scoped git grep per released unit for the class-3 statement
+class3/RULE24-LOOKUP.txt record 0ee693a0b345fa0f63cbbfc9bca84587278c069af2df838262d925dd73f800f8 the rule-24 lookup of class 3: one path-scoped git grep per released unit for the class-3 statement
 class3/checkrep.py script 3132a590717df6fc1065604a4da7943da7aeeb30175745926170735d79e79191 checks every row of an alreloc report against the two ELFs, independently of alreloc's rules
 class3/class3cmp.py script 6df844906fdef46576ec8b07f1bb3df30132328626b1e1018b0ac2741441e7f8 pairs and compares every walked range of the class-3 walks with this unit's image and writes the resolve lines
 class3/out-port2-write-B/alreloc-B.out log 191038fd098c65add1e7bbb7af3e6cdeef7b0599141da2b0d7c3b7966fad39aa class 3 image-B write, image B: alreloc a5c53bb2bed4 output: per-file counts, 0 UNMAPPED, 0 KEPT-ADDR
@@ -544,7 +544,7 @@ class3/out-port2/twins-fuzz_disco.txt measurement 5e220cc83f42ae76036bd9826b2344
 class3/out-port2/twins-fuzz_identity.txt measurement 8cafde289d20d67e95e1e7fee1a3a81aa4eb472e9a8a92fdc1326227f6e7642e class 3 dry run on the port2 pins: drvcmp twins: each pinned image against its unstripped twin
 class3/out-port2/twins-fuzz_preset.txt measurement d02fa4d9a4f8cf48d5b5466c420a239058485a16527e4da2f52fe01567c2b889 class 3 dry run on the port2 pins: drvcmp twins: each pinned image against its unstripped twin
 class3/out-port2/twins-fuzz_state.txt measurement eaaac06ebc9fb8601c9fb5129d720daf5ad2f02c1e67e096ce4e5dea943927c6 class 3 dry run on the port2 pins: drvcmp twins: each pinned image against its unstripped twin
-class3/run.sh script 1271440c326736124059a6d97124072e1e527df1ee9820be62c9726c7a32993f the one command of class 3: the rule-24 compare, the controls, alreloc with the resolve lines, checkrep, and with --write the written files
+class3/run.sh script f5ab815aea484a303d0028eb04f8227d43acd373c866df3a0f07a60fd470dd7c the one command of class 3: the rule-24 compare, the controls, alreloc with the resolve lines, checkrep, and with --write the written files
 class4/BYTECMP-port2.md doc 0d129d99158ff79e9a3757a04364dc5c7c090fd720cc846963bcf9853af3236e class 4 on the port2 pins: the rule-24 lookup and compare, the chosen donor, every range, the resolve lines, the controls, alreloc --dry and checkrep
 class4/class4.conf input 8871ba7aaa6f2d52d5513cf0d48172eece0136ae640089bc09dd860d119e118f class 4, image A: donor, tables and files for smrun.sh
 class4/model.txt input f13b55e57adbc110b8190ae476499700f257ee8f13d6b3b3d6be5af264e3e31f class 4: the model constants alreloc keeps
@@ -723,7 +723,7 @@ class5/out/twins-A.txt measurement 723516958c105c9f906b03a73d03e1886500a36eb8a7d
 class5/out/twins-B.txt measurement 1ed3dbaaf115fafe84a2c35478dcd5b2612f2c3b3173602cd7af7c8d537797fa class 5 dry run on the old pins, image B: drvcmp twins: each pinned image against its unstripped twin
 class5/out/write-test.log log 7e26a72a7d1d58031b8fd9054a3e3abfd3bdc8474e956cfaef3a45aacae5eef1 class 5 dry run on the old pins: the run with --write into a scratch copy of the unit tree (not the worktree)
 class5/run-c1.sh script fbce1cd3c8fec171d5849aa8dac3d19e350dcc9abf379de305a17a72849019b2 relocates fuzz_command's lib/<I>/Rt/RtSM1T.v to image I (IMAGES: A, the default, or B): compare, controls, alreloc with the resolve lines, checkrep, and with --write the written file
-class5/run.sh script 68ec183bb917ba696df896a2762a4e889f739a97527ede0cf8c757889b701d14 the one command of class 5: the rule-24 compare, the controls, alreloc with the resolve lines, checkrep, and with --write the written files
+class5/run.sh script 5ed11080cad98130857c39c64fa6c699e189351b15c1d7fa51910a2f370c0812 the one command of class 5: the rule-24 compare, the controls, alreloc with the resolve lines, checkrep, and with --write the written files
 class5/strictcmp-cmp-oldpins.out measurement 0524c6290d3f6fe94768af7fa246421161242ee95562432a1c1f251d6f2bc10a strictcmp cmp by name of the class-5 functions on the old pins (BYTECMP.md)
 class5/strictcmp-tcmp-paired-oldpins.out measurement 90e83aa6c20642ff085487e97eab9a4318825031968852322e052eee3764b822 strictcmp tcmp at the address-paired ranges on the old pins (BYTECMP.md)
 class5/strictcmp2-cmp-oldpins.out measurement 440704ec30c9b0e8e2a5a24cdc65fb8fa73afab80fa05cff32627da31f1fcf64 strictcmp2 cmp by name of the class-5 functions on the old pins (BYTECMP-cmpkit.md)

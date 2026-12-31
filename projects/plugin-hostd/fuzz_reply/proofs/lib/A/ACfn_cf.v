@@ -62,7 +62,7 @@ Open Scope Z_scope.
    (= 2 * 49,151,769; above 66,976,770, the value this replaces), gest188_rm g_out 49,141,066, and the smallest
    exceeding shape K = 129 writes (g_capout 33,777,208).  The power-of-two sequence 2, 6, 14, .., 2^m - 2 holds only
    for 1-byte sends from cap 0: 511 NUL writes and a drain give exactly 33,554,430 (the older 2^25 - 2,
-   REPLY-INSTANCE-REQUIREMENTS.md (sha256 f19868a5803c; internal record) s.3), so the REMOVE op is what exceeds the old bounds. *)
+   a working note, not in this delivery (sha256 f19868a5803c; internal record) s.3), so the REMOVE op is what exceeds the old bounds. *)
 Definition OUT_MAX : Z := 133953540.
 (* OPS_MAX is the cut's (W_LLVMFuzzerTestOneInput_cut.v:105, the source's fuzz_reply.c:115) *)
 Lemma OUT_MAX_src : OUT_MAX = 2 * (2 * ((OPS_MAX - 1) * 65535)).

@@ -53,7 +53,7 @@
    paj_run_to_tok_x_inv), YC80x.v 14f84f225e8f (srr_inv_laws); lib/A/Prog/S1Ledger.v 8cf15eeb6311
    (prh_ledger_kept_aview :736); lib/B/PRH_ImgB.v 3216eca68342 (prh_img_B); lib/B/Listing_prog.v c97cc46b3e13.
    SECTION HYPOTHESES (owners): Hent, the image fact SIGMA AS_check_as_written = BASE + AF_cawB (discharged at
-   PI_prog_B by the instantiation, h-mani-a2's IMG_TOP_B; the same Hent as Caw102B_Top.v). No other, and no new one.
+   PI_prog_B by the instantiation, a Theorem Labs lane's IMG_TOP_B; the same Hent as Caw102B_Top.v). No other, and no new one.
    THE PROOF: the entry seat (cawB_entry, the pattern of PjGetB.v gs_entryB / the old CawB_Walk.v caw_entry_st_ok):
    the 80-byte frame below sp0 (atom 2) writable from fpre's window, the facts 2 ^ 46 <= sp0 <= 2 ^ 47 (16-aligned),
    1 <= data <= 2 ^ 62, 0 <= size <= 3 * 2 ^ 20; the journal ajournal_x_init; P at entry. Two runs of

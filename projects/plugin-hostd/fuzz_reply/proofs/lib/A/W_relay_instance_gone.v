@@ -149,7 +149,7 @@ apply (rig_all B PST ARx MT RP MMAX RG CTX_AFREE).
 - eapply W_rig_step.rig_outer_proof; eassumption.
 - eapply W_rig_tail.rig_tail; eassumption.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): pb_relay_instance_gone_x at a world relation R, concluding a Theorem Labs lane's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): pb_relay_instance_gone_x at a world relation R, concluding a Theorem Labs lane's
    rig_spec_xR (W_contract_xR_relay.v) exactly.  The Section's hypotheses are W_relay_instance_gone_cx.v
    Section wR's (the R laws, RO / RO_ARx, AFREE_R, DRAIN_R, GE_R), which the segment walks at R take.  The
    composition is W_rig_all.v rig_all_xR, applied, as the strict proof above, to the seven segment walks at R:

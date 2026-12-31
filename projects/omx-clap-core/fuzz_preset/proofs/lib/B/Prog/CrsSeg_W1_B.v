@@ -8,7 +8,7 @@
    crs_from_W1_B.
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the
    internal file index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search
-   origin/ossv/recipes had no lib/A or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
+   a working branch had no lib/A or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
    Proof.v existed for check_reject_clean_starved). DONOR (reuse): the A' segment file lib/A/Prog/CrsSeg_W1.v blob
    05579080a220 (a working branch, the A' kit v4), same lemma shapes, premise names
    and order with `_B`; every B' number is re-derived on the B' listing (w1_slots_B, crs_ro_atoms_B, vm_compute),
@@ -289,7 +289,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 (* ======================================================================================================== *)
 (* ---- THE NAMED PREMISES OF THIS SEGMENT ---- *)
 
-(* the class-24 live-set bound fuzz_free's text asks at its entry, in h-pre-b1's PresetCfnA.counts_of_room_pos_rl
+(* the class-24 live-set bound fuzz_free's text asks at its entry, in a Theorem Labs lane's PresetCfnA.counts_of_room_pos_rl
    shape (every position of the model run that matches the state bounds it) *)
 Definition crs_cnt24_W1_B (C : crsC_B) : Prop :=
   forall (i : nat) (hist : list YG00.chunk) (S : astate),
@@ -1697,7 +1697,7 @@ paj_run_tok_x RUN HS HJ SHOK (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 Qed.
 
 (* ======================================================================================================== *)
-(* ---- THE CLOSING LEMMA of row CR-W1 (the internal file PART7-ROWS.md): crs_from_R_B -> crs_from_H2_B -> crs_from_W1_B, with the
+(* ---- THE CLOSING LEMMA of row CR-W1 (the internal working note, not in this delivery): crs_from_R_B -> crs_from_H2_B -> crs_from_W1_B, with the
    premises in the rows' order: HI_*, HT_* (alphabetical, the p = 0 free interim right after fuzz_free's text;
    pj_write's is crs_wexact_B), HK, HB_took, the named hole crs_cnt24_W1_B, the continuations. Kit v3: the OWN arm is
    refuted by the boundary ledger's own cell (no crs_own_keep_W1_B). The free / realloc re-hiding move: the kit's

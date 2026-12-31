@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the SHARED
    CONTRACT of the re-walk of check_no_overread (cno, entry A_prog_slot AS_check_no_overread = slot 201, 388
-   instructions) against K0's text tcheck_no_overread_specX. Lane CnoA102r (h-rw-pre-5, #102 plan
+   instructions) against K0's text tcheck_no_overread_specX. Lane CnoA102r (a Theorem Labs lane, #102 plan
    the internal file PLAN-cno-caw-102.md sections 5.0 / 5.1). This file STATES; Cno102A_R.v (CA5-CA9, lane CnoA102r) and
    Cno102A_F.v (CA10-CA11, lane CnoA102f) prove segments over it; the CA0-CA4 lanes and the top compose.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
@@ -74,7 +74,7 @@
    ReaderRes.jr_strtod. The pieces here are stated over jr_strtod as the cut's texts are (cn_pe, cn_ro, cn_fevs, cn_ranz,
    cn_rd, cn_pre, cn_Q); when the batch lands they take the run's sm, with `sm = ReaderRes.jr_strtod` as ONE premise
    where the instance is needed.
-   cn_pre and the function exit cn_ex_ret are the text's premises and full post (RowsCpy on CA0-CA4, h-decbox-a14 on
+   cn_pre and the function exit cn_ex_ret are the text's premises and full post (RowsCpy on CA0-CA4, a Theorem Labs lane on
    the top; CA10 / CA11 in Cno102A_F*.v build on this interface).
    Numerals: offsets above (DERIVED); 192 / 32 / 56 / 128 / 224 / 24 / 40 / 48 / 80 / 1368 (LENGTH: frame, struct and
    slot offsets, the lo12 of the hi/lo pair); 3 (the frame class); 16 (the padded copy's tail); 2 ^ 64 (LENGTH: the
@@ -168,7 +168,7 @@ Definition cn_regsat (regs : bvmap 5 word) (l : list (bv 5 * Z)) : Prop :=
    db11c2a5eb11 :1422-1424, the leaves2 blob of that lane's tip), so a walk that crosses a raw malloc
    takes {RM : PrhRoomMalloc} beside {RL : PrhRoomLive}. INTENDED HOME: the kit's lib/A/PRH_Base.v beside PrhRoomFree (the
    lead asked a Theorem Labs lane to adopt it, 16:5xZ); until the lane decides it lives here, stated in exactly RL_malloc_step's shape so
-   that the move is a citation. No generic malloc law exists elsewhere (h-rw-pre-7's padded B' fixes RL :=
+   that the move is a citation. No generic malloc law exists elsewhere (a Theorem Labs lane's padded B' fixes RL :=
    prh_room_live_a8 and cites RL_malloc_step directly). ---- *)
 Class PrhRoomMalloc {cp : CfParams} {RL : PrhRoomLive} : Type := MkPrhRoomMalloc {
   RM_malloc : forall {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}

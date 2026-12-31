@@ -10,6 +10,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMrt_lift.v, with its module paths changed; 343 of its 394 lines of code are new or changed and 184 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_shU.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 3 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); names: TfibSyms -> CmdBSyms. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* ASan's printf_common at fuzz_manifest.asan in the shared contracts' form: sh_apcommon_realizesUz (FMsnprintfSx.v)
    for printf_common's family RT_pf_sh.FF_pcom, from the relocated Bz walk (RT_pf_bz.v pcom_call). The grammar part
    and the family are RT_pf_sh.v; Param lifts this contract to the chain's family and constants (FMsnprintfSx.v
@@ -29,19 +30,19 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0s YK15 YK18 YP09 YK04 YK0i YK14 YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d YI00 YI04 YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m YF0x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFH RtBzLift.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison B.Rt.RtPFH B.Rt.RtBzLift.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2y YFl3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtBzStr RtBzBridge RtBzClean RtBzPre.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require RT_pf_Tbl RT_pf_bz RT_pf_sh.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_qck.
@@ -51,7 +52,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pck.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcbits.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcrr.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pchead.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcxgram.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_pcxgram.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcxlist.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.K.I_vprintfw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.MState.
@@ -62,13 +63,13 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.ImageA.
-Module BzMS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.Shadow.
+Module BzMS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_qck.
@@ -78,7 +79,7 @@ Module BzP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pck.
 Module BzB := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcbits.
 Module BzRR := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcrr.
 Module BzH := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pchead.
-Module BzG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.K.I_vprintfw.
 Module LMS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib.MState.

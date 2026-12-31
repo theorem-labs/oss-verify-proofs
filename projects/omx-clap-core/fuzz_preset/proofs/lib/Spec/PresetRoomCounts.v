@@ -27,7 +27,7 @@ Import ListNotations.
 Local Open Scope Z_scope.
 Notation iface_room_pos := PresetRoomPos.iface_room_pos.
 
-(* THE LIVE-SET BOUNDS at a position of the run (h-hpreset-7's ruling 07:56Z for K0's live-set hole): P8's live-set
+(* THE LIVE-SET BOUNDS at a position of the run (a Theorem Labs lane's ruling 07:56Z for K0's live-set hole): P8's live-set
    premise in iface_room_pos (the instance's live requests = the model's live requests plus at most 3 of the driver's)
    bounds the live SECONDARY requests by LSEC + DRV = 9,524 and the live class-24 requests by L24 + DRV = 146,222
    (PresetLiveSec.live_sec_state / live_c24_state). Those take |x| <= MAXB; above MAXB the model run is empty

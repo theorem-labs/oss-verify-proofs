@@ -158,7 +158,7 @@ split; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rew
 replace (b + (a - b)) with a by lia. apply HnE. exact Ha.
 - intros _. apply (apresent_writable segs). apply (proj1 (Hpres2 a ltac:(lia))).
 Qed.
-(* W_frame.v:381 awr_new_block_any, over the journal at a world relation R (route R, RULE-SHAPES.md): the proof reads
+(* W_frame.v:381 awr_new_block_any, over the journal at a world relation R (route R, a working note, not in this delivery): the proof reads
    only the journal's gone-block clause, which does not mention the world relation.  At R := wle it is
    awr_new_block_any_x below. *)
 Lemma awr_new_block_any_xR {R : world segs -> world segs -> Prop} : forall STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memc mdc k ly2 S2 Hp2 W2 mem2 md2 res n blc i lyq ownq,

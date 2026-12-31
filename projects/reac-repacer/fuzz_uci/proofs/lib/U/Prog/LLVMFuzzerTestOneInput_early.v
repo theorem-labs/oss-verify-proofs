@@ -1,21 +1,22 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: the UBSan twin of lib/Prog/LLVMFuzzerTestOneInput_early.v (itself
    libreac/fuzz_decode's released early-exit walk), at the UBSan image's values: entry 0x12b68, frame 0x80; 15
    instructions to and with the `bnez` at 0x12ba0 (addi sp, 11 sd, mv s1 a1, srli, bnez), the taken branch to
    0x12d18, then 14 (mv a0 zero, 11 ld, addi sp, ret). It proves the size >= 64 MiB return of fuzz_uci.c:177; no
    UBSan check is on it. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Regs6ss RegisterBridge.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import check_no_overread_c LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Prog Require Import check_no_overread_c LLVMFuzzerTestOneInput_c
+  LLVMFuzzerTestOneInput_fr.
 Import ListNotations.
 Open Scope Z_scope.
 Lemma llvm_early_cond : forall u, 2 ^ 26 <= u < 2 ^ 64 ->

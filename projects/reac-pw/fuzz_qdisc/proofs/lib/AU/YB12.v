@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: emitted for reac-pw/fuzz_qdisc image B by atable.py 1ce98fbad397 (port-reply start-up set startup-set-2026-10-29) from fuzz_qdisc.asan-ubsan and its unstripped twin, TFIB_TEXT_N over this image's own .text (h-small-q1). *)
+(* Modified by Theorem Labs, 2026-10: emitted for reac-pw/fuzz_qdisc image B by atable.py 1ce98fbad397 (a Theorem Labs lane start-up set startup-set-2026-10-29) from fuzz_qdisc.asan-ubsan and its unstripped twin, TFIB_TEXT_N over this image's own .text (a Theorem Labs lane). *)
 (* Read from: fuzz_qdisc.asan-ubsan (reac-pw/fuzz_qdisc asan-ubsan) sha256 eb657d77bd4b27038d93f75626dcc6b37a48be09c889fda664b4f451c6602062; unstripped twin sha256 a8f38ed20eaa71da2be09efbc294ab6854786e94e1564acbf2a11cdbdf8585f1 *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.

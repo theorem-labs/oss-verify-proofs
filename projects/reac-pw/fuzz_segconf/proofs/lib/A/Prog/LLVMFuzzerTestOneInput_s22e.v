@@ -43,8 +43,8 @@
    s22_p5_stmt of LLVMFuzzerTestOneInput_s22k.v, from the inner point S22_VM (0x85a8c, m_split of segment i
    succeeded) to the cut K85ac4 (0x85ac4).
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; checker (fresh, read-only): CONFIRM; none: written new)
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s42.v:

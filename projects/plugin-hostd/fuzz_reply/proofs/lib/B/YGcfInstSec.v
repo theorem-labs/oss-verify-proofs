@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger); internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The cf twin of proofs/cgif/cgif_file_fuzzer/lib/AGif5.v and AGif5E.v at c5: the SECONDARY Allocate
    interfaces AGif4.AIfaceS, AGif4.AIfaceSw and ErrnoGS.AIfaceSE at the call-site relation YGcfInstBase.ARXq_cf,
    generic over CfImg / CfParams and the image classes ImgBase.AImg / ImgBaseAG.AGImg / ImgBaseAGS.AImgS.
@@ -36,12 +37,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG03 YG0f YG0v YG0n YG0d YG0s YG0q YG0b YG0g YG0h YG0j.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK0v YK13 YP0n YA05 YA09.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAG ImgBaseAGS AGif2 AllocG AGif4.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ImgBaseAG A.ImgBaseAGS A.AGif2 B.AllocG B.AGif4.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YM03.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG ErrnoGS ErrnoApart ErrnoApartS.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require SecGrantP.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require SecGrantW CLdepot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.SecGrantW A.CLdepot.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0dcf YG0qcf YG0scf YG03cf YG08cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfXs YGcfXsMapped.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfRmodel.

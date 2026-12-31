@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Rt/LinkFoWrap.v, with its module paths changed; 2 of its 289 lines of code are new or changed and 2 lines of the source are left out. *)
 (* reac-pw/fuzz_link, image A (the asan build, pin 059dae63e07c): fmemopen's wrapper, walked to musl fmemopen.
-   proves function ___interceptor_fmemopen (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates,
-   origin/release/pau-projects-recipes / proof-index ___interceptor_fmemopen
+   proves function ___interceptor_fmemopen (reuse search: origin/main,
+   working branches / proof-index ___interceptor_fmemopen
    __interceptor_trampoline_fmemopen __wrap_fmemopen __interceptor_fmemopen)
 
    WHAT THIS FILE PROVES. fo_wrap_ok: afmemopen_w_spec (lib/A/Rt/LinkFoSpec.v), statement unchanged, at the

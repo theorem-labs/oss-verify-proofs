@@ -41,7 +41,7 @@
      target; the stripped asan/fuzz_ctrl of the same tree has the same sha)
    - compare: the objdump listing shipped beside the image,
      fuzz_ctrl.objdump.txt (a working note, not in this delivery), ctrl_lay_block at 0x855f4 .. 0x85988
-   - FACTS of record (origin/regen/libreac-v190-on-338), PAU
+   - FACTS of record (a working branch), PAU
      (internal path), built with zfactsbuild.sh
    - stretches re-run from ctrl_lay_block.v at a working branch (4176 lines; Section L from
      :403; Theorem ctrl_lay_block_holds :4169)

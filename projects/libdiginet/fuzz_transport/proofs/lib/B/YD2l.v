@@ -60,7 +60,7 @@ exact (proj1 (forallb_forall _ _) R r Hr).
 assert (A : forall c, In c Tfib_const_abs -> In c (Tfib_const_sym ++ Tfib_const_abs ++ Tfib_const_shadow)).
 { intros c Hc. apply in_app_iff. right. apply in_app_iff. left. exact Hc. }
 split; [|split; [|split]]; apply A.
-(* Membership by search, not by row index (h-grant-a10 09:59Z): an AF0m regeneration may move rows. *)
+(* Membership by search, not by row index (a Theorem Labs lane 09:59Z): an AF0m regeneration may move rows. *)
 all: unfold Tfib_const_abs; repeat (first [apply in_eq | apply in_cons]).
 -   cbn [as_zero_shadow TransportB]. unfold Tfib_zero_shadow, kLowMemEnd.
 repeat (apply Forall_cons; [cbn [fst snd]; repeat split; try lia; reflexivity|]). apply Forall_nil.

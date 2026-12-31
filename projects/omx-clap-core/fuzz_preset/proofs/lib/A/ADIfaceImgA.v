@@ -5,7 +5,7 @@
    gains rows, in any order, keeps every proof that uses it. Users: A/ADIfaceA.v (the depot zone and the internal
    allocator's flag bytes of image A's DImg instance) and A/AFf0cf.v (D_owned_cf).
    This file held the image premises of Reusable/YGcfDIface.v at the copied cgif_file numerals, among them the
-   NEGATION of IAL_AREA_B (ial_area_B_false_A). YGcfDIface.v is now image-free over c-asan's ImgBaseDG.DImg, so those
+   NEGATION of IAL_AREA_B (ial_area_B_false_A). YGcfDIface.v is now image-free over a Theorem Labs lane's ImgBaseDG.DImg, so those
    premises are restated over image A's DImg instance in A/ADIfaceA.v (dzone_owned_A, izone_owned_A), where
    IAL_AREA_B HOLDS (ial_area_B_A); the negation is deleted.
    The suffix _A names the image. No address of preset's image is typed here. *)

@@ -3,7 +3,7 @@
 # This MANIFEST names every file of the slice except itself.
 GATES.md doc f879fd15bd9d38d6ec09eb581557517a74dc220087e97ec86ce0f9841c002e36 every gate result with its control
 MANIFEST.md doc 6fedbca1957ec4e7077f02addb9a5d97ca2bddc89e74970c3e844a389ad13854 the role of each file, in prose
-METHOD.md doc f95a13c700f1d7da2672990b7bcc3b39873326ad23f5c0de619d97096607a42a the route, the run status, and every decision with its measurement
+METHOD.md doc 4291dd6582dab9f30bc2ea3051d42c7a33e906bcac43cfacb425a0b6fd7784dc the route, the run status, and every decision with its measurement
 ad1q-shape.patch input b7a6e350fd47a9d5b083e68548a8e6f04dd47a54e43b9476ef142b8741c8f72a run.sh --patch: A/AD1q.v takes transport_shape
 add-kit.sh script 94215e0b7433fe4aec6e74c647c50825c3dcba993d66c35f6ee9aaa12f961d39 writes the composition kit (17 files) into the lib by module path only (HUB named)
 afet-cost.patch input 9f5dfea19198b183735e332d13d4d0700b3d6398a90952982b2d295a6db2d8a1 run.sh --patch (14th): the A/AFet.v proof-script cost fix (forallb + vm_compute)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# One command for this unit's fake-stack class-5 relocation from plugin-hostd/fuzz_command (origin/ossv/recipes REF),
+# One command for this unit's fake-stack class-5 relocation from plugin-hostd/fuzz_command (<branch> REF),
 # on whatever images projects/libdiginet/fuzz_transport/harness.yaml pins: a re-pin is a re-run.
 #   run.sh WT HUB DONOR_DIR TARGET_DIR ALRELOC [--write]
 #     WT          this unit's worktree (its harness.yaml names the pins; relocated files are written there)

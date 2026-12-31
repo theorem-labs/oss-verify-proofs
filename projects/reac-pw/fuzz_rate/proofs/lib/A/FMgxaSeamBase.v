@@ -30,7 +30,7 @@ Definition cjstore (H : word -> bool) (mem : word -> option byte) : word -> opti
   mrestrict H mem.
 
 (* RtScan's premise (lib/A/FMbz_str.v:289), restated here because
-   port-fm dropped it from asnprintf_realizes (design/SNPRINTF-SHARED.md section 3): the mutable
+   a Theorem Labs lane dropped it from asnprintf_realizes (design/SNPRINTF-SHARED.md section 3): the mutable
    store holds no byte at a read-only address and none above the user address limit.  The CJ engine
    asks for it under the name mem_inv at every walk. *)
 Definition store_cleanU (H : word -> bool) (mem : word -> option byte) : Prop :=

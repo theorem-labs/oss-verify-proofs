@@ -8,7 +8,7 @@
    THE STRETCH C -> FF.
 
    rule 24: proves function check_round_trip (image B' of fuzz_preset; reuse search CONFIRMED by name:
-   the R24 confirmation note R24-CONFIRM.md (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence). This file proves its stretch C (+0x6f8) .. FF (+0x7f8).
+   the R24 confirmation working note, not in this delivery (sha256 b58eb5e2e5e3; internal record): released proofs plain/ubsan only, its address runs no evidence). This file proves its stretch C (+0x6f8) .. FF (+0x7f8).
 
    WHAT IS PROVED HERE (Qed): t7_stretch_C : T7_AT_FF -> T7_AT_C, the row's cut statements of Crt102B_T7_bd.v at
    this Section's variables: from every state crt_at_C_B describes at C, the run reaches a state the same predicate
@@ -30,7 +30,7 @@
    g_own_ran_out kept by prh_ledger_kept_aview), the kept registers (callee-saved or not written), the spills above
    s1, the three trees below the ceiling (t7_agree_low), and back's free-order list by PRH_PjOrder.pj_foR_frame over
    the same footprint.
-   Section hypotheses taken (texts of the internal file T7-CONTEXT.md): LAWS HPRE HTREE HKMA HKST BOK IMGVIS STRCMP.
+   Section hypotheses taken (texts of the internal working note, not in this delivery): LAWS HPRE HTREE HKMA HKST BOK IMGVIS STRCMP.
    KB ROUND (Crt102Glue.v G3 / G4): C and FF are at kb = prh_wk F_check_round_trip (66), and the journal is at a budget
    WS with wbudget [] 66 WS. The runs keep WS (Crt102Kit.v crt_run_to_xw_inv), each strcmp keeps it (t7_strcmp_call:
    rebase / unbase around the empty-budget rule), and t7_live_keep takes the new journal at its WS with the budget, as
@@ -160,7 +160,7 @@ Variables (ly : alayout) (S : astate) (Hp : list Z) (W : world SEGS) (regs : bvm
 #[local] Notation spillB := (@crt_spill rc B_prog_listing PA regs).
 #[local] Notation TEB := (TE (L := B_prog_listing) (PA := PA)).
 
-(* NAMED SECTION HYPOTHESES, each with the context file's text (the internal file T7-CONTEXT.md) and its owner *)
+(* NAMED SECTION HYPOTHESES, each with the context file's text (the internal working note, not in this delivery) and its owner *)
 (* LAWS: the allocator relation's laws; owner the engine, instance AR_laws_x_xs *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 (* HPRE / HTREE: tcheck_round_trip_specX's premises *)

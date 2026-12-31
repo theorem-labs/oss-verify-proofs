@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-29: relocated from libreac/fuzz_grant (
-   proofs/libreac/fuzz_grant/lib/A/Rt/StrcmpTbl.v, owner h-rw-cmd-7) to libreac/fuzz_identity's ASan build (image A)
+   proofs/libreac/fuzz_grant/lib/A/Rt/StrcmpTbl.v, owner a Theorem Labs lane) to libreac/fuzz_identity's ASan build (image A)
    by an address map recorded by the porting lane; module paths, GrantSyms ->
-   TfibSyms, and scmp_ranges now states the trampoline word itself (see below). The proofs are h-rw-cmd-7's,
+   TfibSyms, and scmp_ranges now states the trampoline word itself (see below). The proofs are a Theorem Labs lane's,
    unchanged. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_identity/lib/A/Rt/StrcmpTbl.v (donor image sha256 c954b804786c); module paths changed and addresses moved to reac-pw/fuzz_role's ASan build (fuzz_role.asan sha256 614cffc0864c) by port_core.py 1e42da8952ec, cross-checked numeral by numeral with alreloc a5c53bb2bed4 (ledger provenance/reloc/A-Rt-Strcmp.tsv); hand: tbl_sc_probe's trampoline word 0x5b40006f is 0x5b00006f here (j +0x5b0, read from fuzz_role.asan at 0x41ad0); the two flag cells are role's start-up rows at 0x135018 / 0x135020. *)
 (* libreac/fuzz_identity, build asan: the code table of the strcmp interceptor walk (lib/A/Rt/Strcmp.v) and the
@@ -19,7 +19,7 @@
    overlaps tbl_icpt is harmless and table_ok is proved the same way.
    tbl_icpt still supplies __asan::TryAsanInitFromRtl 0x59868 and __asan_region_is_poisoned 0x543d4, which the walk
    steps through; identity's AE34 must hold both for the already-relocated memchr walk as well. *)
-(* Modified by Theorem Labs, 2026-10-29: for r-identity's acceptance (cold/h-rw-ide-6-wrapacc), the record class is TfibSyms, not IdentTfibSyms (DECISIONS-LIVE 05:31Z: TfibSyms in both A and B, no --rename), and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
+(* Modified by Theorem Labs, 2026-10-29: the record class is TfibSyms, not IdentTfibSyms, and the core modules are Required by full path at the applied A core's names (lib/A/A*.v, lib/Reusable/YA0m, YE08, YE21). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

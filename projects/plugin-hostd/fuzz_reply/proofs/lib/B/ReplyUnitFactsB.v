@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply): reply's UNIT FACTS at
    image B (fuzz_reply.asan-ubsan, pin 10ffb5f9202a).
    rule 24: no function proved (kind: statement text; the unit-hypothesis rows of the cf layer, wired from their proved
    row lemmas into one record).
 
    ReplyUnitFactsB B bundles, as fields uf_<row name>, every image / start-up row of the layer's unit-hypothesis table
-   (CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) Table 1 and Table 4) that is proved at this image, each field's statement the row lemma's
+   (a working note, not in this delivery (sha256 77b3f94c95d2; internal record) Table 1 and Table 4) that is proved at this image, each field's statement the row lemma's
    own statement (the layer text at reply's instances AImg_reply, AGImg_reply, AImgS_reply, DImg_reply, CfImg_B).
    reply_unit_facts_B gives the record for every B with the image's symbol facts (TfibSyms B), each field closed by
    `exact` from its row lemma (lib/B/ReplyImg_*.v and lib/B/ReplyImgRowsB.v at lane W's head).  The record
@@ -36,12 +37,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG07 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YA0e YA0d YA02 YA0j YG0r YG0b YD1h YI00 YE00 YK07.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAG ImgBaseDG AGif0reply DGif0reply YFl0 YD2l CfImgB.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ErrnoApart ErrnoApartreply ImgBaseAGS AGif4reply YB13 YB12 YB1h YB01 YD1g YD2i YE01 YE2k YB03 YB1w.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.ImgBaseAG A.ImgBaseDG B.AGif0reply B.DGif0reply B.YFl0 B.YD2l B.CfImgB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ErrnoApart B.ErrnoApartreply A.ImgBaseAGS B.AGif4reply B.YB13 B.YB12 B.YB1h B.YB01 B.YD1g B.YD2i B.YE01 B.YE2k B.YB03 B.YB1w.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif4.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply.
 From OSSVerify.plugin_hostd.fuzz_reply.images Require Import AsanUbsan.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMiface AGis DGgi CLdepot YFfl YFi5 YFff AGjm.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.DMiface B.AGis B.DGgi A.CLdepot B.YFfl B.YFi5 B.YFff B.AGjm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0ncf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFiacf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_hoom ReplyImg_herr ReplyImg_errnoimg ReplyImg_errnoseg ReplyImg_errnonst ReplyImg_errnoimgs ReplyImg_errnoword ReplyImg_hshb ReplyImg_hdzo ReplyImg_depfp ReplyImg_depkeep ReplyImg_instok ReplyImg_instcells ReplyImgRowsB ReplyImg_errbapart ReplyImg_oomowned ReplyImg_oomconst ReplyImg_fqconst ReplyImg_sbconst ReplyImg_constapart ReplyImg_qapart ReplyImg_fvzones ReplyImg_vis ReplyImg_zone3 ReplyImg_relro ReplyImg_su_tool ReplyImg_su_printf ReplyImg_su_syslog ReplyImg_su_errb.

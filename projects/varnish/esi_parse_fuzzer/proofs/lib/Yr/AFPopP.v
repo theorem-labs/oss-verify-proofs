@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -71,7 +73,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -110,7 +112,7 @@ Lemma poison_consts_munch2 : forall W (m m' : mem),
   poison_consts m -> munch W m m' -> img_off_depot W -> poison_consts m'.
 Proof.
   (intros W m m'; (first [ intro dR_2; dand13 dR_2 as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 | intros (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13) ]); intros MU [LO _]).
-  unfold poison_consts. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+  unfold poison_consts. OSSVerify.Common.Lib.AndN.and_splits;
     (eapply (ro_cells_transport rsegs _ m m'); [eassumption| exact MU| apply LO; cbn; lia]).
 Qed.
 
@@ -123,7 +125,7 @@ Proof.
   split; [exact (poison_consts_munch2 W w w' P1 MU DJ)|].
   split; [apply (thread_cells_munch2 W w w' _ _ _ _ P2 MU); [reflexivity| exact TS| exact DJ| exact DC]|].
   destruct DJ as [LO _].
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; (eapply ro_cells_transport; [eassumption| exact MU| apply LO; unfold ANodeA7.CF; cbn; lia]).
+  OSSVerify.Common.Lib.AndN.rsplit; (eapply ro_cells_transport; [eassumption| exact MU| apply LO; unfold ANodeA7.CF; cbn; lia]).
 Qed.
 
 (* [comment removed for export] *)
@@ -246,7 +248,7 @@ Context {Clg : Ceiling}.
   Lemma frame_grow_free : frame_ok LPA O O' hi win V nowhere v v'.
   Proof.
     destruct RF as (F1 & F2 & F3 & F4 & F5 & F6 & F7). unfold frame_ok.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - intros a Ha NO NO' NW NE NV NN. destruct (classic (Og a)) as [Hg|Ng].
       + destruct (G_new a Ha Hg NO) as [VN _]. destruct (F6 a Ha Hg NO') as [X|X]; [exfalso; exact (NN X)|]. rewrite X, VN. reflexivity.
       + rewrite (F1 a Ha Ng NO' NW NE NV NN). exact (G_agree a Ha Ng NW).
@@ -310,7 +312,7 @@ Context {Clg : Ceiling}.
     assert (A1E : ms_gpr ms1 1 = wz len) by (subst ms1; rewrite ms_gpr_MSsvc; simp_regs; reflexivity).
     assert (PRU1 : page_round_up_Z (bv_unsigned (ms_gpr ms1 1)) = len) by (rewrite A1E, LENW; exact PRU).
     eapply (srz_mmap_fixed_rw_contained_nf rsegs ms1 md1 (wz 222) (wz 50) T HH1 eq_refl eq_refl).
-    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity].
+    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Common.Lib.AndN.rsplit; reflexivity].
       intros E. apply (f_equal bv_unsigned) in E. rewrite LENW, unsigned_lit in E by lia. destruct RANGE as (_ & _ & _ & _ & L0). lia.
     - exact fixed_rw_shape_plain.
     - rewrite PRU1, A0E. eapply (c_gate A m md AI); eassumption.
@@ -338,7 +340,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment remov
 (* [comment removed for export] *)
 Local Ltac hot2_mid := match goal with H : context [Z.modulo _ _] |- _ => idtac | H : context [Z.div _ _] |- _ => idtac end;
   (repeat match goal with H : context [Z.modulo _ _] |- _ => clear H | H : context [Z.div _ _] |- _ => clear H end); Zify.zify; xlia zchecker.
-Local Ltac lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
 (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.
@@ -370,7 +372,7 @@ Lemma fpop_Wq_sub_W : forall slo shi slo' shi' thr E R fa nf nc rb mu ums mfa fa
   sub_fp (fpop_Wq slo shi thr E R fa nf nc rb mu ums mfa fam ci) (pop_W slo' shi' thr E R fa nf nc rb mu ums mfa fam ci).
 Proof.
   intros. unfold sub_fp, fpop_Wq, pop_W. cbn [outside]. intros x Hx. destruct ci;
-  repeat match goal with H : _ /\ _ |- _ => destruct H end; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try exact I; lia.
+  repeat match goal with H : _ /\ _ |- _ => destruct H end; OSSVerify.Common.Lib.AndN.rsplit; try exact I; lia.
 Qed.
 Lemma fpop_Wq_mono : forall slo shi thr E R fa nf nc rb mu ums mfa fam ci nc' ums' fam',
   0 <= nc <= nc' -> 0 <= ums <= ums' -> 0 <= fam <= fam' ->
@@ -379,7 +381,7 @@ Proof.
   intros. unfold sub_fp, fpop_Wq. cbn [outside]. intros x Hx.
   pose proof (Z.div_le_mono ums ums' 8 ltac:(lia) ltac:(lia)). pose proof (Z.div_le_mono fam fam' 8 ltac:(lia) ltac:(lia)).
   pose proof (Z.div_pos ums 8 ltac:(lia) ltac:(lia)). pose proof (Z.div_pos fam 8 ltac:(lia) ltac:(lia)).
-  repeat match goal with H : _ /\ _ |- _ => destruct H end. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+  repeat match goal with H : _ /\ _ |- _ => destruct H end. OSSVerify.Common.Lib.AndN.rsplit; try lia.
 Qed.
 Lemma sub_fp_app_l : forall W1 W2, sub_fp W1 (W1 ++ W2).
 Proof. intros W1 W2 x Hx. rewrite fk_outside_app in Hx. exact (proj1 Hx). Qed.
@@ -496,7 +498,7 @@ Context {Clg : Ceiling}.
   Lemma fk_FAM : 0 <= Fm /\ Fm mod kFreeArrayMapSize = 0 /\ mfa + Fm <= 4 * (au / class_size 24) + kFreeArrayMapSize /\ mfa + Fm <= kFreeArraySize.   (* [comment removed for export] *)
   Proof. exact (proj1 (ar_fam A 24 W0 CR EMP SHORT)). Qed.
   Lemma fk_NC : 0 <= N /\ au + N * class_size 24 <= mu + U /\ 4 * (nf + N) <= mfa + Fm.
-  Proof. (first [ pose proof ((ar_nc A 24 W0 CR EMP SHORT)) as dR_1; dand3 dR_1 as N1 N2 _ | pose proof (ar_nc A 24 W0 CR EMP SHORT) as (N1 & N2 & _) ]). (first [ pose proof ((ar_fam A 24 W0 CR EMP SHORT)) as dR_2; dand3 dR_2 as _ F2 _ | pose proof (ar_fam A 24 W0 CR EMP SHORT) as (_ & F2 & _) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption. Qed.
+  Proof. (first [ pose proof ((ar_nc A 24 W0 CR EMP SHORT)) as dR_1; dand3 dR_1 as N1 N2 _ | pose proof (ar_nc A 24 W0 CR EMP SHORT) as (N1 & N2 & _) ]). (first [ pose proof ((ar_fam A 24 W0 CR EMP SHORT)) as dR_2; dand3 dR_2 as _ F2 _ | pose proof (ar_fam A 24 W0 CR EMP SHORT) as (_ & F2 & _) ]). OSSVerify.Common.Lib.AndN.rsplit; assumption. Qed.
   Lemma fk_POS : mu + U = 0 -> Fm = 0 /\ N = 0.
   Proof.
     intros Z0. exfalso. (first [ pose proof ((ar_ums A 24 W0 CR EMP SHORT)) as dR_3; dand3 dR_3 as _ U4 _ | pose proof (ar_ums A 24 W0 CR EMP SHORT) as (_ & U4 & _) ]). (first [ pose proof ((ar_ks A 24 W0 CR SHORT)) as dR_4; dand4 dR_4 as _ _ K3 _ | pose proof (ar_ks A 24 W0 CR SHORT) as (_ & _ & K3 & _) ]).
@@ -637,7 +639,7 @@ Context {Clg : Ceiling}.
     destruct P as ((P1 & P2 & P3 & P4) & (P5 & P6 & P7 & P8) & (S1 & S2 & S3) & ((N1 & N2 & N3 & N4) & N5 & N6 & N7) & ((F1 & F2 & F3 & F4) & F5 & F6 & F7) & ((C1 & C2 & C3) & C4 & C5 & C6));
     unfold kFreeArrayOffset in *;
     set (Sp := sh p) in *; set (Su := sh (rb + mu)) in *; set (Sf := sh (region_beg sb 24 + 3758096384 + mfa)) in *; set (u8 := U / 8) in *; set (f8 := Fm / 8) in *.
-  Ltac fw_split := cbn [disjoint_from outside app]; try (destruct (a_cache_inited A)); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try exact I.
+  Ltac fw_split := cbn [disjoint_from outside app]; try (destruct (a_cache_inited A)); OSSVerify.Common.Lib.AndN.and_splits; try exact I.
 
   Lemma fk_Wmax_img : img_off_depot (fk_Wi U Fm N ++ fk_Wfo).
   Proof.

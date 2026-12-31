@@ -7,8 +7,8 @@
    into pj_parse, parse_value and parse_items), so this is the whole function: entry, the white-space loop and the
    return.
 
-   rule 24: proves function skip_ws, image B (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates,
-   origin/release/pau-projects-recipes, the delivered package, live working-branch heads / `proof-index skip_ws`,
+   rule 24: proves function skip_ws, image B (reuse search: origin/main,
+   working branches, the delivered package, live working-branch heads / `proof-index skip_ws`,
    `proof-index skip_ws_spec`, `proof-index 0x83598`, run 05:47Z, re-run 05:57-05:58Z):
      proof-index skip_ws      (exit 0): 4 named, 8 by address, 0 related, 5 lemma(s), an earlier delivery 99 named and 159
                                              name(s) holding it, 141 unreleased

@@ -1,5 +1,5 @@
 (* omx-clap-core/fuzz_preset, Spec: P8 part D3 -- the 768-byte class 17 at every consumer site of the harness model,
-   per-site accounting (h-hpreset-7's port of asan_halts / agrees, piece P8; c-frame-alloc).
+   per-site accounting (a Theorem Labs lane's port of asan_halts / agrees, piece P8; a Theorem Labs lane).
 
    WHAT IT SAYS.
    - n17t t counts the nodes of a tree that can own a class-17 block (requests 449 .. 640, is17_eq): a container with

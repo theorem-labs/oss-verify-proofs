@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/U/Prog/check_no_overread_ccf.v, with its module paths and module names changed; 12 of its 46 lines of code are new or changed and 12 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* Crash-free (SRcf) twin of check_no_overread_contract (lib/U/Prog/check_no_overread_c.v) for fuzz_lock.ubsan,
    0x12d2c, in the form of libreac/fuzz_decode's lib/U/Prog/check_round_trip_ccf.v: the same statement with
    SR -> SRcf B and the budget premise in the crash-free form (cap CAP_AG, at least 128 slots, bytes below 2^29).
@@ -9,12 +10,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i YL00.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i YL00.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import check_no_overread_c.
 Import ListNotations.
 Local Open Scope Z_scope.

@@ -6,7 +6,7 @@
    the aborts by exfalso from the model premise. The returning paths touch no stack (only the abort
    path has a prologue), so the memory is unchanged.
    The pure lemmas of the first section are build-independent and stand verbatim in the plain twin
-   lib/Prog/T/check_refusal_submit.v (the two builds share no file: each Prog tree carries its own
+   lib/Prog/T/check_refusal_submit.v (the two Prog trees share no file: each carries its own
    image Img0, rsegs and world base). *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

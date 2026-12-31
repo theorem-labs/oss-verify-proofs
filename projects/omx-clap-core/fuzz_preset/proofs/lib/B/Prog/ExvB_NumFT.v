@@ -166,7 +166,7 @@ Lemma I_a70 : exnft_ins 0xa70 0xff800513 (OpImm ALU_ADD 10 0 4088). Proof. exnft
 Lemma I_a74 : exnft_ins 0xa74 0xad0223 (Store SZ1 26 10 4). Proof. exnft_ins_tac. Qed.
 Lemma I_a78 : exnft_ins 0xa78 0xad0423 (Store SZ1 26 10 8). Proof. exnft_ins_tac. Qed.
 
-(* the same eight words in h-verbs-1's listing of record (slot = (exv_pc off - B_prog_base) / 4) *)
+(* the same eight words in a Theorem Labs lane's listing of record (slot = (exv_pc off - B_prog_base) / 4) *)
 Definition exnft_lst (off w : Z) : Prop := @plookup asym B_prog_tpi (exv_pc off - B_prog_base) = Some (@PW asym w).
 Lemma exnft_pins_listing :
   exnft_lst 0x9a8 0x6c503 /\ exnft_lst 0x9ac 0x38051063 /\ exnft_lst 0x9b0 0xa93 /\ exnft_lst 0x9b4 0x169b023 /\

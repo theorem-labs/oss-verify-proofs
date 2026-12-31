@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGif1m.v (a working branch, file sha256 a8ba029fc832) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 6 image addresses moved by code-verified function pairs (6 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: the instance's trace premise is fs's `fun tr S => tr_admit (as_universe B) S tr` (FS-INSTANCE.md 1.4, L; fs's YG07.malloc_ok takes tr_admit), and post_miss_cgif / post_miss_k_cgif / depot_miss_cgif take it at the entry state S0; depot_miss_cgif gives AGif1.depot_cgif its areq_ok premise by YG01.tr_admit_len (the depot premise does not read the state; FS-INSTANCE.md 2.1, if_depot_miss). *)
+(* Modified by Theorem Labs, 2026-10: the instance's trace premise is fs's `fun tr S => tr_admit (as_universe B) S tr` (a working note, not in this delivery, 1.4, L; fs's YG07.malloc_ok takes tr_admit), and post_miss_cgif / post_miss_k_cgif / depot_miss_cgif take it at the entry state S0; depot_miss_cgif gives AGif1.depot_cgif its areq_ok premise by YG01.tr_admit_len (the depot premise does not read the state; a working note, not in this delivery, 2.1, if_depot_miss). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/AGif1m.v; 95 of its 188 lines of code are new or changed and 352 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_state image A: the ARU (any-user-poison) form of AGif1m.refill_cgif, the callee field [if_refill] of AIfaceM at
@@ -263,8 +263,8 @@ Theorem fs_refill_U : forall B, TfibSyms B -> tfib_refill_specURaw B -> forall U
     AFl1.refill_tree.
 Proof. intros B TS HRU Up. exact (refill_aru B TS HRU Up). Qed.
 
-(* The closure: at a working branch, FSupoisonAllocR.refill_leafU ends with RAW-TEXT.md's
-   refill conjunct (FSupoisonAllocR.v:386-388), so tfib_refill_specURaw B is FSupoisonAllocR.tfib_refill_specU B by
+(* The closure: at a working branch, FSupoisonAllocR.refill_leafU ends with a working note's
+   refill conjunct, not in this delivery (FSupoisonAllocR.v:386-388), so tfib_refill_specURaw B is FSupoisonAllocR.tfib_refill_specU B by
    conversion and FSupoisonAllocRt.tfib_refill_okU (FSupoisonAllocRt.v:903) gives it. *)
 Theorem fs_refill_U_closed : forall B, TfibSyms B -> forall Up,
   FSupoisonARXmA.if_refill_t B (XM.ARX_ARU ImgBase.im_segs B TFIB_INST Up) (aowned B) FSRealloc_rmodel.FS_rpreA qtight

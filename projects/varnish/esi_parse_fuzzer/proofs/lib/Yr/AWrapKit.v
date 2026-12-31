@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Classical_Prop.
 From stdpp Require Import gmap.
@@ -20,7 +22,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -225,7 +227,7 @@ Lemma wamd_sbm : forall md md', same_but_materialized md md' -> m_halted md = No
 Proof.
   intros md md' SB Hh. unfold same_but_materialized in SB. unfold amd_frame. rewrite SB.
   unfold with_vm_backing. destruct md as [fd [maps lazy mat] io fs proc lim tm sc sg]; cbn.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. unfold m_halted in *. cbn in *. exact Hh.
+  OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. unfold m_halted in *. cbn in *. exact Hh.
 Qed.
 Lemma wamd_sbm_l : forall md0 md md', same_but_materialized md0 md -> m_halted md0 = None -> amd_frame md md' -> amd_frame md0 md'.
 Proof. intros md0 md md' SB Hh AF. eapply amd_frame_trans; [apply wamd_sbm; eassumption | exact AF]. Qed.
@@ -266,7 +268,7 @@ Context {Clg : Ceiling}.
     destruct CORE as (F1 & F2 & F3 & F4 & F5 & F6 & F7). unfold frame_ok.
     assert (HZN : forall a, heap_zone LPA a -> notimg a).
     { intros a [_ NI]. unfold in_image in NI. cbn [cl_image_lo cl_image_hi LPA] in NI. unfold notimg. lia. }
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - intros a Ha NO NO' NW NE NV NN. rewrite (E1 a Ha NW NE NN), (F1 a Ha NO NO' NW NE NV NN). exact (P1 a Ha NW NO).
     - intros a Ha NI Hv. unfold in_image in NI. cbn [cl_image_lo cl_image_hi LPA] in NI.
       destruct (F2 a Ha ltac:(unfold in_image; cbn [cl_image_lo cl_image_hi LPA]; exact NI) (P2 a ltac:(unfold notimg; lia) Ha Hv)) as [O|[V|P]];

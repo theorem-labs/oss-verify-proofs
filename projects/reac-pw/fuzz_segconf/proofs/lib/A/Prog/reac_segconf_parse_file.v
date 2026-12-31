@@ -16,8 +16,8 @@
    15 segment theorems pf_a<k>_holds : S_A<k> B (lib/A/Prog/pf_a1.v .. pf_a12.v; the statements are
    lib/A/Prog/pf_pieces.v's) through pf_pieces_give_contract_holds (lib/A/Prog/pf_compose.v). Written by the
    G3 walk owner, 2026-10-30.
-   proves function reac_segconf_parse_file (reuse search: origin/main, origin/ossv/recipes, origin/ossv/candidates,
-   origin/release/pau-projects-recipes, the unreleased proof delivery, cold/* heads, image-A address 0x87a78 /
+   proves function reac_segconf_parse_file (reuse search: origin/main,
+   working branches, the unreleased proof delivery, working-branch heads, image-A address 0x87a78 /
    the released-proof index's query for reac_segconf_parse_file): the unit's internal record,
    path records/segp/g3-lookup.md, CONFIRM by the rule-24 check
    2026-10-30T15:42:08Z; reuse verdict none: written new.

@@ -1,17 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* Modified by Theorem Labs, 2026-12. Apply the client frame to byte arrays and write permissions. *)
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Contracts.Framework Require Client Protected Permission.
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 9 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Arr Bytes.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition zbytes (l : list Z) : list byte := map (Z_to_bv 8) l.
 
 Lemma zbytes_length : forall l, length (zbytes l) = length l.
@@ -49,33 +56,33 @@ Definition magree (P : Z -> Prop) (m m' : word -> option byte) : Prop :=
     m' (wa a) = m (wa a) /\ (wview segs m (wa a) <> None -> wview segs m' (wa a) <> None).
 
 Lemma magree_refl : forall P m, magree P m m.
-Proof. intros P m a _ _. auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros P m a _ _. auto. Qed.
 Lemma magree_trans : forall P m1 m2 m3, magree P m1 m2 -> magree P m2 m3 -> magree P m1 m3.
-Proof. intros P m1 m2 m3 H1 H2 a Ha HP. destruct (H1 a Ha HP) as [E1 W1]. destruct (H2 a Ha HP) as [E2 W2]. split; [congruence|auto]. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros P m1 m2 m3 H1 H2 a Ha HP. destruct (H1 a Ha HP) as [E1 W1].
+  destruct (H2 a Ha HP) as [E2 W2]. split; [congruence|auto]. Qed.
 Lemma magree_mono : forall (P P' : Z -> Prop) m m', magree P m m' -> (forall a, P' a -> P a) -> magree P' m m'.
-Proof. intros P P' m m' H HP a Ha Hp. apply H; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros P P' m m' H HP a Ha Hp. apply H; auto. Qed.
 
 Lemma bytes_at_magree : forall P m m' A bs,
   magree P m m' -> bytes_at segs m A bs -> (forall a, A <= a < A + Z.of_nat (length bs) -> P a) ->
   bytes_at segs m' A bs.
-Proof.
-  intros P m m' A bs HP H Range.
-  exact (Client.retain (Client.Build_interpretation P (fun m x => wview segs m x <> None))
-    m m' (Protected.contents (seg_rom segs) A bs) HP (fun x => Range (bv_unsigned x)) H).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros P m m' A bs HP (H0 & H1 & HB) HR. split; [exact H0|]. split; [exact H1|].
+  intros i Hi. rewrite <- (HB i Hi). unfold mrd.
+  destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(apply HR; lia)) as [E _]. rewrite E. reflexivity.
 Qed.
 
 Lemma wr_at_magree : forall P m m' A n,
   magree P m m' -> wr_at segs m A n -> (forall a, A <= a < A + n -> P a) -> wr_at segs m' A n.
-Proof.
-  intros P m m' A n HP H Range.
-  exact (Client.retain (Client.Build_interpretation P (fun m x => wview segs m x <> None))
-    m m' (Permission.writable segs A n) HP (fun x => Range (bv_unsigned x)) H).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros P m m' A n HP (H0 & H1 & HW) HR. split; [exact H0|]. split; [exact H1|].
+  intros i Hi. destruct (HP (A + i) ltac:(lia) ltac:(apply HR; lia)) as [_ W]. apply W. apply HW. exact Hi.
 Qed.
 
 Lemma rw_cells_magree : forall P m m' A cs,
   magree P m m' -> rw_cells segs m A cs -> (forall a, A <= a < A + Z.of_nat (cells_size cs) -> P a) ->
   rw_cells segs m' A cs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros P m m' A cs HP [[Hwf HB] HW] HR. split; [split; [exact Hwf|]|].
   - eapply bytes_at_magree; eauto. rewrite cells_bytes_length by assumption. exact HR.
   - eapply wr_at_magree; eauto.
@@ -83,21 +90,21 @@ Qed.
 
 Lemma stk_magree : forall P m m' lo hi,
   magree P m m' -> stk segs m lo hi -> (forall a, lo <= a < hi -> P a) -> stk segs m' lo hi.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros P m m' lo hi HP (H0 & H1 & HS) HR. split; [exact H0|]. split; [exact H1|].
   intros a Ha. destruct (HS a Ha) as [W [b R]]. destruct (HP a ltac:(lia) ltac:(apply HR; lia)) as [E W'].
   split; [apply W'; exact W|]. exists b. unfold mrd in *. rewrite E. exact R.
 Qed.
 
 Lemma magree_of_munch : forall W m m', munch W m m' -> wmono segs m m' -> magree (fun a => outside W a) m m'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros W m m' MU WM a Ha Ho. split; [| apply WM]. apply MU. rewrite wa_unsigned by exact Ha. exact Ho.
 Qed.
 
 Lemma u64ro_read : forall m A ws (i : Z) w a,
   bytes_at segs m A (u64s ws) -> nth_error ws (Z.to_nat i) = Some w -> (0 <= i)%Z -> a = wa (A + 8 * i) ->
   ov_read_bytes segs m a 8 = Some (le8 w).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m A ws i w a Hb Hn Hi ->.
   destruct (u64s_split _ _ _ Hn) as (pre & post & E & Hlen & Eu & Hlu).
   replace (8 * i)%Z with (Z.of_nat (8 * Z.to_nat i))%Z by lia.

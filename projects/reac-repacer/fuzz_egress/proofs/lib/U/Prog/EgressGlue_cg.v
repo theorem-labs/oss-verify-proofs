@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/U/Prog/CheckGlue_cg.v;
    against this unit's lib/U/Prog/EgressGlue.v instead of fuzz_uci's
    CheckGlue.v: the lemma names follow EgressGlue's (eg_run_fp_cf, eg_runA_cf, eg_runQ_cf, eg_runN_cf for
@@ -14,13 +13,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i YL01 YO10.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract KindBGlue Img0 SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge
-Cells Step.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract KindBGlue SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Cells Step.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import EgressGlue LLVMFuzzerTestOneInput_cfb.
 Import ListNotations.
 Local Open Scope Z_scope.

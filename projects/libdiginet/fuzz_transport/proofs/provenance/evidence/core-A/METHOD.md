@@ -74,7 +74,7 @@ fixes the proof script (below).
 
 ## Donor
 
-Row TCA names fuzz_grant's released image A (origin/ossv/recipes) as the donor, as libdiginet/fuzz_frame's image-A core
+Row TCA names fuzz_grant's released image A (a working branch) as the donor, as libdiginet/fuzz_frame's image-A core
 (its run.sh, sha256 437d65e84649; internal record) and libdiginet/fuzz_decode's image-A core record ("D9" below; its
 METHOD.md, sha256 0fbec3bd18a7; internal record) use. The reasons are D9's: (1) libreac/fuzz_decode's
 released lib/A is that same grant core relocated onto another image, so taking it would relocate a relocation; (2)

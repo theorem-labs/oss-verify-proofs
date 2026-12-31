@@ -36,7 +36,7 @@
    STAND-IN added: pal_errno_relro (errno_relro_t B, the unit's image binding of B'; owned by the kit), which
    arodata_ok_cf_of_journal_P needs and no other hypothesis of this file gives. *)
 (* fuzz_preset, #102 pins, image B' (asan-ubsan, sha256 d663f82d): the walk of fuzz_realloc (merged alloc.c :104-128,
-   blob bd2740a; B' 0x85eb4, 139 slots, frame 48), row AL4 of the rewalk's internal file FREE-PIECES-102.md Part 5 (preset-F),
+   blob bd2740a; B' 0x85eb4, 139 slots, frame 48), row AL4 of the rewalk's internal working note, not in this delivery, Part 5 (preset-F),
    against the text tfuzz_realloc_specX in the post-implication form with THE OUTCOME conjuncts, on the landed cut
    (lib/A/PRH_FnAlloc.v blob 4d8aeba047e5, lib/A/PRH_Base.v blob ef7c8ca98529, lib/A/PRH_Refute.v blob
    23f7a37f01c9), which carries this row from the P'' universe set re-fit of this file (first landed on the AL
@@ -960,7 +960,7 @@ Variable B : asyms.
    the batch; B' 0x85dbc, the row of own at image B'; owner a Theorem Labs lane) *)
 Hypothesis OWN : town_specX (L := B_prog_listing) (PA := PA) B ARcfx SK.
 (* callee text: fuzz_malloc (the tfuzz_malloc_specX in the post-implication form with THE OUTCOME conjunct, the 4b
-   batch PRH_FnAlloc.v blob 95e26ff95e63 :269; B' 0x85d08, row AL2 of the internal file FREE-PIECES-102.md Part 5; owner
+   batch PRH_FnAlloc.v blob 95e26ff95e63 :269; B' 0x85d08, row AL2 of the internal working note, not in this delivery, Part 5; owner
    a Theorem Labs lane), tail-called on p = NULL *)
 Hypothesis MALLOC : tfuzz_malloc_specX (L := B_prog_listing) (PA := PA) B ARcfx SK.
 (* callee text: __asan_unpoison_memory_region at the second allocator (YGcfHp.v) *)
@@ -2922,7 +2922,7 @@ pose proof (YGcfAmx2.universe_ok_of_ARcf SEGS B ly S Hp W mem md (proj1 HAR)) as
 (* the realloc call's old block is not hidden at the call: its base left Hp at the unpoison (rxhide: aj_realloc_x's
    premise `~ In pa Hpc`, YGcallRx.v blob 929b45781ba3) *)
 assert (Hhid : ~ In (p - 16) (remove Z.eq_dec (p - 16) Hp)) by apply remove_In.
-(* the P'' universe set (c-omx-alloc-univwiden): the realloc rule takes the univcore admission at the call state and
+(* the P'' universe set (a Theorem Labs lane): the realloc rule takes the univcore admission at the call state and
    posts its journal at the budget WS ++ [call trace]. This call's trace is FIXED (membership in u_fix, the text's two
    realloc-trace premises), so it is admitted at every state (YCbqG.admits_ct_fix) and leaves the post journal's budget
    (YCbqG.ajournal_xw_fix1R at wle' SEGS RZ_cf); the stretch before it stores no wild trace (WS = []) *)

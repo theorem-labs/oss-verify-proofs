@@ -46,7 +46,7 @@ Module BzSW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw.
 (* Shared steps of the wrapper proofs: the walks of the moved tree run on the normalized memory; these lemmas meet
    their premises from the wrapper statements and carry their posts back. *)
 
-(* The plain routines in the moved tree's words, from c-libc's proved contracts (same image, same memory). *)
+(* The plain routines in the moved tree's words, from a Theorem Labs lane's proved contracts (same image, same memory). *)
 
 Lemma bz_mem_inv_same : forall m m', BzM.mem_inv BzI.asegs m -> munch [] m m' -> BzM.mem_inv BzI.asegs m'.
 Proof. intros m m' H MU a. unfold BzM.mem_ok_at. rewrite (MU a I). exact (H a). Qed.

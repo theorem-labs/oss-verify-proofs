@@ -7,7 +7,7 @@
 (* crtB_loop: the convert-loop stage of the cgif-form walk of check_round_trip, image B (fuzz_decode.asan-ubsan,
    original pin): `crtB_loop : crtB_loop_stmt` of lib/B/Prog/crtB_cuts.v, the cut contract at CRT_LOOP_IN (+0x10c)
    from the one at CRT_LOOP_OUT (+0x26c), in the backward-chain form of the interface (template cgif
-   origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270-330).
+   a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270-330).
 
    Two parts.
    (1) The footprint run of the two loops (CRT_LOOP_IN -> CRT_ILOOP .. CRT_LOOP_TAIL -> CRT_LOOP_OUT) as an

@@ -1,31 +1,51 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads AS/CatSim.v in place of CatSim.v,
+   which is deleted; each AS/ file differs from the deleted file of the same name only in a comment and, for CatSim and
+   ExitSim, in loading the AS/ files of this group; lia's entry points first run ZArithSel's hypothesis selection (Local
+   redefinitions after its Requires); Proof using lines that clear unused section variables on 10 section lemmas and
+   its redefinition of zify's division flag made Local. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_checksum_fuzzer_repro.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
-  FuzzLib FuzzZ FuzzCk FuzzMem S0FuzzBase S0Fuzz_code FuzzCrcLib S0Fuzz_crcA S0Fuzz_crcB.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  WalkBasicsAndTraceLemmas_SeqExec.CatExec. From
+    OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.CatSim. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only
+  Require WalkBasicsAndTraceLemmas_StepTac
+  Hoare WalkBasicsAndChecksumLemmas StoreOk WalkBasics TraceLemmas_Files FuzzLib FuzzZ FuzzCk FuzzMem S0FuzzBase
+  S0Fuzz_code FuzzCrcLib PlainCrcWalks.
+Import WalkBasicsAndTraceLemmas_SeqExec.SeqExec WalkBasicsAndTraceLemmas_StepTac.StepTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Hoare WalkBasicsAndChecksumLemmas.WalkTac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOk WalkBasics.Frame
+  WalkBasics.RefMemcpyLib TraceLemmas_Files.AgentLib WalkBasicsAndChecksumLemmas.SumWalkTac FuzzLib FuzzZ FuzzCk
+  FuzzMem S0FuzzBase S0Fuzz_code FuzzCrcLib PlainCrcWalks.S0Fuzz_crcA PlainCrcWalks.S0Fuzz_crcB.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import LiaFast.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 #[local] Opaque ctab btab crc_byte.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_fast).
 Section FXG. Context {fx : FPState}.
 
 Definition KBC : list reg := [1; 2; 3; 4; 25; 26; 27; 10; 13]%bv.
 Definition KBC2 : list reg := [1; 2; 3; 4; 25; 26; 27; 10; 13; 12]%bv.
 
 Lemma KBC2_KBC : forall regs r, lkeeps KBC2 regs r -> lkeeps KBC regs r.
-Proof. intros regs r H. eapply lkeeps_incl; [|exact H]. incl_dec. Qed.
+Proof using . ltac2:(PinC.pin_clear [@Himg]). intros regs r H. eapply lkeeps_incl; [|exact H]. incl_dec. Qed.
 Lemma KBC_KB : forall regs r, lkeeps KBC regs r -> lkeeps KB regs r.
-Proof. intros regs r H. eapply lkeeps_incl; [|exact H]. incl_dec. Qed.
+Proof using . ltac2:(PinC.pin_clear [@Himg]). intros regs r H. eapply lkeeps_incl; [|exact H]. incl_dec. Qed.
 
 Section CRCC.
   Variables (m rom : word -> option byte) (adr0 len0 : Z).
@@ -38,11 +58,11 @@ Section CRCC.
   #[local] Abbreviation WD := (Wd (byte_at RSEGS m)).
 
   Lemma WD_rng : forall a, 0 <= WD a < two32.
-  Proof. intros. apply Wd_range. intros; apply byte_at_range. Qed.
+  Proof using m. ltac2:(PinC.pin_clear [@m; @Himg]). intros. apply Wd_range. intros; apply byte_at_range. Qed.
 
   Lemma rd4 : forall a, adr0 <= a -> a + 4 <= adr0 + len0 ->
     exists bs, rdn RSEGS m (Z_to_bv 64 a) 4 = Some bs /\ bytes_le_to_Z bs = bv_unsigned (Z_to_bv 64 (WD a)).
-  Proof.
+  Proof using m adr0 len0 Hrd Hnw Ha0. ltac2:(PinC.pin_clear [@m; @adr0; @len0; @Hrd; @Hnw; @Ha0; @Himg]).
     intros a Ha Ha4. apply (rd4_bytes_at_v RSEGS m a (WD a)); [lia | lia | | reflexivity].
     intros i Hi. destruct (Hrd (a + i - adr0) ltac:(lia)) as [b Hb]. exists b.
     replace (adr0 + (a + i - adr0)) with (a + i) in Hb by lia. exact Hb.
@@ -103,7 +123,8 @@ Section CRCC.
       /\ getr r 11 = Z_to_bv 64 a /\ getr r 10 = Z_to_bv 64 CTAB
       /\ getr r 28 = Z_to_bv 64 (sx32 (WD (a + 8))) /\ getr r 29 = Z_to_bv 64 (sx32 (WD (a + 12)))
       /\ lkeeps KBC2 regs r.
-  Proof.
+  Proof using fx m rom adr0 len0 Himg Hrd Hnw Ha0. ltac2:(PinC.pin_clear [@fx; @m; @rom; @adr0; @len0; @Himg; @Hrd;
+    @Hnw; @Ha0]).
     intros regs x0 x1 x2 x3 x4 a R14 R5 R17 R16 R15 R11 R10 Ha Ha20.
     destruct (rd4 a ltac:(lia) ltac:(lia)) as (bs0 & Hbs0 & Hv0).
     destruct (rd4 (a + 4) ltac:(lia) ltac:(lia)) as (bs1 & Hbs1 & Hv1).
@@ -142,7 +163,7 @@ Section CRCC.
       /\ getr r 11 = Z_to_bv 64 a /\ getr r 10 = Z_to_bv 64 CTAB
       /\ getr r 29 = Z_to_bv 64 (sx32 (WD (a + 12)))
       /\ lkeeps KBC2 regs r.
-  Proof.
+  Proof using fx m rom Himg. ltac2:(PinC.pin_clear [@fx; @m; @rom; @Himg]).
     intros regs y1 x2 x3 x4 a R14 R17 R16 R15 R11 R10 R28 R29.
     eexists. split.
     - mw1_step y1 F_1485c D_1485c F_14860 D_14860 F_14864 D_14864 F_14868 D_14868 F_1486c D_1486c F_14870 D_14870.
@@ -170,7 +191,7 @@ Section CRCC.
       /\ getr r 15 = Z_to_bv 64 x4
       /\ getr r 11 = Z_to_bv 64 a /\ getr r 10 = Z_to_bv 64 CTAB
       /\ lkeeps KBC2 regs r.
-  Proof.
+  Proof using fx m rom Himg. ltac2:(PinC.pin_clear [@fx; @m; @rom; @Himg]).
     intros regs y2 x3 x4 a R14 R16 R15 R11 R10 R29.
     eexists. split.
     - mw1_step y2 F_148c4 D_148c4 F_148c8 D_148c8 F_148cc D_148cc F_148d0 D_148d0 F_148d4 D_148d4 F_148d8 D_148d8.
@@ -197,7 +218,8 @@ Section CRCC.
       /\ getr r 14 = Z_to_bv 64 (mw4 (mw3 y3) (Z.lxor x4 (sx32 (WD (a + 16)))))
       /\ getr r 11 = Z_to_bv 64 a /\ getr r 10 = Z_to_bv 64 CTAB
       /\ lkeeps KBC2 regs r.
-  Proof.
+  Proof using fx m rom adr0 len0 Himg Hrd Hnw Ha0. ltac2:(PinC.pin_clear [@fx; @m; @rom; @adr0; @len0; @Himg; @Hrd;
+    @Hnw; @Ha0]).
     intros regs y3 x4 a R14 R15 R11 R10 Ha Ha20.
     destruct (rd4 (a + 16) ltac:(lia) ltac:(lia)) as (bs4 & Hbs4 & Hv4).
     eexists. split.
@@ -227,7 +249,7 @@ Section CRCC.
       /\ getr r 14 = Z_to_bv 64 (mwf (mw3 y4))
       /\ getr r 11 = Z_to_bv 64 (a + 20) /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 12 = Z_to_bv 64 (q + n)
       /\ lkeeps KBC regs r.
-  Proof.
+  Proof using fx m rom Himg. ltac2:(PinC.pin_clear [@fx; @m; @rom; @Himg]).
     intros regs y4 a n q R14 R11 R10 R12 R13.
     eexists. split.
     - mw1_step y4 F_14998 D_14998 F_1499c D_1499c F_149a0 D_149a0 F_149a4 D_149a4 F_149a8 D_149a8 F_149ac D_149ac.
@@ -256,7 +278,8 @@ Section CRCC.
       /\ getr r 14 = Z_to_bv 64 (mlastx BA x a)
       /\ getr r 11 = Z_to_bv 64 (a + 20) /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 12 = Z_to_bv 64 (q + n)
       /\ lkeeps KBC regs r.
-  Proof.
+  Proof using fx m rom adr0 len0 Himg Hrd Hnw Ha0. ltac2:(PinC.pin_clear [@fx; @m; @rom; @adr0; @len0; @Himg; @Hrd;
+    @Hnw; @Ha0]).
     intros regs [[[[x0 x1] x2] x3] x4] a n q (R14 & R5 & R17 & R16 & R15) R11 R10 R12 R13 Ha Ha20.
     destruct (lc1 regs x0 x1 x2 x3 x4 a R14 R5 R17 R16 R15 R11 R10 Ha Ha20) as (r1 & M1 & S14 & S17 & S16 & S15 & S11 & S10 & S28 & S29 & K1).
     destruct (lc2 r1 _ x2 x3 x4 a S14 S17 S16 S15 S11 S10 S28 S29) as (r2 & M2 & T14 & T16 & T15 & T11 & T10 & T29 & K2).

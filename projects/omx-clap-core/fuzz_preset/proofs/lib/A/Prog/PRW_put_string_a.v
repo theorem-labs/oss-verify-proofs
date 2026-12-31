@@ -82,7 +82,7 @@ Hypothesis Hobj : forall i, 0 <= i < 8 ->
   in_img SEGS (VAL (A_OBJ 0) + i) /\ in_img SEGS (VAL (A_OBJ 12) + i) /\ in_img SEGS (VAL (A_OBJ 1) + i).
 Hypothesis HOBJ : ps_objs_disj.
 Hypothesis HUARC : ps_uar_ok B.
-(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner c-omx-alloc) *)
+(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner a Theorem Labs lane) *)
 Hypothesis segs_low : forall a, in_img SEGS a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env SEGS B.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
@@ -110,7 +110,7 @@ Hypothesis HPAB : pa_lo = IMG_LO /\ pa_hi = IMG_TOP.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the generic memory invariant (h-hpreset-7's 12:18Z ruling) and its laws; the walk crosses calls *)
+(* the generic memory invariant (a Theorem Labs lane's 12:18Z ruling) and its laws; the walk crosses calls *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.

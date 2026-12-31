@@ -34,8 +34,8 @@
    prh_pst, PrhRoomLive's RL_stack_free; the ledger is moved by lib/A/Prog/S1Ledger.v (blob 8cf15eeb6311)'s
    prh_ledger_kept, no positional destruct), lib/A/PRH_FnPj.v 908f34f0beaa (pj_free is not called in this lane;
    named for the text set).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + cold/* lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / working branches
+   + working-branch lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
    the lane's index output, the internal file idx-llvm-newpin.txt; checker R24CheckLLVMF CONFIRM; NEW walk on the #102 pins).
    FORM: cgif's per-function form over YC80x's runner and YCbqG's ajournal_x at ARx := ec_ARx (ARcf pa_segs B /\
    xs_placed_cf). The whole lane is ONE run of the flag-store rule (lib/A/Prog/Ent102L6AFlag.v aj_flag_store_x_inv =

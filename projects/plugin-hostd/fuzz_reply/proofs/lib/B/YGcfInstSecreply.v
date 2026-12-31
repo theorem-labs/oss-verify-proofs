@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, CfInstSec; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, CfInstSec; a Theorem Labs lane).
    The reply image B twin of lib/A/YGcfInstSecreply.v: YGcfInstSec.v's three secondary Allocate interfaces
    (ifaceS_cf / ifaceSw_cf / ifaceSE_cf) at reply B's image classes (CfImg_B, AImg_reply, AGImg_reply, AImgS_reply of
    lib/B), with every image row of YGcfInstSec.v's Section b discharged:
-   - by the reply image row of the same fact, by name (REPLY-IMG-ROWS.md sha256 a33a582e3ffd; internal record): SYM_OOM hoom_B, SYM_ERRNO herr_B,
+   - by the reply image row of the same fact, by name (a working note, not in this delivery, sha256 a33a582e3ffd; internal record): SYM_OOM hoom_B, SYM_ERRNO herr_B,
      INST_AG inst_ag_B, INST_CELLS inst_cells_B, COMB_VIS / ERRNO_VIS / DEP_UNHID comb_vis_B / errno_vis_B /
      dep_unhid_B, ZONE3 zone3_B, CONST_KEEP_S const_keep_s_B, ERR_SEG errno_seg_B,
      EDZ / ESH / EZ3 errno_apart_*_s_B, EIMG / EUNH / EINST ErrnoApartreply's errno_in_img_reply /
-     errno_unhidden_reply / errno_apart_inst_ag_reply, ERRB_SEP CfInstHit's hit_errb_sep_B, HD CfF1's
+     errno_unhidden_reply / errno_apart_inst_ag_reply, ERRB_SEP CfInstHit's hit_errb_sep_B, HD a Theorem Labs lane's
      depot_spec_a_reply;
    - by a Theorem Labs lane's lib/B/YGcfInstSecreplyB.v: SYM_TSD, SHB_EQ, WFRAME_SP, DEP_FP, DZ_LOC, DZ_DEC, DZ_OWN, CONST_LY,
      CONST_LT, JUNK_LY, JUNK_LT;
@@ -33,7 +34,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d YG0h.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply CfImgB ImgBaseAG ImgBaseAGS AGif0reply AGif4reply AGif4.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.CfImgB B.ImgBaseAG A.ImgBaseAGS B.AGif0reply B.AGif4reply B.AGif4.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YM03.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGjm AGis ErrnoGS ErrnoApart ErrnoApartS ErrnoApartreply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfDIface YGcfInstErrno YGcfErrbSep YGcfInstDepotWreply.

@@ -15,7 +15,7 @@
    the budgeted fpostWbm post), in cgif's per-function form over the listing engine (YC80x / YC1fPx
    over YCbqG's ajournal_x). The
    function theorem and the other segments are lib/B/Prog/BTxString.v; this file imports NONE of it, only the #102
-   image-generic glue lib/A/Prog/TxStr102Glue.v (owner h-rw-pre-5, lane TxStrBp) over BTxValueB's lib/A/Prog/Tx102Glue.v
+   image-generic glue lib/A/Prog/TxStr102Glue.v (owner a Theorem Labs lane, lane TxStrBp) over BTxValueB's lib/A/Prog/Tx102Glue.v
    (the text state), instantiated at PI_prog_B, the whole-program instance (PALib is satisfiable only there).
    RE-WALK FOR #102 (donor, old-pin texts): tx_put's text has no abort arm; every
    call returns DONE / FAILED / REFUSED and the code does not test `failed`, so every call site continues on every
@@ -235,7 +235,7 @@ Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
 #[local] Notation WRtrans := (YA0nH.wle'_trans SEGS YGcfRehidePost.RZ_cf).
 (* the allocator laws at the cf instance's head (engine fold, YCbqG 83da015952be: 16 fields) *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
-(* MARKED STAND-IN (owner h-mani-a8; WalkS10's ruling 2026-10-29): fake frames are 64-aligned. Needed because esc[]
+(* MARKED STAND-IN (owner a Theorem Labs lane; WalkS10's ruling 2026-10-29): fake frames are 64-aligned. Needed because esc[]
    (F + 32, up to 6 bytes) is handed to tx_put, whose src_rd asks for the shadow hull of [F + 32, F + 38); the frame's
    own 8 shadow bytes cover that hull only when shadow_addr F is 8-aligned, i.e. F mod 64 = 0 (the base gives only
    F mod 32 = 0). Discharged at ARcf by frame_facts_cf's page-aligned fake stack *)
@@ -243,9 +243,9 @@ Hypothesis FAL64 : forall ly S Hp W mem md cid pos, ARx ly S Hp W mem md -> In (
   frame_addr ly cid pos mod 64 = 0.
 (* ---- the glue's Section hypotheses (Tx102Glue.v / TxStr102Glue.v, MARKED there) ---- *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
-(* MARKED STAND-IN (owner h-mani-a8; its rule 2026-10-29 18:56Z): PER-INSTANCE over the CfImg bounds cf_img_lo /
-   cf_img_top (generated per image: B' 0x10000 / 0x601000), the form of h-mani-a8's img_shadow_vis_cf (YGcfAmx2.v);
-   its B' instance tfib_img_shadow_vis_cf_B (lib/AU/AImgShadowVisCfB.v, cold/h-mani-a8-alloc102) when it lands *)
+(* MARKED STAND-IN (owner a Theorem Labs lane; its rule 2026-10-29 18:56Z): PER-INSTANCE over the CfImg bounds cf_img_lo /
+   cf_img_top (generated per image: B' 0x10000 / 0x601000), the form of a Theorem Labs lane's img_shadow_vis_cf (YGcfAmx2.v);
+   its B' instance tfib_img_shadow_vis_cf_B (lib/AU/AImgShadowVisCfB.v, a working branch) when it lands *)
 Hypothesis img_shadow_vis_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md ->
   @cf_img_lo ci <= a < @cf_img_top ci ->
   aview SEGS (w_H W) mem (shadow_addr a) <> None.

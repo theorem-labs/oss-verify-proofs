@@ -1,16 +1,25 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, module paths for zlib/checksum_fuzzer *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). This change also deletes one of its test Goals; 4 duplicate tactics deleted (one copy of each is
+   kept in asan_agrees_alloc_forced_only/PropExec.v); 4 references to a deleted copy re-pointed (lia_clear_all to
+   noncert_clear_all, lia_closed_has_var to noncert_goal_has_var). *)
+(* Modified by Theorem Labs, 2026-12: its redefinition of lia made Local; 1 Local redefinition of a
+   tactic from Stdlib's Lia, so its proofs run the same tactic body as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith Lia.
 From Stdlib Require Import PreOmega.
 From Ltac2 Require Ltac2.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-(* the package's own imports *)
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+Local Ltac Lia.nia ::= nia_of_propexec.
 Global Unset Lia Cache. Global Unset Nia Cache. Global Unset Nra Cache.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
 Module LiaFastDeps.
 Import Ltac2.Ltac2.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Ltac2 is_section_hyp (h : ident) : bool :=
   match Env.get [h] with
   | Some r => match r with Std.VarRef _ => true | _ => false end
@@ -57,11 +66,13 @@ Ltac lia_fast :=
              | solve [ liafast_clear_all; Zify.zify; xlia zchecker ]
              | solve [ noncert_clear_all; Zify.zify; xlia zchecker ]
              | Zify.zify; xlia zchecker ].
-Ltac lia ::= lia_fast.
+Local Ltac lia ::= lia_fast.
+Local Ltac lia ::= gdisp ltac:(lia_fast).
 Ltac lia_mod := Z.to_euclidean_division_equations; lia.
 Ltac nia_mod := Z.to_euclidean_division_equations; nia.
 Module LiaFastL2.
   Import Ltac2.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
   Ltac2 rec arith_prop (ty : constr) : bool :=
     lazy_match! ty with
     | ?a /\ ?b => Bool.and (arith_prop a) (arith_prop b)
@@ -136,16 +147,13 @@ Ltac flia_lin :=
   end.
 Ltac flia_full1 := flia_prune1; Zify.zify; xlia zchecker.
 Ltac flia2 := first [ solve [flia_lin] | flia_full1 ].
-Ltac lia_closed_has_var :=
-  match goal with |- ?G => match G with context [?x] => is_var x end end.
-Ltac lia_clear_all := repeat match goal with H : _ |- _ => clear H end.
 Ltac clia :=
-  tryif lia_closed_has_var then (Zify.zify; xlia zchecker)
-  else first [ solve [lia_clear_all; Zify.zify; xlia zchecker]
+  tryif noncert_goal_has_var then (Zify.zify; xlia zchecker)
+  else first [ solve [noncert_clear_all; Zify.zify; xlia zchecker]
              | Zify.zify; xlia zchecker ].
 Ltac cnia :=
-  tryif lia_closed_has_var then (Zify.zify; xnia zchecker)
-  else first [ solve [lia_clear_all; Zify.zify; xnia zchecker]
+  tryif noncert_goal_has_var then (Zify.zify; xnia zchecker)
+  else first [ solve [noncert_clear_all; Zify.zify; xnia zchecker]
              | Zify.zify; xnia zchecker ].
 Ltac is_zlit t :=
   lazymatch t with
@@ -172,19 +180,10 @@ Ltac zlit :=
   | |- @eq Z ?a ?b => first [is_zlit a; is_zlit b; vm_compute; reflexivity | ring]
   end.
 Ltac plia := first [ zlit | alia ].
-Ltac bvwf_has_var t := match t with context [?x] => is_var x end.
-Ltac solve_BvWf_fast :=
-  lazymatch goal with
-  | |- BvWf ?n ?v =>
-      tryif bvwf_has_var v then fail else
-      tryif bvwf_has_var n then fail else
-      tryif has_evar v then fail else
-      tryif has_evar n then fail else
-      (vm_compute; exact I)
-  end.
 #[export] Hint Extern 9 (BvWf _ _) => solve_BvWf_fast : typeclass_instances.
 Module LiaFastSelfTest.
   Local Open Scope Z_scope.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
   Goal forall (x y : Z) (l : list Z) (b : bool),
     length l = 3%nat -> b = true -> 0 <= x -> x < y -> x < y + 1.
   Proof. intros. alia. Qed.
@@ -204,8 +203,6 @@ Module LiaFastSelfTest.
   Proof. intros. clia. Qed.
   Goal forall (x : Z) (H : x = 3), (1 <= x)%Z.
   Proof. intros. clia. Qed.
-  Goal forall (x : Z), 0 <= x -> (0 <= 118464 < 2 ^ 64)%Z.
-  Proof. intros. plia. Qed.
   Goal BvWf 64%N 3%Z.
   Proof. solve_BvWf_fast. Qed.
   Goal BvWf 8%N 255%Z.

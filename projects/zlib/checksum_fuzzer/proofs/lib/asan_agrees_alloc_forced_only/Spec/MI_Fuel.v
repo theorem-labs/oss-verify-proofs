@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 3 section lemmas. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
@@ -10,6 +12,8 @@ Local Open Scope Z_scope.
 
 Set Implicit Arguments.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Inductive tle {R : Type} : M R -> M R -> Prop :=
 | tle_ret : forall r, tle (SRet r) (SRet r)
 | tle_fuel : forall k t, tle (SVis (EUndef UFuel) k) t
@@ -40,7 +44,7 @@ Section PRUN.
 Context {O : Type} (pans : O -> aptr -> Z -> Z -> Z) (pupd : O -> ev -> Z -> O).
 
 Lemma prun_tle {R} (t1 t2 : M R) : tle t1 t2 -> forall o, tle (prun pans pupd o t1) (prun pans pupd o t2).
-Proof.
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @k]).
   unfold prun. induction 1 as [r0|k t|e k1 k2 Hk IH]; intros o; cbn [eruns psel].
   - constructor.
   - constructor.
@@ -152,7 +156,7 @@ Hypothesis rec_mono : forall st sc req (k k' : mstate -> Z -> M R) bail bail',
 Lemma alloc_group_mono st sc req (k k' : mstate -> optr -> M R) bail bail' :
   kle k k' -> tle bail bail' ->
   tle (alloc_group R lay rec st sc req k bail) (alloc_group R lay rec' st sc req k' bail').
-Proof.
+Proof using R lay rec rec' rec_mono. ltac2:(PinC.pin_clear [@R; @lay; @rec; @rec'; @rec_mono]).
   intros HK HB. unfold alloc_group. cbv zeta. apply alloc_meta_mono; [| exact HB].
   intros st' mo. destruct mo as [m|]; [| apply HK].
   mono_case.
@@ -203,5 +207,6 @@ Lemma alloc_slot_follow_mono lay f f' R st sc req (k : mstate -> Z -> M R) bail 
   (f <= f')%nat ->
   follow (prun pans pupd o (alloc_slot lay f st sc req k bail)) ans = Some r ->
   follow (prun pans pupd o (alloc_slot lay f' st sc req k bail)) ans = Some r.
-Proof. intros Hf H. eapply follow_tle; [apply prun_tle; apply alloc_slot_mono_le; exact Hf| exact H]. Qed.
+Proof using O pans pupd. ltac2:(PinC.pin_clear [@O; @pans; @pupd]). intros Hf H. eapply follow_tle; [apply prun_tle;
+  apply alloc_slot_mono_le; exact Hf| exact H]. Qed.
 End LEAF.

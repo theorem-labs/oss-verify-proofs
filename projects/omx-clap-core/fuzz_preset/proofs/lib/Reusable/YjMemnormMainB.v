@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
-(* Theorem Labs, 2026-10: fuzz_preset, route R1 (h-hpreset-7) at main, image B (asan-ubsan, pin sha256
+(* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane) at main, image B (asan-ubsan, pin sha256
    f8f98a95bc52...): the twin of lib/A/AjMemnormMainA.v over image B's names. The walk's own mem at main is the
    UNRESTRICTED overlay FULL: tfib_AR_init (YD1f.v:257-269) concludes `AR TSEGS B ly init_state (YD2i.W1 ...) FULL model`,
    and every program text's fpre / afn_pre_x (YCbqG.v:183) takes ARx ... W regs mem at that position. The hidden set

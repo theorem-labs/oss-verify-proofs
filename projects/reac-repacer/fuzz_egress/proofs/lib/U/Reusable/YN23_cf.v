@@ -2,19 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN23.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN02_cf and 6 other modules in place of removed files with the same code; Reusable.YK0h and 20 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-YO0i YO0f YO0a YO0g YO0w YO0s YO0x YO0y YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YM06 YK0s YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YN03 YN02_cf YN2b YN2f_cf YN0e_cf
-YN1z_cf YN2z_cf YN1p_cf YN1r_cf YN1s_cf YN1u_cf.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0a YO0g YO0w YO0s YO0x YO0y YO0d
+  YK11 YK0h YK0i YK14 YK1b YK15 YM06 YK0s YM02 YN03 YN02_cf YN2b YN2f_cf YN2z_cf YM05 YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH03 YH02 YN0e_cf YN1z_cf YN1p_cf
+  YN1r_cf YN1s_cf YN1u_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

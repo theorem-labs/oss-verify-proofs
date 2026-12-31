@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: segment A of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86588 .. 0x86654: g_rec's address, the checked inline zero stores of g_rec.state and g_rec.host_settings, the frame words of the top loop, s0 := -1, s1 := 0, s11 := 32, a5 := 1, the mask, the fall into the loop head), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s15.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh2.v (a segment from a point of the function to its continuation) and A/ACbk.v (the walk: a run, the continuation statement applied). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,10 +21,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaDenot PaLibF PaLibG PaSB CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep CmdObj CmdRo CmdAddr CmdChk
-  CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG A.Prog.PaSB B.Prog.CmdGlob.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdAddr B.Prog.CmdChk
+  B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 rec_clear_c send_message_c check_reply_c check_arity_c check_words_c check_refusal_c check_round_trip_c
 verbs_receive_c LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_s01 LLVMFuzzerTestOneInput_s16.
@@ -44,7 +45,7 @@ Context {PI : PAImg cmd_listing}.
 Section e.
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the per-binary facts, with the names of a Theorem Labs lane's RULING-STMT.md section 1; the segment reaches no callee and no
+(* the per-binary facts, with the names of a Theorem Labs lane's working note, not in this delivery, section 1; the segment reaches no callee and no
    runtime entry *)
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis HB : CmdBSyms B.

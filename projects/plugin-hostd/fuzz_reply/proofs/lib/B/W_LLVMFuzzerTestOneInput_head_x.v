@@ -1125,7 +1125,7 @@ Lemma lf_seg_head_x_check : forall cx Hp t W c, BASEx cx Hp -> IH cx Hp t W c ->
   SRr segs W c (fun W' c' => (exists op, 0 <= op <= 9 /\ ID cx Hp t op W' c') \/ IA 1 cx Hp t W' c' \/
     IH cx Hp (t + 1) W' c' \/ IX cx Hp W' c').
 Proof. exact lf_seg_head_x. Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the head at a world relation R.  The walk moves no world (it makes no call),
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the head at a world relation R.  The walk moves no world (it makes no call),
    so it is the strict walk over the R journal (W_journal_x.v paj_run_x_xR / paj_run_to_x_xR) with every cut_x
    carrier at R (INV_*_xR, lcut_xR, LF_xR, lf_jour_xR), lifted to SRrG by YA0nH.SRr_SRrG WLE_R; lf_seg_head_xR
    concludes B cut_x Section wR's SEG_HEAD_R.  The strict text above is unchanged. ---- *)

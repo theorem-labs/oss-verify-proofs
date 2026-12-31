@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
@@ -164,13 +166,13 @@ Proof.
   destruct (Z.ltb hi1 lo1); [discriminate|].
   destruct (Z.eqb (Z.lxor lo1 hi1) 0) eqn:Ed.
   - apply Z.eqb_eq, Z.lxor_eq in Ed. intros Q. injection Q as <-. unfold gam. cbn [alo ahi ak0 ak1].
-    assert (x = lo1) by lia. subst x. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; [apply land_compl; exact Hx|apply Z.land_diag].
+    assert (x = lo1) by lia. subst x. OSSVerify.Common.Lib.AndN.rsplit; try lia; [apply land_compl; exact Hx|apply Z.land_diag].
   - apply Z.eqb_neq in Ed. intros Q. injection Q as <-. unfold gam. cbn [alo ahi ak0 ak1].
     destruct (hi_bits_eq lo1 hi1 x L0 (conj L1 L2) Ed) as [Hj Es]. set (j := Z.succ (Z.log2 (Z.lxor lo1 hi1))) in *.
     assert (Hb : forall n, j <= n -> Z.testbit lo1 n = Z.testbit x n).
     { intros n Hn. replace n with ((n - j) + j) by lia. rewrite <- !Z.shiftr_spec by lia. rewrite Es. reflexivity. }
     pose proof (land_ones64_id x Hx) as Eo.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia.
     + rewrite Z.land_lor_distr_r, H0, Z.lor_0_l. apply Z.bits_inj'. intros n Hn. rewrite Z.land_spec, Z.bits_0.
       destruct (Z.lt_ge_cases n j) as [Hl|Hg].
       * rewrite Z.shiftl_spec_low by lia. apply andb_false_r.
@@ -185,7 +187,7 @@ Qed.
 
 Definition cst (c : Z) : av := AV c c (Z.lxor c ones64) c.
 Lemma cst_gam : forall c, 0 <= c < two64 -> gam (cst c) c.
-Proof. intros c Hc. unfold gam, cst. cbn [alo ahi ak0 ak1]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; [apply land_compl; exact Hc|apply Z.land_diag]. Qed.
+Proof. intros c Hc. unfold gam, cst. cbn [alo ahi ak0 ak1]. OSSVerify.Common.Lib.AndN.rsplit; try lia; [apply land_compl; exact Hc|apply Z.land_diag]. Qed.
 
 (* [comment removed for export] *)
 Fixpoint lowcnt (fuel : nat) (m : Z) : Z :=
@@ -1411,7 +1413,7 @@ Proof.
   destruct (nonnil (ins (snd (lin_of B)))); [|discriminate]. destruct (nonnil (ins (ins (snd (lin_of B))))); [|discriminate].
   destruct (expr_eqb (lterms (ins (snd (lin_of B)))) B) eqn:E1; [|discriminate].
   destruct (expr_eqb (lterms (ins (ins (snd (lin_of B))))) B) eqn:E2; [|discriminate].
-  destruct (closedb B); [discriminate|]. apply Z.eqb_eq in H1. apply p_expr_eqb_eq in E1, E2. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  destruct (closedb B); [discriminate|]. apply Z.eqb_eq in H1. apply p_expr_eqb_eq in E1, E2. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 Lemma unlin_nonnil : forall c T, nonnil T = true -> unlin (c, T) = bsum (lterms T) c.
 Proof. intros c T H. unfold unlin, bsum. cbn [fst snd]. destruct T; [discriminate|reflexivity]. Qed.
@@ -2370,10 +2372,10 @@ Lemma split_lit_shape : forall e B k, split_lit e = (B, k) -> is_lit B = None ->
 Proof.
   intros e B k H HL. unfold split_lit in H.
   destruct e as [z|n|op a b|op a b|op a b|op a b|sx lo n a|sx kk i n];
-    try (injection H as <- <-; right; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity).
+    try (injection H as <- <-; right; OSSVerify.Common.Lib.AndN.rsplit; reflexivity).
   - injection H as <- <-. discriminate.
-  - destruct op; try (injection H as <- <-; right; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity).
-    destruct b; try (injection H as <- <-; right; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity).
+  - destruct op; try (injection H as <- <-; right; OSSVerify.Common.Lib.AndN.rsplit; reflexivity).
+    destruct b; try (injection H as <- <-; right; OSSVerify.Common.Lib.AndN.rsplit; reflexivity).
     injection H as <- <-. left. split; reflexivity.
 Qed.
 Lemma to_saddrKB_nolit : forall bc e imm B k, split_lit e = (B, k) -> is_lit B = None ->
@@ -5160,7 +5162,7 @@ Lemma ivof_spec : forall k w s e, ivof k w = Some (s, e) ->
 Proof.
   intros k w s e H. unfold ivof in H. destruct (zb k) as [s0|] eqn:Es; [|discriminate]. destruct (IMGF.z61 w) as [w63|] eqn:Ew; [|discriminate].
   injection H as <- <-. destruct (zb_spec _ _ Es) as [S1 S2]. destruct (IMGF.z61_spec _ _ Ew) as [W1 W2].
-  rewrite Uint63.add_spec, S1, W1, wB63, Z.mod_small by lia. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  rewrite Uint63.add_spec, S1, W1, wB63, Z.mod_small by lia. OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 Lemma le_scanI_eq : forall es rk zn n sx hints, (forall e, In e es -> le_iv e = ivof (le_k e) (le_zw e)) ->
   le_scanI es (ivof rk zn) rk zn n sx hints = le_scan es rk zn n sx hints.

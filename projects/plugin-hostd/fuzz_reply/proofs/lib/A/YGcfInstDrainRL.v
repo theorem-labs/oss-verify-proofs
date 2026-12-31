@@ -128,7 +128,7 @@ forall ly S Hp W mem md a, ARcfR segs B ly S Hp W mem md ->
 (exists cid pos, In (cid, pos) (frames S) /\ a = flag_addr ly cid pos)) ->
 ~ in_zr a (ly_img ly) /\ ~ in_img segs a.
 
-(* The law AR_laws_cf lacked, VERBATIM from h-rw-man-5's YGcfHp.v:64-77:
+(* The law AR_laws_cf lacked, VERBATIM from a Theorem Labs lane's YGcfHp.v:64-77:
    cgif's AR_frame_law (YG0d.v:445) with two changes: the owned bytes that may change are
    the hidden-head shadow bytes of Hp and Hp', and each such byte that shadow_ok_cf governs
    takes the value shadow_ok_cf at Hp' demands; the result is ARcfR at Hp', given that every
@@ -799,7 +799,7 @@ Section s.
 Variable segs : list Segment.
 Variable B : asyms.
 (* ALedger_same_cf: the layer's YG0qcf.ALedger_same_cf (YG0qcf.v:38), not a copy (the copy broke on the ledger's
-   new fields; ReallocPrimary / Main 2026-10-30). *)
+   new fields; a Theorem Labs lane / Main 2026-10-30). *)
 Lemma nc_img_cf : forall ly S Hp rd a, ARmcfR B ly S Hp rd -> in_zr a (ly_img ly) -> ~ aclient_byte B ly S a.
 Proof. intros ly S Hp rd a M Ha C. exact (client_byte_not_img_cf B ly S Hp rd a M C Ha). Qed.
 Lemma nc_static_cf : forall ly S Hp rd a, ARmcfR B ly S Hp rd -> Exists (in_zr a) (as_owned_static B ++ as_zero_shadow B) -> ~ aclient_byte B ly S a.

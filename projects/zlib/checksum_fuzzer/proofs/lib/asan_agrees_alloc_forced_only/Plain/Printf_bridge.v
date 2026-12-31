@@ -1,9 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 9 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Exec ITree Nodes Decode.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SoftFloat FmtFp.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Stdio.
@@ -16,6 +24,8 @@ Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section ITreeFacts.
   Variable segs : list Segment.
   Context {node : Type}.
@@ -31,7 +41,7 @@ Section ITreeFacts.
 
   Lemma tforall_bind : forall {A B} (P : A -> Prop) (P' : B -> Prop) (t : itree node A) (f : A -> itree node B),
     tforall P t -> (forall a, P a -> tforall P' (f a)) -> tforall P' (bind t f).
-  Proof.
+  Proof using node. ltac2:(PinC.pin_clear [@node]).
     induction t as [r|n k IH]; intros f H Hf; cbn in *; [apply Hf; exact H|].
     intros x. apply IH; [apply H | exact Hf].
   Qed.
@@ -40,7 +50,7 @@ Section ITreeFacts.
     tforall P t ->
     (forall r ms', P r -> impl (f r) Q1 ms' -> impl (g r) Q2 ms') ->
     impl (bind t f) Q1 ms -> impl (bind t g) Q2 ms.
-  Proof.
+  Proof using segs node atn. ltac2:(PinC.pin_clear [@segs; @node; @atn]).
     induction t as [r|n k IH]; intros f g Q1 Q2 ms HP Hfg H; cbn [ITree.bind] in *.
     - apply Hfg; [exact HP | exact H].
     - cbn in H |- *. eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|].
@@ -51,7 +61,7 @@ Section ITreeFacts.
     tforall P t ->
     (forall r ms', P r -> impl (h r) Q1 ms' -> evt segs (Q2 r) ms') ->
     impl (bind t h) Q1 ms -> impl t Q2 ms.
-  Proof.
+  Proof using segs node atn. ltac2:(PinC.pin_clear [@segs; @node; @atn]).
     induction t as [r|n k IH]; intros h Q1 Q2 ms HP Hh H; cbn [ITree.bind] in *.
     - cbn. apply (Hh r); [exact HP | exact H].
     - cbn in H |- *. eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|].
@@ -60,7 +70,7 @@ Section ITreeFacts.
 
   Lemma impl_tforall : forall {A} (P : A -> Prop) (t : itree node A) Q ms,
     tforall P t -> impl t Q ms -> impl t (fun r ms' => Q r ms' /\ P r) ms.
-  Proof.
+  Proof using segs node atn. ltac2:(PinC.pin_clear [@segs; @node; @atn]).
     induction t as [r|n k IH]; intros Q ms HP H; cbn in *.
     - eapply evt_mono; [exact H|]. intros ms' HQ. split; [exact HQ | exact HP].
     - eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp. apply IH; [apply HP | apply Hk].
@@ -78,7 +88,7 @@ Section StderrBridge.
 
   Lemma stdio_write_loop_leaves : forall fuel fd iov (st : St),
     tforall (fun r => match r with Ok q => snd q = st | Unr => True end) (stdio_write_loop fuel fd iov st).
-  Proof.
+  Proof using St. ltac2:(PinC.pin_clear [@St]).
     induction fuel as [|fuel IH]; intros fd iov st; cbn [stdio_write_loop].
     - cbn. exact I.
     - unfold mbind, msys, enode, ebind. cbn [ITree.bind].
@@ -88,14 +98,14 @@ Section StderrBridge.
   Qed.
   Lemma stdio_writev_leaves : forall fd buf s (st : St),
     tforall (fun r => match r with Ok q => snd q = st | Unr => True end) (stdio_write fd buf s st).
-  Proof.
+  Proof using St. ltac2:(PinC.pin_clear [@St]).
     intros fd buf s st. unfold stdio_write.
     destruct (WRITE_MAX <? zlength buf + zlength s); [cbn; exact I | apply stdio_write_loop_leaves].
   Qed.
 
   Lemma OUT_stderr_leaves : forall p buf (st : St),
     tforall (fun r => match r with Ok q => snd (snd q) = st | Unr => True end) (OUT_stderr p (buf, st)).
-  Proof.
+  Proof using St. ltac2:(PinC.pin_clear [@St]).
     intros p buf st. unfold OUT_stderr.
     destruct (INTERNAL_BUFSIZ - zlength buf <? zlength p); [|cbn; reflexivity].
     unfold ebind. eapply tforall_bind; [apply stdio_writev_leaves|]. intros [|[a s']] H; cbn; [exact I | exact H].
@@ -103,7 +113,7 @@ Section StderrBridge.
 
   Lemma outsk_flush_leaves : forall ps buf (st : St),
     tforall (fun r => match r with Ok q => snd (snd q) = st | Unr => True end) (outsk OUT_stderr ps FLUSH_stderr (buf, st)).
-  Proof.
+  Proof using St. ltac2:(PinC.pin_clear [@St]).
     induction ps as [|p ps IH]; intros buf st; cbn [outsk].
     - unfold FLUSH_stderr, ebind. eapply tforall_bind; [apply stdio_writev_leaves|]. intros [|[a s']] H; cbn; [exact I | exact H].
     - unfold mbind at 1. unfold ebind. eapply tforall_bind; [apply OUT_stderr_leaves|].
@@ -113,7 +123,7 @@ Section StderrBridge.
   Lemma stderr_bridge : forall ps buf (st : St) (Q : St -> machine_state -> Prop) ms,
     impl (outsk OUT_stderr ps FLUSH_stderr (buf, st)) (epost (fun p ms' => Q (snd (snd p)) ms')) ms ->
     impl (mbind (stderr_pieces buf ps) (fun b => stdio_write 2 b []) st) (epost (fun p ms' => Q (snd p) ms')) ms.
-  Proof.
+  Proof using segs St. ltac2:(PinC.pin_clear [@segs; @St]).
     induction ps as [|p ps IH]; intros buf st Q ms H; cbn [outsk stderr_pieces] in H |- *.
     -
       rewrite mbind_mret. unfold FLUSH_stderr, ebind in H.

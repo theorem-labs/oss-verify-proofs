@@ -16,7 +16,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG0v YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m YF0x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtStack RtShadow RtString RtAPI.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs A.Rt.RtStack A.Rt.RtShadow B.Rt.RtString B.Rt.RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtNumber.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require
 RtShadowProof RtSM0 RtSM1 RtSM3 RtSM4 RtSM5 RtSM7 RtSF5 RtSF7 RtSRegion RtSStrlen RtStrcmpC RtSMemchrNf.

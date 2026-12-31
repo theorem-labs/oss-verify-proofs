@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: for plugin-hostd/fuzz_reply's asan image; module paths changed. The certificate's data (AB01, AB03, AB05's itab ranges and its 28-pair tail) is fuzz_reply's own, re-collected by the tools/startup collector; the donor's checker computes the same startup_shape on it (MEASURED, replyA/cert.log (sha256 873e43034f11; internal record), 840 s). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: its definitions up to startup_shape moved to AB1md.v, and startup_cert's check at each CONFIG_RSEQ flag to AB1m0.v and AB1m1.v; startup_cert takes the two. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -22,15 +23,9 @@ Local Set Warnings "-abstract-large-number".
 Import ListNotations.
 Import AX2. Import AX2S. Import APG. Import APSG. Import APSXG.
 Open Scope Z_scope.
-Definition BFUEL : nat := 400000%nat.
-Definition KC0 : nat := 0%nat.
-Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tfib_ranges.
-Lemma IT0_ok : itab_sound TSEGS IT0.
-Proof. apply mk_itab_ranges_sound. Qed.
-Definition hole_le_tfib (h1 h2 : nat) : bool := true.
-Definition startup_shape : shape :=
-(SCase (EVar 6) 10 (SAlt2 (SAlt2 (SHole 8) (SHole 9)) (SAlt2 (SHole 0) (SHole 1))) (SCase (EVar 6) 1802 (SAlt2 (SAlt2 (SHole 24) (SHole 25)) (SAlt2 (SHole 16) (SHole 17))) (SAlt2 (SHole 36) (SHole 32)))).
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Export AB1md.
+(* Each flag's kernel check is a file of its own, so that the two checks compile side by side. *)
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require AB1m0 AB1m1.
 (* THE CERTIFICATE OVER A FREE CONFIG_RSEQ FLAG.  The flag is [kb_rseq] of the run's own
    kernel record, which [Run.valid_input] leaves free, so the plan term
    [init_acs_of_g (rseq_z rs) TFIB] is open; [destruct] on the free boolean gives two closed
@@ -42,7 +37,7 @@ Lemma startup_cert : forall rs : bool,
 check TSEGS IT0 TFIB NX0G YA02.LIMIT (rseq_z rs) (XNG TSEGS tfib_XN1) XE0 XB0 (HS_tfib_r (rseq_z rs)) hole_le_tfib KC0 BFUEL FUEL None
 (init_acs_of_g (rseq_z rs) TFIB) (startup_plan_tfib_r (rseq_z rs))
 = COk startup_shape.
-Proof. intros rs. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
+Proof. intros [|]; [exact AB1m1.startup_cert_1 | exact AB1m0.startup_cert_0]. Qed.
 #[local] Instance tfibcert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word. Variable argv envp : list (list byte).

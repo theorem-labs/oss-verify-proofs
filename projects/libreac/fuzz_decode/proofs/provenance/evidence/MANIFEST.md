@@ -118,7 +118,7 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | `kit-rerun/A/kit-rerun-4bbd3a74be89.scans-86da41d3ef68.log` | `33197d5da23033121937b3bf403cc815dab36c4989214de3a7cd1fbb5688937b` |
 | `kit-rerun/A/kit-rerun-4bbd3a74be89/COPY.diff` | `960ab67aabfc7a8e02bbb506aa6ac315cc5fb50942d79aa14e0086303d6e574a` |
 | `kit-rerun/A/kit-rerun-4bbd3a74be89/COPY.md` | `d1450712d440ecf24c065cf337aa6cc8ad1fc7cafe95302e41e697e9b33f1aaf` |
-| `kit-rerun/A/kit-rerun-4bbd3a74be89/KIT-RERUN.md` | `533e65deba737d816fda07f1184c481d2be2376fd08bbebdbf92607424977a26` |
+| `kit-rerun/A/kit-rerun-4bbd3a74be89/KIT-RERUN.md` | `c8ca362e7b1884bc873e0e9341785d8bfdd707b52f293ad7d4153c413ca5b392` |
 | `kit-rerun/A/kit-rerun-4bbd3a74be89/LUI-HANDTRACE.md` | `30eca914b74f454956813728a60d95bb205e0a932795c6fe319fcba302e2bcd5` |
 | `kit-rerun/A/kit-rerun-4bbd3a74be89/SCANS-86da41d3ef68.md` | `f0e019cb254f75f49286e8989223fe9fade4bc08b039e34df72cf2de7248acb1` |
 | `kit-rerun/A/kit-rerun-4bbd3a74be89/copy-edits.tsv` | `90f33a4039604efcdb6eb2870af5e8279d7becfb91d4ee442122169d6ecbadc0` |

@@ -7,7 +7,7 @@
    ONLY: the entry record of the batch kit's text, the six cuts and the six segment statements, and the listing witnesses of the
    cut pcs. There is no Admitted, no Axiom and no Parameter in this file.
    rule 24: proves function parse_noting (fuzz_preset, image B') (preparation). proof-index 03:20Z, its output summarized: 0 named, 0 by
-   address, 0 related, 0 released lemma(s), 0 by file name, delivery 0; 3 UNRELEASED cold/* files in the lemma index and 48
+   address, 0 related, 0 released lemma(s), 0 by file name, delivery 0; 3 UNRELEASED working-branch files in the lemma index and 48
    UNRELEASED hits on live heads. Rule-24 parse_noting second-agent check 03:25Z: CONFIRM (record, the internal file RULE24-CHECK-PARSE_NOTING.md
    of the check's writer): no released or externally delivered parse_noting walk at B' exists. This file: the cut table of
    the walk, RE-FIT to the batch kit (lib/A/PRH_FnCheck.v blob c40cf3fdcd2a, unchanged in the kit's cut and in its pre-landing)

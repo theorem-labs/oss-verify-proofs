@@ -9,8 +9,8 @@
    turn's m_file(m, text, NULL) returned, 0x85208) through the inlined m_cross loop (fuzz_segconf.c:296-310) to
    K853bc (0x853bc), lt_seg_S06_stmt of LLVMFuzzerTestOneInput_defs.v.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new)
 

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/AllocG.v
-    (c-asan's milestone M1, the revision whose leaf gives
+    (a Theorem Labs lane's milestone M1, the revision whose leaf gives
    apath + gflag instead of ireturns), with its module paths changed and the cgif_file instantiation at the end
    dropped: libreac/fuzz_decode instantiates the Section at its own image in lib/A/DecodeCalloc.v, and the cgif
    image files (YB1v, YB1q, YF0l, YF0m) that only the dropped instantiation needed are not imported. Statement
@@ -10,7 +10,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/AllocG.v (sha256 9fd0d69116a5) into lib/Reusable (shared by both images), with its module paths changed; the M1 text of this file is replaced, not kept beside it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/Reusable/YGAlloc.v, with its module paths and module names changed; 438 of its 463 lines of code are new or changed and 57 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* copy of proofs/cgif/cgif_file_fuzzer/lib/RGtop.v; do not edit. Only this line is added, the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable, and line 17 rewords the donor's citation of its table as the internal file REALLOC-THIN-SEGMENTS.md. *)
+(* copy of proofs/cgif/cgif_file_fuzzer/lib/RGtop.v; do not edit. Only this line is added, the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable, and line 17 rewords the donor's citation of its table as the internal working note, not in this delivery. *)
 (* realloc's composition on the cgif_file core: the ReallocG statements from the frame-generic Allocate and
    Deallocate contracts (AllocG.aalloc_realizes, DeallocG.adealloc_realizes), the copy routine's contract
    (ReallocG.amemcpy_realizes), the model obligations [rmodel_ok] and the thin caller segments below.
@@ -26,7 +26,7 @@
    [rg_realloc_all] / [rg_realloc_null].  The segments carry consumer-chosen
    invariants [K1] (at Reallocate's call of Allocate), [K2] (at the call of the copy routine), [K3] (at
    Reallocate's call of Deallocate) and [Kn] (at asan_realloc's NULL-input call of Allocate): the registers and the
-   stack contents the next segment needs.  The table is the internal file REALLOC-THIN-SEGMENTS.md.
+   stack contents the next segment needs.  The table is the internal working note, not in this delivery.
 
    Section variables: the shared order (segs B U mt ft ARX AOX rpre nmax lmax lpost fpre, then rU), then Allocate's and
    Deallocate's premises [rpreA] [rpreD], then the image constants (pcR pc0 inst oomb pcM as in ReallocG.v, and

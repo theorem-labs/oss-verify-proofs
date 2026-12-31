@@ -8,7 +8,7 @@
    lib/A/Rt/SnprintfBridgeFm.v snp_fm_of_shared at B's own bound 0x99f60 (its family pf_family (fun p => p = Ps) by
    snp_ff_entry_ps, its constants by snp_cv_kept_of_not_owned); the result is snp_fm_realizes at 0x99f60, which is
    absnprintf_realizes by conversion. Rule 24: no function is proved here.
-   fuzz_boxreg.asan-ubsan's instance: the printf core's constants sit at the asan build's addresses (GXA-FIT.md section
+   fuzz_boxreg.asan-ubsan's instance: the printf core's constants sit at the asan build's addresses (a working note, not in this delivery, section
    2: 0x21f38, 0x22018, 0x22080, 0x22250, 0x10b54, byte-equal tables), in the read-only first segment; the canary is the
    .got word 0x99f60 (file bytes 0x5f4390) and __stack_chk_guard 0x5f4390 (.bss). The asyms instance's parts (no owned
    static and no errno byte in the constants; the .got word a const cell of B) stay premises of

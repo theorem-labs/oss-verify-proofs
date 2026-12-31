@@ -1412,7 +1412,7 @@ Proof.
   assert (HLS1 : exists ly0 S0 cst, LS cx t m ly0 S0 /\ mo_le MT S0 S4 cst /\ gn_cst MT cx m m1 0 cst /\
       gn_tie B cx m ly0 S0 m1 ly4 S4).
   { exists ly3, S3. eexists. split; [exact HLS|]. split; [exact HMO|].
-    (* KF-COUNT: cst is relay_instance_gone's tr_cost at gdone's pairing hs (HPOK, HAFTER), the loop's q is 0 *)
+    (* A Theorem Labs lane: cst is relay_instance_gone's tr_cost at gdone's pairing hs (HPOK, HAFTER), the loop's q is 0 *)
     split; [eexists; split; [exists hs, qs, c4, O4, cap4, out4; split; [exact HPOK|];
       split; [exact HAFTER | reflexivity] | lia]|].
     split; [exists rest0; exact HPERM0|].

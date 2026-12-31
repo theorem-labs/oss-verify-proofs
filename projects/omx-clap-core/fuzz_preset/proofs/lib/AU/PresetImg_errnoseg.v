@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_errnoseg.v (file sha256 5eebe6efeb37) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 8 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a prior worker, row img-errnoseg-B of a Theorem Labs lane's internal file REPLY-IMG-ROWS.md, for a Theorem Labs lane's cf layer at
+(* Theorem Labs, 2026-10-30 (a prior worker, row img-errnoseg-B of a Theorem Labs lane's internal working note, not in this delivery, for a Theorem Labs lane's cf layer at
    plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: measurement; image rows, closed computations at reply's image B,
    fuzz_reply.asan-ubsan pin 10ffb5f9202a).
@@ -12,7 +12,7 @@
    image B's AImg_cgif, B/AGif2cgif.v:24), and a consumer closes the layer's row with `exact` once the layer is on
    reply.  No Definition of the layer is copied here.
    - errno_seg_t, the cf layer's YGcfInstErrno.v:84-85 (lane F1; the same text at :86-87,
-     the line the internal file CF-UNIT-HYPS.md row 35 cites), in Section b (Variable B : asyms; Hypothesis TS :
+     the line the internal working note, not in this delivery, row 35 cites), in Section b (Variable B : asyms; Hypothesis TS :
      im_syms B, :75-76):
        Definition errno_seg_t : Prop :=
        forall a, as_errno B <= a < as_errno B + 4 -> seg_rom im_segs (Z_to_bv 64 a) <> None.

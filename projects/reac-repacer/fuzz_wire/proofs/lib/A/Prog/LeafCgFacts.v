@@ -1,7 +1,7 @@
 (* LeafCgFacts: LeafCgKit.v's cgif facts proved at this unit's own definitions (image A, on the relocated core).
-   ret_ok_stmt at YK0s.ret_ok (lib/Reusable/YK0s.v:193, the relocated copy of cgif's YK0s.v:192) is the released
+   ret_ok_stmt at YK0s.ret_ok (common/Reusable/YK0s.v:196, the relocated copy of cgif's YK0s.v:192) is the released
    lemma lib/Prog/KindB.v:194 ret_pc_of_ok.
-   aview_ext_stmt / aview_some_stmt at YG0n.aview segs (lib/Reusable/YG0n.v:21, cgif's YG0n.v:18): one unfolding
+   aview_ext_stmt / aview_some_stmt at YG0n.aview segs (lib/Reusable/YG0n.v:22, cgif's YG0n.v:18): one unfolding
    each, as lib/Reusable/YCbq.v:160 aview_eq_of and :147 aview_some_of_apresent are proved.
    bridge_evtF_stmt at YA0n.SRr rsegs: YA0nR.SRr_fevt (lib/Reusable/YA0nR.v + YK04R.v), after reading this unit's footprint run
    ExecF.mstepsF as YK04R.fsteps (the same step predicate: ExecF.mstepF's body is YK04R.fstep's) and with

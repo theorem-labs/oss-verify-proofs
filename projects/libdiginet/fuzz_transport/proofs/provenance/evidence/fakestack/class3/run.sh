@@ -4,7 +4,7 @@
 # projects/libdiginet/fuzz_transport/harness.yaml pins: a re-pin is a re-run.
 #   run.sh WT HUB AGENTS TARGET_DIR ALRELOC [--write]
 #     WT          this unit's worktree (its harness.yaml names the pin; relocated files are written there)
-#     HUB         the git hub holding the donor refs (origin/ossv/recipes history)
+#     HUB         the git hub holding the donor refs (<branch> history)
 #     AGENTS      the root of the pipeline directories (agents/): each donor's <pipeline>/<project>/bin/<unit>/ and
 #                 <pipeline>/<project>/unstripped/<unit>/ (donor() names the pipeline whose file is the donor ref's pin)
 #     TARGET_DIR  a directory with bin/fuzz_transport/fuzz_transport.asan-ubsan (or result/bin/...) and unstripped/...

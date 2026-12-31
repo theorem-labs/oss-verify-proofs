@@ -11,8 +11,8 @@
    the entry; the bodies are those of 1ab147923c5d), run through the PAListing PL_102_A of lib/A/Ent102PLA.v (blob
    a55fa7414ddf). The image half stays generic ({PA : PAImg A_prog_listing}); lib/A/PAImg_prog.v is not loaded.
    THE KIT TEXTS: none read here (lib/A/PRH_Base.v fdb45545469b only for the program constants' names).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + the internal lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L6x (reuse search: main / working branches
+   + the internal lemma index / `proof-index LLVMFuzzerTestOneInput` exit=0, output
    the lane's index output, the internal file idx-llvm-newpin.txt; checker R24CheckLLVMF CONFIRM; NEW walk on the #102 pins).
    This file: definitions of that segment only.
    PORTED FROM (by path, image-free shape): lib/B/Prog/EntS7DefsB.v of a working branch

@@ -13,7 +13,7 @@
      (A/AD1q.v:60-62) and the entry constants of the program's contract A_LLVMF RA_LLVMF EV_LIB LIVE_LIB LLVMF_STK
      A_EMPTY (A/ACfn.v:20-25) are Section Variables. The asyms record B (A/AD2l.v:14 TfibB) is a Section Variable.
    - The program's contract: the donor's A/ACfn.v:59-69 tfib_lib_contract_x states cgif's sink record tfib_K
-     (A/AE2k.v:9-52) and cgif's A_EMPTY in its pre, which no scene state meets (a Theorem Labs lane's ENTRY-REVIEW.md items 7a, 9).
+     (A/AE2k.v:9-52) and cgif's A_EMPTY in its pre, which no scene state meets (a Theorem Labs lane's working note, not in this delivery, items 7a, 9).
      It is the Section Variable scene_tfib_lib_contract_x (rc, fx, the six entry constants, then B MT XM_LIB XN_LIB RLO
      RHI), whose instance is a Theorem Labs lane's scene contract; the driver walk takes it at fx0 (A/AD1p.v:54 LIBC) and the
      hand-over takes it at every fx (A/AD1q.v:50 LIBX, A/ACfn.v:71-72's _all form).

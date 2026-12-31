@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstSec.v, with its module paths and module names changed; 63 of its 3396 lines of code are new or changed and 71 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger); internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The cf twin of proofs/cgif/cgif_file_fuzzer/lib/AGif5.v and AGif5E.v at c5: the SECONDARY Allocate
    interfaces AGif4.AIfaceS, AGif4.AIfaceSw and ErrnoGS.AIfaceSE at the call-site relation YGcfInstBase.ARXq_cf,
    generic over CfImg / CfParams and the image classes ImgBase.AImg / ImgBaseAG.AGImg / ImgBaseAGS.AImgS.

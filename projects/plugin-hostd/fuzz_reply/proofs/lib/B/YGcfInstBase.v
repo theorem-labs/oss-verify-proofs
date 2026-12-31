@@ -193,7 +193,7 @@ Qed.
    The keep: every capacity entry is round_up _ kPage (errb_map_cf), an append sets the size to a value it has just
    tested against the capacity, and no other step changes the size or the capacity entries.  errb_retire alone
    breaks it (cap 0, size unchanged), but only errb_map_cf calls it, and the shape is kept at errb_map_cf's callers'
-   exits.  The list facts reuse YGcfRoomStep's first_sz and YGcfXsMapped's cfxm_capeq; TkSecLink's draft (size <= cap
+   exits.  The list facts reuse YGcfRoomStep's first_sz and YGcfXsMapped's cfxm_capeq; a Theorem Labs lane's draft (size <= cap
    only, unpushed) gave the forms of errb_set_size_post / errb_map_post and the `snd` / `filter` workarounds below:
    in this file's imports `filter` is stdpp's (so List.filter) and `cbn` does not reduce `snd (a, b)` (so change). *)
 Definition errb_szcap_cf (S : astate) : Prop := errb_size_cf S <= errb_cap_cf S /\ errb_cap_cf S mod kPage = 0.

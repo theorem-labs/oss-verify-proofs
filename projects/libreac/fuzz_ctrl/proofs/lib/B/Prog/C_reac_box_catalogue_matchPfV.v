@@ -206,7 +206,7 @@ Hypothesis LAWS : lib.Reusable.YG0d.AR_laws B.Img0.rsegs B.
    shadow_rw_on (reac_box_catalogue_match_shadow_R f len Sp FS) m, at ANY state with AR, from ctl_rt_C
    (B.ProgWorldCtlRtC.ctl_rt_C_of_AR: no AR_states_vis0_shadow, no AR_states_owned_ro).  No universal shadow_rw.
    cmPf_R_cut is the region inclusion R a -> cut_shadow B ly S a \/ img_shadow a, part by part
-   (ROUTEC-P1-RESULT.md (c)):
+   (a working note, not in this delivery (c)):
      (W)  [shadow_addr (Sp - 9136), shadow_addr Sp)  <- cut_shadow's (Z) disjunct, zero_shadow_ranges' stack entry
           (ly_stk_lo, ly_stk_hi - ly_stk_lo) (YG0n.v:188-189); exact at the top because ly_stk_lo is page-aligned
           (layout_ok's lo_top, YG0f.v:322-324);

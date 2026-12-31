@@ -1,19 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 9 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree Nodes.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Mem Exec ITree Nodes.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState Mem Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SoftFloat FmtFp.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Stdio.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import Printf_model Printf_mlib Printf_fmts.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Lemma impl_post_evt : forall segs {node R} (atn : node -> machine_state -> Prop) (t : itree node R) (Q Q' : R -> machine_state -> Prop) ms,
   ITree.impl segs atn t Q ms -> (forall r ms', Q r ms' -> evt segs (Q' r) ms') -> ITree.impl segs atn t Q' ms.
 Proof.
@@ -42,12 +56,13 @@ Section Outs.
     end.
 
   Lemma outsk_app : forall {B} ps qs (k : M St B), outsk (ps ++ qs) k = outsk ps (outsk qs k).
-  Proof. induction ps as [|p ps IH]; intros qs k; [reflexivity|]. cbn [outsk app]. rewrite IH. reflexivity. Qed.
+  Proof using St OUT. ltac2:(PinC.pin_clear [@St; @OUT]). induction ps as [|p ps IH]; intros qs k; [reflexivity|]. cbn
+    [outsk app]. rewrite IH. reflexivity. Qed.
 
   Lemma outsk_mono : forall {B} ps (k1 k2 : M St B) Q,
     (forall s ms, implM k1 s Q ms -> implM k2 s Q ms) ->
     forall s ms, implM (outsk ps k1) s Q ms -> implM (outsk ps k2) s Q ms.
-  Proof.
+  Proof using segs St OUT. ltac2:(PinC.pin_clear [@segs; @St; @OUT]).
     induction ps as [|p ps IH]; intros k1 k2 Q HK s ms H; cbn [outsk] in *; [apply HK; exact H|].
     eapply implM_bind_ext; [|exact H]. intros x s' ms' H'. eapply IH; [exact HK | exact H'].
   Qed.
@@ -55,7 +70,7 @@ Section Outs.
   Lemma mpad_outs : forall {B} c w l fl pp (K : unit -> M St B) s Q ms,
     pad_pieces c w l fl = Some pp ->
     implM (mbind (mpad OUT c w l fl) K) s Q ms -> implM (outsk pp (K tt)) s Q ms.
-  Proof.
+  Proof using segs St OUT. ltac2:(PinC.pin_clear [@segs; @St; @OUT]).
     intros B c w l fl pp K s Q ms P H. unfold mpad, pad_pieces in *.
     destruct (negb (Z.land fl (Z.lor LEFT_ADJ ZERO_PAD) =? 0) || (w <=? l))%bool.
     - inversion P; subst. cbn [outsk]. apply implM_ret_l_rev in H. exact H.
@@ -65,12 +80,13 @@ Section Outs.
 
   Lemma out_outs : forall {B} p (K : unit -> M St B) s Q ms,
     implM (mbind (OUT p) K) s Q ms -> implM (outsk [p] (K tt)) s Q ms.
-  Proof. intros B p K s Q ms H. cbn [outsk]. eapply implM_bind_ext; [|exact H]. intros [] s' ms' H'. exact H'. Qed.
+  Proof using segs St OUT. ltac2:(PinC.pin_clear [@segs; @St; @OUT]). intros B p K s Q ms H. cbn [outsk]. eapply
+    implM_bind_ext; [|exact H]. intros [] s' ms' H'. exact H'. Qed.
 
   Lemma conv_tail_outs : forall {B} cnt fl w p prefix body ps r (K : Z -> M St B) s Q ms,
     tail_pieces cnt fl w p prefix body = Some (ps, r) ->
     implM (mbind (conv_tail OUT cnt fl w p prefix body) K) s Q ms -> implM (outsk ps (K r)) s Q ms.
-  Proof.
+  Proof using segs St OUT. ltac2:(PinC.pin_clear [@segs; @St; @OUT]).
     intros B cnt fl w p prefix body ps r K s Q ms T H. unfold conv_tail, tail_pieces in *. cbv zeta in T. cbv zeta in H.
     destruct (INT_MAX - zlength prefix <? Z.max p (zlength body)); [discriminate|].
     destruct (INT_MAX - cnt <? Z.max w (zlength prefix + Z.max p (zlength body))); [discriminate|].
@@ -98,7 +114,7 @@ Section Outs.
   Lemma conv_int_outs : forall {B} cnt fl w p xp argi prefix body ps r (K : Z -> M St B) s Q ms,
     int_pieces cnt fl w p xp argi prefix body = Some (ps, r) ->
     implM (mbind (conv_int OUT cnt fl w p xp argi prefix body) K) s Q ms -> implM (outsk ps (K r)) s Q ms.
-  Proof.
+  Proof using segs St OUT. ltac2:(PinC.pin_clear [@segs; @St; @OUT]).
     intros B cnt fl w p xp argi prefix body ps r K s Q ms T H. unfold conv_int, int_pieces in *.
     destruct (xp && (p <? 0))%bool; [discriminate|]. cbv zeta in T. cbv zeta in H.
     destruct ((argi =? 0) && (p =? 0))%bool; eapply conv_tail_outs; eassumption.
@@ -107,7 +123,7 @@ Section Outs.
   Lemma conv_outs : forall {B} cnt d a ps r (K : Z -> M St B) s Q ms,
     conv_pieces cnt d a = Some (ps, r) ->
     implM (mbind (conv OUT OUTFP cnt d a) K) s Q ms -> implM (outsk ps (K r)) s Q ms.
-  Proof.
+  Proof using segs St OUT OUTFP. ltac2:(PinC.pin_clear [@segs; @St; @OUT; @OUTFP]).
     intros B cnt d a ps r K s Q ms T H. unfold conv, conv_pieces in *. cbv zeta in T. cbv zeta in H.
     destruct a as [str|i|u|dd].
     - destruct (negb (d_ty d =? T_PTR)); [discriminate|].
@@ -125,7 +141,7 @@ Section Outs.
   Lemma printf_loop_outs : forall {B} fuel s args cnt ps r (k : Z -> M St B) st Q ms,
     printf_pieces_loop fuel s args cnt = Some (ps, r) ->
     implM (mbind (printf_loop OUT OUTFP fuel s args cnt) k) st Q ms -> implM (outsk ps (k r)) st Q ms.
-  Proof.
+  Proof using segs St OUT OUTFP. ltac2:(PinC.pin_clear [@segs; @St; @OUT; @OUTFP]).
     induction fuel as [|fuel IH]; intros s args cnt ps r k st Q ms P H; [discriminate|].
     cbn [printf_pieces_loop] in P. cbn [printf_loop] in H.
     destruct s as [|c s1]; [discriminate|].
@@ -154,7 +170,8 @@ Section Outs.
   Theorem printf_model_outs : forall {B} fmt args ps r (k : Z -> M St B) st Q ms,
     printf_pieces fmt args = Some (ps, r) ->
     implM (mbind (printf_model OUT OUTFP fmt args) k) st Q ms -> implM (outsk ps (k r)) st Q ms.
-  Proof. intros B fmt args ps r k st Q ms P H. eapply printf_loop_outs; [exact P | exact H]. Qed.
+  Proof using segs St OUT OUTFP. ltac2:(PinC.pin_clear [@segs; @St; @OUT; @OUTFP]). intros B fmt args ps r k st Q ms P
+    H. eapply printf_loop_outs; [exact P | exact H]. Qed.
 End Outs.
 
 Ltac lhs_cbvs := match goal with |- ?l = _ => let l' := eval cbv -[conv_pieces] in l in change l with l' end.

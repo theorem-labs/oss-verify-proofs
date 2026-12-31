@@ -46,7 +46,7 @@
    characters 34 / 92 / 117, the code-point constants 0, 1024, 55296, 56319, 56320, 57343, 57344, 65535, 65536,
    1114111, -56613888 (pair_cp's additive constant) and its 2 ^ 64 residue 18446744073652937728, -1024 and its residue
    18446744073709550592, -57344, 32 / 101 / 91 / 113 / 114 (decode constants), 256 (byte range).
-   SECTION HYPOTHESES: LAWS, TL, PST_ok, HHEX4, HPUTU (the internal file STRETCH-BRIEF.md's texts), ZSA, IMGV (PSB_Src.v's, verbatim);
+   SECTION HYPOTHESES: LAWS, TL, PST_ok, HHEX4, HPUTU (the internal working note's texts, not in this delivery), ZSA, IMGV (PSB_Src.v's, verbatim);
    inside Section pu only: P, PLAW (srr_inv_laws segs P), PCALL (srr_inv_call segs P), which psb_u_holdsP quantifies. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
@@ -205,7 +205,7 @@ Variable SK : YI16.sink_head.
 #[local] Notation ps_gptp := (ps_gptp (L := B_prog_listing) (PA := PSB_PAImg)).
 #[local] Notation ps_dec_rel := (ps_dec_rel (L := B_prog_listing) (PA := PSB_PAImg)).
 
-(* ---- the Section hypotheses (the internal file STRETCH-BRIEF.md; ZSA / IMGV are PSB_Src.v's, BParseString's agreement) ---- *)
+(* ---- the Section hypotheses (the internal working note, not in this delivery; ZSA / IMGV are PSB_Src.v's, BParseString's agreement) ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
@@ -214,7 +214,7 @@ Hypothesis HPUTU : tput_utf8_specX (PI := PSB_PrhImg) (L := B_prog_listing) (PA 
 Hypothesis ZSA : forall q m, In (q, m) (as_zero_shadow B) -> q mod 8 = 0 /\ m mod 8 = 0.
 Hypothesis IMGV : psb_img_shadow_vis ARx.
 
-(* ---- THE GENERIC INVARIANT (the internal file GP-BRIEF.md; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
+(* ---- THE GENERIC INVARIANT (the internal working note, not in this delivery; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
    its run laws PLAW and its call law PCALL (the stretch crosses the kit-text calls hex4 and put_utf8, whose m-form posts give
    the memnorm keep); the top (BParseString's) instantiates P once per record as PS_Gen's ps_mn D. ---- *)
 Section pu.
@@ -2404,7 +2404,7 @@ Qed.
 End runs.
 End pu.
 
-(* ---- THE STRETCH AT A GENERIC INVARIANT P (the internal file GP-BRIEF.md): the old premise at psb_seg_freeP P, the conclusion
+(* ---- THE STRETCH AT A GENERIC INVARIANT P (the internal working note, not in this delivery): the old premise at psb_seg_freeP P, the conclusion
    psb_seg_uP P; srr_inv_laws and srr_inv_call (the stretch crosses the kit-text calls hex4 and put_utf8) ---- *)
 Theorem psb_u_holdsP : forall CTX CW (P : (word -> option byte) -> Prop),
   srr_inv_laws segs P -> srr_inv_call segs P ->

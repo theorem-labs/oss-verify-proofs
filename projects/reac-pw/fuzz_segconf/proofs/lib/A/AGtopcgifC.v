@@ -4,14 +4,14 @@
    from AGtopcgif.aalloc_prim_realizes_cgif_g, whose two premises ARM_MISSGc / ARM_MISSKc are the miss arms.
 
    The arms, each proved over the c5 interface (AGif0n.AIface / AIfaceM) and instantiated here at cgif's instance:
-   - k miss, can_fill in {0, 1}: AGin0.alloc_missk_cf (h-rw-dec-3), whose cf = 1 case is AGin.alloc_missk (h-decbox-a5);
-   - g miss, can_fill in {0, 1}: AGim0.alloc_missg_cf (h-rw-dec-3), whose cf = 1 case is AGim.alloc_missg (h-decbox-a2).
+   - k miss, can_fill in {0, 1}: AGin0.alloc_missk_cf (a Theorem Labs lane), whose cf = 1 case is AGin.alloc_missk (a Theorem Labs lane);
+   - g miss, can_fill in {0, 1}: AGim0.alloc_missg_cf (a Theorem Labs lane), whose cf = 1 case is AGim.alloc_missg (a Theorem Labs lane).
    So [aalloc_prim_realizes_cgif_closed] has no arm premise at all, and [aalloc_prim_realizes_cgif_cf1] is its
    can_fill = 1 case stated alone.
-   cgif's AIfaceM instance is AGif1m.iface_cgif_m (h-decbox-a9's frozen-dm AGif0n), which takes tfib_depot_spec B
+   cgif's AIfaceM instance is AGif1m.iface_cgif_m (a Theorem Labs lane's frozen-dm AGif0n), which takes tfib_depot_spec B
    ([HD1]) for the interface field if_depot_miss.  That field is what the arms read after a depot miss; it replaced
    if_U_refill, which is false for fuzz_state, whose universe reads st_nev.
-   The discharges follow h-rw-dec-3's AGtop.aalloc_prim_realizes_if, which was
+   The discharges follow a Theorem Labs lane's AGtop.aalloc_prim_realizes_if, which was
    written on the c5 tree before the AGtop split (c-asan-realloc-c5); here they sit above the split
    AGtopcgif.v, and the AIfaceM instance is no longer a premise. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.

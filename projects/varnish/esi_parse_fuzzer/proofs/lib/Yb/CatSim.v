@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the step's new vDSO, materialisation-fault and unmodeled arms, the SIGPIPE kill of a first write with no reader, and the launch facts. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -57,7 +59,7 @@ Proof.
   intros i m Hno. apply (proj2 (syscall_spec_exit i m _ Hno)).
   unfold exit_spec, set_halted, ret_only, modify, bind, pure. cbn.
   eexists tt, (with_halted (bv_and (in_arg i 0) (Z_to_bv 64 255)) m),
-    [], []. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+    [], []. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -70,7 +72,7 @@ Proof.
   intros i m eff m' evs Hno Hspec.
   apply (proj1 (syscall_spec_exit i m _ Hno)) in Hspec.
   unfold exit_spec, set_halted, ret_only, modify, bind, pure in Hspec. cbn in Hspec.
-  sys_destruct. rewrite app_nil_l in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence.
+  sys_destruct. rewrite app_nil_l in *. OSSVerify.Common.Lib.AndN.rsplit; congruence.
 Qed.
 
 (* [comment removed for export] *)

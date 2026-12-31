@@ -49,7 +49,7 @@
    geometry and the pure list facts are lib/A/Prog/Ent102L6BfLem.v's (blob a37e0dc13d12); the chain, the call context,
    the payload facts and the branch step are lib/A/Prog/Ent102CallB.v's.
    rule 24: proves function LLVMFuzzerTestOneInput, segment L5c (reuse search: proof-index LLVMFuzzerTestOneInput
-   check_round_trip check_reject_clean_starved on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes,
+   check_round_trip check_reject_clean_starved on main / working branches,
    exit=0, + 364 cold refs by name and by every cut address, checker CONFIRM; NEW walk on the #102 pins).
    NUMERALS: 0x308 .. 0x320 and 0x1bc are this lane's slot offsets (DERIVED: EC_AR_CRT - EC_BASE, +4 each, and
    EC_FREE - EC_BASE); 128 / 120 / 104 / 88 / 56 / 32 / 16 / 8 are LENGTHs; 144 is EC_SAVE + 16; 32768 is LLVMF_STK;

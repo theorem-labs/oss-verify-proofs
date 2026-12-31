@@ -16,6 +16,7 @@
    0x10370 are image B's; module paths and names changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 6 comments. *)
 (* WireBClose: made from reac-repacer/fuzz_uci's lib/B/UciBClose.v (recipes;
    itself made from proofs/libreac/fuzz_decode/lib/B/DecodeBClose.v and lib/A/AsanTop.v at recipes
     and proofs/libreac/fuzz_grant/lib/B/GrantBTop.v) for reac-repacer/fuzz_wire's ASan+UBSan image
@@ -255,7 +256,7 @@ Lemma H_PROG_ITR_F : FIT.is_tagged_reac_contract_F.
 Proof. exact WIT.is_tagged_reac_holds_F. Qed.
 Lemma H_PROG_RFWD_F : FFC.rp_fwd_class_contract_F.
 Proof. exact WFC.rp_fwd_class_holds_F. Qed.
-(* check_width (0x8057c): its walk is landed, lib/B/Prog/check_width_cgW.v:840 wire_check_width_holds. *)
+(* check_width (0x8057c): its walk is landed, lib/B/Prog/check_width_cgW.v:839 wire_check_width_holds. *)
 Lemma H_PROG_CWID : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCW.wire_check_width_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (@WCW.wire_check_width_holds fx rc B MT). Qed.
 (* reac_frame_clean_len (0x818e8): its footprint walk is landed, relocated from fuzz_decode's released image-B walk:
@@ -272,8 +273,8 @@ Proof. exact (WFH.rp_frame_channels_holds_F H_PROG_RCLN_F). Qed.
 Lemma H_PROG_RMET_F : FMC.rp_meter_counter_contract_F.
 Proof. exact WMC.rp_meter_counter_holds_F. Qed.
 (* check_forward (0x7fda4), check_ret (0x7ff2c) and check_counter (0x804c0): their walks are landed,
-   lib/B/Prog/check_forward_cgW.v:522 wire_check_forward_cg_holds, lib/B/Prog/check_ret_cgW.v:658
-   wire_check_ret_cg_holds and lib/B/Prog/check_counter_cgW.v:717 wire_check_counter_cg_holds. *)
+   lib/B/Prog/check_forward_cgW.v:534 wire_check_forward_cg_holds, lib/B/Prog/check_ret_cgW.v:672
+   wire_check_ret_cg_holds and lib/B/Prog/check_counter_cgW.v:725 wire_check_counter_cg_holds. *)
 Lemma H_PROG_CFWD : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCF.wire_check_forward_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (@WCF.wire_check_forward_cg_holds fx rc B MT). Qed.
 Lemma H_PROG_CRET : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCR.wire_check_ret_holds_stmt fx rc B MT.
@@ -281,13 +282,13 @@ Proof. intros fx rc. exact (@WCR.wire_check_ret_cg_holds fx rc B MT). Qed.
 Lemma H_PROG_CCNT : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCN.wire_check_counter_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (@WCN.wire_check_counter_cg_holds fx rc B MT). Qed.
 (* rp_copy_untag (0x81414), realizes form (it calls __asan_memmove): its walk is landed,
-   lib/B/Prog/rp_copy_untag_cgW.v:1049 wire_rp_copy_untag_holds. *)
+   lib/B/Prog/rp_copy_untag_cgW.v:1051 wire_rp_copy_untag_holds. *)
 Lemma H_PROG_RCPY : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PRU.wire_rp_copy_untag_holds_stmt fx rc B.
 Proof. intros fx rc. exact (@WRU.wire_rp_copy_untag_holds fx rc B). Qed.
 (* check_copy (0x80abc): its walk is landed, lib/B/Prog/check_copy_cgW.v:21 wire_check_copy_cg_holds. *)
 Lemma H_PROG_CCPY : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCC.wire_check_copy_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (@WCC.wire_check_copy_cg_holds fx rc B MT). Qed.
-(* check_meter (0x8016c): its walk is landed, lib/B/Prog/check_meter_cgW.v:1498 wire_check_meter_holds. *)
+(* check_meter (0x8016c): its walk is landed, lib/B/Prog/check_meter_cgW.v:1505 wire_check_meter_holds. *)
 Lemma H_PROG_CMET : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCM.wire_check_meter_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (@WCM.wire_check_meter_holds fx rc B MT). Qed.
 (* LLVMFuzzerTestOneInput (0x7fbf8), the slot form: its walk is landed, lib/B/Prog/LLVMFuzzerTestOneInput_walk.v:21
@@ -309,10 +310,10 @@ Proof. exact WSR.rp_slot_read_holds_F. Qed.
    rp_ds_accept_holds_F and applied to H_PROG_ITR_F below. *)
 Lemma H_PROG_RDS_F : LDA.wire_rp_ds_accept_holds_stmt.
 Proof. exact WDA.rp_ds_accept_holds_F. Qed.
-(* check_downstream (0x7ffe8): its walk is landed, lib/B/Prog/check_downstream_cgW.v:648 wire_check_downstream_cg_holds. *)
+(* check_downstream (0x7ffe8): its walk is landed, lib/B/Prog/check_downstream_cgW.v:662 wire_check_downstream_cg_holds. *)
 Lemma H_PROG_CDS : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCD.wire_check_downstream_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (@WCD.wire_check_downstream_cg_holds fx rc B MT). Qed.
-(* check_read (0x805f4): its walk is landed, lib/B/Prog/check_read_cgW.v:1424 wire_check_read_holds. *)
+(* check_read (0x805f4): its walk is landed, lib/B/Prog/check_read_cgW.v:1431 wire_check_read_holds. *)
 Lemma H_PROG_CRD : forall (fx : YK11.FPState) (rc : YM05.RunCeil), @PCRd.wire_check_read_holds_stmt fx rc B MT.
 Proof. intros fx rc. exact (WCRd.wire_check_read_holds fx rc B MT). Qed.
 

@@ -62,7 +62,7 @@
    THE ENGINE. The walk re-seeds a symbolic state (SegPaLib.pa_entry_st_ok_full) at each of five program
    points and runs the verified executor between them; every region hangs off a register atom, so the seed
    needs no register rewriting (regs_ok_Eimg_Ereg). The two inline checks are token runs with NO region
-   (a region whose write window meets the shadow band breaks sh_static_ok, AWALK-FORM.md section 5 item 3);
+   (a region whose write window meets the shadow band breaks sh_static_ok, a working note, not in this delivery, section 5 item 3);
    the runs that write are plain runs. The extra atoms are 32 = c->gen's old value and 33 = the text's first
    byte. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.

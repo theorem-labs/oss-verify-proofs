@@ -4,7 +4,7 @@
    ly, len = min (req_size n_old) n, the old header's UsedSize) and [K2_fs].
 
    Rule 24 (released-proof lookup): a Theorem Labs lane (internal path; ossv proof
-   index v5, 2026-10-28T21:58:24Z, ossv/recipes) answered CONFIRM for fuzz_state's ASan realloc chain:
+   index v5, 2026-10-28T21:58:24Z, a working branch) answered CONFIRM for fuzz_state's ASan realloc chain:
    no released ASan-image proof of any fuzz_state function.  The released DONOR of this segment is cgif_rgb's
    lib/YF78.v:179-280 (pa2 / blkP / blkQ / blkDISJ / hdr_facts / mid_regs / c1_at_mid) over YF67.v:156-261
    (c1_copy); fs's Reallocate is byte-identical to cgif_rgb's modulo pc-relative fields, so the machine walk is

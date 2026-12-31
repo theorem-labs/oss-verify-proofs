@@ -1,32 +1,55 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: Requires Malloc/MallocTree, whose definition mem it uses, in place of RMallocTree,
+   which re-exported it; lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its
+   Requires); Proof using lines that clear unused section variables on 10 section lemmas. Addresses of this build
+   written as names of its symbol module, Symbols.Plain, with offsets; it imports
+   asan_agrees_alloc_forced_only/Lib/InitMem.v itself, no longer through a forwarding file that is deleted. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac Image
+  MachineStepsAndNumberGoals SysStep Walk ITree Nodes Decode Arr.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac Image
+  MachineStepsAndNumberGoals.ZBridge
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.SysStep Walk ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free MallocHINV MallocFacts_A Malloc_iface InitMem F_malloc_top Malloc_ifaceP.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free
+  MallocHINV MallocFacts_A Malloc_iface F_malloc_top Malloc_ifaceP.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import InitMem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMalloc_iface.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocTree.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocKit_B RMalloc_iface.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require MallocFacts_inv2.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma rregion_addr_facts : forall st m rid r,
   rmrep st m -> (s_regions st) !! rid = Some r ->
   4096 <= r_base r /\ r_base r mod 4096 = 0 /\ r_base r + round_up_pg (r_len r) <= ATOP
-  /\ (0 < round_up_pg (r_len r) -> r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x51000 <= r_base r).
-Proof.
+  /\ (0 < round_up_pg (r_len r) -> r_base r + round_up_pg (r_len r) <= 0x10000 \/ Symbols.Plain.Seg.top <= r_base r).
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros st m rid r (WF & _) Hr. pose proof WF as (_ & WR & _).
   destruct (WR rid r Hr) as (RB0 & RBAL & RL0 & RBC & RFr).
   split; [|split; [exact RBAL| split; [exact RBC| intros Hn; exact (rreserved_disjoint1 _ _ RFr Hn)]]].
@@ -40,8 +63,8 @@ Lemma rblock_inside st LB m blk :
     /\ r_base r <= blk_addr blk /\ blk_addr blk + blk_size blk <= r_base r + round_up_pg (r_len r)
     /\ 0 <= blk_size blk
     /\ 4096 <= r_base r /\ r_base r + round_up_pg (r_len r) <= ATOP
-    /\ (r_base r + round_up_pg (r_len r) <= 0x10000 \/ 0x51000 <= r_base r).
-Proof.
+    /\ (r_base r + round_up_pg (r_len r) <= 0x10000 \/ Symbols.Plain.Seg.top <= r_base r).
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros MF MR IN.
   pose proof (proj1 (List.Forall_forall _ _) (mf_blocks _ _ MF) blk IN) as [BS BR BZ].
   destruct BS as (g & idx & SL & _ & _ & IDX & (off & OFF0 & EA & FIT)).
@@ -64,7 +87,7 @@ Proof.
 Qed.
 
 Lemma RHEAP_blocks_nodup_proof : forall s LB m, RHEAP s LB m -> List.NoDup (map blk_id LB).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros s LB m (st & LB0 & HP & _ & _ & [_ AR]). pose proof (mf_nodup _ _ (MallocFacts_inv2.areach_facts_proof _ _ AR)) as ND.
   eapply Permutation_NoDup; [apply Permutation_map; exact HP|].
   clear -ND. induction LB0 as [|b LB0 IH]; cbn in *; [constructor|].
@@ -74,7 +97,7 @@ Proof.
 Qed.
 
 Lemma RHEAP_block_range_proof : forall s LB m b, RHEAP s LB m -> In b LB -> rblock_range (blk_addr b) (blk_size b).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros s LB m b (st & LB0 & HP & _ & MR & [_ AR]) HIN. pose proof (MallocFacts_inv2.areach_facts_proof _ _ AR) as MF.
   assert (IN0 : In b LB0) by (eapply Permutation_in; [apply Permutation_sym; exact HP| exact HIN]).
   destruct (rblock_inside st LB0 m b MF MR IN0) as (r & g & idx & Hr & Hk & SL & LOB & HIB & BZ & R4 & RC & RI1).
@@ -98,7 +121,7 @@ Qed.
 Lemma RHEAP_blocks_disjoint_proof : forall s LB m b1 b2,
   RHEAP s LB m -> In b1 LB -> In b2 LB -> blk_id b1 <> blk_id b2 ->
   blk_addr b1 + blk_size b1 <= blk_addr b2 \/ blk_addr b2 + blk_size b2 <= blk_addr b1.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros s LB m b1 b2 (st & LB0 & HP & _ & MR & [_ AR]) I1 I2 NE. pose proof (MallocFacts_inv2.areach_facts_proof _ _ AR) as MF.
   assert (IN1 : In b1 LB0) by (eapply Permutation_in; [apply Permutation_sym; exact HP| exact I1]).
   assert (IN2 : In b2 LB0) by (eapply Permutation_in; [apply Permutation_sym; exact HP| exact I2]).
@@ -120,8 +143,9 @@ Qed.
 
 Lemma rrepfoot_where st m a : rmrep st m -> rrepfoot st a ->
   a < ATOP /\ (RCTX <= a < RCTX + 928 \/ RMLOCK <= a < RMLOCK + 4 \/ RLIBC <= a < RLIBC + 0x38
-                        \/ RGOT_SSP <= a < RGOT_SSP + 8 \/ RSSP_GUARD <= a < RSSP_GUARD + 8 \/ a < 0x10000 \/ 0x51000 <= a).
-Proof.
+                        \/ RGOT_SSP <= a < RGOT_SSP + 8 \/ RSSP_GUARD <= a < RSSP_GUARD + 8 \/ a < 0x10000 \/
+                          Symbols.Plain.Seg.top <= a).
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros MR RF. pose proof MR as (WF & _). pose proof WF as (_ & WR & _).
   destruct RF as [R1|[R2|[R3|[R4|[(ak & ar & Hak & Rak)|[(b & gh & Hb & Rb)|[(q & rq & v & Hq & Kq & Rq & Cq)|[R8|R9]]]]]]]];
     unfold RCTX, RMLOCK, RLIBC, RNEED_LOCKS, RPAGE_SIZE, RGOT_SSP, RSSP_GUARD in *. atop_facts.
@@ -138,7 +162,7 @@ Qed.
 
 Lemma RHEAP_frame_proof : forall s LB m m' W,
   RHEAP s LB m -> munch W m m' -> wmono psegs m m' -> Forall (rclient_write_ok LB) W -> RHEAP s LB m'.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros s LB m m' W (st & LB0 & HP & Hst & MR & HI) MU WM FW. exists st, LB0. split; [exact HP|]. split; [exact Hst|].
   split; [|exact HI].
   destruct HI as [_ AR]. pose proof (MallocFacts_inv2.areach_facts_proof _ _ AR) as MF.
@@ -177,11 +201,11 @@ Qed.
 
 
 Lemma reservedZ_ref : reservedZ psegs = ref_reserved.
-Proof. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). vm_compute. reflexivity. Qed.
 
 Lemma u64arr_of_rw_cells' : forall m A n bs k, rw_cells psegs m A [CB n bs] -> bs = u64s (repeat (wz 0) k) -> (n = 8 * k)%nat ->
   u64arr psegs m A (repeat (wz 0) k).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros m A n bs k [[Hwf HB] HW] -> Hn. cbn [cells_bytes cbytes app] in HB. rewrite app_nil_r in HB.
   split; [exact HB|]. cbn [cells_size csize] in HW. rewrite repeat_length. replace (8 * Z.of_nat k) with (Z.of_nat (n + 0)) by lia. exact HW.
 Qed.
@@ -198,31 +222,36 @@ Ltac rimg_chunk NONE m A cs H :=
 
 Section CANSEC2. Context {rc : runConstT}.
 Lemma RHEAP_init_proof : forall (m : mem) (auxv : word),
-  (forall a : word, 0x4fe00 <= bv_unsigned a < 0x501a8 -> m a = None) ->
-  rw_cells psegs m 0x4fd90 [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C4 (Z_to_bv 64 0)] ->
-  rw_cells psegs m 0x4fd98 [C8 auxv; C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8 (Z_to_bv 64 0);
+  (forall a : word, Symbols.Plain.s___malloc_lock <= bv_unsigned a < Symbols.Plain.s___malloc_replaced -> m a = None) ->
+  rw_cells psegs m Symbols.Plain.s___libc [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C4
+    (Z_to_bv 64 0)] ->
+  rw_cells psegs m Symbols.Plain.s___libc_p8 [C8 auxv; C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8
+    (Z_to_bv 64 0);
                             C8 (Z_to_bv 64 4096); CB 48 (repeat (Z_to_bv 8 0) 48)] ->
-  rw_cells psegs m 0x1e780 [C8 (Z_to_bv 64 0x4fd70)] ->
-  rw_cells psegs m 0x4fd70 [C8 CAN] ->
+  rw_cells psegs m 0x1e780 [C8 (Z_to_bv 64 Symbols.Plain.s___stack_chk_guard)] ->
+  rw_cells psegs m Symbols.Plain.s___stack_chk_guard [C8 CAN] ->
   mem_inv psegs m ->
   RHEAP (ps_init (reservedZ psegs) ATOP) [] m
   /\ rw_cells psegs m RAUXV_CELL [C8 auxv].
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros m auxv NONE LC LC2 GOT GUARD MI.
   set (st0 := minit 0 ref_reserved ATOP).
-  rimg_chunk NONE m 0x4fe08%Z (ctx_head_cells st0) CXH.
+  rimg_chunk NONE m constr:(Symbols.Plain.s___malloc_context) (ctx_head_cells st0) CXH.
   replace (ctx_head_cells st0) with (rctx_head_cells st0) in CXH
     by (unfold rctx_head_cells, rsecw; change (c_init_done (ctx st0)) with 0; rewrite Z.mul_0_r; reflexivity).
-  rimg_chunk NONE m (0x4fe08 + 80)%Z [CB 384 (u64s (repeat (wz 0) 48))] CXA.
-  rimg_chunk NONE m (0x4fe08 + 464)%Z [CB 384 (u64s (repeat (wz 0) 48))] CXU.
-  rimg_chunk NONE m (0x4fe08 + 848)%Z [CB 32 (zeros 32)] CXS.
-  rimg_chunk NONE m (0x4fe08 + 880)%Z [CB 32 (zeros 32)] CXB.
-  rimg_chunk NONE m (0x4fe08 + 912)%Z (ctx_tail_cells st0) CXT.
-  rimg_chunk NONE m 0x4fe00%Z [C4 (wz 0)] ML.
-  pose proof (proj1 (rw_cells_app psegs m 0x4fd90 [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0)] _) LC) as [_ LC3]. cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in LC3.
-  pose proof (proj1 (rw_cells_app psegs m (0x4fd90 + 3) [C1 (Z_to_bv 8 0)] _) LC3) as [NL _].
-  pose proof (proj1 (rw_cells_app psegs m 0x4fd98 [C8 auxv] _) LC2) as [AUXC LC16]. cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in LC16.
-  pose proof (proj1 (rw_cells_app psegs m (0x4fd98 + 8) [C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8 (Z_to_bv 64 8); C8 (Z_to_bv 64 0)] _) LC16) as [_ LC48].
+  rimg_chunk NONE m (Symbols.Plain.s___malloc_context + 80)%Z [CB 384 (u64s (repeat (wz 0) 48))] CXA.
+  rimg_chunk NONE m (Symbols.Plain.s___malloc_context + 464)%Z [CB 384 (u64s (repeat (wz 0) 48))] CXU.
+  rimg_chunk NONE m (Symbols.Plain.s___malloc_context + 848)%Z [CB 32 (zeros 32)] CXS.
+  rimg_chunk NONE m (Symbols.Plain.s___malloc_context + 880)%Z [CB 32 (zeros 32)] CXB.
+  rimg_chunk NONE m (Symbols.Plain.s___malloc_context + 912)%Z (ctx_tail_cells st0) CXT.
+  rimg_chunk NONE m constr:(Symbols.Plain.s___malloc_lock) [C4 (wz 0)] ML.
+  pose proof (proj1 (rw_cells_app psegs m Symbols.Plain.s___libc [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0)]
+    _) LC) as [_ LC3]. cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in LC3.
+  pose proof (proj1 (rw_cells_app psegs m (Symbols.Plain.s___libc + 3) [C1 (Z_to_bv 8 0)] _) LC3) as [NL _].
+  pose proof (proj1 (rw_cells_app psegs m Symbols.Plain.s___libc_p8 [C8 auxv] _) LC2) as [AUXC LC16]. cbn [cells_size
+    csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in LC16.
+  pose proof (proj1 (rw_cells_app psegs m (Symbols.Plain.s___libc_p8 + 8) [C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 224); C8
+    (Z_to_bv 64 8); C8 (Z_to_bv 64 0)] _) LC16) as [_ LC48].
   cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ Pos.add] in LC48.
   pose proof (proj1 (rw_cells_app psegs m _ [C8 (Z_to_bv 64 4096)] _) LC48) as [PS _].
   split.
@@ -246,7 +275,7 @@ Proof.
       change (b8 0) with (Z_to_bv 8 0). exact NL.
     + match goal with |- rw_cells _ _ ?G _ => match type of PS with rw_cells _ _ ?A _ => replace G with A by reflexivity end end.
       change (wz 4096) with (Z_to_bv 64 4096). exact PS.
-    + change (wz 327024) with (Z_to_bv 64 0x4fd70). exact GOT.
+    + change (wz Symbols.Plain.s___stack_chk_guard) with (Z_to_bv 64 Symbols.Plain.s___stack_chk_guard). exact GOT.
     + exact GUARD.
   - intros a ar H. cbn in H. rewrite lookup_empty in H. discriminate.
   - intros b gh H. cbn in H. rewrite lookup_empty in H. discriminate.

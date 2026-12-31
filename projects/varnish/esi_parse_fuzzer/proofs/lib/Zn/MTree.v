@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: the auxv is the 27/29-pair vector of LPS 727298f3 (auxv_keys, auxv_wl, auxv_list, auxv_ok and their lemmas). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -463,7 +465,7 @@ Lemma raw_free_bridge : forall st s (p : bptr) (pf : aptr) (o : mem) Q1 Q ms,
 Proof.
   intros st s p pf o Q1 Q ms Hst Hh H HQ. unfold raw_free.
   eapply (implM_bind rsegs _ _ _ (fun a s1 ms1 => a = s /\ s1 = s /\ ms1 = ms)).
-  { apply implM_get. apply evt_done. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. }
+  { apply implM_get. apply evt_done. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. }
   (intros s0 s1 ms1; (first [ intro dR_14; dand3 dR_14 as -> -> -> | intros (-> & -> & ->) ])). cbv beta.
   eapply (implM_bind rsegs _ _ _ (fun cs s' ms' => exists st', Q1 st' s' ms' /\ strip st' = cs)).
   { rewrite <- Hst. eapply (implT_strel FREL o (free st (Some pf)) (cfree (strip st) (Some (fst p))) s Q1).

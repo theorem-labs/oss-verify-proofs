@@ -5,17 +5,18 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0q.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in YL0l and YL0q; the Ubsan image import in the U twin; the image import of YL0q; MD0, MD_file and MD_dir over the entry draw; the open path's two symbolic runs as lemmas, so they are not recomputed inline); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.libdiginet.fuzz_frame.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0k YL0p.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL0k YL0p.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -80,14 +81,14 @@ Hypothesis Hfits : entry_stack_fits sp [a0; path] (in_envp inp).
 Hypothesis HCO : cannot_open_hyp.
 Hypothesis Hcr : in_channel_reader inp = true.
 Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
-(* G1StartupChain: at this revision `read_cstr_of_rdn` (YK0p.v:304) and
-   `read_cstr_toolong_of_rdn` (YK0p.v:340) carry a THIRD premise, the user-address-space bound
+(* G1StartupChain: at this revision `read_cstr_of_rdn` and
+   `read_cstr_toolong_of_rdn` carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
    (YK0i.v:88-94 records the same repair for vfs_write's access_ok).  Every call below needs it
-   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:696)
-   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:775) and
-   `layout_facts` (YP08.v:750) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
+   for argv[1], so it is proved once here from the entry layout: `z_argv_fits`
+   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` and
+   `layout_facts` place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
    arithmetic on two numerals.  No premise is added to any statement: all five hypotheses used
    are the section's own. *)
 Lemma argv1_room :

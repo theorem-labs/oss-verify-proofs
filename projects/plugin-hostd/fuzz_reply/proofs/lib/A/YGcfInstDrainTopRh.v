@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstDrainTop.v, with its module paths and module names changed; 32 of its 68 lines of code are new or changed and 27 lines of the source are left out. *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b; drain-rh split row (c), route P): the seam's PRIMED drain field at reply's
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane; drain-rh split row (c), route P): the seam's PRIMED drain field at reply's
    image A - DIfaceRh.de_drain_m_rh_t at the cf instance (ARX := ARX_cf, ARXr := ARXr_cf, AOX := aowned,
    L24 := L24MAX_cf, QB := QB_cf kQuarantineMax, DRq := DRq_cf kQuarantineMax, RMAXD := RMAXD_cf), as ONE application
    of the primed drain top DMdrainTopRh.drain_m_cf_rh.  The field is over amreal' (= amrealG tfibsegs (wle' tfibsegs

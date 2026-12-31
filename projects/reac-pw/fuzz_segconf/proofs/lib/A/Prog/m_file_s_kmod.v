@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 34 of its 64 lines of code are new or changed and 423 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): segment S_MF_KMOD of its walk (KMODEL 0x867b8 -> KIGN 0x8693c
-   or KDONE 0x86cd0; the G2 walk owner's guide/MF-CUTS-A.md section 4, 76 instructions): ieq(k, kl, "model") 0x867c8, a
+   or KDONE 0x86cd0; the G2 walk owner's working note, not in this delivery, section 4, 76 instructions): ieq(k, kl, "model") 0x867c8, a
    miss to KIGN; a hit: ln = min(vl, 23), the fold of the value into low.i (cap 24), low[ln] = 0,
    fuzz_catalogue_row(low, ln) 0x86878; NULL: m_refuse(c, line + 1) 0x86ccc; else __asan_memcpy(g->model, low,
    ln + 1) 0x86890 and g->model_set = 1 0x868b0; both to KDONE. The KMOD segment lane of the G2 walk owner's G2.

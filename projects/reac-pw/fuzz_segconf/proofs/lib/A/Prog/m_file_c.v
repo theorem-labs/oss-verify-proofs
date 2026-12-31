@@ -11,7 +11,7 @@
    Functional content: the plain contract lib/Prog/m_file_c.v (m_file_pre :119-135, the
    post `mconf_at m' c (m_file mc s lab)` and the footprint M_FILE_W :111-117, the model's counters :266-331, the
    call sites :93-97), restated over the ASan reader rd = aview segs (w_H W) mem with SegABase's forms. The cut map
-   of the ASan code is the G2 walk lane's MF-CUTS-A.md (sha256 8761669a9b3d); its pcs are cited below.
+   of the ASan code is the G2 walk lane's working note, not in this delivery (sha256 8761669a9b3d); its pcs are cited below.
 
    What the code does (listing m_file.fuzz_segconf.asan.s, 0x85ebc-0x87048): the prologue saves ra, s0 .. s11 at
    sp0 - 8 .. sp0 - 104 and stores 0 at sp0 - 288; s1 = (sp0 - 288) & -32; reads the use-after-return option
@@ -39,7 +39,7 @@
    n_kept). The text and the label are never written.
 
    ASAN FACTS ADDED over the plain contract:
-   - the 43 inline checks (MF-CUTS-A.md section 4 lists each: shadow load pc, kind, address, error arm). The checks
+   - the 43 inline checks (a working note, not in this delivery, section 4 lists each: shadow load pc, kind, address, error arm). The checks
      in the mconf block (load4 c->gen 0x86028, c->n 0x86b98, c->overflow 0x86bb4, store4 c->n 0x86c00, load4 c->gen
      0x86aec / 0x86c58, load4 / store4 g->gen 0x86ae0 / 0x86c70, store4 g->role 0x868e4, role_set 0x8690c,
      model_set 0x868a0, ignore 0x869f4, ignore_set 0x86a0c, load4 c->n_kept 0x86b44, store4 kept_knock[n_kept]
@@ -67,7 +67,7 @@
    - its own side-stack frame: sa_room S (one frame; no callee takes one). The use-after-return option is AR's
      constant cell 1 (lib/Reusable/YG0f.v:193 aso_const_law), so the real-stack fallback 0x85f4c-0x85f64 is not taken;
      the frame is released inline before the return, so the post's frames are the entry's: sa_noalloc.
-   - it reaches snprintf (itself and through m_refuse): sa_frm0 (rounding mode 0, AWALK-FORM.md 1.4,
+   - it reaches snprintf (itself and through m_refuse): sa_frm0 (rounding mode 0, a working note, not in this delivery, 1.4,
      fuzz_command lib/A/Prog/check_reply_c.v:119, :155), sa_ssp GOTW GUARD (printf_core's stack-protector cells),
      apost_baseF.
    - the shadow base and the option cell are AR's const cells (as_got_shadow, as_shadow_cell, as_got_uar,
@@ -83,7 +83,7 @@
    its GOT word (measured by the G3 contracts lane: printf_core loads it at 0x96e44 and it holds 0x5ff078); lit F_s =
    0x21080, S_base = 0x210a0,
    S_segment = 0x21100, S_role = 0x21120, S_model = 0x21220, S_ignore = 0x21240, S_yes = 0x21260, S_true = 0x21280,
-   S_no = 0x212a0, S_false = 0x212c0, S_knock = 0x212e0 (MF-CUTS-A.md section 1), F_addr_line = 0x210c0 and
+   S_no = 0x212a0, S_false = 0x212c0, S_knock = 0x212e0 (a working note, not in this delivery, section 1), F_addr_line = 0x210c0 and
    F_addr = 0x210e0 (m_refuse's .str.6 / .str.7 at 0x87854 / 0x87868; which text is which is INFERENCE from
    SegModel.m_refuse's `0 < line` test and the code's `blez` 0x8784c).
    STK_m_file = 288 + 16 + STK_fuzz_catalogue_row = 288 + 16 + (64 + 2 * ESTACK) = 8,560 (corrected at intake;
@@ -105,7 +105,7 @@
    provenance/evidence/interceptors/INTERFACE-A-interceptors.md; the image-A owner's frame
    texts; the program callees' contracts from the contracts lane), each `forall fx0 : YK11.FPState`:
      the class-1 side-stack frame: astack_malloc_realizes 1, stack_malloc_progressP B, astack_free_law SEGS B,
-       frame_flag_lawP SEGS B (the inline release; AWALK-FORM.md 2.6);
+       frame_flag_lawP SEGS B (the inline release; a working note, not in this delivery, 2.6);
      `__asan_memcpy` / `__asan_memset`: aintrin_realizes OCpy / OSet (lib/Reusable/YG0d.v:326) at the listing's
        SS___asan_memcpy / SS___asan_memset;
      row 4 RtPFSeg.seg_asnprintf_realizes (img_lo img_hi cr pc gotw guard;,

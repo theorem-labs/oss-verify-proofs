@@ -14,7 +14,7 @@
    regions, in the order YI0n.st_ok_add_region' / FSW_frame.fsw_readd_frame_regions put them); crt_spec_of_base checks
    that crt_base / crt_post state exactly check_round_trip_spec.
 
-   Port-from: cgif origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
+   Port-from: cgif a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
    fl_from) and lib/A/ACid.v:57-118 (fl_baseX, fl_EX, fl_postX, fl_fromX0): the shape only; the content is crt's
    (FSH_Fn_crt.v) and the env layout is a Theorem Labs lane's crcs_extra (a working branch,
    lib/A/FSH_check_reject_clean_starved.v:210-218). A new file: no licence lines (internal).
@@ -279,7 +279,7 @@ Proof. intros cx pos text want. reflexivity. Qed.
 (* ================= the walk's boundary invariants (owner: a Theorem Labs lane, by a Theorem Labs lane's decision 00:4xZ) =================
    One `crt_INV_<pc>` per call boundary, of type crt_inv. Each is the document / buffer state the program holds at that
    pc - the ASan twin of the released plain proof's St_k (lib/Prog/check_round_trip_stdefs.v St0..St7 on
-   origin/ossv/recipes). The text of each is the PROVING group's, sent to me and taken verbatim:
+   a working branch). The text of each is the PROVING group's, sent to me and taken verbatim:
      0x82068 (A -> B) and 0x821ac (B -> C): a Theorem Labs lane, 00:41Z.
      0x82268 (C -> D): a Theorem Labs lane, 23:5xZ (its register list, with s9 = back and s8 = same corrected from the
        disassembly: 0x8207c `mv s9, a0` after the first decode, 0x81cd0 `mv s8, a0` after the second malloc).

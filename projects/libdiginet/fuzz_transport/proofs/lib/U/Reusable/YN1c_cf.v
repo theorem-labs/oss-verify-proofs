@@ -4,15 +4,17 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1c.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN1c_cf.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 9 other modules in place of removed files with the same code; Reusable.YM05 and 19 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO12 YO0w YO0s YO0x
-YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO0a YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN03 YN2b YN31 YN25_cf YN26_cf YN2a_cf YN2p_cf YN30_cf YN2h YN2n
-YN2k YN2f_cf YN2w YN13_cf YN16_cf YN17_cf YN18_cf YN1b_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO12 YO0w YO0s YO0x YO0z
+  YO14 YO0v YO0q YO0u YO15 YO10 YO0a YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN03 YN2b YN31 YN25_cf YN26_cf YN2a_cf
+  YN2p_cf YN30_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN2h YN2n YN2k YN2f_cf YN2w YN13_cf
+  YN16_cf YN17_cf YN18_cf YN1b_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

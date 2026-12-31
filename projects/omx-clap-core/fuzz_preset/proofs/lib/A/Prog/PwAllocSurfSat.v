@@ -1,4 +1,4 @@
-(* Theorem Labs, 2026-10: the INSTANCE WITNESS (fuzz_preset unit ruling, c-omx-hpreset 16:45Z) for PwAllocSurf.v's one image
+(* Theorem Labs, 2026-10: the INSTANCE WITNESS (fuzz_preset unit ruling, a Theorem Labs lane 16:45Z) for PwAllocSurf.v's one image
    premise PST_unowned (PwAllocSurf.v:774): it HOLDS at the real image-A' (#102) instance, B := AD2l.TfibB (the A'
    asyms record: as_owned_static = AF0m.v's Tfib_owned_static, generated from the #102 twin bff8519bbe3e), PIA :=
    prh_img_A (lib/A/PRH_Img.v, the #102 table). By computation: every one of the seven harness static ranges in

@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: z64, GLOBALS_TOP moved to lib/asan_agrees_alloc_forced_only/AsanW/KitCore.v (a
+   file that loads no image, for the walks for any image), into its module StdioFiles, which this file Exports.
+   Addresses of this build written as names of its symbol module, Symbols.Asan, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -10,30 +13,31 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spe
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg F_syscalls MonadF.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require KitCore.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Export KitCore.StdioFiles.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
-Notation z64 := (Z_to_bv 64 0) (only parsing).
 Notation RTP := 0x5d4990%Z (only parsing).
 Section CANSEC1. Context {rc : runConstT}.
-Definition GLOBALS_TOP : Z := 0x5f7000.
 
 Definition file_cells (flags : word) (wend wpos wbase writefn buf bufsize fd : Z) (mode : word) (lbf : Z) (tail : list byte) : list cell :=
-  [C4 flags; C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 0x8e668);
+  [C4 flags; C4 z64; C8 z64; C8 z64; C8 (Z_to_bv 64 Symbols.Asan.s___stdio_close);
    C8 (Z_to_bv 64 wend); C8 (Z_to_bv 64 wpos); C8 z64; C8 (Z_to_bv 64 wbase); C8 z64;
-   C8 (Z_to_bv 64 writefn); C8 (Z_to_bv 64 0x8e7ac); C8 (Z_to_bv 64 buf); C8 (Z_to_bv 64 bufsize);
+   C8 (Z_to_bv 64 writefn); C8 (Z_to_bv 64 Symbols.Asan.s___stdio_seek); C8 (Z_to_bv 64 buf); C8 (Z_to_bv 64 bufsize);
    C8 z64; C8 z64; C4 (Z_to_bv 64 fd); C4 z64; C8 z64; C4 mode; C4 (Z_to_bv 64 0xffffffff); C4 (Z_to_bv 64 lbf); C4 z64;
    CB 80 tail].
 
 End CANSEC1.
-Notation RSTDOUT := 0x9de28%Z (only parsing).
-Notation RSTDOUT_BUF := 0x5f50a0%Z (only parsing).
-Notation RSTDERR := 0x9dd38%Z (only parsing).
-Notation RSTDERR_BUF := 0x5f5098%Z (only parsing).
-Notation F_STDOUT_WRITE := 0x8f1b8%Z (only parsing).
-Notation F_STDIO_WRITE := 0x8e7b4%Z (only parsing).
+Notation RSTDOUT := Symbols.Asan.s___stdout_FILE (only parsing).
+Notation RSTDOUT_BUF := Symbols.Asan.Sec.s_bss_p556d60 (only parsing).
+Notation RSTDERR := Symbols.Asan.s___stderr_FILE (only parsing).
+Notation RSTDERR_BUF := Symbols.Asan.Sec.s_bss_p556d58 (only parsing).
+Notation F_STDOUT_WRITE := Symbols.Asan.s___stdout_write (only parsing).
+Notation F_STDIO_WRITE := Symbols.Asan.s___stdio_write (only parsing).
 
 Section CANSEC2. Context {rc : runConstT}.
 Definition stdout_file (m : word -> option byte) (so : stdout_st) : Prop :=
@@ -67,7 +71,8 @@ Section StdioExitStatement.
     fun _ s' ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 so' m',
       ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                F (ret_pc ra) fc None m' (seg_rom asegs)
-      /\ munch [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, 0x9df10); (RSTDOUT_BUF, 0x5f54a0)]%Z m m'
+      /\ munch [(bv_unsigned sp - 160, bv_unsigned sp); (RSTDOUT, Symbols.Asan.s___stdout_used); (RSTDOUT_BUF,
+        0x5f54a0)]%Z m m'
       /\ wmono asegs m m' /\ mem_inv asegs m'
       /\ stk asegs m' lo (bv_unsigned sp)
       /\ s' = set_so so' s
@@ -80,11 +85,11 @@ Section StdioExitStatement.
            (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (lo : Z) (s : St) (guard : word)
            (cdt thr sec : byte) (tm1 : word),
       stk asegs m lo (bv_unsigned sp) ->
-      rw_cells asegs m 0x5f4c20 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
-      rw_cells asegs m 0x5f5088 [C8 z64] ->
-      rw_cells asegs m 0x9e000 [C8 z64] ->
-      rw_cells asegs m 0x9df10 [C8 (Z_to_bv 64 RSTDOUT)] ->
-      rw_cells asegs m 0x9de20 [C8 (Z_to_bv 64 RSTDERR)] ->
+      rw_cells asegs m Symbols.Asan.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1] ->
+      rw_cells asegs m Symbols.Asan.Sec.s_bss_p556d48 [C8 z64] ->
+      rw_cells asegs m Symbols.Asan.s___stdin_used [C8 z64] ->
+      rw_cells asegs m Symbols.Asan.s___stdout_used [C8 (Z_to_bv 64 RSTDOUT)] ->
+      rw_cells asegs m Symbols.Asan.s___stderr_used [C8 (Z_to_bv 64 RSTDERR)] ->
       stdout_file m (get_so s) -> stderr_file m ->
       rw_cells asegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] -> rw_cells asegs m ssp_guard [C8 guard] ->
       mem_inv asegs m ->
@@ -95,6 +100,6 @@ Section StdioExitStatement.
       implAM RNG (stdout_exit_flush get_so set_so) s
             (stdio_exit_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc lo guard m s)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-                F (Z_to_bv 64 0x8ed94) fc None m (seg_rom asegs)).
+                F (Z_to_bv 64 Symbols.Asan.s___stdio_exit) fc None m (seg_rom asegs)).
 End StdioExitStatement.
 End CANSEC2.

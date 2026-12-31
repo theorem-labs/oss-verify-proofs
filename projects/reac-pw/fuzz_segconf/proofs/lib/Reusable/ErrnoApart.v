@@ -1,4 +1,4 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (c-asan, cold/c-asan-nmax-param: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/ErrnoApart.v (a Theorem Labs lane, a working branch: the fs install head of record, to be byte-checked against the ~20:30Z installed sha), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)

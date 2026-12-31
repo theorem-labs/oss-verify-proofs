@@ -1,5 +1,5 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/YG00cf.v (c-asan, frozen), module paths changed only. *)
-(* prefix-only copy of proofs/omx-clap-core/fuzz_preset/lib/Reusable/YG00cf.v, do not edit (single writer: h-mani-a8; send change requests to h-mani-a8 as diffs). *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/YG00cf.v (a Theorem Labs lane, frozen), module paths changed only. *)
+(* prefix-only copy of proofs/omx-clap-core/fuzz_preset/lib/Reusable/YG00cf.v, do not edit (single writer: a Theorem Labs lane; send change requests to a Theorem Labs lane as diffs). *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the MODEL.
@@ -269,7 +269,7 @@ end.
 (*   kOverheadThresholdPercents = 100 :163; the test `cache_size > overhead_size &&  *)
 (*   overhead_size * (100 + 100) > cache_size * 100` :164-166; the MergeBatches call *)
 (*   :167; MergeBatches :250-271.                                                    *)
-(* BINARY: preset ASan image (cold/bin omx-clap-core/asan/fuzz_preset, sha256        *)
+(* BINARY: preset ASan image (a working folder omx-clap-core/asan/fuzz_preset, sha256        *)
 (*   93f1eb0975d9be0c..), neutral_dis.py listing of Quarantine<..>::Recycle at       *)
 (*   0x3424c: 0x342ac ld cache_size; 0x342b0 ld L; 0x342b4 slli overhead = L << 13  *)
 (*   (L * kBatchBytes); 0x342b8 bltu cache < overhead -> the CHECK_GE die path;      *)

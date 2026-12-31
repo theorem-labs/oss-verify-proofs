@@ -752,7 +752,7 @@ destruct (Z_le_gt_dec (req_size r) kQuarantineMax) as [Hsz|Hbig].
   split; [exact T'|split; [exact Q'|split; [exact N' | split; [exact F' | exact HC']]]].
 Qed.
 
-(* a NULL free inside a bulk event (pj_free's fuzz_free(NULL): no model event, the B' walker's internal file PJFREE-ORDER.md): the
+(* a NULL free inside a bulk event (pj_free's fuzz_free(NULL): no model event, the B' walker's internal working note, not in this delivery): the
    sub-position k stays; free_cf PNull moves st_nev / st_internal_inited only (YGcfRoomLive.rl_free_null) *)
 Theorem room_pos_bulk_keep_free_null :
   forall ly S Hp W regs mem md ch sm x os i L k H0 hist tr trc S',

@@ -1,5 +1,5 @@
 (* proves no function (kind: segment lemma): the IMAGE-FREE core of the fuzz_alloc_most walk (fuzz_preset row AL5,
-   rewalk preset-F the internal file FREE-PIECES-102.md Part 5), moved out of lib/A/Prog/FuzzAllocMostAp.v so that the B' twin
+   rewalk preset-F the internal working note, not in this delivery, Part 5), moved out of lib/A/Prog/FuzzAllocMostAp.v so that the B' twin
    lib/B/Prog/FuzzAllocMostBp.v does not Require the A' file (which Requires S1ImgA and so loads image A's PRH_Img /
    PAImg_prog instances; a Theorem Labs lane 21:45Z wrong-image hazard, asked by a Theorem Labs lane 22:33Z). This file Requires no
    lib/A image file (no Img0, Listing_prog, PAImg_prog, PRH_Img, S1ImgA): only the Reusable model files and the

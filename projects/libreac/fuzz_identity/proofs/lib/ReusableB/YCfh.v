@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
-(* Ported by Theorem Labs, 2026-10-29: ajournal_fp_nil and srz_enter only, from cgif_file_fuzzer lib/A/ACfh.v (origin/ossv/recipes) to libreac fuzz_identity image B; module paths rebased, proofs unchanged. *)
+(* Ported by Theorem Labs, 2026-10-29: ajournal_fp_nil and srz_enter only, from cgif_file_fuzzer lib/A/ACfh.v (a working branch) to libreac fuzz_identity image B; module paths rebased, proofs unchanged. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

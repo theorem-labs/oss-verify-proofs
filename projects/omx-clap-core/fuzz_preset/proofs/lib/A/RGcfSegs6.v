@@ -8,7 +8,7 @@
    RGcfSegs2a.memnorm_se (m6b changes only a stack window above the image and errno, which lies in the image's
    writable window) and on a block by RGcfSegs2a.memnorm_pw (m6a leaves memory unchanged). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the segment S6, Allocate's return into
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the segment S6, Allocate's return into
    asan_realloc on realloc(NULL, n) -> realloc's return with a0 = the result (errno := ENOMEM on PNull):
    YGcfReallocComposeKeep.wrap_realloc_null_walk_keep_cf's field rwnk_post at segs := tfibsegs, ci := CfImg_A,
    (al, atp, acf) := (8, 1, 1), ARX := RGcfLaws.ARXqA B, Kn := RGcfK.KnA, for every nmax, under the

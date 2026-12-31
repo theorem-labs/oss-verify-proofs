@@ -7,13 +7,13 @@
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamReady.v (a working branch) to libreac/fuzz_boxreg.asan: module paths changed; 12 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), 2 of them by hand where predict gave no value (:759 / :763 0x20d00 -> 0x20cc0, the end of the image's first zero-shadow range = ZERO+0x0 of boxreg's lib/A/AF0m.v, as lib/A/Rt/FMgxaSeamShadow.v relocated the same numeral; the third 0x20d00, in the comment above them, with them); GXA symbol keys 0x1029e / 0x22e18 kept (keys of boxreg lib/A/RT_IImgA.v A_exact, not fm addresses); name TfibSyms -> BoxregSyms (boxreg's lib/A/AF0m.v record); re-pointed Requires: FMupoison, FMgxaSeamBase, FMgxaSeamShadow, FMgxaSeamNorm, FMgxaSeamNormG, FMgxaSeamGuard -> lib.A.Rt; FMgxa_mem -> lib.A.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.A.RT_gxa_calls. New file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeamReady.v, with its module paths and addresses changed; 30 of its 170 lines of code are new or changed and 900 lines of the source are left out. *)
 (* READINESS OF THE THREE INTERCEPTORS, THE AR HALF: the facts about the harness's state that the GXA seam's assembly
-   (PSnpSeam.v: stack_hull, prefix_hull) and the clauses (PSnpSeamReady.v) read, split out of port-fm's
+   (PSnpSeam.v: stack_hull, prefix_hull) and the clauses (PSnpSeamReady.v) read, split out of a Theorem Labs lane's
    FMgxaSeamReady.v so that PSnpSeam.v needs no interceptor contract.  From FMgxaSeamReady.v's header, items 1-3 and 5:
    the hull lemmas over any reader (hull_sub, hull_prefix, hull_in_shadow, hull_kept), a visible hull over any stack
    range (stack_view0, stack_hull, stack_rng) and the musl prefix's hull (prefix_hull: the zero shadow of the image's
    first range), and the shadow band's word arithmetic (band_word, shadow_band). *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's restatement for fuzz_preset image A (L3-V2, the GXA seam over ARx;
-   parent c-libc-stdio 14:3xZ) of part of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset image A (L3-V2, the GXA seam over ARx;
+   parent a Theorem Labs lane 14:3xZ) of part of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v
     (its :152-318 without the FMgxa_bzcj / FMgxaSeamNorm lemmas,
    :669-775 and :1044-1057), over the engine's ARx with the ghost head list Hp passed through unchanged instead of
    Poison's ARU over U (FMupoison.v is not ported): the stack's zero shadow from AR_laws_x's alx_zshadow_byte (in place
@@ -23,7 +23,7 @@
    lib/A/PSnpBz, RT_IImgA.A_img -> CJ.RL.I.IImgA.N_img_asan; preset A's numbers: musl's prefix at sym 0x1029e = 0x10b74 in
    the first zero-shadow range (0x10000, 0x20f40 - 0x10000) (AF0m.v Tfib_zero_shadow; PSnpSeamShadow.v
    sym_musl_prefix / zsh_rodata_of_tfib). *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by c-asan's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/A/PSnpSeamReadyAR.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by a Theorem Labs lane's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/A/PSnpSeamReadyAR.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

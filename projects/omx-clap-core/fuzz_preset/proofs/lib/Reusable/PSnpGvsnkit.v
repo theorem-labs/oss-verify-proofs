@@ -5,7 +5,7 @@
    New file. *)
 (* Modified by Theorem Labs, 2026-10: the image-free half of
    proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfGvsn.v for the snprintf chain restated over ARx (route (a),
-   c-omx-hpreset 10:51Z): only the items the four roots' closure reaches, gv_zc / gv_addc (:52-54), gv_zchk / gv_vget
+   a Theorem Labs lane 10:51Z): only the items the four roots' closure reaches, gv_zc / gv_addc (:52-54), gv_zchk / gv_vget
    (:151-159), gv_bv64_inj, gv_fld_zero, gv_fld_val, gv_region_wf_add, gv_all_disjoint_add, gv_st_ok_add (:187-256),
    with `tfibsegs` an implicit Section variable segs (no image numeral; -304 / 232 are the frame offset and size of
    musl vsnprintf's FILE, the same at every image of this code). The canary cells, the run definitions and the

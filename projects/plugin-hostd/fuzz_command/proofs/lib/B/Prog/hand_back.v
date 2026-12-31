@@ -7,7 +7,7 @@
    per-function walks: afn_pre at the entry, the symbolic executor over the position-abstract listing between the
    calls, the free through the 04 allocator rules, the strlen wrapper through PaArt's aj_art_at, xmalloc through
    PaCall's cl_callS, __asan_memcpy through PaCall's aj_intrin_atS, the return through paj_ret_at, and apost_base at
-   the end. The frame chains at the calls (a Theorem Labs lane's PASS4-REFIT.md section B): s0 is the caller's buffer, an object
+   the end. The frame chains at the calls (a Theorem Labs lane's working note, not in this delivery, section B): s0 is the caller's buffer, an object
    of a side-stack frame below alloc_ceiling (class D), so xmalloc's achain is achain_low and the free wrapper's
    chain_pre is achain_chain_pre of it; no presence of the stack up to ly_top is used.
 
@@ -45,6 +45,7 @@
    PROG_WRITABLE. The reader and list lemmas shared with the other recorder walks are the kit's (lib/B/Prog/RecBLemmas.v,
    a working branch): aval_mem_view, val_mem_view, lay_blocks_in, recb_pair_dec, recb_run_keeps_m. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -62,11 +63,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c hand_back_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 CmdRecBase CmdRecImg CmdRecCells CmdRecRo CmdRecRest RecBLemmas.
@@ -229,7 +230,7 @@ Hypothesis AFREE_NULL4 : forall fx0 : YK11.FPState, @afree_null04_rule fx0 rc SK
 Hypothesis AMEMCPY : forall fx0 : YK11.FPState, @aintrin_realizes fx0 rc SEGS B OCpy (SIG CS___asan_memcpy).
 Hypothesis ASTRLEN : forall fx0 : YK11.FPState, @astrlen_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strlen).
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses of a Theorem Labs lane's RULING-STMT.md section 1: the per-binary allocator record (lib/B/YF0m.v) and the
+(* the walk hypotheses of a Theorem Labs lane's working note, not in this delivery, section 1: the per-binary allocator record (lib/B/YF0m.v) and the
    meter's laws *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : ameter_laws MT.

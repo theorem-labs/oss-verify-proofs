@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 765 of its 824 lines of code are new or changed and 394 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A), segment S_MF_FRONT, pieces cx / sf / sm / sb: the strip of the line's
-   comment cut cut = h_cut_comment (mf_line rest), C = |cut| (MF-CUTS-A.md section 4: 0x861fc-0x862a0).
+   comment cut cut = h_cut_comment (mf_line rest), C = |cut| (a working note, not in this delivery, section 4: 0x861fc-0x862a0).
    cx  0x861fc-0x86204: s7 = a2 = p + C; C = 0 goes to 0x8624c (FR_SM, i0 = 0), else a0 = s11 = p, to 0x86208.
    sf  0x86208-0x86248, at k < C: the instrumented check of a0 = p + k (a load of the shadow byte at (a0 >> 3) + the
        shadow base and a compare; its error path, the call at 0x86f80, is not reached because the text is

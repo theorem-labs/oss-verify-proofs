@@ -8,7 +8,7 @@
    Values and where each comes from:
    - cf_malloc_max = 2 ^ 30 - 2 ^ 20: the value agreed with the instance's author (W_journal.v:747, :767-770).  The
      harness's largest request is the expected list's vector at 2 ^ 25 entries of 16 bytes = 2 ^ 29 bytes
-     (REPLY-INSTANCE-REQUIREMENTS.md (sha256 f19868a5803c; internal record) item 8, s1.2), above cgif's MALLOC_MAX = 2 ^ 28 and below this bound.
+     (a working note, not in this delivery (sha256 f19868a5803c; internal record) item 8, s1.2), above cgif's MALLOC_MAX = 2 ^ 28 and below this bound.
    - cf_nob = 2 ^ 30: the secondary map size cap that admits that bound (YGcfNames.v's class comment: 2 ^ 30 - 2 ^ 20
      fits under 2 ^ 30, 2 ^ 30 would overshoot); reply_sizes_ok shows every admissible request maps under it.
    - cf_place_limit = 37,262: a Theorem Labs lane's LPS placement counting limit at NOB = 2 ^ 30 (YGcfNames.v's class comment;
@@ -20,7 +20,7 @@
      Lsec + QSEC_MAX + 3 < cf_sec_live_max, with QSEC_MAX = (kQuarantineMax + kQuarantineCacheMax) / 64513 = 4,177
      (Reusable/YGcfSecBound.v:38).  fuzz_reply's peak live secondary blocks is 513 at K = 511 (the drain's start:
      511 pending copies + the expected vector + g_out), EXTRAPOLATED from measurements at K <= 3 where it is K + 2
-     (REPLY-INSTANCE-REQUIREMENTS.md (sha256 f19868a5803c; internal record) s1.1-1.2, item 9); the source derivation gives 514 for an instant, because
+     (a working note, not in this delivery (sha256 f19868a5803c; internal record) s1.1-1.2, item 9); the source derivation gives 514 for an instant, because
      ASan's realloc grants the new block before it frees the old (expected's 32,768 -> 65,536 step).  So Lsec = 514
      needs more than 4,694.  8,192 is the value a8's header names for reply; it is below kPtrArrayEntriesPerCommit =
      16,384 and below cf_place_limit.  reply_rl_param_ok and reply_live_sec_room check both conditions (the latter

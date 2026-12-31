@@ -4,7 +4,7 @@
 (* Theorem Labs, 2026-10-29: fuzz_preset, image A' (asan, #102 pin 1be0f53d96cb, unstripped twin bff8519bbe3e): the
    walk of check_bounded_alloc (CheckBoundedAllocA.v check_bounded_alloc_holds_A, row N10-CBAA) at the #102 DRIVER'S
    instance, so the driver's slot pcc_check_bounded_alloc (lib/A/PresetCfnA.v:997-998) is discharged by `exact`
-   (h-pre-b1's request, 19:52Z). Its A-side form follows h-rw-pre-5's image-B' file lib/B/Prog/CrcBInstLive.v.
+   (a Theorem Labs lane's request, 19:52Z). Its A-side form follows a Theorem Labs lane's image-B' file lib/B/Prog/CrcBInstLive.v.
    
    rule 24: proves no function (kind: instance of an already-proved walk).
    check_bounded_alloc_holds_A_inst is check_bounded_alloc_holds_A at

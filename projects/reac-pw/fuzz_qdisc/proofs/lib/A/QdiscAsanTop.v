@@ -1,12 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v (and
-   their fuzz_scene form, cold/h-small-a3-sceport lib/A/SceneAsanTop.v) for fuzz_knock: the plain side is fuzz_knock's
+   their fuzz_scene form, a working branch lib/A/SceneAsanTop.v) for fuzz_knock: the plain side is fuzz_knock's
    released realization (built as its lib/AgreeFrame.v builds it for the ubsan agreement, at AgreeKnock.ag_sil_shape,
    with the plain entry-function contract that lib/AgreeKnock.v gives it), module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: taken for reac-pw/fuzz_qdisc image A from proofs/libreac/fuzz_knock/lib/A/KnockAsanTop.v:
    the plain side is fuzz_qdisc's (lib/AgreeQdisc.v ag_sil_shape, lib/Prog/QdiscSlot.v
-   qdisc_slot in the roles of AgreeKnock / KnockSlot), names knock_* -> qdisc_*, module paths changed (h-small-a3). *)
+   qdisc_slot in the roles of AgreeKnock / KnockSlot), names knock_* -> qdisc_*, module paths changed (a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ASan-side obligations take valid_entry's fifth conjunct, entry_launch_ok_va, which valid_entry gives); internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_qdisc's asan_agrees, asan_halts, asan_ubsan_agrees and asan_ubsan_halts, each from ONE ASan-side obligation,
    in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v:

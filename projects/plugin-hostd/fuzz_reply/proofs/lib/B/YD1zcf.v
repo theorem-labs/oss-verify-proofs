@@ -68,7 +68,7 @@ Hypothesis R_refl : forall W, R W W.
 Hypothesis R_trans : forall W1 W2 W3, R W1 W2 -> R W2 W3 -> R W1 W3.
 Hypothesis WLE_R : forall W W', @wle tfibsegs W W' -> R W W'.
 Hypothesis FREE : free_site_tfa B R.
-(* KF-COUNT #7: the run count (B/YD1vcf.v NS) and its malloc / free steps (B/YD23cf.v gr_grow's), at the text of
+(* A Theorem Labs lane #7: the run count (B/YD1vcf.v NS) and its malloc / free steps (B/YD23cf.v gr_grow's), at the text of
    B/CfRBridgeRulesB.v nsec_malloc_cf / nsec_free_cf with NS for nsec_cf; the loop carries
    NS S <= NS init_state + ns_pre cap from the buffer's first malloc to the header cut point (hdr_tfa) *)
 Variable NS : astate -> Z.

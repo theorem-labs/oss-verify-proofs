@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: segment K of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86a04 .. the jal to check_round_trip at 0x86a38) from its five steps, each taken at every FP state (check_reply and check_words return at an FP state of their own); the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_Kall.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v (cl_BX_of_FR0: a segment from its local steps). Proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,8 +14,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep
-  CmdObj CmdRo CmdGlob CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep
+  B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdGlob B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import rec_clear_c send_message_c check_reply_c
   check_arity_c check_words_c check_refusal_c check_round_trip_c verbs_receive_c LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_Kcut.
@@ -38,7 +39,7 @@ Hypothesis HCHECK_REPLY : forall fx0 : YK11.FPState, @tcheck_reply_spec fx0 rc S
 Hypothesis HCHECK_ARITY : forall fx0 : YK11.FPState, @tcheck_arity_spec fx0 rc SK PI B MT.
 Hypothesis HCHECK_WORDS : forall fx0 : YK11.FPState, @tcheck_words_spec fx0 rc SK PI B MT.
 Hypothesis HCHECK_REFUSAL : forall fx0 : YK11.FPState, @tcheck_refusal_spec fx0 rc SK PI B MT.
-(* the walk's per-binary facts, with the names of a Theorem Labs lane's RULING-STMT.md section 1; every record fact the steps use
+(* the walk's per-binary facts, with the names of a Theorem Labs lane's working note, not in this delivery, section 1; every record fact the steps use
    is a lemma of lib/B/Prog/CmdRecFacts.v over these, and the harness facts are the cut file's lt_kregs_props /
    lt_msg_props, proved from harness_props_holds_a *)
 Hypothesis HB : CmdBSyms B.

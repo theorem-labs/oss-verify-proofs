@@ -1933,7 +1933,7 @@ Lemma lf_arm_sendmax_x_check : forall cx Hp t W c, BASEx cx Hp -> IA 8 cx Hp t W
 Proof. exact lf_arm_sendmax_x. Qed.
 Lemma lf_arm_default_x_check : forall cx Hp t W c, BASEx cx Hp -> IA 9 cx Hp t W c -> SRr segs W c (IK cx Hp t).
 Proof. exact lf_arm_default_x. Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the four small arms at a world relation R: every text of Section smx that
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the four small arms at a world relation R: every text of Section smx that
    names the journal, a cut_x carrier or the step relation, with ajournal_gx_x -> ajournal_gx_xR .. R, INV_*_x /
    lcut_x / LF_x / lf_jour_x -> their B cut_x Section wR twins, SRr segs -> SRrG segs R, the runs and the branch ->
    their SRrG forms (W_journal_x.v paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR), and the default arm's

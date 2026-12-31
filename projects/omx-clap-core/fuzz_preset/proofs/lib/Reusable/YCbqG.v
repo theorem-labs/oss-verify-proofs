@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the per-function frame of proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (:210-216, :335-342, :349-371, :384-393, :419-458, :480-671, :724-791, :1809-1825) and lib/YC20.v:90-96, with three changes: the allocator invariant is a parameter ARx, and the YG0d.v:423-495 / YG0p.v:20-27 laws the lemmas use are the record AR_laws_x over it (AR_laws_x_of_AR below instantiates it at cgif's AR); Hp (the ghost poisoned-head set of YGcfNames.v:178-183) threaded as YGcfNames.v:319-329 orders it, with cgif's relative event count k kept as YGcfNames.v:311-315 decides; the image clause exempts the program's own written statics PST (port-fm's FM_PSTAT form). No address literal. *)
+(* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the per-function frame of proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (:210-216, :335-342, :349-371, :384-393, :419-458, :480-671, :724-791, :1809-1825) and lib/YC20.v:90-96, with three changes: the allocator invariant is a parameter ARx, and the YG0d.v:423-495 / YG0p.v:20-27 laws the lemmas use are the record AR_laws_x over it (AR_laws_x_of_AR below instantiates it at cgif's AR); Hp (the ghost poisoned-head set of YGcfNames.v:178-183) threaded as YGcfNames.v:319-329 orders it, with cgif's relative event count k kept as YGcfNames.v:311-315 decides; the image clause exempts the program's own written statics PST (a Theorem Labs lane's FM_PSTAT form). No address literal. *)
 (* Modified by Theorem Labs, 2026-10: the journal carries the run's wild-trace count (ajournal_xw, last conjunct;
    ajournal_x is its form at an empty budget, so every statement that names ajournal_x keeps its text but ajournal_x_after_write, which gains `st_depot S' = st_depot Sc` (:1091)) and is read
    through the named projections ajx_*; AR_laws_x gains fields 19-24 (frames' class range, band presence, the
@@ -60,7 +60,7 @@ Definition fregs_kept_x (f f' : YK11.FPState) : Prop :=
 forall r, r = 8 \/ r = 9 \/ 18 <= r <= 27 ->
 LinuxProcessSemantics.Riscv.Sem.reg_get (@YK11.fp_regs f') (Z_to_bv 5 r) =
 LinuxProcessSemantics.Riscv.Sem.reg_get (@YK11.fp_regs f) (Z_to_bv 5 r).
-(* THE WILD-TRACE COUNT of the journal (the internal file TRACE-CARRIER.md section 7 items 12-13; the count is a journal conjunct,
+(* THE WILD-TRACE COUNT of the journal (the internal working note, not in this delivery, section 7 items 12-13; the count is a journal conjunct,
    ruled (a), a Theorem Labs lane 12:58Z): list facts over YG01.v's wild_part, the stored traces that are not fixed ones. *)
 Lemma wild_part_In : forall U t d, In t (wild_part U d) <-> In t d /\ mem_trace t (u_fix U) = false.
 Proof.
@@ -222,7 +222,7 @@ ARx ly S Hp W mem md -> In (b, n) (ablocks B ly S) -> In b Hp ->
 block_shadow (aview segs (w_H W) mem) SHADOW_OFF (b + hl0) (req_size n - hl0) /\
 (hl0 < req_size n -> shadow_hull_vis (aview segs (w_H W) mem) (b + hl0) (req_size n - hl0)).
 (* FIELD 15: a block's TAIL GRANULE is present - the bytes from its end to the end of that 8-byte granule, which a
-   granule-wise string scan reads after a NUL near the end (h-hpreset-7's text, verbatim but over ARx). Separate
+   granule-wise string scan reads after a NUL near the end (a Theorem Labs lane's text, verbatim but over ARx). Separate
    from field 14. *)
 Definition ARx_blocks_tail_law : Prop :=
 forall ly S Hp W mem md p n a,
@@ -363,7 +363,7 @@ astk_ok STK ly (spZ regs) /\
 (forall a, spZ regs - STK <= a < spZ regs -> apresent (w_H W) mem a) /\
 achain ly (aview segs (w_H W) mem) (spZ regs) (s0Z regs) ch /\
 qtight S.
-(* THE JOURNAL from the function's entry state to the current one, with the run's WILD-TRACE BUDGET WS (the internal file TRACE-CARRIER.md
+(* THE JOURNAL from the function's entry state to the current one, with the run's WILD-TRACE BUDGET WS (the internal working note, not in this delivery
    section 7 item 13): the last conjunct says the wild traces stored now are those stored at entry plus at most WS,
    the wild traces the segment's own allocator calls may store (YG01.v wild_part; a fixed trace is never wild).
    ajournal_x is the journal at the empty budget, the form of every function with no wild site: Coq has no default

@@ -8,7 +8,8 @@
    cmd_palib, SIGP is cmd_sig_prog_PB, IMG is cmd_img_facts_tfib. What remains is the statement's own hypothesis
    (sup_reply_code's contract at every FP state) and HB. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CheckRefusalClosed.v, with its module paths and module names changed; 13 of its 39 lines of code are new or changed and 16 lines of the source are left out. *)
-(* The closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for number's ASan+UBSan walk (lib/B/Prog/numberA.v with
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* The closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for number's ASan+UBSan walk (lib/B/Prog/numberA.v with
    numberE / numberK / numberR / numberB, number_walk), the B twin of lib/A/Prog/NumberClosed.v (a Theorem Labs lane's A
    re-fit of number): the per-binary record hypotheses the walk names besides HB are discharged at the pinned image
    (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink head YE2k.tfib_sink_head): TL
@@ -27,7 +28,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtNumber.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdImg CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdRecBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require number_c numberA.
@@ -43,7 +44,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIGMA := (@pa_sigma _ cmd_listing PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Theorem tnumber_closed
   (SM0 : forall fx0 : YK11.FPState, @astack_malloc_realizes fx0 rc SEGS B 0)

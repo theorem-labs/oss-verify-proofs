@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormG.v (a working branch, c5 + memnorm; file sha256 b8514cd1dd81) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the input-owned, top-anchored launch stack; the vDSO pair and its reserved region; the reserved-region ledger; the node obligation sys_rob and the new system calls). *)
 (* Theorem Labs, 2026-10: memnorm across the runs of the frozen Allocate / Deallocate chain, the shared base of the
-   memnorm twins (task MEMNORM, c-asan; integrator ReallocPrimary).  Image-free.
+   memnorm twins (task MEMNORM, a Theorem Labs lane; a Theorem Labs lane).  Image-free.
    rule 24: no function proved (kind: generic run invariant + engine lemmas).
 
    WHY NOT ONE GENERIC LEMMA: `memnorm (mem c) -> amreal t W c Q -> amreal t W c (Q /\ memnorm)` is false.  Its IRet
@@ -119,7 +119,7 @@ intros segs. split.
 Qed.
 
 (* the laws survive an implication from a fixed memory: the keep `P mem0 -> P m` is itself an invariant
-   (h-rw-pre-5's WalkS4, ruled into this file by h-hpreset-7 11:20Z) *)
+   (a Theorem Labs lane's WalkS4, ruled into this file by a Theorem Labs lane 11:20Z) *)
 Lemma srr_inv_laws_imp : forall (segs : list Segment) (P : (word -> option byte) -> Prop) (mem0 : word -> option byte),
   srr_inv_laws segs P -> srr_inv_laws segs (fun m => P mem0 -> P m).
 Proof.
@@ -129,7 +129,7 @@ intros segs P mem0 [L1 L2 L3]. split.
 - intros H full m' Hf Hm H0. exact (L3 H full m' (Hf H0) (Hm H0)).
 Qed.
 
-(* the CALL variant (h-hpreset-7 12:22Z, h-rw-pre-5's WalkS7a): a callee whose m-form post gives only the memnorm keep
+(* the CALL variant (a Theorem Labs lane 12:22Z, a Theorem Labs lane's WalkS7a): a callee whose m-form post gives only the memnorm keep
    `memnorm m -> memnorm m'` carries P across the call when P is closed under that keep. A sibling definition, not a field
    of srr_inv_laws (it is true only at memnorm-derived P, e.g. the keep form below). *)
 Definition srr_inv_call (segs : list Segment) (P : (word -> option byte) -> Prop) : Prop :=
@@ -139,7 +139,7 @@ Lemma srr_inv_call_imp : forall (segs : list Segment) (mem0 : word -> option byt
   srr_inv_call segs (fun m => YAkMemnorm.memnorm segs mem0 -> YAkMemnorm.memnorm segs m).
 Proof. intros segs mem0 m m' Hk HP H0. exact (Hk (HP H0)). Qed.
 
-(* the ENTRY variant (h-hpreset-7 12:23Z, h-rw-pre-5's WalkIval2): P hands memnorm to a callee that demands it at entry.
+(* the ENTRY variant (a Theorem Labs lane 12:23Z, a Theorem Labs lane's WalkIval2): P hands memnorm to a callee that demands it at entry.
    Spelled over YAkMemnorm.memnorm (this file is override-free); YAjMemnorm.memnorm has the same body (mem_inv /\ task_mem),
    so a YAj-form consumer converts with `exact`. *)
 Definition srr_inv_mn (segs : list Segment) (P : (word -> option byte) -> Prop) : Prop :=

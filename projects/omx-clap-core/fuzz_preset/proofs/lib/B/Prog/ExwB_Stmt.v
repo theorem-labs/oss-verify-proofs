@@ -7,7 +7,7 @@
    (unconditionally) and made the post an m-form; ExwB.v ex_word_holds_B proves that text. This bounded copy stays
    while ex_value's EHW cites it (ExvB_Disp.v:40-41).
    WHY: as written the text admits values of v the code cannot meet (the internal file specX-obstacle.md, BExWord 2026-10-29,
-   accepted by K0's owner h-hpreset-7 09:16Z): v = 2 ^ 64 (the register a3 = w64 v = 0, so `beqz s2` at B 0x8497c takes
+   accepted by K0's owner Theorem Labs lane 09:16Z): v = 2 ^ 64 (the register a3 = w64 v = 0, so `beqz s2` at B 0x8497c takes
    the NULL branch while the text, v <> 0, asks in->differs = 1), and v >= sp with v's shadow byte inside ex_word's own
    frame (the prologue's `sd ra,72(sp)` at B 0x848d8 overwrites it before the check at B 0x84990).
    THE PREMISE (ex_word_vrange): v <> 0 -> 0 <= v /\ v + 4 <= 2 ^ 47. It kills both: w64 v = 0 only at v = 0, and the

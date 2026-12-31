@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the check_words step of segment K of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86a1c addi a0,sp,120 and 0x86a20 jal check_words, to the return point 0x86a24): lt_seg_K2, from the cut after check_arity (LT_K2_stmt) through the call to the cut after check_words (LT_K3_stmt, taken at every FP state: LTA_K3); the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_Kwords.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v cl_FC_okX (a symbolic run to the call, then the next statement) and A/ACh2.v:122-290 (a program call through cl_callS and back). check_words returns at an FP state of its own (apost_baseF), so the call goes through PaFx.v's cl_callSF, the next cut is applied at that FP state (rounding mode 0 by fxrel_frm0) and its post lifted back by srr_apost_baseF_lift; the frame chain at s0 = -1 is achain's empty case; the cut's facts are carried by _Karity_s1.v's lt_kcut_keep and lt_call_kept. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,10 +21,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot PaSB PaCallPg PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo
-  CmdRecFacts sup_reply_code_c HarnessPropsA.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot A.Prog.PaSB B.Prog.PaCallPg B.Prog.PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo
+  B.Prog.CmdRecFacts B.Prog.sup_reply_code_c A.Prog.HarnessPropsA.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import joined_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 rec_clear_c send_message_c check_reply_c check_arity_c check_words_c check_refusal_c check_round_trip_c
@@ -53,7 +54,7 @@ Variable MT : ameter_ops.
 #[local] Notation RHI := CMD_RHI.
 (* the callee's statement, with the name LLVMFuzzerTestOneInput_c.v:204 gives it (at every FP state) *)
 Hypothesis HCHECK_WORDS : forall fx0 : YK11.FPState, @tcheck_words_spec fx0 rc SK PI B MT.
-(* the walk hypotheses, with the names of a Theorem Labs lane's RULING-STMT.md section 1 *)
+(* the walk hypotheses, with the names of a Theorem Labs lane's working note, not in this delivery, section 1 *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis SIGP : cmd_sig_prog.

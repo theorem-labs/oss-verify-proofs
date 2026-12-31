@@ -19,7 +19,7 @@
    The non-pc-relative words are those of image A' (lib/A/Listing_prog.v slots 4592-4620). The walks read these words
    from the image (build_table over the segments), so a different body fails them. None makes an instrumented access
    or a call: the readers load a static, the writers store into a static, which is PST (PRH_Base.v prh_pst).
-   Donors (copied and adapted, not Required): h-w6rep-2's A' relocation,
+   Donors (copied and adapted, not Required): a Theorem Labs lane's A' relocation,
    lib/A/Prog/PwAllocSurf.v 428e59506566 (section 4's runs and image checkers, at image B here), and
    its old-pin lib/A/Prog/PwRanOut.v 77105584e9ac / PwRanOutReset.v 5ff92c55a30c (the lbu read, the sb's chunk). The
    released plain / UBSan walks of the same C functions (lib/Prog/fuzz_alloc_*.v, lib/U/Prog) are the rule-24 donors:
@@ -397,7 +397,7 @@ Context {SK : YI16.sink_head}.
 Variable B : asyms.
 (* the allocator relation (S1KitAlloc's YGcallcf.v ARλ': ARcf and the placed error-buffer extents) *)
 #[local] Abbreviation ARcfx := (fun ly S Hp W mem md => ARcf (cp := CP) SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
-(* the allocator's laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
+(* the allocator's laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
 Let LAWS_cf : AR_laws_cf (cp := CP) SEGS B := AR_laws_ok_cf (cp := CP) SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx (@cf_head CP) := AR_laws_x_xs (cp := CP) SEGS B LAWS_cf.
 (* STAND-IN for the unit's static-placement binding of B (PST off as_owned_static B and off errno) (a Theorem Labs lane): swap by

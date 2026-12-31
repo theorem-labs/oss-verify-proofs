@@ -21,6 +21,8 @@
    (cv_trace0 .. cv_stk_present, cv_aj_md, cv_not_old, cv_frame_kept, cv_kept_pres and its prologue journal step),
    renamed cc_* and set on reac-repacer/fuzz_wire's check_copy (image A); the walk itself is new. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_copy_cgW_walk: the walk of check_copy (fuzz_wire.asan 0x80c38 = wire_sigma WS_check_copy) from the callee
    contracts its statement names, i.e. lib/A/Prog/check_copy_cg.v wire_check_copy_cg, in the form of
    reac-repacer/fuzz_uci's image-A walk of check_value (lib/A/Prog/check_value_cgW.v): the straight-line segments
@@ -72,7 +74,7 @@ LeafCgKit LeafCgFacts LeafCgGlue WirePImg WireCcLeafb check_copy_cg rp_copy_unta
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_copy_untag_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgKit.
 Module WCL := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.WireCcLeafb.
 Module AC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.AsanCells.

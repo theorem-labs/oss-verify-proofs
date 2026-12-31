@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -50,7 +52,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load_base | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.V_CrcLib.solve_load_sym ].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -65,8 +67,8 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require StepFast.
@@ -247,7 +249,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zk.AllocSpec OSSVerify.Proo
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -285,7 +287,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stor0fe.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Stor0fe.sb_mem_after_store.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dietvxh.
@@ -366,7 +368,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     assert (PE : penv_ok E).
     { unfold penv_ok; cbn [pe_H pe_flags pe_lo pe_VEP pe_S pe_wa pe_DATA pe_ra pe_inp pe_N pe_LB0 pe_NL0 E].
       split; [exact HG|]. split; [exact FL|]. split; [unfold pe_N; cbn [pe_inp E]; unfold NMAX; lia|].
-      split; [exact CEIL|]. split; [lia|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. }
+      split; [exact CEIL|]. split; [lia|]. OSSVerify.Common.Lib.AndN.rsplit; auto. }
     assert (PSP : pe_sp E = h_sp H - 208) by reflexivity.
     assert (EE : pe_e E = DATA + Z.of_nat (length inp)) by reflexivity.
     (* [comment removed for export] *)
@@ -408,7 +410,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       | reflexivity | reflexivity | reflexivity | left; reflexivity
       | split; [exact LVEP|]; split; [subst v0; unfold vep_cells; cbn [fupd vf_beq vf_index N.eqb Pos.eqb vep_init_map al_segs LayoutPU]; exact VEPC
                              | split; [exact TAG| exact PADS]]
-      | subst v0; unfold vep_base; cbn [fupd vf_beq vf_index N.eqb Pos.eqb vep_init_map]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity
+      | subst v0; unfold vep_base; cbn [fupd vf_beq vf_index N.eqb Pos.eqb vep_init_map]; OSSVerify.Common.Lib.AndN.rsplit; reflexivity
       | eapply (henv_ok_munch LayoutPU); [exact HENV| exact MU0| exact WM0|];
         intros a Ha; pose proof HENV as ((Ebss & _) & _); rewrite Ebss in Ha; cbn [vi_bss VIU] in Ha;
         unfold h_hd, h_wrk, h_req, h_vsc in Ha; cbn [outside]; olia Ha VEPhi VEPimg G2 CV
@@ -539,7 +541,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       - split; [exact LVEP1|]. split; [| split; [exact TAG| exact PADS]].
         unfold vep_cells; cbn [fupd vf_beq vf_index N.eqb Pos.eqb al_segs LayoutPU]. vk_norm VK. cbn [fupd vf_beq vf_index N.eqb Pos.eqb vep_init_map].
         rewrite ?LM1, ?OP1. exact VEPC1.
-      - unfold vep_base; cbn [fupd vf_beq vf_index N.eqb Pos.eqb]. vk_norm VK. cbn [fupd vf_beq vf_index N.eqb Pos.eqb vep_init_map]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      - unfold vep_base; cbn [fupd vf_beq vf_index N.eqb Pos.eqb]. vk_norm VK. cbn [fupd vf_beq vf_index N.eqb Pos.eqb vep_init_map]. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
       - reflexivity.
       - reflexivity.
       - reflexivity.
@@ -547,7 +549,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       - unfold vep_cnt; cbn [fupd vf_beq vf_index N.eqb Pos.eqb]. olia CNT1'.
       - lia.
       - unfold pe_e, pe_N; cbn [pe_DATA pe_inp E]. olia DLEN.
-      - rewrite LM1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; left; reflexivity.
+      - rewrite LM1. OSSVerify.Common.Lib.AndN.rsplit; left; reflexivity.
       - lia.
       - split; [intros _; reflexivity| intros X; discriminate X].
       - left; split; reflexivity.

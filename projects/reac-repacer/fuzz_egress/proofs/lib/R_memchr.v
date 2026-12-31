@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -38,8 +40,8 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require StepFast.
@@ -62,13 +64,13 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Step.mem_after_stor
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -177,8 +179,8 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require StepFast.
@@ -202,12 +204,12 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Step.mem_after_stor
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -394,7 +396,7 @@ Section Proofs.
     - left. destruct (find_byte_Some _ _ _ FB) as (Hl & (b & Hn & Hb) & Hmin).
       rewrite firstn_length in Hl.
       rewrite nth_error_firstn in Hn. replace (Nat.ltb j (Z.to_nat n)) with true in Hn by (symmetry; apply Nat.ltb_lt; lia).
-      exists j, b. OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib.AndN.rsplit; try assumption; try lia.
+      exists j, b. OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
       intros j' b' Hj' Hn'. eapply Hmin; [exact Hj'|]. rewrite nth_error_firstn.
       replace (Nat.ltb j' (Z.to_nat n)) with true by (symmetry; apply Nat.ltb_lt; lia). exact Hn'.
     - right. split; [|exact H]. intros j b Hj Hn. eapply (find_byte_None _ _ FB j). rewrite nth_error_firstn.

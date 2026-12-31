@@ -13,7 +13,7 @@ Trees (git refs in the hub HUB):
   core (this core's branch, run of record r14): lib/B/**.v and lib/Reusable/**.v
   address (the image-B address-table branch, the run merged): lib/B/Prog/**.v (DgnTransportBAddr.v and kit)
           and lib/B/**.v, lib/Reusable/**.v again, to show the merge changed no cell
-  donor (ossv/recipes): proofs/libreac/fuzz_decode/lib/{B,Reusable}/ (the released donor lib)
+  donor (<branch>): proofs/libreac/fuzz_decode/lib/{B,Reusable}/ (the released donor lib)
 
 ENUMERATED: every parameterless cell of type Z whose name ends in _hi / _lo (any case), outside comments:
   `Definition|Notation|Let N [: Z] := V.` and record fields `N := V;` / `N := V |}`.

@@ -28,7 +28,7 @@
    a working branch): Section c proves pb_gm_scan_x (gm_scan_at's statement over ARx); Section r re-derives
    pb_gm_scan, statement unchanged, at ARx := W_journal_x.ARi0 with B's old list (LX0 in place of LAWS, and
    GMFOUND : gm_found_at B MT MMAX G (BASE + A_gm_found), lib/B/W_gm_cut.v:136, frozen). *)
-(* Modified by Theorem Labs, 2026-10: the meter and room texts at the KF-COUNT kit's gm_cost H ln (statements only) *)
+(* Modified by Theorem Labs, 2026-10: the meter and room texts at the Theorem Labs lane kit's gm_cost H ln (statements only) *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -504,7 +504,7 @@ psrr_branch_tok RUN BR HS SHOK gs_Bspan.
   + rewrite (HK 11%bv ltac:(gs_in)). exact C11.
   + rewrite (HK 12%bv ltac:(gs_in)). exact C12.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the scan loop at a world relation R, R a Section variable with its laws R_refl /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the scan loop at a world relation R, R a Section variable with its laws R_refl /
    R_trans / WLE_R; the image-B twin of lib/A/W_gm_scan.v's Section wR.  Against the strict texts: ajournal_gx_x SEGS B
    PST ARx -> ajournal_gx_xR SEGS B PST ARx R, SRr SEGS -> SRrG SEGS R, gm_post_x B PST ARx -> gm_post_xR B PST ARx R;
    GMFOUND_XR is GMFOUND_X under these substitutions, the text of W_gm_found.v pb_gm_found_xR, so a composer discharges

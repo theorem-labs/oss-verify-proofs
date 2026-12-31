@@ -17,8 +17,8 @@
    THE GRAPH: start -> frame (L0a, exists fk) -> s1 | exit (L0b) -> cno (L1) -> pno | exit (L2) -> caw | free (L3)
    -> free | crs0 | acc (L4, exists t D); crs0 -> exit (L4j); acc -> rm (L5a) -> crt (L5b) -> free | crs1 (L5c);
    crs1 -> free (L5d); free -> exit (L6f); exit -> ret (L6x). Every cut after L0a is at the same fk.
-   rule 24: proves function LLVMFuzzerTestOneInput (reuse search: main / ossv/recipes / ossv/candidates /
-   release/pau-projects-recipes + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker
+   rule 24: proves function LLVMFuzzerTestOneInput (reuse search: main / working branches
+   + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, checker
    CONFIRM; NEW walk on the #102 pins), segment L7 (the composition). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

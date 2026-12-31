@@ -1,15 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: SFModel Required here, which it loaded through MallocBlocks, MallocRep and
+   MallocTree before; lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its
+   Requires); Proof using lines that clear unused section variables on 17 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Geom MI_Ext MI_WFree2 MI_WNtf2 MI_TF2 MI_WSlot MI_WMalloc MI_Sim MI_Contracts.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree Malloc MallocCtrl KInv
+  MI_Tree MI_Inv MI_Kit MallocngInvariant_MGeom MallocngInvariant_ListsAndTreesAndMExt MI_WFree2 MI_WNtf2
+  MallocngStepsAndInvariant_AllocMeta.
+Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MallocngInvariant_MGeom.MI_Geom
+  MallocngInvariant_ListsAndTreesAndMExt.MI_Ext MI_WFree2 MI_WNtf2 MallocngStepsAndInvariant_AllocMeta.MI_TF2
+  MallocngStepsAndInvariant_AllocMeta.MI_WSlot MallocngStepsAndInvariant_AllocMeta.MI_WMalloc
+  MallocngStepsAndInvariant_AllocMeta.MI_Sim MallocngStepsAndInvariant_AllocMeta.MI_Contracts.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require SFModel.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocRep MallocTree MallocBlocks.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition corr1 (st : mstate) (b : block) (k : blk) : Prop :=
   blk_slot b = bslot k /\ blk_size b = bsize k /\ blk_addr b = conc st (bslot k) + UNIT * boff k.
@@ -18,7 +37,7 @@ Definition CORR (st : mstate) (LB : list block) (BL : list blk) : Prop := Forall
 
 Lemma blk_region X st L BL LS k : INVL X st L BL LS -> In k BL ->
   exists r, s_regions st !! fst (bslot k) = Some r /\ r_kind r = RKGroup.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros INV Hk. pose proof INV as (IR & IA & IM & IL & IG & IS & ISH).
   destruct (is_blocks _ _ _ IS k Hk) as (m & i & Hs & _).
   destruct (is_valid _ _ _ IS _ _ _ Hs) as ([b Hb] & _ & Es).
@@ -27,42 +46,44 @@ Proof.
 Qed.
 
 Lemma conc_aadd st p d : (exists r, s_regions st !! fst p = Some r) -> conc st (aadd p d) = conc st p + d.
-Proof. intros [r Hr]. unfold conc, get_region, aadd. cbn. rewrite Hr. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros [r Hr]. unfold conc, get_region, aadd. cbn. rewrite Hr. lia. Qed.
 
 Lemma conc_same st st' p : (exists r, s_regions st !! fst p = Some r /\ s_regions st' !! fst p = Some r) -> conc st' p = conc st p.
-Proof. intros (r & H1 & H2). unfold conc, get_region. rewrite H1, H2. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros (r & H1 & H2). unfold conc, get_region. rewrite H1, H2. reflexivity.
+  Qed.
 
 Lemma event_post_resv L e z : ld_resv (event_post L e z) = ld_resv L.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   destruct e as [rq|a len prot flags|a len|a len prot|p c h|w]; cbn; try reflexivity.
   - destruct (rq =? 0); [reflexivity|]. destruct (z =? rq); [| reflexivity]. destruct (ld_brk L); try reflexivity; destruct (ld_brkreg L) as [[b l]|]; reflexivity.
   - destruct (Z.land flags MAP_FIXED =? 0); [| reflexivity]. destruct (is_err z); [reflexivity|]. destruct (prot =? PROT_NONE); reflexivity.
   - destruct ((z =? 0) || (z =? TWO64 - ENOSYS)); reflexivity.
 Qed.
 Lemma cpath_resv {R} L (t : M R) L' r : cpath L t L' r -> ld_resv L' = ld_resv L.
-Proof. induction 1; [reflexivity|]. rewrite IHcpath. apply event_post_resv. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction 1; [reflexivity|]. rewrite IHcpath. apply event_post_resv. Qed.
 
 Definition ld_statics (L : mled) : list (Z * Z) * Z := (ld_resv L, ld_atop L).
 Lemma event_post_atop L e z : ld_atop (event_post L e z) = ld_atop L.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   destruct e as [rq|a len prot flags|a len|a len prot|p c h|w]; cbn; try reflexivity.
   - destruct (rq =? 0); [reflexivity|]. destruct (z =? rq); [| reflexivity]. destruct (ld_brk L); try reflexivity; destruct (ld_brkreg L) as [[b l]|]; reflexivity.
   - destruct (Z.land flags MAP_FIXED =? 0); [| reflexivity]. destruct (is_err z); [reflexivity|]. destruct (prot =? PROT_NONE); reflexivity.
   - destruct ((z =? 0) || (z =? TWO64 - ENOSYS)); reflexivity.
 Qed.
 Lemma cpath_atop {R} L (t : M R) L' r : cpath L t L' r -> ld_atop L' = ld_atop L.
-Proof. induction 1; [reflexivity|]. rewrite IHcpath. apply event_post_atop. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction 1; [reflexivity|]. rewrite IHcpath. apply event_post_atop. Qed.
 Lemma cpath_statics {R} L (t : M R) L' r : cpath L t L' r -> ld_statics L' = ld_statics L.
-Proof. intros H. unfold ld_statics. rewrite (cpath_resv _ _ _ _ H), (cpath_atop _ _ _ _ H). reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold ld_statics. rewrite (cpath_resv _ _ _ _ H), (cpath_atop _ _ _
+  _ H). reflexivity. Qed.
 Lemma INVL_statics X st L BL LS resv : INVL X st L BL LS -> ld_statics L = (resv, ATOP) ->
   s_reserved st = resv /\ s_atop st = ATOP /\ ld_resv L = resv.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros INV E. destruct (ir_resv _ _ _ (proj1 INV)) as (R1 & R2 & _). unfold ld_statics in E. injection E as E1 E2.
   rewrite <- R1, <- R2. auto.
 Qed.
 
 Lemma Forall2_In_l {A B} (P : A -> B -> Prop) l1 l2 a : Forall2 P l1 l2 -> In a l1 -> exists b, In b l2 /\ P a b.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction 1 as [|x y l1' l2' Hxy H IH]; intros Hin; [destruct Hin|].
   destruct Hin as [<-|Hin]; [exists y; split; [left; reflexivity| exact Hxy]|].
   destruct (IH Hin) as (b & Hb & Pb). exists b. split; [right; exact Hb| exact Pb].
@@ -70,7 +91,7 @@ Qed.
 
 Lemma Forall2_impl_in {A B} (P Q : A -> B -> Prop) l1 l2 :
   Forall2 P l1 l2 -> (forall a b, In a l1 -> In b l2 -> P a b -> Q a b) -> Forall2 Q l1 l2.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction 1 as [|x y l1' l2' Hxy H IH]; intros HPQ; constructor.
   - apply HPQ; [left; reflexivity| left; reflexivity| exact Hxy].
   - apply IH. intros a b Ha Hb. apply HPQ; right; assumption.
@@ -78,24 +99,25 @@ Qed.
 
 Lemma Forall2_filter {A B} (P : A -> B -> Prop) (p : A -> bool) (q : B -> bool) l1 l2 :
   Forall2 P l1 l2 -> (forall a b, P a b -> p a = q b) -> Forall2 P (filter p l1) (filter q l2).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction 1 as [|x y l1' l2' Hxy H IH]; intros E; cbn; [constructor|].
   rewrite (E _ _ Hxy). destruct (q y); [constructor; [exact Hxy| apply IH; exact E]| apply IH; exact E].
 Qed.
 
 Lemma Forall2_map_eq {A B C} (P : A -> B -> Prop) (f : A -> C) (g : B -> C) l1 l2 :
   Forall2 P l1 l2 -> (forall a b, P a b -> f a = g b) -> map f l1 = map g l2.
-Proof. induction 1; intros E; cbn; [reflexivity|]. rewrite (E _ _ H). f_equal. apply IHForall2. exact E. Qed.
+Proof using . ltac2:(PinC.pin_clear []). induction 1; intros E; cbn; [reflexivity|]. rewrite (E _ _ H). f_equal. apply
+  IHForall2. exact E. Qed.
 
 Lemma filter_id {A} (p : A -> bool) l : (forall x, In x l -> p x = true) -> filter p l = l.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction l as [|x l IH]; intros H; cbn; [reflexivity|].
   rewrite (H x ltac:(left; reflexivity)). f_equal. apply IH. intros y Hy. apply H. right. exact Hy.
 Qed.
 
 Lemma bl_remove_filter c BL : NoDup (map bslot BL) ->
   bl_remove c BL = filter (fun k => negb (aptr_eqb (bslot k) c)) BL.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction BL as [|k BL IH]; intros ND; cbn; [reflexivity|].
   cbn in ND. apply NoDup_cons in ND as [NI ND].
   destruct (aptr_eqb_spec (bslot k) c) as [E|NE]; cbn.
@@ -107,7 +129,7 @@ Qed.
 
 Theorem areach_inv resv st LB : AREACH_from resv st LB ->
   exists L LS BL, INVL x0 st L BL LS /\ ld_live L = map bslot BL /\ ld_statics L = (resv, ATOP) /\ s_secret st = 0 /\ CORR st LB BL.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   induction 1 as [|st LB n o o' ans st' pf cst c AR IH Hn FF FC|st LB n o o' ans st' AR IH Hn FF|st LB b pf o o' ans st' AR IH Hb Hfst Hconc FF].
   - exists (led_init resv ATOP), (fun _ => []), []. split; [apply INVL_init; [lia| pose proof atop_range; unfold atop_hi; lia]|]. repeat split; try reflexivity. constructor.
   - destruct IH as (L & LS & BL & INV & LIVE & RESV & SEC & CR).
@@ -162,7 +184,7 @@ Qed.
 Lemma areach_hdr_ok_proof : forall {resv} st LB (blk : block) (off : Z),
   AREACH_from resv st LB -> In blk LB -> 0 <= off -> blk_addr blk = conc st (blk_slot blk) + UNIT * off ->
   hdr_ok pans_mem pupd_mem st (aadd (blk_slot blk) (UNIT * off)) (blk_slot blk).
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc]).
   intros resv st LB blk off AR Hb Ho Ha.
   destruct (areach_inv resv st LB AR) as (L & LS & BL & INV & _ & _ & _ & CR).
   destruct (Forall2_In_l _ _ _ _ CR Hb) as (k & Hk & (C1 & C2 & C3)).

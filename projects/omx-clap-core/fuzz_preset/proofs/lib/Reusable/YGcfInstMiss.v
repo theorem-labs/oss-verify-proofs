@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstMiss.v (a working branch, file sha256 3a8141a009c3), the generic cf instance layer, field round 3 part 3c; module paths changed only: 79 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The cf twin of cgif/cgif_file_fuzzer lib/AGif1m.v (file sha256 a8ba029fc832; donor not released), cgif/cgif_file_fuzzer lib/AGif1mE.v (file sha256 557a16163429; donor not released) and cgif/cgif_file_fuzzer lib/MnRefillcgif.v (file sha256 3300aa9f1a0a; donor not released): the miss
    interface, its errno add-on and the memnorm-kept refill field at the call-site relation YGcfInstBase.ARXq_cf, over
    the refill window YGcfInstRefill.REP_STACK: MnRefillW.AIfaceMw / AIfaceMEw / amm_refill_w_t (AGif0n.AIfaceM /

@@ -9,8 +9,8 @@
     s20_L0 (K856bc -> H 0 | N) and s20_L3 (Z i -> H (i + 1) | N) of the test harness's entry function
    LLVMFuzzerTestOneInput (0x84d34). No call: engine runs and branches only.
 
-   proves function LLVMFuzzerTestOneInput (reuse search: origin/main origin/ossv/recipes
-   origin/ossv/candidates origin/release/pau-projects-recipes / the stream's proof index
+   proves function LLVMFuzzerTestOneInput (reuse search: origin/main
+   working branches / the stream's proof index
    LLVMFuzzerTestOneInput + four-ref git grep; output pasted verbatim in
    the walk's shared brief; checker (fresh, read-only): CONFIRM; none: written new)
 

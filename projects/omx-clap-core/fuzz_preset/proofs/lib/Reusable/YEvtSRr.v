@@ -1,10 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (PresetStr, c-libc-stdio lane): the bridge from a K-kit machine walk (`evt` over a
+(* Theorem Labs, 2026-10-29 (PresetStr, a Theorem Labs lane): the bridge from a K-kit machine walk (`evt` over a
    machine_state) to cgif_file's call-site form (`SRr segs W (cfg_at segs pc regs mem md) POST`). PORTED, not new:
 
-   DONOR: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v (port-fm's
+   DONOR: proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v (a Theorem Labs lane's
    RtScan; blob 7449bf6e). Its three lemmas, ported in that order:
      bz_msteps_tfib   FMbz_bridge.v:32-37   a kit `msteps` is cgif's `msteps` (YK0i.v:284)
      srr_of_evt       FMbz_bridge.v:46-58   a kit `evt` walk from the restricted state gives SRr, through cgif's own
@@ -30,7 +30,7 @@
 
    rule 24 record. Not in the released set (proof-index v5 built 2026-10-28T21:58:24Z, rc=1 read directly; and
    no released unit carries both a kit Exec.v and cgif's YA0n.v). Cold grep 2026-10-28T23:38Z over the 9,176
-   refs/remotes/origin/cold refs (152,121 unique .v blobs of the 14 units carrying both): found the donor above. *)
+   working-branch refs (152,121 unique .v blobs of the 14 units carrying both): found the donor above. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

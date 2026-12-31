@@ -1677,7 +1677,7 @@ psrr_branch_tok RUN BR HS SHOK lf_Bspan.
     eapply (lf_rm_cast RP S _ _ HRM0). rewrite lf_rk. lia. }
   pose proof (IND _ _ _ _ _ _ _ _ _ (le_n _) HINV) as HH. rewrite Hn0' in HH. exact HH.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R.  The journal ajournal_gx_x becomes
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R.  The journal ajournal_gx_x becomes
    ajournal_gx_xR R, SRr SEGS becomes SRrG SEGS R, the post lf_post_x becomes lf_post_xR R (W_contract_srlf_xR.v), and
    the continuation binders run over R.  Both free calls (the loop's, returning to list_free + 0x98; the exit's free /
    free(NULL), returning to list_free + 0xf8) go through the R forms of the free rules (W_journal_x.v Section hc:

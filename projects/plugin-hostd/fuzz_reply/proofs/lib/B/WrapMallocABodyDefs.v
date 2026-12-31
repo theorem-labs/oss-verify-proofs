@@ -9,7 +9,7 @@
      derivable from Allocate's alloc_pre, Reusable/AllocG.v:75): (1) acall_pre_cf_w's stack-bottom premise is
      `ly_bot ly + MALLOC_BODY_FRAME_CF < spZ regs` (2,144, the max over the units of the body's sp drop to Allocate's
      entry; A' 2,144); (2) inner_trace_cf is deleted: the trace is call_trace. Final text: a Theorem Labs lane 09:03Z. The names carry
-     the suffix _L until TkSecLink's layer commit lands; then they are replaced by the layer's and this copy is deleted.
+     the suffix _L until a Theorem Labs lane's layer commit lands; then they are replaced by the layer's and this copy is deleted.
    - bpre_w STK BF: acall_pre_cf (YG0dcf.v:54-245) with ASTACK -> STK and ACALL_PREFIX -> BF, IN THE SAME CONJUNCT ORDER,
      so the walk files' destructs are the wrapper walk's; acall_pre_cf is bpre_w ASTACK ACALL_PREFIX (bpre_w_cf) and the
      body text's acall_pre_cf_w STK is bpre_w STK MALLOC_BODY_FRAME_CF (bpre_w_body), both by reflexivity.

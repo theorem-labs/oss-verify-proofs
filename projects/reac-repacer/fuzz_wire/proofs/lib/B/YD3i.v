@@ -20,21 +20,21 @@
      0x800000). So the NB map comes first and the SB map second, and the S4 gate is stated on the post of the S8 map.
 
    THE ROOM PREMISE (the core's own, cgif form): at the entry of every allocator walk the core holds
-     AR tfibsegs B ly S W mem0 md0 (lib/Reusable/YG0n.v:795-796: ARm, ALedger, abudget_ok, amwf, ahs) and
-     qmeter S (YG0n.v:864), whose mroom S (YG0n.v:862) is  ameter S + VM_HEAD <= ASAN_VM_LMIN  with VM_HEAD = 2^30
-     (YG0n.v:860). mroom_slack (lib/Reusable/YG08.v:189-192) turns this into
+     AR tfibsegs B ly S W mem0 md0 (lib/Reusable/YG0n.v:817-818: ARm, ALedger, abudget_ok, amwf, ahs) and
+     qmeter S (YG0n.v:886), whose mroom S (YG0n.v:884) is  ameter S + VM_HEAD <= ASAN_VM_LMIN  with VM_HEAD = 2^30
+     (YG0n.v:882). mroom_slack (lib/Reusable/YG08.v:189-192) turns this into
        eager_used md + a + (VM_HEAD - 2 * k) <= vm_limit (m_vmmaps md)
      at any later state md of the walk whose eager use and world grew by at most k (the eager-map precedent is
      YFjs.v:482-491 slackS and its use at YFjs.v:571-572). That is the room Put's call has: depot_gates below spends
      it on the two depot maps, 2 * k + 11 * 2^20 <= 2^30 (k = 0 on the primary and free paths, d3i_k_sec on the
      secondary path, where the walk already mapped the secondary block and its shadow before Put).
-     Placement comes from the ledger: al_reserved, al_cover, al_top, al_img (YG0n.v:597, :603-605, :614, :595) give a
+     Placement comes from the ledger: al_reserved, al_cover, al_top, al_img (YG0n.v:617, :624-626, :635, :613) give a
      free NOB-spaced candidate below ASAN_CEIL by YF06.v's obstacle count (sec_grant_exists, YF06.v:157-196), here
      extended by the maps the walk added after the ledger state (X) and by the NB grant itself.
-     These proofs do not use al_perm (YG0n.v:611) nor perm_maps (YG0n.v:518-526). In this unit's kernel
+     These proofs do not use al_perm (YG0n.v:632) nor perm_maps (YG0n.v:523-531). In this unit's kernel
      (depot_has_trace = false, DepotCfg.v:16) both name (ly_NB, kNodesBlockSize) and (ly_SB, kStoreBlockSize) only
      once the blocks are mapped: perm_maps holds the empty extent (4096, 0) until then, and al_perm reads perm_live
-     (YG0n.v:527-531), which omits them (cgif maps the depot before main; knock does not). That ledger shape was a
+     (YG0n.v:532-536), which omits them (cgif maps the depot before main; knock does not). That ledger shape was a
      question for the porter, not a room one, and every lemma here holds with this ledger.
 
    THE PLACEMENT CONCLUSIONS are stated as the body of md_room (lib/A/AD3d.v, as a Theorem Labs lane
@@ -49,7 +49,7 @@
    So s_total (F) <= 32 + 31 * 4096 and F + n + 1 <= 127039 < kStoreFramesPerBlock = 2^20 (YG00.v:41): every Store's
    frames lie in block 0, and Alloc's new-block branch is refuted. Node ids: at most 4096 distinct traces, so the new
    id <= 4097 < 65536 = kDepotIdsPerBlock (YG00.v:40) and idx = id >> 16 = 0. The 32 in the F premise covers both
-   numberings of s_total: cgif's one-trace cell len(ly_tr0) + 1 + depot_frames S (YG0n.v:109, lo_tr0 YG0f.v:443) and
+   numberings of s_total: cgif's one-trace cell len(ly_tr0) + 1 + depot_frames S (YG0n.v:111, lo_tr0 YG0f.v:443) and
    knock's empty-at-main store, depot_frames S.
    The 30 is measured on fuzz_wire.asan-ubsan (each address below is that image's, decoded from its .text; the
    donor fuzz_knock images place these functions elsewhere): kStackTraceMax =
@@ -59,6 +59,7 @@
    before parsing ASAN_OPTIONS; StackStore::Store clamps to 255 (0x6f668-0x6f670). So 30 holds when ASAN_OPTIONS sets
    neither malloc_context_size nor start_deactivated; the core states it as universe_ok (as_universe B). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3i.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0 and names TfibSyms -> WireSyms. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

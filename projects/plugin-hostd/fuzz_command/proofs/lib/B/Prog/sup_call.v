@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the ASan walk of answer (plugin-hostd/fuzz_command, 0x8a4c0, 198 instructions), assembled in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh5.v (pb_cgif_closeX from the segment lemmas): the entry to BODY (answer_e.v), BODY to JOIN and HEAD (answer_br.v), syntax_instantiate's loop from HEAD to JOIN (answer_l.v), and JOIN to the return (answer_t.v); the cut statements and the entry context are lib/A/Prog/answer_s1.v. *)
 (* Modified by Theorem Labs, 2026-10: re-fitted to statement passes 4, 4b and 5: the callee and runtime contracts at every FP state, the rounding-mode premise passed to BODY, the FP-existential post; JOIN is used at every FP state. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/answer.v, with its module paths, module names and addresses changed; 34 of its 69 lines of code are new or changed and 28 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_call's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan, entry 0x8af34,
    125 instructions; 109 on the side-stack path walked), assembled from its four parts (sup_call_s3.v): the frame and
    the side-stack frame up to 0x8b030 (sup_call_a.v sc_stage_a), record and the snprintf wrapper (sup_call_b.v
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo CmdPaLib PaLibF PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c arg_s_c arg_line_c answer_c sup_call_c.

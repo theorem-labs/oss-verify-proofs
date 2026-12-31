@@ -361,7 +361,7 @@ Definition prh_room_live_a8 {cp : CfParams} : PrhRoomLive :=
    realized path: amreal (lib/Reusable/YG0d.v:73-92) follows only grant answers (bit = 1) and spin branches, so every
    result of a realized allocator call ends a GRANTED path, `exists trc, YG00.apath t trc r /\ YG0d.gflag trc = true`
    (YG0d.amreal_SRr04 :190-212; AGif0n.amreal_apath_gflag :403-405), on which the rpost flag is true
-   (prh_rpost_granted below). That is the S1 owner's E-chain (`NULL-REACH-102.md (sha256 c6cb4de56ecb; internal record)` sec. 5): its U1
+   (prh_rpost_granted below). That is the S1 owner's E-chain (`a working note, not in this delivery (sha256 c6cb4de56ecb; internal record)` sec. 5): its U1
    (amalloc_realizes_cf, the realloc law) is the rule each leaf's walk already takes at its allocator call, and its U2
    (run_allocs_follow, PresetCfnA.v) is exactly the hypothesis above, made pointwise. The environment's grant is a
    premise of no text. THE ENGINE HAS NO SRr FORALL-INTRODUCTION (lib/Reusable/YA0n.v:36-201: SRr is a continuation
@@ -389,7 +389,7 @@ Proof.
   rewrite <- H2 at 2. f_equal. rewrite skipn_skipn. f_equal. apply Nat.add_comm.
 Qed.
 
-(* the singleton case, so a text stated with nth_error (the S1 owner's internal file S1-EVENT-FORM.md) and one stated with
+(* the singleton case, so a text stated with nth_error (the S1 owner's internal working note, not in this delivery) and one stated with
    prh_run_at are the same statement *)
 (* the two-way form (the S10 walk's lemma, taken into the kit verbatim: one home). A caller splits its own list
    with this and applies each callee's text at the position the split names. *)
@@ -603,7 +603,7 @@ Definition prh_room_free_a8 {cp : CfParams} : @PrhRoomFree cp prh_room_live_a8 :
    j <= 51; a put that does not grow asked blocks_bytes S + w_cap + cf_head), and the ruling's pretty read-back
    figure 84.6e9 is a SUM OF MAXIMA, not a peak (PRH_FnParse.rd_room's note derives it: 84,557,175,536 from the
    plain bounds at a 3 MiB input), against a MEASURED whole-run peak of 8.30e9 (8,301,643,889: the S1 owner's
-   `LIVE-BYTES-PEAK.md (sha256 7630a5979582; internal record)`) and a PROVED bound of 1e10 (the live-bytes owner's PresetLiveBytes.blocks_bytes_bound_preset_peak
+   `working note, not in this delivery (sha256 7630a5979582; internal record)`) and a PROVED bound of 1e10 (the live-bytes owner's PresetLiveBytes.blocks_bytes_bound_preset_peak
    :1569). Wherever the sum form held it implies this one (each event's live bytes plus request lie under the entry
    bytes plus the callee's maximum), so no caller loses; the run model proves this one at every event.
    THE DISCHARGER (not silently assumed): the live-bytes owner's entry_sum_ok / entry_sum_closed (M1
@@ -1197,7 +1197,7 @@ Qed.
    In_univ_is_fixed), and the coercion is what HID the clause-4 defect of 2026-10-29: the kit's clause 4 read as membership
    in the universe and was membership in the finite FIXED list, FALSE at B' for every data word (the S1 owner's
    B_clause4_In_fails, lib/ZZUnivWild.v).
-   THE UNIVERSE QUESTION IS ANSWERED (the S1 owner's P'' answer, the internal file UNIVERSE-PER-RUN.md; the unit owner and the kit owner
+   THE UNIVERSE QUESTION IS ANSWERED (the S1 owner's P'' answer, the internal working note, not in this delivery; the unit owner and the kit owner
    approved it): as_universe is a function of the IMAGE only, the fixed code traces plus the wild prefixes [pc0; r]
    (YG01.univ_of; YG0f.v as_universe : Univ), not of the run. So the closure takes no run words. DW-SPLIT (the two
    run-word lists) was meaning-neutral and is SUPERSEDED; the run-word lists DW are REMOVED from every text and lemma,
@@ -1205,10 +1205,10 @@ Qed.
    the room count replace the last three). prh_cur_low and prh_cur_entry's sp - 16 arm stay: the count needs them.
    THE ROOM COUNT, NOT PROVED (owned by the S1 owner): the depot stores each DISTINCT wild trace once (YG00.v depot_put),
    against u_wmax = DEPOT_MAX - |u_fix|. The worst case per run is 560 distinct wild traces against 3926 on B' and 496
-   against 3920 on A' (the internal file UNIVERSE-PER-RUN.md section 3 said 3998 on A': clause 5 added 78 fixed traces to A's universe
+   against 3920 on A' (the internal working note, not in this delivery, section 3 said 3998 on A': clause 5 added 78 fixed traces to A's universe
    since). The engine's call premise is `admits (as_universe B)
    (call_trace ..) S` (YG0d.v amalloc_realizes / afree_realizes), and admits of a wild trace needs that room; a fixed
-   trace needs none (YG01.admits_fix). The count is the missing proof (the internal file TRACE-CARRIER.md:255-261).
+   trace needs none (YG01.admits_fix). The count is the missing proof (the internal working note, not in this delivery).
    THE CURSOR WORD PER IMAGE: on A' the cursor frees read the CODE word 0x85e6c, the return site of pj_parse's
    `jal parse_value`, so both A' cursor traces are fixed traces (4a). The DATA words are B' only: parse_items reads
    t0 + len, parse_string reads pj_parse's never-written slot sp - 48 = q - 8.
@@ -1336,7 +1336,7 @@ Qed.
    here, comment-only).
    WHY. A free, or a realloc of a live block, re-hides shadow. So a run that crosses one ends at the world relation
    YA0nH.wle' segs YGcfRehidePost.RZ_cf (the hidden set grows only inside the fixed zone RZ_cf), not at wle
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 1). Every post family below has ONE form over a world relation R, named with the
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 1). Every post family below has ONE form over a world relation R, named with the
    suffix R, on the S1 owner's published pattern (22:19Z) over the engine's R forms:
    YCbqG.v apost_base_xR / apost_base_xFR / ajournal_xR, YCbqGwild.v apost_base_xbR / apost_base_xbFR / fpostW_xbR /
    fpostWF_xbR.
@@ -1521,7 +1521,7 @@ Lemma fpostWFm_R_wle : forall STK d FP regs ly S Hp W mem md Q,
 Proof. reflexivity. Qed.
 
 (* ---- THE BUDGETED TWINS: the posts of a text whose subtree can STORE A WILD TRACE (the trace carrier P'', the unit
-   owner's ruling 22:03Z item 5; design the S1 owner's internal file WILD-COUNT.md, engine lib/Reusable/YCbqGwild.v taken by path).
+   owner's ruling 22:03Z item 5; design the S1 owner's internal working note, not in this delivery, engine lib/Reusable/YCbqGwild.v taken by path).
    
    WHY THEY ARE NEEDED. The posts above all state the journal at the EMPTY budget (YCbqG.v ajournal_x = ajournal_xw
    at []), whose last conjunct is `incl (wild_part U (st_depot S')) (wild_part U (st_depot S))`: NO NEW WILD TRACE.
@@ -1720,15 +1720,15 @@ Proof. exact (fpost_of_fpostb_fixR (wle' segs YGcfRehidePost.RZ_cf) tr). Qed.
    removal deleted - prh_cur_ok, and prh_cur_entry's sp - 8 arm - with the TRACE the free makes rather than the word
    it reads). The two definitions below are those arms word for word with `In w DW_trace` replaced by
    `In (that free's trace) CW`; prh_cur_low and prh_cur_entry's sp - 16 arm are untouched and still do their work -
-   the chain stop is what makes the trace exactly [pc0; r; w] (the S1 owner's internal file UNIVERSE-PER-RUN.md section 1), that is,
+   the chain stop is what makes the trace exactly [pc0; r; w] (the S1 owner's internal working note, not in this delivery, section 1), that is,
    what makes |CW| = pi_univ_cur = 2 rather than a chain-depth family.
-   RULED FORM (the unit owner through the kit owner, 2026-10-30; the S1 owner's wording, the internal file WILD-COUNT.md:173-176 and
+   RULED FORM (the unit owner through the kit owner, 2026-10-30; the S1 owner's wording, the internal working note, not in this delivery and
    :179-186): the four cursor texts - pj_parse, parse_value, parse_items, parse_string - take CW (at the instances,
    YCbqGwild.cw_of Tfib_wild w1 w2, the two cursor traces) and TWO entry premises at S: (i) `wild_room (as_universe B)
    CW 0 (st_depot S)`, (ii) every cursor free trace at q is in CW (prh_cw_ok / prh_cw_entry / prh_cw_pj below). The
    post is at `wbudget CW 0`. A CALLER of pj_parse supplies (i) by YCbqGwild.wild_room_set
    (`wild_room U [] (2 + k) d -> wild_room U CW k d`), since prh_wk F_pj_parse = 2.
-   THE PROOF ROUTE NEEDS NO NEW LEMMA: admission at each cursor free by wild_room_admits (the internal file WILD-COUNT.md:183); after
+   THE PROOF ROUTE NEEDS NO NEW LEMMA: admission at each cursor free by wild_room_admits (the internal working note, not in this delivery); after
    the free, ajournal_xw_room (YCbqGwild.v:501) with WS = [tr] and wfresh_one_in (YCbqGwild.v:130) gives `wild_room U CW 0 (st_depot S')`,
    so the SECOND cursor free is admitted and a repeat costs nothing.
    WHY THIS AND NOT A COUNT THREAD THROUGH THE POSTS: a separate walk measured a countermodel against the older,

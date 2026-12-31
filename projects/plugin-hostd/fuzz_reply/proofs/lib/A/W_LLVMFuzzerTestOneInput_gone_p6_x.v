@@ -727,7 +727,7 @@ Proof.
   rewrite Hk. exact Hkq.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP6 over the cut journal at a world relation R (the base's GCSD_xR to cut_x's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP6 over the cut journal at a world relation R (the base's GCSD_xR to cut_x's
    INV_K_xR).  check_shape_done stays at its strict spec CSD (a leaf that frees nothing; a Theorem Labs lane's ruling), so the
    phase stays strict SRr over the R journal: its plain runs are the base's SRr_run_to_pi_AJX0_xR, its journal reads
    the _xR twins (ajournal_gx_inner_xR, aview_above_of_journal_xR, afn_pre_x_atR, ajournal_gx_AR_xR, gn_nums_xR); the

@@ -100,7 +100,7 @@ Hypothesis HP0 : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem md ->
 Hypothesis HG : gx_ok segs B G_fr.
 Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
    cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -165,7 +165,7 @@ Hypothesis LS_write_push : forall cx t m si h (l' : hlist) d ev ly S ly' S',
   mo_le MT S S' (lp_cost MT (hs_pending h) (wr_n cx m)) ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (wr_push m (wr_k2 cx m) si (set_pending h l') ev) ly' S'.
-(* the room round's count row (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c); lib/A/ReplyLScnt.v fr_LS3cp_cnt_write):
+(* the room round's count row (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c); lib/A/ReplyLScnt.v fr_LS3cp_cnt_write):
    at the cut, the live counts plus list_push's premise peak lp_peak stay under RP's bounds.  The
    guards are the walk's facts at the cut (the model's sizes come from amodel_at) *)
 Hypothesis LS_cnt : forall cx t m si h ly S (W : world segs) mem,
@@ -2019,7 +2019,7 @@ Proof.
   intros W1 c1 _ HT. eapply SRr_bind; [exact (wr_tst_x cx Hp t W1 c1 HB HT)|].
   intros W2 c2 _ HJ. exact (wr_join_x cx Hp t W2 c2 HB HJ).
 Qed.
-(* ------------------------------------------------------------------ ROUTE R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the arm at a world
+(* ------------------------------------------------------------------ ROUTE R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the arm at a world
    relation R.  The cut's journal runs from the entry, so across earlier operations' frees / reallocs: at R := wle' segs
    RZ_cf it is the re-hiding form, and the arm's invariants are cut_x's Section wR texts INV_A_xR / INV_K_xR (lcut_xR).
    Each <name>_xR below is <name> above with: the journal AJG -> AJGR (ajournal_gx_xR .. R), lcut_x / INV_A_x / INV_K_x ->
@@ -3228,7 +3228,7 @@ Hypothesis HP0 : forall ly S Hp (W : world segs) mem md, ARx ly S Hp W mem md ->
 Hypothesis HG : gx_ok segs B G_fr.
 Variable LSx : lfcx -> Z -> lmod -> alayout -> astate -> Prop.
 Variable RINV : lfcx -> Z -> lmod -> Prop.
-(* ---- the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
+(* ---- the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.2): the allocator rules' room record RP, whose room invariant is the
    cut's NP (the walk's RM := fun S _ => NP S; at top_x rp_RM RP := fun S _ => room_live_cf S = NP) ---- *)
 Variable RP : roomp.
 Hypothesis RP_NP : forall S k, rp_RM RP S k <-> NP S.
@@ -3277,7 +3277,7 @@ Hypothesis LS_write_push : forall cx t m si h (l' : hlist) d ev ly S ly' S',
   mo_le MT S S' (lp_cost MT (hs_pending h) (wr_n cx m)) ->
   0 <= t < OPS_MAX ->
   LSx cx (t + 1) (wr_push m (wr_k2 cx m) si (set_pending h l') ev) ly' S'.
-(* the room round's count row (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c); lib/A/ReplyLScnt.v fr_LS3cp_cnt_write):
+(* the room round's count row (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c); lib/A/ReplyLScnt.v fr_LS3cp_cnt_write):
    at the cut, the live counts plus list_push's premise peak lp_peak stay under RP's bounds.  The
    guards are the walk's facts at the cut (the model's sizes come from amodel_at) *)
 Hypothesis LS_cnt : forall cx t m si h ly S (W : world segs) mem,

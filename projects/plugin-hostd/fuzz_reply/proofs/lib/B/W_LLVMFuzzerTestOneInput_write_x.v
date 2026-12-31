@@ -2161,7 +2161,7 @@ Proof.
   intros W1 c1 _ HT. eapply SRr_bind; [exact (wr_tst_x cx Hp t W1 c1 HB HT)|].
   intros W2 c2 _ HJ. exact (wr_join_x cx Hp t W2 c2 HB HJ).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the write arm at a world relation R: every text of Section wrx that names
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the write arm at a world relation R: every text of Section wrx that names
    the journal, a cut_x carrier or the step relation, with ajournal_gx_x (AJG) -> ajournal_gx_xR .. R (AJGR),
    INV_*_x / lcut_x / LF_x / lf_jour_x -> their B cut_x Section wR twins, SRr segs -> SRrG segs R, the runs and the
    branch -> their SRrG forms (W_journal_x.v paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR), and the

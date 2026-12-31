@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* RELOCATED B -> B' (h-pre-b3's #102 row, 2026-10-29): the walk (OLD
+(* RELOCATED B -> B' (a Theorem Labs lane's #102 row, 2026-10-29): the walk (OLD
    pin f8f98a95, unstripped twin 3b5e1a09) moved to the #102 pin B' (asan-ubsan d663f82d7f48, unstripped twin
    c90d4fa54d43, facts) by alreloc c4338d099cfb8025, on int102 with the kit.
    ex_string, ex_hex4 and ex_utf8 have equal instruction words on B and B' up to pc-relative fields,
@@ -15,7 +15,7 @@
    B 0x84590 (ex_utf8) the fpre of the tex_hex4_specX / tex_utf8_specX asks a frame chain from s0 = q that no
    premise of tex_string_specX gives (the internal file specX-obstacle.md). The kit owner's ruling (relayed by a Theorem Labs lane, 2026-10-29): prove the
    callees in an achain-free form that the restated texts can cite.
-   FORM: the cgif running-journal shape (YCbh.v tlzw_specX; the shape of h-verbs-1's thex4_leafX, lib/Prog/hex4_xs.v,
+   FORM: the cgif running-journal shape (YCbh.v tlzw_specX; the shape of a Theorem Labs lane's thex4_leafX, lib/Prog/hex4_xs.v,
    and of ex_ws_x.v's texw_run): the callee runs under its CALLER's journal ajournal_x STK sp0 FP .. (any one), whose
    window holds the callee's 16-byte frame; the post keeps that journal, the callee-saved registers, the memnorm keep (PRH_Base.v fQmn's), every byte
    outside the callee's frame and its written bytes, and states the result. No afn_pre_x, so no frame chain. *)

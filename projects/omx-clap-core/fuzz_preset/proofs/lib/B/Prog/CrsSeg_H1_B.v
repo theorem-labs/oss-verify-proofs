@@ -9,7 +9,7 @@
    over the FROZEN B' kit lib/B/Prog/CrsKitBp.v (a working branch, blob 1dd89c0383ac).
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that lookup;
-   CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its released rows
+   CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its released rows
    were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). This file is one SEGMENT of that walk (kind: segment lemma); it is new.
    DONOR (rule 24, reuse): this lane's A' file lib/A/Prog/CrsSeg_H1.v (a working branch): the
@@ -43,8 +43,7 @@
    makes at most 2 len + 2 calls) with size <= 3 * 2 ^ 20 (crs_pre_B). NAMED PREMISES: LAWS (the engine's Section
    hypothesis) and the three continuations (H1 makes no call).
    THE STEP KIT (section d below: the hand steps over crs_cfg_B, the word arithmetic) is generic over the listing slot
-   and is Required by CrsSeg_X1_B.v; it follows lane CnoA102fA's lib/A/Prog/Cno102A_FA.v cfa_step / cfa_hs_* (origin/
-   a working branch), restated over the kit's crs_cfg_B and PL_prog_B's slot table; h_sltu /
+   and is Required by CrsSeg_X1_B.v; it follows lane CnoA102fA's lib/A/Prog/Cno102A_FA.v cfa_step / cfa_hs_* (a working branch), restated over the kit's crs_cfg_B and PL_prog_B's slot table; h_sltu /
    h_sltiu / h_xor are the B'-only steps of the UBSan checks.
    Numerals: offsets +296 .. +1136 (LENGTH: 4 * slot); 5381, 33, 32, 8, 7, 3, 5, 1 (WORD: djb2's seed and multiplier,
    the shift amounts, the granule mask and the sltiu bound the listing's words carry); 2 ^ 20 .. 2 ^ 64 (LENGTH / WORD

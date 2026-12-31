@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 214 of its 271 lines of code are new or changed and 721 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* fuzz_preset, slice S6 (BPjGet of h-rw-pre-5, for WalkS6's image-A pj_get and image B's): the IMAGE-FREE pieces of
+(* fuzz_preset, slice S6 (BPjGet of a Theorem Labs lane, for WalkS6's image-A pj_get and image B's): the IMAGE-FREE pieces of
    pj_get's member loop, generic over the program listing {L}, its image facts {PA : PAImg L}, the generated image
    record {PI : PrhImg} and the allocator relation ARx with its laws at the harness head (LAWS : AR_laws_x .. cf_head).
    (1) the per-string premises of the strcmp rule (YGcallMx.v aj_strcmp_at_x; the same premises in family 1b's
@@ -16,7 +16,7 @@
    (the #102 kit tip): the m-form posts over YAkMemnorm; the Batch-2 ledger prh_ledger .. most own, which pjs_lam_blk /
    pjs_key_strcmp_pre / section (4) carry; re-fit 2026-10-29 from the walk kit PREVIEW), which keep
    the pj_cstrR of preset-tree-at-2026-10-29T10-39-06Z.tsv (sha256 1452ee1ee024; internal record) (PRH_Reader.v 4266e709561a :113-116 at the cut) with the reader's name bound
-   `Z.of_nat (length s) + 1 < 2 ^ 32` (h-hpreset-7 ruling 09:19Z): pjs_key_strcmp_pre takes the strcmp rule's member-key
+   `Z.of_nat (length s) + 1 < 2 ^ 32` (a Theorem Labs lane ruling 09:19Z): pjs_key_strcmp_pre takes the strcmp rule's member-key
    bound from it. Section (4) at the end: tpj_get_specXP, tpj_get_str_specXP and their conversions to the texts.
    Numerals: 56 / 24 / 8 (LENGTH: node, kids field, word), 16 (LENGTH: CfParams_preset's cf_head, the harness head
    and block alignment), 8 / 7 (LENGTH: granule), 4096 (DERIVED: the blocks law's floor), 2 ^ 32 / 2 ^ 63 / 2 ^ 64

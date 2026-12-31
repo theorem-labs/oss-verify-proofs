@@ -1,6 +1,6 @@
 (* lib/B/Prog/joined_byte_c_on.v -- route (C) (a Theorem Labs lane 09:20Z; wave lead a Theorem Labs lane, form of ASSIGN.md (a working note, not in this delivery)): the _on
    forms of image B's joined_byte (entry 0x836ac; lib/B/Prog/joined_byte_c.v).  joined_byte_c.v and joined_byteF.v are
-   FROZEN (a Theorem Labs lane FROZEN-INTERFACES.md:37 (a working note, not in this delivery), B footprint twins), so by ASSIGN.md:79 (a working note, not in this delivery) the twins are in this separate file
+   FROZEN (a Theorem Labs lane's working note, not in this delivery, B footprint twins), so by ASSIGN.md:79 (a working note, not in this delivery) the twins are in this separate file
    and the frozen files stay identical outside comments.  Writer: a Theorem Labs lane.  rule 24: no function proved.
 
    PRE.  The run needs NO shadow byte through its shadow_rw premise: its two shadow loads (shadow_addr (a0 + 4) and

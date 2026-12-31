@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the B top's SNP row.  lib/B/W_LLVMFuzzerTestOneInput_top_x.v's Section hypothesis SNP_x
      Hypothesis SNP_x : asnprintf_realizes_x TfibB ARX (pa_sigma WS_snprintf) W_sites.FR_GOT_GUARD W_sites.FR_GUARD.
    (top_x.v:851 on a working branch) at the B top's instance, closed: topx_SNP_x below states that type
@@ -51,14 +52,14 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require RelayModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require Regs6ss.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib Require Exec Mem Frame Cells Step MState Arr ITree.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require MemNorm.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YF0x RT_pf_kit RT_pf_bz FMgxa_bridge FMgxaSeamBase
-FMgxaSeamCells FMgxaSeamFam FMgxaSeamPost FMgxaSeamShadow FMgxaSeamNorm FMgxaSeamNormG FMgxaSeamNormX FMgxaSeamPostX.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YF0x B.RT_pf_kit B.RT_pf_bz B.FMgxa_bridge B.FMgxaSeamBase
+B.FMgxaSeamCells B.FMgxaSeamFam B.FMgxaSeamPost B.FMgxaSeamShadow B.FMgxaSeamNorm A.FMgxaSeamNormG B.FMgxaSeamNormX B.FMgxaSeamPostX.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require FMgxaSeamReadyX FMgxaSeamGuard FMgxaSeamShadowX
 RT_pf_snp_pcom RT_pf_chain_k FMgxaSeamARX YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfNames.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.Lib Require ImageA Mem Cells Step.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require R_m2s I_pcrr I_pchead I_pck I_qck I_pcxgram
-I_pcxlist F_achk Shadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.Bz.A.R_m2s B.Bz.A.I_pcrr B.Bz.A.I_pchead B.Bz.A.I_pck B.Bz.A.I_qck A.Bz.A.I_pcxgram
+B.Bz.A.I_pcxlist B.Bz.A.F_achk B.Bz.A.Shadow.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX Require Printf_model Printf_text G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G Require G_pad G_pop_arg G_fmt_fp_lib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA Require AsanFacts.

@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* MemnormDnull.v (the NULL arm, memnorm kept) at round 3 part 3, over DIfaceRh.DIface_rh: the Hypothesis IF and its
    field names (the di_ prefix renamed to DIfaceRh.dih_), and DGg3 -> DGg3Rh, only; the scripts are MemnormDnull's.
-   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (CfF2a's
+   For WalkSigDrh's instance at the primed top, whose interface instance is DIfaceRh.DIface_rh (a Theorem Labs lane's
    YGcfInstFree.diface_rh_cf): a DIface_rh -> DIface projection cannot exist, and a released DIface at drain_body_cf would
    claim the released drain, which a real recycle breaks.
    rule 24: no function proved (kind: restatement of an already proved arm over a weaker interface record). *)

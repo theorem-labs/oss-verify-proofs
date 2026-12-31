@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: generated for reac-pw/fuzz_qdisc image A by gen_ad1k.py 814c81b8966e (port-reply start-up set startup-set-2026-10-29) from this image's AD2j / AF0m, template cgif_file_fuzzer A/AD1k.v at theorem-labs/oss-verify-proofs@6b32741d849a (h-small-a3) *)
+(* Modified by Theorem Labs, 2026-10: generated for reac-pw/fuzz_qdisc image A by gen_ad1k.py 814c81b8966e (a Theorem Labs lane start-up set startup-set-2026-10-29) from this image's AD2j / AF0m, template cgif_file_fuzzer A/AD1k.v at theorem-labs/oss-verify-proofs@6b32741d849a (a Theorem Labs lane) *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1k.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Read from: fuzz_qdisc.asan (reac-pw/fuzz_qdisc asan) sha256 980e2b8458528060633e6c98fff20d2f46b97738c06eae4307d09f59c82c890e; unstripped twin sha256 d77ead7cec5c42ebc28aff0443565f333cbb4dd08f5f1101d3deb805d5e34aac *)

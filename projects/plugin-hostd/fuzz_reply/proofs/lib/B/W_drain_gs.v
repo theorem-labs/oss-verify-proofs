@@ -436,7 +436,7 @@ DBASE_x B ARx MT RP MMAX RG cx Hp kr -> GF_x cx Hp kr s1 D p q W1 c1 ->
 SRr SEGS W1 c1 (dPOST_x B PST ARx MT RP RG cx Hp kr).
 
 
-(* ==== route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0; the wave-2 commit (1) form): the R twins of this section's journal facts, gs
+(* ==== route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0; the wave-2 commit (1) form): the R twins of this section's journal facts, gs
    carriers and stage statements.  Each X_xR is X_x with ajournal_gx_x -> ajournal_gx_xR .. R, ajournal_x ->
    ajournal_xR .. R, SRr SEGS -> SRrG SEGS R and each carrier name of W_drain_cx_x.v / this file -> its R twin (at the
    nested order: the strict's section variables, then R); the strict text above is untouched.  DBASE_x has no twin. ==== *)
@@ -552,7 +552,7 @@ Qed.
 
 End wR.
 
-(* commit (2): each strict lemma below is its R twin at R := wle (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0) *)
+(* commit (2): each strict lemma below is its R twin at R := wle (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0) *)
 Local Ltac wle_inst := first [ eassumption | intros ? ? H; exact H | intros ?; apply wle_refl
   | intros ? ? ? H1 H2; eapply wle_trans; [exact H1 | exact H2] ].
 

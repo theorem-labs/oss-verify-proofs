@@ -1,5 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/check_no_overread_cg.v (itself in the caller-journal form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v at recipes; cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec) for reac-repacer/fuzz_uci's image B: the B core's names (lib/B/YB1v.v, lib/B/YE2k.v, lib/B/YCbq.v / YC5d.v), the listing modules lib/B/Prog's; the three return addresses and every address in the comments measured on fuzz_uci.asan-ubsan. *)
 (* Theorem Labs, 2026-11: the line above describes reac-repacer/fuzz_uci's lib/B/Prog/check_no_overread_cg.v; this file was made from it for reac-repacer/fuzz_wire's image B: the caller-journal statement wire_check_copy_cg of check_copy (wire_sigma WS_check_copy) in place of check_no_overread's, with, among other changes, check_copy's frame CC_FRAME, its return addresses, its cost wire_check_copy_cost and its callee rp_copy_untag; the addresses in its comments are fuzz_wire.asan-ubsan's, and its references into fuzz_wire.c name LLVMFuzzerTestOneInput where they gave lines of it. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_copy_cg: the ASan walk contract of check_copy (fuzz_wire.asan-ubsan 0x80abc = wire_sigma WS_check_copy,
    AF_check_copy = 0xec4 of lib/B/Prog/WirePList.v), as STATEMENTS only (no proof). The caller's journal is the
    premise, the post extends it by the call's events, the allocation is metered, and the block the call allocates is
@@ -51,7 +54,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require rp_copy_untag_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module PRU := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.rp_copy_untag_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

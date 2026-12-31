@@ -6,8 +6,8 @@
     (blob 2bba6542fdb6); the text holds no image numeral, so the proof is
    unchanged: every value comes from the #102 tree's record files. Added: the Check / Print / Print Assumptions block.
    B := YD2l.TfibB (the generated record of image B', lib/Reusable/YD2l.v blob 95803a8b9493 on this tree), ARx := YG0ncf.ARcf
-   (cp := CfParams_preset) rsegs TfibB (h-mani-a8's second allocator instance), HL := cf_head CfParams_preset. The
-   instance facts are lib/B/PALibB.v's (blob 5baa19c890f7, h-rw-man-5's PALib for B'): LAWS := PALibB.exvi_eh_laws,
+   (cp := CfParams_preset) rsegs TfibB (a Theorem Labs lane's second allocator instance), HL := cf_head CfParams_preset. The
+   instance facts are lib/B/PALibB.v's (blob 5baa19c890f7, a Theorem Labs lane's PALib for B'): LAWS := PALibB.exvi_eh_laws,
    PALibCore := YC1fP.palib_core TfibB PALibB.exvi_eh_palib (every PALib field closed by vm_compute at TfibB).
    ci / cp / RL stay the section variables skip_ws_holds has (any value; the image-B texts take cp := CfParams_preset,
    RL := prh_room_live_a8). REMAINING PREMISES: none. No numeral. *)

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyLSBTrPeak.v, with its module paths and module names changed; 892 of its 1054 lines of code are new or changed and 510 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The image-B (fuzz_reply.asan-ubsan) port of lib/A/ReplyTrPeakCnl.v (sha256
    15225bd2ea3e; internal record), row G-BCNL: A's definitions,
    lemmas, names, statements and proofs over lib/B's records, so that image B's drain arm and top_x can take
@@ -121,7 +122,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSB ReplyRINVB ReplyLSBArms.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSBDrainPre ReplyB3LS3Arms.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSBTrPeak.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSCntL ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ReplyLSCntL A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyCnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3TrPeakCnt ReplyB3LS3p.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require Import HarnessTr.

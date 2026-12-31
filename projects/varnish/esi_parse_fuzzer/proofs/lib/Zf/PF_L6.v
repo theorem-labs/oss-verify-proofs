@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the diagnostic printf carries the channel-reader premise and reads its argument with 8 bytes of slack (it passes seven on), not 16. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -53,7 +55,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zf.RA_seql OSSVerify.Proofs
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -80,9 +82,9 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.ATac.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_mlia.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.ATac.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_mlia.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_zlit_lazy t ::=
   lazymatch t with
@@ -97,7 +99,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -105,13 +107,13 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@JBL; @PAB; @SPR; @LO; @CV; @H2; @H; @SPHI; @SZ1; @SZ2; @Ha; @SZ3; @G10; @G11; @RM; @SPP; @H3; @AD2; @CQ; @CEIL; @FIT1; @FIT2; @SL15; @RM0; @S1; @H0; @AD1; @SL16; @R5; @H1; @PAHI; @HK; @ACV; @R2; @ULEN; @S2; @S3; @CM; @H7; @H8; @Hn; @N17; @N0; @FL1; @S0; @Hi; @L; @PALO; @FL2; @R6])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Ltac hot_lia_full := OSSVerify.Common.Lib.Dieta54.dlia.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require DietDL3.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents_hide.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sep_idents := OSSVerify.Common.Lib.DietDL3.DL.sep_idents_hide.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -314,7 +316,7 @@ Proof.
     by (rewrite CQ; replace (2^47 - 16 * q) with ((17592186044416 - 2 * q) * 8) by lia; apply Z.div_mul; lia).
   unfold zsh_bounds, sh, sha, shadow_off, kHighShadowEnd_z, kHighMemBeg_z, SBUF_HI, kShadowOffset.
   rewrite D8, DK. rewrite Z2Nat.id by lia. change (2^47)%Z with 140737488355328%Z in *.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; Z.div_mod_to_equations; lia.
+  OSSVerify.Common.Lib.AndN.rsplit; Z.div_mod_to_equations; lia.
 Qed.
 
 End CEIL2.
@@ -491,7 +493,7 @@ Section Leaves.
                   ltac:(clear -D3; destruct d; try destruct D3; vm_compute; reflexivity) ltac:(lia)
                   ltac:(clear -D3; destruct d; try destruct D3; cbn; lia)) as [_ B].
       cbn [cells_bytes cbytes] in B. rewrite app_nil_r in B.
-      split; [clear; destruct d; cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| exact B]. }
+      split; [clear; destruct d; cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| exact B]. }
     destruct (stack_zsh_bounds (Clg:=Clg) (bv_unsigned sp - 5408) (bv_unsigned sp - 384) ltac:(lia) ltac:(lia) ltac:(lia)) as [ZB SBL].
     assert (RNGB : range_ok (aview A m) (bv_unsigned sp - 464) 80).
     { eapply range_ok_of_zeros; [exact ZSH| exact ZB| lia| lia| lia]. }
@@ -1224,7 +1226,7 @@ Section Leaves.
     assert (HF : ro_cells rsegs (aview A m) AF FMT_REFUSED).
     { destruct (ro_cells_image rsegs (aview A m) AF (cells_bytes FMT_REFUSED) MI ltac:(vm_compute; reflexivity) ltac:(lia) ltac:(cbn; lia)) as [_ B].
       cbn [cells_bytes cbytes] in B. rewrite app_nil_r in B.
-      split; [clear; cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| exact B]. }
+      split; [clear; cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| exact B]. }
     destruct (stack_zsh_bounds (Clg:=Clg) (bv_unsigned sp - 5408) (bv_unsigned sp - 384) ltac:(lia) ltac:(lia) ltac:(lia)) as [ZB SBL].
     assert (RNGB : range_ok (aview A m) (bv_unsigned sp - 464) 80).
     { eapply range_ok_of_zeros; [exact ZSH| exact ZB| lia| lia| lia]. }

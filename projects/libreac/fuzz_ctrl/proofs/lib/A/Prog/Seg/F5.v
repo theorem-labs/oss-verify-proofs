@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its addresses and numbers changed; 1027 of its 1075 lines of code are new or changed and 348 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F5 (0x81e84-0x81ea0 short arm, 0x81ea4-0x81ebc long arm; plan-asan 2), stated with the official cuts
+(* Segment F5 (0x81e84-0x81ea0 short arm, 0x81ea4-0x81ebc long arm; a working note, not in this delivery, 2), stated with the official cuts
    of A/Prog/SlotInv.v (Inv_A<addr>_at): no local cut text at all.
 
    Short arm (the record is below 50 bytes).  From the F4 exit at 0x81e84 (the reac_ctrl_parse return,

@@ -1,5 +1,5 @@
 (* fuzz_preset, harness fix #102 (pins A' asan 1be0f53d96cb9d6c, B' asan-ubsan d663f82d7f488d30): the IMAGE-FREE KEEP
-   LEMMAS of the tx_put walks, shared by the A' and B' walks (lanes TxPutA102 / TxPutB102 of h-rw-pre-7). Owner of
+   LEMMAS of the tx_put walks, shared by the A' and B' walks (lanes TxPutA102 / TxPutB102 of a Theorem Labs lane). Owner of
    this file: TxPutB102; the A' lane takes it BY PATH.
    K0 text served: ttx_put_specX, lib/A/PRH_FnTx.v blob b6f264e13647,
    over its predicates prhtx_inv / prhtx_place / prhtx_trace and PRH_Base.v's src_rd / bytes_at / prh_ledger /
@@ -24,7 +24,7 @@
    astk_ok's ly_top ly <= ly_stk_hi ly <= 2 ^ 47 give); the read-only image bytes and the alloc.c statics (in_img,
    below kLowMemEnd by PAImg's pa_segs_low; a static's in_img is the walk's PST_ok, YCbqG.v Section l); the harness
    heads (tpk_heads_lo: from ARx's blocks law and prh_head_wide).
-   THE REFUSED ARM (second cut, added for h-cmd-b1 / h-rw-ide-2): tx_put's NULL arm stores ONE byte to
+   THE REFUSED ARM (second cut, added for a Theorem Labs lane): tx_put's NULL arm stores ONE byte to
    g_own_ran_out, a prh_pst cell in the image below the ceiling, so KA-lo / KM-lo fail across it. The *_pst variants
    (tpk_alo_pst r / tpk_mlo_pst r: off ONE region r, an entry of prh_pst) keep every predicate but prh_own, whose
    cell IS r (no keep). keep_prhtx_trace reads nothing below the ceiling, so it serves the NULL arm unchanged through

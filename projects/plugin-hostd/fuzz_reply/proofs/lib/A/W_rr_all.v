@@ -65,7 +65,7 @@ apply (PRO cx HB).
 - intros W2 c2 HU. exact (TAIL cx None W2 c2 HB HU).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R: the segment statements' R twins
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R: the segment statements' R twins
    (W_relay_remove_cx.v rr_*_stmt_xR) give W_contract_xR_relay.rr_spec_xR (a Theorem Labs lane's), by the same application.
    rr_all is rr_all_xR at R := wle (rr_all_stmt_wle, rr_spec_x_wle). ---- *)
 Section wR.

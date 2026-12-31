@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -142,7 +144,7 @@ Context {Clg : Ceiling}.
     assert (SHS : sh (p + size) = sh p + size / 8) by (apply sh_add; [apply (mod0_down _ 32 8); [exists 4; reflexivity| exact PM]| apply (mod0_down _ 32 8); [exists 4; reflexivity| exact CM]]).
     assert (PE : p = sb + c * 2^32 + k * size) by (unfold chunk_addr, region_beg, kRegionSize; reflexivity).
     unfold a_thr, a_b6, a_sb, a_ri in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption.
     - clear -CR. lia.
     - clear -CR. lia.
     - clear -KR. lia.
@@ -357,7 +359,7 @@ Context {Clg : Ceiling}.
           | clear -Hi Hc Gfac Grb Grbri Gcr Gmfa Gri; kung_all; lia ]).
     - (first [ dand5 C as L1 L2 L3 L4 L5 | destruct C as (L1 & L2 & L3 & L4 & L5) ]).
       unfold off_sec_mutex, off_q_cache_mutex, off_q_recycle_mutex, off_fallback_mutex in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; (eapply u8_at_agree; [eassumption|]; apply AGimg; clear; lia).
+      OSSVerify.Common.Lib.AndN.rsplit; (eapply u8_at_agree; [eassumption|]; apply AGimg; clear; lia).
   Qed.
 
   (* [comment removed for export] *)
@@ -374,7 +376,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((carved_chunk_boundsT A c'' k'' WF0 Hc Hk)) as dR_23; dand4 dR_23 as _ _ M32 _ | pose proof (carved_chunk_boundsT A c'' k'' WF0 Hc Hk) as (_ & _ & M32 & _) ]).
     (first [ pose proof ((rk_ri A v held AR)) as dR_24; dand10 dR_24 as RI _ _ _ _ _ _ _ _ RBE | pose proof (rk_ri A v held AR) as (RI & _ & _ & _ & _ & _ & _ & _ & _ & RBE) ]).
     pose proof (class_size_mod32 c'' Hc) as CM.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption.
     - clear -W1 W6. lia.
     - clear -W3 W4. lia.
     - apply RBE.

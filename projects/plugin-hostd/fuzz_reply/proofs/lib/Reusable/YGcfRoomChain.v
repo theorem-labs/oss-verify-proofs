@@ -1,4 +1,4 @@
-(* THE LONG-INPUT ROOM CHAIN (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (g)2; ROOM round piece #7, ROOM-PIECES.md (sha256 6c9d89de0d5a; internal record)).
+(* THE LONG-INPUT ROOM CHAIN (a working note, not in this delivery (sha256 767baa12f13c; internal record) (g)2; ROOM round piece #7, a working note, not in this delivery (sha256 6c9d89de0d5a; internal record)).
    The room round's allocator rules need, at each allocator call's OWN pre state S: the room invariant
    room_live_cf S and the live counts (rl_sec_ok Lsec S, ccnt24 S <= L24, rl_b24_ok (L24 + 1) S, and the
    per-class lines).  The summed forms failed exactly on long inputs (a relay held array that grows once per begin,
@@ -17,7 +17,7 @@
    SCOPE: this is a satisfiability witness at the allocator model, not a walk lemma: the model path of each call exists
    inside the cf realloc site's proof (arealloc_realizes_cf), one call at a time, and the room kit's realloc rule does
    not export it.  The chain changes only the held block, as (g)2 states it (the real input also mallocs other blocks
-   between reallocs; their counts are LS's cut bounds, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c)).
+   between reallocs; their counts are LS's cut bounds, a working note, not in this delivery (sha256 767baa12f13c; internal record) (c)).
    The count of the requests satisfying P is bcnt P, the body of W_journal_x.v:625's acnt over the blocks. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Permutation.
@@ -158,7 +158,7 @@ Corollary chain_bcnt : forall k P, (k <= N)%nat -> (bcnt P (blocks (S k)) <= bcn
 Proof. intros k P Hk. destruct (chain_inv k Hk) as [_ HP]. exact (bcnt_shape P _ _ _ HP). Qed.
 End chain.
 
-(* THE INSTANCE: N := 72,687 replace-reallocs (the long acceptance input, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (g)) *)
+(* THE INSTANCE: N := 72,687 replace-reallocs (the long acceptance input, a working note, not in this delivery (sha256 767baa12f13c; internal record) (g)) *)
 Definition N_LONG : nat := 72687%nat.
 
 Corollary chain_inv_long : forall {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} B Lsec L24 S h rest,

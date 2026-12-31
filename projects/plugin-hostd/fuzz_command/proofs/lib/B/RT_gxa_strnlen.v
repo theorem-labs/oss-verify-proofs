@@ -31,19 +31,20 @@
      0x454c8  ___interceptor_strnlen + 0                             (the target of the j at 0x45180; istrnlen_spec's entry pc) *)
 (* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; from proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v, module path fuzz_reply -> fuzz_manifest, FRsl -> FMmch, renamed RT_gxa_calls.v -> RT_gxa_strnlen.v, its image-generic lemmas moved to lib/A/FMgxa_bzcj.v, and 2 fuzz_reply.asan address numerals re-imaged by symbol + offset: __interceptor_trampoline_strnlen 0x42190 -> 0x45134, ___interceptor_strnlen 0x424c4 -> 0x4547c (comments: musl memchr 0x963d0 -> 0x924a8, musl strnlen 0x96e48 -> 0x92f68). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit IcptSpec D_kit I_ikit I_musl I_memchrw I_strnlenw I_strnlen.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Frame.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit A.Bz.A.IcptSpec B.Bz.A.D_kit B.Bz.A.I_ikit B.Bz.A.I_musl B.Bz.A.I_memchrw B.Bz.A.I_strnlenw B.Bz.A.I_strnlen.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_isPoisoned.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMmch.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib.PropExec.
@@ -59,11 +60,11 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxa_bzcj.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Frame.
+Module BzP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Frame.
 Module BzRIP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_isPoisoned.
 Module FMM := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMmch.
 Module CJP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib.PropExec.

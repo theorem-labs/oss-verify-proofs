@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -37,13 +39,13 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -272,7 +274,7 @@ Section AL.
           renm. stepn F_2b01c D_2b01c.
           renm. stepb_tk F_2b020 D_2b020 ltac:(cond).         (* [comment removed for export] *)
           stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [gres; exact H1 | gres; exact H11 | gres; exact H13 | solve_keeps].
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; [gres; exact H1 | gres; exact H11 | gres; exact H13 | solve_keeps].
       + cbv beta. (intros r1; (first [ intro dR_11; dand4 dR_11 as R1 R11 R13 K1 | intros (R1 & R11 & R13 & K1) ])).
         (first [ pose proof ((b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_1; dex1 dR_1 as r2; destruct dR_1 as [RUN K2] | pose proof ((b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_1; dand3 dR_1 as r2 RUN K2 | destruct (b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia)) as (r2 & RUN & K2) ]).
         exists r2. split; [exact RUN | eapply keeps_trans; eassumption].
@@ -308,7 +310,7 @@ Section AL.
           renm. stepn F_2b044 D_2b044.
           renm. stepb_ft F_2b048 D_2b048 ltac:(cond).         (* [comment removed for export] *)
           stn_done. mk_eq. stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [gres; exact H1 | gres; rwH; rewrite ?at_addi; reflexivity
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; [gres; exact H1 | gres; rwH; rewrite ?at_addi; reflexivity
                                  | gres; rwH; rewrite ?at_addi; reflexivity | solve_keeps].
       + cbv beta. (intros r1; (first [ intro dR_12; dand4 dR_12 as R1 R11 R13 K1 | intros (R1 & R11 & R13 & K1) ])).
         (first [ pose proof ((b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_2; dex1 dR_2 as r2; destruct dR_2 as [RUN K2] | pose proof ((b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_2; dand3 dR_2 as r2 RUN K2 | destruct (b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia)) as (r2 & RUN & K2) ]).
@@ -334,7 +336,7 @@ Section AL.
       + renm. stepn F_2add0 D_2add0.                          (* [comment removed for export] *)
         renm. stepb_tk F_2add4 D_2add4 ltac:(cond).           (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
     - stn_eexists. split.
       + renm. stepn F_2add0 D_2add0.
         renm. stepb_ft F_2add4 D_2add4 ltac:(cond).           (* [comment removed for export] *)
@@ -344,7 +346,7 @@ Section AL.
         renm. stepn F_2ade4 D_2ade4.                          (* [comment removed for export] *)
         renm. stepn F_2ade8 D_2ade8.                          (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
   Qed.
 
   (* [comment removed for export] *)
@@ -365,7 +367,7 @@ Section AL.
       + renm. stepn F_2adb0 D_2adb0.                          (* [comment removed for export] *)
         renm. stepb_tk F_2adb4 D_2adb4 ltac:(cond).           (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
     - stn_eexists. split.
       + renm. stepn F_2adb0 D_2adb0.
         renm. stepb_ft F_2adb4 D_2adb4 ltac:(cond).
@@ -376,7 +378,7 @@ Section AL.
         renm. stepn F_2adc8 D_2adc8.                          (* [comment removed for export] *)
         renm. stepn F_2adcc D_2adcc.                          (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
   Qed.
 
   (* [comment removed for export] *)
@@ -409,7 +411,7 @@ Section AL.
         renm. stepn F_2ada8 D_2ada8.                          (* [comment removed for export] *)
         renm. stepb_ft F_2adac D_2adac ltac:(unfold v_addi; cond).   (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
         * stn_open. unfold v_addi. unorm. f_equal. lia.
         * solve_keeps.
     - eapply (runs_trans RSEGS _ (fun r => mkst r (0x2ad80 : word) (MK (k + 16)) rom)
@@ -429,7 +431,7 @@ Section AL.
           renm. stepn F_2ada8 D_2ada8.
           renm. stepb_tk F_2adac D_2adac ltac:(unfold v_addi; cond).   (* [comment removed for export] *)
           stn_done. mk_eq. stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
           -- stn_open. unfold v_addi. unorm. f_equal. lia.
           -- solve_keeps.
       + cbv beta. (intros r1; (first [ intro dR_13; dand6 dR_13 as R1 R11 R13 R12 R14 K1 | intros (R1 & R11 & R13 & R12 & R14 & K1) ])).
@@ -437,7 +439,7 @@ Section AL.
         exists r2. split.
         * stn_open. replace (k + 16 * (Z.of_nat (S q) + 1))%Z with (k + 16 + 16 * (Z.of_nat q + 1))%Z by lia. exact RUN.
         * stn_open. replace (k + 16 * (Z.of_nat (S q) + 1))%Z with (k + 16 + 16 * (Z.of_nat q + 1))%Z by lia.
-          decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
+          decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
   Qed.
 
   Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
@@ -463,7 +465,7 @@ Section AL.
         stn_open. replace (n - (n - k) mod 16)%Z with k by (rewrite Z.mod_small; lia).
         stn_done. apply mst_refl.
       + stn_open. rewrite (Z.mod_small (n - k) 16) by lia. stn_open. replace (n - (n - k))%Z with k by lia.
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
+        OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
     - set (q := Z.to_nat ((n - k) / 16 - 1)).
       assert (Hq : (16 * (Z.of_nat q + 1) <= n - k < 16 * (Z.of_nat q + 1) + 16)%Z).
       { subst q. stn_open. rewrite Z2Nat.id by (apply Z.le_0_sub, Z.div_le_lower_bound; lia).
@@ -479,11 +481,11 @@ Section AL.
           renm. stepb_ft F_2ad78 D_2ad78 ltac:(cond).         (* [comment removed for export] *)
           renm. stepn F_2ad7c D_2ad7c.                        (* [comment removed for export] *)
           stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
       + cbv beta. (intros r1; (first [ intro dR_14; dand6 dR_14 as R1 R11 R13 R12 R14 K1 | intros (R1 & R11 & R13 & R12 & R14 & K1) ])).
         (first [ pose proof ((al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq)) as dR_4; dex1 dR_4 as r2; destruct dR_4 as [RUN P] | pose proof ((al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq)) as dR_4; dand3 dR_4 as r2 RUN P | destruct (al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq) as (r2 & RUN & P) ]).
         exists r2. stn_open. rewrite <- Hk'. stn_open. replace ((n - k) mod 16)%Z with (n - (k + 16 * (Z.of_nat q + 1)))%Z by lia.
-        decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
+        decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
   Qed.
 
   (* [comment removed for export] *)

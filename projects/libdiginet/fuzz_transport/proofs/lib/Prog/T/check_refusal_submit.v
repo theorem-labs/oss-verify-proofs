@@ -3,7 +3,7 @@
    (spec.h:264-270) over c->bytes for c->len, then the two abort() tests of :663-664, both closed by
    exfalso from the model premise. No callee: abort is the only call and it is unreachable.
    The pure lemmas of the first section are build-independent and stand verbatim in the ubsan twin
-   lib/U/Prog/T/check_refusal_submit.v (the two builds share no file: each Prog tree carries its own
+   lib/U/Prog/T/check_refusal_submit.v (the two Prog trees share no file: each carries its own
    image Img0, rsegs and world base). *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

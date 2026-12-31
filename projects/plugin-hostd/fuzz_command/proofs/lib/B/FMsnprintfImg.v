@@ -4,6 +4,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfImg.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 29 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10 (fuzz_command P8c, by hand): A_SNI 0x45c90 -> 0x49fb8 (___interceptor_snprintf) and W_MEMSET 0x51a60 -> 0x57628 (__wrap_memset = __interceptor_trampoline_memset), which the tool left (two names at each address); SLOT_CFLAGS's comment names our common_flags 0x142be8. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* fm.asan's snprintf chain, image constants without any stack window: the code and return addresses the walks name,
    and the memcpy / memset interceptor contract aintrin_realizesU. Split out of FMsnprintfI.v and FMsnprintfGI.v (which
    re-export this file) so that the shared-contract chain does not reach their stack bands. New file. *)
@@ -14,7 +15,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0s YK15 YK18 YP09 YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d YI00 YI04 YI16 YK06 YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison.
 Import ListNotations.
 Local Open Scope Z_scope.
 

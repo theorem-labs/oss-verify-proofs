@@ -4,7 +4,7 @@
 (* fuzz_preset lib/B, the #102 re-walk of tx_put on image B' (asan-ubsan pin d663f82d7f488d30): segment S_FIT of
    lib/B/Prog/TxPut102B_Base.v (tp_seg_FIT): from the rejoin TP_PC_FIT (B' 0x852d0, +256) to the epilogue TP_PC_END
    (B' 0x85360, +400).
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

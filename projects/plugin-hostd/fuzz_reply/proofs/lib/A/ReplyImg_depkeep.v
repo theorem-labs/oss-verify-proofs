@@ -1,13 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-depkeep-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for the cf layer at
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-depkeep-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for the cf layer at
    plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: image row; the constant cells and the depot's cells against the kept zones, at
    reply's image A, fuzz_reply.asan).
 
    The row is the cf layer's image premise dep_keep_img B KEEP (lane F1, YGcfInstDepot.v:155 at a working branch;
-   the table text is CF-UNIT-HYPS-F1.md (sha256 d0647c7f8142; internal record) row 7), at its two zone pairs:
+   the table text is a working note, not in this delivery (sha256 d0647c7f8142; internal record) row 7), at its two zone pairs:
    - Allocate:   KEEP := fun ly a => ag_dzone ly a \/ ag_czone ly a                    ([dep_keep_a_A]);
    - Deallocate: KEEP := fun ly a => dg_dzone ly a \/ (dg_czone ly a /\ ~ dg_izone a)   ([dep_keep_d_A]).
    cgif's discharge is YGcfInstF1Wcgif.v:96 dep_keep_a_cgif / :109 dep_keep_d_cgif.  Reply does not carry the layer's

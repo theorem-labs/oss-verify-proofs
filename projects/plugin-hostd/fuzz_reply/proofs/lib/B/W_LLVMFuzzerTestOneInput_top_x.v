@@ -283,7 +283,7 @@ Hypothesis SR_x : sr_spec_g_x TfibB [] ARX MT RPi (BASE + AF_fr_source_reset).
    TopxLawMeter.topx_MO_FR at MT := ameter_triv).  ASM0 / ASM1 (asan_stack_malloc classes 0 / 1; class 0
    is B's wake fake frame 0x824d0) are built in the proof by a Theorem Labs lane's AsmTopX.asm0_pres_ARX / asm1_pres_ARX, as A's
    top does *)
-(* KF-COUNT #4 (a Theorem Labs lane 09:32Z, the same line in every A and B file): the meter's set_fs law; s5-r9's
+(* A Theorem Labs lane #4 (a Theorem Labs lane 09:32Z, the same line in every A and B file): the meter's set_fs law; s5-r9's
    lib/B/TopxLawMeterB.v topx_MO_FR_gen proves it at any meter with ameter_laws + mo_fs_inv, and topx_MO_FR at
    ameter_triv (A's names, a Theorem Labs lane 12:27Z; a working branch); the instance plugs it *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
@@ -310,7 +310,7 @@ Hypothesis XE_LIT_S_x : ashp_x ARX (VAL W_bx_defs.AX_lit_empty) 1.
    TopxEntry.fr_FP_b_cov (at fr_FP := YCfn_cf.fr_FP_b) *)
 Hypothesis FPCOV : forall regs ly S (W : world segs) mem b, In b (W_LLVMFuzzerTestOneInput_cut.fr_hblks W mem) ->
   In (fst b, fst b + snd b) (fr_FP regs ly S W mem).
-(* KF-COUNT F2 (A): `mo_le MT (c_S cx) S2 0 ->` after the blocks_bytes line *)
+(* A Theorem Labs lane F2 (A): `mo_le MT (c_S cx) S2 0 ->` after the blocks_bytes line *)
 Hypothesis LS_pro_oa : forall cx Hp (S2 : astate) pos,
   lf_base_x TfibB MT XM_LIB RLO RHI fr_live_pre LIBROOM NP G ARX cx Hp ->
   ablocks TfibB (c_ly cx) S2 = ablocks TfibB (c_ly cx) (c_S cx) -> frames S2 = [(1, pos)] ->
@@ -324,7 +324,7 @@ Hypothesis RI_pro : forall cx Hp q T' pj c O cap out,
   RINV cx 0 (W_LLVMFuzzerTestOneInput_pro.pro_m q T' pj c O cap out).
 (* LS_pro at the PROPOSED text (W8Add's fr_LS_pro; _pro.v:687 / _pro_x.v) *)
 (* B restatement (an internal work row): image A's top step text (W8 a working branch), B names *)
-(* KF-COUNT F2 (A): `mo_le MT (c_S cx) S2 0 ->` after the blocks_bytes line *)
+(* A Theorem Labs lane F2 (A): `mo_le MT (c_S cx) S2 0 ->` after the blocks_bytes line *)
 Hypothesis LS_pro : forall cx Hp q T' pj c O cap out (S2 : astate) pos ly S,
   lf_base_x TfibB MT XM_LIB RLO RHI fr_live_pre LIBROOM NP G ARX cx Hp ->
   (exists c0 mx0, aout_at TfibB fr_RG (c_ly cx) (c_S cx) (c_W cx) (c_mem cx) c0 O mx0 (Z.of_nat (length O)) cap out) ->
@@ -355,7 +355,7 @@ Hypothesis LS_rf_room : forall cx t m ly S,
   LSx cx t m ly S -> 0 <= t <= OPS_MAX ->
   W_bx_defs.lx_rf_room CfParamsReply.fr_MMAX (blocks_bytes S) (lm_c m) [] (lm_mx m) 0 (lm_cap m)
     (lm_es m).
-(* KF-COUNT F8 (A): lregs_X's t bound and the relay entries' non-empty key texts (the exit arm's
+(* A Theorem Labs lane F8 (A): lregs_X's t bound and the relay entries' non-empty key texts (the exit arm's
    exit_keys_nonempty, from amodel_at's aentry_ok) *)
 Hypothesis LS_exit_budget : forall cx t m ly S, LSx cx t m ly S ->
   0 <= t <= OPS_MAX ->
@@ -374,7 +374,7 @@ Hypothesis RI_exit_ends : forall cx t m, RINV cx t m -> (0 < length (lm_es m))%n
   Some (Z.of_nat (length (W_bx_defs.lx_rf_O m))).
 (* B restatement (an internal work row): image A's official top_x text after the #6 cutover (window), B names; it
    equals the B TX_* duplicate it used to cite, up to unfolding *)
-(* KF-COUNT F8: the start model's non-empty key texts, last *)
+(* A Theorem Labs lane F8: the start model's non-empty key texts, last *)
 Hypothesis LS_exit_end : forall cx t m ly3 S3 rest ly' S' (W' : world segs) mem' md' fpos k' C cap out,
   LSx cx t m ly3 S3 ->
   Permutation (ablocks TfibB ly3 S3) (input_blks cx ++ model_blks m ++ rest) ->
@@ -657,7 +657,7 @@ Hypothesis LS_write_room : forall cx t m si h ly S,
   (W_contract.lp_grow (hs_pending h) = true -> W_contract.lp_vbytes (hs_pending h) < W_LLVMFuzzerTestOneInput_write.WR_MMAX) /\
   blocks_bytes S + (if W_contract.lp_grow (hs_pending h) then W_contract.lp_vbytes (hs_pending h) else 0) + (W_LLVMFuzzerTestOneInput_write.wr_n cx m + 1) <= LIVE_MAX /\
   mo_ok MT S (W_contract.lp_cost MT (hs_pending h) (W_LLVMFuzzerTestOneInput_write.wr_n cx m)).
-(* KF-COUNT F5 (A): `0 <= t < OPS_MAX` last *)
+(* A Theorem Labs lane F5 (A): `0 <= t < OPS_MAX` last *)
 Hypothesis LS_write_push : forall cx t m si h (l' : hlist) d ev ly S ly' S',
   LSx cx t m ly S -> W_LLVMFuzzerTestOneInput_write.wr_pick cx m si h -> 0 < W_LLVMFuzzerTestOneInput_write.wr_n cx m ->
   hl_recs l' = hl_recs (hs_pending h) ++ [(d, W_LLVMFuzzerTestOneInput_write.wr_x cx m)] ->
@@ -734,7 +734,7 @@ Hypothesis RI_rm_cnl_pre : forall cx t m si h j0 e1 h1 ev LB c2 O2 cap2,
   (lm_gn m = 0 -> exists rest, O2 = bstream (hs_expected h1) ++ rest).
 (* B restatement (an internal work row): image A's official top_x text after the #6 cutover (window), B names; it
    equals the B TX_* duplicate it used to cite, up to unfolding *)
-(* KF-COUNT F9 (A): after rm_rr_ok, the arm's t bound and the removed entry's partial-line bound
+(* A Theorem Labs lane F9 (A): after rm_rr_ok, the arm's t bound and the removed entry's partial-line bound
    (rm3_pre); the same for LS_rm_cshe_pre / LS_rm_sr_pre, and LS_rm_step takes the partial-line bound after LSx *)
 Hypothesis LS_rm_cnl_pre : forall cx t m ly0 S0 (S : astate) si h j0 e1 h1 ev LB c2 O2 cap2 (ly : alayout) out2,
   LSx cx t m ly0 S0 -> RINV cx t m -> W_LLVMFuzzerTestOneInput_remove.rm_at cx m si h j0 -> W_LLVMFuzzerTestOneInput_remove.rm_rr_ok m h j0 e1 h1 ev LB c2 O2 cap2 ->
@@ -852,14 +852,14 @@ Hypothesis LS_event_relay : forall cx t m ly S (S1 : astate) e (ly1 : alayout) q
   sl_maxr (lm_c m) (lm_mx m) (Z.of_nat (length (lm_O m))) (lm_cap m) (re_len e) < CfParamsReply.fr_MMAX /\
   blocks_bytes S1 + sl_alloc (lm_c m) (lm_mx m) (Z.of_nat (length (lm_O m))) (lm_cap m) (re_len e) <= LIVE_MAX /\
   mo_ok MT S1 (sl_cost MT (lm_c m) (lm_mx m) (Z.of_nat (length (lm_O m))) (lm_cap m) (re_len e)).
-(* KF-COUNT F7 (a Theorem Labs lane 11:17Z, s5-r1d): `lm_O m = [] ->` after ev_evt, as LS_event_relay; the event arm holds it
+(* A Theorem Labs lane F7 (a Theorem Labs lane 11:17Z, s5-r1d): `lm_O m = [] ->` after ev_evt, as LS_event_relay; the event arm holds it
    (event_x.v:2228, the HO it passes to LS_event_step) *)
 Hypothesis LS_event_free : forall cx t m ly S (S1 S2 : astate) e,
   LSx cx t m ly S -> RINV cx t m -> W_LLVMFuzzerTestOneInput_arm_event.ev_evt cx m e -> lm_O m = [] ->
   mo_le MT S S1 (mo_malloc MT (re_len e)) ->
   mo_le MT S1 S2 (sl_cost MT (lm_c m) (lm_mx m) (Z.of_nat (length (lm_O m))) (lm_cap m) (re_len e)) ->
   mo_ok MT S2 (mo_free MT).
-(* KF-COUNT F5 (A): s5's TX_LS_event_step (ReplyB3LS3cTopxPost.v:123) plus `0 <= t < OPS_MAX` last,
+(* A Theorem Labs lane F5 (A): s5's TX_LS_event_step (ReplyB3LS3cTopxPost.v:123) plus `0 <= t < OPS_MAX` last,
    inline since the TX definition has no t premise *)
 Hypothesis LS_event_step : forall cx t m ly S (S1 S2 S3 : astate) (ly3 : alayout) e v out' (ly1 ly2 : alayout) q,
   LSx cx t m ly S -> W_LLVMFuzzerTestOneInput_arm_event.ev_evt cx m e ->
@@ -1262,7 +1262,7 @@ Proof.
       with (CTX_AFREE := YCk0.CTX_AFREE); eassumption. }
   exact (lf_contract_of_segments_x TfibB MT XM_LIB XN_LIB RLO RHI fr_live_pre fr_live_post fr_surv LIBROOM NP G fr_FP []
     ARX ARX_laws GX_ok LSx RINV
-    (* a Theorem Labs lane's B pro arm (an internal work row; KF-COUNT F2 a working branch): RPi RP_NP NPF MO_FR after RINV,
+    (* a Theorem Labs lane's B pro arm (an internal work row; a Theorem Labs lane F2 a working branch): RPi RP_NP NPF MO_FR after RINV,
        LS_cnt_pro after LS_pro (A: top_x.v:1236-1239) *)
     (W_LLVMFuzzerTestOneInput_pro_x.lf_seg_pro_x TfibB MT XM_LIB XN_LIB RLO RHI fr_live_pre fr_live_post fr_surv LIBROOM
        NP G fr_FP [] ARX ARX_laws ARX_hp0 GX_ok LSx RINV RPi RP_NP NPF MO_FR OA TL TLF OWNLOW

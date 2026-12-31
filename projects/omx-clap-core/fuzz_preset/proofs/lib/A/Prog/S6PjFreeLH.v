@@ -19,7 +19,7 @@
                                         caller's own fpre (same fx).
    After the call (S6PjFreeKeep.v): the accounts (pfk_acct_rec, order Fd ++ F1), v's node (pfk_vnode), the slots
    i + 1 .. n - 1 (pfk_items), slot i's key (PjFreeCommon.v pfk_hblk), the frame (pfk_frame); the callee-saved
-   registers by the post's aregs_preserved. Image B's lib/B/Prog/pj_free_seg_loop.v (h-rw-pre-5 s6/ref7) is the model.
+   registers by the post's aregs_preserved. Image B's lib/B/Prog/pj_free_seg_loop.v (a Theorem Labs lane s6/ref7) is the model.
    Section hypotheses: AR_laws_x at cf_head (LAWS); YGcfFsVis.ARx_frame_hull_vis (VISF, a MARKED kit fact the instance
    discharges by ARx_frame_hull_vis_cf_ok); pal_pst_ro (image fact, discharged at PI_prog_A by S1ImgA.v pst_not_ro_A);
    the memory invariant's laws srr_inv_laws (PLAW). Texts S6PjFreeKeep.v / S6PjFree.v uses verbatim.

@@ -9,8 +9,8 @@
    primary chunk's extent is class_size c with class_size c mod 32 = 0, YG0a.v:28-30; a secondary chunk's extent is
    sec_map_size n - kPage with sec_map_size n mod kPage = 0, YG0a.v:112).
    Rule 24 (record): proof-index snprintf (exit 0, index main / recipes) lists no
-   heap-tail lemma; git grep of blk_tail_vis / chunk_junk_vis / junk_tail over main, ossv/recipes, ossv/candidates and
-   release/pau-projects-recipes: none. Cold refs: PROVISIONAL, a full (an internal command) search is
+   heap-tail lemma; git grep of blk_tail_vis / chunk_junk_vis / junk_tail over main and working branches:
+   none. Cold refs: PROVISIONAL, a full (an internal command) search is
    running (a Theorem Labs lane, 2026-10-29); if it finds an equivalent lemma this file is replaced by it or cites it. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.

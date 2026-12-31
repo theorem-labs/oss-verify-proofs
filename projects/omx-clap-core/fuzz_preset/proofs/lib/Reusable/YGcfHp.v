@@ -9,10 +9,10 @@
       fields cf_pc_poison / cf_pc_unpoison, never literals;
      - laws (a) - (e) of YGcfNames.v:278-293 (hp_malloc_cf, ahead_poison_law, ahead_unpoison_law,
        realloc_cf_hp_post_ok, realloc_cf_hp_post_null) as Definitions, each proved as <name>_proof.
-   Ported from port-fm's fuzz_manifest/lib/A/FMupoison.v and FMpoisonS.v: upoison_ok_one
+   Ported from a Theorem Labs lane's fuzz_manifest/lib/A/FMupoison.v and FMpoisonS.v: upoison_ok_one
    (:202) -> hp_live_one, ARU_poison_step (:263) -> ahead_poison_law, ARU_unpoison_step (:333) ->
    ahead_unpoison_law, apoison16_realizes / aunpoison16_realizes (FMpoisonS.v) -> the two contracts.
-   port-fm's ARU reads cgif's AR over the memory with the user-poisoned shadow bytes read as 0, so cgif's
+   A Theorem Labs lane's ARU reads cgif's AR over the memory with the user-poisoned shadow bytes read as 0, so cgif's
    frame law moves its set. Here the set is inside ARmcf (amc_shadow, amc_hp_live), every law of AR_laws_cf
    (YG0dcf.v) keeps Hp fixed, and the head shadow bytes are aowned, so the one fact the steps need beyond
    AR_laws_cf is AR_head_frame_law_cf below: the frame law with Hp moving, in the shape of cgif's

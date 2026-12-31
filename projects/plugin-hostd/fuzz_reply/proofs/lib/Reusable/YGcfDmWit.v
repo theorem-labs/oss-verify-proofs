@@ -10,7 +10,7 @@
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30 (free_cf's size test, Quarantine::Put): comment only: item 3 (FREEG's enqueue disjunct and its recycle disjunct; 3(a) now derivable) and its line references. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), a NON-VACUITY WITNESS for the
-   merge arm of h-verbs-5's drain contract (DMspec.v: drain_pre_cf, drain_body_cf, merge_split_cf). It shows a
+   merge arm of a Theorem Labs lane's drain contract (DMspec.v: drain_pre_cf, drain_body_cf, merge_split_cf). It shows a
    state that satisfies Wf_cf and every MODEL premise of drain_pre_cf, with more than 16,384 quarantine batches,
    on which maybe_drain_cf (YG00cf.v:307-321) takes the drain arm, then the recycle branch, then MergeBatches.
    No address, no event count.
@@ -511,7 +511,7 @@ Proof. rewrite dmw_thread_bytes. unfold kQuarantineCacheMax. lia. Qed.
 Lemma dmw_qloose : qloose dmw_state.
 Proof. unfold qloose. rewrite dmw_thread_bytes, dmw_global_bytes. unfold dmw_state. rewrite wit_quar_eq. lia. Qed.
 
-(* The cf thread-byte bound, DMspec.v's QB at the cf instance (h-verbs-5, 2026-10-29 00:40Z): it replaces
+(* The cf thread-byte bound, DMspec.v's QB at the cf instance (a Theorem Labs lane, 2026-10-29 00:40Z): it replaces
    qloose, whose thread clause does not hold at every cf drain entry (premise map, item 3). cf_malloc_max is the
    cf request bound (CfParams, YGcfNames.v:174). *)
 Definition QB_cf (X : astate) : Prop := qc_bytes (st_qthread X) <= kQuarantineCacheMax + cf_malloc_max + kBatchBytes.

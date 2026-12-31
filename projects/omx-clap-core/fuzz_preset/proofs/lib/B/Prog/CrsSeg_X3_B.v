@@ -19,7 +19,7 @@
    (a working branch), name for name with the kit's _B names; every B' number recomputed on the
    B' listing / PAImg (the STK of pj_write at DOC_D is 23360 here, x3_stk), none shifted from A'.
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    INPUTS: pin B' asan-ubsan sha256 d663f82d7f488d30 (harness.yaml);
    listing lib/B/Listing_prog.v blob c97cc46b3e13 + lib/B/PAImg_prog.v blob 15fab93fe702; image record
@@ -1395,7 +1395,7 @@ Qed.
 
 End f.
 End d.
-(* INSTANCE WITNESS of HI_head (the internal file PART7-ROWS.md, unit ruling 16:45Z): at the preset CfParams instance the head is the
+(* INSTANCE WITNESS of HI_head (the internal working note, not in this delivery, unit ruling 16:45Z): at the preset CfParams instance the head is the
    model's PresetReqAt.HEAD *)
 Lemma crs_seg_X3_B_HI_head_preset : @cf_head CfParams_preset = PresetReqAt.HEAD.
 Proof. reflexivity. Qed.

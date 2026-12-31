@@ -134,7 +134,7 @@ Variable cf : Z.
 Hypothesis Hcf01 : cf = 0 \/ cf = 1.
 (* copy of AGil.v:280-285, unchanged *)
 (* ERRNO-KEPT: errno's 4 bytes lie outside at_RETkw's raw frame (the WIN windows, the depot zone, the new block and
-   its shadow) at any layout and stack pointer in that layout's stack.  From h-decbox-a9's ErrnoApart
+   its shadow) at any layout and stack pointer in that layout's stack.  From a Theorem Labs lane's ErrnoApart
    image Props (discharged once per image in ErrnoApartcgif). *)
 Hypothesis EAI : ErrnoApart.errno_in_img.
 Hypothesis EAS : ErrnoApart.errno_apart_shadow_ag.

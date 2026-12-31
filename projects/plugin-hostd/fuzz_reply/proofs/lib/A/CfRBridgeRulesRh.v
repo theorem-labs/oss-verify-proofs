@@ -30,7 +30,7 @@
    ajournal_x for FCiface's aset_shadow_realizes_x, taken from WalkH6's set-shadow-v2.patch
     unchanged but for its comment.
    Rule 24: no ajournal_x port of aj_stack_malloc_at or aj_flag_store existed on any branch read (WalkS8a confirmed,
-   2026-10-28 ~23:40Z; h-hpreset-7 stopped c-omx-alloc's lane for both); cgif's released YCbq.v is the source ported.
+   2026-10-28 ~23:40Z; a Theorem Labs lane stopped a Theorem Labs lane for both); cgif's released YCbq.v is the source ported.
    Numerals: 0, 10 (cgif's class range), 16 (stack alignment), 64 (the smallest frame), 4096 (= ESTACK, YG0d.v),
    2 ^ 40, 2 ^ 64: LENGTH / DERIVED. No ADDRESS. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSx.v, with its module names changed; 735 of its 901 lines of code are new or changed and 195 lines of the source are left out. *)
@@ -44,7 +44,7 @@
       - ajournal_x_impl_xR: W_journal_x.v:1895 ajournal_x_impl (only the first conjunct, the relation, changes);
       - aj_k_le_xR: CfRBridgeRules.v:537 aj_k_le (only the event bound and 0 <= k read k);
       - aj_to_xs_xR / aj_of_xs_xR: CfRBridgeRules.v aj_to_xs / aj_of_xs (top_x's relation and YGcallcf's ARxs, by
-        ajournal_x_impl_xR), at CfF1's A rule fit (fu2-mp): top_x's ARX carries arodata_ok_cf on the
+        ajournal_x_impl_xR), at a Theorem Labs lane's A rule fit (fu2-mp): top_x's ARX carries arodata_ok_cf on the
         memory, and aj_of_xs takes it at the post memory before the journal.
    2. The generic lifts strict -> R of the two rules that cross no re-hide (malloc, strndup): at any world relation
       R that contains wle (WLE_R) and is transitive (R_trans), W_journal_x.v's strict rule gives its R twin,

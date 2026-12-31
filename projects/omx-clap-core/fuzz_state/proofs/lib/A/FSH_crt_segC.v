@@ -12,8 +12,8 @@
    "none for build A, by name or address: the released `check_round_trip` proofs are plain/ubsan only, 0x138ac/0x139ac,
    not the same bytes as A 0x81a9c. Written new for A, following the stage structure of released
    `lib/Prog/check_round_trip_*` and the donor pattern of cgif `AChf.v`/`ACic.v`." Evidence: proof index v5 built
-   2026-10-28T21:58:24Z (main, ossv/recipes, ossv/candidates,
-   release/pau-projects-recipes, every branch where the index read it); `proof-index check_round_trip`
+   2026-10-28T21:58:24Z (main,
+   working branches, every branch where the index read it); `proof-index check_round_trip`
    exit 0 with 31 named hits, all plain or ubsan builds, none ASan; `check_round_trip_holds` exit 1; no `lib/A` file on
    any released ref. The stage structure is the released plain lib/Prog/check_round_trip_stages_b.v (its document
    names crt_st / crt_doc and keys K_CONTEXT / V_PRESET / CRT_BYTES / CRT_STATE are cited, not copied); the segment

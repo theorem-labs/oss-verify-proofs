@@ -23,13 +23,13 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRC
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* fuzz_preset P5-cf (check_round_trip, ubsan CF tree, #102 re-walk; brief h-decbox-a8's worker directory
+(* fuzz_preset P5-cf (check_round_trip, ubsan CF tree, #102 re-walk; brief a Theorem Labs lane's worker directory
    the internal file brief-p102-p5cf.md):
    rule 24: proves function check_round_trip -- fuzz_preset UBSAN pin 45b0357d (twin 27566683952e), CF (cut-free) tree
    lib/U/Prog/CF, a #102 RE-WALK of a CHANGED function.
    Lookup summary (proof-index, 14:25-14:28Z): check_round_trip: 31 named, 92 by address, 86 related, 14 released
    lemma(s), 0 UNRELEASED hit(s) on live working heads; 0x1408c: 0 named, 0 by address, 0 released, 27 UNRELEASED hits
-   (plugin-hostd/fuzz_reply SlotPass7, another binary); origin/release/*: 8 releases hold the OLD-pin check_round_trip
+   (plugin-hostd/fuzz_reply SlotPass7, another binary); working branches: 8 releases hold the OLD-pin check_round_trip
    files (18 each), every other release 0.
    Port source: the SAME 11 files (the old-twin walk, old CHECK_ROUND_TRIP 0x13e9c, CRT_K 14528);
    their cuts and proofs are re-addressed to the new twin by symbol (check_round_trip 0x1408c size 1024, CRT_K 14592)

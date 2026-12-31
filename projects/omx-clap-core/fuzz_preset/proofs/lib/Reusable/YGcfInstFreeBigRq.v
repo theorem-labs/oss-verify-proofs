@@ -460,7 +460,7 @@ split; [exact RX|]. split; [exact CD|]. split; [exact UQ|]. split; [exact Q1|]. 
 - (* the size conjunct: the chunk's request is below the unit's malloc limit *)
   constructor; [|constructor]. change (ck_n (qk k)) with (ck_n k).
   unfold YGcfInstDrainR.NMAXD_big_cf, ck_n, req_size. destruct (Z.eqb_spec (ck_req k) 0); lia.
-- (* the pending items' bytes (CfF2b): the one chunk's request is below the unit's malloc limit *)
+- (* the pending items' bytes (a Theorem Labs lane): the one chunk's request is below the unit's malloc limit *)
   split.
   { cbn [items_n fold_right]. change (ck_n (qk k)) with (ck_n k). pose proof YG08cf.cf_malloc_max_bound as CMB.
     unfold ck_n, req_size in *. assert (2 ^ 31 = 2147483648) by reflexivity. destruct (Z.eqb_spec (ck_req k) 0); unfold items_n; cbn; lia. }

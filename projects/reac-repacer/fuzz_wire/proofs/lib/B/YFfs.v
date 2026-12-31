@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFfs.v (that path; donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> GrantSyms. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/B/YFfs.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> WireSyms. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -46,7 +47,7 @@ assert (Q1 : forall nb, tfib_enqueue_spec_nb B nb) by (intros [|]; [exact (tfib_
 assert (D0 : tfib_drain_spec B) by exact (tfib_drain_ok B TB (tfib_dorecycle_ok B TB (tfib_rchunk_of_arms B TB SEC))).
 destruct Hp as [-> | HBLK].
 -   cbn [sptr_addr sptr_exp aeval] in Ha0. exact (afree_null B TB ly S W regs mem md n ch PRE Ha0 U1 HTSD).
-- (* the freed block is a live chunk, so ARm's am_alloc_depot (YG0n.v:407) gives a non-empty depot (the free arms' last premise). *)
+- (* the freed block is a live chunk, so ARm's am_alloc_depot (YG0n.v:409) gives a non-empty depot (the free arms' last premise). *)
 assert (HND : st_depot S <> []).
 { pose proof (YG03.find_user_block _ 0 0 0 S p n (am_wf B ly S _ M) HBLK) as (k0 & _ & Hk0 & _).
 pose proof (am_alloc_depot B ly S _ M) as AD. unfold am_alloc_depot_d in AD. apply AD. exists k0. exact Hk0. }

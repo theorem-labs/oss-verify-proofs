@@ -5,7 +5,7 @@
    slice S6) and image B (lib/B/Prog/pj_free_*.v): what a call keeps of the harness blocks. Generic over the program
    listing {L} and its image facts {PA : PAImg L}, the image's ledger parameters {PI : PrhImg} and the allocator
    parameters {cp : CfParams}; no lib/B import. proves no function (kind: walk glue).
-   MOVED, statements and proofs unchanged, from h-rw-man-5's image-B lane, lib/B/Prog/pj_free_keep.v (blob
+   MOVED, statements and proofs unchanged, from a Theorem Labs lane's image-B lane, lib/B/Prog/pj_free_keep.v (blob
    02337852b3d6; byte-identical, for these two lemmas, to blob
    7011cf3f2c68):
      pfk_hblk     pj_free_keep.v:81-103 (with its comment line)
@@ -15,8 +15,8 @@
    pfk_hblk's body is now pfk_hblkR, over any world relation R (a callee journal after a free is at wle'), and
    pfk_hblk is its instance at wle.
    Section hypothesis: AR_laws_x pa_segs B ARx cf_head (the kit's laws). No ADDRESS.
-   ALSO MOVED, statements and proofs unchanged, from h-rw-man-5's image-B lane (h-rw-man-5's YES 2026-10-29, relayed by
-   h-rw-pre-5): lib/B/Prog/pj_free_defs.v blob bd4c58302fde, lines
+   ALSO MOVED, statements and proofs unchanged, from a Theorem Labs lane's image-B lane (a Theorem Labs lane's YES 2026-10-29, relayed by
+   a Theorem Labs lane): lib/B/Prog/pj_free_defs.v blob bd4c58302fde, lines
    76-190, byte-identical: the observer (pf_obs, pf_reach, pf_safe), Section t (tfuzz_free_specO, pf_K0post,
    tpj_free_specO: the instrumented texts, generic over {L} {PA} {PI} {cp}). The image-B cuts of pj_free_defs.v (its
    Section d) stay in lib/B. Its Section ord (pf_oitemsR, pj_oshapeR, pj_foR) was here too until the kit took it
@@ -146,7 +146,7 @@ End k.
 
 (* ================================================================ moved from lib/B/Prog/pj_free_defs.v :76-190 *)
 (* Section ord (pf_oitemsR, pj_oshapeR, pj_foR) is the KIT's now: lib/A/PRH_PjOrder.v e5917626b82b (kit-oldpin,
-   h-hpreset-7 took it from h-rw-man-5's unchanged); it is cited, not copied. *)
+   a Theorem Labs lane took it from a Theorem Labs lane's unchanged); it is cited, not copied. *)
 
 (* ================================================================ the observer *)
 (* one fuzz_free call's allocator step: from (ly, S) to (ly', S'), freeing Some (p, n) (user address, user size) or

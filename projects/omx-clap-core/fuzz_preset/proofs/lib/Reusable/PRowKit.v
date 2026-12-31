@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset, the image-free kit of c-libc-stdio's runtime-row lanes (preset's
+(* Theorem Labs, 2026-10: fuzz_preset, the image-free kit of a Theorem Labs lane's runtime-row lanes (preset's
    po_asan_memcpy_cf / po_memcpy_icpt_cf / po_asan_memset_cf / po_memset_icpt_cf / po_memcmp_cf / po_bcmp_cf restated
    as YGcallMxmn.v's _xm texts over the generic ARx).
    rule 24: proves no function (kind: segment lemma).

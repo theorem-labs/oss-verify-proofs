@@ -6,23 +6,23 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the snprintf RUNTIME ROW and its CALL-SITE RULE, GENERIC over the allocator invariant ARx
    of YCbqG.v (Section Variables segs B PST ARx rlo rhi), beside YGcallMx.v's strcmp / strlen rows. No allocator
-   instance, no image class, no address and no ledger is named here. TEXT FOR ANNOUNCEMENT (c-omx-alloc, owner ruling
-   c-omx-hpreset 10:53Z step 5a; revised by c-omx-alloc 2026-10-29: read-only premise arodata_okP, memnorm keep):
-   c-libc-stdio proves it from its restated chain; h-mani-a8's po_snprintf_cf is discharged by instantiating it at
+   instance, no image class, no address and no ledger is named here. TEXT FOR ANNOUNCEMENT (a Theorem Labs lane, owner ruling
+   a Theorem Labs lane 10:53Z step 5a; revised by a Theorem Labs lane 2026-10-29: read-only premise arodata_okP, memnorm keep):
+   a Theorem Labs lane proves it from its restated chain; a Theorem Labs lane's po_snprintf_cf is discharged by instantiating it at
    ARx := ARcf segs B (YGcallSnpCk.v asnprintf_cf_of_xrom, which needs the read-only bridge named there).
 
-   1. THE TEXT asnprintf_realizes_xrom rlo rhi FF K gc gv img_lo img_hi cr pc = port-fm's shared snprintf top over
+   1. THE TEXT asnprintf_realizes_xrom rlo rhi FF K gc gv img_lo img_hi cr pc = a Theorem Labs lane's shared snprintf top over
       ecall_pre_x: FMsnprintfSharedCf.v:32-67 sh_asnprintf_realizes_cf (
       here by path; header line 1) with
       - ecall_pre_cf segs B -> ecall_pre_x segs B ARx (FCiface.v:43-49; = ecall_pre_cf at ARx := ARcf segs B),
       - ARcf segs B -> ARx in the post, the ghost set Hp threaded UNCHANGED (snprintf allocates nothing and moves no
         poison window: a Theorem Labs lane's measurement, the internal file preset-snprintf-U.md sections 3.2 and 4),
       - the per-call rom_view -> arodata_okP segs rlo rhi B (aview segs (w_H W) mem): the _xro form of
-        h-pre-b3's ExvB_StrcmpRo.v:59 / ExwB_StrlenRo.v (c-libc-stdio's
+        a Theorem Labs lane's ExvB_StrcmpRo.v:59 / ExwB_StrlenRo.v (a Theorem Labs lane's
         ruling 11:46Z: rom_view does not follow from ARcf + arodata_okP at image B),
       - the post gains the memnorm KEEP (YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem') as its LAST
         conjunct (the m-form; YGcallMxmn.v's convention, over YAkMemnorm, not YAjMemnorm).
-      Everything else is the shared top's text as it stands: the destination's amem_range d (w + 8) (port-fm,
+      Everything else is the shared top's text as it stands: the destination's amem_range d (w + 8) (a Theorem Labs lane,
       "the destination's 8-byte slack": musl vfprintf's pf_rng asks app_mem (D + i + 7)), the format
       family FF (preset: a8's FF_preset, pieces literal / %c / %04x, CfSnprintfPreset.v:34-42), the stack window K,
       the stack-protector cells gc -> gv -> cval, the image range [img_lo, img_hi) the destination avoids, the
@@ -32,7 +32,7 @@
       destination bytes sn_bytes (n - 1) T through aview; nothing else changes outside the destination and the window
       K; presence grows; the memnorm keep.
       asnprintf_realizes_xro is the same text without the keep; asnprintf_realizes_xrom_forget gives it. Names follow
-      YGcallMxmn.v (c-omx-alloc 2026-10-29): _xro = the arodata_okP form, _xrom = the arodata_okP form with the keep.
+      YGcallMxmn.v (a Theorem Labs lane 2026-10-29): _xro = the arodata_okP form, _xrom = the arodata_okP form with the keep.
       Hull: the text bounds no block's tail. The one "+ 8" is amem_range's application-memory slack past the
       destination (a range bound, not a granule past an aligned block).
    0. in_roP / arodata_okP: NOT defined here. They are the leaf lib/Spec/PresetRodata.v (blob 4eb7e95e7e93, by path),
@@ -91,7 +91,7 @@ Local Abbreviation AJ := (ajournal_x (SK := SK) segs B PST ARx).
 
 (* ---------------------------------------------------------------------------- *)
 (* 1. The text.                                                                   *)
-(* port-fm's FMsnprintfSharedCf.v:32-67 over ecall_pre_x / ARx; Hp unchanged through the call; the
+(* A Theorem Labs lane's FMsnprintfSharedCf.v:32-67 over ecall_pre_x / ARx; Hp unchanged through the call; the
    read-only premise arodata_okP (the _xro form); the memnorm keep as the last post conjunct. *)
 Definition asnprintf_realizes_xrom (FF : fmt_fam) (K gc gv img_lo img_hi : Z) (cr : list (Z * Z)) (pc : Z) : Prop :=
 forall ly S Hp W regs mem md d n f (xs ws T : list Z) cval,

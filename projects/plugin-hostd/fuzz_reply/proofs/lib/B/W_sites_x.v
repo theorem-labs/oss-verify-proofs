@@ -399,7 +399,7 @@ getr regs 10 = w64 d -> getr regs 11 = w64 n -> getr regs 12 = w64 f ->
 1 <= n < 2 ^ 31 -> 0 < d -> 0 < f ->
 astr_at W mem f (printf_facts_c.pf_bytes fmt) ->
 printf_facts_c.pf_parse fmt = Some ps ->
-(* the four narrowing premises (W_sites.v asnprintf_realizes, a Theorem Labs lane's ruling, SNP-ROUTE.md section 7.5), mirrored:
+(* the four narrowing premises (W_sites.v asnprintf_realizes, a Theorem Labs lane's ruling, a working note, not in this delivery, section 7.5), mirrored:
    the text of a working branch lib/A/RT_pf_snp_srr.v asnprintf_realizes_xn *)
 ps = [printf_facts_c.Ps; printf_facts_c.PLit 32; printf_facts_c.Pd; printf_facts_c.PLit 32] ->
 65536 <= f -> f + Z.of_nat (length fmt) + 1 <= FR_GOT_GUARD ->
@@ -553,7 +553,7 @@ split.
 split; [exact HP2|]. split; [exact HPr|]. split; [exact Hfr | exact Hgr].
 Qed.
 (* route R: aj_gx_entry_at_x with the caller's gx journal over R; the entry's contract stays strict (SRr) and
-   is lifted by SRr_SRrG (WLE_R); the step relation is SRrG SEGS R. RULE-SHAPES.md section 0 binders. *)
+   is lifted by SRr_SRrG (WLE_R); the step relation is SRrG SEGS R. A working note, not in this delivery, section 0 binders. *)
 Lemma aj_gx_entry_at_xR {R : world SEGS -> world SEGS -> Prop} (R_trans : forall W1 W2 W3, R W1 W2 -> R W2 W3 -> R W1 W3) (WLE_R : forall W W', @wle SEGS W W' -> R W W') : forall G XO OUT (stk pc : Z) (Wr : Z -> Prop) (Pr : bvmap 5 word -> (word -> option byte) -> Prop)
   W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k (o : Z) raw,
 gx_ok SEGS B G -> XO mod 16 = 0 ->

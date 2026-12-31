@@ -17,7 +17,7 @@
      `lbu`, the next-digit test (B 0x83818-0x83820, exn_next_digit_digit) -> B 0x83f98 (`li s5, -1`) -> CT;
      the fall-through B 0x83824-0x8384c: s7 = s2 + 32, `sd s2 + 64, 136(s1)`, a3 = -11, a4 = 58, a5 = exn_MASK,
      a0 = s6, then CL at j = EXN_i1 + exn_sg c.
-   THE RUNS (h-verbs-1's listing engine YC80x / YC1fPx, paj_run_to_x over YCbqG's ajournal_x, at the listing of
+   THE RUNS (a Theorem Labs lane's listing engine YC80x / YC1fPx, paj_run_to_x over YCbqG's ajournal_x, at the listing of
    record B_prog_listing / PL_prog_B / PI_prog_B, every pc `exv_pc off` = B_prog_base + EXA_PC off): run 1, CN ..
    CN + 0xc (the two shadow stores, token band empty: the frame's shadow bytes lie in the shadow band); run 2 from
    CN + 0xc with the shadow band as token band, the s1 slot at +136 and the text bytes x[j0], x[j0 + 1] (atoms 32,

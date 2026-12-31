@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-30, QMm W1 (a Theorem Labs lane; owner a Theorem Labs lane / ReallocPrimary): image A's side of the kept-bytes
+(* Theorem Labs, 2026-10-30, QMm W1 (a Theorem Labs lane; owner a Theorem Labs lane / a Theorem Labs lane): image A's side of the kept-bytes
    carry. QMm W0' gave YCbqG.ARx_frame_law a premise that the image's KEPT bytes (YCbqG.kept_x, the non-owned
    as_kept ranges) are unchanged, and YGcallcf.AR_laws_x_and_mem turns any memory predicate those bytes decide into
    a conjunct a relation may carry. This file supplies, for image A (TfibB of lib/A/AD2l.v, CfImg_A of

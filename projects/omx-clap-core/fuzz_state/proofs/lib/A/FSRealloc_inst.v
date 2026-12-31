@@ -4,7 +4,7 @@
    lib/A/FSRealloc_rmodel.v, Required and exported here) and the copy contract [amemcpy_realizes] for musl memcpy.
 
    Rule 24 (released-proof lookup): a Theorem Labs lane (internal path; ossv proof
-   index v5, 2026-10-28T21:58:24Z, ossv/recipes) answered CONFIRM for the realloc chain: no released
+   index v5, 2026-10-28T21:58:24Z, a working branch) answered CONFIRM for the realloc chain: no released
    ASan-image proof of any fuzz_state function.  The donor is cgif_rgb's released lib/YF78.v:553 (with YF6s-YF6u,
    YF67, YF63, YF68, YF6o, YF6p); the owner ruling (a Theorem Labs lane, 2026-10-28 23:20-23:23Z) is that fuzz_state
    walks a Theorem Labs lane's shared thin segments directly on its own images, one text.  This file is that text's instance.

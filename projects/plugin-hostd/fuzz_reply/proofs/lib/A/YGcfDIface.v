@@ -13,7 +13,7 @@
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: di_shape_cf takes the premise req_size n <= kQuarantineMax (free_cf's enqueue side); the larger blocks take the big arm. A change request to a Theorem Labs lane *)
 (* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib.Reusable to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), the MODEL-LEVEL fields of c-asan's
+(* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), the MODEL-LEVEL fields of a Theorem Labs lane's
    Deallocate interface DIface (proofs/cgif/cgif_file_fuzzer/lib/DGif0.v:266-381) at the instance
      ft := free_cf, ARX := ARXs_cf B im_segs Hp, AOX := aowned B, rpre := rpre_dealloc_cf B, fpre := fpre_cf Hp,
      lpost := qtight, dbody := drain_body_cf (DMspec), U := admits (as_universe B) (P'', YG01.v:156; a Theorem Labs lane 22:05Z),
@@ -22,7 +22,7 @@
    corollaries take it, and not aowned-or-xs_cf: free_leaf_cf's exception set has no errbuf extent (YG0dcf.v:438).
    fpre is the freed base not hidden, afree_realizes_cf's own premise (YG0dcf.v:453).
    Each lemma di_<field>_cf below states the field's type at that instance.
-   THE FILE NAMES NO IMAGE. The field types are c-asan's image-free ones: DGif0 / DMspec / DMiface state them over
+   THE FILE NAMES NO IMAGE. The field types are a Theorem Labs lane's image-free ones: DGif0 / DMspec / DMiface state them over
    ImgBase.AImg (the segments im_segs, the image window im_img_cover) and ImgBaseDG.DImg (the zones dg_dzone /
    dg_izone and the internal allocator's cells dg_ial_post), taken here as [Context {IM : AImg} {DI : DImg}]. Those
    five files are byte copies in lib/Reusable (each says so on its first line). A unit instantiates the
@@ -126,7 +126,7 @@ intros n tr S (_ & _ & HI). unfold free_cf, tick, bind, get, modify, ret, dtick.
 Qed.
 
 (* The enqueue side of free_cf's size test (YG00cf.free_cf): DIface's di_shape holds for the blocks up to
-   kQuarantineMax; the larger blocks take the big arm (frame/dnmax/BIG-ARM.md section 7). *)
+   kQuarantineMax; the larger blocks take the big arm (a working note, not in this delivery, section 7). *)
 Lemma di_shape_cf : forall p n tr S k, p <> PNull -> rpre_dealloc_cf S n -> req_size n <= kQuarantineMax -> In (p, n) (blocks S) ->
 find_user (st_chunks S) p = Some k -> ck_state k = CAllocated ->
 free_cf p tr S = (depot_put tr ;; modify (fun s => set_chunks (upd_chunk (st_chunks s) (qk k)) s) ;; enqueue (qk k) ;; dmd drain_body_cf) (dtick S).

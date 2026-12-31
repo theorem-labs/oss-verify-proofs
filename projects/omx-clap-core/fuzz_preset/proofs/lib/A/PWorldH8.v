@@ -493,12 +493,12 @@ by (apply u64_lit; rewrite M; unfold POKE, kHighShadowBeg; lia).
 specialize (H POKE HB). unfold Hpoke in H. rewrite U1, U2, M, Z.eqb_refl in H.
 symmetry in H. apply Z.eqb_eq in H. unfold POKE, kHighShadowBeg in H. lia.
 Qed.
-(* poke_no_world in fuzz_manifest's form (FMworldH8.v:474; c-libc-stdio's ruling of
+(* poke_no_world in fuzz_manifest's form (FMworldH8.v:474; a Theorem Labs lane's ruling of
    2026-10-29 15:34Z), proved through the record's field w_H8 W (YA0n.v:26).  The four-field file
    stated it with the H8 property of W as an explicit argument, and that was not a choice
-   of style: on the four-field world this form is FALSE.  h-rw-pca-3 built the counterexample there, in
+   of style: on the four-field world this form is FALSE.  A Theorem Labs lane built the counterexample there, in
    its scratch ZzW8bPokeCx.v on the four-field s1b world with image B's TSEGS (build 20261029T160343Z of
-   clone h-rw-pca-3-p102-w8-b, rc=0): `Wpoke := mkW TSEGS Hpoke [] poke_H_off (Forall_nil _)` compiles,
+   clone a working folder, rc=0): `Wpoke := mkW TSEGS Hpoke [] poke_H_off (Forall_nil _)` compiles,
    because a four-field mkW asks of its hidden set only w_Hoff, and
    `poke_no_world_false : ~ (forall W : world TSEGS, w_H W <> Hpoke)` is proved (Print Assumptions:
    PrimString.string, PrimArray.array).  This form is provable again here only because w_H8 blocks

@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from D_Usage.v, module D_Us05s and section Usage: the argc <> 2 usage path (ref_usage, ref_usage_w) restated over BudgetWit.Rzb.rzb *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the usage path over the bundle D_Manqc.main_launch of the launch input mkProcInputC, the model with the run's vDSO draw, and the argv bound from entry_launch_ok_va through D_Manqc.argv_ptr_fits), as bzip2/bzip2_compress_target's usage path was. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -70,7 +72,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require D_Usk9e.
 Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.D_Usk9e.D_Maca4 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.D_Usk9e.
 Import ListNotations.
 
-Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_fast_euclid.
+Local Ltac Stdlib.micromega.Zify.zify_internal_to_euclidean_division_equations ::= OSSVerify.Common.Lib.LiaTwx2.zify_fast_euclid.
 Open Scope bv_scope.
 Import SX2. Import SX2S.
 
@@ -136,9 +138,9 @@ Ltac close_exit_at_b HR HK P0 Hh Hlazy sp0 OFF WLO :=
         rewrite Z_to_bv_bv_unsigned; reflexivity
       | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK | krd_solve HK
       | krd_solve HK | krd_solve HK   
-      | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK
-      | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK ]
-    | left; split; [reflexivity|]; exists (Z_to_bv 64 0), (Z_to_bv 64 0); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK ]
+      | OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK
+      | OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK ]
+    | left; split; [reflexivity|]; exists (Z_to_bv 64 0), (Z_to_bv 64 0); OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK ]
   end end end.
 
   #[using="SPhi SPlo Hlazy Hh Hvsp"] Lemma us_segH_b : forall vals R M,
@@ -915,7 +917,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require Import BWorld.
 Import ListNotations.
 
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 
 Open Scope bv_scope.
 Import SX2. Import SX2S.
@@ -941,7 +943,7 @@ Local Ltac natz_kl :=
       pose proof (natz_len_le A l b zb (@eq_refl Z zb) H) as Hz; clear H
   end.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Zifyk6b.   
-Local Ltac Zify.zify_pre_hook ::= natz_kl; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Zifyk6b.zon_hook.
+Local Ltac Zify.zify_pre_hook ::= natz_kl; OSSVerify.Common.Lib.Zifyk6b.zon_hook.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 

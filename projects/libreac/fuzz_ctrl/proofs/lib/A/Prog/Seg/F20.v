@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 540 of its 622 lines of code are new or changed and 2475 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F20 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): the cut-to-cut range 0x82418 .. 0x824b4
-   (slot-plan-asan section 2 row F20 plus the CKV call). From the F19 exit cut at 0x82418 (a0 = 0 on the BCMP
+   (a working note, not in this delivery, section 2 row F20 plus the CKV call). From the F19 exit cut at 0x82418 (a0 = 0 on the BCMP
    fall-through) the block runs four one-byte instrumented checks on the record bytes phi+14..phi+17 (each loads
    the shadow byte at (a >> 3) + 0x7fff8000 and the `bnez shadow,errpath` is shown NOT taken from the zero shadow
    byte the cut carries), the two record comparisons at 0x8245c / 0x824a8 shown NOT taken (the field equalities the

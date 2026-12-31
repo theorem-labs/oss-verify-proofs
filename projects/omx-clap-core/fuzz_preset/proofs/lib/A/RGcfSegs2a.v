@@ -8,7 +8,7 @@
    (YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf): the memnorm keep right after RGtop.rkeep, proved by memnorm_pw
    (m2a leaves memory unchanged); memnorm_pw / memnorm_se restored as they were before the part-3c re-fit. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the invariants K2A (Reallocate's
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the invariants K2A (Reallocate's
    `jalr a3` to REAL(memcpy)) and K3A (Reallocate's `jal Deallocate`) at YGcfReallocCompose.K2r_t (RGthinS.K2r / K3r
    with the caller's ghost set Hp as the record's third argument; K2r's relation is RGcfLaws.ARXqA B Hp),
    the memory lemmas the segments share, and the segment S2a: YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf's field

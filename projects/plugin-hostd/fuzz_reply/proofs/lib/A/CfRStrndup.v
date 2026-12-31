@@ -25,7 +25,7 @@
       the rule's source-block premise with hd_skip [] = 0 at ARX), the NULL arm excluded by
       CfRBridgePrim.malloc_cf_granted_not_null, the tick by CfRBridgeNev.malloc_cf_block_nev, the room after the call by
       YGcfRoomLive.room_live_call_keep, errno and the image bytes as ARE_x_room_of_cf; the meter MT generic, its mo_le
-      post from nsec_cf's malloc step and MO_LE_M (CfRBridgeRules.v's KF-COUNT hypotheses).  The call's memory facts
+      post from nsec_cf's malloc step and MO_LE_M (CfRBridgeRules.v's Theorem Labs lane hypotheses).  The call's memory facts
       as CfRBridgeRules.v's rules (QMm): top_x's ARX carries arodata_ok_cf as its LAST conjunct (W1),
       projected at the call into QMm_cf and re-established at the post by CfRBridgeRules.arodata_post_keep (the new
       block is off the image); QMm_cf's hull conjunct from the rule's mo_ok premise (MO_OK_HULL_M); the unit rows
@@ -289,7 +289,7 @@ Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
 Hypothesis HCNT : forall l, CNT l -> cb_cf l.
-(* The meter, as CfRBridgeRules.v Section R's (KF-COUNT): MT is generic; the mo_le post follows from the cf model's count of
+(* The meter, as CfRBridgeRules.v Section R's (a Theorem Labs lane): MT is generic; the mo_le post follows from the cf model's count of
    granted secondary entries nsec_cf through MT's arithmetic fact MO_LE_M (strndup's tree is malloc_cf (n + 1)); at
    MT_sec from its defining equations (ASTRNDUP_x_kf). *)
 Variable MT : ameter_ops.
@@ -426,7 +426,7 @@ Qed.
 End RS.
 
 (* ---------------------------------------------------------------------------- *)
-(* 4. KF-COUNT, at top_x's instance of the room record (CfRBridgeRules.v RP_cf, cnt_ok_cb_cf) and the strndup pc of  *)
+(* 4. A Theorem Labs lane, at top_x's instance of the room record (CfRBridgeRules.v RP_cf, cnt_ok_cb_cf) and the strndup pc of  *)
 (*    the listing: the rule at a meter MT given by MT_sec's defining equations, CfRBridgeRules.v Section TOPK's frame  *)
 (*    (its Section hypotheses with their exact texts; the meter facts by its kf_MO_LE_M / kf_MO_OK_HULL_M), as        *)
 (*    AMA_x_kf.  The FIT CHECK: it type-checks only if ASTRNDUP_x_room is the landed rule at RP_cf.                     *)

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -31,7 +33,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -45,8 +47,8 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaLt.
@@ -95,7 +97,7 @@ Local Ltac natz_kl_box :=
 Notation wz z := (Z_to_bv 64 z) (only parsing).
 
 (* [comment removed for export] *)
-Ltac slia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+Ltac slia ::= OSSVerify.Common.Lib.AndN.and_splits;
   first [ exact I
         | lazymatch goal with
           | |- ?x + _ <= ?y \/ _ <= _ => apart_guided x y
@@ -212,7 +214,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     | ro_cells _ _ ?A ?cs => apply (ro_cells_transport rsegs W mi mc A cs) in H; [| exact M|]
     end;
     [| cbn [disjoint_from app cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ Pos.add];
-       OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+       OSSVerify.Common.Lib.AndN.and_splits;
        first [ exact I | unfold QINST in *; slia ] ]
     end.
 
@@ -223,7 +225,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     apply (munch_sets _ _ _ _ M); intros y Hy; unfold free_chitG_fast_W, free_chit_fast_W in Hy |- *; cbn [ctail_W] in Hy |- *;
     unfold free_cprefix_W, free_coreG_fast_W, free_cdtail_W, free_cdtail_WA, QINST in Hy |- *;
     try rewrite S in Hy; try rewrite S; rewrite ?outside_app in Hy; rewrite ?outside_app; cbn [ctail_W app outside] in Hy |- *;
-    split_ands Hy; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [assumption | exact I].
+    split_ands Hy; OSSVerify.Common.Lib.AndN.and_splits; first [assumption | exact I].
 
   #[using="DTAILA DTAIL0 PTAIL HEAD SEP_tc SEP_f0c SEP_n0c SEP_f0t SEP_n0t SEP_pf SEP_pn SEP_pt SEP_pc KR KL STOR TRW STO DF0 DN0 DTOT DLEN DND DR FDR FRR TST TSDL CT8 TH0 TC PCo FCo SHC CTX0 HDR B1M B1R R8 NQ NR PHI PNB PLO PAL TPE RA2 SPH LO ST MI oldsh old tsd"] Theorem free_chitG_fast : forall (tk : ftail) (gn gf gl gqb : Z) (glnx : word) (nb fb lb qb nx bsz cnt : Z) (slot : word),
     tail_pre tk gn gf gl gqb glnx m -> tail_ok tk gn gqb (qb + n) -> tail_apart tk gl thr p r8 n0 f0 [lb] ->
@@ -261,7 +263,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       intros ST8. apply evt_done. unfold free_chitG_fast_post.
       hot_eexists_all. split; [reflexivity|].
       split. { osolve SHF MU7. }
-      cbn [tail_post]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; kcell.
+      cbn [tail_post]. OSSVerify.Common.Lib.AndN.and_splits; kcell.
     - (* [comment removed for export] *)
       destruct TPRE as [LCK QGL]. xferG LCK MU7 WM7. xferG QGL MU7 WM7.
       eapply evt_cut; [eapply (DTAIL0 _ m m7 t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' nb fb lb (qb + n) 0 0 gf gqb gl);
@@ -273,7 +275,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       apply evt_done. unfold free_chitG_fast_post.
       hot_eexists_all. split; [reflexivity|].
       split. { osolve SHF MU. }
-      cbn [tail_post]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; kcell.
+      cbn [tail_post]. OSSVerify.Common.Lib.AndN.and_splits; kcell.
     - (* [comment removed for export] *)
       (first [ dand3 TPRE as LCK QGL GLN | destruct TPRE as (LCK & QGL & GLN) ]). (first [ dand8 TAP as GL1 GL2 GL3 Agp Agt Agn Agf Agl | destruct TAP as (GL1 & GL2 & GL3 & Agp & Agt & Agn & Agf & Agl) ]). apply Forall_inv in Agl.
       unfold apart, kHighMemBeg, kDepotNodesBlock, kStackStoreBlockBytes in GL1, GL2, GL3, Agp, Agt, Agn, Agf, Agl.
@@ -287,6 +289,6 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
       apply evt_done. unfold free_chitG_fast_post.
       hot_eexists_all. split; [reflexivity|].
       split. { osolve SHF MU. }
-      cbn [tail_post]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; kcell.
+      cbn [tail_post]. OSSVerify.Common.Lib.AndN.and_splits; kcell.
   Qed.
 End FreeHitCore.

@@ -24,7 +24,7 @@
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b):
    SEGMENT CB0 Entry of the re-walk of check_no_overread (cno, entry B' 0x819f0 = slot 201 of the whole-program
    listing), from the function's entry to the cut CNB_FRAME (B' 0x81a94, entry + 164). Row R7-4 of
-   the internal file FREE-PIECES-102.md (a Theorem Labs lane's CB0; plan, the internal file PLAN-cno-caw-102.md sections 5.0 / 5.2,
+   the internal working note, not in this delivery (a Theorem Labs lane's CB0; plan, the internal file PLAN-cno-caw-102.md sections 5.0 / 5.2,
    row "CB0 Entry").
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    INPUTS (by path; all at this branch's base, the B' cno segments on the kit's CUT a working branch,

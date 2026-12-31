@@ -15,7 +15,7 @@
    rule 24: proves function LLVMFuzzerTestOneInput (segment S6, part A; reuse search: proof-index
    LLVMFuzzerTestOneInput, ported from a working branch).
    Ported from: lib/A/FSW_entry_s6a.v of a working branch (itself a working branch;
-   donor cgif_file_fuzzer lib/A/ACfj.v + ACfi.v, image-B form lib/YCfj.v + lib/YCfi.v on origin/ossv/recipes).
+   donor cgif_file_fuzzer lib/A/ACfj.v + ACfi.v, image-B form lib/YCfj.v + lib/YCfi.v on a working branch).
    RELOC-B hypotheses (owner RELOC-B): none; this file takes no Section hypothesis. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

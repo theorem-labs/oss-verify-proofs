@@ -7,7 +7,7 @@
    relation ARx (LAWS : AR_laws_x .. cf_head), concluding the text tpj_get_specX (lib/A/PRH_FnPj.v) from the strcmp
    row at the wrapper's address, in SRr form. The member loop is one lemma at the loop head (pg_loop), by strong
    induction on the members left.
-   THE MEMORY INVARIANT (h-hpreset-7's generic-P form, 12:18Z / 12:22Z): Section p walks pj_get_holds_P :
+   THE MEMORY INVARIANT (a Theorem Labs lane's generic-P form, 12:18Z / 12:22Z): Section p walks pj_get_holds_P :
    tpj_get_specXP Pm (BPjGet's generalisation of K0's m-form text, lib/A/Prog/S6PjStrcmp.v section (4),
    blob c6208f606c8e) for every Pm with srr_inv_laws SEGS Pm and
    srr_inv_call SEGS Pm (the segment crosses the strcmp call; YSRrMemnorm.v, 5ffa8525936b on the kit's cut;
@@ -22,7 +22,7 @@
    History: first proved on the kit's preview walkkit-next with a Theorem Labs lane's set s1b. Image-free
    pieces: S6PjCommon.v,
    S6PjStrcmp.v. Section hypotheses (theorem premises): the image facts Hent / Hobj / PAB (discharged at PI_prog_A) and
-   the strcmp row ASCR (c-omx-alloc's astrcmp_realizes_xrom, the callee's row).
+   the strcmp row ASCR (a Theorem Labs lane's astrcmp_realizes_xrom, the callee's row).
    RE-FIT 2026-10-29 onto the #102 kit walkkit-next (PRH_FnPj.v 908f34f0beaa, PRH_Base.v fdb45545469b,
    S1Ledger.v 8cf15eeb6311, S6PjStrcmp.v 08bc26a7e4e3): the ledger prh_ledger .. ran most own (g_most, g_own_ran_out)
    is threaded through pg_post / pg_lam_low / pg_ledger_kept / pg_fin / pg_foot / pg_loop, and fpre's last conjunct

@@ -18,7 +18,7 @@
    OUT = []), the post is lib/A/Prog/TransportGCg.v transport_cg_post (acall_kept_g over G_HARNESS) with two
    allocator events and the meter charged for one malloc and one free, and the statement is stated for call contexts
    CTX with the trace facts of its two allocator calls, in the allocator-calling form of fuzz_decode's
-   check_round_trip_cg.v (origin/ossv/recipes, projects/libreac/fuzz_decode/proofs/lib/A/Prog/check_round_trip_cg.v:
+   check_round_trip_cg.v (a working branch, projects/libreac/fuzz_decode/proofs/lib/A/Prog/check_round_trip_cg.v:
    first malloc before s0 changes, tail free). It takes no side-stack frame.
    receive is a direct call target: LLVMFuzzerTestOneInput and build_and_receive call it by jal at TS_receive (it is
    not reached through a pointer of the session, so it is stated at transport_sigma TS_receive, not at a TImg.v

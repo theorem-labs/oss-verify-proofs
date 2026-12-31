@@ -57,7 +57,7 @@ the old name.
 The 19 files cite every record the same way, never by a path: YB01 and YB03 their collector logs (`pass2.B.log (sha256
 32c44072a43b; internal record)`, `pass1.B.log (sha256 bb76bcf4e755; internal record)`), YB05 the two tools of the ASan
 kit that relocate the donor plan (`a Theorem Labs tool (sha256 4d51ec1c0069; internal record)`, the ELF map tool, and `a
-Theorem Labs tool (sha256 2d846496640d; internal record)`, the remap tool: the record's `LT-INPUTS.md (sha256
+Theorem Labs tool (sha256 2d846496640d; internal record)`, the remap tool: the record's `working note, not in this delivery (sha256
 a1fe44985694; internal record)` names both), YCej its generator, its assembler, its checker and its override writer
 (`gen_traces.py (sha256 a78026af1ae2; internal record)`, `acej.py (sha256 5db4ca1babf0; internal record)`,
 `xcheck_pcs.py (sha256 aea1f2f6192d; internal record)`, `closure.py (sha256 09360e41bbe8; internal record)`), and YD1y,

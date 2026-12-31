@@ -1,7 +1,7 @@
 (** * B3Asm — the B3 LEN/DIST ownership assemblies at the heads.
 
     OWNER: an earlier development run.  Pure COMPOSITION: every ingredient is a proven,
-    PA-closed bed or landed artifact (map: lane-dir ASSEMBLY-MAP.md).
+    PA-closed bed or landed artifact (map: lane-dir a working note, not in this delivery).
 
     Both theorems target the B3B5Stmts heads DIRECTLY: LEN at the
     v3-amended [dyn_two_own_len_STMT] (amendment (a) — one PreGo

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -20,19 +22,19 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr Require Import AIface ASta
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zq Require Import LayoutPA AInv ALogic1.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zq Require Import AInvWfp.   (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.  (* [comment removed for export] *)
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac hot2_mid := match goal with H : context [Z.modulo _ _] |- _ => idtac | H : context [Z.div _ _] |- _ => idtac end;
   (repeat match goal with H : context [Z.modulo _ _] |- _ => clear H | H : context [Z.div _ _] |- _ => clear H end); Zify.zify; xlia zchecker.
-Local Ltac lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dl_first | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= first [ OSSVerify.Common.Lib.Dieta54.dl_first | OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -40,11 +42,11 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@H; @Hi; @CE; @RSB; @R; @R1; @R2; @Hx; @FR; @APP; @RB; @X1; @H0; @B6; @Hr; @H1; @H2; @G1; @FS2; @S1; @D; @Rv; @SR; @S2; @G4; @Ha; @LT; @Hc; @SB; @As; @W1; @Rj; @SZ; @N; @IN; @GE; @FSH; @B1; @Hs; @Hb; @W2; @HB6; @Hz; @Hv; @SF1; @LTw; @SF2; @AF; @Hn; @K; @LO; @SA; @HI; @F4'; @S; @Q2; @Q7; @IS; @RB1; @RB2; @U2; @LT2; @GE2; @H4; @H5; @H3; @A1; @Ab; @SCE; @B3; @B4; @Mb; @SF3; @NN; @HIGH; @Rz; @Rz'; @e; @NZ; @Hk; @PR; @SR1; @SR2; @G5; @STR; @X; @Q4; @Q6; @E5; @C; @L2; @B6b; @B6a; @N2; @EN; @S3; @FR'; @B2; @A2; @ST; @E2; @HB; @HE; @Mn; @G; @SHP; @B'; @IM; @A64; @LOB; @D1; @Bge; @Ilt; @Blo; @Ige; @Psp0; @SF4; @N31; @B7; @B8; @B5; @RG])).
-Ltac hot_lia_full := first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dl_first | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
+Ltac hot_lia_full := first [ OSSVerify.Common.Lib.Dieta54.dl_first | OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac mem_side := cbn; first [ (let E := fresh "E" in intros E; discriminate E) | solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [ exact I | reflexivity ] ] | solve [ repeat first [ left; reflexivity | right ] ] | tauto ].
+Local Ltac mem_side := cbn; first [ (let E := fresh "E" in intros E; discriminate E) | solve [ OSSVerify.Common.Lib.AndN.rsplit; first [ exact I | reflexivity ] ] | solve [ repeat first [ left; reflexivity | right ] ] | tauto ].
 Local Ltac mem_hyp Hr := cbn in Hr; first [ solve [ repeat (destruct Hr as [Hr|Hr]; [discriminate Hr|]); first [ discriminate Hr | destruct Hr ] ] | intuition discriminate ].
 (* [comment removed for export] *)
 Import ListNotations.
@@ -92,7 +94,7 @@ Proof.
   intros k Hk. unfold fsize. assert (0 < 2 ^ k) by (apply Z.pow_pos_nonneg; lia).
   replace (64 * 2 ^ k) with ((8 * 2 ^ k) * 8) by lia.
   rewrite Z_mod_mult, Z.div_add_l, Z_div_mult by lia. change (7 / 8) with 0.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. all: replace (8 * 2 ^ k * 8) with (2 ^ k * 64) by lia; apply Z_mod_mult.
+  OSSVerify.Common.Lib.AndN.rsplit; try lia. all: replace (8 * 2 ^ k * 8) with (2 ^ k * 64) by lia; apply Z_mod_mult.
 Qed.
 
 Lemma sh_disjoint : forall a n b s, a mod 8 = 0 -> b mod 8 = 0 -> n mod 8 = 0 -> s mod 8 = 0 ->
@@ -632,7 +634,7 @@ Proof.
          split; [exact Y1| split; [exact Y2| split; [reflexivity| unfold kStackStoreBlockBytes, kDepotNodesBlock, kFakeStackBytes; lia]]] end.
   - (* [comment removed for export] *) unfold p_ri, kSpaceSize, kHighMemBeg in *. split; [lia|]. split; [| split; [reflexivity| lia]].
     rewrite Z.add_mod by lia. rewrite (mod0_down _ 0x10000 64 ltac:(exists 1024; reflexivity) SBA). reflexivity.
-  - (* [comment removed for export] *) OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity || lia.
+  - (* [comment removed for export] *) OSSVerify.Common.Lib.AndN.rsplit; reflexivity || lia.
 Qed.
 
 (* [comment removed for export] *)

@@ -3,12 +3,12 @@
    FCapiCf / PresetD2pAPf layer"), and the alloc.c accessor entries of LLVMFuzzerTestOneInput's callee record. It lives
    in lib/A/Prog, not in the kit: afn_spec_cf is the cf INSTANCE's vocabulary and no lib/Reusable file may Require
    lib/A.
-   rule 24: no function proved. The accessor citations below cite h-w6rep-2's Qed walks; this file proves only the
+   rule 24: no function proved. The accessor citations below cite a Theorem Labs lane's Qed walks; this file proves only the
    adapter and its instances.
    BUILT AGAINST (#102, pins A' asan 1be0f53d): the interface of record lib/A/PresetCfnA.v blob 245f68e4e777 (since revised),
    the #102 kit tip as it stood on the integration head
    (lib/A/PRH_Base.v fdb45545469b, PRH_FnAlloc.v 740f4d11d144, both since revised), a Theorem Labs lane's A' accessor walks lib/A/Prog/PwAllocSurf.v
-   428e59506566 (p102-allocsurf, on int102), h-mani-a8's lib/A/FCapiCf.v e29123ff8116.
+   428e59506566 (p102-allocsurf, on int102), a Theorem Labs lane's lib/A/FCapiCf.v e29123ff8116.
    THE #102 RE-CUT (the iface-mn port; every change is forced by
    one of the five interface / kit changes below, and no statement is weakened):
    (a) prh_ledger has 13 arguments: the two #102 cells g_most / g_own_ran_out (prh_ledger_most / prh_ledger_own). The
@@ -26,7 +26,7 @@
        iface_ARx (ARcf /\ xs_placed_cf at CfParams_preset), prh_room_live_a8 and preset_sink_head, for the 16 callees
        of LLVMFuzzerTestOneInput on the #102 pins; the old fields `afn_spec_cf A_<f> F_<f>` left the slot. So
        pcc_<f>_of_walk now states the field pcc_<f> (as the B' sibling's pcc_check_reject_clean_of_walk,
-       lib/AU/Prog/PRW_AfnBridgeBProg.v on origin/cold/h-rw-pre-7-bp-halts), and the old afn_spec_cf entries are kept,
+       lib/AU/Prog/PRW_AfnBridgeBProg.v on a working branch), and the old afn_spec_cf entries are kept,
        renamed afn_<f>_of_walk (the name afn_fuzz_alloc_fail_of_walk already had).
    THE 16-CALLEE SET AND THIS FILE: of the record's seven accessor fields, this file gives the four whose walks are in
    PwAllocSurf.v (pcc_fuzz_alloc_live, _count, _peak_reset, _peak). fuzz_alloc_fail is not a callee of
@@ -36,7 +36,7 @@
    PST_unowned (PwAllocSurf.v Section T, PST_ok's B half) is PROVED in lib/A/Prog/PwPstUnowned.v (pst_unowned_A from
    AF0m.TfibSyms B, pst_unowned_TfibB at AD2l.TfibB). That file Requires THIS one (it instantiates the entries below),
    so this file keeps PST_unowned as a Section hypothesis and consumers cite PwPstUnowned.v's closed entries.
-   THE RECORD ROUTE (h-hpreset-7 approved): the walks are at ARx := ARcf /\ xs_placed_cf (PwAllocSurf.v ARc, which is
+   THE RECORD ROUTE (a Theorem Labs lane approved): the walks are at ARx := ARcf /\ xs_placed_cf (PwAllocSurf.v ARc, which is
    the interface's iface_ARx at PA := PI_prog_A by conversion), the afn_spec_cf contract at ARcf alone. ARx is POSITIVE
    in afn_pre_x and in ajournal_x (YCbqG.v), so the adapter needs only `XP ly S` at entry and returns `XP ly' S'` at
    exit; it carries them in the record, as fi_pre's FIRST conjunct and fi_post's FIRST conjunct. The caller supplies
@@ -86,11 +86,11 @@ Definition prw_post_t : Type :=
 Section r. Context {rc : YM05.RunCeil}.
 Variable XP : alayout -> astate -> Prop.
 (* fi_pre carries THREE facts the interface does not supply: the state conjunct XP (xs_placed_cf, the walks' ARx), the
-   kit's stack-top gap `spZ regs + 64 <= ly_stk_hi ly` (fpre's third conjunct, h-rw-pre-5's pj_write counter-case
-   sp0 = ly_stk_hi), and `raZ regs < YM05.alloc_ceiling` (fpre's fourth conjunct, from h-rw-pre-5's two put-family
+   kit's stack-top gap `spZ regs + 64 <= ly_stk_hi ly` (fpre's third conjunct, a Theorem Labs lane's pj_write counter-case
+   sp0 = ly_stk_hi), and `raZ regs < YM05.alloc_ceiling` (fpre's fourth conjunct, from a Theorem Labs lane's two put-family
    measurements). The last is what makes the put family's CASE 2 (o = spZ regs + 8, where [o - 16] is the callee's own
    saved ra) closable at all, and it is closable only if the bound is visible in the record the walk unpacks - so it
-   goes HERE as well as in fpre. h-pre-b1's PRW_AfnBridgeB.v mirrors all three; the two bridges must not drift. *)
+   goes HERE as well as in fpre. A Theorem Labs lane's PRW_AfnBridgeB.v mirrors all three; the two bridges must not drift. *)
 Definition prw_fi_pre (X : Type) (P : X -> prw_pre_t) : prw_pre_t :=
   fun ly S Hp W regs mem md =>
   XP ly S /\ spZ regs + 64 <= ly_stk_hi ly /\ raZ regs < YM05.alloc_ceiling /\
@@ -148,7 +148,7 @@ assert (Hpre' : afn_pre_x segs B prw_ARx STK ly S Hp W regs mem md ch).
 eapply SRr_mono; [exact (T ly S Hp W regs mem md ch x (conj Hpre' (conj Haro (conj HG (conj Hra Hfz)))) Hx) |].
 intros W' c' _ Hpost.
 (* the interface's callee post is the float form: this text leaves the float state alone, so
-   YCbqG.apost_base_x_F gives it from the plain form at the entry rounding mode 0 (Hfz). h-pre-b1's twin,
+   YCbqG.apost_base_x_F gives it from the plain form at the entry rounding mode 0 (Hfz). A Theorem Labs lane's twin,
    PRW_AfnBridgeB.v:158, does the same; the two must not drift. *)
 unfold PresetCfnA.apost_base_cfF. apply YCbqG.apost_base_x_F; [exact Hfz |].
 unfold apost_base_x, ajournal_x in *.
@@ -408,7 +408,7 @@ exact (prwA_fail_text (cp := CP) (PI := PIA) (PA := PI_prog_A) B ARc SKA
   (fuzz_alloc_fail_holds_rl (RL := RL) (SK := SKA) B PST_unowned) ly S Hp W regs mem md ch y H1 H2).
 Qed.
 
-(* ==== 5. the stack-malloc row from h-mani-a8's FCapiCf.preset_aa_stack_malloc_cf, in the cf form it states: the
+(* ==== 5. the stack-malloc row from a Theorem Labs lane's FCapiCf.preset_aa_stack_malloc_cf, in the cf form it states: the
    allocator laws are a8's AR_laws_ok_cf (YG0lawscf.v), the class set is [0; 1; 3] by computation; TfibSyms B (the
    image's symbol facts of B) stays a premise, as in FCapiCf. NOT the #102 field pcc_stack_malloc, which asks the
    memnorm-keeping astack_malloc_realizes_cfm (PresetCfnA.v section 6) ---- *)

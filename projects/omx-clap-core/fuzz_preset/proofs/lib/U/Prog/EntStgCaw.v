@@ -149,7 +149,7 @@ Proof.
       pose proof LED as (_ & _ & _ & _ & _ & FB). rewrite Forall_forall in FB.
       destruct (FB (a, k) (DLam _ Hin)) as (Hk & Hblk & _). cbn [fst snd] in *.
       (* the U check_as_written contract also asks the doc blocks 8-aligned (ubsan's alignment checks): from the ledger,
-         RwLedger's ledger_block_aligned (lib/U/Prog/Ledger.v), as h-walk-grant's CF twin does *)
+         RwLedger's ledger_block_aligned (lib/U/Prog/Ledger.v), as a Theorem Labs lane's CF twin does *)
       pose proof (ledger_block_aligned B API L A mem md Lam peak (ent_c3 cnt0 pl) (2 ^ 64 - 1) a k MRc LED (DLam _ Hin))
         as HAL.
       split; [unfold caw_inside; exists (a - 16), (k + 16); split; [exact Hblk | lia] | Z.div_mod_to_equations; lia].

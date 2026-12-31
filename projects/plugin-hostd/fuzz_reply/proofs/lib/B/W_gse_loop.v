@@ -638,7 +638,7 @@ destruct Hin.
 
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the loop at a world relation R.  The journal ajournal_gx_x becomes ajournal_gx_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the loop at a world relation R.  The journal ajournal_gx_x becomes ajournal_gx_xR
    R, SRr SEGS becomes SRrG SEGS R, gse_inv_x / gse_post_x / the cut statements become their R twins (W_gse_cut.v,
    W_contract_xR.v), the runs and the branch are their SRrG forms (W_journal_x.v paj_run_x_xG / paj_run_to_x_xG,
    W_kit.v paj_branch_xR), gesture_end's contract is GE_R : ge_spec_xR (a Theorem Labs lane's B lane 1 proves it in

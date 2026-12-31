@@ -2,7 +2,7 @@
 (* The statement musl's strncpy of reac-pw/fuzz_segconf's ASan+UBSan image B meets (0x9b4fc, 40 B, which calls __stpncpy
    0x9b524, 272 B, which pads through the memset wrapper: trampoline 0x55964, wrapper 0x56048), in the Bz kit's form,
    for the strncpy wrapper walk I_strncpyw.v, which takes it as a Section hypothesis, and for I_stpncpyA.v, which
-   proves it. The form follows proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v strncpy_spec (origin/ossv/recipes),
+   proves it. The form follows proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v strncpy_spec (a working branch),
    generalized on the source: either the string's NUL is among the bytes the loops reach (the string, its NUL and
    the slack to the end of the NUL's word, as pupnp states it), or the first n bytes hold no NUL and only those n
    bytes are stated. *)

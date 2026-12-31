@@ -2,14 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1c.v, with its module paths changed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 13 other modules in place of removed files with the same code; Reusable.YM05 and 17 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO12 YO0w YO0s YO0x
-YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO0a YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN03 YN2b YN31 YN25 YN26 YN2a YN2p YN30 YN2h YN2n
-YN2k YN2f YN2w YN13 YN16 YN17 YN18 YN1b.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO12 YO0w YO0s YO0x YO0z
+  YO14 YO0v YO0q YO0u YO15 YO10 YO0a YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YN2b YN31 YN25 YN26 YN2a YN2p YN30 YN2h
+  YN2n YN2k YN2f YN2w.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN13 YN16 YN17 YN18 YN1b.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

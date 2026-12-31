@@ -11,7 +11,7 @@
     where [I b] counts parked INTERNAL nodes of len b, its telescoped
     Kraft form, and the internal-witness fact I j >= 1 whenever a len-15
     leaf exists.  These kill every shallow-tail case of the walk (the
-    mod-2^(15-ltr) granularity argument in ZHODELTA-PLAN.md).
+    mod-2^(15-ltr) granularity argument in a working note, not in this delivery).
 
     TRUST BOUNDARY: pure Gallina over the model + Stdlib. *)
 

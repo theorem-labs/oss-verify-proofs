@@ -5,7 +5,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import PropExec MSta
   ZBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec DgnLib.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import diginet_frame_build_c.
 Import ListNotations.
 Open Scope Z_scope.

@@ -102,7 +102,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require PAImg_prog.
    R := YA0nH.wle' SEGS RZ_cf (Crt102Glue). P .. M runs paj_run_x_invR and YGcallMxmn.aj_intrin_at_xmR at R
    (YA0nH.SRr_SRr' under YSRrG.SRr'_bind); E1 .. the frame call run at wle inside YSRrG.SRr'_bind (the frame call's rule
    YGcallMxmn.aj_stack_malloc_at_xm has no R form), and the journal at P is lifted to R by YCbqG.ajournal_xwR_mono at
-   YA0nH.wle_wle'. Contract note: the internal file WLE-CONTRACT.md. *)
+   YA0nH.wle_wle'. Contract note: the internal working note, not in this delivery. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YA0nH YSRrG YGcfRehidePost.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

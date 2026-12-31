@@ -16,29 +16,20 @@ name: statement-freeze
 # proof. If this check ever fires on a proof file that is a defect in it, not caution, and the
 # scanner's self-test holds it to that with fixtures that change a proof and must pass.
 #
-# WHAT THIS ADDS OVER CODEOWNERS, WITHOUT INFLATION. `.github/CODEOWNERS` already puts
-# `**/Statements.v` and `index/*.tsv` under the code owners in `.github/CODEOWNERS`, and the ruleset already
-# requires a code owner's approval on them. THIS CHECK IS NOT A SECOND LOCK ON THAT DOOR, and a
-# check that duplicates a gate and calls itself a gate is worse than no check. What it adds is
-# that the change is NAMED. index/statements.tsv is long; its diff is unreadable, and an
-# approver cannot see from it that one row went from `open` to `proved`, or that a `reading` moved
-# from `budget` to `may-fail`. This prints one line per changed assertion -- statement id, column,
-# old value, new value -- into a log that is part of the merge record. So: visible and named in
-# the log, rather than only blocked.
+# The guard names the changes and, on a pull request, requires an effective approval of the head
+# by a user named anywhere in CODEOWNERS; if CODEOWNERS names a team anywhere, any reviewer counts.
+# The guard does not read team membership. GitHub's code-owner rule holds a watched path only where
+# CODEOWNERS gives that path an owner, and only there checks that a reviewer is in an owner team.
 #
-# It also writes that record down where a CODEOWNERS gate leaves none. A ruleset bypass is per
-# ruleset, not per rule, so the Apps in `bypass_actors` merge without a code owner and without
-# this check blocking; the job still runs, and still says what moved. A check described as
-# blocking where it does not block the main actor would be the same false attestation one layer
-# down, so this file does not describe it that way.
+# index/statements.tsv is long; the guard prints one line per changed assertion with its statement
+# id, column, old value and new value. A ruleset bypass can merge without this check blocking; the
+# job still runs and names what moved.
 #
-# GitHub runs the pull request's own copy of THIS file, so a pull request that edits this file
-# controls its own runs. Public main requires a code owner's approval of each change to
-# `.github/`, this file among them.
+# GitHub runs the pull request's own copy of this workflow, so a pull request that edits this file
+# controls its own runs. This workflow is not an owned path in public main's CODEOWNERS.
 #
-# WHY pull_request_review IS A TRIGGER. The verdict depends on who has approved THIS head, and an
-# approval arrives after the push. Without this trigger the check would be red until the next
-# push, and a code owner's approval would not clear it.
+# pull_request_review triggers a new run when an approval arrives or is dismissed, so the check
+# can update without another push.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -75,8 +66,8 @@ jobs:
     permissions:
       # the base branch, the CODEOWNERS file, and the lazy blob fetches of the blobless checkout
       contents: read
-      # the reviews of this pull request, to see whether a code owner approved THIS head, and the
-      # pull request's base branch as it is now, which the base step reads
+      # the reviews of this pull request, to check approval of this head, and the pull request's
+      # base branch as it is now, which the base step reads
       pull-requests: read
     steps:
       - name: the base's copy of the guard, and of CODEOWNERS
@@ -216,12 +207,12 @@ jobs:
               json.dump(reviews, f)
           print("Read %d review(s)." % len(reviews))
           PY
-      - name: a change to what this repository asserts is named, and needs a code owner
+      - name: name assertion changes and check pull request approval
         env:
           BASE: ${{ steps.range.outputs.base }}
           HEAD: ${{ steps.range.outputs.head }}
-          # A merge group's entry was approved on its pull request; there is no pull request here
-          # to read reviews of, so the job names what moved and does not ask again.
+          # A merge group has no pull request reviews to read, so the job names what moved without
+          # checking approvals again.
           REPORT_ONLY: ${{ github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch' }}
         run: |
           set -euo pipefail

@@ -136,7 +136,8 @@ questions in order. Give `file:line` for each finding.
    directory `projects/<project>/<harness>/proofs/<name>/`, where `<name>` is
    the name of the statement. It holds a `Proof.v`, any helper `.v` files
    beside it, and a `proof.yaml`. The files that several proofs of a fuzz
-   target share are in `projects/<project>/<harness>/proofs/lib/`. Each proof
+   target share are in `projects/<project>/<harness>/proofs/lib/`. The files
+   that several fuzz targets share are in `common/`. Each proof
    ends in the theorem of its form (below), with the statement as
    `Statements.<name>`, unchanged.
 
@@ -217,16 +218,16 @@ questions in order. Give `file:line` for each finding.
 
    An Ltac2 `@external` can give any plugin primitive a new name, `"timeout"`
    among them. So each `@external` binds a primitive of the allowlist
-   `EXTERNAL_ALLOWED` in `tools/oft/lint.py` on `main`. A `timeout-ok` comment
-   does not allow another primitive. A pull request that binds another
+   `EXTERNAL_ALLOWED` in `tools/oft/proofrule.py` on `main`. A `timeout-ok`
+   comment does not allow another primitive. A pull request that binds another
    primitive adds it to the allowlist in the same pull request. It says there
    why the primitive cannot depend on time or on the machine.
 
    The wall-clock rule and the `@external` rule apply to each Rocq file of
-   the repository: in `projects/`, `theories/` and `tests/`, and the `.v`
-   templates of `tools/oft/templates/`. The `pr` workflow runs `oft lint`,
-   which refuses each of these. `oft lint` also checks two rules of the
-   numbers in a proof.
+   the repository: in `projects/`, `common/`, `theories/` and `tests/`, and
+   the `.v` templates of `tools/oft/templates/`. The `pr` workflow runs
+   `oft lint`, which refuses each of these. `oft lint` also checks two rules
+   of the numbers in a proof.
 
    - `contract-literals` applies to a contract file of a fuzz target: a file
      `<fn>_c.v` under `lib/Prog/`, `lib/U/Prog/`, `lib/A/Prog/` or
@@ -299,25 +300,27 @@ questions in order. Give `file:line` for each finding.
 
 ### A change to a steering file
 
-A steering file is a path that `.github/CODEOWNERS` on `main` gives an owner.
-GitHub takes the last line whose pattern matches the path. `made_from.py`,
+A steering file is a path that `.github/CODEOWNERS` on `main` gives an owner,
+or one of the paths this paragraph names. GitHub takes the last line whose
+pattern matches the path. `made_from.py`,
 `AGENTS*.md` and `CLAUDE*.md` are steering files at any depth. A path with a
 part `.claude`, `AGENTS*.md` or `CLAUDE*.md`, at any depth and in any letter
 case, is a steering file too.
-Examples are `.github/`, `tools/`, `tests/`, `theories/` and the statement
-files.
+Owned examples are `theories/`, the statement files,
+`toolchain/allowed-axioms.txt`, `AGENTS.md` and the files under a `skills/`
+directory.
 
 Review a contributor's change to a steering file as strictly as Theorem's
 own changes. Answer each question of "A pull request from a maintainer"
 (below) for it, in full. Then add a question that is not optional to the
-review: the next step is the approval of a code owner that
-`.github/CODEOWNERS` names. Write the words "code owner" in the text of that
-question, and in no other question. When each question of the review that
-is not optional has those words, the comment of the run names as the next
-step the code owners that `.github/CODEOWNERS` on `main` gives the changed
-steering files. Its last line is then `Waits on: code owners.` ("Labels").
-With no such code owner, it names a person at Theorem, and its last line is
-then `Waits on: Sami.`.
+review. When a changed steering file has a code owner, the next step is that
+owner's approval; write the words "code owner" in the text of that question,
+and in no other question. When each question of the review that is not
+optional has those words, the comment of the run names as the next step the
+code owners that `.github/CODEOWNERS` on `main` gives the changed steering
+files. Its last line is then `Waits on: code owners.` ("Labels").
+With no such code owner, the question names a person at Theorem and the
+comment's last line is `Waits on: Sami.`.
 
 ### The soundness of a Rocq proof
 
@@ -451,7 +454,7 @@ each run gives the label again, also when the next step did not change.
   - approves the text of a reply to a new issue
   - decides a point of a person verdict
   - decides whether Theorem takes the pull request
-  - gives a code owner's approval, for a change to a steering file
+  - gives a code owner's approval, for a change to an owned steering file
   - gives the person approval that Theorem's import needs ("Theorem's
     import", below)
 - No label: no person must act, and nothing waits on the author.

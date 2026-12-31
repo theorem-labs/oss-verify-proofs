@@ -8,11 +8,12 @@
    cl_callS and jafter_call_keep_pi).
 
    The segment is stated at its section's FP state, and check_reply_s4.v uses it at the FP state the snprintf wrapper
-   returns (a Theorem Labs lane's PASS4-REFIT.md A.5, the segment-lemma form): the walk seeds the mid-walk state at 0x870b4
+   returns (a Theorem Labs lane's working note, not in this delivery, A.5, the segment-lemma form): the walk seeds the mid-walk state at 0x870b4
    (check_reply_sd.v cr_seed) with g_rec's fields as the only region, runs `mv a0,s5` to the call of
    rec_code_declared, takes the code's declared answer 1 (reply_okA), so the abort branch at 0x870bc is not taken,
    and runs over the inline check of g_rec.reply and the loads of the reply and the refusal to 0x870d0. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -29,9 +30,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs R
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaRun PaShadow PaStep CmdSyms
-  CmdList CmdPa PaJournal CmdPaLib PaLibG PaLibH PaLibF PaDenot PaSB PaCall PaArt CmdBase CmdRep CmdObj CmdRo CmdZsh
-  PaNoChain CmdRecBase CmdRecCells CmdRecImg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow A.Prog.PaStep B.Prog.CmdSyms
+  B.Prog.CmdList B.Prog.CmdPa A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF A.Prog.PaDenot A.Prog.PaSB B.Prog.PaCall B.Prog.PaArt A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh
+  B.Prog.PaNoChain B.Prog.CmdRecBase B.Prog.CmdRecCells B.Prog.CmdRecImg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_reply_code_c check_reply_answer_c
   rec_code_declared_c rec_shape_of_c syntax_reply_matches_c check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_reply_k check_reply_m check_reply_sd

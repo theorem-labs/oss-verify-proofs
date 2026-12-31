@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 2 section lemmas. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
@@ -10,6 +12,8 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition aor_st (st : mstate) (g : aptr) (i : Z) : mstate :=
   upd_meta g (fun r => m_set_freed (Z.lor (m_freed r) (bit i)) r) st.
@@ -24,7 +28,8 @@ Definition act_of (st : mstate) (a : aptr) : Z :=
 Lemma activate_group_eq {R} a st (k : mstate -> Z -> M R) bail :
   m_avail (get_meta_rec st a) = 0 ->
   activate_group a st k bail = k (act_st st a (act_of st a)) (Z.land (m_freed (get_meta_rec st a)) (act_of st a)).
-Proof. intros H. unfold activate_group, guard, act_of, act_st. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H. unfold activate_group, guard, act_of, act_st. rewrite H. reflexivity.
+  Qed.
 
 Definition deq_mid (h : lhead) (g : aptr) (st : mstate) : mstate :=
   let mr := get_meta_rec st g in
@@ -35,7 +40,7 @@ Definition deq_mid (h : lhead) (g : aptr) (st : mstate) : mstate :=
   else set_head h None st.
 Definition clr_links (r : meta) : meta := m_set_prev None (m_set_next None r).
 Lemma dequeue_mid : forall h g st, dequeue h g st = upd_meta g clr_links (deq_mid h g st).
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 Definition pd_st (an : bool) (st1 : mstate) (sc : Z) : mstate :=
   if an then match active st1 sc with Some a => act_st st1 a (act_of st1 a) | None => st1 end else st1.

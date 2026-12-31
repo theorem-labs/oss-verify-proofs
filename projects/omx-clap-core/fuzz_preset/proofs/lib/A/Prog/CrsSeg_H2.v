@@ -5,7 +5,7 @@
 (* fuzz_preset, image A' (the #102 pins): segment H2 of the walk of check_reject_clean_starved (row CR-H2).
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record
-   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A
+   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A
    or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
    Proof.v existed for check_reject_clean_starved). Written new.
    INPUTS.

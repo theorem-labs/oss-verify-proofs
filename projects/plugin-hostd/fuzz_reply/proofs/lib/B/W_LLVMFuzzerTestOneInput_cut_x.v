@@ -152,7 +152,7 @@ c' = cfg_at segs RA_LLVMF regs' mem' md' /\
 fr_lib_post_cf_x regs ly S Hp W mem md p n M l ly' S' Hp' W' regs' mem' md' k) ->
 srealizes segs c' (K l)) ->
 srealizes segs (cfg_at segs A_LLVMF regs mem md) (LIBK pl (m_fs md) K).
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the post and the contract at a world relation R.  At R := wle they are
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the post and the contract at a world relation R.  At R := wle they are
    fr_lib_post_cf_x / fr_lib_contract_cf_x (the two _wle lemmas below, by reflexivity). *)
 Section cfR.
 Variable R : world segs -> world segs -> Prop.
@@ -255,7 +255,7 @@ Definition lcut_x (cx : lfcx) (Hp : list Z) (t : Z)
     sv8 W mem (frame_addr ly3 1 fpos + 120) (flag_addr ly3 1 fpos) /\
     amodel_at B ly3 S3 W mem m /\ ainput_at B cx ly3 S3 W mem /\ rom_view segs W mem /\
     ablocks_sep B fr_FP cx m ly3 S3 /\ LSx cx t m ly3 S3 /\
-    (* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP (room_live_cf at the cf
+    (* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP (room_live_cf at the cf
        instance) at the cut's state, threaded from the entry's NP through every allocator call's post to the exit *)
     NP S3 /\
     RINV cx t m /\ R m (frame_addr ly3 1 fpos) regs W mem.
@@ -322,7 +322,7 @@ Ltac lf_close_x HLF :=
   first [ exact HLF | apply LF_stable_x; lf_close_x HLF ].
 Ltac jt_mem HF Em := lazymatch type of HF with frame_of ?E ?rs ?m ?m' =>
   pose proof (frame_of_read_only E rs m m' ltac:(vm_compute; reflexivity) HF) as Em end.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk's skeleton at a world relation R.  The cut journal runs from the
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk's skeleton at a world relation R.  The cut journal runs from the
    entry, so across earlier operations' frees / reallocs; at R := wle' segs RZ_cf it is the re-hiding form.  At
    R := wle every text below is its strict twin by conversion (ajournal_gx_x_wle; SRrG at wle is SRr). *)
 Section wR.
@@ -350,7 +350,7 @@ Definition lcut_xR (cx : lfcx) (Hp : list Z) (t : Z)
     sv8 W mem (frame_addr ly3 1 fpos + 120) (flag_addr ly3 1 fpos) /\
     amodel_at B ly3 S3 W mem m /\ ainput_at B cx ly3 S3 W mem /\ rom_view segs W mem /\
     ablocks_sep B fr_FP cx m ly3 S3 /\ LSx cx t m ly3 S3 /\
-    (* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP (room_live_cf at the cf
+    (* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP (room_live_cf at the cf
        instance) at the cut's state, threaded from the entry's NP through every allocator call's post to the exit *)
     NP S3 /\
     RINV cx t m /\ RC m (frame_addr ly3 1 fpos) regs W mem.

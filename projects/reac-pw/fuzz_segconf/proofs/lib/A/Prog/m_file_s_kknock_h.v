@@ -39,7 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 666 of its 716 lines of code are new or changed and 403 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_KKNOCKP (KKNOCK 0x86b20 -> KDONE 0x86cd0; the G2 walk owner's
-   guide/MF-CUTS-A.md sections 2 and 4): its "knock" branch, from the interface point KK_HIT 0x86b38 of
+   working note, not in this delivery, sections 2 and 4): its "knock" branch, from the interface point KK_HIT 0x86b38 of
    lib/A/Prog/m_file_s_kknock_d.v (ieq "knock" returned 1) to KDONE. The LONGP / KKNOCKP segment lane of the G2 walk owner's G2, piece
    the KKNOCKP knock-branch sub-lane: `kk_hit : forall n, (forall fx0, MF_KDONE_stmt (fx := fx0) B n) -> KK_HITX_stmt B n`.
 

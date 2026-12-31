@@ -9,7 +9,7 @@
    The ASan walk of libreac/fuzz_scene's check_step, in cgif_file_fuzzer's released per-function form
    (theorem-labs/oss-verify-proofs@6b32741d849a lib/YC21.v:33 taddframe_specX / :90 tnewgif_specXJ: `afn_pre ... STK` -> `SRr ... (apost_base ...)`),
    over the position-abstract kit (Context {PI : PAImg scene_listing}).
-   Plan of record: a Theorem Labs lane's HAND1-PLAN.md section 2.1, 2.3, 3, 4.1. The constants, the entry facts and the cut
+   Plan of record: a Theorem Labs lane's working note, not in this delivery, section 2.1, 2.3, 3, 4.1. The constants, the entry facts and the cut
    states are in P_check_step_cut.v (exported).
 
    Image: fuzz_scene.asan, sha256 43654a025fd02e1f248bcaf6b8ac44f9e5dbded7f2fc1d9a1e90f9d74feb3026; symbols from the
@@ -125,7 +125,7 @@ Hypothesis ASM2 : astack_malloc_realizes SEGS B CS_CID.
 Hypothesis AMEMCPY : aintrin_realizes SEGS B OCpy (SIGMA SS___asan_memcpy).
 Hypothesis ABCMP : abcmp_realizes SEGS B (SIGMA SS___interceptor_trampoline_bcmp).
 (* -- the static shadow of check_step's two read-only globals, as named facts of scene's B (an internal review,
-   CHECKSTEP-REVIEW.md R2, 22:40Z): scene's start-up (asan_globals descriptors asan 0x9ffd0 / asan-ubsan 0xa0300;
+   a working note, not in this delivery, R2, 22:40Z): scene's start-up (asan_globals descriptors asan 0x9ffd0 / asan-ubsan 0xa0300;
    __asan_register_globals: f9 redzone 0x416ac-0x416ec, partial granule 0x417f8-0x4181c) leaves 0x7fffc1b0 = 00,
    c1b1 = 04, c1b2-b3 = f9, c1b4-b9 = 00, c1ba = 02, c1bb-bf = f9. Static facts of B, decided by vm_compute on scene's
    B; the same addresses in both images. The walk derives range_addressable and shadow_hull_vis for [0x20d80, +12)

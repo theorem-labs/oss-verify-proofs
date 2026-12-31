@@ -36,10 +36,10 @@
      SEG_LATCH - lf_seg_latch (_latch.v:799, a Theorem Labs lane), W1_check_bounded from W1's pb_check_bounded
                  (W_check_bounded.v:391, with a working branch's kept clause) by lt_cbk_of_cb, ERRNO_LOW
                  from _G.v.
-   Still Section hypotheses: SEG_PRO, the ten arms, SEG_EXIT (FREE-W8.md (sha256 b75e6b922a31; internal record) rows); ARM_drain stays one until
+   Still Section hypotheses: SEG_PRO, the ten arms, SEG_EXIT (a working note, not in this delivery (sha256 b75e6b922a31; internal record) rows); ARM_drain stays one until
    dr_found_join (_drain.v:1776) is Qed, so that this file rests on no Admitted lemma.
    Instance facts: LAWS; HEV, HOWN (as in _G.v: AF0m's ts_errno / ts_owned); HZS (AF0m's ts_zsh, measured in _G.v's
-   header); TL (the allocator instance). The RINV / LS rule families are the NAMED OBLIGATION of FREE-W8.md (sha256 b75e6b922a31; internal record): the
+   header); TL (the allocator instance). The RINV / LS rule families are the NAMED OBLIGATION of a working note, not in this delivery (sha256 b75e6b922a31; internal record): the
    composition must exhibit RINV and LS at the entry state; until then these rules are hypotheses about Variables. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

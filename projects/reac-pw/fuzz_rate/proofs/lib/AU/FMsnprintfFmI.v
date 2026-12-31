@@ -5,7 +5,7 @@
    (RT_pf_shU.pcom_shz), the FILE memset (FMsnprintfMs32.memset_icpt_realizesU) and musl vfprintf from RtPrintf.GxSeam's
    seam (FMsnprintfSeamI.fm_seam_inst). New file. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMsnprintfFmI.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMsnprintfFmI.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMsnprintfFmI.v keeps its donor's comment text) is kept as lib/A/FMsnprintfFmI.v writes it. *)
-(* Modified by RtPrintf.GxSeam on cold/port-fm-gxseam: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by RtPrintf.GxSeam on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified by RtPrintf.Param: fm_snprintf_gxa_r / _r_AR renamed fm_snprintf_gxa / fm_snprintf_gxa_AR (no premise beyond AR_laws, TfibSyms). *)
 (* Modified by RtPrintf (R-1 W0-inst): FF_fmP PK and fm_snprintf_gxaP for any covered-piece predicate PK with its four arms;
    FF_fm and fm_snprintf_gxa are their instances at fm's pieces, statements unchanged. *)

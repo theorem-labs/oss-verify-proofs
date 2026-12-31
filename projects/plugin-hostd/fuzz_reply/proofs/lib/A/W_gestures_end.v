@@ -115,7 +115,7 @@ Let RUNTO := paj_run_to_x_x B PST ARx LAWS (G_SL B RG) HG 0 [].
 Let BR := paj_branch (PI := PI).
 Let RET := paj_ret_at (PL := PL_fr) (PI := PI).
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the journal helpers below at a world relation R.  ajournal_gx_x SEGS B PST ARx ->
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the journal helpers below at a world relation R.  ajournal_gx_x SEGS B PST ARx ->
    ajournal_gx_xR SEGS B PST ARx R, SRr SEGS -> SRrG SEGS R, the kit's journal lemmas -> their _xR twins (the call
    step is W_journal_x.v gx_callS_xR's text with this file's K).  The strict helpers below are these at wle. ---- *)
 Section wR.
@@ -285,7 +285,7 @@ Proof.
 intros ly S Hp W mem md a HAR Hi Ho Hown. apply Ho.
 exact (proj1 (alx_owned_image _ _ _ LAWS ly S Hp W mem md a HAR Hi) Hown).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): free (hp) at a world relation R, over the R free rules (W_journal_x.v Section hc:
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): free (hp) at a world relation R, over the R free rules (W_journal_x.v Section hc:
    afree_cf_rule_c_xR / afree_null_cf_rule_c_xR .. RO CTX_AFREE R), whose call-boundary premise RO comes from the
    journal's ARx at the call state (RO_ARx; part 3c took memnorm out of the free rules).  The strict gse_free_x below
    is it at wle. ---- *)
@@ -729,7 +729,7 @@ stack_region got_regionP bcell_regionP gse_ent] in Hr;
 rewrite ?Usp in Hr; unfold GSE_FRAME in *; lia | ]);
 destruct Hin.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R.  gse_spec_x -> W_contract_xR.gse_spec_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R.  gse_spec_x -> W_contract_xR.gse_spec_xR
    (R right after ARx), the two cut points -> W_gse_cut.gse_loop_at_xR / gse_tail_at_xR (GSE_LOOP_XR / GSE_TAIL_XR),
    the runs and the branch -> their SRrG forms (W_journal_x.v paj_run_to_x_xG, W_kit.v paj_branch_xR).
    pb_gestures_end_x below is it at wle. ---- *)

@@ -57,7 +57,7 @@ Proof. intros i H. exact H. Qed.
 
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* The unit's three Enqueue arms at the cf relation: CfF1's closed form at reply B (lib/B/YGcfInstEnqMisspreset.v:371 over
+(* The unit's three Enqueue arms at the cf relation: a Theorem Labs lane's closed form at reply B (lib/B/YGcfInstEnqMisspreset.v:371 over
    B3LeafCf's refill spec, the class-full arm by the relocated report). *)
 Lemma ENQA_preset : forall Hp, YGcfInstEnq.EnqArmsCf TfibB (ARX_cf TfibB IOK_preset Hp).
 Proof.

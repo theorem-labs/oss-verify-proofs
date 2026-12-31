@@ -6,7 +6,7 @@
    __sanitizer::UnmapOrDie): whole-function SRr specs of UnmapOrDie(void *addr, uptr size, bool raw_report) at
    0x672ac of cgif_file_fuzzer's asan-ubsan image (pin 1c29845fe605).
    rule 24: proves function __sanitizer::UnmapOrDie (reuse search: the `UnmapOrDie: 0 named, 243 by address, 16
-   related, 0 released lemma(s), the delivered package 1 named and 71 name(s) holding it, 0 UNRELEASED cold/* file(s) in the lemma
+   related, 0 released lemma(s), the delivered package 1 named and 71 name(s) holding it, 0 UNRELEASED working-branch file(s) in the lemma
    index, 0 UNRELEASED hit(s) on live working heads` clause of `proof-index UnmapOrDie internal_memset
    internal_memcpy internal_strlen GetNamedMappingFd IncreaseTotalMmap`, 2026-10-30T02:55Z; 0 released lemmas,
    nothing to drop in; no text ported from another file).

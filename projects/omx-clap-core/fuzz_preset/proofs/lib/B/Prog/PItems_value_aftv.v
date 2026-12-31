@@ -35,7 +35,7 @@
        entry (v, 0, 56) (av_sh_ok), from pv_aftv_pre's range_addressable v 56, v 8-aligned (pi_cont's pj_hdrR) and v off
        the shadow range (av_v_place).
      0x87db0 `bnez a0`: the result test, not a check; each arm's run decides it from pv_aftv_pre's a0 (0 read, -1 refused).
-     No UBSan check branch lies in 0x87d98 .. 0x87db8 (the internal file B-U-TRAPS.md lists none between 0x87d8c and 0x87dd8).
+     No UBSan check branch lies in 0x87d98 .. 0x87db8 (the internal working note, not in this delivery lists none between 0x87d8c and 0x87dd8).
    SECTION HYPOTHESES (section 5): LAWS (the engine's allocator laws, AR_laws_x at head length HL); SKW (skip_ws's text,
    lib/A/PRH_FnReader.v tskip_ws_specX, verbatim); HCURK (lib/B/Prog/PItems_kept.v pi_cur_kept_callR_stmt, the cursor
    call-keep statement over a world relation R, by name). The node's bytes across skip_ws are PItems_kept.v's lemma

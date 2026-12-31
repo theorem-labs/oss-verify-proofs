@@ -2,7 +2,7 @@
 (* libreac/fuzz_decode: the runtime-entry contracts the calloc walk consumes, at the addresses measured in this
    unit's two ASan images.  The walk of the calloc chain (the trampoline, ___interceptor_calloc and asan_calloc,
    lib/A/DecodeCallocTbl.v) steps through those three functions only; every function they call is taken as a
-   contract.  Allocate's is c-asan's (lib/Reusable/YGAlloc.v).  This file states the other five, in the SRr leaf
+   contract.  Allocate's is a Theorem Labs lane's (lib/Reusable/YGAlloc.v).  This file states the other five, in the SRr leaf
    form cgif_file_fuzzer states its runtime entries (A/AFl0.v:22-56 tfib_unwind_spec, A/AFeq.v:141-161
    tfib_ialloc_spec), so that the walk takes them as hypotheses and another lane proves them:
 

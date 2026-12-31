@@ -1,6 +1,6 @@
 (* has_prefixed on fm.asan-ubsan (G2, image B), loop segment TAIL 0x82520..0x82538 (lv2_locate.c:74-75):
    at = strstr (at + 1, location). The UBSan pointer-overflow guard of `at + 1` (0x82520 `beq s5, s10` with s10 = -1;
-   trap `unimp` 0x825a0; FM-B-TRAPS.md row 8, class K1 fmt_eq_not) is refuted on its trap arm by B5's
+   trap `unimp` 0x825a0; a working note, not in this delivery, row 8, class K1 fmt_eq_not) is refuted on its trap arm by B5's
    FMTrapB.fm_kill_trap from at = t + a < 2^47; the call 0x8252c goes through the kit's hp_call_rt with musl strstr's
    contract (hp_strstr_ro, ASTRSTR a Section hypothesis) on the text suffix from at + 1; a NULL answer (0x82534 beqz)
    returns 0 through the epilogue 0x82564 (hp_fin_of_st, hp_ret), a hit at at + 1 + j jumps back to the loop head
@@ -96,7 +96,7 @@ assert (U21 : U E (SOff 21 0) = cx_t cx + Z.of_nat a)
   by (rewrite (U_atom_mod E 21 0 _ X21); apply tl_mod_small_eq; lia).
 assert (U26 : U E (SOff 26 0) = 2 ^ 64 - 1) by (rewrite (U_atom_mod E 26 0 _ X26); reflexivity).
 unfold cfg_at. change (w64 HP_TAIL) with (Z_to_bv 64 HP_TAIL).
-(* 0x82520: UBSan guard `beq s5, s10` (s10 = -1, trap 0x825a0; FM-B-TRAPS.md row 8, K1 fmt_eq_not): at = t + a < 2^47
+(* 0x82520: UBSan guard `beq s5, s10` (s10 = -1, trap 0x825a0; a working note, not in this delivery, row 8, K1 fmt_eq_not): at = t + a < 2^47
    is not 2^64 - 1 *)
 srr_branch_with tbl_hp_ok HS.
 { lazymatch goal with Hb : branch_taken _ _ _ = true |- _ => FMTrapB.fm_kill_trap Hb end. }

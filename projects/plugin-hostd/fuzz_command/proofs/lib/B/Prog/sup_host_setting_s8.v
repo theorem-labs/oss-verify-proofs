@@ -15,7 +15,7 @@
    arodata_okP at the call:
    - rt_rom_view: CmdRecImg.cmd_consts_view_snp from arodata_okP;
    - the format family: FR_cmd_intro, its last premise fr_lit_ok (the format a nonempty literal below the GOT word,
-     no string argument) by computation (a Theorem Labs lane's PASS4-REFIT.md E.0.4);
+     no string argument) by computation (a Theorem Labs lane's working note, not in this delivery, E.0.4);
    - the stack-protector cells 0xa6bf8 -> 0x604158: CmdRecCells.cmd_rec_cells;
    - the format's bytes: CmdRecRo.cmd_ro_obj_bytes; its shadow and hull: CmdRecBase.cmd_aread_ok_chk;
    - dest_ok, amem_range with its 8-byte slack, the shadow hull and dest_off_globals of b: the frame (AR_frames_law,
@@ -26,13 +26,14 @@
    sn_bytes (16 - 1) T is dec ledger and its terminator. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/sup_instance_verb_snp.v, with its module names changed; 546 of its 633 lines of code are new or changed and 193 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* A segment lemma of sup_host_setting's ASan+UBSan walk (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan), on the
    points and statements of sup_host_setting_s0.v:
    - hs_seg_al: from AL (0x8b658, back from arg_line) the unpoison of b = F + 32 (`sb zero,4(s9); sb zero,5(s9)`: the
      frame's shadow bytes 4 and 5 := 0), a2 := "%d" (0x8b660/0x8b664 `auipc a0,0xfff97; addi a2,a0,-0x720`, the
      listing's object A_OBJ 51 = 0x21f40), the call snprintf(b, 16, "%d", ntok) of the snprintf wrapper (0x451d0, at
      0x8b674), then a0 := c, a1 := b and the call arg_s(c, b) (0x8a820, at 0x8b680), back at AS1 (0x8b684).
-   B inlines arg_i here. The snprintf step is a Theorem Labs lane's PASS4-REFIT.md section E on the B kit (lib/B/Prog/PaFx.v):
+   B inlines arg_i here. The snprintf step is a Theorem Labs lane's working note, not in this delivery, section E on the B kit (lib/B/Prog/PaFx.v):
    the shared contract hh_snprintf at the current FP state, turned into art form by srr_art_postF_of_pf and into the
    whole call's journal by aj_art_own_atF (b lies in this call's own class-0 frame (0, fpos)); the contract's
    premises are discharged as a Theorem Labs lane's sup_instance_verb lane does for the same code (a working branch
@@ -64,12 +65,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YG0q YC5d YM05 YI16.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtFormat RtAPI.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibF PaLibG PaLibH PaSB PaArt PaNoChain PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaArt B.Prog.PaNoChain B.Prog.PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 CmdRecBase CmdRecCells CmdRecRo CmdRecImg CmdRecRest CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import

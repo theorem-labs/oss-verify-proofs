@@ -15,7 +15,7 @@
    (2) cgif's write callback `wfn` and its three library walks (TNEWGIFX / TADDFX / TCLOSEX) are dropped; in their
        place the statement takes the 14 callee contracts of the entry function (PresetCfnB.v section 6, afn_spec_cf)
        and the harness walk preset_lib_x_stmt (PresetCfnB.v section 6, the LLVMFuzzerTestOneInput row of
-       the internal file PROGRAM-WALKS.md), each at every RunCeil and FPState (as the donor's TNEWGIFX), in the form the closure PresetCfiB
+       the internal working note, not in this delivery), each at every RunCeil and FPState (as the donor's TNEWGIFX), in the form the closure PresetCfiB
        (lanes CwCfiA / CwCfiB) consumes;
    (3) cgif's sink is dropped (no sink head, no unlink, no YI0a);
    (4) NEW: the payload-room bridge (the internal file closedwalk-plan.md 2f): the plain no-refusal premise gives the program

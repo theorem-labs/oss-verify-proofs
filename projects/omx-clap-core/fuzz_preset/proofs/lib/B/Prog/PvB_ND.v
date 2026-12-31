@@ -3,10 +3,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module names and numbers changed; 1538 of its 1659 lines of code are new or changed and 807 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset image B (asan-ubsan), parse_value 0x8637c, SEGMENT N (the number arm), sub-piece D (lane PvnD /
-   h-w6u-pre for h-hpreset-7): pnD_stmt of PvB_NCut.v, the cut M (B 0x86778, fuzz_malloc (m + 1) returned res) to the
+   a Theorem Labs lane for a Theorem Labs lane): pnD_stmt of PvB_NCut.v, the cut M (B 0x86778, fuzz_malloc (m + 1) returned res) to the
    tail T (B 0x8688c, outcome (b): res = 0) or to R (B 0x8681c, strtod returned).
    rule 24: no function proved
-   rule 24: proves no function (kind: segment lemma). Reuse search: `proof-index parse_value` (h-hpreset-7
+   rule 24: proves no function (kind: segment lemma). Reuse search: `proof-index parse_value` (a Theorem Labs lane
    04:10Z, EXIT=0 unpiped, index built 2026-10-29T04:26:29Z): "parse_value: 14 file(s) named for it, 35 file(s) use its
    address, 0 related; in an earlier delivery 58 named for it and 794 name(s) that hold it, in 68 tree(s)"; second-agent
    CONFIRM (ParseValueLookupConfirm 04:21Z): no released srealizes-form proof of this program's parse_value; new proof.
@@ -284,8 +284,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 (* the call texts, by the kit's names: __asan_memcpy (YGcallMxmn.v) at any float state, musl strtod (YStrtodRowX.v; its B
    instance is strtod_row.v strtod_row_B at sm := strtod_model, txt_ok := pnd_txt_ok, STKS := STK_RT_STRTOD).
    CPY is YGcallMx.v's aintrin_realizes_x OCpy with the memnorm keep `(MN.memnorm segs mem -> MN.memnorm segs mem')` as
-   its last post conjunct (YGcallMxmn.v:104 aintrin_realizes_xm). The keep is a CLASS-B row (c-omx-alloc
-   the internal file MEMNORM-KEEPS.md sec. 0 and 4.1): true in the model (no LPS step breaks memnorm), and the row owner of
+   its last post conjunct (YGcallMxmn.v:104 aintrin_realizes_xm). The keep is a CLASS-B row (a Theorem Labs lane
+   the internal working note, not in this delivery, sec. 0 and 4.1): true in the model (no LPS step breaks memnorm), and the row owner of
    po_asan_memcpy_cf (YG0d2cf.aintrin_realizes_cf) pays it from the row's own run (memnorm_msteps / SRr_msteps_inv) *)
 Hypothesis CPY : forall fx1 : YK11.FPState, aintrin_realizes_xm (fx := fx1) SEGS B ARx OCpy (SIGMA AS___asan_memcpy).
 Definition pnd_txt_ok (txt : list Z) : Prop :=
@@ -305,10 +305,10 @@ Hypothesis IMG_GOTV : srx_got_b SEGS strtod_c.STRTOD_GOT_GUARD strtod_c.STRTOD_G
    Tfib_const_abs index 169): strtod's GOT guard word is one of B's const cells, so AR_laws_x field 16
    alx_const_cells keeps it in every ARx state *)
 Hypothesis IMG_GOTC : forall ly, In (z8 (ANum strtod_c.STRTOD_GOT_GUARD) strtod_c.STRTOD_GUARD) (as_const B ly).
-(* CUTFIX (h-w6u-pre, discharged at the instance CfParams_preset, cf_head = 16): a harness head lies below the
+(* CUTFIX (a Theorem Labs lane, discharged at the instance CfParams_preset, cf_head = 16): a harness head lies below the
    block's user bytes *)
 Hypothesis CUTFIX_head8 : 8 <= cf_head.
-(* MARKED allocator-layout law (h-w6u-pre: discharged at the ARcf instance, where the fake stack lies above the
+(* MARKED allocator-layout law (a Theorem Labs lane: discharged at the ARcf instance, where the fake stack lies above the
    image): strtod_site_x asks the end cell fa + 32 above the image's globals *)
 Hypothesis FS_HI : forall ly S Hp W mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
   IMG_TOP_B <= frame_addr ly cid pos.

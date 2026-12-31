@@ -45,7 +45,7 @@ No `.v` other than the two YH03.v names the cell (grep-changed-names.txt). After
 ## Step 2: commands
 
 Run from the repository root on the files of step 1. `<pinned>` holds the pinned images. Their sha256 equal the
-`builds:` pins of projects/libreac/fuzz_boxreg/harness.yaml (the same file here and on ossv/recipes). `<twins>` holds
+`builds:` pins of projects/libreac/fuzz_boxreg/harness.yaml (the same file here and on a working branch). `<twins>` holds
 their unstripped twins. The tools check the build (by the pin sha) and unit identity (all 4 PT_LOADs of the twin and of
 the `--elf` image equal the pin's).
 

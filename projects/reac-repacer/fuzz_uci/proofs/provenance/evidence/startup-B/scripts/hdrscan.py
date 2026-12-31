@@ -15,7 +15,7 @@ CLASSES = [
     ('agent/lane', re.compile(r'\b(?:h-(?:decbox|grant|rw|reader|box|rw-box|rw-dec|rw-man)[-\w]*|r-decbox|c-ship|port-reply|'
                               r'port-grant|UciStart\w*|UciB\w*Lane|pau-pipeline[-\w]*|h-decbox-a\d+|Omp-Session|session \w{8,}|'
                               r'lane\b|stream lead)\b', re.I)),
-    ('branch', re.compile(r'\b(?:origin/[\w./-]+|cold/[\w./-]+|ossv/recipes|refs/heads/\S+)')),
+    ('branch', re.compile(r'\b(?:origin/[\w./-]+|cold/[\w./-]+|ossv/[\w./-]+|refs/heads/\S+)')),
     ('date', re.compile(r'\b20\d\d-\d\d(?:-\d\d)?\b|\b20\d\d\d\d\d\dT\d{4,6}Z?\b|\b\d\d:\d\dZ\b')),
 ]
 

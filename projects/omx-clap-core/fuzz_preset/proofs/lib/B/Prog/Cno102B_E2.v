@@ -335,7 +335,7 @@ Hypothesis HPAD : forall fz : YK11.FPState, tpadded_specX (fx := fz) B ARcfx SK 
 Hypothesis IMG_SHADOW : forall ly S Hp (W : world SEGS) mem md a, ARcf SEGS B ly S Hp W mem md ->
   @pa_lo _ _ PA <= a < @pa_hi _ _ PA -> aview SEGS (w_H W) mem (shadow_addr a) <> None.
 
-(* the allocator's laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
+(* the allocator's laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
 Let LAWS_cf : AR_laws_cf SEGS B := AR_laws_ok_cf SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx cf_head := AR_laws_x_xs SEGS B LAWS_cf.
 (* the copies' blocks of a prefix of the copies (cnb_cblks for three) *)

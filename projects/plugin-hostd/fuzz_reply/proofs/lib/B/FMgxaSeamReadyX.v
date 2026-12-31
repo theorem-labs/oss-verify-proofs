@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/B twin of lib/A/FMgxaSeamReadyX.v (sha256 31ca6dbe186c; internal record) for fuzz_reply.asan-ubsan: module paths lib.A -> lib.B, AB1v / AF0m / AF0x -> YB1v / YF0m / YF0x; image numerals per SNPSRRB-numerals.tsv (sha256 b8c04c0261ed; internal record) *)
 (* Theorem Labs, 2026-10: the ARx form of FMgxaSeamReady.v (readiness of the three interceptors at musl vfprintf's
    call, READY's clauses and seam_ready_holds), over the engine's allocator relation ARx with its laws
@@ -60,8 +61,8 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
 YK11 YK04 YK0i YK0s YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YG0q YI04 YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YO0f YCbqG FCiface.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import
-YB1v YF0m YF0x FMupoison RT_IImgA FMgxaSeamBase FMgxaSeamShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import
+B.YB1v B.YF0m B.YF0x A.FMupoison B.RT_IImgA B.FMgxaSeamBase B.FMgxaSeamShadow.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.MemNorm.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX.G_printf_core_common.
@@ -86,7 +87,7 @@ Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memsetw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_strnlenw.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.Spec.StrFun.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormG.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMgxaSeamNormG.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNorm.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormX.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_gxa_calls.
@@ -112,7 +113,7 @@ Module BSW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memsetw.
 Module BCW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_memchrw.
 Module BNW := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_strnlenw.
 Module NM := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNorm.
-Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMgxaSeamNormG.
 Module NMX := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormX.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
 Module RSt := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.Reloc.RStep.

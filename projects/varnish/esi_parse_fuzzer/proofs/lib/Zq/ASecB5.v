@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -50,15 +52,15 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -206,7 +208,7 @@ Context {Clg : Ceiling}.
     apply aobj_facts in Pthr. apply aobj_facts in N1. apply aobj_facts in F1. apply aobj_facts in Ppa1.
     pose proof (Z_div_mod_eq_full mb 4096). pose proof (Z_div_mod_eq_full ms 4096).
     unfold sec_alloc_beg, sec_user_beg, a_sb, p_sb in *. kung_all.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption; lia.
   Qed.
   #[using="RF MBC MB0 MBA NR AI md m"] Lemma GEOP : aobj thr 4096 /\ aobj n0 kDepotNodesBlock /\ aobj f0 kStackStoreBlockBytes /\ aobj pa kPtrArrayReserve /\ aobj mb ms.
   Proof.
@@ -231,7 +233,7 @@ Context {Clg : Ceiling}.
     intros a X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11. pose proof GEO as G.
     unfold sec_W. rewrite INST_val in *. cbn [app outside]. unfold off_th_stats, off_th_unwinding, off_sec_n_reserved, off_sec_chunks_sorted, off_sec_stat_n_allocs, off_sec_mutex, off_global_stats.
     kung_all.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [ assumption
+    OSSVerify.Common.Lib.AndN.rsplit; first [ assumption
       | match goal with X : _ |- _ => lazymatch type of X with ~ _ => idtac | _ <> _ => idtac end; clear - X G; lia end ].
   Qed.
   (* [comment removed for export] *)
@@ -244,7 +246,7 @@ Context {Clg : Ceiling}.
     assert (M2 : ms mod 8 = 0) by (apply (mod0_down _ 4096 8); [exists 512; reflexivity| exact MSA]).
     replace ((mb + 4096) / 8) with (mb / 8 + 512) by lia. replace ((mb + 4096 + 2048) / 8) with (mb / 8 + 768) by lia.
     replace ((mb + ms) / 8) with (mb / 8 + ms / 8) by lia.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; lia.
+    OSSVerify.Common.Lib.AndN.and_splits; lia.
   Qed.
   Ltac negs_clear := repeat match goal with X' : ~ _ |- _ => clear X' | X' : _ <> _ |- _ => clear X' end.
   Ltac wnlia := first [ assumption | negs_clear; lia
@@ -623,7 +625,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zq.LayoutPA OSSVerify.Proof
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -631,17 +633,17 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@SMz; @G; @Ha; @X; @CEIL; @Hz; @NR'; @SG4; @RSB; @Hm; @H; @AI; @NR; @MBA; @MB0; @MBC; @RF; @PAHI; @SHG_; @SG7; @RB; @L1; @R1; @Hff; @SHI; @CE'; @Rg; @Hcn; @B6; @Hp; @Hb; @SG; @D6; @LW; @NW; @NI; @G1; @L2; @G2; @L3; @G3; @L4; @G4; @Gt; @Gp; @Gn; @Gf])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Ltac hot_lia_full := OSSVerify.Common.Lib.Dieta54.dlia.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -863,7 +865,7 @@ Context {Clg : Ceiling}.
   #[using="SMW SHI NRu_ APART_ SHADOW_ VIEW_NONE_ W_shape_ AGW_ SHG_ GEOP_ GEO_ CE AR R WF0 NN MU PAHI RF MBC MB0 MBA CEIL NR AI pahi shi md"] Theorem sec_frame_ok : frame_ok LPA (pa_owned A) (pa_owned A') whi (whi - slo) nowhere (newblk u n) v v'.
   Proof.
     pose proof CE as CE'. unfold frame_ok. replace (whi - (whi - slo)) with slo by lia.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    OSSVerify.Common.Lib.AndN.and_splits.
     - intros a Ha NO NO' NW NE' _ NB. apply sec_frame1; [exact Ha| exact NO| exact NO'| clear - NW SHI; lia| exact NB].
     - intros a Ha NI Hv. right. right. apply NN; [clear - Ha; lia| | clear - Ha; lia| exact Hv]. unfold in_image in NI. cbn [cl_image_lo cl_image_hi LPA] in NI. clear - NI Ha; lia.
     - apply (mapped_N A m mbw v' MB0 NN); [clear - CE' CEIL; lia | right; clear - CE' CEIL; lia | clear - SHI CE' CEIL; lia | exact SMW].

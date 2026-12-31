@@ -7,7 +7,7 @@
    line): the walk of fuzz.h's fuzz_pick (omx-clap-core fuzz/fuzz.h
    :64-72 at 246923f0, blob 0269c7f7; out of line on B' only, 0x84da4, 42 instructions from slot 3510) against the kit's
    text tfuzz_pick_specX (lib/A/PRH_FnCheck.v:923, blob c40cf3fdcd2a at the batch kit's cut), proved VERBATIM.
-   proves function fuzz_pick (reuse search: the internal file REWALK-102-PLAN.md section F3)
+   proves function fuzz_pick (reuse search: the internal working note, not in this delivery, section F3)
    the batch kit's REBIND (rule 24: the rebind proves no function): the walk is a Theorem Labs lane's working branch
    (this path, blob d6f8c0dfa621), proved there against the kit's earlier text (PRH_FnCheck.v blob
    6f6bc83d7420). The two texts, comments stripped, differ ONLY in the ledger's two #102 fields: the binders

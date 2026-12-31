@@ -1,12 +1,12 @@
-(* Reply image B (fuzz_reply.asan-ubsan), start-up row img-su-syslog-B of REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record)
-   (CF-UNIT-HYPS.md:155 (sha256 77b3f94c95d2; internal record), Table 4): common_flags + 0x40 (log_to_syslog) = 0 after AsanInitInternal.
-   The field offset 0x40 is the row's own text (CF-UNIT-HYPS.md:155 sha256 77b3f94c95d2; internal record); this image's DWARF does not describe
+(* Reply image B (fuzz_reply.asan-ubsan), start-up row img-su-syslog-B of a working note, not in this delivery (sha256 a33a582e3ffd; internal record)
+   (a working note, not in this delivery (sha256 77b3f94c95d2; internal record), Table 4): common_flags + 0x40 (log_to_syslog) = 0 after AsanInitInternal.
+   The field offset 0x40 is the row's own text (a working note, not in this delivery, sha256 77b3f94c95d2; internal record); this image's DWARF does not describe
    CommonFlags, so the lemmas pin the whole 8-byte word at common_flags + 0x40 .. + 0x47, which holds the flag.
    common_flags of this image is YB1w.tfib_D_common_flags_dont_use_CommonFlags_struct_common (0x138168; the
    unstripped twin's symbol _ZN11__sanitizer21common_flags_dont_useE, size 288), so the word is at 0x1381a8
    (a_off 1278376). cgif's evidence for the same fact is the KWord at a_off 1277416 in
-   proofs/cgif/cgif_file_fuzzer/lib/YB01.v:14 / YB03.v:12 (STARTUP-FACTS-CHECK.md:49-51 sha256 e2dc89b75692; internal record).
-   - su_syslog_B: the consumer form (REPLY-IMG-ROWS.md:15 sha256 a33a582e3ffd; internal record), over @im_syms AImg_reply B;
+   proofs/cgif/cgif_file_fuzzer/lib/YB01.v:14 / YB03.v:12 (a working note, not in this delivery, sha256 e2dc89b75692; internal record).
+   - su_syslog_B: the consumer form (a working note, not in this delivery, sha256 a33a582e3ffd; internal record), over @im_syms AImg_reply B;
    - replyb_log_to_syslog_const: the same over TfibSyms / as_const (row 8 of YF0m.Tfib_const_abs);
    - replyb_log_to_syslog_HS0_kn / _HS0 / _band / _start / _hs: the start-state form, in the first hand-off
      state, in the band state (YB03.JS_tfib_band) and in every one of the 50 collected hand-off states
@@ -36,7 +36,7 @@ Proof.
   apply (nth_error_In _ 8). vm_compute. reflexivity.
 Qed.
 
-(* Consumer form (NAMING rule, REPLY-IMG-ROWS.md:15 (sha256 a33a582e3ffd; internal record); twin su_syslog_A). *)
+(* Consumer form (NAMING rule, a working note, not in this delivery (sha256 a33a582e3ffd; internal record); twin su_syslog_A). *)
 Lemma su_syslog_B : forall (B : asyms) (ly : alayout), @im_syms AImg_reply B ->
   In (z8 (ANum replyb_log_to_syslog_addr) 0) (@im_const AImg_reply ly).
 Proof.

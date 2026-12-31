@@ -3,9 +3,9 @@
    DO NOT EDIT in this tree: change it on that branch and carry it again. The only change made here is the module
    prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable
    (lib.Spec -> fuzz_reply.lib.Spec). *)
-(* prefix-only copy of proofs/omx-clap-core/fuzz_preset/lib/Reusable/YG00cf.v, do not edit (single writer: h-mani-a8; send change requests to h-mani-a8 as diffs). *)
+(* prefix-only copy of proofs/omx-clap-core/fuzz_preset/lib/Reusable/YG00cf.v, do not edit (single writer: a Theorem Labs lane; send change requests to a Theorem Labs lane as diffs). *)
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: free_cf takes Quarantine::Put's size test (a chunk above the
-   quarantine's max_size is recycled at once, not enqueued). Evidence: frame/dnmax/BIG-ARM.md section 4. *)
+   quarantine's max_size is recycled at once, not enqueued). Evidence: a working note, not in this delivery, section 4. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
@@ -273,7 +273,7 @@ end.
 (*   kOverheadThresholdPercents = 100 :163; the test `cache_size > overhead_size &&  *)
 (*   overhead_size * (100 + 100) > cache_size * 100` :164-166; the MergeBatches call *)
 (*   :167; MergeBatches :250-271.                                                    *)
-(* BINARY: preset ASan image (cold/bin omx-clap-core/asan/fuzz_preset, sha256        *)
+(* BINARY: preset ASan image (a working folder omx-clap-core/asan/fuzz_preset, sha256        *)
 (*   93f1eb0975d9be0c..), neutral_dis.py listing of Quarantine<..>::Recycle at       *)
 (*   0x3424c: 0x342ac ld cache_size; 0x342b0 ld L; 0x342b4 slli overhead = L << 13  *)
 (*   (L * kBatchBytes); 0x342b8 bltu cache < overhead -> the CHECK_GE die path;      *)
@@ -340,7 +340,7 @@ do_recycle (length (ex ++ popped)) (ex ++ popped).
    The open machine premises over free_cf (YG0dcf.afree_realizes_cf; YGcfMallocCompose's
    adealloc_realizes_raw_cf_em / afree_realizes_cf_of_parts; YGcfMallocComposeE; YGcfReallocCompose; YGcfRealloc)
    now cover the recycle side as well: the Deallocate walk discharges it by its big-block arm (DGbigIF.DIfaceBig;
-   frame/dnmax/BIG-ARM.md), and DIface's enqueue arms only for req_size n <= kQuarantineMax (YGcfDIface.di_shape_cf). *)
+   a working note, not in this delivery), and DIface's enqueue arms only for req_size n <= kQuarantineMax (YGcfDIface.di_shape_cf). *)
 Definition free_cf (p : sptr) (trace : list Z) : M unit :=
 tick ;;
 s <- get ;;

@@ -1,7 +1,7 @@
 (* lib/B/Prog/C_reac_box_catalogue_matchPfB.v -- fuzz_ctrl image B (asan-ubsan, libreac v1.9.0): THE MIDDLE PIECE (H2)
    of pb_reac_box_catalogue_match, the cgif-form world walk of reac_box_catalogue_match (0x84e40) that proves
    C_reac_box_catalogue_match.treac_box_catalogue_match_spec B.  Brief:
-   PB-H2-BRIEF.md (a working note, not in this delivery).  rule 24: no function proved; this file composes
+   a working note, not in this delivery.  rule 24: no function proved; this file composes
    this lane's own Qed stretches (C_reac_box_catalogue_matchLibW.v, pinned at a working branch),
    the two walked callees' specs by name (TPARSE, TMB) and shared Qed lemmas (core YCbq / YCbqMalloc,
    image-B ProgWorld, ProgBridge, H1's Pf.v, H3's PfV.v).

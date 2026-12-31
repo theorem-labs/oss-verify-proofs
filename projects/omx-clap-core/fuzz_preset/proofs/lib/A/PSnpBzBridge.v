@@ -14,7 +14,7 @@
      and the donor's own walks of library code use it that way (cgif_file A/AE6x.v:190).
 
    The shadow half of the bridge (chk_ok from the donor's range facts) is RtStr's, in PSnpBzStr.v. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset image A (route (a) P2, ASan's printf_common over ARx; parent c-libc-stdio 13:0xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v: module paths fuzz_manifest -> fuzz_preset, lib/A/Bz -> lib/A/PSnpBz (the Bz files relocated to image A by c-asan's alreloc), FM glue modules -> their PSnp twins; nothing else changes. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (route (a) P2, ASan's printf_common over ARx; parent a Theorem Labs lane 13:0xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v: module paths fuzz_manifest -> fuzz_preset, lib/A/Bz -> lib/A/PSnpBz (the Bz files relocated to image A by a Theorem Labs lane's alreloc), FM glue modules -> their PSnp twins; nothing else changes. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

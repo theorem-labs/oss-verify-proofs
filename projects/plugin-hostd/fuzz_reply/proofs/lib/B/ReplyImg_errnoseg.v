@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-errnoseg-B of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record), for a Theorem Labs lane's cf layer at
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-errnoseg-B of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record), for a Theorem Labs lane's cf layer at
    plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: measurement; image rows, closed computations at reply's image B,
    fuzz_reply.asan-ubsan pin 10ffb5f9202a).
@@ -11,7 +11,7 @@
    image B's AImg_reply, B/AGif2reply.v:25), and a consumer closes the layer's row with `exact` once the layer is on
    reply.  No Definition of the layer is copied here.
    - errno_seg_t, the cf layer's YGcfInstErrno.v:84-85 (lane F1; the same text at :86-87,
-     the line CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) row 35 cites), in Section b (Variable B : asyms; Hypothesis TS :
+     the line a working note, not in this delivery (sha256 77b3f94c95d2; internal record) row 35 cites), in Section b (Variable B : asyms; Hypothesis TS :
      im_syms B, :75-76):
        Definition errno_seg_t : Prop :=
        forall a, as_errno B <= a < as_errno B + 4 -> seg_rom im_segs (Z_to_bv 64 a) <> None.

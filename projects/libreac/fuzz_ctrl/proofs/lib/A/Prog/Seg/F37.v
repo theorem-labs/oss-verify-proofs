@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 2962 of its 3089 lines of code are new or changed and 884 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F36.v, with its module names, addresses and numbers changed; 796 of its 1156 lines of code are new or changed and 2729 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F37 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x828d8-0x8293c (plan-asan section 2 row F37,
+(* Segment F37 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x828d8-0x8293c (a working note, not in this delivery, section 2 row F37,
    call FREE@0x8293c = the free wrapper, by aa_free of the AsanAllocAPI of frame_facts; ubsan twin C05).
    rule 24: no function proved.
 

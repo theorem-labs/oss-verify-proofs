@@ -1,14 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/ShapeAlg = our text + 's own edits to theories/Common/ShapeAlg.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 22 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is reworded. *)
+(* AS/ShapeAlg: this library's text, with the edits that linux-process-semantics made to theories/Common/ShapeAlg.v *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import SimInv ExitSim CatSim MmapSim AllocSim WallSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes
+  AsanTraceLemmas_MmapAndAllocation WallSim.
+Import AsanTraceLemmas_Writes.SimInv AsanTraceLemmas_Writes.ExitSim AsanTraceLemmas_Writes.CatSim
+  AsanTraceLemmas_MmapAndAllocation.MmapSim AsanTraceLemmas_MmapAndAllocation.AllocSim
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS.WallSim.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -16,6 +24,8 @@ Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma is_prefix_app_r {A} : forall (l m a : list A),
   is_prefix a l -> is_prefix a (l ++ m).
 Proof.
@@ -240,7 +250,7 @@ Inductive realizes : config -> TSet -> Prop :=
 
 
 Lemma realizes_nonempty : forall c T, realizes c T -> T [].
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T H; induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq].
   - exists i0. left. apply is_prefix_nil.
   - reflexivity.
@@ -249,7 +259,7 @@ Qed.
 
 Lemma realizes_pclosed : forall c T, realizes c T ->
   forall tr tr', T tr -> is_prefix tr' tr -> T tr'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T H; induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq];
     intros tr tr' HT Hp.
   - destruct HT as [i [Hpre | (tr0 & -> & HT0)]]; exists i.
@@ -264,7 +274,7 @@ Qed.
 
 Lemma realizes_star_only : forall c T, realizes c T ->
   forall tr c', star_cfg segs alloc_forced_cfg c tr c' -> T tr.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T H; induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq];
     intros tr c' Hstar.
   - inversion Hstar as [|c1 e c2 tr2 c3 Hss Hstar2]; subst.
@@ -280,7 +290,7 @@ Qed.
 
 Lemma realizes_admits : forall c T, realizes c T ->
   forall tr, T tr -> obs_trace_cfg segs alloc_forced_cfg c tr.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T H; induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq];
     intros tr HT.
   - destruct Hnode as [Hcomp _].
@@ -295,7 +305,7 @@ Qed.
 
 Theorem realizes_obs_iff : forall c T, realizes c T ->
   forall tr, obs_trace_cfg segs alloc_forced_cfg c tr <-> T tr.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T H tr. split.
   - intros (tr' & c' & Hstar & Hp).
     eapply realizes_pclosed; [exact H | eapply realizes_star_only; eauto | exact Hp].
@@ -305,11 +315,11 @@ Qed.
 
 Lemma sstep_halted_none : forall c e st,
   sstep_cfg segs alloc_forced_cfg c e st -> m_halted (cfg_model c) = None.
-Proof. intros c e st H; inversion H; subst; cbn; assumption. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros c e st H; inversion H; subst; cbn; assumption. Qed.
 
 Lemma realizes_step : forall c T e c',
   realizes c T -> sstep_cfg segs alloc_forced_cfg c e (SNext c') -> exists T', realizes c' T'.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T e c' H; revert e c';
   induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq];
     intros e c' Hss.
@@ -322,7 +332,7 @@ Qed.
 
 Lemma realizes_no_sserror : forall c T e,
   realizes c T -> ~ sstep_cfg segs alloc_forced_cfg c e SError.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T e H; revert e;
   induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq];
     intros e Hss.
@@ -336,7 +346,7 @@ Definition rz_path (c : config) : Prop := exists T, realizes c T.
 
 
 Theorem realizes_no_error : forall c T, realizes c T -> ~ reaches_error_cfg segs alloc_forced_cfg c.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c T H (tr & c' & evs & Hstar & Herr). revert Herr T H.
   induction Hstar as [c | c1 e c2 tr c3 Hss Hstar IH]; intros Herr T H.
   - exact (realizes_no_sserror c T evs H Herr).
@@ -344,7 +354,7 @@ Proof.
 Qed.
 
 Lemma t_alt_unit : forall (f : unit -> TSet), t_eq (t_alt f) (f tt).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros f tr. split; [intros [[] Hf]; exact Hf | intro Hf; exists tt; exact Hf].
 Qed.
 
@@ -352,7 +362,7 @@ Lemma rz_silent1 : forall c c' T,
   node_ok c unit (fun _ => []) (fun _ => c') ->
   realizes c' T ->
   realizes c T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c c' T Hnode Hc.
   apply (rz_conseq c (t_alt (fun _ : unit => t_emit [] T))).
   - apply (rz_node c unit (fun _ => []) (fun _ => c') (fun _ => T) tt Hnode).
@@ -366,7 +376,7 @@ Lemma rz_silent_all : forall c (I : Type) (nx : I -> config) (T : TSet) (i0 : I)
   node_ok c I (fun _ => []) nx ->
   (forall i, realizes (nx i) T) ->
   realizes c T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c I nx T i0 Hnode HT.
   assert (HT0 : T []) by (eapply realizes_nonempty; apply (HT i0)).
   apply (rz_conseq c (t_alt (fun _ : I => t_emit [] T))).
@@ -381,7 +391,7 @@ Lemma rz_emit1 : forall c c' e T,
   node_ok c unit (fun _ => e) (fun _ => c') ->
   realizes c' T ->
   realizes c (t_emit e T).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c c' e T Hnode Hc.
   apply (rz_conseq c (t_alt (fun _ : unit => t_emit e T))).
   - apply (rz_node c unit (fun _ => e) (fun _ => c') (fun _ => T) tt Hnode).
@@ -395,7 +405,7 @@ Lemma rz_alt2 : forall c (IA IB : Type) (nx : IA + IB -> config) (A B : TSet)
   (forall i, realizes (nx (inl i)) A) ->
   (forall i, realizes (nx (inr i)) B) ->
   realizes c (t_alt2 A B).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros c IA IB nx A B a0 b0 Hnode HA HB.
   assert (HA0 : A []) by (eapply realizes_nonempty; apply (HA a0)).
   assert (HB0 : B []) by (eapply realizes_nonempty; apply (HB b0)).
@@ -421,7 +431,7 @@ Lemma node_instr : forall ms model ms',
   ms_svc_pending ms = None ->
   RiscvSemantics.step segs ms = MachineOk ms' ->
   node_ok (mkCfg ms model) unit (fun _ => []) (fun _ => mkCfg ms' model).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model ms' Hh Hlazy Hsvc Hstep. split.
   - intros []. apply (sstep_cfg_instr segs alloc_forced_cfg ms model ms' model);
       [assumption | assumption |].
@@ -438,7 +448,7 @@ Lemma rz_step : forall ms model ms' T,
   RiscvSemantics.step segs ms = MachineOk ms' ->
   realizes (mkCfg ms' model) T ->
   realizes (mkCfg ms model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model ms' T Hh Hlazy Hsvc Hstep Hc.
   eapply rz_silent1; [apply node_instr; eassumption | exact Hc].
 Qed.
@@ -449,7 +459,7 @@ Lemma rz_msteps : forall ms ms' model T,
   msteps segs ms ms' ->
   realizes (mkCfg ms' model) T ->
   realizes (mkCfg ms model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms ms' model T Hh Hlazy Hms;
     induction Hms as [ms | ms ms1 ms2 Hsvc Hstep Hms IH];
     intro Hc; [exact Hc|].
@@ -473,7 +483,7 @@ Lemma node_write1 : forall ms model x8 buf,
           (fun i => mkCfg (advance_past_svc
                              (set_gpr0 ms (len_word (firstn (proj1_sig i) buf))))
                           model).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 buf Hh Hlazy Hfd Hsvc Hno Hg Hr Hok Hbm Hnb. split.
   - intros [n [Hn1 Hn2]]. cbn [proj1_sig].
     rewrite <- (apply_effect_copyins_no_write ms (len_word (firstn n buf))
@@ -509,7 +519,7 @@ Lemma rz_write1 : forall ms model x8 buf T,
   (forall n, (1 <= n)%nat -> (n <= length buf)%nat ->
      realizes (mkCfg (advance_past_svc (set_gpr0 ms (len_word (firstn n buf)))) model) T) ->
   realizes (mkCfg ms model) (t_write_ch (Z_to_bv 64 1) buf T).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 buf T Hh Hlazy Hfd Hsvc Hno Hg Hr Hok Hbm Hnb Hc.
   unfold t_write_ch.
   apply (rz_node (mkCfg ms model) (wr_index buf)
@@ -528,7 +538,7 @@ Lemma rz_exit : forall ms model x8,
   is_exit_no x8 ->
   realizes (mkCfg ms model)
            (t_exit (bv_and (ms_gpr ms 0) (Z_to_bv 64 255)) (m_fs model)).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 Hh Hsvc Hx8.
   set (code := bv_and (ms_gpr ms 0) (Z_to_bv 64 255)).
   unfold t_exit.
@@ -559,7 +569,7 @@ Lemma rz_munmap : forall ms model x8 T,
   realizes (mkCfg (advance_past_svc (apply_effect ms (munmap_eff ms)))
                   (munmap_model (ms_gpr ms 0) (page_round_up (ms_gpr ms 1)) model)) T ->
   realizes (mkCfg ms model) T.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 T Hh Hlazy Hsvc Hno Hargs Hc.
   eapply rz_silent1; [| exact Hc]. split.
   - intros []. apply (sstep_cfg_syscall_ns segs alloc_forced_cfg ms model x8 (munmap_eff ms)
@@ -593,7 +603,7 @@ Lemma rz_mmap : forall ms model x8 B,
                      (mmap_model a (page_round_up (ms_gpr ms 1)) model)) B) ->
   (exists a, grant_ok (ms_gpr ms 0) model a (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = true) ->
   realizes (mkCfg ms model) B.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms model x8 B Hh Hlazy Hsvc Hno Hargs Hdecl Hnr HB Hex.
   set (n := page_round_up (ms_gpr ms 1)).
   set (nZ := page_round_up_Z (bv_unsigned (ms_gpr ms 1))).

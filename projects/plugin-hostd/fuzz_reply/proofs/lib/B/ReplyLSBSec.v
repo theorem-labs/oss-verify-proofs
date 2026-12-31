@@ -3,7 +3,7 @@
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_LLVMFuzzerTestOneInput_top_x.v, with its module paths and module names changed; 1646 of its 1749 lines of code are new or changed and 1124 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Image B's fr_SEC: the secondary-allocation count clause of the B top's LS instance (KF-COUNT B #6), its keep lemmas,
+(* Image B's fr_SEC: the secondary-allocation count clause of the B top's LS instance (a Theorem Labs lane B #6), its keep lemmas,
    the meter conjuncts of the B top's rows and of gone_base's GN_RI_step at the counting meter MT_sec.  The B twin of
    image A's lib/A/ReplyLSsec.v and lib/A/ReplyLSsecGn.v (s5-r1d): the same texts and proofs over lib/B's
    names.  proves no function (kind: invariant lemma).
@@ -1018,7 +1018,7 @@ End sec.
 
 (* ================================================================== fr_SEC over the gone operation *)
 (* A's lib/A/ReplyLSsecGn.v: GN_LS_rig's meter conjunct, GN_RI_step's two meter conjuncts and GN_RI_end's fr_SEC, at
-   gone_base's KF-COUNT text (the binder q, gn_runc, gn_cst).
+   gone_base's Theorem Labs lane text (the binder q, gn_runc, gn_cst).
    - relay_instance_gone's requests: lane B's ReplyKfTrRigB.kf_rig (KC_rig = 180) at gn_rigc's own pairs, its premises
      from gone's REQ2 / REQ3 (gx_pf_all), paid by the open pairs' bytes (sec_osum_in); GN_LS_rig has no re_cap, so
      there sec_rig45 (240).  gn_rigc's pairs and the rule's give the same open sources (sec_osum_same: the slots'
@@ -1622,7 +1622,7 @@ End lsip.
      `mo_le MT (c_S cx) .. (XN_LIB (c_n cx))`), the top's cost arguments verbatim.
    After the Section closes every lemma takes B nsec KMAX KC HKC first (then XM_LIB HXM for sec_entry, fr_SEC_pro and
    sec_LS_pro_oa; OM for sec_exit_room and sec_LS_exit_budget; XN_LIB HXN HNSF OM for sec_LS_exit_end).
-   F8 / F9 (KF-COUNT; W8's A texts, window, which a Theorem Labs lane's B top_x restate takes at the same
+   F8 / F9 (a Theorem Labs lane; W8's A texts, window, which a Theorem Labs lane's B top_x restate takes at the same
    positions): the facts the counts need that the rows did not carry are now the rows' own premises, so no lemma here
    has a named hypothesis for them:
      LS_exit_budget: `0 <= t <= OPS_MAX` and every entry's keys not empty, after LSx (relay_finish's room comes from

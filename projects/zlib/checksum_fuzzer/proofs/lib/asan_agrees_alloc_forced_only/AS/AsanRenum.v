@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(* moves the old start-up plans to the start state.
+(* Modified by Theorem Labs, 2026-12: 3 comments are reworded. *)
+(* moves the start-up plans, which are written for a smaller start block, to the start state.
    - rplan / racs / rshape shift every variable >= base by k (expressions, facts, states, the PBump / PLoop / PVia /
-     PRename variable bounds). The old plans' literal variables are 5, 6 and >= 78, so base 15 / k 4 moves exactly the
-     plan-made variables (the start block grew by V_G, V_GID, V_EHDR, V_EFN).
-   - shift_atr8 / shift_atr8_shape move the AT_RANDOM shadow case splits (on e_atr8) with the layout: the shadow index of
-     the AT_RANDOM bytes is e_atr8 + 24 in the old layout and e_atr8 + 58 + 4 r in the new one.
+     PRename variable bounds). The written plans' literal variables are 5, 6 and >= 78, so base 15 / k 4 moves exactly
+     the plan-made variables (the start block also has V_G, V_GID, V_EHDR, V_EFN).
+   - shift_atr8 / shift_atr8_shape move the AT_RANDOM shadow case splits (on e_atr8) with the layout: the shadow index
+     of the last 8 of the 16 AT_RANDOM bytes is e_atr8 + 24 in the written plans and e_atr8 + 58 + 4 r at the start
+     state.
    The plan checker is the judge: a wrong move can only make a certificate fail. *)
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlanCore AsanPlan.
@@ -114,9 +116,9 @@ Fixpoint shift_atr8_shape (d : Z) (s : shape) : shape :=
   | SAlt2 a b => SAlt2 (shift_atr8_shape d a) (shift_atr8_shape d b)
   | _ => s
   end.
-(* the AT_RANDOM shadow cases' move at (r = the rseq flag as 0 / 1) *)
+(* how far the AT_RANDOM shadow cases move (r = the rseq flag as 0 / 1) *)
 Definition atr8_move (r : Z) : Z := 24 - (58 + 4 * r).
-(* one old start-up plan / shape at *)
+(* a start-up plan and its shape, moved to the start state *)
 Definition plan727 (r : Z) (p : plan) : plan := shift_atr8 (atr8_move r) (rplan 15 4 p).
 Definition shape727 (r : Z) (s : shape) : shape := shift_atr8_shape (atr8_move r) (rshape 15 4 s).
 Definition nx727 (n : nat) : nat := rv 15 4 n.

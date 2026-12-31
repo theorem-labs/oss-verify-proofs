@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_LLVMFuzzerTestOneInput_gone_base_x.v, with its module paths and module names changed; 337 of its 409 lines of code are new or changed and 586 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -49,8 +50,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Spec Require PresetRoom.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3LS3 ReplyLSBDrainPre.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyLSBTrPeak.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import
-  ReplyB3LS3Arms ReplyLSCntL ReplyB3LS3c ReplyB3LS3cArms ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import
+  B.ReplyB3LS3Arms B.ReplyLSCntL B.ReplyB3LS3c B.ReplyB3LS3cArms A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import
   ReplyB3LSCntM ReplyB3LS3p ReplyB3TrPeakCnt ReplyB3TrPeakCntR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require HarnessTr.

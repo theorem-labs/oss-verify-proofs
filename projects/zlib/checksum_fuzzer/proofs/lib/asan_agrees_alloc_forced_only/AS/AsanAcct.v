@@ -1,14 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanAcct = our text + 's own edits to theories/Common/AsanAcct.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 44 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   2 comments are reworded. *)
+(* AS/AsanAcct: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanAcct.v *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import CatSim PropExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore FOStep.
 Unset Lia Cache.
 
@@ -17,6 +25,8 @@ Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition mrestrict (H : word -> bool) (m : word -> option byte)
     : word -> option byte :=
   fun a => if H a then None else m a.
@@ -198,14 +208,14 @@ Hypothesis HH : H_off_segments segs H.
 Hypothesis Hwx : wx_segs_nowrap segs.
 
 Lemma memory_read1_hidden : forall a, H a = true -> memory_read segs a 1 = None.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   intros a Ha. unfold memory_read. cbn [Z.of_N]. rewrite (HH a Ha). reflexivity.
 Qed.
 
 Lemma ov_read_bytes_restrict : forall n m a bs,
   ov_read_bytes segs (mrestrict H m) a n = Some bs ->
   ov_read_bytes segs m a n = Some bs /\ range_avoids H a n.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   induction n as [|n IH]; intros m a bs Hr.
   - cbn in Hr |- *. split; [exact Hr | intros k Hk; lia].
   - cbn [ov_read_bytes] in Hr |- *.
@@ -227,7 +237,7 @@ Qed.
 Lemma wview_restrict : forall m a,
   wview segs (mrestrict H m) a =
     if H a then None else wview segs m a.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   intros m a. unfold wview, mrestrict. destruct (H a) eqn:Ha; [|reflexivity].
   rewrite (HH a Ha). reflexivity.
 Qed.
@@ -235,7 +245,7 @@ Qed.
 Lemma store_ok_restrict : forall n m a,
   store_ok segs (mrestrict H m) a n = true ->
   store_ok segs m a n = true /\ range_avoids H a n.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   induction n as [|n IH]; intros m a Hs.
   - split; [reflexivity | intros k Hk; lia].
   - cbn [store_ok] in Hs |- *. rewrite wview_restrict in Hs.
@@ -248,7 +258,7 @@ Qed.
 Lemma write_to_mem_restrict : forall bs m a,
   range_avoids H a (length bs) ->
   write_to_mem (mrestrict H m) a bs = mrestrict H (write_to_mem m a bs).
-Proof.
+Proof using H. ltac2:(PinC.pin_clear [@H]).
   induction bs as [|b bs IH]; intros m a Hav; [reflexivity|].
   cbn [write_to_mem length] in *.
   pose proof (range_avoids_hd H a _ Hav) as Ha.
@@ -263,7 +273,7 @@ Qed.
 Lemma write_to_mem_hidden : forall bs m a x,
   range_avoids H a (length bs) -> H x = true ->
   write_to_mem m a bs x = m x.
-Proof.
+Proof using H. ltac2:(PinC.pin_clear [@H]).
   induction bs as [|b bs IH]; intros m a x Hav Hx; [reflexivity|].
   cbn [write_to_mem length] in *.
   pose proof (range_avoids_hd H a _ Hav) as Ha.
@@ -276,12 +286,12 @@ Qed.
 
 Lemma mrestrict_visible : forall (H0 : word -> bool) m a,
   H0 a = false -> mrestrict H0 m a = m a.
-Proof. intros H0 m a Ha. unfold mrestrict. rewrite Ha. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros H0 m a Ha. unfold mrestrict. rewrite Ha. reflexivity. Qed.
 
 Lemma ov_read_bytes_mrestrict_eq : forall (H0 : word -> bool) n m a,
   range_avoids H0 a n ->
   ov_read_bytes segs (mrestrict H0 m) a n = ov_read_bytes segs m a n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros H0. induction n as [|n IH]; intros m a Hav; [reflexivity|].
   cbn [ov_read_bytes]. unfold mrestrict at 1. rewrite (range_avoids_hd H0 a n Hav).
   rewrite (IH m (a + 1) (range_avoids_tl H0 a n Hav)). reflexivity.
@@ -290,18 +300,19 @@ Qed.
 Lemma rdn_mrestrict_eq : forall (H0 : word -> bool) n m a,
   range_avoids H0 a n ->
   rdn segs (mrestrict H0 m) a n = rdn segs m a n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros H0 n m a Hav. rewrite <- !ov_rdn. apply ov_read_bytes_mrestrict_eq. exact Hav.
 Qed.
 
 Lemma wview_mrestrict_eq : forall (H0 : word -> bool) m a,
   H0 a = false -> wview segs (mrestrict H0 m) a = wview segs m a.
-Proof. intros H0 m a Ha. unfold wview, mrestrict. rewrite Ha. reflexivity. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros H0 m a Ha. unfold wview, mrestrict. rewrite Ha. reflexivity.
+  Qed.
 
 Lemma store_ok_mrestrict_eq : forall (H0 : word -> bool) n m a,
   range_avoids H0 a n ->
   store_ok segs (mrestrict H0 m) a n = store_ok segs m a n.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros H0. induction n as [|n IH]; intros m a Hav; [reflexivity|].
   cbn [store_ok]. rewrite (wview_mrestrict_eq H0 m a (range_avoids_hd H0 a n Hav)).
   destruct (wview segs m a); [|reflexivity].
@@ -313,7 +324,7 @@ Lemma find_segment_some_spec : forall l addr n seg,
   find_segment l addr n = Some seg ->
   In seg l /\ (Z.of_N (seg_base seg) <= addr)%Z
   /\ (addr + n <= Z.of_N (seg_base seg) + Z.of_N (seg_size seg))%Z.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction l as [|s l IH]; intros addr n seg Hf; [discriminate|].
   cbn [find_segment] in Hf.
   destruct (Z.leb (Z.of_N (seg_base s)) addr && Z.leb (addr + n) (Z.of_N (seg_base s) + Z.of_N (seg_size s)))%Z eqn:E.
@@ -329,7 +340,7 @@ Lemma find_segment_none_spec : forall l addr n,
   forall seg, In seg l ->
     ~ ((Z.of_N (seg_base seg) <= addr)%Z
        /\ (addr + n <= Z.of_N (seg_base seg) + Z.of_N (seg_size seg))%Z).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction l as [|s l IH]; intros addr n Hf seg Hin; [destruct Hin|].
   cbn [find_segment] in Hf.
   destruct (Z.leb (Z.of_N (seg_base s)) addr && Z.leb (addr + n) (Z.of_N (seg_base s) + Z.of_N (seg_size s)))%Z eqn:E;
@@ -346,7 +357,7 @@ Lemma in_segment_not_hidden : forall (x : word) seg,
   (Z.of_N (seg_base seg) <= bv_unsigned x)%Z ->
   (bv_unsigned x + 1 <= Z.of_N (seg_base seg) + Z.of_N (seg_size seg))%Z ->
   H x = false.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   intros x seg Hin H1 H2. destruct (H x) eqn:Hx; [|reflexivity].
   exfalso. exact (find_segment_none_spec segs (bv_unsigned x) 1 (HH x Hx) seg Hin (conj H1 H2)).
 Qed.
@@ -357,7 +368,7 @@ Lemma seg_ov_read_bytes_restrict : forall n m seg a,
   (bv_unsigned a + Z.of_nat n <= Z.of_N (seg_base seg) + Z.of_N (seg_size seg))%Z ->
   (Z.of_N (seg_base seg) + Z.of_N (seg_size seg) <= 2 ^ 64)%Z ->
   seg_ov_read_bytes (mrestrict H m) seg a n = seg_ov_read_bytes m seg a n.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   induction n as [|n IH]; intros m seg a Hin Hlo Hhi Htop; [reflexivity|].
   cbn [seg_ov_read_bytes].
   assert (Ha : H a = false) by (apply (in_segment_not_hidden a seg Hin); lia).
@@ -374,7 +385,7 @@ Qed.
 
 Lemma code_read_ov_restrict : forall m a n,
   code_read_ov segs (mrestrict H m) a n = code_read_ov segs m a n.
-Proof.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]).
   intros m a n. unfold code_read_ov.
   destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [seg|] eqn:Hf; [|reflexivity].
   destruct (seg_executable seg && seg_writable seg) eqn:Ewx; [|reflexivity].
@@ -385,23 +396,28 @@ Qed.
 
 Lemma fetch_word_ov_restrict : forall m a,
   fetch_word_ov segs (mrestrict H m) a = fetch_word_ov segs m a.
-Proof. intros m a. unfold fetch_word_ov. rewrite code_read_ov_restrict. reflexivity. Qed.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]). intros m a. unfold fetch_word_ov. rewrite
+  code_read_ov_restrict. reflexivity. Qed.
 
 Lemma fetch_half_ov_restrict : forall m a,
   fetch_half_ov segs (mrestrict H m) a = fetch_half_ov segs m a.
-Proof. intros m a. unfold fetch_half_ov. rewrite code_read_ov_restrict. reflexivity. Qed.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]). intros m a. unfold fetch_half_ov. rewrite
+  code_read_ov_restrict. reflexivity. Qed.
 
 Lemma fetch_half_any_restrict : forall m a,
   fetch_half_any segs (mrestrict H m) a = fetch_half_any segs m a.
-Proof. intros m a. unfold fetch_half_any. rewrite fetch_half_ov_restrict. reflexivity. Qed.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]). intros m a. unfold fetch_half_any. rewrite
+  fetch_half_ov_restrict. reflexivity. Qed.
 
 Lemma fetch_tail_any_restrict : forall m a,
   fetch_tail_any segs (mrestrict H m) a = fetch_tail_any segs m a.
-Proof. intros m a. unfold fetch_tail_any. rewrite !fetch_half_any_restrict. reflexivity. Qed.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]). intros m a. unfold fetch_tail_any. rewrite
+  !fetch_half_any_restrict. reflexivity. Qed.
 
 Lemma fetch_failure_restrict : forall m a,
   fetch_failure segs (mrestrict H m) a = fetch_failure segs m a.
-Proof. intros m a. unfold fetch_failure. rewrite fetch_half_any_restrict. reflexivity. Qed.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]). intros m a. unfold fetch_failure. rewrite
+  fetch_half_any_restrict. reflexivity. Qed.
 
 Lemma interp_eff_accesses_restrict : forall t m c mr' rs,
   interp_eff_accesses segs t (mrestrict H m)
@@ -411,7 +427,7 @@ Lemma interp_eff_accesses_restrict : forall t m c mr' rs,
     /\ mr' = mrestrict H mf'
     /\ (forall x, H x = true -> mf' x = m x)
     /\ ranges_avoid H rs.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   induction t as [c0 | c0 | c0 | c0 | c0 | c0 | n a k IH | n a v k IH];
     intros m c mr' rs Hi; cbn [interp_eff_accesses] in Hi |- *;
     try discriminate.
@@ -457,7 +473,7 @@ Lemma decode_exec_accesses_restrict : forall ms w msr' rs',
     = MachineOk (@mkAccessReport _ (unrestrict H (ms_mem ms) msr') rs')
   /\ ranges_avoid H rs'
   /\ hclean H msr'.
-Proof.
+Proof using segs H HH. ltac2:(PinC.pin_clear [@segs; @H; @HH]).
   intros ms w msr' rs' Hd. unfold decode_exec_accesses in Hd |- *.
   destruct (is_ecall w) eqn:Hec.
   - injection Hd as <- <-.
@@ -491,7 +507,7 @@ Theorem step_accesses_restrict : forall ms msr' rs',
     = MachineOk (@mkAccessReport _ (unrestrict H (ms_mem ms) msr') rs')
   /\ ranges_avoid H rs'
   /\ hclean H msr'.
-Proof.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]).
   intros ms msr' rs' Hs. unfold step_accesses in Hs |- *.
   rewrite restrict_pc in Hs. cbn [ms_mem restrict] in Hs.
   rewrite fetch_word_ov_restrict, fetch_tail_any_restrict, fetch_failure_restrict in Hs.
@@ -518,7 +534,7 @@ Theorem step_restrict_sound : forall ms msr',
     /\ ranges_avoid H (accessed_ranges _ rep)
     /\ hclean H msr'
     /\ restrict H (unrestrict H (ms_mem ms) msr') = msr'.
-Proof.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]).
   intros ms msr' Hs. unfold RiscvSemantics.step, drop_access_report in Hs.
   destruct (step_accesses segs (restrict H ms)) as [[v rs]| |] eqn:Hsa; try discriminate.
   injection Hs as ->.
@@ -531,7 +547,7 @@ Qed.
 Corollary step_restrict_step : forall ms msr',
   RiscvSemantics.step segs (restrict H ms) = MachineOk msr' ->
   RiscvSemantics.step segs ms = MachineOk (unrestrict H (ms_mem ms) msr').
-Proof.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]).
   intros ms msr' Hs.
   destruct (step_restrict_sound ms msr' Hs) as (rep & Hsa & Hv & _).
   unfold RiscvSemantics.step, drop_access_report. rewrite Hsa, Hv. reflexivity.
@@ -542,7 +558,7 @@ Lemma step_accesses_ecall_shape : forall ms msr' rs',
   ms_svc_pending msr' <> None ->
   rs' = [] /\ ms_mem msr' = ms_mem ms /\ ms_regs msr' = ms_regs ms
   /\ ms_svc_pending msr' = Some (ms_reg ms 17).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros ms msr' rs' Hs Hsvc.
   assert (Hdec : forall w, decode_exec_accesses segs ms w = MachineOk (@mkAccessReport _ msr' rs') ->
             rs' = [] /\ ms_mem msr' = ms_mem ms /\ ms_regs msr' = ms_regs ms
@@ -1076,7 +1092,7 @@ Section ACNonExecTail.
   Hypothesis NX : Forall (fun s => seg_executable s = false) tail.
 
   Lemma ac_code_read_app : forall a n, code_read (segs ++ tail) a n = code_read segs a n.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros a n. unfold code_read.
     destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [s|] eqn:E.
     - rewrite (ac_fs_app_some segs tail _ _ _ E). reflexivity.
@@ -1086,7 +1102,7 @@ Section ACNonExecTail.
   Qed.
 
   Lemma ac_code_read_ov_app : forall m a n, code_read_ov (segs ++ tail) m a n = code_read_ov segs m a n.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros m a n. unfold code_read_ov.
     destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [s|] eqn:E.
     - rewrite (ac_fs_app_some segs tail _ _ _ E). reflexivity.
@@ -1096,20 +1112,24 @@ Section ACNonExecTail.
   Qed.
 
   Lemma ac_fetch_word_app : forall a, fetch_word (segs ++ tail) a = fetch_word segs a.
-  Proof. intros a. unfold fetch_word. rewrite ac_code_read_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros a. unfold fetch_word. rewrite
+    ac_code_read_app. reflexivity. Qed.
 
   Lemma ac_fetch_word_ov_app : forall m a, fetch_word_ov (segs ++ tail) m a = fetch_word_ov segs m a.
-  Proof. intros m a. unfold fetch_word_ov. rewrite ac_code_read_ov_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_word_ov. rewrite
+    ac_code_read_ov_app. reflexivity. Qed.
 
   Lemma ac_fetch_half_any_app : forall m a, fetch_half_any (segs ++ tail) m a = fetch_half_any segs m a.
-  Proof. intros m a. unfold fetch_half_any, fetch_half, fetch_half_ov. rewrite ac_code_read_app, ac_code_read_ov_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_half_any, fetch_half,
+    fetch_half_ov. rewrite ac_code_read_app, ac_code_read_ov_app. reflexivity. Qed.
 
   Lemma ac_fetch_tail_any_app : forall m a, fetch_tail_any (segs ++ tail) m a = fetch_tail_any segs m a.
-  Proof. intros m a. unfold fetch_tail_any. rewrite !ac_fetch_half_any_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_tail_any. rewrite
+    !ac_fetch_half_any_app. reflexivity. Qed.
 
   Lemma ac_step_accesses_app : forall st rep,
     step_accesses segs st = MachineOk rep -> step_accesses (segs ++ tail) st = MachineOk rep.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros st rep. unfold step_accesses.
     rewrite ac_fetch_word_app, ac_fetch_word_ov_app, ac_fetch_tail_any_app.
     destruct (fetch_word segs (ms_pc st)) as [w|].
@@ -1153,9 +1173,8 @@ Proof.
 Qed.
 
 
-(* node_ok takes its list explicitly, OUTSIDE Section Nodes, so its closed type and body
-   are those it had (Section Nodes' node_ok used only segs); Section Nodes states it over the run's list
-   segs ++ tail, and every other text keeps calling node_ok with the list it means. *)
+(* node_ok takes its list explicitly and stands outside Section Nodes: Section Nodes states it over the run's list segs
+   ++ tail, and every other module calls it with the list it means. *)
 Definition node_ok (segs : list Segment) (c : config) (I : Type)
     (evs : I -> list event) (nx : I -> config) : Prop :=
   (forall i, sstep_cfg segs alloc_forced_cfg c (evs i) (SNext (nx i)))
@@ -1180,7 +1199,7 @@ Theorem mi_account_step_restricted : forall A ms msr' model,
                    with_vm_backing (m_vm_lazy model) mat' model)
     /\ MInv A (with_vm_backing (m_vm_lazy model) mat' model)
     /\ hclean H msr'.
-Proof.
+Proof using segs H HH Hwx tail Htail. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx; @tail; @Htail]).
   intros A ms msr' model Hcov Hwf Hinv Hs.
   destruct (step_restrict_sound segs H HH Hwx ms msr' Hs) as (rep & Hsa & Hv & Hrs & Hcl & _).
   destruct (materialize_restricted H A model (accessed_ranges _ rep) Hcov Hwf Hinv Hrs)
@@ -1195,7 +1214,7 @@ Lemma sstep_instr_det : forall ms model ms1 model1 e st,
   mi_account_step (segs ++ tail) ms model = MachineOk (ms1, model1) ->
   sstep (segs ++ tail) (mkCfg ms model) e st ->
   e = [] /\ st = SNext (mkCfg ms1 model1).
-Proof.
+Proof using segs tail. ltac2:(PinC.pin_clear [@segs; @tail]).
   intros ms model ms1 model1 e st Hsvc Hacc Hss.
   inversion Hss; subst;
     match goal with
@@ -1217,7 +1236,7 @@ Theorem node_instr_restricted : forall A ms msr' model,
          = MachineOk (unrestrict H (ms_mem ms) msr', model')
     /\ node_ok (segs ++ tail) (mkCfg ms model) unit (fun _ => [])
                (fun _ => mkCfg (unrestrict H (ms_mem ms) msr') model').
-Proof.
+Proof using segs H HH Hwx tail Htail. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx; @tail; @Htail]).
   intros A ms msr' model Hcov Hwf Hinv Hh Hsvc Hs.
   destruct (mi_account_step_restricted A ms msr' model Hcov Hwf Hinv Hs)
     as (mat' & Hacc & Hinv' & Hcl).
@@ -1234,7 +1253,7 @@ Lemma step_hclean : forall ms ms',
   hclean H ms ->
   RiscvSemantics.step segs ms = MachineOk ms' ->
   hclean H ms'.
-Proof.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]).
   intros ms ms' Hc Hs. rewrite <- (hclean_restrict_id H ms Hc) in Hs.
   destruct (step_restrict_sound segs H HH Hwx ms ms' Hs) as (rep & _ & _ & _ & Hcl & _).
   exact Hcl.
@@ -1242,7 +1261,7 @@ Qed.
 
 Lemma msteps_hclean : forall ms ms',
   msteps segs ms ms' -> hclean H ms -> hclean H ms'.
-Proof.
+Proof using segs H HH Hwx. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx]).
   intros ms ms' Hms. induction Hms as [ms | ms ms1 ms2 Hsvc Hstep Hrest IH]; intros Hc.
   - exact Hc.
   - apply IH. exact (step_hclean ms ms1 Hc Hstep).
@@ -1250,7 +1269,7 @@ Qed.
 
 Lemma unrestrict_munrestrict : forall f g ms',
   unrestrict H (munrestrict H f g) ms' = unrestrict H f ms'.
-Proof.
+Proof using H. ltac2:(PinC.pin_clear [@H]).
   intros f g ms'. unfold unrestrict. f_equal.
   apply functional_extensionality. intro x. unfold munrestrict.
   destruct (H x); reflexivity.
@@ -1268,7 +1287,8 @@ Theorem rz_step_restricted : forall A ms msr' model,
   (forall model', MInv A model' -> same_but_materialized model model' ->
                   P (mkCfg (unrestrict H (ms_mem ms) msr') model')) ->
   P (mkCfg ms model).
-Proof.
+Proof using segs H HH Hwx tail Htail P P_silent1. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx; @tail; @Htail; @P;
+  @P_silent1]).
   intros A ms msr' model Hcov Hwf Hinv Hh Hsvc Hs Hk.
   destruct (node_instr_restricted A ms msr' model Hcov Hwf Hinv Hh Hsvc Hs)
     as (model' & Hinv' & Hsame & _ & _ & Hnode).
@@ -1284,7 +1304,8 @@ Theorem rz_msteps_restricted : forall A msr0 msr',
   (forall model', MInv A model' -> same_but_materialized model model' ->
                   P (mkCfg (unrestrict H (ms_mem ms) msr') model')) ->
   P (mkCfg ms model).
-Proof.
+Proof using segs H HH Hwx tail Htail P P_silent1. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx; @tail; @Htail; @P;
+  @P_silent1]).
   intros A msr0 msr' Hms.
   induction Hms as [msr | msr msr1 msr2 Hsvc Hstep Hrest IH];
     intros ms model -> Hcov Hwf Hinv Hh Hk.
@@ -1314,7 +1335,8 @@ Theorem rz_msteps_restricted' : forall A ms msr' model,
       hclean H msr' ->
       P (mkCfg (unrestrict H (ms_mem ms) msr') model')) ->
   P (mkCfg ms model).
-Proof.
+Proof using segs H HH Hwx tail Htail P P_silent1. ltac2:(PinC.pin_clear [@segs; @H; @HH; @Hwx; @tail; @Htail; @P;
+  @P_silent1]).
   intros A ms msr' model Hcov Hwf Hinv Hh Hms Hk.
   pose proof (msteps_hclean _ _ Hms (restrict_hclean H ms)) as Hcl.
   apply (rz_msteps_restricted A (restrict H ms) msr' Hms ms model eq_refl Hcov Hwf Hinv Hh).
@@ -1362,7 +1384,7 @@ Theorem node_syscall_restricted :
   /\ node_ok segs (mkCfg ms model) I evs
        (fun i => mkCfg (advance_past_svc (apply_effect ms (eff i)))
                        (materialized_succ (mdl i) (syscall_effect_accesses (eff i)))).
-Proof.
+Proof using segs H. ltac2:(PinC.pin_clear [@segs; @H]).
   intros A ms model x8 I eff mdl evs Hwf Hh Hsvc Hsound Hcompl Hnh Hcov Hinv Hav Hns.
   assert (Hmat : forall i, exists mat',
             materialize_model_accesses (mdl i) (syscall_effect_accesses (eff i))

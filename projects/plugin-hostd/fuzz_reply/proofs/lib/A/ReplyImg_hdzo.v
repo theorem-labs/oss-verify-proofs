@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-hdzo-A of a Theorem Labs lane's REPLY-IMG-ROWS.md (sha256 a33a582e3ffd; internal record); merger ReallocPrimary.CfW).
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, row img-hdzo-A of a Theorem Labs lane's working note, not in this delivery (sha256 a33a582e3ffd; internal record); merger a Theorem Labs lane).
    rule 24: no function proved (kind: image rows; a closed computation at reply's image A, fuzz_reply.asan).
    Reuse search: the row's own cgif discharge, YGcfInstHitcgif.v:65 HDZO_cgif (a working branch), and
    a Theorem Labs lane's reply A rows (ReplyImgRowsA.v, a working branch): no HDZO discharge at reply.

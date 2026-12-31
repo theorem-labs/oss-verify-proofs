@@ -6,7 +6,7 @@
 (* fuzz_preset, image B' (the #102 pins, asan-ubsan): SEGMENT E of the walk of check_reject_clean_starved against the kit's
    text tcheck_reject_clean_starved_specX, row E_B (a Theorem Labs lane's internal file BRIEF-crcs-Bprime-seg.md; family lead a Theorem Labs lane).
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
-   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   index-crcs-Aprime.out, and an internal record of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for check_reject_clean_starved).
    DONOR: the A' segment lib/A/Prog/CrsSeg_E.v (blob c7928c832ea9, a working branch, kit
    v4): the same lemmas, the same premise names and order, every kit name with the B' kit's `_B` / `cb_*` spelling.
@@ -547,7 +547,7 @@ Proof. intros H m m' a E. apply aview_eq_of. unfold mrestrict. rewrite E. reflex
 Lemma ce_memnorm_ext : forall (m m' : word -> option byte), (forall x, m' x = m x) -> MN.memnorm SEGS m -> MN.memnorm SEGS m'.
 Proof. intros m m' E Hm. apply (MN.memnorm_sub SEGS m m' Hm). intros x b Hx. rewrite <- E. exact Hx. Qed.
 
-(* THE POSITION STEP of segment E (one local lemma, h-w6u-rep's rule for kit v2): H1's boundary has made no run event
+(* THE POSITION STEP of segment E (one local lemma, a Theorem Labs lane's rule for kit v2): H1's boundary has made no run event
    (crs_evs_at_H1_B = []), and __asan_stack_malloc_1 changes st_fs only, so the entry's model-run position holds EXACTLY
    at the frame state (PresetRoomPosKeep.room_pos_set_fs) *)
 Lemma ce_pos_E : forall (C : crsC_B) f ran3,

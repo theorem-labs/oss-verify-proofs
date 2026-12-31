@@ -9,7 +9,7 @@
    (the ONE shared copy, the m_file cut-statement lane's decision (c) at m_file_m.v change 3), stated over m_file_m.v's cut predicates.
    The LONGP / KKNOCKP segment lane of the G2 walk owner's G2.
    mf_refuse_step: m_file's eight `jal m_refuse` sites (0x861ec LONGP, 0x863ac KEYA, 0x8653c / 0x86bd4 HDRA, 0x86b14
-   HDRB, 0x867a8 KROLE, 0x86bf4 / 0x86ccc KKNOCKP, KMOD, KIGNP; MF-CUTS-A.md section 4), at the listing offset j of
+   HDRB, 0x867a8 KROLE, 0x86bf4 / 0x86ccc KKNOCKP, KMOD, KIGNP; a working note, not in this delivery, section 4), at the listing offset j of
    the `jal` (slot `PCall SS_m_refuse 1`): from the cut facts there (mf_cx, m_file_k.v's mf_corek: the block holding mcc and
    the pending knock flag, mf_cells, mf_np, sp / gp / tp / s0, mf_loop at the lines consumed `line`, a0 = c,
    a1 = line + 1, the number of the line being refused), m_refuse_contract

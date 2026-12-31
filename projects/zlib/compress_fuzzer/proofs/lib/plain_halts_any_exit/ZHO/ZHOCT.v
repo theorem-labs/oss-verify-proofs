@@ -19,7 +19,7 @@
     where phi r = S r - S (r-1): the trip's cost is one boundary-rank
     increment minus (14 - l) boundary-rank decrements, all at the CURRENT
     deep count [blc 15] — the 1-D walk the cone analysis runs on
-    (L4-STICKING-POINT.md).
+    (a working note, not in this delivery).
 
     TRUST BOUNDARY: pure Gallina over the model + the landed KraftAdjust /
     BtAdjust trip machinery + Stdlib. *)

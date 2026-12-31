@@ -10,7 +10,7 @@
    of the read bytes and the first segment's premise record (AFgu.free_hyps).  Over an opaque cut relation those are READ
    FIELDS: [sec_cut] collects them with YFfc's own statements (so the walk's glue is YFfc's, unchanged), except that the
    cgif-only size bounds are gone: the map length's 2 ^ 29 and the user size's 2 ^ 28 come from DMwalkIFA.lmaxd_ok /
-   nmaxd_ok at the use (DMrcSecF6.v, ...), never from the cut.  At cgif these are YFfc's lemmas; at cf CfF2b discharges
+   nmaxd_ok at the use (DMrcSecF6.v, ...), never from the cut.  At cgif these are YFfc's lemmas; at cf a Theorem Labs lane discharges
    them at ARXr_cf. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

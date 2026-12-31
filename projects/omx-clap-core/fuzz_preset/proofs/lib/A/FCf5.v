@@ -9,7 +9,7 @@
    Image numerals: only the generated A/FCimg.v names SET_SHADOW_F5* and the core's tfib_A_musl_memset (A/AB1w.v).
    The stub run reads the stub's words from the image, and f5_rodata_chk checks the GOT chain against the core's
    constant cells (A/AF0m.v Tfib_const), so a wrong numeral cannot survive the build. *)
-(* Scope (c-asan, 2026-10-28 23:34Z): this is the fs_iface form, the statement of record for units whose allocator
+(* Scope (a Theorem Labs lane, 2026-10-28 23:34Z): this is the fs_iface form, the statement of record for units whose allocator
    invariant is NOT cgif's AR (preset's ARcf, fuzz_state's ARU) and for classes with no released cgif walk. A unit
    whose invariant IS cgif's AR should take the released AR-form walk (cgif_file A/AF0s.v, AF0u.v and their kin,
    relocated) and, if it needs this shape, obtain it through FCiface.fs_iface_AR plus

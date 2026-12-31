@@ -213,7 +213,7 @@ Proof. intros rd rd' a l K H i Hi. rewrite K by lia. exact (H i Hi). Qed.
 
 Section e.
 Variable B : asyms.
-(* the shared Section hypotheses (the m_file cut-statement lane's list, CALLS-CONTEXT.md) *)
+(* the shared Section hypotheses (the m_file cut-statement lane's list, a working note, not in this delivery) *)
 Hypothesis VOBJS : seg_val_objs.
 Hypothesis SIGP : seg_sig_prog.
 Hypothesis RELRO : forall a, SegInstA.RLO_A <= a < SegInstA.RHI_A -> in_img SEGS a.

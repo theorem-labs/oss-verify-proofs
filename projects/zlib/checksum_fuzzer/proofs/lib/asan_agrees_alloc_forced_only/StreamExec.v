@@ -1,11 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(** * Common.StreamExec — extra value facts and syscall post-state collapses
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentences load AS/CatSim.v and AS/ExitSim.v in place
+   of CatSim.v and ExitSim.v, which are deleted; each AS/ file differs from the deleted file of the same name only in a
+   comment and, for CatSim and ExitSim, in loading the AS/ files of this group; lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 8 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   comments that gave a merged file's path give its new place; lines that got too long are broken; 2 comments are
+   reworded. *)
+(** * StreamExec — extra value facts and syscall post-state collapses
       needed by the streamcat binaries.
 
-    PURELY ADDITIVE over [Common.PropExec] / [Common.CatExec] /
-    [Common.SeqExec]. Image-INDEPENDENT.
+    PURELY ADDITIVE over [Common.PropExec] / [CatExec] /
+    [SeqExec]. Image-INDEPENDENT.
 
     Notes:
     - [step_bgeu_ft]/[step_bgeu_tk] live in PropExec (instances of the
@@ -23,15 +31,21 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require Import ExitSim PropExec CatSim CatExec SeqExec.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.ExitSim. From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only
+  Require Import PropExec. Import AsanTraceLemmas_Writes.CatSim. From
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+Import WalkBasicsAndTraceLemmas_SeqExec.CatExec WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_noncert).
 Section WithFP1.
 Context {fx : FPState}.
 
 (* ================================================================= *)
-(* New value/condition shapes                                        *)
+(* Value and condition shapes                                        *)
 (* ================================================================= *)
 
 (* v_addiw, c_ltu, step_addiw, step_bgeu_ft/tk, and c_ltu_small all live
@@ -42,11 +56,11 @@ Context {fx : FPState}.
 (* ================================================================= *)
 
 Lemma v_lui_4096 : v_lui 4096 = Z_to_bv 64 4096.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 (** [blez]/[bge x0,a0] outcomes on the read return value. *)
 Lemma c_lts_0_0 : c_lts (Z_to_bv 64 0) (Z_to_bv 64 0) = false.
-Proof. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). reflexivity. Qed.
 
 (* [c_lts_0_pos] lives in PropExec.  Do not restate it here: a second
    lemma of that name would make [apply c_lts_0_pos] mean different
@@ -64,7 +78,7 @@ Lemma write_to_mem_below : forall data mem (buf a : word),
   (bv_unsigned buf + Z.of_nat (length data) <= 2^64)%Z ->
   (bv_unsigned a < bv_unsigned buf)%Z ->
   write_to_mem mem buf data a = mem a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros data mem buf a Hnw Ha.
   rewrite write_to_mem_wbytes. apply wbytes_below; assumption.
 Qed.
@@ -75,7 +89,7 @@ Qed.
 Lemma write_to_mem_above : forall data mem (buf a : word),
   (bv_unsigned buf + Z.of_nat (length data) <= bv_unsigned a)%Z ->
   write_to_mem mem buf data a = mem a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros data mem buf a Ha.
   rewrite write_to_mem_wbytes. apply wbytes_above; assumption.
 Qed.
@@ -88,7 +102,7 @@ Lemma rdn_wtm_out : forall segs data m (buf a : word) n,
   ((bv_unsigned buf + Z.of_nat (length data) <= bv_unsigned a)%Z \/
    (bv_unsigned a + Z.of_nat n <= bv_unsigned buf)%Z) ->
   rdn segs (write_to_mem m buf data) a n = rdn segs m a n.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros segs data m buf a n Hna Hnb Hd. apply rdn_ext; [exact Hna|].
   intros x Hx. destruct Hd as [Hd | Hd].
   - apply write_to_mem_above. lia.
@@ -100,7 +114,7 @@ Qed.
 Lemma rdn_write_to_mem : forall segs data mem (buf : word),
   (bv_unsigned buf + Z.of_nat (length data) <= 2^64)%Z ->
   rdn segs (write_to_mem mem buf data) buf (length data) = Some data.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros segs data mem buf Hnw.
   rewrite write_to_mem_wbytes. apply rdn_wbytes_hit. exact Hnw.
 Qed.
@@ -119,7 +133,7 @@ Lemma adv_apply_write : forall regs pc sv mem rom ret buf data,
        ms_mem := mem; ms_rom := rom |}
     (mkEffect ret [(buf, data)] []))
   = mkst (regupd regs 10 ret) (v_addi pc 4) (write_to_mem mem buf data) rom.
-Proof.
+Proof using fx. ltac2:(PinC.pin_clear [@fx]).
   intros regs pc sv mem rom ret buf data.
   unfold advance_past_svc, apply_effect, RiscvSemantics.set_reg, ms_pc.
   rewrite bv_eqb_neq by (intro Hc; apply bv_eq in Hc; cbv in Hc; discriminate).
@@ -141,7 +155,7 @@ Lemma adv_apply_delivered : forall regs pc sv mem rom ret buf data,
        ms_mem := mem; ms_rom := rom |}
     (mkEffect ret (delivered_writes buf data) []))
   = mkst (regupd regs 10 ret) (v_addi pc 4) (write_to_mem mem buf data) rom.
-Proof.
+Proof using fx. ltac2:(PinC.pin_clear [@fx]).
   intros regs pc sv mem rom ret buf data.
   destruct data as [|b rest]; [|apply adv_apply_write].
   unfold advance_past_svc, apply_effect, RiscvSemantics.set_reg, ms_pc.

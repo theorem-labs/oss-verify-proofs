@@ -14,16 +14,16 @@
    - eh_errno / eh_palib / eh_head by PALibB.exvi_eh_*;
    - eh_laws by YGcallcf.AR_laws_x_xs and eh_ownlow by YGcallcf.ARx_owned_low_law_xs, both of YG0lawscf.AR_laws_ok_cf;
    - eh_asfx by YGcallScf.astack_free_x_xs (the free law at ARxs: xs_placed_cf survives stack_free_state);
-   - eh_string by h-pre-b3's PROVED B' walk of ex_string, ExsB_Discharge.es_eh_string (blob 8f1ff97233d3), from the
+   - eh_string by a Theorem Labs lane's PROVED B' walk of ex_string, ExsB_Discharge.es_eh_string (blob 8f1ff97233d3), from the
      three discharges above (laws, head, PALib).
    NAMED PREMISES (the callee rows, stated at this instance verbatim as EXV_HYP's fields; owners as ExvB_Stmt.v
    records them):
-   - HSTRCMP (eh_strcmp): YGcallMxmn.astrcmp_realizes_xrom at __wrap_strcmp, read-only-premise m-row; owner c-libc-stdio.
-   - HSTRLEN (eh_strlen): YGcallMxmn.astrlen_realizes_xrom at __wrap_strlen, read-only-premise m-row; owner c-libc-stdio.
-   - HBCMP (eh_bcmp): YGcallMxmn.abcmp_realizes_xm at __wrap_bcmp, m-row; owner c-libc-stdio.
-   - HMEMCPY (eh_memcpy): YGcallMxmn.aintrin_realizes_xm at __asan_memcpy (OCpy), m-row; owner c-asan.
+   - HSTRCMP (eh_strcmp): YGcallMxmn.astrcmp_realizes_xrom at __wrap_strcmp, read-only-premise m-row; owner a Theorem Labs lane.
+   - HSTRLEN (eh_strlen): YGcallMxmn.astrlen_realizes_xrom at __wrap_strlen, read-only-premise m-row; owner a Theorem Labs lane.
+   - HBCMP (eh_bcmp): YGcallMxmn.abcmp_realizes_xm at __wrap_bcmp, m-row; owner a Theorem Labs lane.
+   - HMEMCPY (eh_memcpy): YGcallMxmn.aintrin_realizes_xm at __asan_memcpy (OCpy), m-row; owner a Theorem Labs lane.
    - HSM1 (eh_sm1): YGcallMxmn.astack_malloc_realizes_xm, class 1 (__asan_stack_malloc_1), the class-1 frame area of
-     FCiface.v; owner h-hpreset-7-frameclass.
+     FCiface.v; owner a Theorem Labs lane.
    rc, ci, RL and SK stay universally quantified.
    Rule 24: proves function ex_value (image B') at the instance GIVEN the five callee rows above. No numeral. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -42,9 +42,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Import ExvB_S
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require ExvB_Final ExvB_ImgFacts ExsB_Discharge.
 (* the instance: Required, not Imported, and cited by qualified name *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YD2l YG0ncf YG0lawscf YGcallcf YGcallScf.
-(* the four callee rows of record (c-libc-stdio rows102), cited in ex_value_holds_B_rows *)
+(* the four callee rows of record (a Theorem Labs lane rows102), cited in ex_value_holds_B_rows *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require PRowCmp PRowCpy PSstrRo CfImgB.
-(* the class-1 frame-area row of record (c-omx-alloc FrameXm102), cited in ex_value_holds_B_closed *)
+(* the class-1 frame-area row of record (a Theorem Labs lane FrameXm102), cited in ex_value_holds_B_closed *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require FCxmCfxB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require CfParamsPreset.
 From Stdlib Require Import List.
@@ -128,7 +128,7 @@ Print ex_value_holds_B_inst.
 Unset Printing Implicit. Set Printing Notations.
 Print Assumptions ex_value_holds_B_inst.
 
-(* ---- ex_value_holds_B_rows: four of the five callee premises DISCHARGED by citation of c-libc-stdio's B' rows of
+(* ---- ex_value_holds_B_rows: four of the five callee premises DISCHARGED by citation of a Theorem Labs lane's B' rows of
    record (rows102, in int102), at ARXS with LAWS := YGcallcf.AR_laws_x_xs (HL := cf_head)
    and TfibSyms := YD2l.TfibB_syms:
    - HSTRCMP by lib/AU/PSstrRo.v ps_strcmp_xrom_xs_B (ARcx = ARXS, rlo / rhi := B_prog_relro_lo / _hi),
@@ -136,7 +136,7 @@ Print Assumptions ex_value_holds_B_inst.
    - HBCMP by lib/AU/PRowCmp.v pr_bcmp_xm_B_pc,
    - HMEMCPY by lib/AU/PRowCpy.v prow_asan_memcpy_xm_B;
    each row's pc (a field of the record image / CfImg_B) equals this instance's B_prog_sigma pc, closed by vm_compute.
-   The ONE remaining premise is HSM1 (class-1 __asan_stack_malloc_1 frame area; owner h-hpreset-7-frameclass).
+   The ONE remaining premise is HSM1 (class-1 __asan_stack_malloc_1 frame area; owner a Theorem Labs lane).
    Rule 24: proves function ex_value (image B') at the instance GIVEN HSM1 only. No numeral. ---- *)
 Theorem ex_value_holds_B_rows : forall {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive} (SK : YI16.sink_head)
   (HSM1 : forall fx : YK11.FPState, YGcallMxmn.astack_malloc_realizes_xm (fx := fx) rsegs TB ARXS 1),
@@ -167,7 +167,7 @@ Print ex_value_holds_B_rows.
 Unset Printing Implicit. Set Printing Notations.
 Print Assumptions ex_value_holds_B_rows.
 
-(* ---- ex_value_holds_B_closed: the LAST premise HSM1 discharged by c-omx-alloc's class-1 row of record,
+(* ---- ex_value_holds_B_closed: the LAST premise HSM1 discharged by a Theorem Labs lane's class-1 row of record,
    lib/AU/FCxmCfxB.v stack_malloc1_contract_xm_cfx_B (FrameXm102). No premise left.
    Rule 24: proves function ex_value (image B') at the instance of record. No numeral. ---- *)
 Theorem ex_value_holds_B_closed : forall {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive} (SK : YI16.sink_head)

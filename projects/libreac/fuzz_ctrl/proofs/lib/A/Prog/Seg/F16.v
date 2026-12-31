@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/F12.v, with its module paths, module names, addresses and numbers changed; 1202 of its 1379 lines of code are new or changed and 1532 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F16 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A, libreac v1.9.0): the cut-to-cut range
-   0x821d0 .. 0x8229c (slot-plan-asan section 2 row F16), with the instrumented-check blocks shown not reached or
+   0x821d0 .. 0x8229c (a working note, not in this delivery, section 2 row F16), with the instrumented-check blocks shown not reached or
    passed.  From the entry cut Inv_A821d0_at (the head of the inner byte-sum loop on its first turn; the turn closes
    a record, so the fragment class of the turn is FgClose; t0 = n, the length of the FIRST state) the segment:
      - runs the loop 0x821d0-0x821f4 pll + 5 times (pll = f_pll = fg_T - 13).  Each turn loads the shadow byte at

@@ -100,7 +100,7 @@ Hypothesis pal_pst_img : forall a, Exists (in_zr a) PST -> in_img SEGS a.
 Hypothesis pal_pst_ro : forall a, Exists (in_zr a) PST -> ~ in_roP SEGS (@pa_relro_lo _ _ PA) (@pa_relro_hi _ _ PA) a.
 Hypothesis pal_ret_free : forall off, In off [200; 252; 276; 304] ->
   In (BASE + AF_pf + off) (@pi_ret_sites prh_img_A F_pj_free RT_fuzz_free).
-(* the memset row (c-omx-alloc's m-form intrinsic text) *)
+(* the memset row (a Theorem Labs lane's m-form intrinsic text) *)
 Hypothesis AIM : aintrin_realizes_xm SEGS B ARx OSet (SIGMA AS___asan_memset).
 
 (* the cuts' v <> NULL facts *)

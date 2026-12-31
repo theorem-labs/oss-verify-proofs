@@ -754,7 +754,7 @@ Proof. exact (AsanTop.decode_asan_ubsan_halts_of_tfib decode_TFIB_TB_of_parts). 
 
 (* Inside the Section, as fuzz_grant's lib/A/GrantTop.v does it (a working branch): About lists every
    part a statement rests on (the Section variables and hypotheses above), and Print Assumptions lists those parts
-   next to the axioms toolchain/allowed-axioms.txt allows (origin/ossv/recipes:toolchain/allowed-axioms.txt). *)
+   next to the axioms toolchain/allowed-axioms.txt allows (a working branch toolchain/allowed-axioms.txt). *)
 About decode_asan_ubsan_agrees_of_parts.
 Print Assumptions decode_asan_ubsan_agrees_of_parts.
 About decode_asan_ubsan_halts_of_parts.

@@ -262,7 +262,7 @@ Hypothesis HCTX_sd : In [BASE + AF_fr_drain + 0x994] CTX_S.       (* strndup ret
 Hypothesis HCTX_ld : In [BASE + AF_fr_list_drop + 0x9c] CTX_F.    (* list_drop's free (drop calls list_drop) *)
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): pb_drain_x at R.  The assembly of the
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): pb_drain_x at R.  The assembly of the
    stage twins at R: each stage is its file's R twin (lib/B/W_drain_pro / _topb / _topscan / _feed / _feeds / _rest /
    _epi / _drop / _linea / _lineb / _next, and W_drain_gs_top.pb_dr_gs_xR over W_gsadd / W_gsfree), and the compositions are this branch's dr_lines_xR / dr_outer_xR / dr_all_xR /
    dr_assemble_xR.

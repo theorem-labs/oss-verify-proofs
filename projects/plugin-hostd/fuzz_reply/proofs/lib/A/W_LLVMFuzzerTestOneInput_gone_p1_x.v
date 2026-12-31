@@ -708,7 +708,7 @@ Proof.
   split; [exact (p1_nz T HTF) | lia].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP1 over the cut journal at a world relation R (the base's GJN_xR / GL1_xR).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP1 over the cut journal at a world relation R (the base's GJN_xR / GL1_xR).
    The phase calls snprintf through W_sites_x.v's aj_gx_entry_at_xR, which concludes SRrG pa_segs R, so the twin
    concludes SRrG: the run to the jal is the base's SRrG_run_pi_AJX0_xR / SRrG_run_pi_AJX0_call_xR, the call binds by
    SRrG_bind, and the straight-line run after it is strict (SRr_SRrG at WLE_R, then the base's SRr_run_to_pi_AJX0_xR).

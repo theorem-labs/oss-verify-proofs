@@ -1,19 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 7 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 4 comments are reworded; 2 comments are removed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP InitMem.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec Frame Exec ITree Nodes RegsEquiv FP InitMem.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Frame Exec ITree
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes RegsEquiv FP InitMem.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITreeFO RegsEquivFO.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition prog_tree (R : Type) : Type := ProcInput -> ExecEntry -> itree node R.
 
 Definition ms0 (segs : list Segment) (pc : N) (ph : PhdrInfo)
@@ -277,7 +292,7 @@ Section NonExecTail.
   Hypothesis NX : Forall (fun s => seg_executable s = false) tail.
 
   Lemma code_read_app : forall a n, code_read (segs ++ tail) a n = code_read segs a n.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros a n. unfold code_read.
     destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [s|] eqn:E.
     - rewrite (fs_app_some segs tail _ _ _ E). reflexivity.
@@ -287,7 +302,7 @@ Section NonExecTail.
   Qed.
 
   Lemma code_read_ov_app : forall m a n, code_read_ov (segs ++ tail) m a n = code_read_ov segs m a n.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros m a n. unfold code_read_ov.
     destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [s|] eqn:E.
     - rewrite (fs_app_some segs tail _ _ _ E). reflexivity.
@@ -297,20 +312,24 @@ Section NonExecTail.
   Qed.
 
   Lemma fetch_word_app : forall a, fetch_word (segs ++ tail) a = fetch_word segs a.
-  Proof. intros a. unfold fetch_word. rewrite code_read_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros a. unfold fetch_word. rewrite
+    code_read_app. reflexivity. Qed.
 
   Lemma fetch_word_ov_app : forall m a, fetch_word_ov (segs ++ tail) m a = fetch_word_ov segs m a.
-  Proof. intros m a. unfold fetch_word_ov. rewrite code_read_ov_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_word_ov. rewrite
+    code_read_ov_app. reflexivity. Qed.
 
   Lemma fetch_half_any_app : forall m a, fetch_half_any (segs ++ tail) m a = fetch_half_any segs m a.
-  Proof. intros m a. unfold fetch_half_any, fetch_half, fetch_half_ov. rewrite code_read_app, code_read_ov_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_half_any, fetch_half,
+    fetch_half_ov. rewrite code_read_app, code_read_ov_app. reflexivity. Qed.
 
   Lemma fetch_tail_any_app : forall m a, fetch_tail_any (segs ++ tail) m a = fetch_tail_any segs m a.
-  Proof. intros m a. unfold fetch_tail_any. rewrite !fetch_half_any_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_tail_any. rewrite
+    !fetch_half_any_app. reflexivity. Qed.
 
   Lemma step_app : forall st st',
     RiscvSemantics.step segs st = MachineOk st' -> RiscvSemantics.step (segs ++ tail) st = MachineOk st'.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros st st'. unfold RiscvSemantics.step, step_accesses.
     rewrite fetch_word_app, fetch_word_ov_app, fetch_tail_any_app.
     destruct (fetch_word segs (ms_pc st)) as [w|].
@@ -345,10 +364,10 @@ Proof.
     lazymatch goal with |- context [interp_eff_accesses sg ?t0 ?m0] =>
       destruct (interp_eff_accesses sg t0 m0) as [rep| |] end;
       [| cbn [drop_access_report]; intro H; discriminate H | cbn [drop_access_report]; intro H; discriminate H].
-    (* access_report's parameter is explicit on the projection: the model
-       declares Arguments only for mkAccessReport ( RiscvSemantics.v:945),
-       so a bare "access_value rep" reads rep as the Type argument.  The tree's
-       own spelling is "access_value _ rep" (AS/AsanAcct.v:545). *)
+    (* access_report's parameter is explicit on the projection:
+       linux-process-semantics declares Arguments only for mkAccessReport, so a
+       bare "access_value rep" reads rep as the Type argument.  AS/AsanAcct.v
+       writes "access_value _ rep" too. *)
     destruct (access_value _ rep) as [c m']. cbn [drop_access_report access_value].
     intro H. injection H as <-. reflexivity.
 Qed.
@@ -407,9 +426,8 @@ Proof.
   rewrite (wview_app segs tail _ _ _ E) in Hw. discriminate Hw.
 Qed.
 
-(* the donor's case patterns (this lineage's at_node, Lib/Nodes , has the donor's
-   conjuncts), with the eight list-free nodes closed by a goal selector: the donor's `- ... all: exact H` left them
-   open in our build. *)
+(* The nodes whose facts read memory over the segments, NWrite, NWritev, NOpen and NRead, one by one; for every other
+   node the premise H is the goal. *)
 Lemma at_node_lift : forall segs tail n ms,
   at_node segs n ms -> at_node (segs ++ tail) n (set_rom (seg_rom (segs ++ tail)) ms).
 Proof.
@@ -483,8 +501,8 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   set_rom (seg_rom (segs ++ tail)) (ms0 segs pc ph en inp)
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
-(* our lineage states run_eq for the plain run and run_scfg_eq for
-   every configuration; both over the run's list, as the donor's port states its run_eq. *)
+(* run_eq is for the plain run, run_scfg_eq for every configuration; both are over the run's segment list, the image's
+   segments and the vDSO's. *)
 Lemma run_eq : forall segs pc ph lim en inp,
   run (mkImage segs pc ph) lim en inp =
   let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
@@ -513,10 +531,8 @@ Proof.
   rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
 Qed.
 
-(** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
-    configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg]. *)
-(* the donor's port over our forced-only kit: run_scfg_eq,
-   init_behaviour_eqv_cfg, nodes_sound_fo and the impl_run_*2_cfg lemmas (no pending-call premise). *)
+(** The node relation is sound for the FILTERED run with memory forced-only ([Nodes.nodes_sound_fo]), so
+    a tree describes [run_scfg alloc_forced_cfg]. *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   valid_entry (mkImage segs pc ph) en inp ->
   in_va_size inp = Sv48 ->
@@ -562,7 +578,6 @@ Proof. intros T1 T2 H tr. symmetry. apply H. Qed.
 
 Lemma trace_equiv_trans : forall T1 T2 T3, trace_equiv T1 T2 -> trace_equiv T2 T3 -> trace_equiv T1 T3.
 Proof. intros T1 T2 T3 H1 H2 tr. rewrite (H1 tr). apply H2. Qed.
-(* the donor's port; our only edit was ACFG -> alloc_forced_cfg. *)
 
 Theorem runs_of_trees_gen :
   forall {RS RT : Type}

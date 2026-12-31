@@ -51,7 +51,7 @@ because d9e0's text around the hunk changed (07, 08, 06, 16). The other FAIL row
 
 ## The classified diff, against the SHIPPED tree
 
-Shipped = `lib/ReusableB/`, the merge of PR #399. origin/ossv/recipes has not changed this unit since.
+Shipped = `lib/ReusableB/`, the merge of PR #399. A working branch has not changed this unit since.
 The comparison is sentence by sentence on comment-free code (`scripts/classify-defs.py`, `classify/classify-B.tsv`).
 
 | class | count | disposition |

@@ -46,7 +46,7 @@
    constants are plain by computation ([fd_consts_plain]) and the leaf by the encoder's output alphabet
    ([b64_enc_alphabet], by induction over every [bs], not from an example).
 
-   RELEASED RESULTS CONSUMED (blob shas; each file is byte-identical (origin/ossv/recipes at the cut of
+   RELEASED RESULTS CONSUMED (blob shas; each file is byte-identical (a working branch at the cut of
    a working branch, an ancestor of this branch), and):
    
      lib/Spec/PjTree.v                     180b25cdb3  jv

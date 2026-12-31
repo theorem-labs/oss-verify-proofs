@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the secondary-request counts of fuzz_reply's small request traces and meter charges. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyKfTrSm.v, with its module paths changed. *)
-(* KF-COUNT row #5, the small traces: for list_push, send_line, relay_event (its send and the event arm's own copy),
+(* A Theorem Labs lane row #5, the small traces: for list_push, send_line, relay_event (its send and the event arm's own copy),
    gesture_end, gestures_end, relay_finish, relay_add, op_add and list_drop, the count nsec_tr (ReplyKfNsec.v) of the
    trace's secondary requests is at most a named constant KC_x (lemma kf_x); each spec's meter charge at a KF meter
    (mo_malloc n = if 64512 <? n then 1 else 0, mo_free = 0, as ReplyKfMeter.MT_sec) is at most the same constant

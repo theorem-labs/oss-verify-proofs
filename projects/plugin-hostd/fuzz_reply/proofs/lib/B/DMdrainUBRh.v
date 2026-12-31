@@ -3,8 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainUB.v (drain recycle tail; file sha256 a40e841d8d00) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainUB.v, with its module paths and module names changed; 14 of its 69 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b): the lib/B twin of lib/A/DMdrainUBRh.v by path (a working branch), with lib.A -> lib.B in the Require lines and image B's names (the rows _reply_B, YGcfInstCdeallocB; CfParams_reply stays lib/A/CfParamsReply's, the one record the B files use). *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b; drain-rh split row (b2)): the drain's LEAF on a recycle arm at the
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane): the lib/B twin of lib/A/DMdrainUBRh.v by path (a working branch), with lib.A -> lib.B in the Require lines and image B's names (the rows _reply_B, YGcfInstCdeallocB; CfParams_reply stays lib/A/CfParamsReply's, the one record the B files use). *)
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane; drain-rh split row (b2)): the drain's LEAF on a recycle arm at the
    re-hide twin - DIfaceRh.drain_leaf_g_rh with MnEnq.acall_raw_em_x, the twin of DMdrainUB.leaf_recyc.  On a
    recycle arm DoRecycle's callees may re-hide a dead secondary's shadow, so the final world [W2] is only above the
    entry's OFF that shadow (wle_in (dead_shadow_new ly X S')), and the view frame excepts it: the primed post
@@ -29,8 +30,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFey.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DIfaceR ErrnoG MemnormT MnEnq.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DIfaceR B.ErrnoG B.MemnormT B.MnEnq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DIfaceRh.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

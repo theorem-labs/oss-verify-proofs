@@ -2,9 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/U/Prog/check_inject_ccf.v, with its module paths and module names changed; 18 of its 46 lines of code are new or changed and 17 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* The crash-free contract of check_round_trip in fuzz_frame.ubsan (0x131e4), in the form of
    libreac/fuzz_decode's lib/U/Prog/check_round_trip_ccf.v. ubsan_agrees uses it.
-   It is check_round_trip_contract (U/Prog/check_round_trip_c.v) with SRcf (U/SlotAgree.v:
+   It is check_round_trip_contract (U/Prog/check_round_trip_c.v) with SRcf (SlotAgree.v:
    every run from the start that the post-state continues is also free of a cut) in place of
    SR, and the room premise of the crash-free allocator (U/Prog/LLVMFuzzerTestOneInput_cfb.v
    room_ag): sb_live sb + 3 <= sb_cap sb <= CAP_AG, 128 <= sb_cap sb, 0 <= sb_bytes sb and
@@ -21,14 +22,13 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i YL00.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i YL00.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import check_parse_fields_c CheckStackU.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import check_round_trip_c.
 Import ListNotations.
 Local Open Scope Z_scope.

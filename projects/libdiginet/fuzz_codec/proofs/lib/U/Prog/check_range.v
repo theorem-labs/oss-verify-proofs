@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Spec Require Import DgnSpec DgnLib.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Prog Require Import codec_owe codec_chk.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Prog Require Import codec_cells codec_img codec_chk
   bcmp_c check_range_c.

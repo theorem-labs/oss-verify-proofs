@@ -748,7 +748,7 @@ lazymatch goal with
       intros a Hp; exact (gfL_pres_of_grows _ _ _ a Hg (PO a Hp)))
 end.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, R a Section variable with its laws R_refl /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the walk at a world relation R, R a Section variable with its laws R_refl /
    R_trans / WLE_R.  Against the strict texts below: ajournal_gx_x SEGS B PST ARx -> ajournal_gx_xR SEGS B PST ARx R
    (AJG -> AJGR), SRr SEGS -> SRrG SEGS R, gm_post_x B PST ARx -> gm_post_xR B PST ARx R, the callees list_push /
    list_drop at their R contracts (LPUSH_R : lp_spec_xR, LDROP_R : ldrop_spec_xR; list_find, bcmp and the literals stay

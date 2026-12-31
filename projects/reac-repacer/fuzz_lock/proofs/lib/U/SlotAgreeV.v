@@ -5,18 +5,13 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v; 94 of its 156 lines of code are new or changed and 400 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocPackCf.v, with its module paths and module names changed; 109 of its 133 lines of code are new or changed and 132 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/Prog/CF/SRCF3.v, with its module paths and module names changed; 141 of its 175 lines of code are new or changed and 99 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i YK0o YK0s YK0h YK14 YK1b YK1a YK1i YK0n YP0n YP0m YP02 YN3f
-  YO0p YO0l YO0n YO0k YO0o YL01 YL00
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33
-  DriverSlots DriverPack YL0i_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotKept SlotTopR AllocPack SlotPack FrameSlotP
-  OutForm FrameSlotO SlotAgree AgreeZlib AllocPackGSF.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i YK0o YK0s YK0h YK14 YK1b YK1a YK1i YK0n YP0n YP0m YP02. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN3f. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0p YO0l YO0n YO0k YO0o YL01 YL00 YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YP09. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YI06 YI14 YI16. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL0g YL0i. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k YL0s. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN33. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import DriverSlots. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import DriverPack. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL0i_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import ZTraceSpec. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import ZComplete ZAllocator. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import FrameAPI FrameSlotG. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotKept. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import SlotTopR. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import AllocPack SlotPack. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import FrameSlotP OutForm FrameSlotO. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotAgree. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import AgreeZlib. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import AllocPackGSF.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

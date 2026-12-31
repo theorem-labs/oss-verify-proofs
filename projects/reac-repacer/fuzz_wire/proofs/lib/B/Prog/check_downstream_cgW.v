@@ -11,6 +11,8 @@
    (width_loop, w_width_frame_law, fc_model_neg), restated over image A's rp_frame_channels_model. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/A/Prog/check_width_cgW.v, with its module paths and module names changed; 430 of its 565 lines of code are new or changed and 586 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* The caller-journal walk of reac-repacer/fuzz_wire's check_downstream in image B, proving the frozen statement lib/B/Prog/check_downstream_cg.v wire_check_downstream_holds_stmt, in the walk style of reac-repacer/fuzz_uci's lib/B/Prog/check_value_cgW.v (recipes; its helpers copied under the prefix cdw_), the leaf call cut by the leaf contract of rp_ds_accept (lib/B/Prog/rp_ds_accept_cg.v) through the kit's lib/B/Prog/WireCcLeafb.v wcc_leafb_journal, in the form of libreac/fuzz_decode's released lib/B/Prog/LLVMFuzzerTestOneInput_leafb.v dec_leafb_counter (recipes), and the frame's want closed on each path as the released lib/Prog/check_downstream.v closes it. *)
 (* check_downstream_cgW: wire_check_downstream_cg (wire_sigma WS_check_downstream) at image B (fuzz_wire.asan-ubsan,
    check_downstream at 0x7ffe8) from the premises of the frozen statement. The body runs as three footprint runs
@@ -49,7 +51,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require rp_ds_accept_cg 
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_ds_accept_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.LeafCgKit.
 Module BC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.AsanCells.
 Module BImg := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Img0.

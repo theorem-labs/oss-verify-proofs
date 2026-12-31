@@ -15,7 +15,7 @@
    - aset_shadow_realizes_x   = cgif_rgb_fuzzer lib/YG0e.v aset_shadow_realizes (:48-59), the same substitution,
      plus ONE final conjunct `forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a` (presence never
      shrinks), mirrored from fuzz_state's SetShadowDef / SetShadowDefU (
-     h-rw-sta-1), in FSupoisonU.aintrin_realizesU's spelling and position. It cannot be derived from the aview
+     a Theorem Labs lane), in FSupoisonU.aintrin_realizesU's spelling and position. It cannot be derived from the aview
      clause, because apresent_transfer needs `~ in_img a`: on image bytes aview reads the rom, so aview-equality
      says nothing about presence there. Callers that run the contract (aj_set_shadow_at_x) need it for the
      journal's unconditional presence growth.

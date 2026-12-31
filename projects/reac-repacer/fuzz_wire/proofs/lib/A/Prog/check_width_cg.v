@@ -1,4 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: reac-repacer/fuzz_wire's check_width in the caller-journal form of reac-repacer/fuzz_uci's lib/A/Prog/check_clamp_cg.v and check_value_cg.v (the form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v), at this unit's core names and image A. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_width_cg: the ASan walk contract of check_width (fuzz_wire.asan 0x80708 = wire_sigma WS_check_width), as
    STATEMENTS only (no proof).
 
@@ -29,7 +32,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_frame_channels_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LRFC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.rp_frame_channels_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

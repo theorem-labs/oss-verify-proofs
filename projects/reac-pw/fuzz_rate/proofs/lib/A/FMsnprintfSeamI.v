@@ -7,7 +7,7 @@
    the stack-protector GOT slot and guard, sn_write and musl vfprintf, each the symbol GXA names (checked by
    vm_compute). READY, the readiness the seam takes, is discharged in FMgxaSeamFm.v, so this file takes no
    hypothesis for it. No function is proved here: this file instantiates the proved seam. New file. *)
-(* Modified by RtPrintf.GxSeam on cold/port-fm-gxseam: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by RtPrintf.GxSeam on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified by RtPrintf (R-1 W0): fm_seam_instP, the same for any covered-piece predicate PK with its seam arms; fm_seam_inst is its instance. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

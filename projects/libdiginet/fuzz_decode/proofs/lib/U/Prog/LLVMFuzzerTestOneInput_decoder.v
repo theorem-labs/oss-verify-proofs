@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YO0d in place of a removed file that only loaded it. *)
 (* New for libdiginet/fuzz_decode: the decoder loop of LLVMFuzzerTestOneInput on the UBSan image (fuzz_decode.ubsan,
    fuzz_decode.c:324-339), from the cut 0x12e8c (the cursor loop has left) to the cut 0x13384 (the decoder loop has
    left) of LLVMFuzzerTestOneInput_mid.v, an evt walk over the contracts of its callees: llvm_decoder_evt.
@@ -25,7 +26,7 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0d.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import

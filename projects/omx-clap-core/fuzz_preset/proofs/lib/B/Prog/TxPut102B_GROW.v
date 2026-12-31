@@ -10,7 +10,7 @@
    TPB-GROW), from the cut TP_PC_GROW (+180) through the realloc wrapper call to the cuts TP_PC_FIT
    (+256, the call returned a block) and TP_PC_NULL (+460, the call returned NULL).
    rule 24: proves segment GROW of function tx_put (B' image) (kind: walk segment, statement frozen; reuse search:
-   the internal file REWALK-102-PLAN.md section T3, a sweep of the work branches 15:1xZ with a positive control: no proved tx_put
+   the internal working note, not in this delivery, section T3, a sweep of the work branches 15:1xZ with a positive control: no proved tx_put
    GROW segment on A' or B'; lib/B/Prog/tx_put.v (sha256 5a267d23cc99; internal record) txp_grow (:502) is the shape of the instruction steps
    only). The cap0 = 0 call's model law is lib/A/Prog/TxPut102A_Rnull.v's realloc_null_model_law_x_cf.
    The callee texts AREAL / AREALN are tp_seg_GROW_stmt's own premises. No keep across the realloc uses the whole-view

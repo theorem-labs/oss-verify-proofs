@@ -2,10 +2,18 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_codec Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator SlotTopG Contract FrameAPI.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YM05 YO0d YO09 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YI06 YI14 YI16.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL0g YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0k YL0s.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZComplete ZAllocator SlotTopG.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

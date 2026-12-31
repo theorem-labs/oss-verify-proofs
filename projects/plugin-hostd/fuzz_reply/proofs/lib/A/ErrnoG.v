@@ -26,7 +26,7 @@
      (AGif0n.AIface), [AIfaceME] (AGif0n.AIfaceM).  Each restates a field's contract with errno kept between the
      memory at the call and the memory at the return; a callee whose post frames both the view and the raw memory gets
      both forms.
-   No arm is proved here.  The consumers (h-decbox-a5, h-rw-dec-3, h-aag-7) thread the conjunct through the arms in
+   No arm is proved here.  The consumers (Theorem Labs lanes) thread the conjunct through the arms in
    step 2.
 
    Moved to ErrnoGS.v, names and statements unchanged: the secondary path's add-ons aes_depot_t, aes_post_grant_v_t,

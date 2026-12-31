@@ -14,7 +14,7 @@
        (cnt = g_count = 0, ran = g_ran_out = 0); section 2 is that start-up fact. The frame lemmas take any cnt ran.
    (2) PINV reads only fixed image cells and needs no layout, so the lemmas cgif stated over AR only to place the sink's
        metadata block (ly_extra) are stated WITHOUT any allocator invariant. The four that need the allocator's laws
-       (a call's frame clause, the client blocks) are over preset's second instance ARcf (h-mani-a8's
+       (a call's frame clause, the client blocks) are over preset's second instance ARcf (a Theorem Labs lane's
        lib/Reusable/YG0ncf.v, YG0dcf.v): from the start-up onward every driver allocator site is over ARcf.
    (3) DROPPED with the sink (parent's decision: preset's driver writes no file): the sink laws tfib_AIL (AD1u.v:36-61,
        with the A_PATH / A_WB / A_RWA / A_TRAILER cells at :46-49), ameta_inv and its block (AD1u.v:63, 66, 131-136,

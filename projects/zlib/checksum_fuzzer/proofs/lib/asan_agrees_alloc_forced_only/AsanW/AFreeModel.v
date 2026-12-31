@@ -1,14 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 16 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Definition enq_app (st1 : astate) (ch : achunk) : option astate :=
   match rev (a_qloc st1) with
@@ -34,7 +43,7 @@ Lemma afree_fast_eq : forall st p ch,
   (enq_app st1 ch = None -> 0 < c_count (get_cls st1 K_BATCH_CLASS)) ->
   (Q_CACHE < a_qloc_bytes (st_enq st1 ch) -> a_qglob_bytes (st_enq st1 ch) + a_qloc_bytes (st_enq st1 ch) <= Q_MAX) ->
   afree st (Some p) = aret (st_after (st_enq st1 ch)).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st; @p; @ch; @st1]).
   intros st p ch LIVE SZ st1 CNT NOREC.
   assert (AFTER : forall st2, (Q_CACHE < a_qloc_bytes st2 -> a_qglob_bytes st2 + a_qloc_bytes st2 <= Q_MAX) ->
             (if Q_CACHE <? a_qloc_bytes st2 then drain st2 (fun st3 => aret st3) else aret st2) = @aret astate (st_after st2)).
@@ -59,7 +68,7 @@ Qed.
 Lemma enq_app_Some : forall st1 ch s, enq_app st1 ch = Some s ->
   exists l b, a_qloc st1 = l ++ [b] /\ b_count b <> Q_BATCH
     /\ s = set_qloc (l ++ [mkABatch (b_count b + 1) (b_size b + chunk_size ch) (ch :: b_chunks b)]) (a_qloc_bytes st1 + chunk_size ch) st1.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@st1; @ch]).
   intros st1 ch s E. unfold enq_app in E.
   destruct (rev (a_qloc st1)) as [|b rl] eqn:RV; [discriminate|].
   destruct (Z.eqb_spec (b_count b) Q_BATCH) as [F|NF]; [discriminate|].
@@ -84,15 +93,18 @@ Definition same_core (s s' : astate) : Prop :=
   /\ c_mapped_free_array (get_cls s' K_BATCH_CLASS) = c_mapped_free_array (get_cls s K_BATCH_CLASS).
 
 Lemma same_core_refl : forall s, same_core s s.
-Proof. intros s. repeat split; intros; reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros s. repeat split; intros; reflexivity. Qed.
 
 Lemma get_cls_put_eq : forall c r s, get_cls (put_cls c r s) c = r.
-Proof. intros. unfold get_cls, put_cls. cbn. rewrite lookup_insert_eq. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold get_cls, put_cls. cbn. rewrite lookup_insert_eq. reflexivity.
+  Qed.
 Lemma get_cls_put_ne : forall c c' r s, c' <> c -> get_cls (put_cls c r s) c' = get_cls s c'.
-Proof. intros. unfold get_cls, put_cls. cbn. rewrite lookup_insert_ne by congruence. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold get_cls, put_cls. cbn. rewrite lookup_insert_ne by congruence.
+  reflexivity. Qed.
 
 
-Lemma get_cls_set_qloc : forall l b s c, get_cls (set_qloc l b s) c = get_cls s c. Proof. reflexivity. Qed.
+Lemma get_cls_set_qloc : forall l b s c, get_cls (set_qloc l b s) c = get_cls s c. Proof using . ltac2:(PinC.pin_clear
+  []). reflexivity. Qed.
 
 Lemma enq_new_core : forall s1,
   same_core s1 (enq_new s1 ch) /\ a_qglob (enq_new s1 ch) = a_qglob s1 /\ a_qglob_bytes (enq_new s1 ch) = a_qglob_bytes s1
@@ -100,7 +112,7 @@ Lemma enq_new_core : forall s1,
   /\ a_qloc (enq_new s1 ch) = a_qloc s1 ++ [mkABatch 1 (chunk_size ch + Q_BATCH_BYTES) [ch]]
   /\ a_qloc_bytes (enq_new s1 ch) = a_qloc_bytes s1 + chunk_size ch + Q_BATCH_BYTES
   /\ a_cls (enq_new s1 ch) = <[ K_BATCH_CLASS := cls_set_count (c_count (get_cls s1 K_BATCH_CLASS) - 1) (get_cls s1 K_BATCH_CLASS) ]> (a_cls s1).
-Proof.
+Proof using ch. ltac2:(PinC.pin_clear [@ch]).
   intros s1. unfold enq_new. cbv zeta. rewrite !get_cls_set_qloc, !get_cls_put_eq.
   split.
   { unfold same_core. rewrite !get_cls_set_qloc, !get_cls_put_eq. repeat split; try reflexivity.
@@ -109,7 +121,7 @@ Proof.
 Qed.
 
 Lemma same_core_trans : forall s1 s2 s3, same_core s1 s2 -> same_core s2 s3 -> same_core s1 s3.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros s1 s2 s3 (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12) (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10 & B11 & B12).
   unfold same_core. rewrite B1, B2, B3, B4, B5, B6, B7, B9, B10, B11, B12.
   split; [exact A1|]. split; [exact A2|]. split; [exact A3|]. split; [exact A4|]. split; [exact A5|]. split; [exact A6|]. split; [exact A7|].
@@ -121,14 +133,14 @@ Lemma st_after_q : forall s2,
   (Q_CACHE < a_qloc_bytes s2 -> a_qloc (st_after s2) = [] /\ a_qloc_bytes (st_after s2) = 0
       /\ a_qglob (st_after s2) = a_qglob s2 ++ a_qloc s2 /\ a_qglob_bytes (st_after s2) = a_qglob_bytes s2 + a_qloc_bytes s2)
   /\ (a_qloc_bytes s2 <= Q_CACHE -> st_after s2 = s2).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros s2. unfold st_after. split; intros H.
   - replace (Q_CACHE <? a_qloc_bytes s2) with true by (symmetry; apply Z.ltb_lt; exact H). repeat split; reflexivity.
   - replace (Q_CACHE <? a_qloc_bytes s2) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
 Qed.
 
 Lemma st_after_core : forall s2, same_core s2 (st_after s2) /\ a_cls (st_after s2) = a_cls s2.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros s2. unfold st_after. destruct (Q_CACHE <? a_qloc_bytes s2); [| split; [apply same_core_refl| reflexivity]].
   split; [| reflexivity]. repeat split; intros; reflexivity.
 Qed.
@@ -138,10 +150,10 @@ Definition qfilt (f : achunk -> bool) (s : astate) : list achunk :=
   List.filter f (flat_map b_chunks (a_qloc s ++ a_qglob s)).
 
 Lemma flat_map_app_chunks : forall (l1 l2 : list abatch), flat_map b_chunks (l1 ++ l2) = flat_map b_chunks l1 ++ flat_map b_chunks l2.
-Proof. intros. apply flat_map_app. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros. apply flat_map_app. Qed.
 
 Lemma enq_app_qfilt : forall f s1 ch s, f ch = false -> enq_app s1 ch = Some s -> qfilt f s = qfilt f s1.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@ch]).
   intros f s1 ch s Hf E. unfold enq_app in E.
   destruct (rev (a_qloc s1)) as [|b rl] eqn:RV; [discriminate|].
   destruct (b_count b =? Q_BATCH); [discriminate|]. injection E as <-.
@@ -152,24 +164,24 @@ Proof.
 Qed.
 
 Lemma enq_new_qfilt : forall f s1 ch, f ch = false -> qfilt f (enq_new s1 ch) = qfilt f s1.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@ch]).
   intros f s1 ch Hf. unfold enq_new, qfilt. cbn [a_qloc a_qglob set_qloc put_cls].
   rewrite !flat_map_app_chunks. cbn [flat_map b_chunks app]. rewrite !List.filter_app. cbn [List.filter]. rewrite Hf. cbn [app]. rewrite app_nil_r. reflexivity.
 Qed.
 
 Lemma st_enq_qfilt : forall f s1 ch, f ch = false -> qfilt f (st_enq s1 ch) = qfilt f s1.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@ch]).
   intros f s1 ch Hf. unfold st_enq. destruct (enq_app s1 ch) as [s|] eqn:E; [exact (enq_app_qfilt f s1 ch s Hf E)| exact (enq_new_qfilt f s1 ch Hf)].
 Qed.
 
 Lemma st_after_qfilt : forall f s2, Permutation (qfilt f (st_after s2)) (qfilt f s2).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros f s2. unfold st_after, qfilt. destruct (Q_CACHE <? a_qloc_bytes s2); [| apply Permutation_refl].
   cbn [a_qloc a_qglob set_qglob set_qloc app]. rewrite !flat_map_app_chunks, !List.filter_app. apply Permutation_app_comm.
 Qed.
 
 Lemma st_after_enq_qfilt : forall f s1 ch, f ch = false -> Permutation (qfilt f (st_after (st_enq s1 ch))) (qfilt f s1).
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@ch]).
   intros f s1 ch Hf. rewrite <- (st_enq_qfilt f s1 ch Hf). apply st_after_qfilt.
 Qed.
 End CANSEC1.

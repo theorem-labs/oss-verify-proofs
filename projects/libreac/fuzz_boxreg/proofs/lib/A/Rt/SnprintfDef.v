@@ -100,8 +100,8 @@ Variable B : asyms.
 Definition asn_rom_kept (W : world segs) (mem : word -> option byte) : Prop :=
 forall a, in_rom segs a -> ~ Exists (in_zr a) (as_owned_static B) -> ~ (as_errno B <= a < as_errno B + 4) ->
 aview segs (w_H W) mem a = option_map (fun b : byte => bv_unsigned b) (seg_rom segs (Z_to_bv 64 a)).
-(* Discharge route (a Theorem Labs lane 23:56Z; measured in a Theorem Labs lane's boxreg/GXA-FIT.md): the printf core
-   below this call is fuzz_reply's released GXA (origin/ossv/recipes proofs/plugin-hostd/fuzz_reply/lib/CJ/RL/GXA/,
+(* Discharge route (a Theorem Labs lane 23:56Z; measured in a Theorem Labs lane's working note, not in this delivery): the printf core
+   below this call is fuzz_reply's released GXA (a working branch proofs/plugin-hostd/fuzz_reply/lib/CJ/RL/GXA/,
    G_vfprintf_snf_closed.v:108 vfprintf_snf_a_closed over vfprintf_snf_a_stmt {IMG : RImg}), instantiated at an RImg for
    fuzz_boxreg.asan (all 25 GXA keys exist here; 2758 / 2758 instructions of the eight walked functions pair with
    fuzz_reply's, 0 differing); GXA's post covers truncation (buffer firstn N o ++ [0], a0 = untruncated length), which

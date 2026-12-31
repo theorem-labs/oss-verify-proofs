@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: fuzz_preset's LIVE-SECONDARY CALL PREMISE at its cf instance, STATE FORM (row SEC-COUNT-102,
-   h-pre-b2). The premise is YG0dcf.v:60, acall_pre_cf's conjunct
+   a Theorem Labs lane). The premise is YG0dcf.v:60, acall_pre_cf's conjunct
      Z.of_nat (length (st_sec_arr S)) < cf_sec_live_max
    which every allocator call carries (amalloc_realizes_cf :159-166, afree_realizes_cf :188-196, YGcfRealloc.v's
    arealloc_realizes_cf :93-95; all take acall_pre_cf). Here it is DERIVED, at CfParams_preset (cf_sec_live_max =

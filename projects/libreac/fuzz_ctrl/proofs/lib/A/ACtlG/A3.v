@@ -24,7 +24,7 @@
    (__asan_set_shadow_f8, 0x55008) at 0x810e0 that fills S(fr) + 68 .. S(fr) + 254 with 0xf8.
 
    RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28 20:16:23Z,
-   ossv/recipes), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
+   a working branch), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
    donor is cgif/cgif_file_fuzzer; its walk lifts no outside-proved run, so this
    glue has no donor counterpart.  Its pieces are the donor's SRr (YA0n) and ajournal (YCbq), a Theorem Labs lane's kit and
    bridge (Reusable/YA0nR.v SRr_xregs_eqv / SRr_fsteps; A/ProgBridge.v cfg_at_MS, tfibsegs_rsegs, RNG_W,

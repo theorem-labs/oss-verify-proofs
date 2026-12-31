@@ -9,7 +9,7 @@
 
    Shape and tactics: a Theorem Labs lane's per-unit Pa walks (a working branch, lib/A/Prog/CtrlIdentityPollBlock.v's
    entry / run / branch / call skeleton and GrantBuildSweepCell.v's loop) and cgif_file_fuzzer's own ASan walk of
-   LLVMFuzzerTestOneInput (origin/ossv/recipes lib/A/ACf2.v for the malloc stage, ACf0.v for the memset stage).
+   LLVMFuzzerTestOneInput (a working branch lib/A/ACf2.v for the malloc stage, ACf0.v for the memset stage).
    The arithmetic of the in-line channel-count check is lib/B/Prog/LLVMFuzzerTestOneInput_segX_up_arith.v and the
    read-only multiplier is lib/B/Prog/LLVMFuzzerTestOneInput_segX_up_rom.v. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.

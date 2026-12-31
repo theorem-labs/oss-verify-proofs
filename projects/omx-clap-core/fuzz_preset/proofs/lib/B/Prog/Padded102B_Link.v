@@ -9,7 +9,7 @@
      S4 Padded102B_S4.v pd_s4_of_s6 (UBSan check + __asan_memset), S5 Padded102B_S5.v pd_s5
      (g_own_ran_out := 1), S6 Padded102B_S6.v pd_s6 (epilogue), and the shared seat
      Padded102B.v pd_seat / pd_seat_null.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists; proof-index, fixed
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists; proof-index, fixed
    build of 16:30:16Z: padded 0 named, 0 by address, its 2 UNRELEASED hits are lib/U/Prog/padded_c.v's Definition
    PADDED, the plain image's C-model constant).
    THE THEOREM is the kit's tpadded_specX (lib/A/PRH_FnCheck.v de94d3f3a7f1: the kit cut's text c40cf3fdcd2a with clause 5

@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs (a Theorem Labs lane, ReallocPrimary.RealSegA), 2026-10-30: plugin-hostd/fuzz_reply image A, plan row (b): the PRIMED
+(* Theorem Labs (a Theorem Labs lane, a Theorem Labs lane), 2026-10-30: plugin-hostd/fuzz_reply image A, plan row (b): the PRIMED
    twin of A/RGcfSegs3.v's rw_ret_A (the relocated A5-r6 proof, untouched beside it).  Same segment, same proof: only
    Deallocate's post is the primed one, YGcfRehidePost.dealloc_post_raw_rh (wle_in over the call's dead set
    dead_shadow_new, and a view frame with that set excepted), which is lane CfR's field rwh_ret of

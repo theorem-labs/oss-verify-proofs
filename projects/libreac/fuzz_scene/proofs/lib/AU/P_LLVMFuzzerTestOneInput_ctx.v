@@ -97,7 +97,7 @@ Arguments rt_F {segs} fcid cx. Arguments rt_FL {segs} fcid cx. Arguments rt_ch {
 
 (* =================================================================================================================
    SCENE'S OWN ENTRY CONTRACT.  This is cgif_file_fuzzer A/ACfn.v:33-72 (tfib_lib_pre_x / tfib_lib_post_x /
-   tfib_lib_contract_x) with the changes a Theorem Labs lane's review required (ENTRY-REVIEW.md, RC1-RC3, 2026-10-28), and with
+   tfib_lib_contract_x) with the changes a Theorem Labs lane's review required (a working note, not in this delivery, RC1-RC3, 2026-10-28), and with
    every image value a parameter, so lib/A and lib/AU instantiate the same text.  Differences from the donor, line
    by line, for a Theorem Labs lane (its G_Top.v:390 W_LLVMFuzzerTestOneInput concludes this in place of ACfn's
    tfib_lib_contract_x):
@@ -105,7 +105,7 @@ Arguments rt_F {segs} fcid cx. Arguments rt_FL {segs} fcid cx. Arguments rt_ch {
          `scene_sink_none segs SINK_OWNED (rd W mem) md`.  cgif's record tfib_K (A/AE2k.v:9-52) names
          '/tmp/out.gif' at 0x20e00 and ak_threaded 0x5f9221; fuzz_scene.asan-ubsan also holds "fuzz/fuzz_scene."
          at 0x20e00 and ends at 0x5f9000 (MEASURED), so with tfib_K the pre is FALSE in every state of the image and
-         the contract is vacuous (ENTRY-REVIEW.md item 7a). Scene's harness opens no file, so the sink is the CLOSED one
+         the contract is vacuous (a working note, not in this delivery, item 7a). Scene's harness opens no file, so the sink is the CLOSED one
          of the unit's own released plain proof, lib/Reusable/YI14.v:112-114 (closed_stdio_env + ofl_head = 0 +
          fd_names_path = false), with its cells as the parameter SINK_OWNED: a list of (address, width) that the clause
          asks to read 0. For fuzz_scene.asan-ubsan that list is __libc + 1 (0x5f6d29, 1), ofl_lock (0x5f7188, 4) and

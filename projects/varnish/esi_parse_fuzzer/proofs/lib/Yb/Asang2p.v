@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the brk growth budget is page-rounded, munmap's exact arm cuts the one entry it names, the NULL-hint mmap nodes take Linux's placement for the call's hint and the place_declined_b premise, mprotect's vDSO gate is discharged from the ledger, and munmap carries the start-up invariant's new fields (the vDSO pair in the ledger, the stdout reader, every mapping apart from the reserved ledger). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -524,7 +526,7 @@ Proof.
   apply andb_prop in H as [H Hlive]. apply andb_prop in H as [Htop Hrf].
   apply Z.leb_le in Htop. apply Z.leb_le in Hlive.
   (* the growth is Z.max 0 (b + d - b) = d; lia reads Z.max *)
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact Htop | exact Hrf | lia].
+  OSSVerify.Common.Lib.AndN.rsplit; [exact Htop | exact Hrf | lia].
 Qed.
 
 (* [comment removed for export] *)
@@ -644,7 +646,7 @@ Proof.
   injection Hv as <-. cbn [fst snd pc a_ss s_pc s_regs a_vis a_maps a_ghost mk_ss].
   apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [Hc _].
   apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [Hc Hflat].
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact Hflat.
+  OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact Hflat.
 Qed.
 
 (* [comment removed for export] *)
@@ -904,7 +906,7 @@ Proof. intros T a b H. injection H as H1. exact H1. Qed.
 Proof.
   intros E M k e b off n HK Hsp Hfl.
   (first [ pose proof ((APS.flat_x_sound SEGS E M k b off n HK Hfl)) as dR_20; dand3 dR_20 as F1 F2 F3 | destruct (APS.flat_x_sound SEGS E M k b off n HK Hfl) as (F1 & F2 & F3) ]).
-  pose proof (APS.u_of_split E e b off Hsp ltac:(lia)). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  pose proof (APS.u_of_split E e b off Hsp ltac:(lia)). OSSVerify.Common.Lib.AndN.rsplit; lia.
 Qed.
 
 (* [comment removed for export] *)
@@ -1075,7 +1077,7 @@ Proof.
   set (lo := bv_unsigned addr) in *. set (hi := lo + nZ).
   (* [comment removed for export] *)
   assert (Hlohi : (hi <= img_lo A \/ img_hi A <= lo) /\ hi <= alloc_top (m_vmmaps model) /\ lo < hi /\ lo mod 4096 = 0 /\ hi mod 4096 = 0).
-  { subst hi. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia. rewrite Z.add_mod, B2 by lia. rewrite <- Un, B3. reflexivity. }
+  { subst hi. OSSVerify.Common.Lib.AndN.rsplit; try lia. rewrite Z.add_mod, B2 by lia. rewrite <- Un, B3. reflexivity. }
   pose proof (co_tophi _ _ _ _ _ _ _ _ _ _ _ HC) as HTOPHI. unfold TOPMAX in HTOPHI.
   pose proof (co_top _ _ _ _ _ _ _ _ _ _ _ HC) as HTOP.
   pose proof HULL_ok as (HU0 & HU1 & HU2 & HU3).
@@ -2020,7 +2022,7 @@ Proof.
   destruct Hz as [-> ->]. cbn iota in Hg.
   match type of Hg with (if negb ?c then None else _) = _ => destruct c eqn:Hm1; [|discriminate] end. cbn [negb] in Hg.
   apply Z.eqb_eq in Hm1. subst m1. injection Hg as <- <- <-.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity.
+  OSSVerify.Common.Lib.AndN.rsplit; try reflexivity.
   destruct (reg_lit cs 10) as [[|p10|p10]|]; intros H; try discriminate H. reflexivity.
 Qed.
 

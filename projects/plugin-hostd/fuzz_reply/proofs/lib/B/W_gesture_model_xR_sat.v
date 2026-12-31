@@ -7,7 +7,7 @@
 (* Modified by Theorem Labs, 2026-10: the IMAGE B (asan-ubsan) walk of fuzz_reply's gesture_model at 0x86048, lane
    W4: the entry and the composition, in the form of lib/A/W_gesture_model.v (A's proved composition, 0x85b9c) and the
    cgif walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites) and lib/A/ACbk.v (entry and return). *)
-(* Modified by Theorem Labs, 2026-10: the meter at the KF-COUNT kit's gm_cost H ln (the trace's charge), A's re-fit of
+(* Modified by Theorem Labs, 2026-10: the meter at the Theorem Labs lane kit's gm_cost H ln (the trace's charge), A's re-fit of
    lib/A/W_gesture_model.v at B's names: GMSCAN_X's meter and room texts take the line; the three early returns name no
    gesture and are charged 0 (gmm_cost_none). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_gesture_model.v; 15 of its 114 lines of code are new or changed and 1320 lines of the source are left out. *)

@@ -16,7 +16,7 @@
    address or a CfParams; the observer (pf_obs / pf_reach / pf_safe), which is walk machinery, stays in the lane.
 
    WHAT THE ORDER IS. pj_free frees, for each slot i of the node, first the subtree of kids[i] (its own order list),
-   then keys[i]; then kids, keys and str (the C order :340-348, measured in the B' walker's internal file PJFREE-ORDER.md section 1d).
+   then keys[i]; then kids, keys and str (the C order :340-348, measured in the B' walker's internal working note, not in this delivery, section 1d).
    pj_foR m lblk d p D F is PRH_Reader.pj_fdR with that list F added: same tree shape, F a permutation of the block
    list D. pj_free_fo: for a node read back from the writer's text (pj_nodeR p t D whose requests are the model's
    PresetReqAtNoMiss.tblk t), F's requests are PresetReqAt.fo t, in order - the list the model's HBulk event carries

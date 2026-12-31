@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_meter_cg: the ASan walk contract of check_meter (fuzz_wire.asan 0x80340 = wire_sigma WS_check_meter), as
    STATEMENTS only (no proof). Form: reac-repacer/fuzz_uci lib/A/Prog/check_clamp_cg.v (the caller-journal form of an
    own function with a fake frame and one writing leaf) at class 0 and without __asan_memcpy; the input buffer is a
@@ -52,7 +55,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_meter_counter_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LMC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.rp_meter_counter_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

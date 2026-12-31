@@ -6,7 +6,7 @@
    (LLVMFuzzerTestOneInput 0x7e68c, fuzz_qdisc.asan sha256
    980e2b8458528060633e6c98fff20d2f46b97738c06eae4307d09f59c82c890e) from
    proofs/libreac/fuzz_knock/lib/A/APgRt.v, with its module paths changed
-   (h-small-a3). rule 24 (reuse): no function is proved here; this is the walk's context record and its
+   (a Theorem Labs lane). rule 24 (reuse): no function is proved here; this is the walk's context record and its
    tactics.
 
    THE QDISC CHANGES, each measured on the pinned image with capstone 5.0.7:

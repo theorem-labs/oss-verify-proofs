@@ -13,7 +13,7 @@
    released proof; the unreleased H3 chain only.  The composition is cgif's DMdrainTopC.v:46-48 (the cdealloc
    premise of drain_ok_cd) at reply B, and the weakenings are cgif's YGcfInstDrain.v:121-140 with the DrainSigC
    field replaced by that proof.
-   - [de_cdealloc_m_cf]: MnRecycle.de_cdealloc_m_t (raw frame + errno + memnorm), CfF2b's premise CDH of
+   - [de_cdealloc_m_cf]: MnRecycle.de_cdealloc_m_t (raw frame + errno + memnorm), a Theorem Labs lane's premise CDH of
      YGcfInstDrainTopRh.ds_drain_rh_cf;
    - [de_cdealloc_cf] (drop the memnorm keep), [dr_cdealloc_cf] (drop errno), [di_cdealloc_cf] (drop the raw frame).
    Section hypotheses: TS : TfibSyms B and HIOK : YGcfInstBase.IOK_ok B IOK, the two that YGcfInstCdReads' Section F

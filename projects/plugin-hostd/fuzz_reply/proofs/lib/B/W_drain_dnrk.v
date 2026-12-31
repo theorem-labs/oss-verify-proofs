@@ -1373,7 +1373,7 @@ unfold aentry_fp. apply in_or_app. right. right.
 apply (in_map (fun k => gfp (key_addr k) (bzs (key_text k ++ [Z_to_bv 8 0])))). exact Hk.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): dnk_DMEM_call_x at a world relation R.  DMEM_x -> W_drain_cx_x.v's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): dnk_DMEM_call_x at a world relation R.  DMEM_x -> W_drain_cx_x.v's
    DMEM_xR .. R, ajournal_gx_x -> ajournal_gx_xR .. R (R right after ARx); every other token is the strict text's.
    dnk_DMEM_call_x below is it at R := wle. ---- *)
 Section wR.

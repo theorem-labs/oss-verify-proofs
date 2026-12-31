@@ -14,7 +14,7 @@ LIB = sys.argv[1]
 NOTICE = re.compile(r'\(\* Modified by Theorem Labs, 20\d\d-\d\d(?:-\d\d)?(?=[: \[])')
 HOSTDIRS = ('home', 'mnt', 'tmp', 'scratch', 'data', 'srv', 'root')
 # A working-branch reference is matched by its SHAPE, naming nothing: a remote ref `origin/<namespace>/<name>`, where
-# <namespace> is one path word and <name> is a branch name. The released branch `ossv/recipes` is not a reference this
+# <namespace> is one path word and <name> is a branch name. The released branch `<branch>` is not a reference this
 # step meets in a comment; a release commit is cited by its sha.
 BRANCH_REF = re.compile(r'\borigin/[a-z][a-z0-9_-]*/[A-Za-z0-9][\w.-]*(?:/[\w.-]+)*')
 FORBID = {'date': re.compile(r'\b20\d\d-\d\d(?:-\d\d)?\b'), 'host path': re.compile('|'.join('/%s/' % d for d in HOSTDIRS)),

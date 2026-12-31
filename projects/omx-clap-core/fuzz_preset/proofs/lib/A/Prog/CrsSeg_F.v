@@ -8,12 +8,12 @@
    continuation crs_from_F from crs_from_R.
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record
-   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A
+   of that lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A
    or lib/B, its released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan
    Proof.v existed for check_reject_clean_starved). Written new.
    INPUTS.
    - Pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml).
-   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (h-verbs-1 listings v3);
+   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (a Theorem Labs lane listings v3);
      entry 0x82160 = slot 736 (A_entry_check_reject_clean_starved); F
      is slots 906 / 907.
    - The text: tcheck_reject_clean_starved_specX in lib/A/PRH_FnCheck.v blob 9ecd8eb167c6, with lib/A/PRH_Base.v blob
@@ -23,7 +23,7 @@
      through the walk's shared interim lib/A/Prog/CrsFree0Ap.v blob 79d50622a638 (crs_free0 = tfuzz_free_specX of
      lib/A/PRH_FnAlloc.v blob 83fe93bc86e2 at p = 0, no position, no class-24 bound), called at most = c_most C and
      own = 0, the boundary ledger's two cells (crs_core's `LEDGER .. ran3 (c_most C) 0`), which its post keeps.
-   THE PREMISES of crs_seg_F (h-w6u-rep's rulings, 2026-10-29), in the ruled order: HT_fuzz_free0 (crs_free0 at
+   THE PREMISES of crs_seg_F (a Theorem Labs lane's rulings, 2026-10-29), in the ruled order: HT_fuzz_free0 (crs_free0 at
    every float state); HK, the kit's transport record CrsKeep (kp_tree_vis and kp_obj_keep carry the document); then
    crs_from_R. F is entered only on the RAN arm (kit v3.1's crs_from_F: ran3 = 1, q = 0, crs_perm), so its free is
    always of NULL: no position is asked or stated (R's crs_pos is guarded by ran3 = 0) and no run event or class-24
@@ -106,7 +106,7 @@ Qed.
 Lemma crsf_saved_off : forall p, In p CRS_SAVED -> 24 <= fst p <= 120.
 Proof. intros p Hp. cbv [CRS_SAVED In] in Hp. repeat (destruct Hp as [<- | Hp]; [cbn [fst]; lia|]). destruct Hp. Qed.
 
-(* the tree over a block predicate that holds wherever the old one did, on the tree's own blocks (h-hpreset-7's
+(* the tree over a block predicate that holds wherever the old one did, on the tree's own blocks (a Theorem Labs lane's
    lib/A/Prog/Crt102Tail.v ct_cstr_lblk / ct_mems_lblk / ct_nodeR_lblk, restated: that file is not on this base) *)
 Section ct. Variable segs : list Segment.
 

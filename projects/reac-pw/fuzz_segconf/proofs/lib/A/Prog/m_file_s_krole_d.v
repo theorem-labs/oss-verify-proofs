@@ -153,7 +153,7 @@ Context {PI : PAImg seg_listing}.
 #[local] Notation rdW W mem := (aview SEGS (w_H W) mem).
 Section e.
 Variable B : asyms.
-(* the shared Section hypotheses (the KROLE segment lane's KROLE-PIECES.md section 2) this piece uses *)
+(* the shared Section hypotheses (the KROLE segment lane's working note, not in this delivery, section 2) this piece uses *)
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
 Hypothesis VOBJS : seg_val_objs.
 Hypothesis SIGP : seg_sig_prog.

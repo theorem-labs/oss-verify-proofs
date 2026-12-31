@@ -1,6 +1,6 @@
 (* The reply image B twin of cgif's YGcfInstHitcgif.v: the image premises of YGcfInstHit.v (Section b) and the two
    cf rows of YGcfErrbSep.v / YGcfImgRows.v at reply B's instances (CfImg_B, AImg_reply, AGImg_reply, AImgS_reply;
-   B with im_syms).  Each holds by the reply image row of the same fact (REPLY-IMG-ROWS.md sha256 a33a582e3ffd; internal record), by name:
+   B with im_syms).  Each holds by the reply image row of the same fact (a working note, not in this delivery, sha256 a33a582e3ffd; internal record), by name:
    - [hit_hshb_B]        HSHB       ReplyImg_hshb.HSHB_B
    - [hit_hdzo_B]        HDZO       ReplyImg_hdzo.hdzo_B
    - [hit_hdzx_B]        HDZX       ReplyImg_hdzx.hdzx_B
@@ -23,7 +23,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply CfImgB ImgBaseAG ImgBaseAGS AGif0reply AGif4reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.CfImgB B.ImgBaseAG A.ImgBaseAGS B.AGif0reply B.AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfImgRows.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfErrbSep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_hshb ReplyImg_hdzo ReplyImg_hdzx ReplyImg_hcw.

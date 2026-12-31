@@ -2,13 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: COPY, unchanged below this line, of lane WriteValueB's lib/B/Prog/WriteValueB_Model.v (blob 65202a3fe569,
-   worktree h-rw-pre-7-bp-write-value, 2026-10-29 18:4xZ): the one #102 port of S7a_WriterRet + S7a_WriterLive both B' writer
+   worktree a working folder, 2026-10-29 18:4xZ): the one #102 port of S7a_WriterRet + S7a_WriterLive both B' writer
    walks compose. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (#102 asan-ubsan pin d663f82d, twin c90d4fa54d43), lane WriteValueB
-   (h-rw-pre-7): the PURE writer-model lemmas the image-B' write_value walk composes, over K0's #102 writer texts
+   (a Theorem Labs lane): the PURE writer-model lemmas the image-B' write_value walk composes, over K0's #102 writer texts
    (walkkit-next, lib/A/PRH_FnWriter.v blob 2b497bc72172, PRH_Base.v blob 3004a98fe2d9). No machine
    state is stepped and no image is named here.
-   PORTED from h-rw-pre-5's WalkS7a files (neither file is on this
+   PORTED from a Theorem Labs lane's WalkS7a files (neither file is on this
    lane's base int102, and the lane adds only lib/B/Prog/WriteValueB*.v):
    - lib/A/Prog/S7a_WriterRet.v (blob 29e79f90789a), whole: the model's steps and the room count, the composition of
      prhWriter_ret along a run of puts (prhWriter_blk, prhWriter_ret_app), the run events (prhW_evs_len,

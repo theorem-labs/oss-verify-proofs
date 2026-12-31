@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -808,7 +810,7 @@ Proof.
     assert (Hua' : bv_unsigned (adenot E (SA b k')) =
                    (bv_unsigned (bdenot E b) + k')%Z).
     { apply (flat_u E (SA b k') w). unfold sc_flat.
-      cbn [a_base a_off]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+      cbn [a_base a_off]. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     cbn [a_base a_off] in Hua'.
     destruct (Z.eqb k k' && Nat.eqb n 8 && Nat.eqb w 8)%bool eqn:Hhit.
     + injection Hl as <- <-.
@@ -1020,7 +1022,7 @@ Proof.
         cbn [s_log mem_denot e_addr e_width e_val].
         rewrite Hadr, (Hregs rs2). reflexivity.
       * cbn [s_regs s_log]. split; [exact Hregs|].
-        cbn [log_flat]. destruct Hfl as (H1 & H2 & H3). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+        cbn [log_flat]. destruct Hfl as (H1 & H2 & H3). OSSVerify.Common.Lib.AndN.rsplit; assumption.
     + (* [comment removed for export] *)
       eexists; split;
         [ exact (step_sw_val segs regs _ mem rom w rs1 rs2 imm Hf He Hd Hok') |].
@@ -1029,7 +1031,7 @@ Proof.
         cbn [s_log mem_denot e_addr e_width e_val].
         rewrite Hadr, (Hregs rs2). reflexivity.
       * cbn [s_regs s_log]. split; [exact Hregs|].
-        cbn [log_flat]. destruct Hfl as (H1 & H2 & H3). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+        cbn [log_flat]. destruct Hfl as (H1 & H2 & H3). OSSVerify.Common.Lib.AndN.rsplit; assumption.
     + (* [comment removed for export] *)
       eexists; split;
         [ exact (step_sd_val segs regs _ mem rom w rs1 rs2 imm Hf He Hd Hok') |].
@@ -1038,7 +1040,7 @@ Proof.
         cbn [s_log mem_denot e_addr e_width e_val].
         rewrite Hadr, (Hregs rs2). reflexivity.
       * cbn [s_regs s_log]. split; [exact Hregs|].
-        cbn [log_flat]. destruct Hfl as (H1 & H2 & H3). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+        cbn [log_flat]. destruct Hfl as (H1 & H2 & H3). OSSVerify.Common.Lib.AndN.rsplit; assumption.
   - (* [comment removed for export] *)
     injection Hs as <- <- <-.
     eexists; split; [ exact (step_opimm_gen segs regs _ mem rom w op rd rs1 imm Hf He Hd) |].

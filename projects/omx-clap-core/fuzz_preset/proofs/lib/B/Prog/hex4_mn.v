@@ -869,7 +869,7 @@ intros x Hx. rewrite (Hk x Hx).
 exact (HKO x ltac:(unfold kLowShadowBeg, kHighMemBeg, ASAN_CEIL in *; lia) ltac:(unfold HEX4_STK in *; lia)).
 Qed.
 End a.
-(* ENGINE s1b (h-rw-pre-5-hex4m): srr_inv_laws, its fields sil_* and SRr_msteps_inv moved from YSRrMemnorm
+(* ENGINE s1b (a Theorem Labs lane): srr_inv_laws, its fields sil_* and SRr_msteps_inv moved from YSRrMemnorm
    to YC80x, and srr_inv_laws_memnorm (the YAjMemnorm instance) to YSRrMemnormJ, with the same statements. The names
    below are re-pointed there; no statement and no proof step changed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAjMemnorm YC80x YSRrMemnormJ.

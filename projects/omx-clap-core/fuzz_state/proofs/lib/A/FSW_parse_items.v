@@ -66,7 +66,7 @@
    bespoke files avoid by working over the READER model (jr_items / rest_at) instead of the writer's wvpieces that
    S0's parse_items_spec names.
    RULE 24, independently CONFIRMED: (internal path) (05:0xZ) - no
-   released ASan proof of parse_items on origin/main, ossv/recipes, ossv/candidates or release/pau-projects-recipes,
+   released ASan proof of parse_items on origin/main, working branches,
    and none in the delivered package; the only hits are the plain 0x14ffc (6 files) and UBSan 0x155c8 (8 files) walks,
    which are templates, not donors. The index's own address search is NOT RUN for this unit (no symbol table), so
    the address and cross-branch clauses were done by hand and by a second lane.

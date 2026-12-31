@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/EnqGmiss.v (a working branch, file sha256 d7e7597570eb) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53; pin f8f98a95bc52); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin B (pinned fuzz_preset.asan-ubsan f8f98a95bc52, twin 3b5e1a099b53; this file) to B' (#102 pin d663f82d7f48, twin c90d4fa54d43) by the relocation route of record, frozen alreloc a5c53bb2bed4ad03 (a Theorem Labs lane's internal file alreloc.py.frozen-a5c53bb2bed4ad03), --assume-source, --resolve resolve-B102.txt (sha256 5cd2316e3413; internal record) (0 lines name this file); 1 numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane B2; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the MISS arm: a new
    batch is needed and the class-24 cache is EMPTY, so Enqueue calls the internal allocator's Refill in the middle
    of its walk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x36b60).  Reuse search:
@@ -17,7 +17,7 @@
    configuration is read with [ms_mem (cfg_ms _)], so no refill pc, no stack size and no register convention
    appears in any statement.
 
-   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent ReallocPrimary.WalkB2.FactMiss).  cgif's miss arm
+   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent a Theorem Labs lane).  cgif's miss arm
    reads four things out of its own [enq_pre] that the shared cf premise does NOT carry: the budget conjunct
    (YFg6.v:356), all of [refill_reg X kBatchClass] (YFg6.v:356, :862, :876), the [rroom] half of [qloosem]
    (YFg6.v:356), and [wf_fa_room], which the cf Wf drops (YFg6.v:862, YFf2.v:141-149).  NONE of them may be a

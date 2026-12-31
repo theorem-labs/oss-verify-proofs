@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 1 section lemma. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv.
@@ -10,6 +12,8 @@ Local Open Scope Z_scope.
 
 Set Implicit Arguments.
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition rejects {R} (t : M R) : Prop :=
   match t with SVis (EUndef _) _ => True | _ => False end.
 
@@ -138,7 +142,7 @@ Hypothesis Hpans : forall o p c h, 0 <= pans o p c h < 256.
 
 Lemma ftree_prun {R} : forall (t : M R) L Post o,
   ftree L t Post -> ptree L (prun pans pupd o t) (fun L' x => Post L' (snd x)).
-Proof.
+Proof using O pans pupd Hpans. ltac2:(PinC.pin_clear [@O; @pans; @pupd; @Hpans]).
   induction t as [r|e k IH]; intros L Post o H; cbn [ftree ptree follow sbind] in *.
   - exact H.
   - unfold prun. destruct e; cbn [eruns psel];

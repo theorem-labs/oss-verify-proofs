@@ -17,7 +17,7 @@
      (A :429-433); fr_LS_pro_oa (A :551-561); mo_ok_triv (AA :71-72); ev_len_le (AA :115-118).
    Not ported as names: MT, MMAX (AA :68-69) and LSf (A :615) are Local Notations in A, which do not leave their files;
    each v3 file states its own (lib/A/ReplyLS3.v :514, ReplyLS3Arms.v :74-75).  MMAX is restated here, locally.
-   KF-COUNT (the meter pattern of a Theorem Labs lane, A #6): the meter is a Section Context {MT : ameter_ops}, implicit
+   A Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6): the meter is a Section Context {MT : ameter_ops}, implicit
    (read off lf_base's argument); fr_LS_pro_oa states only its room conjunct (the row's meter conjunct is the B
    instance's, from its count clause); mo_ok_triv is ameter_triv's own fact; AA's rm_cnl_cost / rm_cshe_cost copies
    are gone: the v3 files read lib/B/W_LLVMFuzzerTestOneInput_remove.v's, which take the meter first (A: ReplyLSArms.v
@@ -94,7 +94,7 @@ Definition slot_open (o : option hsrc) : Z := match o with Some _ => 1 | None =>
 Section base.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
-(* the meter (KF-COUNT): a Variable, implicit, read off lf_base's argument *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off lf_base's argument *)
 Context {MT : ameter_ops}.
 
 (* counts of a block at a point (ReplyLSB.v's perm_lia, which is local to its Section) *)

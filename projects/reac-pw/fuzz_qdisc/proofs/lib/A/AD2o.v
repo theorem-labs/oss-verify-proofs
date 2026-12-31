@@ -8,7 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: taken for reac-pw/fuzz_qdisc image A from proofs/libreac/fuzz_knock/lib/A/AD2o.v:
    it instantiates lib/A/QdiscClose.v's asan Section; the program contract is
    lib/A/QPgLib.v's (qdisc_lib_contract_x_all_tfib over qdisc_lib_x_all, in the roles of APgLib's knock_* lemmas); the
-   allocator parts are lib/A/QdiscAllocClose.v's; names knock_* -> qdisc_*, module paths changed (h-small-a3). *)
+   allocator parts are lib/A/QdiscAllocClose.v's; names knock_* -> qdisc_*, module paths changed (a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up hand-off states made in the build per CONFIG_RSEQ flag); internal commit ids in comments replaced by public commits or removed. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -26,7 +26,7 @@ Local Open Scope Z_scope.
    (QdiscAsanTop.qdisc_shape := AgreeQdisc.ag_sil_shape). AD1q may not Require lib/AgreeQdisc.v (it loads Reusable/YI5b
    and YI5c), so AD1q writes out the body of AgreeShape.ag_shape at ZTraceSpec.checksum_shape. qdisc_driver_TfibB below
    gives DRV_MAINX, whose CLOSEDX and LIBX are stated at AD1q's shape, terms stated at AgreeQdisc's; this lemma is that
-   conversion as a named, checked fact (h-small-q1, 2026-10-30 10:28Z). *)
+   conversion as a named, checked fact (a Theorem Labs lane, 2026-10-30 10:28Z). *)
 Lemma qdisc_ag_sil_shape_eq : AD1q.qdisc_ag_sil_shape = AgreeQdisc.ag_sil_shape.
 Proof. reflexivity. Qed.
 

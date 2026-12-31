@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module paths and module names changed; 761 of its 797 lines of code are new or changed and 360 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
-(* Segment F29 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): the join 0x82750-0x82758 (plan-asan section 2
+(* Segment F29 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): the join 0x82750-0x82758 (a working note, not in this delivery, section 2
    row F29, no call, no check). rule 24: no function proved.
    v1.9 STATUS (2026-10-28): UNVERIFIED.  No build without probes has checked this file on v1.9.0.  It closed only
    in an ITERATION-ONLY build on the v1.9 bytes (FACTS) with probes in Seg/Tac_slot.v and

@@ -1,10 +1,10 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09 YO0d.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Lib Require Exec RegisterBridge Regs6ss.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import Contract SlotAgree.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import Uniform.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import Uniform.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -20,10 +20,10 @@ Proof using.
   intros ms model ms' Hh Hl Hsvc Hstep Hc tr c' Hstar.
   inversion Hstar as [c0 | c1 evs c2 tr' c3 Hs Hst]; subst.
   - exact (budget_refused_at_no_lazy_instr segs ms model Hl Hsvc).
-  (* 08b1429: Reusable/YK15.v's [node_ok] is now a THREE-way conjunction -- the exactness
-     half is followed by [sys_rob segs c] (YK15.v:190-196; it was two conjuncts,
-     YK15.v:189-192). [_ Hall] therefore bound the pair, and applying it to
-     [evs] was the reported "Illegal application (Non-functional construction)". *)
+  (* Reusable/YK15.v's [node_ok] is a THREE-way conjunction: the exactness
+     half is followed by [sys_rob segs c].
+     So a pattern [_ Hall] would bind the pair, and applying it to
+     [evs] fails with "Illegal application (Non-functional construction)". *)
   - destruct (node_instr segs ms model ms' Hh Hl Hsvc Hstep) as [_ [Hall _]].
     destruct (Hall evs (SNext c2) Hs) as [[] [_ Heq]].
     injection Heq as ->. exact (Hc tr' c' Hst).

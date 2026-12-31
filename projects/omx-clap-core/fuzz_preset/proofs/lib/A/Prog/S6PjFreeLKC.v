@@ -14,7 +14,7 @@
    - pf_seg_LC (pfs_LC d'): from the cut pf_LC (slot 50, AF_pf + 200) the ASan check of v+40, n := v->n, i += 1,
      8 i += 8, 56 i += 56, `bltu s8, a0`: taken (i + 1 < n) to pf_LH (i + 1) at AF_pf + 136, not taken (i + 1 = n)
      to pf_LX at AF_pf + 228 (no slot left: Dr = Fr = []).
-   The structure is image B's lib/B/Prog/pj_free_seg_lk.v / pj_free_seg_lc.v (h-rw-man-5) over A's listing, registers
+   The structure is image B's lib/B/Prog/pj_free_seg_lk.v / pj_free_seg_lc.v (a Theorem Labs lane) over A's listing, registers
    (s0 = v, s1 = v+32, s2 = v+40, s4 = the shadow offset, s5 = cell(v+40), s6 / s7 / s8 = 56 i / 8 i / i, s9 / s10 =
    cell(v+24) / cell(v+32)) and frame; A has no UBSan checks.
    Section hypotheses: AR_laws_x at cf_head (LAWS); YGcfFsVis.ARx_frame_hull_vis (VISF, a MARKED kit fact the instance

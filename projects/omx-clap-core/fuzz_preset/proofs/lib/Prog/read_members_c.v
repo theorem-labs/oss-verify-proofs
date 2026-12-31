@@ -12,7 +12,7 @@ Open Scope Z_scope.
    c8f4d6b8...): read_members FUNC LOCAL 0x13e58 size 396; addi sp, sp, -0x50 (saves ra, s0-s6; `seen` at sp+8); it calls
    only pj_get (0x15cb4, frame 48) and pj_get_str (0x15d48, frame 64), so it writes no byte outside its own frame and
    the frames of those two: RM_K = 80 + 64. Its one caller is LLVMFuzzerTestOneInput (0x13750, a0 = sp = &doc).
-   The contract is the caller's (the entry walk); the body walk is h-verbs-1's. *)
+   The contract is the caller's (the entry walk); the body walk is a Theorem Labs lane's. *)
 Definition READ_MEMBERS : Z := 0x13e58.
 Definition RM_F : Z := 80.
 Definition RM_K : Z := RM_F + 64.

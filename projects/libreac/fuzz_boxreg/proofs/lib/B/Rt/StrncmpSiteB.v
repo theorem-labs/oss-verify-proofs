@@ -2,7 +2,7 @@
    (lib/A/Rt/StrncmpDef.v abfm_cstr_ok, a Theorem Labs lane's cstr_ok FMH_Base.v:175 with the same 8 conjuncts) at boxreg's call
    sites. They are generic in segs and B (they use only AR and its laws), so the asan-ubsan build uses the same file
    (lib/B/Rt/StrncmpSiteB.v states the same lemmas over StrncmpDefB's names).
-   The three kinds of operand the six call sites pass (fuzz_boxreg.c:182 / :266 / :394; RT-E3E4-PLAN.md, STRNCMP-PREP.md
+   The three kinds of operand the six call sites pass (fuzz_boxreg.c:182 / :266 / :394; working notes, not in this delivery,
    sections 5, 8, 10):
    - a NUL-terminated string inside a heap block of a primary size class (r->box[idx].name and r->box[i].name inside
      the 288-byte registry, read_name's malloc (n + 1) block): ab_fm_cstr_ok_of_block. Every conjunct comes from AR:
@@ -14,7 +14,7 @@
      globals' shadow (ro_read_ok_glob, lib/A/Prog/BoxRo.v) and the image's bytes, which are always visible.
    - a string inside the class-3 fake frame (:182's prev): ab_fm_cstr_ok_of_present, from presence of its bytes up to the
      next multiple of 8, the frame's bound below the ceiling and the shadow facts the entry walk carries.
-   No operand is on the real machine stack (STRNCMP-PREP.md section 8: prev is in the fake frame, row 24's contract).
+   No operand is on the real machine stack (a working note, not in this delivery, section 8: prev is in the fake frame, row 24's contract).
    The contract's two read-only premises are not built here; a call site cites lib/B/Rt/StrncmpViewB.v (a Theorem Labs lane):
    abfm_rom_viewN_of_arodata (from the caller's arodata_okP) and abfm_rom_viewO_of_AR (from AR and
    abfm_ro_owned_pinned).

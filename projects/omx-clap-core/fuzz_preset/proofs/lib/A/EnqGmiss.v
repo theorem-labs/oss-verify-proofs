@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's P'' delta to proofs/cgif/cgif_file_fuzzer/lib/EnqGmiss.v (-> a working branch = cf layer + lanes H / M, file sha256 ecaf4ac21aee) applied at A' by a 3-way merge: base = the text relocated cgif -> A', theirs = the text relocated the same way, ours = this file; 22 lines changed, no numeral in the delta. *)
 (* Modified by Theorem Labs, 2026-10-30: lane B2's comment-only delta to proofs/cgif/cgif_file_fuzzer/lib/EnqGmiss.v (-> a working branch, B2's sha of record on layer, file sha256 fd42537792fa) applied by the same 3-way merge; 3 comment lines (im_rmax's route), no code. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-30 (lane B2; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane B2; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the MISS arm: a new
    batch is needed and the class-24 cache is EMPTY, so Enqueue calls the internal allocator's Refill in the middle
    of its walk), frame-generic, at omx-clap-core/fuzz_preset's asan image A' (Enqueue 0x36a74).  Reuse search:
@@ -19,7 +19,7 @@
    configuration is read with [ms_mem (cfg_ms _)], so no refill pc, no stack size and no register convention
    appears in any statement.
 
-   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent ReallocPrimary.WalkB2.FactMiss).  cgif's miss arm
+   WHY THE REFILL IS TWO FIELDS (the scout's fact table, agent a Theorem Labs lane).  cgif's miss arm
    reads four things out of its own [enq_pre] that the shared cf premise does NOT carry: the budget conjunct
    (YFg6.v:356), all of [refill_reg X kBatchClass] (YFg6.v:356, :862, :876), the [rroom] half of [qloosem]
    (YFg6.v:356), and [wf_fa_room], which the cf Wf drops (YFg6.v:862, YFf2.v:141-149).  NONE of them may be a

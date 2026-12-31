@@ -5,7 +5,7 @@
    ex_value walk: the DISCHARGE of EXV_HYP's (ExvB_Stmt.v) closed image-fact fields and instance fields at the
    instance of record. Proves nothing about the program (no function walked).
    Instance: B := TfibB of lib/Reusable/YD2l.v (blob 95803a8b9493, the B'-generated record), ARx := ARcf rsegs TfibB at
-   CfParams_preset (h-mani-a8's second allocator instance, lib/Reusable/YG0ncf.v), the head length cf_head of
+   CfParams_preset (a Theorem Labs lane's second allocator instance, lib/Reusable/YG0ncf.v), the head length cf_head of
    CfParams_preset (lib/A/CfParamsPreset.v). EXV_HYP at this base takes no CfImg (its implicit arguments are rc, cp and
    RL, the compiler's own list), so none is passed. The run ceiling rc stays a parameter.
    Each lemma exvi_<field> states EXACTLY the field's type at that instance; exvi_fields_typed (end of file) checks
@@ -126,7 +126,7 @@ Proof. intros rd x n lo hi E1 E2 H s Hs. apply H. lia. Qed.
 
 (* the engine's zone2 (YCbq.zone2 = off_img over the engine's own image bounds, YCbq.zone2_A) holds at an address
    outside image B''s bounds [IMG_LO_B, IMG_TOP_B): B''s image top IMG_TOP_B is at or above the engine's, its low
-   bound the same. At B' the engine's zone2 is the WEAKER claim (h-rw-pre-1 / ExValueB 2026-10-29: kept as the engine
+   bound the same. At B' the engine's zone2 is the WEAKER claim (a Theorem Labs lane / ExValueB 2026-10-29: kept as the engine
    states it, the premise of YGcallSx's aj_flag_store_x) *)
 Lemma exvi_zone2_B : forall a n, zone2_at YImgTop.IMG_LO_B YImgTop.IMG_TOP_B a n -> zone2 a n.
 Proof.

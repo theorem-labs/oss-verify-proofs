@@ -91,7 +91,7 @@ Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
 (* the kit rule: the allocator's laws over ARx (YCbqG.v AR_laws_x), as the source's consumers PvB_A.v / PvB_X.v take
    it *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
-(* MARKED image fact, discharged at PI_prog_B: the image's shadow is mapped in every allocator state (h-mani-a8's
+(* MARKED image fact, discharged at PI_prog_B: the image's shadow is mapped in every allocator state (a Theorem Labs lane's
    img_shadow_vis_cf, lib/Reusable/YGcfAmx2.v, over ARx; image A's proof is AImgShadowVisCf.tfib_img_shadow_vis_cf).
    Used only for the hull of the two image arms of kept_at. *)
 (* MARKED image fact: the image band, 0 <= pa_lo and pa_hi <= 2 ^ 47 (the kit moved kept_at's image arm to the

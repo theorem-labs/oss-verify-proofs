@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* Theorem Labs, 2026-10-29 (c-omx-alloc, engine owner): A STRING IN THE IMAGE'S READ-ONLY BYTES IS A VALID C STRING AT
-   EVERY ARx STATE (h-walk-identity's request: the state half of its S8a stand-in LIT). rule 24: proves no function
+(* Theorem Labs, 2026-10-29 (a Theorem Labs lane, engine owner): A STRING IN THE IMAGE'S READ-ONLY BYTES IS A VALID C STRING AT
+   EVERY ARx STATE (a Theorem Labs lane's request: the state half of its S8a stand-in LIT). rule 24: proves no function
    (kind: engine lemma + decision procedure). Image-free: no address, no image number.
 
    THE LEMMA, ro_cstr_x, generic in segs, B and ARx under LAWS : AR_laws_x. Its conclusion is the cstr_ok
@@ -33,14 +33,14 @@
    and 1 (the NUL) are LENGTH of the 8-byte shadow granule; 4 (LENGTH: errno's width, as arodata_okP); 256 and 2 ^ 8
    (WORD: a byte); 0 (the NUL). No ADDRESS.
 
-   THE IMAGE PREMISE, ro_str_img segs B p l: h-mani-a8 measured that 63 of 91 as_owned_static ranges lie in the
+   THE IMAGE PREMISE, ro_str_img segs B p l: a Theorem Labs lane measured that 63 of 91 as_owned_static ranges lie in the
    read-only PT_LOAD 0 of both images, so the premise is per instance. Decide it with ro_str_check (a boolean over
    the image's segments, its const cells, its zero-shadow ranges, its owned statics and errno) and ro_str_check_ok,
    by vm_compute: prove `ro_str_check segs cells zs owned errno p l = true` by `vm_compute; reflexivity`, then apply
    `ro_str_check_ok segs cells zs owned errno B p l` to it and to the instance's ts_owned / ts_errno / ts_zsh
    (AF0m.v / YF0m.v TfibSyms) and a proof that `cells` is in as_const B ly at every ly (from ts_const).
 
-   REUSE (checked, 2026-10-29). c-libc-stdio's ro_clean_check (lib/Reusable/YGcfStrRo.v:54-80, decided per image as
+   REUSE (checked, 2026-10-29). A Theorem Labs lane's ro_clean_check (lib/Reusable/YGcfStrRo.v:54-80, decided per image as
    romA_check, lib/A/PSstrRo.v:44-45 at this file's base, and romB_check, lib/AU/PSstrRo.v) decides the COMPLEMENT:
    every OWNED byte of a read-only segment is a const cell holding its image byte. A string here is off the owned
    statics by premise, so that check gives none of its bytes, and arodata_okP alone gives them; ro_clean_check is not

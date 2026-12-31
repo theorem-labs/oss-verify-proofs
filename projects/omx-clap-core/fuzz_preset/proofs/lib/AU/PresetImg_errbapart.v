@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_errbapart.v (file sha256 0e6fe23b0bda) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 1 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: new file, reply image B's discharge of the cf-layer unit row ERRB_APART (row
-   img-errbapart-B of a Theorem Labs lane's internal file REPLY-IMG-ROWS.md; the internal file CF-UNIT-HYPS.md row ERRB_APART): the error-buffer object misses the
+   img-errbapart-B of a Theorem Labs lane's internal working note, not in this delivery; the internal working note, not in this delivery, row ERRB_APART): the error-buffer object misses the
    internal allocator's zone and, at every layout the cf relation admits, the depot zone. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

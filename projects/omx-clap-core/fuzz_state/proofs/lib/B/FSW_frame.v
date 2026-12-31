@@ -15,17 +15,17 @@
    (a Theorem Labs lane 22:01Z): FSW_K.v keeps the entry states, run steps, realign and runtime-call steps; this file holds
    fsw_stack_malloc_atU and fsw_flag_storeU only; FSW_ret.v holds the return side.
 
-   Port-from: cgif's S-form originals, origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/YCbq.v:1748
+   Port-from: cgif's S-form originals, a working branch proofs/cgif/cgif_file_fuzzer/lib/YCbq.v:1748
    `aj_stack_malloc_at` and :2361 `aj_flag_store` (same lemmas also at YCe5.v:1254 / :1867, YCbo.v, YC85.v, and
    cgif_rgb_fuzzer/lib/YC04.v). Rule 24, both discharges, against proof index v5 built 2026-10-28T21:58:24Z
-   (main, ossv/recipes, ossv/candidates, release/pau-projects-recipes;
+   (main, working branches;
    "every branch is where the index read it"), status read from a file, not through a pipe: `proof-index
    __asan_stack_malloc_3` exits 0 and reports 0 file(s) NAMED for it and 382 that use its address; the same report lists
-   omx-clap-core/fuzz_state among the units it did NOT address-search. `git grep` over origin/main, origin/ossv/recipes,
-   origin/ossv/candidates and origin/release/pau-projects-recipes (2026-10-28 ~22:10Z) returns no line for
+   omx-clap-core/fuzz_state among the units it did NOT address-search. `git grep` over origin/main,
+   working branches (2026-10-28 ~22:10Z) returns no line for
    `fsw_stack_malloc_atU`, `fsw_flag_storeU`, `aj_stack_malloc_atU`, `aj_flag_storeU` or `astack_malloc_realizesU`.
-   The DONOR is the S-form pair above (cgif YCbq.v:1748 / :2361, on ossv/recipes); these U forms port it, and the released
-   plain / UBSan fuzz_state trees on ossv/recipes are the structural template for fs's program part.
+   The DONOR is the S-form pair above (cgif YCbq.v:1748 / :2361, on a working branch); these U forms port it, and the released
+   plain / UBSan fuzz_state trees on a working branch are the structural template for fs's program part.
    Changed from the donor: the journal and the state invariant run over `unpoison U mem` with `ARU` carried beside them,
    as FSW_K.v's own U twins do (fsw_after_callU, fsw_exec_U); the callee contract is FSupoisonU's `astack_malloc_realizesU`
    (ecall_preU, ARU in its post) instead of YG0d's `astack_malloc_realizes`; the premise order is FSW_K's (the journal,

@@ -1,4 +1,4 @@
-(* fuzz_preset, image A (asan): the kit's NULL-only text tfuzz_free_null_specX (lib/A/PRH_FnAlloc.v, the internal file PRIMED-SHAPES.md
+(* fuzz_preset, image A (asan): the kit's NULL-only text tfuzz_free_null_specX (lib/A/PRH_FnAlloc.v, the internal working note, not in this delivery
    sec. 4.1, route (i) of the unit owner's 18:51Z item (2)) PROVED at the walk's allocator relation ARcfx, by
    a Theorem Labs lane's walk of the NULL arm of fuzz_free, lib/A/Prog/FuzzFree.v ff_p0 (the frame, beqz a0 taken, the
    epilogue, ret: no call is made). The kit's file: it Requires the walk and does not edit it.

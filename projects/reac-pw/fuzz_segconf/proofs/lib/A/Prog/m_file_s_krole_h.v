@@ -59,7 +59,7 @@
    mf_snp_field_call): the block then holds m_upd mcc gi (ms_with_role i (mc_reading mcc))
    (m_file_s_krole_enc.v kr_mconf_role), the cut facts are carried by m_file_k.v's mf_keep / mf_keep_cells /
    mf_loop_keep, the next line by mf_loop_next, and KDONE is applied at the FP state snprintf returns.
-   Section hypotheses: VOBJS, SSP, RELRO, ASNPRINTF (KROLE-PIECES.md section 2; RELRO for m_file_sn.v's call of
+   Section hypotheses: VOBJS, SSP, RELRO, ASNPRINTF (a working note, not in this delivery, section 2; RELRO for m_file_sn.v's call of
    m_file_k.v mf_rod_now_j). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -528,7 +528,7 @@ Context {PI : PAImg seg_listing}.
 #[local] Notation rdW W mem := (aview SEGS (w_H W) mem).
 Section e2.
 Variable B : asyms.
-(* the shared Section hypotheses this piece uses (KROLE-PIECES.md section 2) *)
+(* the shared Section hypotheses this piece uses (a working note, not in this delivery, section 2) *)
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
 Hypothesis VOBJS : seg_val_objs.
 Hypothesis SSP : forall ly S (W : world SEGS) mem md, AR SEGS B ly S W mem md ->

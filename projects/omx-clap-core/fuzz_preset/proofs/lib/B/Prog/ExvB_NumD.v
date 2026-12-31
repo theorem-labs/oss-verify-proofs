@@ -66,7 +66,7 @@ Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(tr
 #[local] Existing Instance prh_img_B.
 
 (* ======== the fclass.d single step ========
-   The shared `fp_step_fclass` (h-hpreset-7's walk kit, there as lib/Reusable/YFclsStep.v fp_step_fclass_d),
+   The shared `fp_step_fclass` (a Theorem Labs lane's walk kit, there as lib/Reusable/YFclsStep.v fp_step_fclass_d),
    RESTATED here because the kit file is not on this branch: the same statement and proof, in YK0o.v's fp_pipeline
    style (the sibling of YK0o.v's fp_step_fsd). LPS Sem.v: Fclass writes an INTEGER register; Fpu.v: fp_class,
    at fmt_double (the decode field FMT_D is convertible to it). *)

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: written for omx-clap-core/fuzz_preset's ASan image B (asan-ubsan, #102 pin d663f82d); the twin of
-   lib/A/AImgShadowVisCf.v. h-mani-a8's img_shadow_vis_cf (lib/Reusable/YGcfAmx2.v, a Definition there) PROVED for
+   lib/A/AImgShadowVisCf.v. A Theorem Labs lane's img_shadow_vis_cf (lib/Reusable/YGcfAmx2.v, a Definition there) PROVED for
    image B: the cover check of B's generated lists (tfib_img_shadow_cover_B: the zero-shadow ranges Tfib_zero_shadow
    and the shadow cells Tfib_const_shadow of lib/Reusable/YF0m.v, by vm_compute) with lib/Reusable/YImgShadowCoverCf.v's
    img_shadow_vis_cf_of_cover. img_shadow_vis_cf_B asks only the two list equations of an image binding of B;

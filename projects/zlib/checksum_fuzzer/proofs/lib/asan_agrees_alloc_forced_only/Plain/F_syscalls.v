@@ -1,21 +1,72 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* reloc14 *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); sysret_spec, read_spec, close_spec and open_spec proved from the shared walks of __syscall_ret,
+   read, close and open in zshared/SysPShared.v over this build's image; the entry addresses in their statements and
+   the value of ssp_guard written as their names in Symbols.v; got_ssp and ssp_guard moved up; sysret_entry,
+   read_entry, close_entry, open_entry and eintr_mask_errno removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded; 1 comment is removed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ITree Nodes SysStep.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared Require CodeAt SysPShared SymPlain.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-Definition sysret_entry := 0x15d44%Z.
-Definition read_entry := 0x1d6ac%Z.
-Definition close_entry := 0x1d64c%Z.
-Definition open_entry := 0x15bf8%Z.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Definition got_ssp := 0x1e780%Z.
+Definition ssp_guard := Symbols.Plain.s___stack_chk_guard.
+
+(** The build's facts: the code lists of the eight functions that the walks of zshared/SysPShared.v step, at this
+    build's addresses, and the box of got_ssp and ssp_guard, closed by boolean computation. *)
+Lemma sys_code_sret : CodeAt.code_ok psegs Symbols.Plain.s___syscall_ret
+  (SysPShared.__syscall_ret_items Symbols.Plain.s____errno_location).
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_read : CodeAt.code_ok psegs Symbols.Plain.s_read
+  (SysPShared.read_items Symbols.Plain.s___syscall_cp Symbols.Plain.s___syscall_ret).
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_close : CodeAt.code_ok psegs Symbols.Plain.s_close
+  (SysPShared.close_items Symbols.Plain.s___aio_close Symbols.Plain.s___syscall_cp Symbols.Plain.s___syscall_ret).
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_open : CodeAt.code_ok psegs Symbols.Plain.s_open
+  (SysPShared.open_items got_ssp Symbols.Plain.s___syscall_cp Symbols.Plain.s___syscall_ret
+     Symbols.Plain.s___stack_chk_fail_local).
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_scp : CodeAt.code_ok psegs Symbols.Plain.s___syscall_cp
+  (SysPShared.syscall_cp_items Symbols.Plain.s___syscall_cp_c).
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_sccp : CodeAt.code_ok psegs Symbols.Plain.s___syscall_cp_c SysPShared.sccp_items.
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_errl : CodeAt.code_ok psegs Symbols.Plain.s____errno_location SysPShared.errno_location_items.
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_code_aioc : CodeAt.code_ok psegs Symbols.Plain.s___aio_close SysPShared.aio_close_items.
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+Lemma sys_box : (0x10000 <= got_ssp /\ got_ssp + 0x1000 <= 0x5f7000)%Z
+  /\ (0x10000 <= ssp_guard /\ ssp_guard + 0x1000 <= 0x5f7000)%Z /\ (got_ssp + 0x8 <= ssp_guard)%Z
+  /\ (0 <= 0x10000 /\ 0x10000 + (0x5f7000 - 0x10000) <= 0x7fff8000)%Z /\ (0x10000 + (0x5f7000 - 0x10000) <= 2^64)%Z.
+Proof. repeat split; apply Z.leb_le; reflexivity. Qed.
+(* The section variables and hypotheses of SysPShared.v's section ZPORT at this build. *)
+Local Abbreviation zport X := (X psegs 0x10000%Z 0x5f7000%Z Symbols.Plain.s___syscall_ret Symbols.Plain.s_read
+  Symbols.Plain.s_close Symbols.Plain.s_open Symbols.Plain.s___syscall_cp Symbols.Plain.s___syscall_cp_c
+  Symbols.Plain.s____errno_location Symbols.Plain.s___aio_close Symbols.Plain.s___stack_chk_fail_local got_ssp
+  ssp_guard (proj1 sys_code_sret) (proj2 sys_code_sret) (proj1 sys_code_read) (proj2 sys_code_read)
+  (proj1 sys_code_close) (proj2 sys_code_close) (proj1 sys_code_open) (proj2 sys_code_open) (proj1 sys_code_scp)
+  (proj2 sys_code_scp) (proj1 sys_code_sccp) (proj2 sys_code_sccp) (proj1 sys_code_errl) (proj2 sys_code_errl)
+  (proj1 sys_code_aioc) (proj2 sys_code_aioc) (proj1 sys_box) (proj1 (proj2 sys_box))
+  (proj1 (proj2 (proj2 sys_box))) (proj1 (proj2 (proj2 (proj2 sys_box))))) (only parsing).
 
 
 Definition sysret_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 r errv : word) (F : bvmap 5 word) (fc : bv 32)
@@ -38,21 +89,18 @@ Lemma sysret_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2
   (164 <= bv_unsigned tp)%Z ->
   evt psegs (sysret_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 a0 errv F fc lo m)
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-          F (Z_to_bv 64 0x15d44) fc None m (seg_rom psegs)).
+          F (Z_to_bv 64 Symbols.Plain.s___syscall_ret) fc None m (seg_rom psegs)).
 Proof.
   intros until lo. intros ST ERR MI LO SEP TP.
-  pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl psegs m) as WM.
-  do 3 step. if_cases Hc; zify_cond Hc.
-  -
-    step. unfold sysret_post, sysret_val, sysret_errno. rewrite (errno_of_small a0) by lia. finish.
-  - carve_frame 16%nat ST.
-    do 14 step.
-    pose proof (bv_unsigned_in_range 64 a0) as Ra0. unfold bv_modulus in Ra0.
-    rewrite negw_errno in ERR by lia.
-    unfold sysret_post, sysret_val, sysret_errno. rewrite (errno_of_big a0) by lia.
-    release_frame FR ST (bv_unsigned sp).
-    finish.
+  pose proof (stk_lo_nonneg _ _ _ _ ST) as L0.
+  pose proof (bv_unsigned_in_range 64 sp) as RS. pose proof (bv_unsigned_in_range 64 tp) as RT.
+  unfold bv_modulus in RS, RT. cbn [Z.of_N] in RS, RT.
+  apply (ExecF.evtF_evt psegs SymPlain.allF).
+  rewrite <- (Z.add_0_r Symbols.Plain.s___syscall_ret).
+  refine (SysPShared.sysret_spec_s psegs Symbols.Plain.s___syscall_ret Symbols.Plain.s____errno_location
+    (proj1 sys_code_sret) (proj2 sys_code_sret) (proj1 sys_code_errl) (proj2 sys_code_errl) SymPlain.allF ra sp gp tp
+    t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m errv lo ST ERR MI LO SEP
+    TP _ _); apply SymPlain.rng_allF; lia.
 Qed.
 
 
@@ -92,50 +140,22 @@ Lemma read_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s
   impl psegs (at_node psegs) (enode (NRead fd (bv_unsigned a1) count) (dec_read (bv_unsigned a1) count))
        (epost (read_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc (bv_unsigned a1) (Z.to_nat count) junk errv lo m))
        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0x1d6ac) fc None m (seg_rom psegs)).
+           F (Z_to_bv 64 Symbols.Plain.s_read) fc None m (seg_rom psegs)).
 Proof.
-  intros until lo. intros ST DST ERR MI -> -> FD CNT CNT2 LO SEP1 SEP2 SEP3 TP.
-  pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp); (bv_unsigned a1, bv_unsigned a1 + Z.of_nat (Z.to_nat count));
-                          (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl psegs m) as WM.
-  apply impl_enode.
-  carve_frame 16%nat ST.
-  do 18 step.
-  step_ecall.
-  split. { at_node_solve. }
-  intros rsp ans Hdec. apply dec_read_Some in Hdec as [ci Hdec]; [|lia].
-  destruct ans as [e|bs].
-  - destruct Hdec as [-> He]. sys_nret.
-    do 3 step. release_frame FR ST (bv_unsigned sp).
-    step. call sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ].
-    unfold read_post, sysret_val, sysret_errno in *. rewrite errno_of_errno_ret in * by lia.
-    finish; lia.
-  - destruct Hdec as [-> Hlen]. sys_nret.
-    do 3 step. release_frame FR ST (bv_unsigned sp).
-    step. call sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ].
-    unfold read_post, sysret_val, sysret_errno in *. rewrite errno_of_lit in * by lia.
-    finish; lia.
+  intros until lo. intros ST DST ERR MI E0 E2 FD CNT CNT2 LO SEP1 SEP2 SEP3 TP.
+  pose proof (stk_lo_nonneg _ _ _ _ ST) as L0.
+  pose proof (bv_unsigned_in_range 64 sp) as RS. pose proof (bv_unsigned_in_range 64 tp) as RT.
+  pose proof (bv_unsigned_in_range 64 a1) as RA.
+  unfold bv_modulus in RS, RT, RA. cbn [Z.of_N] in RS, RT, RA.
+  rewrite <- (Z.add_0_r Symbols.Plain.s_read).
+  eapply impl_mono.
+  - apply (SymPlain.implA_impl_e psegs _ SymPlain.allF); [apply SymPlain.nomap_enode; exact I|].
+    refine (zport SysPShared.read_spec SymPlain.allF ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5
+      s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m fd count junk errv lo ST DST ERR MI E0 E2 FD CNT CNT2 LO SEP1 SEP2 SEP3
+      TP _ _ _); apply SymPlain.rng_allF; lia.
+  - intros [|r] ms' H; [exact I|]. destruct H as [R' [_ H]]. exact H.
 Qed.
 
-
-Lemma eintr_mask_errno : forall e, (1 <= e <= 4095)%Z ->
-  Z_to_bv 64 (Z.land ((Z.b2z ((bv_unsigned (errno_ret e) + 4) mod 18446744073709551616 <? 1) + -1) mod 18446744073709551616)
-                     (bv_unsigned (errno_ret e)))
-  = if (e =? 4)%Z then Z_to_bv 64 0 else errno_ret e.
-Proof.
-  intros e He. rewrite unsigned_errno_ret by lia.
-  destruct (Z.eqb_spec e 4) as [->|Hne].
-  - replace ((2 ^ 64 - 4 + 4) mod 18446744073709551616)%Z with 0%Z by reflexivity.
-    cbn. reflexivity.
-  - assert (Hnz : ((2 ^ 64 - e + 4) mod 18446744073709551616 <? 1)%Z = false).
-    { apply Z.ltb_ge. destruct (Z.ltb_spec0 e 4).
-      - replace (2 ^ 64 - e + 4)%Z with ((4 - e) + 1 * 18446744073709551616)%Z by lia.
-        rewrite Z.mod_add by lia. rewrite Z.mod_small by lia. lia.
-      - rewrite Z.mod_small by lia. lia. }
-    rewrite Hnz. cbn [Z.b2z]. change ((0 + -1) mod 18446744073709551616)%Z with (Z.ones 64).
-    rewrite Z.land_comm, Z.land_ones by lia. change (2^64)%Z with 18446744073709551616%Z.
-    rewrite Z.mod_small by lia. unfold errno_ret. rewrite <- (Z_to_bv_minus_mod (18446744073709551616 - e)). f_equal. lia.
-Qed.
 
 Definition close_ret (a : sret) : word :=
   match a with
@@ -170,41 +190,20 @@ Lemma close_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 
   impl psegs (at_node psegs) (enode (NClose fd) dec_close)
        (epost (close_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc errv lo m))
        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0x1d64c) fc None m (seg_rom psegs)).
+           F (Z_to_bv 64 Symbols.Plain.s_close) fc None m (seg_rom psegs)).
 Proof.
-  intros until lo. intros ST ERR MI -> FD LO SEP1 TP.
-  pose proof (munch_refl [(bv_unsigned sp - 32, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl psegs m) as WM.
-  apply impl_enode.
-  carve_frame 16%nat ST.
-  do 20 step.
-  step_ecall.
-  split. { at_node_solve. }
-  intros rsp ans Hdec. apply dec_plain_Some in Hdec as [ci Hdec].
-  destruct ans as [e|v].
-  - destruct Hdec as [-> He]. sys_nret.
-    do 2 step. rewrite sextw_errno by lia.
-    do 4 zstep. rewrite eintr_mask_errno by lia. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *.
-    destruct (Z.eqb_spec e 4) as [->|Hne].
-    + rewrite errno_of_lit in * by lia.
-      do 4 step. release_frame FR ST (bv_unsigned sp).
-      unfold close_post, close_ret, close_errno, EINTR. rewrite Z.eqb_refl. finish.
-    + rewrite errno_of_errno_ret in * by lia.
-      do 4 step. release_frame FR ST (bv_unsigned sp).
-      unfold close_post, close_ret, close_errno, EINTR. replace (e =? 4)%Z with false by (symmetry; apply Z.eqb_neq; lia). finish.
-  - destruct Hdec as (-> & Hv & _). apply Z.eqb_eq in Hv. subst v. sys_nret.
-    do 6 zstep. rewrite Z.land_0_r. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *. rewrite errno_of_lit in * by lia.
-    do 4 step. release_frame FR ST (bv_unsigned sp).
-    unfold close_post, close_ret, close_errno. finish.
+  intros until lo. intros ST ERR MI E0 FD LO SEP1 TP.
+  pose proof (stk_lo_nonneg _ _ _ _ ST) as L0.
+  pose proof (bv_unsigned_in_range 64 sp) as RS. pose proof (bv_unsigned_in_range 64 tp) as RT.
+  unfold bv_modulus in RS, RT. cbn [Z.of_N] in RS, RT.
+  rewrite <- (Z.add_0_r Symbols.Plain.s_close).
+  eapply impl_mono.
+  - apply (SymPlain.implA_impl_e psegs _ SymPlain.allF); [apply SymPlain.nomap_enode; exact I|].
+    refine (zport SysPShared.close_spec SymPlain.allF ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5
+      s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m fd errv lo ST ERR MI E0 FD LO SEP1 TP _ _); apply SymPlain.rng_allF; lia.
+  - intros [|r] ms' H; [exact I|]. destruct H as [R' [_ H]]. exact H.
 Qed.
 
-
-Definition got_ssp := 0x1e780%Z.
-Definition ssp_guard := 0x4fd70%Z.
 
 Definition open_ret (a : sret) : word :=
   match a with SVal fd => Z_to_bv 64 fd | SErr _ => Z_to_bv 64 (-1) end.
@@ -244,36 +243,24 @@ Lemma open_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s
   (errno_addr tp + 4 <= ssp_guard \/ ssp_guard + 8 <= errno_addr tp)%Z ->
   (got_ssp + 8 <= errno_addr tp \/ errno_addr tp + 4 <= got_ssp)%Z ->
   (164 <= bv_unsigned tp)%Z ->
-  (* at_node NOpen's new conjunct, the path and its NUL below TASK_SIZE *)
+  (* at_node NOpen's conjunct: the path and its NUL below TASK_SIZE *)
   (bv_unsigned a0 + Z.of_nat (length path) < 0x800000000000)%Z ->
   impl psegs (at_node psegs) (enode (NOpen path) dec_open)
        (epost (open_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc (bv_unsigned a0) path errv canary lo m))
        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-           F (Z_to_bv 64 0x15bf8) fc None m (seg_rom psegs)).
+           F (Z_to_bv 64 Symbols.Plain.s_open) fc None m (seg_rom psegs)).
 Proof.
-  intros until lo. intros ST SRC ERR GOT SSP MI -> NUL NOSL LO SEP1 SEP2 SEP3 SEP4 SEP5 SEP6 TP TS.
-  unfold got_ssp, ssp_guard in *.
-  pose proof (munch_refl [(bv_unsigned sp - 112, bv_unsigned sp); (errno_addr tp, errno_addr tp + 4)]%Z m) as MU.
-  pose proof (wmono_refl psegs m) as WM.
-  pose proof (bytes_at_bound _ _ _ _ SRC) as BP. rewrite length_app in BP. cbn [length] in BP.
-  apply impl_enode.
-  carve_frame 96%nat ST.
-  do 18 step. if_false. do 3 step. if_false. do 2 step.
-  do 8 step. do 8 step.
-  step_ecall.
-  split. { at_node_solve. }
-  intros rsp ans Hdec. apply dec_plain_Some in Hdec as [ci Hdec].
-  destruct ans as [e|fd].
-  - destruct Hdec as [-> He]. sys_nret.
-    do 4 step. if_true. step. rewrite sextw_errno by lia. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *. rewrite errno_of_errno_ret in * by lia.
-    do 3 step. if_false. do 6 step. release_frame FR ST (bv_unsigned sp).
-    unfold open_post, open_ret, open_errno, got_ssp, ssp_guard. sys_finish; lia.
-  - destruct Hdec as (-> & Hfd & Hrange). apply andb_prop in Hfd as [Hfd3 Hfd]. apply Z.leb_le in Hfd3. apply Z.leb_le in Hfd. sys_nret.
-    do 4 step. if_true. step. rewrite sextw_small by lia. step.
-    call_sp sysret_spec; [exact ST | exact ERR | exact MI | lia | lia | lia | ]. rename PC into ST; rename POST into ERR.
-    unfold sysret_val, sysret_errno in *. rewrite errno_of_lit in * by lia.
-    do 3 step. if_false. step. rewrite sextw_small by lia. do 5 step. release_frame FR ST (bv_unsigned sp).
-    unfold open_post, open_ret, open_errno, got_ssp, ssp_guard. sys_finish; lia.
+  intros until lo. intros ST SRC ERR GOT SSP MI E1 NUL NOSL LO SEP1 SEP2 SEP3 SEP4 SEP5 SEP6 TP TS.
+  pose proof (stk_lo_nonneg _ _ _ _ ST) as L0.
+  pose proof (bv_unsigned_in_range 64 sp) as RS. pose proof (bv_unsigned_in_range 64 tp) as RT.
+  pose proof (bv_unsigned_in_range 64 a0) as RA.
+  unfold bv_modulus in RS, RT, RA. cbn [Z.of_N] in RS, RT, RA.
+  rewrite <- (Z.add_0_r Symbols.Plain.s_open).
+  eapply impl_mono.
+  - apply (SymPlain.implA_impl_e psegs _ SymPlain.allF); [apply SymPlain.nomap_enode; exact I|].
+    refine (zport SysPShared.open_spec SymPlain.allF ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5
+      s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m path errv canary lo ST SRC ERR GOT SSP MI E1 NUL NOSL LO SEP1 SEP2 SEP3
+      SEP4 SEP5 SEP6 TP TS _ _ _ (SymPlain.rng_allF _ _ (proj1 (proj1 (proj2 (proj2 (proj2 sys_box)))))
+      (proj2 (proj2 (proj2 (proj2 sys_box)))))); apply SymPlain.rng_allF; lia.
+  - intros [|r] ms' H; [exact I|]. destruct H as [R' [_ H]]. exact H.
 Qed.

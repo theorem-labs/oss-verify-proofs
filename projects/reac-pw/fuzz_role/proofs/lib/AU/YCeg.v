@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/ACeg.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/ACeg.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/ACeg.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/ACeg.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/ACeg.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -24,7 +24,7 @@ Definition A_GOT_uar : Z := 0x9ab28.
 Definition A_uar_glob : Z := 0xa3680.
 Definition SB : Z := 0x7fff8000.
 Lemma SB_SHADOW_OFF : SB = SHADOW_OFF. Proof. reflexivity. Qed.
-(* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch; a3 ruling 10:30Z): lib_const_addr for libreac/fuzz_scene asan = the one by-role counterpart of cgif's program-constant set, scene_obj 4, the 8-byte .got word [0x9c388, 0x9c390) (.got, VAL (A_OBJ 4)). cgif's other kind (the LZW .rodata constant 0x103b0) has no scene counterpart, and cgif's 0x103b0 / its GOT words overlap scene's Tfib_owned_static. The entry statement's HRO_PLGOT proves this word is neither an owned static nor the errno cell. *)
+(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch; a3 ruling 10:30Z): lib_const_addr for libreac/fuzz_scene asan = the one by-role counterpart of cgif's program-constant set, scene_obj 4, the 8-byte .got word [0x9c388, 0x9c390) (.got, VAL (A_OBJ 4)). cgif's other kind (the LZW .rodata constant 0x103b0) has no scene counterpart, and cgif's 0x103b0 / its GOT words overlap scene's Tfib_owned_static. The entry statement's HRO_PLGOT proves this word is neither an owned static nor the errno cell. *)
 Definition lib_const_addr (a : Z) : Prop := False.
 Record TfibLib (B : asyms) : Prop := {
 tl_code : as_code B = Tfib_code;

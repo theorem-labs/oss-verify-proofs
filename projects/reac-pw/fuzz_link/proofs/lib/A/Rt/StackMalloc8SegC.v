@@ -29,7 +29,7 @@
 
    The file itself names no A/AB01, A/AB03, A/AD2j, A/AD1k, A/AF0m (nor their Y twins), but its imports are not free
    of the staged start-up tables: A/AF0x.v (:17) and A/AE2y.v (:19), which it Requires, both Require A/AF0l.v and
-   A/AF0m.v, so A/AF0m is in its Require closure (a Theorem Labs lane, SEG8-REVIEW.md section 14). No statement or premise
+   A/AF0m.v, so A/AF0m is in its Require closure (a Theorem Labs lane, a working note, not in this delivery, section 14). No statement or premise
    of this file uses a name of A/AF0m. The phase reads no constant cell, so the file adds no start-up or
    constant-cell Section hypothesis. Its only hypotheses are `AR_laws` (the ambient laws every walk in this tree
    takes) and the MemToShadow summary. *)

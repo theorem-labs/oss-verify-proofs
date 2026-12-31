@@ -5,6 +5,7 @@
    dg_sig_*, dg_not_owned_b, dg_verb_unowned, dg_abytes_prefix, dg_verb_arg) at B's addresses, over a Theorem Labs lane's lib/B/Prog
    kit (a working branch). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* The facts the walk of descriptors_get on fuzz_command.asan-ubsan takes from the image and the model, none of which
    depends on a callee's statement.
@@ -40,8 +41,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable CmdSyms CmdList CmdAddr CmdPa CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo CmdChk.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -373,7 +374,7 @@ Variable B : asyms.
 (* the bridge from the listing's object atoms to the image's addresses (the descriptors_get statement's VOBJS) *)
 Hypothesis VOBJS : cmd_val_objs.
 (* the program functions' call targets (CmdObj.v cmd_sig_prog) and the allocator record (lib/B/YF0m.v), as the
-   recorder walks carry them (a Theorem Labs lane's RECB-NAMED-HYPS.md) *)
+   recorder walks carry them (a Theorem Labs lane's working note, not in this delivery) *)
 Hypothesis SIGP : cmd_sig_prog.
 Hypothesis HB : CmdBSyms B.
 

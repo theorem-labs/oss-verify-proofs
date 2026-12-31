@@ -16,7 +16,7 @@
    image B entry 0x3d334; `proof-index __asan_stack_malloc_1 0x3d334`: 0 released lemmas for both keys;
    second-agent check: CONFIRM, lib/B class-1 walk declarations: 0).
 
-   The row ASM0 (TOPX-HYPS.md (sha256 47b88854dcb3; internal record) table) AT B top_x's OWN relation:
+   The row ASM0 (a working note, not in this delivery (sha256 47b88854dcb3; internal record) table) AT B top_x's OWN relation:
    W_LLVMFuzzerTestOneInput_top_x.ARX (lib/B/W_LLVMFuzzerTestOneInput_top_x.v's Definition ARX) is AsmTopX.ARX_asm by
    reflexivity (segs = pa_segs PB_fr = tfibsegs, lib/B/Rt/Bcmp.v:45), so the row is AsmTopX's theorem by conversion. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.

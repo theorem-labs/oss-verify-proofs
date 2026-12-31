@@ -6,9 +6,9 @@
    tree's own record files (YD2l, the B listing, YF0m, YCej) decide the values, and every field closes by vm_compute there.
    The ONE HOME of the image-instance facts every image-B program walk takes as Section stand-ins: YC1fP.PALib at
    the whole-program listing PI_prog_B and B := TfibB (lib/Reusable/YD2l.v), the head length and the laws of
-   h-mani-a8's second allocator instance ARcf rsegs TfibB at CfParams_preset. Proves nothing about the program.
-   MOVED from h-rw-pre-7's lib/B/Prog/ExvB_ImgFacts.v (blob
-   da1be778494f): exvi_eh_errno :186, exvi_eh_palib :196, exvi_eh_head :211, exvi_eh_laws :214 (h-rw-pre-7 agreed
+   a Theorem Labs lane's second allocator instance ARcf rsegs TfibB at CfParams_preset. Proves nothing about the program.
+   MOVED from a Theorem Labs lane's lib/B/Prog/ExvB_ImgFacts.v (blob
+   da1be778494f): exvi_eh_errno :186, exvi_eh_palib :196, exvi_eh_head :211, exvi_eh_laws :214 (a Theorem Labs lane agreed
    2026-10-29 12:15Z). Changes, none to a statement: the errno cell fact (strtod_row.strtod_cells_B's third conjunct)
    moved here as palib_errno_cells_B at as_errno TB; the errno bound and the GOT / uar disjointness are computed from
    the record instead of citing a typed address (0x5de0ec, old pin only) or a listing lemma (B_prog_got_uar_disj, v4 only).

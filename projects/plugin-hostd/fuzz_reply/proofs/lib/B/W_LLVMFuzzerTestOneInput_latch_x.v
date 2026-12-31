@@ -699,7 +699,7 @@ Local Notation IX := (INV_X_x B NP G_fr fr_FP PST ARx LSx RINV).
 Lemma lf_seg_latch_x_check : forall cx Hp t W c, BASEx cx Hp -> IK cx Hp t W c ->
   SRr segs W c (fun W' c' => IH cx Hp (t + 1) W' c' \/ IX cx Hp W' c').
 Proof. exact lf_seg_latch_x. Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): the latch at a world relation R.  Its one call (check_bounded) frees
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): the latch at a world relation R.  Its one call (check_bounded) frees
    nothing, so the walk is the strict walk over the R journal (W_journal_x.v paj_run_x_xR / paj_run_to_x_xR) with
    every cut_x carrier at R, the callee's strict contract W1_check_bounded kept, its journal lifted to R by
    ajournal_gx_xR_mono WLE_R, and the whole lifted to SRrG by YA0nH.SRr_SRrG WLE_R; lf_seg_latch_xR concludes B

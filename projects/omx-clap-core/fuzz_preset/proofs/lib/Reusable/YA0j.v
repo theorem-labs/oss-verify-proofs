@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0j.v, with its module paths changed; its addresses are still cgif_file_fuzzer.asan's. *)
-(* Modified by Theorem Labs, 2026-10: with the world field w_H8 (YA0n), the hand-off world ho_W (mkW SEGS HID ..) and its three lemmas ho_W_H, ho_W_A, ho_start are removed rather than given a proof of w_H8 for HID: the w_H8 census (c-libc-stdio, 2026-10-29, 1878 refs / 1144 distinct fuzz_preset lib trees) found no use of any of the four outside this file on any head. *)
+(* Modified by Theorem Labs, 2026-10: with the world field w_H8 (YA0n), the hand-off world ho_W (mkW SEGS HID ..) and its three lemmas ho_W_H, ho_W_A, ho_start are removed rather than given a proof of w_H8 for HID: the w_H8 census (a Theorem Labs lane, 2026-10-29, 1878 refs / 1144 distinct fuzz_preset lib trees) found no use of any of the four outside this file on any head. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

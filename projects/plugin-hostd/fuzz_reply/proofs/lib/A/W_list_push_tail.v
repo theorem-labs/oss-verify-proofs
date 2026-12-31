@@ -131,7 +131,7 @@ hl_recs lc = hl_recs l /\ hl_cap lc = grow_cap (hl_n l) (hl_cap l) /\ hl_n lc < 
 frames Sc = frames S /\
 mo_le MT S Sc (if lp_grow l then mo_malloc MT (lp_vbytes l) + mo_free MT else 0) /\
 mo_ok MT S (lp_cost MT l n) /\
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the tail's malloc at its own pre state Sc *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the tail's malloc at its own pre state Sc *)
 rp_RM RP Sc (1 + kr) /\ cnt_ok RP (ablocks B lyc Sc) /\
 blocks_bytes Sc + (n + 1) <= LIVE_MAX /\ n < 2 ^ 16 /\
 garr8 SEGS (mrestrict (w_H Wc) memc) SRC (bzs x) /\
@@ -154,7 +154,7 @@ In (q, k) (ablocks B lyc Sc) -> q <> hl_v lc -> q <= SRC -> SRC + Z.of_nat (leng
 lp_tail_pre_x W ly S Hp regs mem md LA SRC l lines x q k Wc lyc Sc Hpc regsc memc mdc kc lc kr ->
 SRr SEGS Wc (mkCfg (mkst regsc (Z_to_bv 64 (BASE + A_lp_mcall)) memc (seg_rom SEGS)) mdc)
 (lp_post_x B PST ARx MT RP G regs ly S Hp W mem md LA l lines x kr).
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): lp_tail_pre_x / lp_tail_stmt_x at a world relation R.  The journal is
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): lp_tail_pre_x / lp_tail_stmt_x at a world relation R.  The journal is
    ajournal_gx_xR R, the step relation SRrG SEGS R and the post W_contract_xR.lp_post_xR R; every other conjunct is
    verbatim.  At R := wle they are the strict texts above (lp_tail_pre_x_wle / lp_tail_stmt_x_wle, by reflexivity). *)
 Section wR.
@@ -180,7 +180,7 @@ hl_recs lc = hl_recs l /\ hl_cap lc = grow_cap (hl_n l) (hl_cap l) /\ hl_n lc < 
 frames Sc = frames S /\
 mo_le MT S Sc (if lp_grow l then mo_malloc MT (lp_vbytes l) + mo_free MT else 0) /\
 mo_ok MT S (lp_cost MT l n) /\
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) v3): the tail's malloc at its own pre state Sc *)
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) v3): the tail's malloc at its own pre state Sc *)
 rp_RM RP Sc (1 + kr) /\ cnt_ok RP (ablocks B lyc Sc) /\
 blocks_bytes Sc + (n + 1) <= LIVE_MAX /\ n < 2 ^ 16 /\
 garr8 SEGS (mrestrict (w_H Wc) memc) SRC (bzs x) /\

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -78,7 +80,7 @@ Proof.
 Qed.
 
 Lemma asan_hull_ok : APS.hull_ok ASAN.
-Proof. unfold APS.hull_ok. cbn [img_lo img_hi ASAN]. unfold KHI. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity || lia. Qed.
+Proof. unfold APS.hull_ok. cbn [img_lo img_hi ASAN]. unfold KHI. OSSVerify.Common.Lib.AndN.rsplit; reflexivity || lia. Qed.
 
 Lemma asan_shadow_ok : APS.shadow_ok ASAN.
 Proof. unfold APS.shadow_ok. cbn [shadow_off ASAN]. lia. Qed.
@@ -139,7 +141,7 @@ Definition APH : PhdrInfo := Asan.M.phdrs.
 Lemma asan_img_facts : img_facts ASEGS ASAN APH.
 Proof.
   constructor.
-  - OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - cbn [img_lo img_hi ASAN]. lia.
   - vm_compute. reflexivity.
   - exact asan_res_hull.

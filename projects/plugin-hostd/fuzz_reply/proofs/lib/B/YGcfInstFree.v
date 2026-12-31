@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch): the generic cf layer's Deallocate interface instances at the
    layer's walk relation YGcfInstBase.ARX_cf: DGif0.DIface, DIfaceR.DIfaceR, ErrnoG.DIfaceE / DIfaceRE and
    MnRecycle.DIfaceREm.  The cf twin of c5's DGif1.v (diface_cgif) and of DGif0cgif.v's role (the image's DImg is the
@@ -38,12 +39,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG03 YG0f YG0v YG0n YG0d YG0s YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DMspec DMiface DGif0 DIfaceR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG A.DMspec A.DMiface B.DGif0 B.DIfaceR.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG MnRecycle.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YAkMemnorm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCompose YGcfInstBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreeView YGcfInstFreeQ YGcfInstFreeModel YGcfInstFreePost.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLdepot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLdepot.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfDIface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DIfaceRh.
 Import ListNotations.

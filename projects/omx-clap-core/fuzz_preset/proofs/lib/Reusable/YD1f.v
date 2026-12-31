@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1f.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
-(* Modified by Theorem Labs, 2026-10-29: route R1 (h-hpreset-7; merged here) edits this file: the local SINV notation and the YA02.SINV0 application inside the cs_ok hypothesis of the closed-walk statement both take TSEGS as a new first argument. A re-relocation from cgif must re-apply it. *)
+(* Modified by Theorem Labs, 2026-10-29: route R1 (a Theorem Labs lane; merged here) edits this file: the local SINV notation and the YA02.SINV0 application inside the cs_ok hypothesis of the closed-walk statement both take TSEGS as a new first argument. A re-relocation from cgif must re-apply it. *)
 (* Modified by Theorem Labs, 2026-10: for the world field w_H8 (YA0n), W0 and tfib_AR_init pass W1 the proof H1_H8 of the image-B twin lib/AU/PWorldH8.v; tfib_AR_init names its Hve / Hfit / Hch / HC premises to state it (fm's form, lib/A/AD1f.v:17, :95-96, :257-272). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

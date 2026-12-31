@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
 From Stdlib Require Import Lia.
 Unset Lia Cache.
 Unset Nia Cache.
 
 
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Lemma ex_elim_2 : forall (A1 A2 : Type) (P : A1 -> A2 -> Prop) (G : Prop),
   (exists x1 x2, P x1 x2) -> (forall x1 x2, P x1 x2 -> G) -> G.
 Proof. intros A1 A2 P G (x1 & x2 & H) K. exact (K x1 x2 H). Qed.

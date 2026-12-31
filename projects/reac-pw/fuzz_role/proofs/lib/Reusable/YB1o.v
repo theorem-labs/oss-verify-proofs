@@ -1,6 +1,6 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB1o.v, with its module paths changed. *)
-(* Image-independent in libreac/fuzz_knock (placement ruling of h-small-a9, 2026-10-29 06:09Z): both runs of words below are byte-identical,
+(* Image-independent in libreac/fuzz_knock (placement ruling of a Theorem Labs lane, 2026-10-29 06:09Z): both runs of words below are byte-identical,
    at the same addresses, in BOTH pins: asan fuzz_knock sha256 61768cf4739b7641c99c825dde45eddafc55b601d41109555be0272fc7ca4118 and
    asan-ubsan fuzz_knock sha256 f834165f5002e65398e68d514ab2a5a5b10e53144f0b41b93ebbc6f895290e82. The 28-word run (cgif W_e29c0..W_e2a2c) is at
    0x627d4 in both (= A/AB12 x_istrncpy); the 87-word run (cgif W_c96ec..W_c9844) is at 0x50354 in both. Read by

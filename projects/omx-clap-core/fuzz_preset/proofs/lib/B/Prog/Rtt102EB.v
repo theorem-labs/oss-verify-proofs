@@ -47,7 +47,7 @@
                     -> the same at ReaderRes.jr_strtod
    So at rp_sm := ReaderRes.jr_strtod - the only value E ever supplied (rtt_pre's old `rp_sm = jr_strtod`) - the cut's
    text IS the old premise with that equation discharged and DW dropped: no conjunct weaker, none stronger. Beneath the
-   unchanged words the engine moved (the internal file ENGINE-DIFF.md: prh_univ_closure's body, astk_ok's ACALL_PREFIX, AR_laws_x's
+   unchanged words the engine moved (the internal working note, not in this delivery: prh_univ_closure's body, astk_ok's ACALL_PREFIX, AR_laws_x's
    fields, ajournal_x = ajournal_xw .. [] with its 18th conjunct); this file is re-checked against them.
    THE WILD BUDGET: E's two callees (__asan_stack_malloc_1, pj_write) store no wild trace, so E's journal FROM THE
    ENTRY ITSELF (re_AJ below, the empty budget) reaches RT_PJW; Rtt102Cut.rtt_J_of_AJ gives the cut's depot-moved

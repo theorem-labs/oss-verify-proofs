@@ -25,7 +25,7 @@
    - the rewrite: crt_tree t is well formed for the same sm (crt_wf_sm), its compact text is at most 36 bytes longer
      (crt_len_false), its pretty text 40 (check_round_trip_m.crt_len); pj_set's kids grow is 56 cap2 (members t) with
      2 members + 2 <= |x| (SlotSizes.s_read), pj_string's 21.
-   Measured worst case (the internal file REQBOUND-WRITER.md): a 32-deep array of k zeros, |wdoc t true| = 33.5 |x|, so RQW t true
+   Measured worst case (the internal working note, not in this delivery): a 32-deep array of k zeros, |wdoc t true| = 33.5 |x|, so RQW t true
    < 67 |x| + 4096; the bound has a factor of about 3.8 to spare. The examples below pin that transliteration to the
    model. *)
 From Stdlib Require Import ZArith List Lia.

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (#102 asan-ubsan pin d663f82d7f488d30, twin c90d4fa54d43160b), lane
-   PutStringB (h-rw-pre-7): the INSTANCE WITNESSES of the image facts the put_string walk keeps as Section hypotheses
+   PutStringB (a Theorem Labs lane): the INSTANCE WITNESSES of the image facts the put_string walk keeps as Section hypotheses
    (lib/B/Prog/PutStringB_Base.v / PutStringB_A.v Section h, PutStringB_T.v Section h and its release lemma's FPRX).
    rule 24: no function proved (kind: instance discharge of image facts only, for the put_string walk).
    THE INSTANCE (the internal file bprime-pivot.md item 6): PA := PAImg_prog.PI_prog_B, B := YD2l.TfibB, ci := CfImgB.CfImg_B,
@@ -15,7 +15,7 @@
    - WT = lib/B/Prog/WriteValueB_Wit.v (blob 94d028301e5d):
      the generic checkers and the literal step (psw_zr_b .. psw_lit_rd, psw_lit_b / psw_lit_sound), LAWS, TL, HW,
      Hent, HPSTRO, the zero-shadow alignment, the const-shadow inclusion, the bound checks and the strlen row. The
-     literal step is WT's wvw_lit_rd (itself PORTED from h-rw-pre-5's S7a_indent_wit.v s7w_lit_rd), with every lia
+     literal step is WT's wvw_lit_rd (itself PORTED from a Theorem Labs lane's S7a_indent_wit.v s7w_lit_rd), with every lia
      scoped here.
    - PT = lib/B/Prog/PutB_Wit.v (blob 29f078c91f7c): HIMGSH
      (pe_imgsh: YImgShadowCoverCf.img_shadow_vis_cf_at_of_cover at YF0m.Tfib_zero_shadow / Tfib_const_shadow, the

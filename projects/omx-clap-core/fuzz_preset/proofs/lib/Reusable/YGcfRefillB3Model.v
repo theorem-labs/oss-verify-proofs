@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
-(* Theorem Labs, 2026-10-30 (ReallocPrimary.CfW, lane W, cf refill re-base, B3 half): the cf model lemmas of the B3 top
+(* Theorem Labs, 2026-10-30 (a Theorem Labs lane, lane W, cf refill re-base, B3 half): the cf model lemmas of the B3 top
    MnRefillB3cf.v.
    - Section g: cgif's YG0o.v helpers over ARmcf (shadow_apart_not_client_cf, prim_shadow_not_client_cf,
      vis_lists_committed_cf, vis_lists_u64_cf): cgif's statements and proofs, with the cf projections (amc_*, wfc_*,

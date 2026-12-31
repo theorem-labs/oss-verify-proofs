@@ -158,7 +158,7 @@ cbn [Arr.u64s]. destruct i as [|i]; cbn [nth].
   replace (8 * S i + k - 8)%nat with (8 * i + k)%nat by lia. cbn [length] in Hi. apply IH; lia.
 Qed.
 
-(* the pairing port-reply's snf_spill_ok and the SRr-side callers meet through: GXA's slot
+(* the pairing a Theorem Labs lane's snf_spill_ok and the SRr-side callers meet through: GXA's slot
    predicate over the plain byte model versus the shared contract's word reader.
    Instance at the vsnprintf geometry: VA = S - 40, ws = map (argZ regs) [3;4;5;6;7] ++ xs. *)
 Lemma va_area_words_at_iff : forall H mem (VA : Z) (ws : list Z),

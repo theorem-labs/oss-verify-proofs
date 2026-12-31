@@ -4,19 +4,19 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the mmap decline at LPS 727298f3; the vDSO pair's reservations; munmap's answers at LPS 727298f3; brk's budget over the page-rounded growth). *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.R.Cfg and 18 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02
+  YM06 YM02 YO0i YO0f YO0d YM05 YM06_cf YO0d_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n YN2c.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Export YN02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2c.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
@@ -121,7 +121,7 @@ split.
          match and the step is arithmetic rather than a rewrite. Both roundings are EXACT here,
          so brk_grow_bytes is PGSZ * npages. `page_round_up_Z_aligned` is a four-way homonym;
          YN02_cf imports YK02 and neither YK10 nor Checks.Placement, so it resolves to
-         YK02.v:387's equation. The two-premise `apply ...; [lia|...]` shape is YP0n.v:1469-1472's.
+         YK02.v:385's equation. The two-premise `apply ...; [lia|...]` shape is YP0n.v:1467-1468's.
          KERNEL-VERIFIED in reac-pw/fuzz_qdisc by a build-cluster round (exit 0). *)
       assert (Hrb : page_round_up_Z (bv_unsigned (vm_brk (m_vmmaps model)))
                     = bv_unsigned (vm_brk (m_vmmaps model)))

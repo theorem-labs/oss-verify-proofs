@@ -12,11 +12,11 @@
    QuarantineCallback::Recycle (cgif 0x3570c -> 0x3359c), then Put's cache-size test, which finds the thread cache
    as it was (no drain), and the returns of Put and Deallocate. The model is YG00cf.free_cf's recycle side:
    depot_put, the change to CQuarantined, recycle_chunk, then the thread-cache test [dmd dbody].
-   Evidence: a Theorem Labs lane's frame note, the internal file BIG-ARM.md.
+   Evidence: a Theorem Labs lane's frame note, the internal working note, not in this delivery.
 
    DIface cannot serve this arm: its di_shape states the enqueue tree, and di_view's dv_zone bounds the block by
    2 ^ 28. So DIfaceBig restates the fields the arm reads, at the arm's own premise (rpre carries the size guard
-   kQuarantineMax < req_size n at the cf instance, CfF2a's rpre_big), and adds the three that are new:
+   kQuarantineMax < req_size n at the cf instance, a Theorem Labs lane's rpre_big), and adds the three that are new:
    - [dbg_shape]: the free tree's recycle side;
    - [dbg_rq]: the cut relation ARXr and the recycle invariant DRq for the one chunk at Recycle's call, from the
      memory at Put's size test ([dmem_b]: dmem_m without the shadow poison, which only the enqueue side writes);
@@ -24,7 +24,7 @@
      chunk's extent is at most kMaxSize < kQuarantineMax). Its call premise is DMiface.rcc_pre_sec, rcc_pre_x without
      `st_cache_inited X = true`, and its post does not state the flag. The general contract MnRecycle.de_rchunk_m_t
      cannot serve: it needs the flag, and the flag is false at a reachable big-arm state (a first malloc above
-     kQuarantineMax goes through sec_alloc, which does not run init_cache_if_needed; CfF2a's measurement,
+     kQuarantineMax goes through sec_alloc, which does not run init_cache_if_needed; a Theorem Labs lane's measurement,
      YGcfInstFreeMid.v:82 ms_cinit). Recycle's secondary path does not read the flag (H4's measurement).
    The block's size bound is the cf kit's: req_size n + 15 <= 2 ^ 30 (YG08cf.cf_malloc_max_bound with
    n < cf_malloc_max).

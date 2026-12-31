@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the closing corollary of lv2_refusals_forget's ASan+UBSan walk
-   (lib/B/Prog/lv2_refusals_forget.v, tlv2_refusals_forget_holds), in the pattern of a Theorem Labs lane's PASS4-REFIT.md section F
+   (lib/B/Prog/lv2_refusals_forget.v, tlv2_refusals_forget_holds), in the pattern of a Theorem Labs lane's working note, not in this delivery, section F
    (lib/A/Prog/SupRemoveAllRefitClosed.v; a Theorem Labs lane's RecBClosed.v): the walk's per-binary hypotheses are
    discharged at the pinned image B (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink
    head YE2k.tfib_sink_head): VOBJS, cmd_sig_prog_PB, cmd_val_his_PB and PRW by a Theorem Labs lane's lemmas cmd_val_objs_PB,
    cmd_sig_prog_PB, cmd_val_his_PB and cmd_prw_tfib (lib/B/Prog/CmdRecRest.v), cmd_img_facts_tfib by a Theorem Labs lane's lemma of
    that name (lib/B/Prog/CmdRecImg.v). What remains is the statement's callee contracts (at every FP state), HB and
    MTL. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require record_c arg_s_c mix_call_c lv2_refusals_forget_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require lv2_refusals_forget.
@@ -33,7 +34,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Existing Instance CmdImg.PB_cmd | 0.
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem tlv2_refusals_forget_closed

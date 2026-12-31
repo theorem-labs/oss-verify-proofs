@@ -25,7 +25,7 @@
        R := wle' segs RZ_cf: the conclusions are W_journal_x.v's afree_cf_rule_c_xR / afree_null_cf_rule_c_xR at
        RO := arodata_ok_cf segs TfibB and R := wle' segs RZ_cf, the premise is the primed realizer
        afree_realizes_cf_rh segs TfibB (ReplyAllocTargets.v afree_target_reply's body; the fit Goal at the end). The
-       section header is TOPK's (CfF1's fit, a working branch), VERBATIM: top_x's relation
+       section header is TOPK's (a Theorem Labs lane's fit, a working branch), VERBATIM: top_x's relation
        ARX after W1 (its last conjunct arodata_ok_cf on the memory) with TOPK's FIT CHECK Goal, the meter equations
        including MT_ok, and the image rows HRS / HER. The witness Goals at the end (Section W) show the meter
        hypotheses the free rules use at the real instance MT := ReplyKfMeter.MT_sec YGcfNames.nsec_cf cf_kmax.
@@ -34,12 +34,12 @@
        the step SRrG segs (wle' segs RZ_cf), and the rule's call-boundary premise `arodata_ok_cf segs TfibB memT ->`
        right after chain_pre (W_journal_x.v afree_cf_rule_c_xR / afree_null_cf_rule_c_xR; part 3c removed their memnorm
        premise). Section B's hypotheses verbatim (MO_OK_HULL_M / MO_OK_HULL_F, HRS / HER included). The proofs are the
-       strict ones (CfF1's) over aj_free_at_x_ct_rh / aj_free_null_at_x_ct_rh: arodata at the call from the journal's
+       strict ones (a Theorem Labs lane's) over aj_free_at_x_ct_rh / aj_free_null_at_x_ct_rh: arodata at the call from the journal's
        ARX, cf_hull_ok from MO_OK_HULL_F, arodata at the post by arodata_post_keep from the primed leaf's raw frame,
        a Theorem Labs lane's journal copies aj_to_xs_xR / aj_of_xs_xR (lib/A/CfRBridgeRulesRh.v, aj_of_xs_xR taking the post's
        arodata) at R := wle' segs RZ_cf; the primed leaf's post is read through acall_post_cf_rh_unfold (ARcf at the
        post, ARxs by xs_placed_of_ARcf).
-   The names this file uses from CfRBridgeRules.v (CfF1's fit) are that file's own, by Require (qualified):
+   The names this file uses from CfRBridgeRules.v (a Theorem Labs lane's fit) are that file's own, by Require (qualified):
    CfRBridgeRules.ablock_not_img_cfr, arodata_post_keep, img_visible, aview_img_eq, cb_cf, RP_cf, cnt_ok_cb_cf,
    kf_MO_LE_F, kf_MO_OK_HULL_F. They replace the restatements with the suffix _rh that this file carried while
    CfRBridgeRules.v did not compile; each restatement converted to its strict name (both directions) before they were
@@ -221,7 +221,7 @@ Hypothesis L : AR_laws_cf segs TfibB.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env segs TfibB.
 
-(* CfRBridgeRules.v Section B's header (CfF1's fit), verbatim (its cb_cf is CfRBridgeRules.cb_cf). *)
+(* CfRBridgeRules.v Section B's header (a Theorem Labs lane's fit), verbatim (its cb_cf is CfRBridgeRules.cb_cf). *)
 Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
@@ -456,8 +456,8 @@ Qed.
 End BR.
 
 (* ---------------------------------------------------------------------------- *)
-(* (b) KF-COUNT at R: CfRBridgeRules.v Section TOPK's free rules at R := wle' segs RZ_cf. The header is TOPK's     *)
-(*    (CfF1's fit), verbatim, FIT CHECK Goal included.                                                               *)
+(* (b) a Theorem Labs lane at R: CfRBridgeRules.v Section TOPK's free rules at R := wle' segs RZ_cf. The header is TOPK's     *)
+(*    (a Theorem Labs lane's fit), verbatim, FIT CHECK Goal included.                                                               *)
 Section TOPK_rh. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 #[local] Existing Instance CfImg_B.
 #[local] Existing Instance CfParams_reply.

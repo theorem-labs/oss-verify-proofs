@@ -4,16 +4,16 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/CrsSeg_X1.v, with its module paths and module names changed; 1281 of its 1466 lines of code are new or changed and 1524 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, image A' (the #102 pins): segment W1 of the walk of check_reject_clean_starved, A' 0x82324 (+452)
-   to 0x82358 (+504, H2) or 0x82410 (+688, R). Row CR-W1 of the crcs A' rows (the internal file PART7-ROWS.md);
+   to 0x82358 (+504, H2) or 0x82410 (+688, R). Row CR-W1 of the crcs A' rows (the internal working note, not in this delivery);
    the closing lemma crs_seg_W1 : crs_from_R -> crs_from_H2 -> crs_from_W1.
    rule 24: proves function check_reject_clean_starved (reuse search: `proof-index
    check_reject_clean_starved 0x82160`, the internal file index-crcs-Aprime.out, and an internal record of that
-   lookup; CONFIRM by checker LookupCheckCrcsAp. At that search origin/ossv/recipes had no lib/A or lib/B, its
+   lookup; CONFIRM by checker LookupCheckCrcsAp. At that search a working branch had no lib/A or lib/B, its
    released rows were lib/Prog (plain) and lib/U/Prog (ubsan) only, and no released asan Proof.v existed for
    check_reject_clean_starved). Written new; this file proves one segment lemma of it.
    INPUTS.
    - Pin A' asan sha256 1be0f53d96cb9d6c (harness.yaml).
-   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (h-verbs-1 listings v3);
+   - Listing lib/A/Listing_prog.v blob 7ed1529926bd + lib/A/PAImg_prog.v blob 505a51ff7d08 (a Theorem Labs lane listings v3);
      entry 0x82160 = slot 736 (A_entry_check_reject_clean_starved); W1 = slots 849-861.
    - The kit lib/A/Prog/CrsKitAp.v blob cd00cafa2dbc (its crs_from_* at the re-hiding relation wle' SEGS RZ_cf) over
      the text tcheck_reject_clean_starved_specX (lib/A/PRH_FnCheck.v blob e3989e16a938); the
@@ -271,7 +271,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 (* ======================================================================================================== *)
 (* ---- THE NAMED PREMISES OF THIS SEGMENT ---- *)
 
-(* the class-24 live-set bound fuzz_free's text asks at its entry, in h-pre-b1's PresetCfnA.counts_of_room_pos_rl
+(* the class-24 live-set bound fuzz_free's text asks at its entry, in a Theorem Labs lane's PresetCfnA.counts_of_room_pos_rl
    shape (every position of the model run that matches the state bounds it) *)
 Definition crs_cnt24_W1 (C : crsC) : Prop :=
   forall (i : nat) (hist : list YG00.chunk) (S : astate),
@@ -1660,7 +1660,7 @@ paj_run_tok_x RUN HS HJ SHOK (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 Qed.
 
 (* ======================================================================================================== *)
-(* ---- THE CLOSING LEMMA of row CR-W1 (the internal file PART7-ROWS.md): crs_from_R -> crs_from_H2 -> crs_from_W1, with the
+(* ---- THE CLOSING LEMMA of row CR-W1 (the internal working note, not in this delivery): crs_from_R -> crs_from_H2 -> crs_from_W1, with the
    premises in the rows' order: HI_*, HT_* (alphabetical, the p = 0 free interim right after fuzz_free's text;
    pj_write's is crs_wexact), HK, HB_took, the named hole crs_cnt24_W1, the continuations. Kit v3: the OWN arm is
    refuted by the boundary ledger's own cell (no crs_own_keep_W1). The batch kit's cut: the RAN arm and the NULL free are refuted

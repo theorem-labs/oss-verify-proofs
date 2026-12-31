@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for descriptors_get's
+(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for descriptors_get's
    ASan+UBSan walk (lib/B/Prog/descriptors_get.v, tdescriptors_get_holds), modelled on lib/A/Prog/RecBClosed.v
    (a working branch, :163-191) and lib/A/Prog/SupRemoveAllRefitClosed.v (a working branch,
    :50-60). *)

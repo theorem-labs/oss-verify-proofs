@@ -85,7 +85,7 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `earlier/v4bbd3a74be89/tools/strictcmp2.py` | earlier run (previous tool version 4bbd3a74be89): a script of the record (tools.sha256 names it; tools/DIFFS.md gives its source) | `61a95130e6d4b008bd55205ccfeb021cdc7ca6cb96bc1d2aa82076f643c55a38` |
 | `earlier/v4bbd3a74be89/tools/syms.py` | earlier run (previous tool version 4bbd3a74be89): a script of the record (tools.sha256 names it; tools/DIFFS.md gives its source) | `ebf764d5cdf2407a8172a220e5a9ac605a3a95b1b6341abb91bfdc4fb7d4100c` |
 | `earlier/v4bbd3a74be89/twins.out` | earlier run (previous tool version 4bbd3a74be89): PT_LOAD equality of each unstripped twin and its pin | `fea5fe45e0cba11da37c18452ebf0da64fb044b89ad10bc2895aa0aae1b40b91` |
-| `earlier/va88c2822a0f2/RECORD.md` | earlier run (previous tool version a88c2822a0f2): the record of its version directory | `5562913b16cf8f6b9676e916ebc1143d27c47d182b91fafd2d7f49ece9d98245` |
+| `earlier/va88c2822a0f2/RECORD.md` | earlier run (previous tool version a88c2822a0f2): the record of its version directory | `04daf08a4091e5964755f5b3ec89aace27ad5962a487c2205caf671392548f60` |
 | `earlier/va88c2822a0f2/cietable.out` | earlier run (previous tool version a88c2822a0f2): parseCIE jump table read entry by entry | `579b7aae26139f46f0b7b094087dd5d98fb1dd07642121a84223d0349b11c98a` |
 | `earlier/va88c2822a0f2/closure-grant.out` | earlier run (previous tool version a88c2822a0f2): by-name closure comparison | `df5238d731e4b2cecdc72c103e3eef4b02471a7f8bec4bd92e91f2fda8f8d2ab` |
 | `earlier/va88c2822a0f2/closure-identity.out` | earlier run (previous tool version a88c2822a0f2): by-name closure comparison | `bdfd45c45cc83ede4150e042fc7123e014e08fcfb12358788c7ef0e3027e63a6` |

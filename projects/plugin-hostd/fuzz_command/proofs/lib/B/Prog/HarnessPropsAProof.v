@@ -20,7 +20,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun 
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import CommandModel RecFacts RecModel
   rec_code_declared_c rec_shape_of_c printf_facts_c HarnessPropsProof.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require __intscan_c.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import HarnessArgs HarnessPropsA.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.HarnessArgs A.Prog.HarnessPropsA.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require sup_reply_code_c.
 Import ListNotations.
 Open Scope Z_scope.

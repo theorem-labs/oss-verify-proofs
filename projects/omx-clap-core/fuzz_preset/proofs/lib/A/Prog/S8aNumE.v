@@ -26,7 +26,7 @@
    Generic in PA : PAImg A_prog_listing (entry fact Hent, PRW_pj_write.v's form), in PI, RL, cp, ci and the allocator
    relation ARx (LAWS : AR_laws_x at the head length cf_head).
    SECTION HYPOTHESES: LAWS, Hent, MIDC (lane M's ev_mid_cur_stmt), and two open facts the cut / interface / generic
-   kit does not carry: CUTFIX_blk32 (sent to h-w6u-pre) and CUTFIX_blk_amem8 (the shared eh_blk_amem8: a live block
+   kit does not carry: CUTFIX_blk32 (sent to a Theorem Labs lane) and CUTFIX_blk_amem8 (the shared eh_blk_amem8: a live block
    is an amem_range8 region, which the strcmp row of the YGcallMx.v of record asks, YGcallMx.v:78-79, :161) (see
    each). CUTFIX_rom (rom bytes not owned / errno / statics, for the old rom_view premise) is deleted: the xrom text
    takes arodata_okP, which evE_rod derives with no image fact. The real stack's shadow is AR_laws_x's
@@ -583,7 +583,7 @@ Hypothesis MIDC : forall a, ev_mid_cur_stmt B ARx SK a.
 Hypothesis CUTFIX_blk32 : forall ly S Hp W mem md p n,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> n < 2 ^ 32.
 (* CUTFIX_blk_amem8: a live block is a region of the string rows' amem_range8 (the shared text: lib/B/Prog/ExvB_Stmt.v
-   eh_blk_amem8, origin/cold/h-rw-pre-7-b-ex_value, MARKED, owner h-mani-a8 / c-omx-alloc). CAUSE: the YGcallMx.v of
+   eh_blk_amem8, a working branch, MARKED, owner a Theorem Labs lane). CAUSE: the YGcallMx.v of
    record states the strcmp row over amem_range8 (YGcallMx.v:78-79; astrcmp_realizes_x
    `amem_range8 x (kx + 1)` / `amem_range8 y (ky + 1)`, YGcallMx.v:161), for v->str and the scratch at +0x9a8. No ARx
    law gives it: alx_blocks (YCbqG.v:44) gives only in_app p (req_size n), whose high arm is `kHighMemBeg <= p`
