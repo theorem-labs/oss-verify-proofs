@@ -820,8 +820,10 @@ key, and a new file under `.github/` needs a row in
 `main` one pull request before the file, because `pr.yml` lints a change with
 the tools of its base. So adding it, and changing it, re-check no fuzz target.
 A file under `.github/review/` needs no row and no entry of its own: the
-pattern `.github/review/**` of `LINT_ONLY_HAND` admits it, and an exact entry
-for such a file gives it two classes, so lint gives the finding
+pattern `.github/review/**` of `LINT_ONLY_HAND` admits it, as
+`.github/workflows/review*` admits each file of such a name directly in
+`.github/workflows/`, of any type. An exact entry for such a file gives it two
+classes, so lint gives the finding
 `matches 2 path patterns`. `stale_base.py` imports `layout.py` and nothing
 else of the package: it cannot import `keys.py`, which imports `yaml`, because
 the `required` job installs no dependency.

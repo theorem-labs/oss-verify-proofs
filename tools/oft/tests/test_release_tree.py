@@ -229,10 +229,11 @@ def present_files(root, files):
 
 
 def files_under(root, pattern):
-    """Each file that pattern, an entry `<directory>/**`, stands for under root: each regular file under the directory
-    that paths.match matches with pattern, as a path with / between its parts, sorted.  The walk follows no symbolic
-    link, so it stays under root: a link is not a regular file, and a directory reached through a link gives no file."""
-    parts = pattern[:-len("/**")].split("/")
+    """Each file that pattern, an entry `<directory>/**` or `<directory>/<start>*`, stands for under root: each regular
+    file under the directory that paths.match matches with pattern, as a path with / between its parts, sorted.  The
+    walk follows no symbolic link, so it stays under root: a link is not a regular file, and a directory reached through
+    a link gives no file."""
+    parts = pattern.split("/")[:-1]
     top = os.path.join(root, *parts)
     if os.path.realpath(top) != os.path.join(os.path.realpath(root), *parts):
         return []
@@ -1698,14 +1699,15 @@ class ReleaseTree4(ReleaseTreeCase):
         review, workflow-size.yml, and the scripts of pr.yml's steps under .github/scripts/pr/.  pr.yml and
         workflow-size.yml run in this repository too.  A release carries each of these files to the public repository,
         which runs them as this repository holds them.  Thus a release must keep each of them with the bytes that this
-        repository holds.  Each entry is an exact path or an entry `<directory>/**`, such as .github/review/**, that
-        holds no *, ? or [ before its /**.  An entry `<directory>/**` stands for each file of this repository under
-        that directory that paths.match matches with it.  Any other entry that holds *, ? or [ fails the test, because
-        the test cannot list the files that such an entry admits.  The test copies each of these files that is present
+        repository holds.  Each entry is an exact path, an entry `<directory>/**`, such as .github/review/**, or an
+        entry `<directory>/<start>*`, such as .github/workflows/review*, and the last two hold no other *, ? or [.
+        Each of those two stands for each file of this repository under its directory that paths.match matches with it.
+        Any other entry that holds *, ? or [ fails the test, because the test cannot list the files that such an entry
+        admits.  The test copies each of these files that is present
         beside tools/oft into the test tree.  Then it cuts the tree.  The cut must keep each file that the test copied,
         with the same bytes.  The test does not compare an exact path that is absent, because lint.LINT_ONLY_HAND can
-        name a file before main has it.  But when any file of the test is present, each entry `<directory>/**` must
-        match at least one present file, so that such an entry cannot compare nothing.  The test leaves out
+        name a file before main has it.  But when any file of the test is present, each entry with a * must match at
+        least one present file, so that such an entry cannot compare nothing.  The test leaves out
         .github/repo-pair-import-paths: this repository never holds that file at that path, because the export writes
         it to the public repository from .public/, and test_the_repository_pair_paths_are_not_published checks that
         the cut keeps it.  The test skips only when no file is present (tools/oft alone, as the runner image carries
@@ -1715,7 +1717,8 @@ class ReleaseTree4(ReleaseTreeCase):
         self.assertIn(import_paths, lint.LINT_ONLY_HAND)
         entries = [p for p in lint.LINT_ONLY_HAND if p.startswith(".github/") and p != import_paths]
         self.assertTrue(entries)
-        trees = [p for p in entries if p.endswith("/**") and not set(p[:-len("/**")]) & set("*?[")]
+        trees = [p for p in entries if (p.endswith("/**") and not set(p[:-len("/**")]) & set("*?["))
+                 or (p.endswith("*") and not set(p[:-1]) & set("*?["))]
         exact = [p for p in entries if p not in trees]
         # each other entry is an exact path: the test cannot list the files that any other pattern admits
         self.assertEqual([p for p in exact if set(p) & set("*?[")], [])
@@ -1723,7 +1726,7 @@ class ReleaseTree4(ReleaseTreeCase):
         compared = list(dict.fromkeys(present_files(REPO, exact) + [rel for p in trees for rel in under[p]]))
         if not compared:
             self.skipTest("no .github/ entry of lint.LINT_ONLY_HAND beside tools/oft")
-        # each entry <directory>/** matches at least one present file, so that it cannot compare nothing
+        # each entry with a * matches at least one present file, so that it cannot compare nothing
         for p in trees:
             self.assertTrue(under[p], "%s matches no file of this repository" % p)
         self.assertEqual(self.changed_by_the_cut(self.t, REPO, compared), [])

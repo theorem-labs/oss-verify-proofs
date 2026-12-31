@@ -2620,14 +2620,17 @@ def index_links(root, among):
 # The tests of the three checks, which OSSV-553 adds under tools/oft/tests/, have the class of a paths.TABLE row.
 # And the files of the public repository's review that no paths.TABLE row matches.  The pattern .github/review/** admits
 # each file under .github/review/, at any depth: the review's rules files, review.md and review-answer.md, and the
-# copies of the skills that the review loads, each with its licence where it has one.  So a new file there needs no
-# change to lint.  Four exact entries admit the files of the gh-aw workflow that runs the review:
-# .github/workflows/review.md, the workflow's source; .github/workflows/review.lock.yml, the workflow that
-# `gh aw compile` writes from it; .github/workflows/issue-reply.yml, the plain workflow that posts a reply to an issue
-# once its text is approved; and .github/aw/actions-lock.json, gh-aw's pins of the actions that the
-# compiled workflow uses.  All of these are here first, since pr.yml lints a change by its base's rules: so the entries
-# are on main before the files.  An exact entry gives a neighbour no class; and a release carries them, since
-# release_tree.INTERNAL does not name them.
+# copies of the skills that the review loads, each with its licence where it has one.  The pattern
+# .github/workflows/review* admits each file of such a name directly in .github/workflows/, of any type: review.md, the
+# source of the gh-aw workflow that runs the review; review.lock.yml, the workflow that `gh aw compile` writes from it;
+# and review-start.yml, the plain workflow that starts the review of a fork's pull request.  So a new file of either
+# kind needs no entry here.  An internal file does not take such a name: with its entry in LINT_ONLY_INTERNAL, below,
+# it matches two patterns, which the rule paths refuses, and with none a release carries it.  Two exact entries admit
+# the review's other files: .github/workflows/issue-reply.yml, the plain workflow that posts a reply to an issue once
+# its text is approved, and .github/aw/actions-lock.json, gh-aw's pins of the actions that the compiled workflow uses.
+# All of these are here first, since pr.yml lints a change by its base's rules: so the entries are on main before the
+# files.  An exact entry gives a neighbour no class; and a release carries them, since release_tree.INTERNAL does not
+# name them.
 # And .github/workflows/workflow-size.yml, which Dispatch issue OSSV-841 adds: a workflow of its own that fails a pull
 # request or a merge queue group in which any workflow file is over 490,000 bytes.  GitHub starts no run of a workflow
 # file over 500 KB, so pr.yml's own guard cannot run once pr.yml is past that, and this small file still starts.  Here
@@ -2698,8 +2701,7 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/workflows/pin-coherence.yml",
                   ".github/guards/pin_coherence.py",
                   ".github/review/**",
-                  ".github/workflows/review.md",
-                  ".github/workflows/review.lock.yml",
+                  ".github/workflows/review*",
                   ".github/workflows/issue-reply.yml",
                   ".github/aw/actions-lock.json",
                   ".github/workflows/workflow-size.yml",
