@@ -611,8 +611,9 @@ class TriggerTest(unittest.TestCase):
     has a read-only token and no secret whatever its file declares, so each write that pr.yml declares must be one that
     GitHub drops for it.  The rule holds for the runs of the public repository: a job whose if has the conjunct
     INTERNAL_ONLY at its top level never runs there, so the rule skips it.  And the review workflow, review.md, which
-    gh-aw compiles to review.lock.yml, starts only on the pr workflow's completed run, an issue, a comment and a run by
-    hand, on no schedule, and checks out no code of the pull request."""
+    gh-aw compiles to review.lock.yml, starts only on the pr workflow's completed run, or on that of review-start.yml,
+    which itself starts on the pr workflow's completed run alone, an issue, a comment and a run by hand, on no
+    schedule, and checks out no code of the pull request."""
 
     # The writes that pr.yml declares for Theorem's own runs: the merge queue group's watch (actions) and fetch-drafts
     # (contents). GitHub gives a run of a fork's pull request a read-only token instead.
@@ -626,6 +627,8 @@ class TriggerTest(unittest.TestCase):
     # The review workflow: its source, whose frontmatter gh-aw reads, and the workflow that gh-aw compiles from it.
     REVIEW_MD = ".github/workflows/review.md"
     REVIEW_LOCK = ".github/workflows/review.lock.yml"
+    # The workflow whose completed run stands for the pr run of a fork's pull request.
+    REVIEW_START = ".github/workflows/review-start.yml"
     # The events that start it, and the keys of its source's `on` that are settings of gh-aw and no event: who may
     # start a run (roles), and the permissions and the steps of the pre_activation job, which reads the item.
     REVIEW_EVENTS = {"workflow_run", "issues", "issue_comment", "workflow_dispatch"}
@@ -711,16 +714,20 @@ class TriggerTest(unittest.TestCase):
         return [p for p in (".github/workflows/" + n for n in names) if not lint.is_internal(p)]
 
     def test_the_review_workflow_starts_on_the_pr_workflow_s_completed_run_its_item_s_events_and_by_hand_alone(self):
-        """In its source and in the file that gh-aw compiles from it: on the completed run of pr (pr.yml's name), an
-        opened issue, a new comment and a run by hand, and on no other event. So on no schedule: it acts on an event of
-        its item alone. And on no pull_request or pull_request_target."""
+        """In its source and in the file that gh-aw compiles from it: on the completed run of pr (pr.yml's name) or of
+        review-start.yml, an opened issue, a new comment and a run by hand, and on no other event. review-start.yml
+        starts on the completed run of pr alone. So on no schedule: it acts on an event of its item alone. And on no
+        pull_request or pull_request_target."""
         source, lock = helpers.workflow_frontmatter(self.REVIEW_MD)["on"], self.public_copy(self.REVIEW_LOCK)["on"]
         self.assertEqual(set(source) - self.GH_AW_ON, self.REVIEW_EVENTS)
         self.assertEqual(set(lock), self.REVIEW_EVENTS)
         self.assertEqual(self.public_copy(release_tree.PR_YML)["name"], "pr")
+        start = self.public_copy(self.REVIEW_START)
+        self.assertEqual(start["on"], {"workflow_run": {"workflows": ["pr"], "types": ["completed"]}})
         for on in (source, lock):
             self.assertNotIn("schedule", on)
-            self.assertEqual((on["workflow_run"]["workflows"], on["workflow_run"]["types"]), (["pr"], ["completed"]))
+            self.assertEqual((on["workflow_run"]["workflows"], on["workflow_run"]["types"]),
+                             (["pr", start["name"]], ["completed"]))
             self.assertEqual(on["issue_comment"]["types"], ["created"])
             self.assertEqual(on["issues"]["types"], ["opened"])
 

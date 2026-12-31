@@ -6,13 +6,16 @@ name: review
 # A dispatch's request_id, which `legion gh` sends once cybermonklabs/legion#9592 lands, and finds this run by after a
 # lost answer, ends the title; a run with none keeps the title before it.
 run-name: >-
-  ${{ github.event_name == 'workflow_run' && format('Review of run {0}', github.event.workflow_run.id)
+  ${{ github.event_name == 'workflow_run' && format('Review of run {0}', github.event.workflow_run.event == 'workflow_run'
+  && github.event.workflow_run.display_title || github.event.workflow_run.id)
   || github.event_name == 'workflow_dispatch' && format('Pull request {0}', inputs.number)
   || github.event_name == 'issues' && format('Issue {0}', github.event.issue.number)
   || format('Comment on item {0}', github.event.issue.number) }}${{ inputs.request_id && format(' · {0}', inputs.request_id) || '' }}
 on:
   workflow_run:
-    workflows: [pr]
+    # Review start, review-start.yml, stands for the pr run of a fork's pull request, for which GitHub starts nothing
+    # here. gh-aw checks its daily limit of AI Credits before a run on workflow_run, and not before a dispatched one.
+    workflows: [pr, Review start]
     types: [completed]
     # In GitHub's branch filters `?` matches zero or one of the character before
     # it, so `a?**` matches every branch, as `**` does. The pattern stands in place
@@ -45,6 +48,8 @@ on:
       env:
         GH_TOKEN: ${{ github.token }}
         RUN_EVENT: ${{ github.event.workflow_run.event }}
+        RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        RUN_TITLE: ${{ github.event.workflow_run.display_title }}
         RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         RUN_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
         RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -67,13 +72,29 @@ on:
           stop "it runs on $GITHUB_REF, not on refs/heads/main"
         fi
         repo=$GITHUB_REPOSITORY
-        # The head commit, head branch and head repository of a pull request, as one line of tab-separated values.
-        heads='[.head.sha, .head.ref, .head.repo.full_name] | @tsv'
+        # The base branch, head commit, head branch and head repository of a pull request, as one line of tab-separated
+        # values.
+        refs='[.base.ref, .head.sha, .head.ref, .head.repo.full_name] | @tsv'
         pull=
         head=
         posted=false
         case $GITHUB_EVENT_NAME in
           workflow_run)
+            # A run of review-start.yml, the one workflow of the trigger that itself runs on workflow_run, succeeds only
+            # after a pr run of a fork's pull request. Its title, which main's copy of the file sets, is the id of
+            # that run, whose values take the place of its own.
+            if [ "$RUN_EVENT" = workflow_run ]; then
+              if [ "$RUN_CONCLUSION" != success ]; then
+                stop "review-start.yml ended $RUN_CONCLUSION, so the run of pr is not of a fork's pull request"
+              fi
+              if ! [[ $RUN_TITLE =~ ^[1-9][0-9]*$ ]]; then
+                echo "::error::The title of the run of review-start.yml is not the id of a run."
+                exit 1
+              fi
+              run=$(gh api "repos/$repo/actions/runs/$RUN_TITLE" \
+                --jq '[.event, .head_sha, .head_branch, .head_repository.full_name] | @tsv')
+              IFS=$'\t' read -r RUN_EVENT RUN_HEAD_SHA RUN_HEAD_BRANCH RUN_HEAD_REPOSITORY <<< "$run"
+            fi
             if [ "$RUN_EVENT" != pull_request ]; then
               stop "the run of pr is of the event $RUN_EVENT, not of pull_request"
             fi
@@ -88,7 +109,7 @@ on:
               stop "$count open pull requests into main have the head of the run"
             fi
             item=$(jq -r '.[0] | [.number, .state, .user.login, .user.type, "pull"] | @tsv' <<< "$found")
-            pull=$(jq -r ".[0] | $heads" <<< "$found")
+            pull=$(jq -r ".[0] | $refs" <<< "$found")
             task=review
             ;;
           workflow_dispatch | issues | issue_comment)
@@ -173,9 +194,9 @@ on:
         # that the API gives now, from one read.
         if [ "$kind" = pull ]; then
           if [ -z "$pull" ]; then
-            pull=$(gh api "repos/$repo/pulls/$number" --jq "$heads")
+            pull=$(gh api "repos/$repo/pulls/$number" --jq "$refs")
           fi
-          IFS=$'\t' read -r head branch repository <<< "$pull"
+          IFS=$'\t' read -r base_ref head branch repository <<< "$pull"
           # An export pull request, which the publisher App opens from a branch release/* of this repository, gets no
           # review. The App opens none from a fork, so a pull request from a fork's branch of that name gets one.
           if [ "$repository" = "$repo" ] && [[ $branch == release/* ]]; then
@@ -189,7 +210,11 @@ on:
 # acts. Each other job needs activation, directly or through another job, and each job of jobs: holds the guard too.
 if: github.repository_id == 1430054678
 concurrency:
-  group: review-${{ github.event.workflow_run.head_sha || github.event.issue.number || inputs.number }}
+  # The reviews of forks' pull requests, which start on a successful run of review-start.yml, queue in one group: gh-aw's
+  # daily limit adds up the completed runs alone, so the check before each of them holds all those before it.
+  group: >-
+    review-${{ github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    && 'forks' || github.event.workflow_run.head_sha || github.event.issue.number || inputs.number }}
   cancel-in-progress: false
   queue: max
 user-rate-limit:
@@ -242,22 +267,29 @@ safe-outputs:
     create-issue: false
   threat-detection:
     runs-on: ubuntu-24.04
+  # The review and its comments post on the head that the run resolved. With no commit-id, a run with no workflow_run
+  # event posts them on the head at the time of the post, which can be a commit that the review did not read. Each
+  # output goes to the item that the run resolved, whatever number the model names: the text of an item can ask it to
+  # write on another one.
+  needs: [withdraw]
   submit-pull-request-review:
     allowed-events: [COMMENT]
-    target: "*"
+    target: ${{ needs.withdraw.outputs.number }}
+    commit-id: ${{ needs.withdraw.outputs.head }}
   create-pull-request-review-comment:
     max: 100
-    target: "*"
+    target: ${{ needs.withdraw.outputs.number }}
+    commit-id: ${{ needs.withdraw.outputs.head }}
   add-comment:
-    target: "*"
+    target: ${{ needs.withdraw.outputs.number }}
     max: 1
   add-labels:
     allowed: [waits-on-author, waits-on-theorem]
     create-if-missing: true
-    target: "*"
+    target: ${{ needs.withdraw.outputs.number }}
   remove-labels:
     allowed: [waits-on-author, waits-on-theorem, review-held]
-    target: "*"
+    target: ${{ needs.withdraw.outputs.number }}
   scripts:
     review-verdict:
       description: Give the verdict of the review of the pull request, once for each review.
@@ -314,10 +346,15 @@ jobs:
         || needs.pre_activation.outputs.number }}
       cancel-in-progress: false
       queue: max
+    # The item is an issue or a pull request. GitHub refuses a label write on a pull request without
+    # pull-requests: write (HTTP 403), whatever the right on issues.
     permissions:
       checks: read
       issues: write
+      pull-requests: write
     outputs:
+      head: ${{ needs.pre_activation.outputs.head }}
+      number: ${{ needs.pre_activation.outputs.number }}
       import_key: ${{ steps.key.outputs.present }}
       mark: ${{ steps.mark.outputs.id }}
     steps:

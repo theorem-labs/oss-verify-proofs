@@ -1,5 +1,7 @@
 """The review workflow's own jobs, run from .github/workflows/review.lock.yml as gh-aw v1.4.8 compiled them, and
-.github/workflows/issue-reply.yml (OSSV-612's spec, R26 to R28 and R30; its checks g2 and g3, and R27's guard).
+.github/workflows/issue-reply.yml (OSSV-612's spec, R26 to R28 and R30; its checks g2 and g3, and R27's guard), and
+.github/workflows/review-start.yml, which lets the review of a fork's pull request start (ReviewStartTest and
+StartedReviewTest).
 
 The job runner (run_jobs) reads the jobs of a workflow with a YAML reader and takes them in the order of their needs.
 For each job it evaluates the job's `if` with the result and outputs of each job it needs, as GitHub does (an `if`
@@ -34,7 +36,7 @@ verdict that is none of pass, blocking and person, whose text no line of the log
 head moves, that closes or whose changed files change while verdict reads the files; (d5), a base that is no commit;
 (d6), a pull request into another branch than main, at verdict's first read of it or at its second; and r5, a second
 verdict that gh-aw refused.
-IssueReplyTest is check g3, and GuardTest is R27's guard: no job of either workflow runs on this repository, on any
+IssueReplyTest is check g3, and GuardTest is R27's guard: no job of the three workflows runs on this repository, on any
 event, cancelled or not. SafeOutputsTest is read (7) of check g1: no handler of gh-aw's safe_outputs job opens an
 issue. McpServerImageTest reads the image by which gh-aw's gateway starts the GitHub MCP server. The tests skip where
 the workflows are not beside tools/oft (the runner image's copy of tools/oft has none)."""
@@ -60,6 +62,7 @@ from oft.tests.helpers import INTERNAL as INTERNAL_REPOSITORY
 
 REVIEW_LOCK = os.path.join(helpers.WORKFLOWS, "review.lock.yml")
 ISSUE_REPLY = os.path.join(helpers.WORKFLOWS, "issue-reply.yml")
+REVIEW_START = os.path.join(helpers.WORKFLOWS, "review-start.yml")
 PUBLIC = helpers.PUBLIC
 # The repository where the jobs run, theorem-labs/oss-verify-proofs, and this one, which holds the same files and where
 # no job runs (R27), by their ids, which the guard reads.
@@ -687,7 +690,8 @@ def agent_output(validated, raw=None, errors=()):
 # the agent's output, the App's key in post, no earlier check run on SHA and no label on the item. pre_activation is
 # given with the outputs of the resolve step (outputs None runs it); pull_now is pulls/<item> now, when not the pull
 # request, or the InTurn of its answers; files are the files of GitHub's comparison of BASE with the reviewed head, and
-# pull_files those of the list of a pull request's files, the same files when None; run is the run's id.
+# pull_files those of the list of a pull request's files, the same files when None; run is the run's id. A case on
+# workflow_run can add started, the values of a run of review-start.yml that stands for the pr run.
 REVIEW = {"event": "workflow_run", "actor": AUTHOR, "item": PULL, "pull": pull_request(), "pull_now": None,
           "listed": None, "files": MARKDOWN, "pull_files": None, "more": {}, "issue": None, "comments": [],
           "replies": [8, 70], "commenter": AUTHOR, "outputs": resolved("review", "pull", PULL, SHA),
@@ -740,18 +744,32 @@ def served(c):
                        "workflow_runs": [{"display_title": n if isinstance(n, str) else f"reply #{n}",
                                           "conclusion": "success"}
                                          for n in c["replies"]]}
+    api.update(c.get("runs") or {})
     return api
+
+
+def pr_run(head, **change):
+    """The completed pr run 4242 of HEAD, the head of a pull request from a fork, with CHANGE. It lists no pull
+    request."""
+    return {"id": 4242, "event": "pull_request", "conclusion": "success", "head_sha": head["sha"],
+            "head_branch": head["ref"], "head_repository": {"full_name": head["repo"]["full_name"]},
+            "repository": {"id": PUBLIC_ID, "full_name": PUBLIC, "fork": False}, "pull_requests": [], **change}
+
+
+def start_run(**change):
+    """The completed run of review-start.yml on main for the pr run 4242, with CHANGE."""
+    return {"id": 5151, "event": "workflow_run", "conclusion": "success", "display_title": "4242", "head_sha": "e" * 40,
+            "head_branch": "main", "head_repository": {"full_name": PUBLIC},
+            "repository": {"id": PUBLIC_ID, "full_name": PUBLIC, "fork": False}, "pull_requests": [], **change}
 
 
 def payload(c):
     """The event of the case C as GitHub gives it: the completed pr run of the pull request's head (a fork's run lists
-    no pull request), the run by hand with the input number, the issue opened, or a comment of the case's commenter."""
+    no pull request), or the completed run of review-start.yml for it when the case has started; the run by hand with
+    the input number, the issue opened, or a comment of the case's commenter."""
     if c["event"] == "workflow_run":
-        head = c["pull"]["head"]
-        return {"action": "completed", "workflow_run": {
-            "id": 4242, "event": "pull_request", "conclusion": "success", "head_sha": head["sha"],
-            "head_branch": head["ref"], "head_repository": {"full_name": head["repo"]["full_name"]},
-            "repository": {"id": PUBLIC_ID, "full_name": PUBLIC, "fork": False}, "pull_requests": []}}
+        run = pr_run(c["pull"]["head"]) if c.get("started") is None else start_run(**c["started"])
+        return {"action": "completed", "workflow_run": run}
     if c["event"] == "workflow_dispatch":
         return {"inputs": {"number": str(c["item"])}, "ref": "refs/heads/main"}
     item = c["issue"] if c["issue"] is not None else served(c)[f"repos/{PUBLIC}/issues/{c['item']}"]
@@ -1400,7 +1418,10 @@ class LabelTest(unittest.TestCase):
     run answers its author's comment, each carrying waits-on-author from an earlier run, with no key in post: every job
     of the lock file in the order that its needs give, safe_outputs' label items applied for a run whose safe outputs
     gh-aw accepts. After a flagged run, a failed agent or one that timed out, the item waits on Theorem, a label that
-    withdraw wrote with the workflow's own token; after an accepted run, it carries the label that the run set."""
+    withdraw wrote with the workflow's own token; after an accepted run, it carries the label that the run set. The
+    stand-in gh takes a label write from any job, and GitHub only with the write right on the item's own kind."""
+
+    RIGHTS = {"pull request": "pull-requests", "issue": "issues"}
 
     ITEMS = (("pull request", PULL, {}),
              ("issue", ISSUE, {"event": "issue_comment", "item": ISSUE, "pull": None, "files": None, "issue": issue(),
@@ -1416,6 +1437,8 @@ class LabelTest(unittest.TestCase):
                 self.assertEqual(run["labels"][number], want, summary(run))
                 self.assertEqual(label_writes(run, "withdraw", number), (withdraw_labels(number), {WORKFLOW_TOKEN}),
                                  summary(run))
+                rights = workflow(REVIEW_LOCK)["jobs"]["withdraw"]["permissions"]
+                self.assertEqual(rights.get(self.RIGHTS[name]), "write", rights)
         return runs
 
     def test_l1_a_flagged_run_leaves_waits_on_theorem_alone(self):
@@ -1767,6 +1790,115 @@ class IssueReplyTest(unittest.TestCase):
         self.assertEqual(gone["jobs"]["reply"]["result"], "success")
 
 
+@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
+class ReviewStartTest(unittest.TestCase):
+    """review-start.yml succeeds on a completed pr run of a fork's pull request, and review.lock.yml starts when it
+    completes. Its trigger has no branch filter: with one, GitHub starts no run for a head in a fork. It dispatches
+    nothing, since gh-aw's daily limit of AI Credits does not hold a run on workflow_dispatch."""
+
+    def started(self, repository=FORK, event="pull_request"):
+        """The run of review-start.yml on the completion of a pr run of EVENT with its head on docs-typo of
+        REPOSITORY."""
+        head = {"sha": SHA, "ref": "docs-typo", "repo": {"full_name": repository}}
+        github = {"event_name": "workflow_run", "ref": "refs/heads/main", "ref_name": "main", "repository": PUBLIC,
+                  "repository_id": PUBLIC_ID, "run_id": RUN_ID, "run_attempt": "1", "actor": AUTHOR, "sha": "e" * 40,
+                  "token": WORKFLOW_TOKEN, "server_url": "https://github.com",
+                  "event": {"workflow_run": pr_run(head, event=event)}}
+        return run_jobs(workflow(REVIEW_START), github, api={})
+
+    def test_it_starts_on_each_completed_pr_run_with_no_branch_filter_and_has_no_right(self):
+        wf = workflow(REVIEW_START)
+        self.assertEqual(wf["on"], {"workflow_run": {"workflows": ["pr"], "types": ["completed"]}})
+        self.assertEqual(wf["permissions"], {})
+        self.assertEqual([j for j, job in wf["jobs"].items() if "permissions" in job], [])
+        for name in ("secrets.", "github.token"):
+            self.assertNotIn(name, json.dumps(wf))
+        self.assertEqual([st for job in wf["jobs"].values() for st in job["steps"] if "uses" in st], [])
+
+    def test_its_title_is_the_id_of_the_pr_run_and_the_review_starts_on_its_completion(self):
+        scope = {"github": {"event": {"workflow_run": {"id": 4242}}}}
+        self.assertEqual(expand(workflow(REVIEW_START)["run-name"], scope), "4242")
+        self.assertEqual(workflow(REVIEW_LOCK)["on"]["workflow_run"]["workflows"],
+                         ["pr", workflow(REVIEW_START)["name"]])
+
+    def test_the_reviews_that_it_starts_queue_in_one_group(self):
+        """gh-aw's daily limit adds up the completed runs alone, so two reviews of forks must not overlap. A skipped run
+        of it, and a pr run of this repository, stay out of that group."""
+        head = pull_request()["head"]
+        for run, group in ((start_run(), "review-forks"), (start_run(display_title="4243"), "review-forks"),
+                           (start_run(conclusion="skipped"), "review-" + "e" * 40), (pr_run(head), f"review-{SHA}")):
+            with self.subTest(run=run["id"], conclusion=run["conclusion"]):
+                scope = {"github": {"event_name": "workflow_run", "event": {"workflow_run": run}}, "inputs": {}}
+                self.assertEqual(expand(workflow(REVIEW_LOCK)["concurrency"]["group"], scope), group)
+
+    def test_a_pr_run_of_a_fork_ends_it_with_success_and_no_call(self):
+        run = self.started()
+        self.assertEqual((run["jobs"]["start"]["result"], run["calls"]), ("success", []), summary(run))
+
+    def test_a_pr_run_of_a_branch_of_the_repository_or_of_another_event_skips_it(self):
+        for repository, event in ((PUBLIC, "pull_request"), (PUBLIC, "push"), (FORK, "push")):
+            with self.subTest(repository=repository, event=event):
+                run = self.started(repository=repository, event=event)
+                self.assertEqual((run["jobs"]["start"]["result"], run["calls"]), ("skipped", []), summary(run))
+
+
+@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
+class StartedReviewTest(unittest.TestCase):
+    """A review that starts on the completion of review-start.yml is of the head of the pr run whose id is that run's
+    title, on a pull request into main: the resolve step stops once the head has moved or the base is another branch,
+    and gh-aw posts the review and its comments on the head that the run resolved. Each output goes to the item that
+    the run resolved."""
+
+    READ = f"repos/{PUBLIC}/actions/runs/4242"
+
+    def started(self, pull, run=None, **change):
+        """The run that starts on the completion of review-start.yml, with CHANGE in that run, when GitHub gives PULL as
+        the pull request and RUN, by default the pr run of a fork's head SHA, as the run 4242."""
+        read = pr_run(pull_request()["head"]) if run is None else run
+        return run_case(case(event="workflow_run", pull=pull, outputs=None, started=change, runs={self.READ: read}))
+
+    def test_the_resolve_step_acts_on_the_head_of_the_pr_run_into_main_alone(self):
+        for name, change, want in (("same", {}, resolved("review", "pull", PULL, SHA)),
+                                   ("moved head", {"head": "f" * 40}, STOPPED),
+                                   ("other base", {"base_ref": "release-1"}, STOPPED)):
+            with self.subTest(name):
+                run = self.started(pull_request(**change))
+                self.assertEqual(resolve_outputs(run), want, summary(run))
+
+    def test_a_skipped_run_of_review_start_or_a_pr_run_on_push_starts_no_review(self):
+        skipped = self.started(pull_request(), conclusion="skipped")
+        self.assertEqual((resolve_outputs(skipped), skipped["calls"]), (STOPPED, []), summary(skipped))
+        push = self.started(pull_request(), run=pr_run(pull_request()["head"], event="push"))
+        self.assertEqual(resolve_outputs(push), STOPPED, summary(push))
+
+    def test_a_title_that_is_no_id_or_a_failed_read_of_the_run_fails_the_resolve_step(self):
+        for name, change in (("title", {"display_title": "4242/../1"}),
+                             ("read", {"run": Fails("gh: Server Error (HTTP 500)\n")})):
+            with self.subTest(name):
+                run = self.started(pull_request(), **change)
+                self.assertEqual(run["jobs"]["pre_activation"]["result"], "failure", summary(run))
+                self.assertEqual(writes(run["calls"]), [], summary(run))
+
+    TARGETED = ["add_comment", "add_labels", "create_pull_request_review_comment", "remove_labels",
+                "submit_pull_request_review"]
+
+    def test_the_outputs_go_to_the_resolved_item_and_the_review_to_its_resolved_head(self):
+        """The item that each handler's configuration names, and the commit that the review's two name, in the agent's
+        job and in safe_outputs, worked out from the outputs of the jobs that the job needs."""
+        run, jobs = self.started(pull_request()), workflow(REVIEW_LOCK)["jobs"]
+        for jid, key in (("agent", "GH_AW_SAFE_OUTPUTS_CONFIG"), ("safe_outputs", "GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG")):
+            scope = {"needs": {n: run["jobs"][n] for n in needs_of(jobs[jid])}}
+            configs = [json.loads(value) for _, value in keyed(jobs[jid], key)]
+            self.assertTrue(configs, jid)
+            for config in configs:
+                targets = {h: expand(c["target"], scope) for h, c in config.items()
+                           if isinstance(c, dict) and "target" in c}
+                self.assertEqual(targets, dict.fromkeys(self.TARGETED, str(PULL)), jid)
+                for handler in ("submit_pull_request_review", "create_pull_request_review_comment"):
+                    with self.subTest(job=jid, handler=handler):
+                        self.assertEqual(expand(config[handler].get("commit_id"), scope), SHA, summary(run))
+
+
 def guard_states(wf, github, cancelled):
     """The state of each job of WF on the event of the github context GITHUB, worked out in the order of its needs by
     R27's rule (check g1): a job whose needed job was skipped is skipped, unless its `if` holds always(), failure() or
@@ -1815,14 +1947,14 @@ def this_repository(event):
 
 @unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class GuardTest(unittest.TestCase):
-    """R27: every job of the review workflow and of issue-reply.yml runs only on theorem-labs/oss-verify-proofs (id
-    1430054678). On this repository no job of either runs on any event of its on, with the run not cancelled or
-    cancelled, a job that GitHub would run after a skipped job included; the `if` of pre_activation, activation,
-    withdraw, verdict and draft, and of issue-reply.yml's job, holds the guard, and every other job of the review
-    workflow needs activation, directly or through another job."""
+    """R27: every job of the review workflow, of issue-reply.yml and of review-start.yml runs only on
+    theorem-labs/oss-verify-proofs (id 1430054678). On this repository no job of the three runs on any event of its on,
+    with the run not cancelled or cancelled, a job that GitHub would run after a skipped job included; the `if` of
+    pre_activation, activation, withdraw, verdict and draft, and of each job of the other two, holds the guard, and
+    every other job of the review workflow needs activation, directly or through another job."""
 
-    def test_no_job_of_either_workflow_runs_on_this_repository(self):
-        for path in (REVIEW_LOCK, ISSUE_REPLY):
+    def test_no_job_of_the_three_workflows_runs_on_this_repository(self):
+        for path in (REVIEW_LOCK, ISSUE_REPLY, REVIEW_START):
             wf = workflow(path)
             for event in wf["on"]:
                 for cancelled in (False, True):
@@ -1835,8 +1967,9 @@ class GuardTest(unittest.TestCase):
         guarded = ("pre_activation", "activation", "withdraw", "verdict", "draft")
         self.assertEqual([j for j in guarded if GUARD not in condition_text((jobs.get(j) or {}).get("if"))], [])
         self.assertEqual([j for j in jobs if j not in guarded and "activation" not in closure(jobs, j)], [])
-        reply = workflow(ISSUE_REPLY)["jobs"]
-        self.assertEqual([j for j, job in reply.items() if GUARD not in condition_text(job.get("if"))], [])
+        for path in (ISSUE_REPLY, REVIEW_START):
+            others = workflow(path)["jobs"]
+            self.assertEqual([j for j, job in others.items() if GUARD not in condition_text(job.get("if"))], [])
 
 
 def keyed(node, name, where=""):
